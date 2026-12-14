@@ -148,6 +148,10 @@
         "RECEIVED_POWER2_TO1_DBM" : {
                 "type" : "number",
                 "description" : "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
+              },
+        "STATUS_TIME" : {
+                "type" : "string",
+                "description" : "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME"
               }
       },
       "additionalProperties" : false

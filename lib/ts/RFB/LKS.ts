@@ -305,8 +305,20 @@ RECEIVED_POWER2_TO1_DBM():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Time at which LINK_STATE and the per-direction values of this record were
+ * observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+ * timestamp, the same value as $SEN.STATUS_TIME
+ */
+STATUS_TIME():string|null
+STATUS_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+STATUS_TIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startLKS(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(31);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -429,6 +441,10 @@ static addReceivedPower2To1Dbm(builder:flatbuffers.Builder, RECEIVED_POWER2_TO1_
   builder.addFieldFloat64(29, RECEIVED_POWER2_TO1_DBM, NaN);
 }
 
+static addStatusTime(builder:flatbuffers.Builder, STATUS_TIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, STATUS_TIMEOffset, 0);
+}
+
 static endLKS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -442,7 +458,7 @@ static finishSizePrefixedLKSBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$LKS', true);
 }
 
-static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBIT1Offset:flatbuffers.Offset, SAT_NO1:number, ID_ON_ORBIT2Offset:flatbuffers.Offset, SAT_NO2:number, CONSTELLATIONOffset:flatbuffers.Offset, LINK_NAMEOffset:flatbuffers.Offset, LINK_TYPE:linkCategory, LINK_STATE:linkCondition, BANDOffset:flatbuffers.Offset, LINK_START_TIMEOffset:flatbuffers.Offset, LINK_STOP_TIMEOffset:flatbuffers.Offset, ID_BEAM1Offset:flatbuffers.Offset, END_POINT1_NAMEOffset:flatbuffers.Offset, END_POINT1_LAT:number, END_POINT1_LON:number, ID_BEAM2Offset:flatbuffers.Offset, END_POINT2_NAMEOffset:flatbuffers.Offset, END_POINT2_LAT:number, END_POINT2_LON:number, DATA_RATE1_TO2:number, DATA_RATE2_TO1:number, SYS_CAPOffset:flatbuffers.Offset, OPS_CAPOffset:flatbuffers.Offset, SIGNAL_TYPE1_TO2:linkSignalContent, SIGNAL_TYPE2_TO1:linkSignalContent, FREQUENCY1_TO2_HZ:number, FREQUENCY2_TO1_HZ:number, TRANSMIT_POWER1_TO2_KW:number, RECEIVED_POWER2_TO1_DBM:number):flatbuffers.Offset {
+static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBIT1Offset:flatbuffers.Offset, SAT_NO1:number, ID_ON_ORBIT2Offset:flatbuffers.Offset, SAT_NO2:number, CONSTELLATIONOffset:flatbuffers.Offset, LINK_NAMEOffset:flatbuffers.Offset, LINK_TYPE:linkCategory, LINK_STATE:linkCondition, BANDOffset:flatbuffers.Offset, LINK_START_TIMEOffset:flatbuffers.Offset, LINK_STOP_TIMEOffset:flatbuffers.Offset, ID_BEAM1Offset:flatbuffers.Offset, END_POINT1_NAMEOffset:flatbuffers.Offset, END_POINT1_LAT:number, END_POINT1_LON:number, ID_BEAM2Offset:flatbuffers.Offset, END_POINT2_NAMEOffset:flatbuffers.Offset, END_POINT2_LAT:number, END_POINT2_LON:number, DATA_RATE1_TO2:number, DATA_RATE2_TO1:number, SYS_CAPOffset:flatbuffers.Offset, OPS_CAPOffset:flatbuffers.Offset, SIGNAL_TYPE1_TO2:linkSignalContent, SIGNAL_TYPE2_TO1:linkSignalContent, FREQUENCY1_TO2_HZ:number, FREQUENCY2_TO1_HZ:number, TRANSMIT_POWER1_TO2_KW:number, RECEIVED_POWER2_TO1_DBM:number, STATUS_TIMEOffset:flatbuffers.Offset):flatbuffers.Offset {
   LKS.startLKS(builder);
   LKS.addId(builder, IDOffset);
   LKS.addIdOnOrbit1(builder, ID_ON_ORBIT1Offset);
@@ -474,6 +490,7 @@ static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON
   LKS.addFrequency2To1Hz(builder, FREQUENCY2_TO1_HZ);
   LKS.addTransmitPower1To2Kw(builder, TRANSMIT_POWER1_TO2_KW);
   LKS.addReceivedPower2To1Dbm(builder, RECEIVED_POWER2_TO1_DBM);
+  LKS.addStatusTime(builder, STATUS_TIMEOffset);
   return LKS.endLKS(builder);
 }
 
@@ -508,7 +525,8 @@ unpack(): LKST {
     this.FREQUENCY1_TO2_HZ(),
     this.FREQUENCY2_TO1_HZ(),
     this.TRANSMIT_POWER1_TO2_KW(),
-    this.RECEIVED_POWER2_TO1_DBM()
+    this.RECEIVED_POWER2_TO1_DBM(),
+    this.STATUS_TIME()
   );
 }
 
@@ -544,6 +562,7 @@ unpackTo(_o: LKST): void {
   _o.FREQUENCY2_TO1_HZ = this.FREQUENCY2_TO1_HZ();
   _o.TRANSMIT_POWER1_TO2_KW = this.TRANSMIT_POWER1_TO2_KW();
   _o.RECEIVED_POWER2_TO1_DBM = this.RECEIVED_POWER2_TO1_DBM();
+  _o.STATUS_TIME = this.STATUS_TIME();
 }
 }
 
@@ -578,7 +597,8 @@ constructor(
   public FREQUENCY1_TO2_HZ: number = NaN,
   public FREQUENCY2_TO1_HZ: number = NaN,
   public TRANSMIT_POWER1_TO2_KW: number = NaN,
-  public RECEIVED_POWER2_TO1_DBM: number = NaN
+  public RECEIVED_POWER2_TO1_DBM: number = NaN,
+  public STATUS_TIME: string|Uint8Array|null = null
 ){}
 
 
@@ -597,6 +617,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const END_POINT2_NAME = (this.END_POINT2_NAME !== null ? builder.createString(this.END_POINT2_NAME!) : 0);
   const SYS_CAP = (this.SYS_CAP !== null ? builder.createString(this.SYS_CAP!) : 0);
   const OPS_CAP = (this.OPS_CAP !== null ? builder.createString(this.OPS_CAP!) : 0);
+  const STATUS_TIME = (this.STATUS_TIME !== null ? builder.createString(this.STATUS_TIME!) : 0);
 
   return LKS.createLKS(builder,
     ID,
@@ -628,7 +649,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.FREQUENCY1_TO2_HZ,
     this.FREQUENCY2_TO1_HZ,
     this.TRANSMIT_POWER1_TO2_KW,
-    this.RECEIVED_POWER2_TO1_DBM
+    this.RECEIVED_POWER2_TO1_DBM,
+    STATUS_TIME
   );
 }
 }

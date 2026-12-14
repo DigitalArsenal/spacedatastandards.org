@@ -87,6 +87,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../DOA/main_generated.h"
 #include "../DPM/main_generated.h"
 #include "../DRB/main_generated.h"
+#include "../DSR/main_generated.h"
 #include "../DSS/main_generated.h"
 #include "../DTT/main_generated.h"
 #include "../EGP/main_generated.h"
@@ -2271,11 +2272,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_WXA = 329,
   RecordTypeExtended_MLS = 330,
   RecordTypeExtended_XRC = 331,
+  RecordTypeExtended_DSR = 332,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_XRC
+  RecordTypeExtended_MAX = RecordTypeExtended_DSR
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[77] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[78] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2353,13 +2355,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[77] {
     RecordTypeExtended_STD,
     RecordTypeExtended_WXA,
     RecordTypeExtended_MLS,
-    RecordTypeExtended_XRC
+    RecordTypeExtended_XRC,
+    RecordTypeExtended_DSR
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[333] = {
+  static const char * const names[334] = {
     "NONE",
     "",
     "",
@@ -2692,13 +2695,14 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "WXA",
     "MLS",
     "XRC",
+    "DSR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_XRC)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_DSR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

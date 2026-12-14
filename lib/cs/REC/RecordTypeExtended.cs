@@ -88,4 +88,5 @@ public enum RecordTypeExtended : ushort
   WXA = 329,
   MLS = 330,
   XRC = 331,
+  DSR = 332,
 };

@@ -72,6 +72,7 @@ export * as DMG from './DMG/main.js';
 export * as DOA from './DOA/main.js';
 export * as DPM from './DPM/main.js';
 export * as DRB from './DRB/main.js';
+export * as DSR from './DSR/main.js';
 export * as DSS from './DSS/main.js';
 export * as DTT from './DTT/main.js';
 export * as EGP from './EGP/main.js';

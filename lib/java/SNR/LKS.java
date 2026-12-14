@@ -179,6 +179,14 @@ public final class LKS extends com.google.flatbuffers.Table {
    * downlink power); NaN when not stated
    */
   public double RECEIVED_POWER2_TO1_DBM() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Time at which LINK_STATE and the per-direction values of this record were
+   * observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+   * timestamp, the same value as $SEN.STATUS_TIME
+   */
+  public String STATUS_TIME() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer STATUS_TIMEAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer STATUS_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
 
   public static int createLKS(FlatBufferBuilder builder,
       int IDOffset,
@@ -210,8 +218,9 @@ public final class LKS extends com.google.flatbuffers.Table {
       double FREQUENCY1_TO2_HZ,
       double FREQUENCY2_TO1_HZ,
       double TRANSMIT_POWER1_TO2_KW,
-      double RECEIVED_POWER2_TO1_DBM) {
-    builder.startTable(30);
+      double RECEIVED_POWER2_TO1_DBM,
+      int STATUS_TIMEOffset) {
+    builder.startTable(31);
     LKS.addReceivedPower2To1Dbm(builder, RECEIVED_POWER2_TO1_DBM);
     LKS.addTransmitPower1To2Kw(builder, TRANSMIT_POWER1_TO2_KW);
     LKS.addFrequency2To1Hz(builder, FREQUENCY2_TO1_HZ);
@@ -222,6 +231,7 @@ public final class LKS extends com.google.flatbuffers.Table {
     LKS.addEndPoint2Lat(builder, END_POINT2_LAT);
     LKS.addEndPoint1Lon(builder, END_POINT1_LON);
     LKS.addEndPoint1Lat(builder, END_POINT1_LAT);
+    LKS.addStatusTime(builder, STATUS_TIMEOffset);
     LKS.addOpsCap(builder, OPS_CAPOffset);
     LKS.addSysCap(builder, SYS_CAPOffset);
     LKS.addEndPoint2Name(builder, END_POINT2_NAMEOffset);
@@ -245,7 +255,7 @@ public final class LKS extends com.google.flatbuffers.Table {
     return LKS.endLKS(builder);
   }
 
-  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdOnOrbit1(FlatBufferBuilder builder, int ID_ON_ORBIT1Offset) { builder.addOffset(1, ID_ON_ORBIT1Offset, 0); }
   public static void addSatNo1(FlatBufferBuilder builder, long SAT_NO1) { builder.addInt(2, (int) SAT_NO1, (int) 0L); }
@@ -276,6 +286,7 @@ public final class LKS extends com.google.flatbuffers.Table {
   public static void addFrequency2To1Hz(FlatBufferBuilder builder, double FREQUENCY2_TO1_HZ) { builder.addDouble(27, FREQUENCY2_TO1_HZ, Double.NaN); }
   public static void addTransmitPower1To2Kw(FlatBufferBuilder builder, double TRANSMIT_POWER1_TO2_KW) { builder.addDouble(28, TRANSMIT_POWER1_TO2_KW, Double.NaN); }
   public static void addReceivedPower2To1Dbm(FlatBufferBuilder builder, double RECEIVED_POWER2_TO1_DBM) { builder.addDouble(29, RECEIVED_POWER2_TO1_DBM, Double.NaN); }
+  public static void addStatusTime(FlatBufferBuilder builder, int STATUS_TIMEOffset) { builder.addOffset(30, STATUS_TIMEOffset, 0); }
   public static int endLKS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

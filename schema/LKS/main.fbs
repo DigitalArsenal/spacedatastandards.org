@@ -1,5 +1,5 @@
-// Hash: 31ff8541ca0aead9e21c8de6a7e1d135d3e4fd128c4e519a204546de7db4375d
-// Version: 0.0.5
+// Hash: 3735b7aa367bae2577df07efb4a58c3c01a0c4afffda011f8c7a23d83cae3185
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum linkCategory : byte {
   UPLINK,
@@ -96,6 +96,10 @@ table LKS {
   /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
   /// downlink power); NaN when not stated
   RECEIVED_POWER2_TO1_DBM:double = nan;
+  /// Time at which LINK_STATE and the per-direction values of this record were
+  /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+  /// timestamp, the same value as $SEN.STATUS_TIME
+  STATUS_TIME:string;
 }
 
 root_type LKS;

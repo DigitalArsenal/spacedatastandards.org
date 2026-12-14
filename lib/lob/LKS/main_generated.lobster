@@ -125,13 +125,18 @@ class LKS : flatbuffers.handle
     /// downlink power); NaN when not stated
     def RECEIVED_POWER2_TO1_DBM() -> float:
         return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    /// Time at which LINK_STATE and the per-direction values of this record were
+    /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+    /// timestamp, the same value as $SEN.STATUS_TIME
+    def STATUS_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
 
 def GetRootAsLKS(buf:string): return LKS { buf, flatbuffers.indirect(buf, 0) }
 
 struct LKSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(31)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -222,6 +227,9 @@ struct LKSBuilder:
         return this
     def add_RECEIVED_POWER2_TO1_DBM(RECEIVED_POWER2_TO1_DBM:float):
         b_.PrependFloat64Slot(29, RECEIVED_POWER2_TO1_DBM, nan)
+        return this
+    def add_STATUS_TIME(STATUS_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, STATUS_TIME)
         return this
     def end():
         return b_.EndObject()

@@ -149,6 +149,13 @@ export declare class LKS implements flatbuffers.IUnpackableObject<LKST> {
      * downlink power); NaN when not stated
      */
     RECEIVED_POWER2_TO1_DBM(): number;
+    /**
+     * Time at which LINK_STATE and the per-direction values of this record were
+     * observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+     * timestamp, the same value as $SEN.STATUS_TIME
+     */
+    STATUS_TIME(): string | null;
+    STATUS_TIME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startLKS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdOnOrbit1(builder: flatbuffers.Builder, ID_ON_ORBIT1Offset: flatbuffers.Offset): void;
@@ -180,10 +187,11 @@ export declare class LKS implements flatbuffers.IUnpackableObject<LKST> {
     static addFrequency2To1Hz(builder: flatbuffers.Builder, FREQUENCY2_TO1_HZ: number): void;
     static addTransmitPower1To2Kw(builder: flatbuffers.Builder, TRANSMIT_POWER1_TO2_KW: number): void;
     static addReceivedPower2To1Dbm(builder: flatbuffers.Builder, RECEIVED_POWER2_TO1_DBM: number): void;
+    static addStatusTime(builder: flatbuffers.Builder, STATUS_TIMEOffset: flatbuffers.Offset): void;
     static endLKS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLKSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLKSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createLKS(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBIT1Offset: flatbuffers.Offset, SAT_NO1: number, ID_ON_ORBIT2Offset: flatbuffers.Offset, SAT_NO2: number, CONSTELLATIONOffset: flatbuffers.Offset, LINK_NAMEOffset: flatbuffers.Offset, LINK_TYPE: linkCategory, LINK_STATE: linkCondition, BANDOffset: flatbuffers.Offset, LINK_START_TIMEOffset: flatbuffers.Offset, LINK_STOP_TIMEOffset: flatbuffers.Offset, ID_BEAM1Offset: flatbuffers.Offset, END_POINT1_NAMEOffset: flatbuffers.Offset, END_POINT1_LAT: number, END_POINT1_LON: number, ID_BEAM2Offset: flatbuffers.Offset, END_POINT2_NAMEOffset: flatbuffers.Offset, END_POINT2_LAT: number, END_POINT2_LON: number, DATA_RATE1_TO2: number, DATA_RATE2_TO1: number, SYS_CAPOffset: flatbuffers.Offset, OPS_CAPOffset: flatbuffers.Offset, SIGNAL_TYPE1_TO2: linkSignalContent, SIGNAL_TYPE2_TO1: linkSignalContent, FREQUENCY1_TO2_HZ: number, FREQUENCY2_TO1_HZ: number, TRANSMIT_POWER1_TO2_KW: number, RECEIVED_POWER2_TO1_DBM: number): flatbuffers.Offset;
+    static createLKS(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBIT1Offset: flatbuffers.Offset, SAT_NO1: number, ID_ON_ORBIT2Offset: flatbuffers.Offset, SAT_NO2: number, CONSTELLATIONOffset: flatbuffers.Offset, LINK_NAMEOffset: flatbuffers.Offset, LINK_TYPE: linkCategory, LINK_STATE: linkCondition, BANDOffset: flatbuffers.Offset, LINK_START_TIMEOffset: flatbuffers.Offset, LINK_STOP_TIMEOffset: flatbuffers.Offset, ID_BEAM1Offset: flatbuffers.Offset, END_POINT1_NAMEOffset: flatbuffers.Offset, END_POINT1_LAT: number, END_POINT1_LON: number, ID_BEAM2Offset: flatbuffers.Offset, END_POINT2_NAMEOffset: flatbuffers.Offset, END_POINT2_LAT: number, END_POINT2_LON: number, DATA_RATE1_TO2: number, DATA_RATE2_TO1: number, SYS_CAPOffset: flatbuffers.Offset, OPS_CAPOffset: flatbuffers.Offset, SIGNAL_TYPE1_TO2: linkSignalContent, SIGNAL_TYPE2_TO1: linkSignalContent, FREQUENCY1_TO2_HZ: number, FREQUENCY2_TO1_HZ: number, TRANSMIT_POWER1_TO2_KW: number, RECEIVED_POWER2_TO1_DBM: number, STATUS_TIMEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): LKST;
     unpackTo(_o: LKST): void;
 }
@@ -218,7 +226,8 @@ export declare class LKST implements flatbuffers.IGeneratedObject {
     FREQUENCY2_TO1_HZ: number;
     TRANSMIT_POWER1_TO2_KW: number;
     RECEIVED_POWER2_TO1_DBM: number;
-    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT1?: string | Uint8Array | null, SAT_NO1?: number, ID_ON_ORBIT2?: string | Uint8Array | null, SAT_NO2?: number, CONSTELLATION?: string | Uint8Array | null, LINK_NAME?: string | Uint8Array | null, LINK_TYPE?: linkCategory, LINK_STATE?: linkCondition, BAND?: string | Uint8Array | null, LINK_START_TIME?: string | Uint8Array | null, LINK_STOP_TIME?: string | Uint8Array | null, ID_BEAM1?: string | Uint8Array | null, END_POINT1_NAME?: string | Uint8Array | null, END_POINT1_LAT?: number, END_POINT1_LON?: number, ID_BEAM2?: string | Uint8Array | null, END_POINT2_NAME?: string | Uint8Array | null, END_POINT2_LAT?: number, END_POINT2_LON?: number, DATA_RATE1_TO2?: number, DATA_RATE2_TO1?: number, SYS_CAP?: string | Uint8Array | null, OPS_CAP?: string | Uint8Array | null, SIGNAL_TYPE1_TO2?: linkSignalContent, SIGNAL_TYPE2_TO1?: linkSignalContent, FREQUENCY1_TO2_HZ?: number, FREQUENCY2_TO1_HZ?: number, TRANSMIT_POWER1_TO2_KW?: number, RECEIVED_POWER2_TO1_DBM?: number);
+    STATUS_TIME: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT1?: string | Uint8Array | null, SAT_NO1?: number, ID_ON_ORBIT2?: string | Uint8Array | null, SAT_NO2?: number, CONSTELLATION?: string | Uint8Array | null, LINK_NAME?: string | Uint8Array | null, LINK_TYPE?: linkCategory, LINK_STATE?: linkCondition, BAND?: string | Uint8Array | null, LINK_START_TIME?: string | Uint8Array | null, LINK_STOP_TIME?: string | Uint8Array | null, ID_BEAM1?: string | Uint8Array | null, END_POINT1_NAME?: string | Uint8Array | null, END_POINT1_LAT?: number, END_POINT1_LON?: number, ID_BEAM2?: string | Uint8Array | null, END_POINT2_NAME?: string | Uint8Array | null, END_POINT2_LAT?: number, END_POINT2_LON?: number, DATA_RATE1_TO2?: number, DATA_RATE2_TO1?: number, SYS_CAP?: string | Uint8Array | null, OPS_CAP?: string | Uint8Array | null, SIGNAL_TYPE1_TO2?: linkSignalContent, SIGNAL_TYPE2_TO1?: linkSignalContent, FREQUENCY1_TO2_HZ?: number, FREQUENCY2_TO1_HZ?: number, TRANSMIT_POWER1_TO2_KW?: number, RECEIVED_POWER2_TO1_DBM?: number, STATUS_TIME?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LKS.d.ts.map

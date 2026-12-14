@@ -20912,6 +20912,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -92303,6 +92308,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -134948,6 +134958,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -166008,6 +166023,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -226494,6 +226514,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -253380,6 +253405,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -284853,6 +284883,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -302438,6 +302473,355 @@
             "$ref": "#/definitions/THM",
             "x-flatbuffer-root-type": "THM",
             "x-flatbuffer-file-identifier": "$THM"
+        },
+        "DSR": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "dsrRevisionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GIT_COMMIT",
+                        "GIT_TREE",
+                        "ETAG",
+                        "LAST_MODIFIED",
+                        "PAYLOAD_TIMESTAMP"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Not stated. On a served type, the source-level REVISION applies."
+                        },
+                        "GIT_COMMIT": {
+                            "value": 1,
+                            "description": "Git commit SHA of the source repository."
+                        },
+                        "GIT_TREE": {
+                            "value": 2,
+                            "description": "Git tree SHA of the directory the records are read from."
+                        },
+                        "ETAG": {
+                            "value": 3,
+                            "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                        },
+                        "LAST_MODIFIED": {
+                            "value": 4,
+                            "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                        },
+                        "PAYLOAD_TIMESTAMP": {
+                            "value": 5,
+                            "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                        }
+                    }
+                },
+                "dsrStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OK",
+                        "DEGRADED",
+                        "DOWN"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Not probed yet."
+                        },
+                        "OK": {
+                            "value": 1,
+                            "description": "The last probe succeeded."
+                        },
+                        "DEGRADED": {
+                            "value": 2,
+                            "description": "The upstream answered, but a resource of it failed or answered stale."
+                        },
+                        "DOWN": {
+                            "value": 3,
+                            "description": "The last probe failed; LAST_ERROR says how."
+                        }
+                    }
+                },
+                "DSRServedType": {
+                    "type": "object",
+                    "description": "One SDS record type the proxy serves from this source.",
+                    "properties": {
+                        "SCHEMA_CODE": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign, e.g. \"ADF\". A $QRP\nrequest names it in SCHEMA_NAME.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "SCHEMA_VERSION": {
+                            "type": "string",
+                            "description": "SDS schema version of the served records, from the standard's main.fbs\nheader, e.g. \"1.324.2\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "HAS_UPSTREAM_RECORD_COUNT": {
+                            "type": "boolean",
+                            "description": "True when UPSTREAM_RECORD_COUNT is known.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "UPSTREAM_RECORD_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Records of this type the upstream holds as of the probe at\nLAST_CHECKED_AT_MS; a live source counts its current snapshot. Valid only\nwhen HAS_UPSTREAM_RECORD_COUNT is true.",
+                            "x-flatbuffer-type": "uint64"
+                        },
+                        "UPSTREAM_UPDATED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the upstream last changed the data behind this type (Unix ms, UTC);\n0 = not known.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Upstream resource this type is read from when it is not BASE_URL, e.g.\nDSN Now config.xml for $GST.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "REVISION_KIND": {
+                            "$ref": "#/definitions/dsrRevisionKind",
+                            "description": "How REVISION identifies the version of SOURCE_URL; UNSPECIFIED = the\nsource-level REVISION applies.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not stated. On a served type, the source-level REVISION applies."
+                                },
+                                "GIT_COMMIT": {
+                                    "value": 1,
+                                    "description": "Git commit SHA of the source repository."
+                                },
+                                "GIT_TREE": {
+                                    "value": 2,
+                                    "description": "Git tree SHA of the directory the records are read from."
+                                },
+                                "ETAG": {
+                                    "value": 3,
+                                    "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                                },
+                                "LAST_MODIFIED": {
+                                    "value": 4,
+                                    "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                                },
+                                "PAYLOAD_TIMESTAMP": {
+                                    "value": 5,
+                                    "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "REVISION": {
+                            "type": "string",
+                            "description": "Upstream version this type reflects, per REVISION_KIND.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SCHEMA_CODE"
+                    ],
+                    "additionalProperties": false
+                },
+                "DSR": {
+                    "type": "object",
+                    "description": "What an SDN node knows about one external data source it proxies.",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the source, unique on the serving node, e.g.\n\"skydex\", \"dsn-now\".",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Display name, e.g. \"Skydex\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Who publishes the source, e.g. \"NASA Jet Propulsion Laboratory\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BASE_URL": {
+                            "type": "string",
+                            "description": "Root URL of the upstream the proxy reads: a document endpoint or the\nrepository the records are read from.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "What the source holds, in a sentence or two.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "SPDX identifier of the terms that cover the served records, e.g.\n\"CC-BY-4.0\"; empty when the source states none (unknown terms, never a\ngrant).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the license text.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Credit the source requires on its records and anything derived from\nthem, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TERMS_URL": {
+                            "type": "string",
+                            "description": "URL of the source's own terms of use, when it publishes them.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SERVED_TYPES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/DSRServedType"
+                            },
+                            "description": "Record types the proxy serves from this source.",
+                            "x-flatbuffer-type": "[DSRServedType]"
+                        },
+                        "REVISION_KIND": {
+                            "$ref": "#/definitions/dsrRevisionKind",
+                            "description": "How REVISION identifies the upstream version.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not stated. On a served type, the source-level REVISION applies."
+                                },
+                                "GIT_COMMIT": {
+                                    "value": 1,
+                                    "description": "Git commit SHA of the source repository."
+                                },
+                                "GIT_TREE": {
+                                    "value": 2,
+                                    "description": "Git tree SHA of the directory the records are read from."
+                                },
+                                "ETAG": {
+                                    "value": 3,
+                                    "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                                },
+                                "LAST_MODIFIED": {
+                                    "value": 4,
+                                    "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                                },
+                                "PAYLOAD_TIMESTAMP": {
+                                    "value": 5,
+                                    "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "REVISION": {
+                            "type": "string",
+                            "description": "Upstream version the proxy last saw, per REVISION_KIND, e.g. a git\ncommit SHA.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ETAG": {
+                            "type": "string",
+                            "description": "HTTP ETag of the last probe response, verbatim; the validator of the\nnext conditional probe.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAST_MODIFIED": {
+                            "type": "string",
+                            "description": "HTTP Last-Modified of the last probe response, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UPSTREAM_UPDATED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the upstream last changed (Unix ms, UTC); 0 = not known.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "LAST_CHECKED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the proxy last probed the upstream (Unix ms, UTC); 0 = never.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "REFRESH_CADENCE_S": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Seconds between the proxy's probes of the upstream; 0 = not scheduled.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/dsrStatus",
+                            "description": "Health of the upstream as of LAST_CHECKED_AT_MS.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not probed yet."
+                                },
+                                "OK": {
+                                    "value": 1,
+                                    "description": "The last probe succeeded."
+                                },
+                                "DEGRADED": {
+                                    "value": 2,
+                                    "description": "The upstream answered, but a resource of it failed or answered stale."
+                                },
+                                "DOWN": {
+                                    "value": 3,
+                                    "description": "The last probe failed; LAST_ERROR says how."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "LAST_ERROR": {
+                            "type": "string",
+                            "description": "Message of the most recent failed probe or pass-through upstream\nrequest; empty when none.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAST_ERROR_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When LAST_ERROR occurred (Unix ms, UTC); 0 = none.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "RATE_LIMIT_PER_MIN": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Most upstream requests per minute the proxy makes to this source; 0 = no\nlimit applied.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "MAX_RECORDS_PER_RESPONSE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Most records the proxy returns in one $QRP page; 0 = no limit beyond\nthe request's LIMIT.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "LISTING_ID": {
+                            "type": "string",
+                            "description": "$STF.LISTING_ID of the listing that sells access to this source; empty\nwhen access is open.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SOURCE_ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/DSR",
+            "x-flatbuffer-root-type": "DSR",
+            "x-flatbuffer-file-identifier": "$DSR"
         },
         "RND": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
@@ -333550,6 +333934,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -336175,6 +336564,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -353535,6 +353929,74 @@
                         "NOT_REQUESTED": {
                             "value": 4,
                             "description": "No rows were asked for this record."
+                        }
+                    }
+                },
+                "dsrRevisionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GIT_COMMIT",
+                        "GIT_TREE",
+                        "ETAG",
+                        "LAST_MODIFIED",
+                        "PAYLOAD_TIMESTAMP"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Not stated. On a served type, the source-level REVISION applies."
+                        },
+                        "GIT_COMMIT": {
+                            "value": 1,
+                            "description": "Git commit SHA of the source repository."
+                        },
+                        "GIT_TREE": {
+                            "value": 2,
+                            "description": "Git tree SHA of the directory the records are read from."
+                        },
+                        "ETAG": {
+                            "value": 3,
+                            "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                        },
+                        "LAST_MODIFIED": {
+                            "value": 4,
+                            "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                        },
+                        "PAYLOAD_TIMESTAMP": {
+                            "value": 5,
+                            "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                        }
+                    }
+                },
+                "dsrStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OK",
+                        "DEGRADED",
+                        "DOWN"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Not probed yet."
+                        },
+                        "OK": {
+                            "value": 1,
+                            "description": "The last probe succeeded."
+                        },
+                        "DEGRADED": {
+                            "value": 2,
+                            "description": "The upstream answered, but a resource of it failed or answered stale."
+                        },
+                        "DOWN": {
+                            "value": 3,
+                            "description": "The last probe failed; LAST_ERROR says how."
                         }
                     }
                 },
@@ -375175,7 +375637,8 @@
                         "STD",
                         "WXA",
                         "MLS",
-                        "XRC"
+                        "XRC",
+                        "DSR"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ushort",
@@ -375410,6 +375873,9 @@
                         },
                         "XRC": {
                             "value": 331
+                        },
+                        "DSR": {
+                            "value": 332
                         }
                     }
                 },
@@ -376145,6 +376611,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -429692,6 +430163,279 @@
                             "x-flatbuffer-type": "[DRBOutcome]"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "DSRServedType": {
+                    "type": "object",
+                    "description": "One SDS record type the proxy serves from this source.",
+                    "properties": {
+                        "SCHEMA_CODE": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign, e.g. \"ADF\". A $QRP\nrequest names it in SCHEMA_NAME.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "SCHEMA_VERSION": {
+                            "type": "string",
+                            "description": "SDS schema version of the served records, from the standard's main.fbs\nheader, e.g. \"1.324.2\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "HAS_UPSTREAM_RECORD_COUNT": {
+                            "type": "boolean",
+                            "description": "True when UPSTREAM_RECORD_COUNT is known.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "UPSTREAM_RECORD_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Records of this type the upstream holds as of the probe at\nLAST_CHECKED_AT_MS; a live source counts its current snapshot. Valid only\nwhen HAS_UPSTREAM_RECORD_COUNT is true.",
+                            "x-flatbuffer-type": "uint64"
+                        },
+                        "UPSTREAM_UPDATED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the upstream last changed the data behind this type (Unix ms, UTC);\n0 = not known.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Upstream resource this type is read from when it is not BASE_URL, e.g.\nDSN Now config.xml for $GST.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "REVISION_KIND": {
+                            "$ref": "#/definitions/dsrRevisionKind",
+                            "description": "How REVISION identifies the version of SOURCE_URL; UNSPECIFIED = the\nsource-level REVISION applies.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not stated. On a served type, the source-level REVISION applies."
+                                },
+                                "GIT_COMMIT": {
+                                    "value": 1,
+                                    "description": "Git commit SHA of the source repository."
+                                },
+                                "GIT_TREE": {
+                                    "value": 2,
+                                    "description": "Git tree SHA of the directory the records are read from."
+                                },
+                                "ETAG": {
+                                    "value": 3,
+                                    "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                                },
+                                "LAST_MODIFIED": {
+                                    "value": 4,
+                                    "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                                },
+                                "PAYLOAD_TIMESTAMP": {
+                                    "value": 5,
+                                    "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "REVISION": {
+                            "type": "string",
+                            "description": "Upstream version this type reflects, per REVISION_KIND.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SCHEMA_CODE"
+                    ],
+                    "additionalProperties": false
+                },
+                "DSR": {
+                    "type": "object",
+                    "description": "What an SDN node knows about one external data source it proxies.",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the source, unique on the serving node, e.g.\n\"skydex\", \"dsn-now\".",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Display name, e.g. \"Skydex\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Who publishes the source, e.g. \"NASA Jet Propulsion Laboratory\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BASE_URL": {
+                            "type": "string",
+                            "description": "Root URL of the upstream the proxy reads: a document endpoint or the\nrepository the records are read from.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "What the source holds, in a sentence or two.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "SPDX identifier of the terms that cover the served records, e.g.\n\"CC-BY-4.0\"; empty when the source states none (unknown terms, never a\ngrant).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the license text.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Credit the source requires on its records and anything derived from\nthem, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TERMS_URL": {
+                            "type": "string",
+                            "description": "URL of the source's own terms of use, when it publishes them.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SERVED_TYPES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/DSRServedType"
+                            },
+                            "description": "Record types the proxy serves from this source.",
+                            "x-flatbuffer-type": "[DSRServedType]"
+                        },
+                        "REVISION_KIND": {
+                            "$ref": "#/definitions/dsrRevisionKind",
+                            "description": "How REVISION identifies the upstream version.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not stated. On a served type, the source-level REVISION applies."
+                                },
+                                "GIT_COMMIT": {
+                                    "value": 1,
+                                    "description": "Git commit SHA of the source repository."
+                                },
+                                "GIT_TREE": {
+                                    "value": 2,
+                                    "description": "Git tree SHA of the directory the records are read from."
+                                },
+                                "ETAG": {
+                                    "value": 3,
+                                    "description": "HTTP ETag of the upstream resource, verbatim with its quotes."
+                                },
+                                "LAST_MODIFIED": {
+                                    "value": 4,
+                                    "description": "HTTP Last-Modified of the upstream resource, verbatim."
+                                },
+                                "PAYLOAD_TIMESTAMP": {
+                                    "value": 5,
+                                    "description": "A timestamp the upstream writes into its own payload, verbatim (DSN Now dsn.xml <timestamp>, epoch milliseconds)."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "REVISION": {
+                            "type": "string",
+                            "description": "Upstream version the proxy last saw, per REVISION_KIND, e.g. a git\ncommit SHA.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ETAG": {
+                            "type": "string",
+                            "description": "HTTP ETag of the last probe response, verbatim; the validator of the\nnext conditional probe.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAST_MODIFIED": {
+                            "type": "string",
+                            "description": "HTTP Last-Modified of the last probe response, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UPSTREAM_UPDATED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the upstream last changed (Unix ms, UTC); 0 = not known.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "LAST_CHECKED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When the proxy last probed the upstream (Unix ms, UTC); 0 = never.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "REFRESH_CADENCE_S": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Seconds between the proxy's probes of the upstream; 0 = not scheduled.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/dsrStatus",
+                            "description": "Health of the upstream as of LAST_CHECKED_AT_MS.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Not probed yet."
+                                },
+                                "OK": {
+                                    "value": 1,
+                                    "description": "The last probe succeeded."
+                                },
+                                "DEGRADED": {
+                                    "value": 2,
+                                    "description": "The upstream answered, but a resource of it failed or answered stale."
+                                },
+                                "DOWN": {
+                                    "value": 3,
+                                    "description": "The last probe failed; LAST_ERROR says how."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "LAST_ERROR": {
+                            "type": "string",
+                            "description": "Message of the most recent failed probe or pass-through upstream\nrequest; empty when none.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAST_ERROR_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "When LAST_ERROR occurred (Unix ms, UTC); 0 = none.",
+                            "x-flatbuffer-type": "int64"
+                        },
+                        "RATE_LIMIT_PER_MIN": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Most upstream requests per minute the proxy makes to this source; 0 = no\nlimit applied.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "MAX_RECORDS_PER_RESPONSE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Most records the proxy returns in one $QRP page; 0 = no limit beyond\nthe request's LIMIT.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "LISTING_ID": {
+                            "type": "string",
+                            "description": "$STF.LISTING_ID of the listing that sells access to this source; empty\nwhen access is open.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SOURCE_ID"
+                    ],
                     "additionalProperties": false
                 },
                 "DSS": {
@@ -519855,6 +520599,9 @@
                                 },
                                 "XRC": {
                                     "value": 331
+                                },
+                                "DSR": {
+                                    "value": 332
                                 }
                             },
                             "x-flatbuffer-default": "NONE"
@@ -539842,6 +540589,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -554324,6 +555076,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -634987,6 +635744,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -646285,6 +647047,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -660821,6 +661588,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -707783,6 +708555,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -773127,6 +773904,11 @@
                             "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "STATUS_TIME": {
+                            "type": "string",
+                            "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false

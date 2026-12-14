@@ -356,6 +356,22 @@ class LKS : Table() {
             val o = __offset(62)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Time at which LINK_STATE and the per-direction values of this record were
+     * observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+     * timestamp, the same value as $SEN.STATUS_TIME
+     */
+    val statusTime : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val statusTimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun statusTimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLKS(_bb: ByteBuffer): LKS = getRootAsLKS(_bb, LKS())
@@ -364,8 +380,8 @@ class LKS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LKSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LKS")
-        fun createLKS(builder: FlatBufferBuilder, idOffset: Int, idOnOrbit1Offset: Int, satNo1: UInt, idOnOrbit2Offset: Int, satNo2: UInt, constellationOffset: Int, linkNameOffset: Int, linkType: Byte, linkState: Byte, bandOffset: Int, linkStartTimeOffset: Int, linkStopTimeOffset: Int, idBeam1Offset: Int, endPoint1NameOffset: Int, endPoint1Lat: Double, endPoint1Lon: Double, idBeam2Offset: Int, endPoint2NameOffset: Int, endPoint2Lat: Double, endPoint2Lon: Double, dataRate1To2: Double, dataRate2To1: Double, sysCapOffset: Int, opsCapOffset: Int, signalType1To2: Byte, signalType2To1: Byte, frequency1To2Hz: Double, frequency2To1Hz: Double, transmitPower1To2Kw: Double, receivedPower2To1Dbm: Double) : Int {
-            builder.startTable(30)
+        fun createLKS(builder: FlatBufferBuilder, idOffset: Int, idOnOrbit1Offset: Int, satNo1: UInt, idOnOrbit2Offset: Int, satNo2: UInt, constellationOffset: Int, linkNameOffset: Int, linkType: Byte, linkState: Byte, bandOffset: Int, linkStartTimeOffset: Int, linkStopTimeOffset: Int, idBeam1Offset: Int, endPoint1NameOffset: Int, endPoint1Lat: Double, endPoint1Lon: Double, idBeam2Offset: Int, endPoint2NameOffset: Int, endPoint2Lat: Double, endPoint2Lon: Double, dataRate1To2: Double, dataRate2To1: Double, sysCapOffset: Int, opsCapOffset: Int, signalType1To2: Byte, signalType2To1: Byte, frequency1To2Hz: Double, frequency2To1Hz: Double, transmitPower1To2Kw: Double, receivedPower2To1Dbm: Double, statusTimeOffset: Int) : Int {
+            builder.startTable(31)
             addRECEIVEDPOWER2TO1DBM(builder, receivedPower2To1Dbm)
             addTRANSMITPOWER1TO2KW(builder, transmitPower1To2Kw)
             addFREQUENCY2TO1HZ(builder, frequency2To1Hz)
@@ -376,6 +392,7 @@ class LKS : Table() {
             addENDPOINT2LAT(builder, endPoint2Lat)
             addENDPOINT1LON(builder, endPoint1Lon)
             addENDPOINT1LAT(builder, endPoint1Lat)
+            addSTATUSTIME(builder, statusTimeOffset)
             addOPSCAP(builder, opsCapOffset)
             addSYSCAP(builder, sysCapOffset)
             addENDPOINT2NAME(builder, endPoint2NameOffset)
@@ -398,7 +415,7 @@ class LKS : Table() {
             addLINKTYPE(builder, linkType)
             return endLKS(builder)
         }
-        fun startLKS(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startLKS(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDONORBIT1(builder: FlatBufferBuilder, idOnOrbit1: Int) = builder.addOffset(1, idOnOrbit1, 0)
         fun addSATNO1(builder: FlatBufferBuilder, satNo1: UInt) = builder.addInt(2, satNo1.toInt(), 0)
@@ -429,6 +446,7 @@ class LKS : Table() {
         fun addFREQUENCY2TO1HZ(builder: FlatBufferBuilder, frequency2To1Hz: Double) = builder.addDouble(27, frequency2To1Hz, Double.NaN)
         fun addTRANSMITPOWER1TO2KW(builder: FlatBufferBuilder, transmitPower1To2Kw: Double) = builder.addDouble(28, transmitPower1To2Kw, Double.NaN)
         fun addRECEIVEDPOWER2TO1DBM(builder: FlatBufferBuilder, receivedPower2To1Dbm: Double) = builder.addDouble(29, receivedPower2To1Dbm, Double.NaN)
+        fun addSTATUSTIME(builder: FlatBufferBuilder, statusTime: Int) = builder.addOffset(30, statusTime, 0)
         fun endLKS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

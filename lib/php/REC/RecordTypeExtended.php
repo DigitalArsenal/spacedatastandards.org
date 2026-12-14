@@ -87,6 +87,7 @@ class RecordTypeExtended
     const WXA = 329;
     const MLS = 330;
     const XRC = 331;
+    const DSR = 332;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -166,6 +167,7 @@ class RecordTypeExtended
         RecordTypeExtended::WXA=>"WXA",
         RecordTypeExtended::MLS=>"MLS",
         RecordTypeExtended::XRC=>"XRC",
+        RecordTypeExtended::DSR=>"DSR",
     );
 
     public static function Name($e)
