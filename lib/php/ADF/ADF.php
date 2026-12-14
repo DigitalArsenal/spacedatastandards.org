@@ -600,22 +600,42 @@ class ADF extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Follow-ups and corrections attached to this finding, in source order.
+    /**
+     * @returnVectorOffset
+     */
+    public function getFOLLOW_UPS($j)
+    {
+        $o = $this->__offset(122);
+        $obj = new ADFFollowUp();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFOLLOW_UPSLength()
+    {
+        $o = $this->__offset(122);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startADF(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(59);
+        $builder->StartObject(60);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ADF
      */
-    public static function createADF(FlatBufferBuilder $builder, $ID, $NAME, $SHORT_DESCRIPTION, $SUBTITLE, $CLAIM, $CLAIM_KIND, $CLAIM_TYPE_TEXT, $LIFECYCLE_STATUS, $STATUS_TEXT, $KIND, $MOVING, $KNOWN_HOST, $BATCH_COUNT, $VIEWER_KIND, $RA_DEG, $DEC_DEG, $HAS_COORDS, $EPOCH_MJD, $HAS_EPOCH_MJD, $DISCOVERER, $DISCOVERED_DATE, $OBSERVED_BY, $MEASURED_BY, $FOUND_BY, $SURVEY, $DATA_RELEASE, $USAGE_RULES, $KNOWN_CHECK_DATE, $KNOWN_CHECK_RESULT, $REPORTED_TO, $REGISTRY_NAME, $SOURCE_REPO, $SOURCE_URL, $PREVIEW_URL, $PR_NUMBER, $COMMIT_SHA, $CONTENT_SHA256, $PUBLISHED_AT_MS, $REPRODUCE_COMMAND, $REPRODUCE_REPO, $DATA_INPUTS, $EVIDENCE, $MEASURED, $INFERRED, $CONFIDENCE, $LEFT_OUT, $OPEN_QUESTIONS, $CORRECTIONS, $DISCOVERER_HANDLES, $IDENTIFIERS, $KNOWN_CHECK_SOURCES, $SUMMARY_ROWS, $ORBIT, $VIEWER_DATA, $IMAGES, $REPRODUCE_FILES, $VETTING_CHECKS, $HARD_ERRORS, $PROVENANCE)
+    public static function createADF(FlatBufferBuilder $builder, $ID, $NAME, $SHORT_DESCRIPTION, $SUBTITLE, $CLAIM, $CLAIM_KIND, $CLAIM_TYPE_TEXT, $LIFECYCLE_STATUS, $STATUS_TEXT, $KIND, $MOVING, $KNOWN_HOST, $BATCH_COUNT, $VIEWER_KIND, $RA_DEG, $DEC_DEG, $HAS_COORDS, $EPOCH_MJD, $HAS_EPOCH_MJD, $DISCOVERER, $DISCOVERED_DATE, $OBSERVED_BY, $MEASURED_BY, $FOUND_BY, $SURVEY, $DATA_RELEASE, $USAGE_RULES, $KNOWN_CHECK_DATE, $KNOWN_CHECK_RESULT, $REPORTED_TO, $REGISTRY_NAME, $SOURCE_REPO, $SOURCE_URL, $PREVIEW_URL, $PR_NUMBER, $COMMIT_SHA, $CONTENT_SHA256, $PUBLISHED_AT_MS, $REPRODUCE_COMMAND, $REPRODUCE_REPO, $DATA_INPUTS, $EVIDENCE, $MEASURED, $INFERRED, $CONFIDENCE, $LEFT_OUT, $OPEN_QUESTIONS, $CORRECTIONS, $DISCOVERER_HANDLES, $IDENTIFIERS, $KNOWN_CHECK_SOURCES, $SUMMARY_ROWS, $ORBIT, $VIEWER_DATA, $IMAGES, $REPRODUCE_FILES, $VETTING_CHECKS, $HARD_ERRORS, $PROVENANCE, $FOLLOW_UPS)
     {
-        $builder->startObject(59);
+        $builder->startObject(60);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addSHORT_DESCRIPTION($builder, $SHORT_DESCRIPTION);
@@ -675,6 +695,7 @@ class ADF extends Table
         self::addVETTING_CHECKS($builder, $VETTING_CHECKS);
         self::addHARD_ERRORS($builder, $HARD_ERRORS);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addFOLLOW_UPS($builder, $FOLLOW_UPS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -1460,6 +1481,40 @@ class ADF extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(58, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFOLLOW_UPS(FlatBufferBuilder $builder, $FOLLOW_UPS)
+    {
+        $builder->addOffsetX(59, $FOLLOW_UPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFOLLOW_UPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFOLLOW_UPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

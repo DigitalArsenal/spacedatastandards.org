@@ -1,5 +1,5 @@
-// Hash: 1216bcacdf4f5fe221a51d739e52293f706955b79deea26b644b09783fc432c6
-// Version: 1.324.1
+// Hash: 048dd91adb7d6f1184a60e7743e3176964ad79daceff1918fbb4ba16db85eab7
+// Version: 1.324.2
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Astronomical Discovery Finding (ADF)
@@ -84,6 +84,27 @@ enum adfCheckResult : byte {
   UNAVAILABLE = 6,
   /// Check intentionally skipped for this finding class or offline mode.
   SKIPPED = 7
+}
+
+/// Kind of a follow-up attached to an existing finding, as the source names it
+/// (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+enum adfFollowUpKind : byte {
+  /// Follow-up kind not stated, or a kind not listed here (see KIND_TEXT).
+  UNSPECIFIED = 0,
+  /// Further observation or analysis of the parent finding (source kind "follow-up").
+  FOLLOW_UP = 1,
+  /// Correction of a claim in the parent finding (source kind "correction").
+  CORRECTION = 2,
+  /// Independent audit of the parent finding's data and method (source kind "audit").
+  AUDIT = 3,
+  /// Short note on the parent finding (source kind "note").
+  NOTE = 4,
+  /// Earlier archival detection of the parent finding's object (source kind "precovery").
+  PRECOVERY = 5,
+  /// Refutation of the parent finding's claim (source kind "refutation").
+  REFUTATION = 6,
+  /// Refined measurement or model of the parent finding (source kind "refinement").
+  REFINEMENT = 7
 }
 
 /// Compact key/value display row on a finding ledger card.
@@ -274,6 +295,62 @@ table ADFVettingCheck {
   DETAIL: string;
 }
 
+/// Follow-up or correction attached to an existing finding without editing it
+/// (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+/// fields precede vector and nested table fields so FlatSQL projects them.
+table ADFFollowUp {
+  /// ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+  PARENT_ID: string;
+  /// Unique lowercase slug of this follow-up under its parent.
+  ID: string;
+  /// Concise headline of the follow-up, audit, or refinement.
+  TITLE: string;
+  /// Structured follow-up kind.
+  KIND: adfFollowUpKind = UNSPECIFIED;
+  /// Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+  KIND_TEXT: string;
+  /// Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+  AUTHOR: string;
+  /// UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+  DATE: string;
+  /// One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+  SUMMARY: string;
+  /// Optional external repository, notebook, or paper URL holding the full reproduction.
+  REPO: string;
+  /// Command line that reproduces the follow-up's calculation.
+  REPRODUCE_COMMAND: string;
+  /// Description of the public archive or TAP query inputs the follow-up used.
+  DATA_INPUTS: string;
+  /// Credit: telescope / observatory / team that acquired the follow-up's data.
+  OBSERVED_BY: string;
+  /// Credit: pipeline or person who reduced the follow-up's measurements.
+  MEASURED_BY: string;
+  /// Credit: person(s) credited with the follow-up's result.
+  FOUND_BY: string;
+  /// Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+  REPORTED_TO: string;
+  /// ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+  RA_DEG: double;
+  /// ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+  DEC_DEG: double;
+  /// True when RA_DEG and DEC_DEG are populated.
+  HAS_COORDS: bool = false;
+  /// True when the author has retracted this follow-up (kept, never deleted).
+  WITHDRAWN: bool = false;
+  /// Markdown body of the follow-up after its front matter (e.g., its Findings section).
+  BODY: string;
+  /// Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+  AUTHOR_HANDLES: [string];
+  /// Compact label/value evidence rows shown in the follow-up ledger.
+  EVIDENCE: [ADFSummaryRow];
+  /// Attached reproduction scripts and derived tables.
+  REPRODUCE: [ADFReproFile];
+  /// Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+  PLOT: ADFViewerData;
+  /// Sky cutouts and figures for the follow-up.
+  IMAGES: [ADFMediaRef];
+}
+
 /// Astronomical Discovery Finding (ADF)
 table ADF {
   /// Stable lowercase slug identifier (e.g., "2017-ht119", "gaia-bh-4041396").
@@ -394,6 +471,8 @@ table ADF {
   HARD_ERRORS: [string];
   /// Per-record source, provider, software, license terms, and lineage.
   PROVENANCE: PVN;
+  /// Follow-ups and corrections attached to this finding, in source order.
+  FOLLOW_UPS: [ADFFollowUp];
 }
 
 table ADFCOLLECTION {

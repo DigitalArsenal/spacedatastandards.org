@@ -45,6 +45,9 @@ struct ADFReproFileBuilder;
 struct ADFVettingCheck;
 struct ADFVettingCheckBuilder;
 
+struct ADFFollowUp;
+struct ADFFollowUpBuilder;
+
 struct ADF;
 struct ADFBuilder;
 
@@ -269,6 +272,64 @@ inline const char *EnumNameadfCheckResult(adfCheckResult e) {
   if (::flatbuffers::IsOutRange(e, adfCheckResult_UNSPECIFIED, adfCheckResult_SKIPPED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesadfCheckResult()[index];
+}
+
+/// Kind of a follow-up attached to an existing finding, as the source names it
+/// (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+enum adfFollowUpKind : int8_t {
+  /// Follow-up kind not stated, or a kind not listed here (see KIND_TEXT).
+  adfFollowUpKind_UNSPECIFIED = 0,
+  /// Further observation or analysis of the parent finding (source kind "follow-up").
+  adfFollowUpKind_FOLLOW_UP = 1,
+  /// Correction of a claim in the parent finding (source kind "correction").
+  adfFollowUpKind_CORRECTION = 2,
+  /// Independent audit of the parent finding's data and method (source kind "audit").
+  adfFollowUpKind_AUDIT = 3,
+  /// Short note on the parent finding (source kind "note").
+  adfFollowUpKind_NOTE = 4,
+  /// Earlier archival detection of the parent finding's object (source kind "precovery").
+  adfFollowUpKind_PRECOVERY = 5,
+  /// Refutation of the parent finding's claim (source kind "refutation").
+  adfFollowUpKind_REFUTATION = 6,
+  /// Refined measurement or model of the parent finding (source kind "refinement").
+  adfFollowUpKind_REFINEMENT = 7,
+  adfFollowUpKind_MIN = adfFollowUpKind_UNSPECIFIED,
+  adfFollowUpKind_MAX = adfFollowUpKind_REFINEMENT
+};
+
+inline const adfFollowUpKind (&EnumValuesadfFollowUpKind())[8] {
+  static const adfFollowUpKind values[] = {
+    adfFollowUpKind_UNSPECIFIED,
+    adfFollowUpKind_FOLLOW_UP,
+    adfFollowUpKind_CORRECTION,
+    adfFollowUpKind_AUDIT,
+    adfFollowUpKind_NOTE,
+    adfFollowUpKind_PRECOVERY,
+    adfFollowUpKind_REFUTATION,
+    adfFollowUpKind_REFINEMENT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesadfFollowUpKind() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "FOLLOW_UP",
+    "CORRECTION",
+    "AUDIT",
+    "NOTE",
+    "PRECOVERY",
+    "REFUTATION",
+    "REFINEMENT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameadfFollowUpKind(adfFollowUpKind e) {
+  if (::flatbuffers::IsOutRange(e, adfFollowUpKind_UNSPECIFIED, adfFollowUpKind_REFINEMENT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesadfFollowUpKind()[index];
 }
 
 /// Compact key/value display row on a finding ledger card.
@@ -1704,6 +1765,415 @@ inline ::flatbuffers::Offset<ADFVettingCheck> CreateADFVettingCheckDirect(
       DETAIL__);
 }
 
+/// Follow-up or correction attached to an existing finding without editing it
+/// (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+/// fields precede vector and nested table fields so FlatSQL projects them.
+struct ADFFollowUp FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFFollowUpBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PARENT_ID = 4,
+    VT_ID = 6,
+    VT_TITLE = 8,
+    VT_KIND = 10,
+    VT_KIND_TEXT = 12,
+    VT_AUTHOR = 14,
+    VT_DATE = 16,
+    VT_SUMMARY = 18,
+    VT_REPO = 20,
+    VT_REPRODUCE_COMMAND = 22,
+    VT_DATA_INPUTS = 24,
+    VT_OBSERVED_BY = 26,
+    VT_MEASURED_BY = 28,
+    VT_FOUND_BY = 30,
+    VT_REPORTED_TO = 32,
+    VT_RA_DEG = 34,
+    VT_DEC_DEG = 36,
+    VT_HAS_COORDS = 38,
+    VT_WITHDRAWN = 40,
+    VT_BODY = 42,
+    VT_AUTHOR_HANDLES = 44,
+    VT_EVIDENCE = 46,
+    VT_REPRODUCE = 48,
+    VT_PLOT = 50,
+    VT_IMAGES = 52
+  };
+  /// ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+  const ::flatbuffers::String *PARENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_ID);
+  }
+  /// Unique lowercase slug of this follow-up under its parent.
+  const ::flatbuffers::String *ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ID);
+  }
+  /// Concise headline of the follow-up, audit, or refinement.
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Structured follow-up kind.
+  adfFollowUpKind KIND() const {
+    return static_cast<adfFollowUpKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+  const ::flatbuffers::String *KIND_TEXT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_KIND_TEXT);
+  }
+  /// Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+  const ::flatbuffers::String *AUTHOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AUTHOR);
+  }
+  /// UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+  const ::flatbuffers::String *DATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DATE);
+  }
+  /// One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+  const ::flatbuffers::String *SUMMARY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUMMARY);
+  }
+  /// Optional external repository, notebook, or paper URL holding the full reproduction.
+  const ::flatbuffers::String *REPO() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REPO);
+  }
+  /// Command line that reproduces the follow-up's calculation.
+  const ::flatbuffers::String *REPRODUCE_COMMAND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REPRODUCE_COMMAND);
+  }
+  /// Description of the public archive or TAP query inputs the follow-up used.
+  const ::flatbuffers::String *DATA_INPUTS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DATA_INPUTS);
+  }
+  /// Credit: telescope / observatory / team that acquired the follow-up's data.
+  const ::flatbuffers::String *OBSERVED_BY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVED_BY);
+  }
+  /// Credit: pipeline or person who reduced the follow-up's measurements.
+  const ::flatbuffers::String *MEASURED_BY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MEASURED_BY);
+  }
+  /// Credit: person(s) credited with the follow-up's result.
+  const ::flatbuffers::String *FOUND_BY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FOUND_BY);
+  }
+  /// Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+  const ::flatbuffers::String *REPORTED_TO() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REPORTED_TO);
+  }
+  /// ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+  double RA_DEG() const {
+    return GetField<double>(VT_RA_DEG, 0.0);
+  }
+  /// ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+  double DEC_DEG() const {
+    return GetField<double>(VT_DEC_DEG, 0.0);
+  }
+  /// True when RA_DEG and DEC_DEG are populated.
+  bool HAS_COORDS() const {
+    return GetField<uint8_t>(VT_HAS_COORDS, 0) != 0;
+  }
+  /// True when the author has retracted this follow-up (kept, never deleted).
+  bool WITHDRAWN() const {
+    return GetField<uint8_t>(VT_WITHDRAWN, 0) != 0;
+  }
+  /// Markdown body of the follow-up after its front matter (e.g., its Findings section).
+  const ::flatbuffers::String *BODY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BODY);
+  }
+  /// Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *AUTHOR_HANDLES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_AUTHOR_HANDLES);
+  }
+  /// Compact label/value evidence rows shown in the follow-up ledger.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFSummaryRow>> *EVIDENCE() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFSummaryRow>> *>(VT_EVIDENCE);
+  }
+  /// Attached reproduction scripts and derived tables.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>> *REPRODUCE() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>> *>(VT_REPRODUCE);
+  }
+  /// Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+  const ADFViewerData *PLOT() const {
+    return GetPointer<const ADFViewerData *>(VT_PLOT);
+  }
+  /// Sky cutouts and figures for the follow-up.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>> *IMAGES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>> *>(VT_IMAGES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PARENT_ID) &&
+           verifier.VerifyString(PARENT_ID()) &&
+           VerifyOffset(verifier, VT_ID) &&
+           verifier.VerifyString(ID()) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_KIND_TEXT) &&
+           verifier.VerifyString(KIND_TEXT()) &&
+           VerifyOffset(verifier, VT_AUTHOR) &&
+           verifier.VerifyString(AUTHOR()) &&
+           VerifyOffset(verifier, VT_DATE) &&
+           verifier.VerifyString(DATE()) &&
+           VerifyOffset(verifier, VT_SUMMARY) &&
+           verifier.VerifyString(SUMMARY()) &&
+           VerifyOffset(verifier, VT_REPO) &&
+           verifier.VerifyString(REPO()) &&
+           VerifyOffset(verifier, VT_REPRODUCE_COMMAND) &&
+           verifier.VerifyString(REPRODUCE_COMMAND()) &&
+           VerifyOffset(verifier, VT_DATA_INPUTS) &&
+           verifier.VerifyString(DATA_INPUTS()) &&
+           VerifyOffset(verifier, VT_OBSERVED_BY) &&
+           verifier.VerifyString(OBSERVED_BY()) &&
+           VerifyOffset(verifier, VT_MEASURED_BY) &&
+           verifier.VerifyString(MEASURED_BY()) &&
+           VerifyOffset(verifier, VT_FOUND_BY) &&
+           verifier.VerifyString(FOUND_BY()) &&
+           VerifyOffset(verifier, VT_REPORTED_TO) &&
+           verifier.VerifyString(REPORTED_TO()) &&
+           VerifyField<double>(verifier, VT_RA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DEC_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_COORDS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_WITHDRAWN, 1) &&
+           VerifyOffset(verifier, VT_BODY) &&
+           verifier.VerifyString(BODY()) &&
+           VerifyOffset(verifier, VT_AUTHOR_HANDLES) &&
+           verifier.VerifyVector(AUTHOR_HANDLES()) &&
+           verifier.VerifyVectorOfStrings(AUTHOR_HANDLES()) &&
+           VerifyOffset(verifier, VT_EVIDENCE) &&
+           verifier.VerifyVector(EVIDENCE()) &&
+           verifier.VerifyVectorOfTables(EVIDENCE()) &&
+           VerifyOffset(verifier, VT_REPRODUCE) &&
+           verifier.VerifyVector(REPRODUCE()) &&
+           verifier.VerifyVectorOfTables(REPRODUCE()) &&
+           VerifyOffset(verifier, VT_PLOT) &&
+           verifier.VerifyTable(PLOT()) &&
+           VerifyOffset(verifier, VT_IMAGES) &&
+           verifier.VerifyVector(IMAGES()) &&
+           verifier.VerifyVectorOfTables(IMAGES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFFollowUpBuilder {
+  typedef ADFFollowUp Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PARENT_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_ID) {
+    fbb_.AddOffset(ADFFollowUp::VT_PARENT_ID, PARENT_ID);
+  }
+  void add_ID(::flatbuffers::Offset<::flatbuffers::String> ID) {
+    fbb_.AddOffset(ADFFollowUp::VT_ID, ID);
+  }
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(ADFFollowUp::VT_TITLE, TITLE);
+  }
+  void add_KIND(adfFollowUpKind KIND) {
+    fbb_.AddElement<int8_t>(ADFFollowUp::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_KIND_TEXT(::flatbuffers::Offset<::flatbuffers::String> KIND_TEXT) {
+    fbb_.AddOffset(ADFFollowUp::VT_KIND_TEXT, KIND_TEXT);
+  }
+  void add_AUTHOR(::flatbuffers::Offset<::flatbuffers::String> AUTHOR) {
+    fbb_.AddOffset(ADFFollowUp::VT_AUTHOR, AUTHOR);
+  }
+  void add_DATE(::flatbuffers::Offset<::flatbuffers::String> DATE) {
+    fbb_.AddOffset(ADFFollowUp::VT_DATE, DATE);
+  }
+  void add_SUMMARY(::flatbuffers::Offset<::flatbuffers::String> SUMMARY) {
+    fbb_.AddOffset(ADFFollowUp::VT_SUMMARY, SUMMARY);
+  }
+  void add_REPO(::flatbuffers::Offset<::flatbuffers::String> REPO) {
+    fbb_.AddOffset(ADFFollowUp::VT_REPO, REPO);
+  }
+  void add_REPRODUCE_COMMAND(::flatbuffers::Offset<::flatbuffers::String> REPRODUCE_COMMAND) {
+    fbb_.AddOffset(ADFFollowUp::VT_REPRODUCE_COMMAND, REPRODUCE_COMMAND);
+  }
+  void add_DATA_INPUTS(::flatbuffers::Offset<::flatbuffers::String> DATA_INPUTS) {
+    fbb_.AddOffset(ADFFollowUp::VT_DATA_INPUTS, DATA_INPUTS);
+  }
+  void add_OBSERVED_BY(::flatbuffers::Offset<::flatbuffers::String> OBSERVED_BY) {
+    fbb_.AddOffset(ADFFollowUp::VT_OBSERVED_BY, OBSERVED_BY);
+  }
+  void add_MEASURED_BY(::flatbuffers::Offset<::flatbuffers::String> MEASURED_BY) {
+    fbb_.AddOffset(ADFFollowUp::VT_MEASURED_BY, MEASURED_BY);
+  }
+  void add_FOUND_BY(::flatbuffers::Offset<::flatbuffers::String> FOUND_BY) {
+    fbb_.AddOffset(ADFFollowUp::VT_FOUND_BY, FOUND_BY);
+  }
+  void add_REPORTED_TO(::flatbuffers::Offset<::flatbuffers::String> REPORTED_TO) {
+    fbb_.AddOffset(ADFFollowUp::VT_REPORTED_TO, REPORTED_TO);
+  }
+  void add_RA_DEG(double RA_DEG) {
+    fbb_.AddElement<double>(ADFFollowUp::VT_RA_DEG, RA_DEG, 0.0);
+  }
+  void add_DEC_DEG(double DEC_DEG) {
+    fbb_.AddElement<double>(ADFFollowUp::VT_DEC_DEG, DEC_DEG, 0.0);
+  }
+  void add_HAS_COORDS(bool HAS_COORDS) {
+    fbb_.AddElement<uint8_t>(ADFFollowUp::VT_HAS_COORDS, static_cast<uint8_t>(HAS_COORDS), 0);
+  }
+  void add_WITHDRAWN(bool WITHDRAWN) {
+    fbb_.AddElement<uint8_t>(ADFFollowUp::VT_WITHDRAWN, static_cast<uint8_t>(WITHDRAWN), 0);
+  }
+  void add_BODY(::flatbuffers::Offset<::flatbuffers::String> BODY) {
+    fbb_.AddOffset(ADFFollowUp::VT_BODY, BODY);
+  }
+  void add_AUTHOR_HANDLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> AUTHOR_HANDLES) {
+    fbb_.AddOffset(ADFFollowUp::VT_AUTHOR_HANDLES, AUTHOR_HANDLES);
+  }
+  void add_EVIDENCE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFSummaryRow>>> EVIDENCE) {
+    fbb_.AddOffset(ADFFollowUp::VT_EVIDENCE, EVIDENCE);
+  }
+  void add_REPRODUCE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>>> REPRODUCE) {
+    fbb_.AddOffset(ADFFollowUp::VT_REPRODUCE, REPRODUCE);
+  }
+  void add_PLOT(::flatbuffers::Offset<ADFViewerData> PLOT) {
+    fbb_.AddOffset(ADFFollowUp::VT_PLOT, PLOT);
+  }
+  void add_IMAGES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>>> IMAGES) {
+    fbb_.AddOffset(ADFFollowUp::VT_IMAGES, IMAGES);
+  }
+  explicit ADFFollowUpBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFFollowUp> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFFollowUp>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFFollowUp> CreateADFFollowUp(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    adfFollowUpKind KIND = adfFollowUpKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> KIND_TEXT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AUTHOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SUMMARY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REPO = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REPRODUCE_COMMAND = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DATA_INPUTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVED_BY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MEASURED_BY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FOUND_BY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REPORTED_TO = 0,
+    double RA_DEG = 0.0,
+    double DEC_DEG = 0.0,
+    bool HAS_COORDS = false,
+    bool WITHDRAWN = false,
+    ::flatbuffers::Offset<::flatbuffers::String> BODY = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> AUTHOR_HANDLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFSummaryRow>>> EVIDENCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>>> REPRODUCE = 0,
+    ::flatbuffers::Offset<ADFViewerData> PLOT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>>> IMAGES = 0) {
+  ADFFollowUpBuilder builder_(_fbb);
+  builder_.add_DEC_DEG(DEC_DEG);
+  builder_.add_RA_DEG(RA_DEG);
+  builder_.add_IMAGES(IMAGES);
+  builder_.add_PLOT(PLOT);
+  builder_.add_REPRODUCE(REPRODUCE);
+  builder_.add_EVIDENCE(EVIDENCE);
+  builder_.add_AUTHOR_HANDLES(AUTHOR_HANDLES);
+  builder_.add_BODY(BODY);
+  builder_.add_REPORTED_TO(REPORTED_TO);
+  builder_.add_FOUND_BY(FOUND_BY);
+  builder_.add_MEASURED_BY(MEASURED_BY);
+  builder_.add_OBSERVED_BY(OBSERVED_BY);
+  builder_.add_DATA_INPUTS(DATA_INPUTS);
+  builder_.add_REPRODUCE_COMMAND(REPRODUCE_COMMAND);
+  builder_.add_REPO(REPO);
+  builder_.add_SUMMARY(SUMMARY);
+  builder_.add_DATE(DATE);
+  builder_.add_AUTHOR(AUTHOR);
+  builder_.add_KIND_TEXT(KIND_TEXT);
+  builder_.add_TITLE(TITLE);
+  builder_.add_ID(ID);
+  builder_.add_PARENT_ID(PARENT_ID);
+  builder_.add_WITHDRAWN(WITHDRAWN);
+  builder_.add_HAS_COORDS(HAS_COORDS);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFFollowUp> CreateADFFollowUpDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PARENT_ID = nullptr,
+    const char *ID = nullptr,
+    const char *TITLE = nullptr,
+    adfFollowUpKind KIND = adfFollowUpKind_UNSPECIFIED,
+    const char *KIND_TEXT = nullptr,
+    const char *AUTHOR = nullptr,
+    const char *DATE = nullptr,
+    const char *SUMMARY = nullptr,
+    const char *REPO = nullptr,
+    const char *REPRODUCE_COMMAND = nullptr,
+    const char *DATA_INPUTS = nullptr,
+    const char *OBSERVED_BY = nullptr,
+    const char *MEASURED_BY = nullptr,
+    const char *FOUND_BY = nullptr,
+    const char *REPORTED_TO = nullptr,
+    double RA_DEG = 0.0,
+    double DEC_DEG = 0.0,
+    bool HAS_COORDS = false,
+    bool WITHDRAWN = false,
+    const char *BODY = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *AUTHOR_HANDLES = nullptr,
+    const std::vector<::flatbuffers::Offset<ADFSummaryRow>> *EVIDENCE = nullptr,
+    const std::vector<::flatbuffers::Offset<ADFReproFile>> *REPRODUCE = nullptr,
+    ::flatbuffers::Offset<ADFViewerData> PLOT = 0,
+    const std::vector<::flatbuffers::Offset<ADFMediaRef>> *IMAGES = nullptr) {
+  auto PARENT_ID__ = PARENT_ID ? _fbb.CreateString(PARENT_ID) : 0;
+  auto ID__ = ID ? _fbb.CreateString(ID) : 0;
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto KIND_TEXT__ = KIND_TEXT ? _fbb.CreateString(KIND_TEXT) : 0;
+  auto AUTHOR__ = AUTHOR ? _fbb.CreateString(AUTHOR) : 0;
+  auto DATE__ = DATE ? _fbb.CreateString(DATE) : 0;
+  auto SUMMARY__ = SUMMARY ? _fbb.CreateString(SUMMARY) : 0;
+  auto REPO__ = REPO ? _fbb.CreateString(REPO) : 0;
+  auto REPRODUCE_COMMAND__ = REPRODUCE_COMMAND ? _fbb.CreateString(REPRODUCE_COMMAND) : 0;
+  auto DATA_INPUTS__ = DATA_INPUTS ? _fbb.CreateString(DATA_INPUTS) : 0;
+  auto OBSERVED_BY__ = OBSERVED_BY ? _fbb.CreateString(OBSERVED_BY) : 0;
+  auto MEASURED_BY__ = MEASURED_BY ? _fbb.CreateString(MEASURED_BY) : 0;
+  auto FOUND_BY__ = FOUND_BY ? _fbb.CreateString(FOUND_BY) : 0;
+  auto REPORTED_TO__ = REPORTED_TO ? _fbb.CreateString(REPORTED_TO) : 0;
+  auto BODY__ = BODY ? _fbb.CreateString(BODY) : 0;
+  auto AUTHOR_HANDLES__ = AUTHOR_HANDLES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*AUTHOR_HANDLES) : 0;
+  auto EVIDENCE__ = EVIDENCE ? _fbb.CreateVector<::flatbuffers::Offset<ADFSummaryRow>>(*EVIDENCE) : 0;
+  auto REPRODUCE__ = REPRODUCE ? _fbb.CreateVector<::flatbuffers::Offset<ADFReproFile>>(*REPRODUCE) : 0;
+  auto IMAGES__ = IMAGES ? _fbb.CreateVector<::flatbuffers::Offset<ADFMediaRef>>(*IMAGES) : 0;
+  return CreateADFFollowUp(
+      _fbb,
+      PARENT_ID__,
+      ID__,
+      TITLE__,
+      KIND,
+      KIND_TEXT__,
+      AUTHOR__,
+      DATE__,
+      SUMMARY__,
+      REPO__,
+      REPRODUCE_COMMAND__,
+      DATA_INPUTS__,
+      OBSERVED_BY__,
+      MEASURED_BY__,
+      FOUND_BY__,
+      REPORTED_TO__,
+      RA_DEG,
+      DEC_DEG,
+      HAS_COORDS,
+      WITHDRAWN,
+      BODY__,
+      AUTHOR_HANDLES__,
+      EVIDENCE__,
+      REPRODUCE__,
+      PLOT,
+      IMAGES__);
+}
+
 /// Astronomical Discovery Finding (ADF)
 struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ADFBuilder Builder;
@@ -1766,7 +2236,8 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REPRODUCE_FILES = 114,
     VT_VETTING_CHECKS = 116,
     VT_HARD_ERRORS = 118,
-    VT_PROVENANCE = 120
+    VT_PROVENANCE = 120,
+    VT_FOLLOW_UPS = 122
   };
   /// Stable lowercase slug identifier (e.g., "2017-ht119", "gaia-bh-4041396").
   const ::flatbuffers::String *ID() const {
@@ -2004,6 +2475,10 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVN *PROVENANCE() const {
     return GetPointer<const PVN *>(VT_PROVENANCE);
   }
+  /// Follow-ups and corrections attached to this finding, in source order.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFFollowUp>> *FOLLOW_UPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFFollowUp>> *>(VT_FOLLOW_UPS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2120,6 +2595,9 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(HARD_ERRORS()) &&
            VerifyOffset(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_FOLLOW_UPS) &&
+           verifier.VerifyVector(FOLLOW_UPS()) &&
+           verifier.VerifyVectorOfTables(FOLLOW_UPS()) &&
            verifier.EndTable();
   }
 };
@@ -2305,6 +2783,9 @@ struct ADFBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
     fbb_.AddOffset(ADF::VT_PROVENANCE, PROVENANCE);
   }
+  void add_FOLLOW_UPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFFollowUp>>> FOLLOW_UPS) {
+    fbb_.AddOffset(ADF::VT_FOLLOW_UPS, FOLLOW_UPS);
+  }
   explicit ADFBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2377,12 +2858,14 @@ inline ::flatbuffers::Offset<ADF> CreateADF(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>>> REPRODUCE_FILES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFVettingCheck>>> VETTING_CHECKS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HARD_ERRORS = 0,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFFollowUp>>> FOLLOW_UPS = 0) {
   ADFBuilder builder_(_fbb);
   builder_.add_PUBLISHED_AT_MS(PUBLISHED_AT_MS);
   builder_.add_EPOCH_MJD(EPOCH_MJD);
   builder_.add_DEC_DEG(DEC_DEG);
   builder_.add_RA_DEG(RA_DEG);
+  builder_.add_FOLLOW_UPS(FOLLOW_UPS);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_HARD_ERRORS(HARD_ERRORS);
   builder_.add_VETTING_CHECKS(VETTING_CHECKS);
@@ -2501,7 +2984,8 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
     const std::vector<::flatbuffers::Offset<ADFReproFile>> *REPRODUCE_FILES = nullptr,
     const std::vector<::flatbuffers::Offset<ADFVettingCheck>> *VETTING_CHECKS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *HARD_ERRORS = nullptr,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    const std::vector<::flatbuffers::Offset<ADFFollowUp>> *FOLLOW_UPS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto SHORT_DESCRIPTION__ = SHORT_DESCRIPTION ? _fbb.CreateString(SHORT_DESCRIPTION) : 0;
@@ -2545,6 +3029,7 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
   auto REPRODUCE_FILES__ = REPRODUCE_FILES ? _fbb.CreateVector<::flatbuffers::Offset<ADFReproFile>>(*REPRODUCE_FILES) : 0;
   auto VETTING_CHECKS__ = VETTING_CHECKS ? _fbb.CreateVector<::flatbuffers::Offset<ADFVettingCheck>>(*VETTING_CHECKS) : 0;
   auto HARD_ERRORS__ = HARD_ERRORS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*HARD_ERRORS) : 0;
+  auto FOLLOW_UPS__ = FOLLOW_UPS ? _fbb.CreateVector<::flatbuffers::Offset<ADFFollowUp>>(*FOLLOW_UPS) : 0;
   return CreateADF(
       _fbb,
       ID__,
@@ -2605,7 +3090,8 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
       REPRODUCE_FILES__,
       VETTING_CHECKS__,
       HARD_ERRORS__,
-      PROVENANCE);
+      PROVENANCE,
+      FOLLOW_UPS__);
 }
 
 struct ADFCOLLECTION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

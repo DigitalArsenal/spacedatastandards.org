@@ -255,6 +255,55 @@
         }
       }
     },
+    "adfFollowUpKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FOLLOW_UP",
+        "CORRECTION",
+        "AUDIT",
+        "NOTE",
+        "PRECOVERY",
+        "REFUTATION",
+        "REFINEMENT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Follow-up kind not stated, or a kind not listed here (see KIND_TEXT)."
+        },
+        "FOLLOW_UP": {
+          "value": 1,
+          "description": "Further observation or analysis of the parent finding (source kind \"follow-up\")."
+        },
+        "CORRECTION": {
+          "value": 2,
+          "description": "Correction of a claim in the parent finding (source kind \"correction\")."
+        },
+        "AUDIT": {
+          "value": 3,
+          "description": "Independent audit of the parent finding's data and method (source kind \"audit\")."
+        },
+        "NOTE": {
+          "value": 4,
+          "description": "Short note on the parent finding (source kind \"note\")."
+        },
+        "PRECOVERY": {
+          "value": 5,
+          "description": "Earlier archival detection of the parent finding's object (source kind \"precovery\")."
+        },
+        "REFUTATION": {
+          "value": 6,
+          "description": "Refutation of the parent finding's claim (source kind \"refutation\")."
+        },
+        "REFINEMENT": {
+          "value": 7,
+          "description": "Refined measurement or model of the parent finding (source kind \"refinement\")."
+        }
+      }
+    },
     "PVN": {
       "type": "object",
       "description": "Product Provenance",
@@ -900,6 +949,188 @@
       },
       "additionalProperties": false
     },
+    "ADFFollowUp": {
+      "type": "object",
+      "description": "Follow-up or correction attached to an existing finding without editing it\n(Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum\nfields precede vector and nested table fields so FlatSQL projects them.",
+      "properties": {
+        "PARENT_ID": {
+          "type": "string",
+          "description": "ID (ADF.ID) of the existing parent finding this follow-up is attached to.",
+          "x-flatbuffer-type": "string"
+        },
+        "ID": {
+          "type": "string",
+          "description": "Unique lowercase slug of this follow-up under its parent.",
+          "x-flatbuffer-type": "string"
+        },
+        "TITLE": {
+          "type": "string",
+          "description": "Concise headline of the follow-up, audit, or refinement.",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/adfFollowUpKind",
+          "description": "Structured follow-up kind.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Follow-up kind not stated, or a kind not listed here (see KIND_TEXT)."
+            },
+            "FOLLOW_UP": {
+              "value": 1,
+              "description": "Further observation or analysis of the parent finding (source kind \"follow-up\")."
+            },
+            "CORRECTION": {
+              "value": 2,
+              "description": "Correction of a claim in the parent finding (source kind \"correction\")."
+            },
+            "AUDIT": {
+              "value": 3,
+              "description": "Independent audit of the parent finding's data and method (source kind \"audit\")."
+            },
+            "NOTE": {
+              "value": 4,
+              "description": "Short note on the parent finding (source kind \"note\")."
+            },
+            "PRECOVERY": {
+              "value": 5,
+              "description": "Earlier archival detection of the parent finding's object (source kind \"precovery\")."
+            },
+            "REFUTATION": {
+              "value": 6,
+              "description": "Refutation of the parent finding's claim (source kind \"refutation\")."
+            },
+            "REFINEMENT": {
+              "value": 7,
+              "description": "Refined measurement or model of the parent finding (source kind \"refinement\")."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "KIND_TEXT": {
+          "type": "string",
+          "description": "Verbatim kind string preserved from the source document (e.g., \"follow-up\", \"refinement\").",
+          "x-flatbuffer-type": "string"
+        },
+        "AUTHOR": {
+          "type": "string",
+          "description": "Author attribution line with GitHub handle (e.g., \"Name (@github-handle)\"); the handle owns edits.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATE": {
+          "type": "string",
+          "description": "UTC calendar date of the follow-up (ISO YYYY-MM-DD).",
+          "x-flatbuffer-type": "string"
+        },
+        "SUMMARY": {
+          "type": "string",
+          "description": "One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).",
+          "x-flatbuffer-type": "string"
+        },
+        "REPO": {
+          "type": "string",
+          "description": "Optional external repository, notebook, or paper URL holding the full reproduction.",
+          "x-flatbuffer-type": "string"
+        },
+        "REPRODUCE_COMMAND": {
+          "type": "string",
+          "description": "Command line that reproduces the follow-up's calculation.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATA_INPUTS": {
+          "type": "string",
+          "description": "Description of the public archive or TAP query inputs the follow-up used.",
+          "x-flatbuffer-type": "string"
+        },
+        "OBSERVED_BY": {
+          "type": "string",
+          "description": "Credit: telescope / observatory / team that acquired the follow-up's data.",
+          "x-flatbuffer-type": "string"
+        },
+        "MEASURED_BY": {
+          "type": "string",
+          "description": "Credit: pipeline or person who reduced the follow-up's measurements.",
+          "x-flatbuffer-type": "string"
+        },
+        "FOUND_BY": {
+          "type": "string",
+          "description": "Credit: person(s) credited with the follow-up's result.",
+          "x-flatbuffer-type": "string"
+        },
+        "REPORTED_TO": {
+          "type": "string",
+          "description": "Official clearing-house submission status or receipt for the follow-up (\"not yet\", MPC/TNS/VSX ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "RA_DEG": {
+          "type": "number",
+          "description": "ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.",
+          "x-flatbuffer-type": "double"
+        },
+        "DEC_DEG": {
+          "type": "number",
+          "description": "ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_COORDS": {
+          "type": "boolean",
+          "description": "True when RA_DEG and DEC_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "WITHDRAWN": {
+          "type": "boolean",
+          "description": "True when the author has retracted this follow-up (kept, never deleted).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BODY": {
+          "type": "string",
+          "description": "Markdown body of the follow-up after its front matter (e.g., its Findings section).",
+          "x-flatbuffer-type": "string"
+        },
+        "AUTHOR_HANDLES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Lowercase GitHub handles authorized to update this follow-up (source \"github\" list, else extracted from AUTHOR).",
+          "x-flatbuffer-type": "[string]"
+        },
+        "EVIDENCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADFSummaryRow"
+          },
+          "description": "Compact label/value evidence rows shown in the follow-up ledger.",
+          "x-flatbuffer-type": "[ADFSummaryRow]"
+        },
+        "REPRODUCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADFReproFile"
+          },
+          "description": "Attached reproduction scripts and derived tables.",
+          "x-flatbuffer-type": "[ADFReproFile]"
+        },
+        "PLOT": {
+          "$ref": "#/definitions/ADFViewerData",
+          "description": "Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.",
+          "x-flatbuffer-type": "ADFViewerData"
+        },
+        "IMAGES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADFMediaRef"
+          },
+          "description": "Sky cutouts and figures for the follow-up.",
+          "x-flatbuffer-type": "[ADFMediaRef]"
+        }
+      },
+      "additionalProperties": false
+    },
     "ADF": {
       "type": "object",
       "description": "Astronomical Discovery Finding (ADF)",
@@ -1336,6 +1567,14 @@
           "$ref": "#/definitions/PVN",
           "description": "Per-record source, provider, software, license terms, and lineage.",
           "x-flatbuffer-type": "PVN"
+        },
+        "FOLLOW_UPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADFFollowUp"
+          },
+          "description": "Follow-ups and corrections attached to this finding, in source order.",
+          "x-flatbuffer-type": "[ADFFollowUp]"
         }
       },
       "required": [

@@ -257,6 +257,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "CLEAR", "HOST_CATALOGUED", "MATCH_FOUND", "WARN", "FAIL", "UNAVAILABLE", "SKIPPED"]
     },
+    "adfFollowUpKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FOLLOW_UP", "CORRECTION", "AUDIT", "NOTE", "PRECOVERY", "REFUTATION", "REFINEMENT"]
+    },
     "agpGainKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "POWER", "DIRECTIVE", "REALIZED"]
@@ -8692,6 +8696,113 @@
       },
       "additionalProperties" : false
     },
+    "ADFFollowUp" : {
+      "type" : "object",
+      "description" : "Follow-up or correction attached to an existing finding without editing it\n(Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum\nfields precede vector and nested table fields so FlatSQL projects them.",
+      "properties" : {
+        "PARENT_ID" : {
+                "type" : "string",
+                "description" : "ID (ADF.ID) of the existing parent finding this follow-up is attached to."
+              },
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique lowercase slug of this follow-up under its parent."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Concise headline of the follow-up, audit, or refinement."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/adfFollowUpKind",
+                "description" : "Structured follow-up kind."
+              },
+        "KIND_TEXT" : {
+                "type" : "string",
+                "description" : "Verbatim kind string preserved from the source document (e.g., \"follow-up\", \"refinement\")."
+              },
+        "AUTHOR" : {
+                "type" : "string",
+                "description" : "Author attribution line with GitHub handle (e.g., \"Name (@github-handle)\"); the handle owns edits."
+              },
+        "DATE" : {
+                "type" : "string",
+                "description" : "UTC calendar date of the follow-up (ISO YYYY-MM-DD)."
+              },
+        "SUMMARY" : {
+                "type" : "string",
+                "description" : "One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex)."
+              },
+        "REPO" : {
+                "type" : "string",
+                "description" : "Optional external repository, notebook, or paper URL holding the full reproduction."
+              },
+        "REPRODUCE_COMMAND" : {
+                "type" : "string",
+                "description" : "Command line that reproduces the follow-up's calculation."
+              },
+        "DATA_INPUTS" : {
+                "type" : "string",
+                "description" : "Description of the public archive or TAP query inputs the follow-up used."
+              },
+        "OBSERVED_BY" : {
+                "type" : "string",
+                "description" : "Credit: telescope / observatory / team that acquired the follow-up's data."
+              },
+        "MEASURED_BY" : {
+                "type" : "string",
+                "description" : "Credit: pipeline or person who reduced the follow-up's measurements."
+              },
+        "FOUND_BY" : {
+                "type" : "string",
+                "description" : "Credit: person(s) credited with the follow-up's result."
+              },
+        "REPORTED_TO" : {
+                "type" : "string",
+                "description" : "Official clearing-house submission status or receipt for the follow-up (\"not yet\", MPC/TNS/VSX ID)."
+              },
+        "RA_DEG" : {
+                "type" : "number",
+                "description" : "ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS."
+              },
+        "DEC_DEG" : {
+                "type" : "number",
+                "description" : "ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS."
+              },
+        "HAS_COORDS" : {
+                "type" : "boolean",
+                "description" : "True when RA_DEG and DEC_DEG are populated."
+              },
+        "WITHDRAWN" : {
+                "type" : "boolean",
+                "description" : "True when the author has retracted this follow-up (kept, never deleted)."
+              },
+        "BODY" : {
+                "type" : "string",
+                "description" : "Markdown body of the follow-up after its front matter (e.g., its Findings section)."
+              },
+        "AUTHOR_HANDLES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Lowercase GitHub handles authorized to update this follow-up (source \"github\" list, else extracted from AUTHOR)."
+              },
+        "EVIDENCE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFSummaryRow"},
+                "description" : "Compact label/value evidence rows shown in the follow-up ledger."
+              },
+        "REPRODUCE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFReproFile"},
+                "description" : "Attached reproduction scripts and derived tables."
+              },
+        "PLOT" : {
+                "$ref" : "#/definitions/ADFViewerData",
+                "description" : "Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA."
+              },
+        "IMAGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFMediaRef"},
+                "description" : "Sky cutouts and figures for the follow-up."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ADF" : {
       "type" : "object",
       "description" : "Astronomical Discovery Finding (ADF)",
@@ -8931,6 +9042,10 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
                 "description" : "Per-record source, provider, software, license terms, and lineage."
+              },
+        "FOLLOW_UPS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFFollowUp"},
+                "description" : "Follow-ups and corrections attached to this finding, in source order."
               }
       },
       "required" : ["ID"],

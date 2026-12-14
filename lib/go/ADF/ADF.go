@@ -1127,8 +1127,41 @@ func (rcv *ADF) Provenance(obj *PVN) *PVN {
 }
 
 /// Per-record source, provider, software, license terms, and lineage.
+/// Follow-ups and corrections attached to this finding, in source order.
+func (rcv *ADF) FOLLOW_UPS(obj *ADFFollowUp, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ADFFollowUp)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ADF) FollowUps(obj *ADFFollowUp, j int) bool {
+	return rcv.FOLLOW_UPS(obj, j)
+}
+
+func (rcv *ADF) FOLLOW_UPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ADF) FollowUpsLength() int {
+	return rcv.FOLLOW_UPSLength()
+}
+
+/// Follow-ups and corrections attached to this finding, in source order.
 func ADFStart(builder *flatbuffers.Builder) {
-	builder.StartObject(59)
+	builder.StartObject(60)
 }
 func ADFAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1531,6 +1564,18 @@ func ADFAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func ADFAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	ADFAddPROVENANCE(builder, PROVENANCE)
+}
+func ADFAddFOLLOW_UPS(builder *flatbuffers.Builder, FOLLOW_UPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(59, flatbuffers.UOffsetT(FOLLOW_UPS), 0)
+}
+func ADFAddFollowUps(builder *flatbuffers.Builder, FOLLOW_UPS flatbuffers.UOffsetT) {
+	ADFAddFOLLOW_UPS(builder, FOLLOW_UPS)
+}
+func ADFStartFOLLOW_UPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ADFStartFollowUpsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ADFStartFOLLOW_UPSVector(builder, numElems)
 }
 func ADFEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

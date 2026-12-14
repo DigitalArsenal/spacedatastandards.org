@@ -365,6 +365,14 @@ public final class ADF extends com.google.flatbuffers.Table {
    */
   public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
   public PVN PROVENANCE(PVN obj) { int o = __offset(120); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Follow-ups and corrections attached to this finding, in source order.
+   */
+  public ADFFollowUp FOLLOW_UPS(int j) { return FOLLOW_UPS(new ADFFollowUp(), j); }
+  public ADFFollowUp FOLLOW_UPS(ADFFollowUp obj, int j) { int o = __offset(122); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FOLLOW_UPSLength() { int o = __offset(122); return o != 0 ? __vector_len(o) : 0; }
+  public ADFFollowUp.Vector followUpsVector() { return followUpsVector(new ADFFollowUp.Vector()); }
+  public ADFFollowUp.Vector followUpsVector(ADFFollowUp.Vector obj) { int o = __offset(122); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createADF(FlatBufferBuilder builder,
       int IDOffset,
@@ -425,12 +433,14 @@ public final class ADF extends com.google.flatbuffers.Table {
       int REPRODUCE_FILESOffset,
       int VETTING_CHECKSOffset,
       int HARD_ERRORSOffset,
-      int PROVENANCEOffset) {
-    builder.startTable(59);
+      int PROVENANCEOffset,
+      int FOLLOW_UPSOffset) {
+    builder.startTable(60);
     ADF.addPublishedAtMs(builder, PUBLISHED_AT_MS);
     ADF.addEpochMjd(builder, EPOCH_MJD);
     ADF.addDecDeg(builder, DEC_DEG);
     ADF.addRaDeg(builder, RA_DEG);
+    ADF.addFollowUps(builder, FOLLOW_UPSOffset);
     ADF.addProvenance(builder, PROVENANCEOffset);
     ADF.addHardErrors(builder, HARD_ERRORSOffset);
     ADF.addVettingChecks(builder, VETTING_CHECKSOffset);
@@ -489,7 +499,7 @@ public final class ADF extends com.google.flatbuffers.Table {
     return ADF.endADF(builder);
   }
 
-  public static void startADF(FlatBufferBuilder builder) { builder.startTable(59); }
+  public static void startADF(FlatBufferBuilder builder) { builder.startTable(60); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addShortDescription(FlatBufferBuilder builder, int SHORT_DESCRIPTIONOffset) { builder.addOffset(2, SHORT_DESCRIPTIONOffset, 0); }
@@ -565,6 +575,9 @@ public final class ADF extends com.google.flatbuffers.Table {
   public static int createHardErrorsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHardErrorsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(58, PROVENANCEOffset, 0); }
+  public static void addFollowUps(FlatBufferBuilder builder, int FOLLOW_UPSOffset) { builder.addOffset(59, FOLLOW_UPSOffset, 0); }
+  public static int createFollowUpsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFollowUpsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endADF(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

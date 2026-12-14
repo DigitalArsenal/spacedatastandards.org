@@ -355,6 +355,9 @@ public struct ADF : IFlatbufferObject
   public int HARD_ERRORSLength { get { int o = __p.__offset(118); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Per-record source, provider, software, license terms, and lineage.
   public PVN? PROVENANCE { get { int o = __p.__offset(120); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Follow-ups and corrections attached to this finding, in source order.
+  public ADFFollowUp? FOLLOW_UPS(int j) { int o = __p.__offset(122); return o != 0 ? (ADFFollowUp?)(new ADFFollowUp()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FOLLOW_UPSLength { get { int o = __p.__offset(122); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ADF> CreateADF(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -415,12 +418,14 @@ public struct ADF : IFlatbufferObject
       VectorOffset REPRODUCE_FILESOffset = default(VectorOffset),
       VectorOffset VETTING_CHECKSOffset = default(VectorOffset),
       VectorOffset HARD_ERRORSOffset = default(VectorOffset),
-      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
-    builder.StartTable(59);
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      VectorOffset FOLLOW_UPSOffset = default(VectorOffset)) {
+    builder.StartTable(60);
     ADF.AddPUBLISHED_AT_MS(builder, PUBLISHED_AT_MS);
     ADF.AddEPOCH_MJD(builder, EPOCH_MJD);
     ADF.AddDEC_DEG(builder, DEC_DEG);
     ADF.AddRA_DEG(builder, RA_DEG);
+    ADF.AddFOLLOW_UPS(builder, FOLLOW_UPSOffset);
     ADF.AddPROVENANCE(builder, PROVENANCEOffset);
     ADF.AddHARD_ERRORS(builder, HARD_ERRORSOffset);
     ADF.AddVETTING_CHECKS(builder, VETTING_CHECKSOffset);
@@ -479,7 +484,7 @@ public struct ADF : IFlatbufferObject
     return ADF.EndADF(builder);
   }
 
-  public static void StartADF(FlatBufferBuilder builder) { builder.StartTable(59); }
+  public static void StartADF(FlatBufferBuilder builder) { builder.StartTable(60); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddSHORT_DESCRIPTION(FlatBufferBuilder builder, StringOffset SHORT_DESCRIPTIONOffset) { builder.AddOffset(2, SHORT_DESCRIPTIONOffset.Value, 0); }
@@ -579,6 +584,12 @@ public struct ADF : IFlatbufferObject
   public static VectorOffset CreateHARD_ERRORSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartHARD_ERRORSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(58, PROVENANCEOffset.Value, 0); }
+  public static void AddFOLLOW_UPS(FlatBufferBuilder builder, VectorOffset FOLLOW_UPSOffset) { builder.AddOffset(59, FOLLOW_UPSOffset.Value, 0); }
+  public static VectorOffset CreateFOLLOW_UPSVector(FlatBufferBuilder builder, Offset<ADFFollowUp>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFOLLOW_UPSVectorBlock(FlatBufferBuilder builder, Offset<ADFFollowUp>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFOLLOW_UPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ADFFollowUp>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFOLLOW_UPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ADFFollowUp>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFOLLOW_UPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ADF> EndADF(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -659,6 +670,8 @@ public struct ADF : IFlatbufferObject
     _o.HARD_ERRORS = new List<string>();
     for (var _j = 0; _j < this.HARD_ERRORSLength; ++_j) {_o.HARD_ERRORS.Add(this.HARD_ERRORS(_j));}
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.FOLLOW_UPS = new List<ADFFollowUpT>();
+    for (var _j = 0; _j < this.FOLLOW_UPSLength; ++_j) {_o.FOLLOW_UPS.Add(this.FOLLOW_UPS(_j).HasValue ? this.FOLLOW_UPS(_j).Value.UnPack() : null);}
   }
   public static Offset<ADF> Pack(FlatBufferBuilder builder, ADFT _o) {
     if (_o == null) return default(Offset<ADF>);
@@ -748,6 +761,12 @@ public struct ADF : IFlatbufferObject
       _HARD_ERRORS = CreateHARD_ERRORSVector(builder, __HARD_ERRORS);
     }
     var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
+    var _FOLLOW_UPS = default(VectorOffset);
+    if (_o.FOLLOW_UPS != null) {
+      var __FOLLOW_UPS = new Offset<ADFFollowUp>[_o.FOLLOW_UPS.Count];
+      for (var _j = 0; _j < __FOLLOW_UPS.Length; ++_j) { __FOLLOW_UPS[_j] = ADFFollowUp.Pack(builder, _o.FOLLOW_UPS[_j]); }
+      _FOLLOW_UPS = CreateFOLLOW_UPSVector(builder, __FOLLOW_UPS);
+    }
     return CreateADF(
       builder,
       _ID,
@@ -808,7 +827,8 @@ public struct ADF : IFlatbufferObject
       _REPRODUCE_FILES,
       _VETTING_CHECKS,
       _HARD_ERRORS,
-      _PROVENANCE);
+      _PROVENANCE,
+      _FOLLOW_UPS);
   }
 }
 
@@ -873,6 +893,7 @@ public class ADFT
   public List<ADFVettingCheckT> VETTING_CHECKS { get; set; }
   public List<string> HARD_ERRORS { get; set; }
   public PVNT PROVENANCE { get; set; }
+  public List<ADFFollowUpT> FOLLOW_UPS { get; set; }
 
   public ADFT() {
     this.ID = null;
@@ -934,6 +955,7 @@ public class ADFT
     this.VETTING_CHECKS = null;
     this.HARD_ERRORS = null;
     this.PROVENANCE = null;
+    this.FOLLOW_UPS = null;
   }
   public static ADFT DeserializeFromBinary(byte[] fbBuffer) {
     return ADF.GetRootAsADF(new ByteBuffer(fbBuffer)).UnPack();
@@ -1010,6 +1032,7 @@ static public class ADFVerify
       && verifier.VerifyVectorOfTables(tablePos, 116 /*VETTING_CHECKS*/, ADFVettingCheckVerify.Verify, false)
       && verifier.VerifyVectorOfStrings(tablePos, 118 /*HARD_ERRORS*/, false)
       && verifier.VerifyTable(tablePos, 120 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 122 /*FOLLOW_UPS*/, ADFFollowUpVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
