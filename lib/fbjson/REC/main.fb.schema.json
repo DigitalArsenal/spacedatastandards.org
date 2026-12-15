@@ -36593,7 +36593,8 @@
         "MLS",
         "XRC",
         "DSR",
-        "SSG"
+        "SSG",
+        "WSH"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -36834,6 +36835,9 @@
         },
         "SSG": {
           "value": 333
+        },
+        "WSH": {
+          "value": 334
         }
       }
     },
@@ -174236,6 +174240,70 @@
       },
       "additionalProperties": false
     },
+    "WSHHit": {
+      "type": "object",
+      "description": "One search hit.",
+      "properties": {
+        "TITLE": {
+          "type": "string",
+          "description": "Title of the page or topic the hit names, as plain text.",
+          "x-flatbuffer-type": "string"
+        },
+        "URL": {
+          "type": "string",
+          "description": "Address of that page. Empty when the provider gave none.",
+          "x-flatbuffer-type": "string"
+        },
+        "SNIPPET": {
+          "type": "string",
+          "description": "Excerpt or summary of the page as plain text, with markup removed. The\nserving node may shorten it; a shortened excerpt ends with \"...\".",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "$DSR.SOURCE_ID of the provider that returned the hit, e.g.\n\"duckduckgo\", \"wikipedia\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WSH": {
+      "type": "object",
+      "description": "Web Search Hits: the answer to one web search.",
+      "properties": {
+        "QUERY": {
+          "type": "string",
+          "description": "The search text as the client sent it.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC time, with three fractional digits, at which the node\nretrieved the answer from the providers. An answer served from the\nnode's cache keeps this time.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$DSR.SOURCE_ID of each provider that answered, in the order the node\nconsulted them. A provider that failed or returned unreadable data is\nnot listed.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "HITS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WSHHit"
+          },
+          "description": "The hits in rank order: the first is the best match. Empty when no\nprovider returned a hit.",
+          "x-flatbuffer-type": "[WSHHit]"
+        }
+      },
+      "required": [
+        "QUERY"
+      ],
+      "additionalProperties": false
+    },
     "WTH": {
       "type": "object",
       "description": "Weather Data",
@@ -181678,6 +181746,9 @@
             },
             "SSG": {
               "value": 333
+            },
+            "WSH": {
+              "value": 334
             }
           },
           "x-flatbuffer-default": "NONE"

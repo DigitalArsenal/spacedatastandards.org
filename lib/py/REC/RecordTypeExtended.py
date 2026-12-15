@@ -89,3 +89,4 @@ class RecordTypeExtended(object):
     XRC = 331
     DSR = 332
     SSG = 333
+    WSH = 334

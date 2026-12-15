@@ -1,0 +1,16 @@
+{
+  "query": "Strait of Hormuz",
+  "limit": 5,
+  "duckduckgo.json": {
+    "url": "https://api.duckduckgo.com/?q=Strait%20of%20Hormuz&format=json&no_html=1&skip_disambig=1",
+    "status": 200,
+    "date": "Tue, 15 Dec 2026 06:24:15 GMT",
+    "contentType": "application/x-javascript"
+  },
+  "wikipedia.json": {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=Strait%20of%20Hormuz&srlimit=5&format=json&utf8=1",
+    "status": 200,
+    "date": "Tue, 15 Dec 2026 06:24:15 GMT",
+    "contentType": "application/json; charset=utf-8"
+  }
+}

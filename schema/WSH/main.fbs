@@ -1,0 +1,50 @@
+// Hash: f29914c7f32808d1eb11bd0a83143942e6604608fdacfa9ef9a5525cb7a3bf9d
+// Version: 1.341.0
+// -----------------------------------END_HEADER
+// Web Search Hits (WSH)
+// Description
+// The answer to one web search that an SDN node runs for a client through
+// external search providers, for example the DuckDuckGo Instant Answer API
+// and the Wikipedia search API: the query, when the node retrieved the
+// answer, the providers that answered, and the hits in rank order.
+//
+// The node proxies the search: it passes the providers' answers through and
+// stores no hits beyond a short response cache. Each provider is named by the
+// $DSR.SOURCE_ID the node gives it, so its name, terms and attribution are
+// read from that source's $DSR.
+//
+// A fact a provider did not state is absent: an empty string, not a guess.
+
+/// One search hit.
+table WSHHit {
+  /// Title of the page or topic the hit names, as plain text.
+  TITLE:string;
+  /// Address of that page. Empty when the provider gave none.
+  URL:string;
+  /// Excerpt or summary of the page as plain text, with markup removed. The
+  /// serving node may shorten it; a shortened excerpt ends with "...".
+  SNIPPET:string;
+  /// $DSR.SOURCE_ID of the provider that returned the hit, e.g.
+  /// "duckduckgo", "wikipedia".
+  SOURCE_ID:string;
+}
+
+/// Web Search Hits: the answer to one web search.
+table WSH {
+  /// The search text as the client sent it.
+  QUERY:string (required);
+  /// RFC 3339 UTC time, with three fractional digits, at which the node
+  /// retrieved the answer from the providers. An answer served from the
+  /// node's cache keeps this time.
+  RETRIEVED_AT:string;
+  /// $DSR.SOURCE_ID of each provider that answered, in the order the node
+  /// consulted them. A provider that failed or returned unreadable data is
+  /// not listed.
+  SOURCE_IDS:[string];
+  /// The hits in rank order: the first is the best match. Empty when no
+  /// provider returned a hit.
+  HITS:[WSHHit];
+}
+
+root_type WSH;
+file_identifier "$WSH";
