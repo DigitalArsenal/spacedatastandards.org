@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "SSG" : {
+      "type" : "object",
+      "description" : "Stream Signature: the final frame of an answer stream, signing every byte\nbefore it.",
+      "properties" : {
+        "REQUEST_TARGET" : {
+                "type" : "string",
+                "description" : "Origin-form request-target exactly as served: the absolute path, then\n\"?\" and the query when present. Octets 0x21-0x7E only, never decoded or\nnormalized."
+              },
+        "SIGNED_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Signing time, Unix milliseconds UTC."
+              },
+        "STREAM_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of covered bytes: the offset of this frame's size prefix in the\nstream."
+              },
+        "STREAM_SHA256" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "SHA-256 (32 bytes) of stream bytes [0, STREAM_LENGTH), every frame and\nsize prefix included."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier of schema/EPM/CANONICAL_SERIALIZATION.md\nsection 6, lowercase: \"ml-dsa-65\"."
+              },
+        "SIGNER_KEY_SHA256" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "SHA-256 (32 bytes) of the signer's raw public key (1952 bytes for\nml-dsa-65)."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Signature over the canonical SDN-STREAM-SIGNATURE-V1 statement (3309\nbytes for ml-dsa-65: pure FIPS 204, empty context)."
+              }
+      },
+      "required" : ["REQUEST_TARGET", "STREAM_SHA256", "SIGNATURE_ALGORITHM", "SIGNER_KEY_SHA256", "SIGNATURE"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/SSG"
+}

@@ -2090,6 +2090,7 @@ export * from './ssfFeatureType.js';
 export * from './ssfGeometryType.js';
 export * from './ssfImportanceTier.js';
 export * from './ssfPolarity.js';
+export * from './SSG.js';
 export * from './SSY.js';
 export * from './SSYAlternate.js';
 export * from './SSYCrossIdentifier.js';
