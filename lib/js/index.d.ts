@@ -327,6 +327,7 @@ export * as VST from './VST/main.js';
 export * as WHA from './WHA/main.js';
 export * as WKS from './WKS/main.js';
 export * as WPN from './WPN/main.js';
+export * as WSH from './WSH/main.js';
 export * as WTH from './WTH/main.js';
 export * as WXA from './WXA/main.js';
 export * as WXF from './WXF/main.js';

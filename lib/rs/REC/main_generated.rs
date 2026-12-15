@@ -333,6 +333,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8837,11 +8838,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 333;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 334;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 79] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 80] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8921,6 +8922,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 79] = [
     RecordTypeExtended::XRC,
     RecordTypeExtended::DSR,
     RecordTypeExtended::SSG,
+    RecordTypeExtended::WSH,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9015,9 +9017,10 @@ impl RecordTypeExtended {
     pub const XRC: Self = Self(331);
     pub const DSR: Self = Self(332);
     pub const SSG: Self = Self(333);
+    pub const WSH: Self = Self(334);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 333;
+    pub const ENUM_MAX: u16 = 334;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9098,6 +9101,7 @@ impl RecordTypeExtended {
         Self::XRC,
         Self::DSR,
         Self::SSG,
+        Self::WSH,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9182,6 +9186,7 @@ impl RecordTypeExtended {
             Self::XRC => Some("XRC"),
             Self::DSR => Some("DSR"),
             Self::SSG => Some("SSG"),
+            Self::WSH => Some("WSH"),
             _ => None,
         }
     }

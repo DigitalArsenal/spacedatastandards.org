@@ -327,6 +327,7 @@ import VST.main_generated
 import WHA.main_generated
 import WKS.main_generated
 import WPN.main_generated
+import WSH.main_generated
 import WTH.main_generated
 import WXA.main_generated
 import WXF.main_generated
@@ -1072,6 +1073,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_XRC = 331
     RecordTypeExtended_DSR = 332
     RecordTypeExtended_SSG = 333
+    RecordTypeExtended_WSH = 334
 
 class Record
 

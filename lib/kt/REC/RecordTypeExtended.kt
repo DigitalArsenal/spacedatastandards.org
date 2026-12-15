@@ -91,5 +91,6 @@ class RecordTypeExtended private constructor() {
         const val XRC: UShort = 331u
         const val DSR: UShort = 332u
         const val SSG: UShort = 333u
+        const val WSH: UShort = 334u
     }
 }
