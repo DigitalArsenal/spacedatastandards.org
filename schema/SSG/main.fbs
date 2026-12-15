@@ -1,0 +1,97 @@
+// Hash: 47fd35af5e53605d05a0225b5422ed15a1b25db97eec48f480515d27e86b5079
+// Version: 1.340.0
+// -----------------------------------END_HEADER
+// Stream Signature (SSG)
+// Description
+// A serving node's detached signature over one HTTP answer stream of
+// size-prefixed SDS frames. The SSG is the stream's FINAL frame: a
+// size-prefixed SSG root (4-byte little-endian length, then the FlatBuffer
+// with file identifier "$SSG") appended after every other frame. It signs the
+// exact bytes that precede it, the request-target they answer, the signing
+// time and the signer, so the answer verifies wherever it is replayed from
+// (an edge cache, a mirror, a saved file) with no HTTP header involved.
+//
+// The signer vouches that it served these bytes for this request-target at
+// this time. It does not vouch for the content of the records it relays.
+//
+// COVERED BYTES. STREAM_LENGTH is the offset of this frame's size prefix:
+// every byte before it is covered, every size prefix included. STREAM_SHA256
+// is the SHA-256 of bytes [0, STREAM_LENGTH). Nothing may follow the SSG.
+//
+// REQUEST-TARGET. REQUEST_TARGET is the origin-form request-target (RFC 9112
+// section 3.2.1) exactly as served: the absolute path, then "?" and the query
+// when the request had one, octets as received, never decoded, normalized or
+// reordered. Every octet is in 0x21-0x7E. A signer does not sign a target
+// outside that range; a verifier rejects one.
+//
+// CANONICAL SIGNED STATEMENT (SSG.SIGNATURE covers exactly these bytes):
+//   ASCII, LF line endings, no CR, every line LF-terminated including the
+//   last. Integers are base-10 digits with no sign and no leading zeros.
+//   Digests are 64 lowercase hex characters.
+//
+//     SDN-STREAM-SIGNATURE-V1
+//     target:<REQUEST_TARGET>
+//     signed-at-ms:<SIGNED_AT_MS>
+//     length:<STREAM_LENGTH>
+//     sha256:<STREAM_SHA256>
+//     algorithm:<SIGNATURE_ALGORITHM>
+//     key-sha256:<SIGNER_KEY_SHA256>
+//
+//   The first line separates this signature from every other SDN signature
+//   (module publication, update manifest and signal, open grant, DPM, PNM,
+//   EPM): no other signed statement begins with it. The statement is rebuilt
+//   from the record's own fields and never carried, so it cannot become a
+//   second source of truth. Every field other than SIGNATURE is in it.
+//
+// SIGNATURE. For SIGNATURE_ALGORITHM "ml-dsa-65" (schema/EPM/
+// CANONICAL_SERIALIZATION.md section 6): pure FIPS 204 ML-DSA-65 (not
+// HashML-DSA) with an EMPTY context string over the statement bytes, no
+// pre-hash; SIGNATURE is the raw 3309-byte signature. SIGNER_KEY_SHA256 is
+// the SHA-256 of the signer's raw 1952-byte public key. The record never
+// carries the key: a verifier holds the keys it trusts and matches by digest.
+//
+// VERIFICATION (fail closed at any step):
+//   1. Walk the frames from offset 0: each is a 4-byte little-endian length n
+//      and n bytes. A frame that overruns the body rejects the stream.
+//   2. The last frame carries file identifier "$SSG" and ends exactly at the
+//      end of the body; no earlier frame carries "$SSG".
+//   3. STREAM_LENGTH equals the offset of the last frame's size prefix, and
+//      SHA-256 of bytes [0, STREAM_LENGTH) equals STREAM_SHA256.
+//   4. REQUEST_TARGET is in 0x21-0x7E and equals the request-target the
+//      verifier sent.
+//   5. SIGNATURE_ALGORITHM is "ml-dsa-65", SIGNATURE is 3309 bytes, and
+//      SIGNER_KEY_SHA256 equals the SHA-256 of a public key the verifier
+//      already trusts for the server it asked.
+//   6. SIGNED_AT_MS is positive, and the signature verifies under that key
+//      over the statement rebuilt from the record's fields.
+//   How old SIGNED_AT_MS may be is the verifier's policy: a cached replay
+//   keeps the original signing time.
+
+/// Stream Signature: the final frame of an answer stream, signing every byte
+/// before it.
+table SSG {
+  /// Origin-form request-target exactly as served: the absolute path, then
+  /// "?" and the query when present. Octets 0x21-0x7E only, never decoded or
+  /// normalized.
+  REQUEST_TARGET:string (required);
+  /// Signing time, Unix milliseconds UTC.
+  SIGNED_AT_MS:int64;
+  /// Number of covered bytes: the offset of this frame's size prefix in the
+  /// stream.
+  STREAM_LENGTH:uint64;
+  /// SHA-256 (32 bytes) of stream bytes [0, STREAM_LENGTH), every frame and
+  /// size prefix included.
+  STREAM_SHA256:[ubyte] (required);
+  /// Signature algorithm identifier of schema/EPM/CANONICAL_SERIALIZATION.md
+  /// section 6, lowercase: "ml-dsa-65".
+  SIGNATURE_ALGORITHM:string (required);
+  /// SHA-256 (32 bytes) of the signer's raw public key (1952 bytes for
+  /// ml-dsa-65).
+  SIGNER_KEY_SHA256:[ubyte] (required);
+  /// Signature over the canonical SDN-STREAM-SIGNATURE-V1 statement (3309
+  /// bytes for ml-dsa-65: pure FIPS 204, empty context).
+  SIGNATURE:[ubyte] (required);
+}
+
+root_type SSG;
+file_identifier "$SSG";

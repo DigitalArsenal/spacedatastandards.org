@@ -89,5 +89,6 @@ export enum RecordTypeExtended {
   WXA = 329,
   MLS = 330,
   XRC = 331,
-  DSR = 332
+  DSR = 332,
+  SSG = 333
 }

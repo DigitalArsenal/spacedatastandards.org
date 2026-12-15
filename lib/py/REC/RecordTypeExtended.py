@@ -88,3 +88,4 @@ class RecordTypeExtended(object):
     MLS = 330
     XRC = 331
     DSR = 332
+    SSG = 333

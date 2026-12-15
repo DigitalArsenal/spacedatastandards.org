@@ -281,6 +281,7 @@ import SRM.main_generated
 import SRO.main_generated
 import SRT.main_generated
 import SSF.main_generated
+import SSG.main_generated
 import SSY.main_generated
 import STD.main_generated
 import STF.main_generated
@@ -1070,6 +1071,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_MLS = 330
     RecordTypeExtended_XRC = 331
     RecordTypeExtended_DSR = 332
+    RecordTypeExtended_SSG = 333
 
 class Record
 

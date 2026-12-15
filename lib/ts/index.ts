@@ -281,6 +281,7 @@ export * as SRM from './SRM/main.js';
 export * as SRO from './SRO/main.js';
 export * as SRT from './SRT/main.js';
 export * as SSF from './SSF/main.js';
+export * as SSG from './SSG/main.js';
 export * as SSY from './SSY/main.js';
 export * as STD from './STD/main.js';
 export * as STF from './STF/main.js';
