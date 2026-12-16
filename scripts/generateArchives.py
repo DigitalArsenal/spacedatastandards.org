@@ -1,3 +1,4 @@
+import gzip
 import os
 import tarfile
 import shutil
@@ -117,20 +118,24 @@ def collect_schema_dependencies(schema_name, schema_dir, visited=None):
     return dependencies
 
 
-def without_bytecode(member):
-    """Leave Python bytecode caches out of an archive: they are build-machine
-    artifacts that embed its local paths (stack #849)."""
+def archive_member(member):
+    """Keep generated sources, excluding bytecode and build machine metadata."""
     parts = member.name.split("/")
     if "__pycache__" in parts or member.name.endswith((".pyc", ".pyo")):
         return None
+    member.mtime = member.uid = member.gid = 0
+    member.uname = member.gname = ""
+    member.mode = 0o755 if member.isdir() else 0o644
     return member
 
 
 def create_tar_gz_of_directories(directories, output_dir):
-    """Create a tar.gz file from one or more generated standard directories."""
-    with tarfile.open(output_dir, "w:gz") as tar:
-        for directory in directories:
-            tar.add(directory, arcname=os.path.basename(directory), filter=without_bytecode)
+    """Fix the gzip header independently of the tar member timestamps."""
+    with open(output_dir, "wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz:
+            with tarfile.open(fileobj=gz, mode="w") as tar:
+                for directory in directories:
+                    tar.add(directory, arcname=os.path.basename(directory), filter=archive_member)
 
 
 def main():
@@ -161,10 +166,10 @@ def main():
         os.makedirs(dist_dir)
 
     # Process each child directory in lib_dir
-    for subdir in os.listdir(lib_dir):
+    for subdir in sorted(os.listdir(lib_dir)):
         subdir_path = os.path.join(lib_dir, subdir)
         if os.path.isdir(subdir_path):
-            for child in os.listdir(subdir_path):
+            for child in sorted(os.listdir(subdir_path)):
                 child_path = os.path.join(subdir_path, child)
                 if os.path.isdir(child_path):
                     # Only flatc output is archived and listed: a hand-written directory (lib/ts/PROD) has no
@@ -189,7 +194,7 @@ def main():
                     standards[child]["files"].append(output_file)
 
     # Process each child directory in schema_dir to read IDL
-    for child in os.listdir(schema_dir):
+    for child in sorted(os.listdir(schema_dir)):
         child_path = os.path.join(schema_dir, child)
         if os.path.isdir(child_path):
             # Read IDL content
@@ -205,7 +210,7 @@ def main():
 
     # Create SCHEMA_STANDARDT objects for each standard
     standards_objects = []
-    for key, value in standards.items():
+    for key, value in sorted(standards.items()):
         standard_obj = SCHEMA_STANDARDT()
         standard_obj.key = key
         standard_obj.idl = value["IDL"]
