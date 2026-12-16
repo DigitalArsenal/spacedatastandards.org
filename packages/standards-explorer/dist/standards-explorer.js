@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.343.0+1797395791213",
+  version: "1.344.0+1797403983116",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -33448,8 +33448,8 @@ file_identifier "$SNR";`,
       ]
     },
     SRG: {
-      IDL: `// Hash: d859314bd4bb0c29f540ea973d58502228e016182cec99ea339c07185d9d5c5b
-// Version: 1.248.0
+      IDL: `// Hash: cac405b0c46b11078df2e8dac6b2167aac788cccf44c4406ff0c7eff3b47b61b
+// Version: 1.248.1
 // -----------------------------------END_HEADER
 include "../ICN/main.fbs";
 include "../STF/main.fbs";
@@ -33547,6 +33547,21 @@ table SRGProvider {
   CONNECTOR: ICN;
 }
 
+/// Identity stated by the listing for a Consolidated Prediction Format
+/// version 2 file. The resource carries the provider's file identifier
+/// and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+/// fields to the H1 and H2 records before accepting the downloaded file.
+table SRGCPF2Prediction {
+  /// Prediction provider code in H1.
+  AGENCY: string (required);
+  /// ILRS satellite identifier in H2, preserving any leading zeros.
+  ILRS_ID: string (required);
+  /// Ephemeris sequence number in H1. A negative value means unknown.
+  EPHEMERIS_SEQUENCE: int32 = -1;
+  /// Daily sequence number in H1. Zero is valid, -1 means unknown.
+  DAILY_SEQUENCE: int32 = -1;
+}
+
 /// One retrievable resource of a provider: a file or an endpoint that
 /// returns one document.
 table SRGResource {
@@ -33570,6 +33585,8 @@ table SRGResource {
   MODIFIED_AT_MS: int64;
   /// Unix milliseconds the resource was discovered; 0 = unknown.
   DISCOVERED_AT_MS: int64;
+  /// Expected header values for a listed CPF version 2 prediction.
+  CPF2_PREDICTION: SRGCPF2Prediction;
 }
 
 /// Receipt from a content-addressed store (IPFS or similar) for bytes it
@@ -298298,6 +298315,37 @@ format class are named by $NCD's container format.`
           },
           additionalProperties: false
         },
+        SRGCPF2Prediction: {
+          type: "object",
+          description: "Identity stated by the listing for a Consolidated Prediction Format\nversion 2 file. The resource carries the provider's file identifier\nand the prediction interval in COVERAGE.TEMPORAL (UTC). Match these\nfields to the H1 and H2 records before accepting the downloaded file.",
+          properties: {
+            AGENCY: {
+              type: "string",
+              description: "Prediction provider code in H1."
+            },
+            ILRS_ID: {
+              type: "string",
+              description: "ILRS satellite identifier in H2, preserving any leading zeros."
+            },
+            EPHEMERIS_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris sequence number in H1. A negative value means unknown."
+            },
+            DAILY_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Daily sequence number in H1. Zero is valid, -1 means unknown."
+            }
+          },
+          required: [
+            "AGENCY",
+            "ILRS_ID"
+          ],
+          additionalProperties: false
+        },
         SRGResource: {
           type: "object",
           description: "One retrievable resource of a provider: a file or an endpoint that\nreturns one document.",
@@ -298339,6 +298387,10 @@ format class are named by $NCD's container format.`
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3,
               description: "Unix milliseconds the resource was discovered; 0 = unknown."
+            },
+            CPF2_PREDICTION: {
+              $ref: "#/definitions/SRGCPF2Prediction",
+              description: "Expected header values for a listed CPF version 2 prediction."
             }
           },
           additionalProperties: false
@@ -370662,6 +370714,37 @@ format class are named by $NCD's container format.`
           },
           additionalProperties: false
         },
+        SRGCPF2Prediction: {
+          type: "object",
+          description: "Identity stated by the listing for a Consolidated Prediction Format\nversion 2 file. The resource carries the provider's file identifier\nand the prediction interval in COVERAGE.TEMPORAL (UTC). Match these\nfields to the H1 and H2 records before accepting the downloaded file.",
+          properties: {
+            AGENCY: {
+              type: "string",
+              description: "Prediction provider code in H1."
+            },
+            ILRS_ID: {
+              type: "string",
+              description: "ILRS satellite identifier in H2, preserving any leading zeros."
+            },
+            EPHEMERIS_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris sequence number in H1. A negative value means unknown."
+            },
+            DAILY_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Daily sequence number in H1. Zero is valid, -1 means unknown."
+            }
+          },
+          required: [
+            "AGENCY",
+            "ILRS_ID"
+          ],
+          additionalProperties: false
+        },
         SRGResource: {
           type: "object",
           description: "One retrievable resource of a provider: a file or an endpoint that\nreturns one document.",
@@ -370703,6 +370786,10 @@ format class are named by $NCD's container format.`
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3,
               description: "Unix milliseconds the resource was discovered; 0 = unknown."
+            },
+            CPF2_PREDICTION: {
+              $ref: "#/definitions/SRGCPF2Prediction",
+              description: "Expected header values for a listed CPF version 2 prediction."
             }
           },
           additionalProperties: false
@@ -986920,6 +987007,45 @@ format class are named by $NCD's container format.`,
           },
           additionalProperties: false
         },
+        SRGCPF2Prediction: {
+          type: "object",
+          description: "Identity stated by the listing for a Consolidated Prediction Format\nversion 2 file. The resource carries the provider's file identifier\nand the prediction interval in COVERAGE.TEMPORAL (UTC). Match these\nfields to the H1 and H2 records before accepting the downloaded file.",
+          properties: {
+            AGENCY: {
+              type: "string",
+              description: "Prediction provider code in H1.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ILRS_ID: {
+              type: "string",
+              description: "ILRS satellite identifier in H2, preserving any leading zeros.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EPHEMERIS_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris sequence number in H1. A negative value means unknown.",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            DAILY_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Daily sequence number in H1. Zero is valid, -1 means unknown.",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            }
+          },
+          required: [
+            "AGENCY",
+            "ILRS_ID"
+          ],
+          additionalProperties: false
+        },
         SRGResource: {
           type: "object",
           description: "One retrievable resource of a provider: a file or an endpoint that\nreturns one document.",
@@ -986969,6 +987095,11 @@ format class are named by $NCD's container format.`,
               maximum: 9223372036854776e3,
               description: "Unix milliseconds the resource was discovered; 0 = unknown.",
               "x-flatbuffer-type": "int64"
+            },
+            CPF2_PREDICTION: {
+              $ref: "#/definitions/SRGCPF2Prediction",
+              description: "Expected header values for a listed CPF version 2 prediction.",
+              "x-flatbuffer-type": "SRGCPF2Prediction"
             }
           },
           additionalProperties: false
@@ -1145363,6 +1145494,45 @@ format class are named by $NCD's container format.`,
           },
           additionalProperties: false
         },
+        SRGCPF2Prediction: {
+          type: "object",
+          description: "Identity stated by the listing for a Consolidated Prediction Format\nversion 2 file. The resource carries the provider's file identifier\nand the prediction interval in COVERAGE.TEMPORAL (UTC). Match these\nfields to the H1 and H2 records before accepting the downloaded file.",
+          properties: {
+            AGENCY: {
+              type: "string",
+              description: "Prediction provider code in H1.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ILRS_ID: {
+              type: "string",
+              description: "ILRS satellite identifier in H2, preserving any leading zeros.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EPHEMERIS_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris sequence number in H1. A negative value means unknown.",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            DAILY_SEQUENCE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Daily sequence number in H1. Zero is valid, -1 means unknown.",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            }
+          },
+          required: [
+            "AGENCY",
+            "ILRS_ID"
+          ],
+          additionalProperties: false
+        },
         SRGResource: {
           type: "object",
           description: "One retrievable resource of a provider: a file or an endpoint that\nreturns one document.",
@@ -1145412,6 +1145582,11 @@ format class are named by $NCD's container format.`,
               maximum: 9223372036854776e3,
               description: "Unix milliseconds the resource was discovered; 0 = unknown.",
               "x-flatbuffer-type": "int64"
+            },
+            CPF2_PREDICTION: {
+              $ref: "#/definitions/SRGCPF2Prediction",
+              description: "Expected header values for a listed CPF version 2 prediction.",
+              "x-flatbuffer-type": "SRGCPF2Prediction"
             }
           },
           additionalProperties: false

@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { DataCoverage, DataCoverageT } from './DataCoverage.js';
+import { SRGCPF2Prediction, SRGCPF2PredictionT } from './SRGCPF2Prediction.js';
 
 
 /**
@@ -105,8 +106,16 @@ DISCOVERED_AT_MS():bigint {
   return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Expected header values for a listed CPF version 2 prediction.
+ */
+CPF2_PREDICTION(obj?:SRGCPF2Prediction):SRGCPF2Prediction|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? (obj || new SRGCPF2Prediction()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSRGResource(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(9);
 }
 
 static addSourceId(builder:flatbuffers.Builder, SOURCE_IDOffset:flatbuffers.Offset) {
@@ -141,6 +150,10 @@ static addDiscoveredAtMs(builder:flatbuffers.Builder, DISCOVERED_AT_MS:bigint) {
   builder.addFieldInt64(7, DISCOVERED_AT_MS, BigInt('0'));
 }
 
+static addCpf2Prediction(builder:flatbuffers.Builder, CPF2_PREDICTIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, CPF2_PREDICTIONOffset, 0);
+}
+
 static endSRGResource(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -156,7 +169,8 @@ unpack(): SRGResourceT {
     (this.COVERAGE() !== null ? this.COVERAGE()!.unpack() : null),
     this.BYTE_LENGTH(),
     this.MODIFIED_AT_MS(),
-    this.DISCOVERED_AT_MS()
+    this.DISCOVERED_AT_MS(),
+    (this.CPF2_PREDICTION() !== null ? this.CPF2_PREDICTION()!.unpack() : null)
   );
 }
 
@@ -170,6 +184,7 @@ unpackTo(_o: SRGResourceT): void {
   _o.BYTE_LENGTH = this.BYTE_LENGTH();
   _o.MODIFIED_AT_MS = this.MODIFIED_AT_MS();
   _o.DISCOVERED_AT_MS = this.DISCOVERED_AT_MS();
+  _o.CPF2_PREDICTION = (this.CPF2_PREDICTION() !== null ? this.CPF2_PREDICTION()!.unpack() : null);
 }
 }
 
@@ -182,7 +197,8 @@ constructor(
   public COVERAGE: DataCoverageT|null = null,
   public BYTE_LENGTH: bigint = BigInt('0'),
   public MODIFIED_AT_MS: bigint = BigInt('0'),
-  public DISCOVERED_AT_MS: bigint = BigInt('0')
+  public DISCOVERED_AT_MS: bigint = BigInt('0'),
+  public CPF2_PREDICTION: SRGCPF2PredictionT|null = null
 ){}
 
 
@@ -192,6 +208,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const URL = (this.URL !== null ? builder.createString(this.URL!) : 0);
   const FORMAT = (this.FORMAT !== null ? builder.createString(this.FORMAT!) : 0);
   const COVERAGE = (this.COVERAGE !== null ? this.COVERAGE!.pack(builder) : 0);
+  const CPF2_PREDICTION = (this.CPF2_PREDICTION !== null ? this.CPF2_PREDICTION!.pack(builder) : 0);
 
   SRGResource.startSRGResource(builder);
   SRGResource.addSourceId(builder, SOURCE_ID);
@@ -202,6 +219,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SRGResource.addByteLength(builder, this.BYTE_LENGTH);
   SRGResource.addModifiedAtMs(builder, this.MODIFIED_AT_MS);
   SRGResource.addDiscoveredAtMs(builder, this.DISCOVERED_AT_MS);
+  SRGResource.addCpf2Prediction(builder, CPF2_PREDICTION);
 
   return SRGResource.endSRGResource(builder);
 }

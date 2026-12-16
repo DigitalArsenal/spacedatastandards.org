@@ -65802,6 +65802,30 @@
       },
       "additionalProperties" : false
     },
+    "SRGCPF2Prediction" : {
+      "type" : "object",
+      "description" : "Identity stated by the listing for a Consolidated Prediction Format\nversion 2 file. The resource carries the provider's file identifier\nand the prediction interval in COVERAGE.TEMPORAL (UTC). Match these\nfields to the H1 and H2 records before accepting the downloaded file.",
+      "properties" : {
+        "AGENCY" : {
+                "type" : "string",
+                "description" : "Prediction provider code in H1."
+              },
+        "ILRS_ID" : {
+                "type" : "string",
+                "description" : "ILRS satellite identifier in H2, preserving any leading zeros."
+              },
+        "EPHEMERIS_SEQUENCE" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris sequence number in H1. A negative value means unknown."
+              },
+        "DAILY_SEQUENCE" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Daily sequence number in H1. Zero is valid, -1 means unknown."
+              }
+      },
+      "required" : ["AGENCY", "ILRS_ID"],
+      "additionalProperties" : false
+    },
     "SRGResource" : {
       "type" : "object",
       "description" : "One retrievable resource of a provider: a file or an endpoint that\nreturns one document.",
@@ -65837,6 +65861,10 @@
         "DISCOVERED_AT_MS" : {
                 "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
                 "description" : "Unix milliseconds the resource was discovered; 0 = unknown."
+              },
+        "CPF2_PREDICTION" : {
+                "$ref" : "#/definitions/SRGCPF2Prediction",
+                "description" : "Expected header values for a listed CPF version 2 prediction."
               }
       },
       "additionalProperties" : false

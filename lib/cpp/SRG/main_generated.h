@@ -19,6 +19,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct SRGProvider;
 struct SRGProviderBuilder;
 
+struct SRGCPF2Prediction;
+struct SRGCPF2PredictionBuilder;
+
 struct SRGResource;
 struct SRGResourceBuilder;
 
@@ -354,6 +357,106 @@ inline ::flatbuffers::Offset<SRGProvider> CreateSRGProviderDirect(
       CONNECTOR);
 }
 
+/// Identity stated by the listing for a Consolidated Prediction Format
+/// version 2 file. The resource carries the provider's file identifier
+/// and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+/// fields to the H1 and H2 records before accepting the downloaded file.
+struct SRGCPF2Prediction FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SRGCPF2PredictionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_AGENCY = 4,
+    VT_ILRS_ID = 6,
+    VT_EPHEMERIS_SEQUENCE = 8,
+    VT_DAILY_SEQUENCE = 10
+  };
+  /// Prediction provider code in H1.
+  const ::flatbuffers::String *AGENCY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AGENCY);
+  }
+  /// ILRS satellite identifier in H2, preserving any leading zeros.
+  const ::flatbuffers::String *ILRS_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ILRS_ID);
+  }
+  /// Ephemeris sequence number in H1. A negative value means unknown.
+  int32_t EPHEMERIS_SEQUENCE() const {
+    return GetField<int32_t>(VT_EPHEMERIS_SEQUENCE, -1);
+  }
+  /// Daily sequence number in H1. Zero is valid, -1 means unknown.
+  int32_t DAILY_SEQUENCE() const {
+    return GetField<int32_t>(VT_DAILY_SEQUENCE, -1);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_AGENCY) &&
+           verifier.VerifyString(AGENCY()) &&
+           VerifyOffsetRequired(verifier, VT_ILRS_ID) &&
+           verifier.VerifyString(ILRS_ID()) &&
+           VerifyField<int32_t>(verifier, VT_EPHEMERIS_SEQUENCE, 4) &&
+           VerifyField<int32_t>(verifier, VT_DAILY_SEQUENCE, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct SRGCPF2PredictionBuilder {
+  typedef SRGCPF2Prediction Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_AGENCY(::flatbuffers::Offset<::flatbuffers::String> AGENCY) {
+    fbb_.AddOffset(SRGCPF2Prediction::VT_AGENCY, AGENCY);
+  }
+  void add_ILRS_ID(::flatbuffers::Offset<::flatbuffers::String> ILRS_ID) {
+    fbb_.AddOffset(SRGCPF2Prediction::VT_ILRS_ID, ILRS_ID);
+  }
+  void add_EPHEMERIS_SEQUENCE(int32_t EPHEMERIS_SEQUENCE) {
+    fbb_.AddElement<int32_t>(SRGCPF2Prediction::VT_EPHEMERIS_SEQUENCE, EPHEMERIS_SEQUENCE, -1);
+  }
+  void add_DAILY_SEQUENCE(int32_t DAILY_SEQUENCE) {
+    fbb_.AddElement<int32_t>(SRGCPF2Prediction::VT_DAILY_SEQUENCE, DAILY_SEQUENCE, -1);
+  }
+  explicit SRGCPF2PredictionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SRGCPF2Prediction> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SRGCPF2Prediction>(end);
+    fbb_.Required(o, SRGCPF2Prediction::VT_AGENCY);
+    fbb_.Required(o, SRGCPF2Prediction::VT_ILRS_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SRGCPF2Prediction> CreateSRGCPF2Prediction(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> AGENCY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ILRS_ID = 0,
+    int32_t EPHEMERIS_SEQUENCE = -1,
+    int32_t DAILY_SEQUENCE = -1) {
+  SRGCPF2PredictionBuilder builder_(_fbb);
+  builder_.add_DAILY_SEQUENCE(DAILY_SEQUENCE);
+  builder_.add_EPHEMERIS_SEQUENCE(EPHEMERIS_SEQUENCE);
+  builder_.add_ILRS_ID(ILRS_ID);
+  builder_.add_AGENCY(AGENCY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SRGCPF2Prediction> CreateSRGCPF2PredictionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *AGENCY = nullptr,
+    const char *ILRS_ID = nullptr,
+    int32_t EPHEMERIS_SEQUENCE = -1,
+    int32_t DAILY_SEQUENCE = -1) {
+  auto AGENCY__ = AGENCY ? _fbb.CreateString(AGENCY) : 0;
+  auto ILRS_ID__ = ILRS_ID ? _fbb.CreateString(ILRS_ID) : 0;
+  return CreateSRGCPF2Prediction(
+      _fbb,
+      AGENCY__,
+      ILRS_ID__,
+      EPHEMERIS_SEQUENCE,
+      DAILY_SEQUENCE);
+}
+
 /// One retrievable resource of a provider: a file or an endpoint that
 /// returns one document.
 struct SRGResource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -366,7 +469,8 @@ struct SRGResource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COVERAGE = 12,
     VT_BYTE_LENGTH = 14,
     VT_MODIFIED_AT_MS = 16,
-    VT_DISCOVERED_AT_MS = 18
+    VT_DISCOVERED_AT_MS = 18,
+    VT_CPF2_PREDICTION = 20
   };
   /// SOURCE_ID of the provider the resource belongs to.
   const ::flatbuffers::String *SOURCE_ID() const {
@@ -404,6 +508,10 @@ struct SRGResource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int64_t DISCOVERED_AT_MS() const {
     return GetField<int64_t>(VT_DISCOVERED_AT_MS, 0);
   }
+  /// Expected header values for a listed CPF version 2 prediction.
+  const SRGCPF2Prediction *CPF2_PREDICTION() const {
+    return GetPointer<const SRGCPF2Prediction *>(VT_CPF2_PREDICTION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -420,6 +528,8 @@ struct SRGResource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint64_t>(verifier, VT_BYTE_LENGTH, 8) &&
            VerifyField<int64_t>(verifier, VT_MODIFIED_AT_MS, 8) &&
            VerifyField<int64_t>(verifier, VT_DISCOVERED_AT_MS, 8) &&
+           VerifyOffset(verifier, VT_CPF2_PREDICTION) &&
+           verifier.VerifyTable(CPF2_PREDICTION()) &&
            verifier.EndTable();
   }
 };
@@ -452,6 +562,9 @@ struct SRGResourceBuilder {
   void add_DISCOVERED_AT_MS(int64_t DISCOVERED_AT_MS) {
     fbb_.AddElement<int64_t>(SRGResource::VT_DISCOVERED_AT_MS, DISCOVERED_AT_MS, 0);
   }
+  void add_CPF2_PREDICTION(::flatbuffers::Offset<SRGCPF2Prediction> CPF2_PREDICTION) {
+    fbb_.AddOffset(SRGResource::VT_CPF2_PREDICTION, CPF2_PREDICTION);
+  }
   explicit SRGResourceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -472,11 +585,13 @@ inline ::flatbuffers::Offset<SRGResource> CreateSRGResource(
     ::flatbuffers::Offset<DataCoverage> COVERAGE = 0,
     uint64_t BYTE_LENGTH = 0,
     int64_t MODIFIED_AT_MS = 0,
-    int64_t DISCOVERED_AT_MS = 0) {
+    int64_t DISCOVERED_AT_MS = 0,
+    ::flatbuffers::Offset<SRGCPF2Prediction> CPF2_PREDICTION = 0) {
   SRGResourceBuilder builder_(_fbb);
   builder_.add_DISCOVERED_AT_MS(DISCOVERED_AT_MS);
   builder_.add_MODIFIED_AT_MS(MODIFIED_AT_MS);
   builder_.add_BYTE_LENGTH(BYTE_LENGTH);
+  builder_.add_CPF2_PREDICTION(CPF2_PREDICTION);
   builder_.add_COVERAGE(COVERAGE);
   builder_.add_FORMAT(FORMAT);
   builder_.add_URL(URL);
@@ -494,7 +609,8 @@ inline ::flatbuffers::Offset<SRGResource> CreateSRGResourceDirect(
     ::flatbuffers::Offset<DataCoverage> COVERAGE = 0,
     uint64_t BYTE_LENGTH = 0,
     int64_t MODIFIED_AT_MS = 0,
-    int64_t DISCOVERED_AT_MS = 0) {
+    int64_t DISCOVERED_AT_MS = 0,
+    ::flatbuffers::Offset<SRGCPF2Prediction> CPF2_PREDICTION = 0) {
   auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
   auto RESOURCE_ID__ = RESOURCE_ID ? _fbb.CreateString(RESOURCE_ID) : 0;
   auto URL__ = URL ? _fbb.CreateString(URL) : 0;
@@ -508,7 +624,8 @@ inline ::flatbuffers::Offset<SRGResource> CreateSRGResourceDirect(
       COVERAGE,
       BYTE_LENGTH,
       MODIFIED_AT_MS,
-      DISCOVERED_AT_MS);
+      DISCOVERED_AT_MS,
+      CPF2_PREDICTION);
 }
 
 /// Receipt from a content-addressed store (IPFS or similar) for bytes it
