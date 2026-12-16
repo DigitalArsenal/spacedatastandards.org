@@ -12,7 +12,8 @@ import json
 import os
 import re
 import copy
-from pathlib import Path
+
+from generateJSONIndex import write_index
 
 SCHEMA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "schema"))
 JSON_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "lib", "json"))
@@ -424,21 +425,6 @@ def augment_schema(schema, fbs_info):
     return result
 
 
-def generate_fb_json_index(output_dir):
-    """Generate an index.json aggregating all FB JSON Schema files."""
-    index = {"STANDARDS": {}}
-    for root, dirs, files in os.walk(output_dir):
-        for f in files:
-            if f == "main.fb.schema.json":
-                std_name = Path(root).name
-                with open(os.path.join(root, f), "r") as jf:
-                    index["STANDARDS"][std_name] = json.load(jf)
-    index_path = os.path.join(output_dir, "index.json")
-    with open(index_path, "w") as out:
-        json.dump(index, out, indent=4)
-    print(f"Written FB JSON Schema index to {index_path}")
-
-
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     count = 0
@@ -473,7 +459,7 @@ def main():
         print(f"  Generated FB JSON Schema for {std_name}")
 
     print(f"\nGenerated {count} FB JSON Schema files.")
-    generate_fb_json_index(OUTPUT_DIR)
+    write_index(OUTPUT_DIR, "main.fb.schema.json")
 
 
 if __name__ == "__main__":
