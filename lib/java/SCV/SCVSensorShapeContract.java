@@ -34,7 +34,17 @@ public final class SCVSensorShapeContract extends com.google.flatbuffers.Table {
   public int RANGE_BOUNDARY() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public double OUTER_HALF_ANGLE_DEG() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public double INNER_HALF_ANGLE_DEG() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from
+   * here up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal
+   * values, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from
+   * the direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of
+   * AXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used.
+   */
   public double MIN_CLOCK_ANGLE_DEG() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is.
+   */
   public double MAX_CLOCK_ANGLE_DEG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 360.0; }
   public double X_HALF_ANGLE_DEG() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public double Y_HALF_ANGLE_DEG() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
@@ -73,6 +83,17 @@ public final class SCVSensorShapeContract extends com.google.flatbuffers.Table {
   /**
    * For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can
    * image (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).
+   * The side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the
+   * look angles.
+   * BILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is
+   * enough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not
+   * mirror images is two shapes, one LEFT and one RIGHT.
+   * RIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.
+   * UNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the
+   * widest reading and not a claim that the sensor looks both ways.
+   * LEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader
+   * refuses the shape and names both fields; it does not mirror the sector or ignore the side.
+   * A reader never adds a side, a sector width or a sector center that the record does not state.
    */
   public int SAR_LOOK_SIDE() { int o = __offset(42); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 

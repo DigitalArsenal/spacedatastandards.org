@@ -587,7 +587,9 @@ describe("SCV sensor coverage schema", () => {
     ]) {
       const props = schema.definitions.SCVSensorShapeContract.properties;
       assert.ok(props.MAX_CLOCK_ANGLE_DEG, `${label} should expose MAX_CLOCK_ANGLE_DEG`);
-      assert.deepEqual(props.MAX_CLOCK_ANGLE_DEG, {
+      const { description, ...metadata } = props.MAX_CLOCK_ANGLE_DEG;
+      assert.ok(description, `${label} should describe MAX_CLOCK_ANGLE_DEG`);
+      assert.deepEqual(metadata, {
         type: "number",
         "x-flatbuffer-type": "double",
         "x-flatbuffer-default": "360.0",

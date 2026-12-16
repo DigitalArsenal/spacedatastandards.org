@@ -6,8 +6,12 @@
 //      unchanged; oppDeterminationMethod keeps 7 members and appends USER_DEFINED; no field or enum name overlap;
 //   b. four records built with the generated TS/JS bindings and read back: (1) a UHF phased-array early-warning radar on
 //      a $SIT site, (2) an X-band SAR payload on a satellite, (3) a 3-band multispectral imager, (4) a user-defined
-//      sensor; every set field round-trips (accessors and unpack), every unset field reads absent, bands are in Hz.
+//      sensor; every set field round-trips (accessors and unpack), every unset field reads absent, bands are in Hz;
+//   c. the SAR sector rule (stack #2603): SCVSensorShapeContract and scvSarLookSide have the fields, types, defaults and
+//      values of 1.342.0, and the comments of MIN_CLOCK_ANGLE_DEG, MAX_CLOCK_ANGLE_DEG and SAR_LOOK_SIDE state how the
+//      clock sector and the look side combine, in the IDL and in the published $SNR and $SCV schemas.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,7 +35,7 @@ assert.equal(snr.tables.get('SNR').fields.find((f) => f.name === 'FIELD_OF_VIEW'
 assert.equal(scv.tables.get('SCVSensor').fields.find((f) => f.name === 'SHAPE_CONTRACT').elem, 'SCVSensorShapeContract');
 assert.deepEqual([...snr.tables.keys()].filter((t) => /Shape|Fov|FieldOfView/i.test(t) && t !== 'SCVSensorShapeContract'), [], 'no second shape type');
 const shape = scv.tables.get('SCVSensorShapeContract').fields.map((f) => f.name);
-assert.equal(shape.length, 19, 'SCVSensorShapeContract: 16 fields, AZ_EL_MASK, and the altitude ceiling (scv-altitude-ceiling.mjs)');
+assert.equal(shape.length, 20, 'SCVSensorShapeContract: 16 fields, AZ_EL_MASK, the altitude ceiling (scv-altitude-ceiling.mjs) and SAR_LOOK_SIDE');
 assert.equal(shape[16], 'AZ_EL_MASK', 'AZ_EL_MASK follows the 16');
 assert.equal(scv.tables.get('SCVAzElMaskPoint').fields.map((f) => f.name).join(), 'AZIMUTH_DEG,MIN_ELEVATION_DEG');
 assert.deepEqual(members(scv, 'scvSensorShapeKind'), ['CONIC=0', 'RECTANGULAR=1', 'CUSTOM_POLYGON=2', 'SAR_ANNULAR_SECTOR=3'], 'scvSensorShapeKind is unchanged');
@@ -64,7 +68,7 @@ const sar = T(B.SNRT, {
   SENSOR_ID: 'e2e-sar-x-1', NAME: 'X-band SAR payload', NORAD_CAT_ID: 25544, OBJECT_ID: '1998-067A',
   TYPE: B.SensorType.SAR, EMISSION: B.snrEmissionMode.ACTIVE,
   SPECTRAL_BANDS: [T(B.SNRSpectralBandT, { NAME: 'X-band', DESIGNATION: 'X', FREQ_LOW_HZ: 9.3e9, FREQ_HIGH_HZ: 9.9e9, DIRECTION: B.snrBandDirection.TRANSCEIVE })],
-  FIELD_OF_VIEW: T(B.SCVSensorShapeContractT, { SHAPE_KIND: B.scvSensorShapeKind.SAR_ANNULAR_SECTOR, INNER_LOOK_ANGLE_DEG: 20, OUTER_LOOK_ANGLE_DEG: 45, MIN_CLOCK_ANGLE_DEG: 80, MAX_CLOCK_ANGLE_DEG: 100, SAR_SAMPLING_DENSITY: 2 }),
+  FIELD_OF_VIEW: T(B.SCVSensorShapeContractT, { SHAPE_KIND: B.scvSensorShapeKind.SAR_ANNULAR_SECTOR, INNER_LOOK_ANGLE_DEG: 20, OUTER_LOOK_ANGLE_DEG: 45, MIN_CLOCK_ANGLE_DEG: 45, MAX_CLOCK_ANGLE_DEG: 135, SAR_LOOK_SIDE: B.scvSarLookSide.BILATERAL, SAR_SAMPLING_DENSITY: 2 }),
   MOUNTING: T(B.SNRMountingT, { FRAME: B.snrMountingFrame.LVLH, BORESIGHT_AZIMUTH_DEG: 90, BORESIGHT_ELEVATION_DEG: -35, ROLL_DEG: 0, POINTING: B.snrPointingMode.NADIR }),
   RF: T(B.SNRRfParametersT, { ANTENNA_PATTERN: B.snrAntennaPattern.GAUSSIAN, PEAK_POWER_W: 5000, ANTENNA_GAIN_DBI: 40.5, BANDWIDTH_HZ: 300e6, POLARIZATION: B.rfPolarization.DUAL, PRF_HZ: 4500, PULSE_WIDTH_S: 40e-6 }),
   PROVENANCE: prov({ SOURCE: 'e2e fixture', SOURCE_URL: 'https://example.invalid/sar', METHOD: B.oppDeterminationMethod.ESTIMATED }),
@@ -112,6 +116,8 @@ assert.equal(s.SPECTRAL_BANDS(0).FREQ_LOW_HZ(), 9.3e9); assert.equal(s.FIELD_OF_
 assert.equal(s.FIELD_OF_VIEW().azElMaskLength(), 0); assert.equal(s.FIELD_OF_VIEW_PROVENANCE(), null);
 assert.equal(s.RF().PRF_HZ(), 4500); assert.equal(s.RF().BEAMWIDTH_AZIMUTH_DEG(), 0, 'unset positive quantity reads 0');
 assert.equal(s.MOUNTING().POINTING(), B.snrPointingMode.NADIR);
+assert.deepEqual([s.FIELD_OF_VIEW().MIN_CLOCK_ANGLE_DEG(), s.FIELD_OF_VIEW().MAX_CLOCK_ANGLE_DEG(), s.FIELD_OF_VIEW().SAR_LOOK_SIDE()], [45, 135, B.scvSarLookSide.BILATERAL], 'a two-sided SAR states one side');
+assert.deepEqual([back.msi.FIELD_OF_VIEW().MIN_CLOCK_ANGLE_DEG(), back.msi.FIELD_OF_VIEW().MAX_CLOCK_ANGLE_DEG()], [0, 360], 'unset clock angles read 0 and 360: no clock limit');
 // (3) multispectral imager: bands in Hz, each low < high, ordered green > red > NIR in frequency
 const m = back.msi;
 assert.equal(m.spectralBandsLength(), 3);
@@ -133,4 +139,28 @@ const unsetType = decode(encode(T(B.SNRT, { SENSOR_ID: 'x' })));
 assert.equal(unsetType.TYPE(), B.SensorType.UNSPECIFIED, 'an unset TYPE is UNSPECIFIED, not RADAR_PULSE');
 assert.ok(absent(unsetType.NORAD_CAT_ID()));
 
-console.log('PASS sensor-definition: SNR 4 records (UHF early-warning on $SIT, X-band SAR, 3-band multispectral, user-defined) round-trip through the generated bindings; bands in Hz; unset absent; one shared shape table SCVSensorShapeContract');
+// ---- c. The SAR sector rule.
+const sig = scv.tables.get('SCVSensorShapeContract').fields.map((f) => `${f.name}:${f.vector ? `[${f.elem}]` : f.elem}=${f.def ?? ''}`).join(';');
+assert.equal(crypto.createHash('sha256').update(sig).digest('hex').slice(0, 16), '5f0771c88bb3da81', 'SCVSensorShapeContract: the fields, types and defaults of 1.342.0');
+assert.deepEqual(members(scv, 'scvSarLookSide'), ['UNSPECIFIED=0', 'LEFT=1', 'RIGHT=2', 'BILATERAL=3'], 'scvSarLookSide is unchanged');
+const RULE = {
+  MIN_CLOCK_ANGLE_DEG: ['0 forward, 90 right, 180 aft, 270 left', 'MIN greater than MAX passes through 0', 'state no clock limit'],
+  MAX_CLOCK_ANGLE_DEG: ['End of the clock sector'],
+  SAR_LOOK_SIDE: ['BILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c)', 'RIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360.', 'UNSPECIFIED: the writer states no side. The sector as written.', 'A writer must not publish it. A reader refuses the shape and names both fields', 'A reader never adds a side, a sector width or a sector center'],
+};
+const idl = fs.readFileSync(path.join(schemaRoot, 'SCV/main.fbs'), 'utf8').split('\n');
+const oneLine = (x) => String(x).replace(/\s+/g, ' ');
+const docs = { 'schema/SCV/main.fbs': (field) => {
+  const at = idl.findIndex((l) => l.startsWith(`  ${field}:`));
+  let from = at;
+  while (/^\s*\/\/\//.test(idl[from - 1])) from -= 1;
+  return idl.slice(from, at).map((l) => l.replace(/^\s*\/\/\//, '')).join(' ');
+} };
+for (const code of ['SNR', 'SCV']) {
+  const file = `lib/fbjson/${code}/main.fb.schema.json`;
+  const published = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  docs[file] = (field) => published.definitions.SCVSensorShapeContract.properties[field].description;
+}
+for (const [file, doc] of Object.entries(docs)) for (const [field, says] of Object.entries(RULE)) for (const text of says) assert.ok(oneLine(doc(field)).includes(text), `${file} ${field}: "${text}"`);
+
+console.log('PASS sensor-definition: SNR 4 records (UHF early-warning on $SIT, X-band SAR, 3-band multispectral, user-defined) round-trip through the generated bindings; bands in Hz; unset absent; one shared shape table SCVSensorShapeContract; the SAR clock sector and look side rule is in the IDL and the published schemas');

@@ -524,7 +524,13 @@ public struct SCVSensorShapeContract: FlatBufferVerifiableTable, FlatbuffersVect
   public var RANGE_BOUNDARY: scvSensorRangeBoundaryKind { let o = _accessor.offset(VT.RANGE_BOUNDARY); return o == 0 ? .radialSpherical : scvSensorRangeBoundaryKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .radialSpherical }
   public var OUTER_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.OUTER_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var INNER_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.INNER_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from
+  ///  here up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal
+  ///  values, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from
+  ///  the direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of
+  ///  AXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used.
   public var MIN_CLOCK_ANGLE_DEG: Double { let o = _accessor.offset(VT.MIN_CLOCK_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is.
   public var MAX_CLOCK_ANGLE_DEG: Double { let o = _accessor.offset(VT.MAX_CLOCK_ANGLE_DEG); return o == 0 ? 360.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var X_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.X_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var Y_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.Y_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -547,6 +553,17 @@ public struct SCVSensorShapeContract: FlatBufferVerifiableTable, FlatbuffersVect
   public var ALTITUDE_REFERENCE: SCVEllipsoid? { let o = _accessor.offset(VT.ALTITUDE_REFERENCE); return o == 0 ? nil : SCVEllipsoid(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can
   ///  image (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).
+  ///  The side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the
+  ///  look angles.
+  ///  BILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is
+  ///  enough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not
+  ///  mirror images is two shapes, one LEFT and one RIGHT.
+  ///  RIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.
+  ///  UNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the
+  ///  widest reading and not a claim that the sensor looks both ways.
+  ///  LEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader
+  ///  refuses the shape and names both fields; it does not mirror the sector or ignore the side.
+  ///  A reader never adds a side, a sector width or a sector center that the record does not state.
   public var SAR_LOOK_SIDE: scvSarLookSide { let o = _accessor.offset(VT.SAR_LOOK_SIDE); return o == 0 ? .unspecified : scvSarLookSide(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
   public static func startSCVSensorShapeContract(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
   public static func add(SHAPE_KIND: scvSensorShapeKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHAPE_KIND.rawValue, def: 0, at: VT.SHAPE_KIND) }

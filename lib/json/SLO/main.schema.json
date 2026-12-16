@@ -921,10 +921,12 @@
                 "type" : "number"
               },
         "MIN_CLOCK_ANGLE_DEG" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
               },
         "MAX_CLOCK_ANGLE_DEG" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
               },
         "X_HALF_ANGLE_DEG" : {
                 "type" : "number"
@@ -967,7 +969,7 @@
               },
         "SAR_LOOK_SIDE" : {
                 "$ref" : "#/definitions/scvSarLookSide",
-                "description" : "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides)."
+                "description" : "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state."
               }
       },
       "additionalProperties" : false

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.342.0+1797317699115",
+  version: "1.343.0+1797395791213",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -32885,8 +32885,8 @@ file_identifier "$RPC";`,
       ]
     },
     SCV: {
-      IDL: `// Hash: 627e9233036e4dd141b242dd0f705c341b6c049441b07d78da140e1450598e98
-// Version: 1.101.10
+      IDL: `// Hash: 3c5d13587f5a330a743ee218593d3ba238c258342d3dd3b88b7f35bb9c316eab
+// Version: 1.101.11
 // -----------------------------------END_HEADER
 /// Sensor Coverage Analytics \u2014 canonical request/result/progress ABI for
 /// access, coverage, swath, and coverage-geometry products produced by SDN
@@ -33071,7 +33071,13 @@ table SCVSensorShapeContract {
   RANGE_BOUNDARY:scvSensorRangeBoundaryKind;
   OUTER_HALF_ANGLE_DEG:double;
   INNER_HALF_ANGLE_DEG:double;
+  /// Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from
+  /// here up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal
+  /// values, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from
+  /// the direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of
+  /// AXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used.
   MIN_CLOCK_ANGLE_DEG:double;
+  /// End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is.
   MAX_CLOCK_ANGLE_DEG:double = 360.0;
   X_HALF_ANGLE_DEG:double;
   Y_HALF_ANGLE_DEG:double;
@@ -33094,6 +33100,17 @@ table SCVSensorShapeContract {
   ALTITUDE_REFERENCE:SCVEllipsoid;
   /// For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can
   /// image (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).
+  /// The side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the
+  /// look angles.
+  /// BILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is
+  /// enough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not
+  /// mirror images is two shapes, one LEFT and one RIGHT.
+  /// RIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.
+  /// UNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the
+  /// widest reading and not a claim that the sensor looks both ways.
+  /// LEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader
+  /// refuses the shape and names both fields; it does not mirror the sector or ignore the side.
+  /// A reader never adds a side, a sector width or a sector center that the record does not state.
   SAR_LOOK_SIDE:scvSarLookSide = UNSPECIFIED;
 }
 
@@ -106631,10 +106648,12 @@ turned into a number.`
               type: "number"
             },
             MIN_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number"
@@ -106683,7 +106702,7 @@ turned into a number.`
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides)."
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state."
             }
           },
           additionalProperties: false
@@ -260574,10 +260593,12 @@ zero. The record's CID is computed over the signed bytes.`
               type: "number"
             },
             MIN_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number"
@@ -260626,7 +260647,7 @@ zero. The record's CID is computed over the signed bytes.`
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides)."
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state."
             }
           },
           additionalProperties: false
@@ -335189,10 +335210,12 @@ turned into a number.`
               type: "number"
             },
             MIN_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number"
@@ -335241,7 +335264,7 @@ turned into a number.`
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides)."
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state."
             }
           },
           additionalProperties: false
@@ -369460,10 +369483,12 @@ zero. The record's CID is computed over the signed bytes.`
               type: "number"
             },
             MIN_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
-              type: "number"
+              type: "number",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number"
@@ -369512,7 +369537,7 @@ zero. The record's CID is computed over the signed bytes.`
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides)."
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state."
             }
           },
           additionalProperties: false
@@ -579060,12 +579085,14 @@ turned into a number.`,
             },
             MIN_CLOCK_ANGLE_DEG: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
               type: "number",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "360.0"
+              "x-flatbuffer-default": "360.0",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number",
@@ -579150,7 +579177,7 @@ turned into a number.`,
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).",
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -899621,12 +899648,14 @@ zero. The record's CID is computed over the signed bytes.`,
             },
             MIN_CLOCK_ANGLE_DEG: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
               type: "number",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "360.0"
+              "x-flatbuffer-default": "360.0",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number",
@@ -899711,7 +899740,7 @@ zero. The record's CID is computed over the signed bytes.`,
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).",
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -1061799,12 +1061828,14 @@ turned into a number.`,
             },
             MIN_CLOCK_ANGLE_DEG: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
               type: "number",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "360.0"
+              "x-flatbuffer-default": "360.0",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number",
@@ -1061889,7 +1061920,7 @@ turned into a number.`,
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).",
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -1136725,12 +1136756,14 @@ zero. The record's CID is computed over the signed bytes.`,
             },
             MIN_CLOCK_ANGLE_DEG: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              description: "Start of the clock sector of a CONIC or SAR_ANNULAR_SECTOR shape, degrees about the boresight. The sector runs from\nhere up to MAX_CLOCK_ANGLE_DEG; MIN greater than MAX passes through 0. The defaults (0 and 360), or two equal\nvalues, state no clock limit. For a boresight at nadir, as for every SAR_ANNULAR_SECTOR, the angle is measured from\nthe direction of travel along the ground track: 0 forward, 90 right, 180 aft, 270 left. The axis names of\nAXIS_CONVENTION do not change that. For SAR_ANNULAR_SECTOR, SAR_LOOK_SIDE says how the sector is used."
             },
             MAX_CLOCK_ANGLE_DEG: {
               type: "number",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "360.0"
+              "x-flatbuffer-default": "360.0",
+              description: "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
             },
             X_HALF_ANGLE_DEG: {
               type: "number",
@@ -1136815,7 +1136848,7 @@ zero. The record's CID is computed over the signed bytes.`,
             },
             SAR_LOOK_SIDE: {
               $ref: "#/definitions/scvSarLookSide",
-              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).",
+              description: "For SAR_ANNULAR_SECTOR: which side(s) of the ground track the sensor can\nimage (LEFT, RIGHT, or BILATERAL when roll/steering supports both sides).\nThe side and the clock sector (MIN_CLOCK_ANGLE_DEG to MAX_CLOCK_ANGLE_DEG) combine as follows, always inside the\nlook angles.\nBILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c), so stating either side is\nenough: 45 to 100 also covers 260 to 315. With no clock limit, the whole annulus. A sensor whose two sides are not\nmirror images is two shapes, one LEFT and one RIGHT.\nRIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360. With no clock limit, all of that side.\nUNSPECIFIED: the writer states no side. The sector as written. With no clock limit, the whole annulus, which is the\nwidest reading and not a claim that the sensor looks both ways.\nLEFT or RIGHT with a sector that covers none of that side is a contradiction. A writer must not publish it. A reader\nrefuses the shape and names both fields; it does not mirror the sector or ignore the side.\nA reader never adds a side, a sector width or a sector center that the record does not state.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
