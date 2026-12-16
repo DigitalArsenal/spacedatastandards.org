@@ -102,8 +102,20 @@ class SRGResource(object):
             return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
         return 0
 
+    # Expected header values for a listed CPF version 2 prediction.
+    # SRGResource
+    def CPF2_PREDICTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SRGCPF2Prediction import SRGCPF2Prediction
+            obj = SRGCPF2Prediction()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SRGResourceStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(9)
 
 def Start(builder):
     SRGResourceStart(builder)
@@ -156,6 +168,12 @@ def SRGResourceAddDISCOVERED_AT_MS(builder, DISCOVERED_AT_MS):
 def AddDISCOVERED_AT_MS(builder, DISCOVERED_AT_MS):
     SRGResourceAddDISCOVERED_AT_MS(builder, DISCOVERED_AT_MS)
 
+def SRGResourceAddCPF2_PREDICTION(builder, CPF2_PREDICTION):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(CPF2_PREDICTION), 0)
+
+def AddCPF2_PREDICTION(builder, CPF2_PREDICTION):
+    SRGResourceAddCPF2_PREDICTION(builder, CPF2_PREDICTION)
+
 def SRGResourceEnd(builder):
     return builder.EndObject()
 
@@ -163,6 +181,7 @@ def End(builder):
     return SRGResourceEnd(builder)
 
 import DataCoverage
+import SRGCPF2Prediction
 try:
     from typing import Optional
 except:
@@ -181,6 +200,7 @@ class SRGResourceT(object):
         BYTE_LENGTH = 0,
         MODIFIED_AT_MS = 0,
         DISCOVERED_AT_MS = 0,
+        CPF2_PREDICTION = None,
     ):
         self.SOURCE_ID = SOURCE_ID  # type: Optional[str]
         self.RESOURCE_ID = RESOURCE_ID  # type: Optional[str]
@@ -190,6 +210,7 @@ class SRGResourceT(object):
         self.BYTE_LENGTH = BYTE_LENGTH  # type: int
         self.MODIFIED_AT_MS = MODIFIED_AT_MS  # type: int
         self.DISCOVERED_AT_MS = DISCOVERED_AT_MS  # type: int
+        self.CPF2_PREDICTION = CPF2_PREDICTION  # type: Optional[SRGCPF2Prediction.SRGCPF2PredictionT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -221,6 +242,8 @@ class SRGResourceT(object):
         self.BYTE_LENGTH = SRGResource.BYTE_LENGTH()
         self.MODIFIED_AT_MS = SRGResource.MODIFIED_AT_MS()
         self.DISCOVERED_AT_MS = SRGResource.DISCOVERED_AT_MS()
+        if SRGResource.CPF2_PREDICTION() is not None:
+            self.CPF2_PREDICTION = SRGCPF2Prediction.SRGCPF2PredictionT.InitFromObj(SRGResource.CPF2_PREDICTION())
 
     # SRGResourceT
     def Pack(self, builder):
@@ -234,6 +257,8 @@ class SRGResourceT(object):
             FORMAT = builder.CreateString(self.FORMAT)
         if self.COVERAGE is not None:
             COVERAGE = self.COVERAGE.Pack(builder)
+        if self.CPF2_PREDICTION is not None:
+            CPF2_PREDICTION = self.CPF2_PREDICTION.Pack(builder)
         SRGResourceStart(builder)
         if self.SOURCE_ID is not None:
             SRGResourceAddSOURCE_ID(builder, SOURCE_ID)
@@ -248,5 +273,7 @@ class SRGResourceT(object):
         SRGResourceAddBYTE_LENGTH(builder, self.BYTE_LENGTH)
         SRGResourceAddMODIFIED_AT_MS(builder, self.MODIFIED_AT_MS)
         SRGResourceAddDISCOVERED_AT_MS(builder, self.DISCOVERED_AT_MS)
+        if self.CPF2_PREDICTION is not None:
+            SRGResourceAddCPF2_PREDICTION(builder, CPF2_PREDICTION)
         SRGResource = SRGResourceEnd(builder)
         return SRGResource

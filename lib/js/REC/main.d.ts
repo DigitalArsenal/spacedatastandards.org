@@ -2058,6 +2058,7 @@ export * from './SPW.js';
 export * from './SPWCOLLECTION.js';
 export * from './SRG.js';
 export * from './SRGContentReceipt.js';
+export * from './SRGCPF2Prediction.js';
 export * from './SRGProvider.js';
 export * from './SRGResource.js';
 export * from './SRGRetrievalSettings.js';

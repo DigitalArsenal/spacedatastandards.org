@@ -202,6 +202,69 @@ public struct SRGProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  Identity stated by the listing for a Consolidated Prediction Format
+///  version 2 file. The resource carries the provider's file identifier
+///  and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+///  fields to the H1 and H2 records before accepting the downloaded file.
+public struct SRGCPF2Prediction: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SRG" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SRGCPF2Prediction.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let AGENCY: VOffset = 4
+    static let ILRS_ID: VOffset = 6
+    static let EPHEMERIS_SEQUENCE: VOffset = 8
+    static let DAILY_SEQUENCE: VOffset = 10
+  }
+
+  ///  Prediction provider code in H1.
+  public var AGENCY: String! { let o = _accessor.offset(VT.AGENCY); return _accessor.string(at: o) }
+  public var AGENCYSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.AGENCY) }
+  ///  ILRS satellite identifier in H2, preserving any leading zeros.
+  public var ILRS_ID: String! { let o = _accessor.offset(VT.ILRS_ID); return _accessor.string(at: o) }
+  public var ILRS_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ILRS_ID) }
+  ///  Ephemeris sequence number in H1. A negative value means unknown.
+  public var EPHEMERIS_SEQUENCE: Int32 { let o = _accessor.offset(VT.EPHEMERIS_SEQUENCE); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Daily sequence number in H1. Zero is valid, -1 means unknown.
+  public var DAILY_SEQUENCE: Int32 { let o = _accessor.offset(VT.DAILY_SEQUENCE); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startSRGCPF2Prediction(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(AGENCY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AGENCY, at: VT.AGENCY) }
+  public static func add(ILRS_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ILRS_ID, at: VT.ILRS_ID) }
+  public static func add(EPHEMERIS_SEQUENCE: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPHEMERIS_SEQUENCE, def: -1, at: VT.EPHEMERIS_SEQUENCE) }
+  public static func add(DAILY_SEQUENCE: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DAILY_SEQUENCE, def: -1, at: VT.DAILY_SEQUENCE) }
+  public static func endSRGCPF2Prediction(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
+  public static func createSRGCPF2Prediction(
+    _ fbb: inout FlatBufferBuilder,
+    AGENCYOffset AGENCY: Offset,
+    ILRS_IDOffset ILRS_ID: Offset,
+    EPHEMERIS_SEQUENCE: Int32 = -1,
+    DAILY_SEQUENCE: Int32 = -1
+  ) -> Offset {
+    let __start = SRGCPF2Prediction.startSRGCPF2Prediction(&fbb)
+    SRGCPF2Prediction.add(AGENCY: AGENCY, &fbb)
+    SRGCPF2Prediction.add(ILRS_ID: ILRS_ID, &fbb)
+    SRGCPF2Prediction.add(EPHEMERIS_SEQUENCE: EPHEMERIS_SEQUENCE, &fbb)
+    SRGCPF2Prediction.add(DAILY_SEQUENCE: DAILY_SEQUENCE, &fbb)
+    return SRGCPF2Prediction.endSRGCPF2Prediction(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.AGENCY, fieldName: "AGENCY", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ILRS_ID, fieldName: "ILRS_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPHEMERIS_SEQUENCE, fieldName: "EPHEMERIS_SEQUENCE", required: false, type: Int32.self)
+    try _v.visit(field: VT.DAILY_SEQUENCE, fieldName: "DAILY_SEQUENCE", required: false, type: Int32.self)
+    _v.finish()
+  }
+}
+
 ///  One retrievable resource of a provider: a file or an endpoint that
 ///  returns one document.
 public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -224,6 +287,7 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let BYTE_LENGTH: VOffset = 14
     static let MODIFIED_AT_MS: VOffset = 16
     static let DISCOVERED_AT_MS: VOffset = 18
+    static let CPF2_PREDICTION: VOffset = 20
   }
 
   ///  SOURCE_ID of the provider the resource belongs to.
@@ -250,7 +314,9 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public var MODIFIED_AT_MS: Int64 { let o = _accessor.offset(VT.MODIFIED_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
   ///  Unix milliseconds the resource was discovered; 0 = unknown.
   public var DISCOVERED_AT_MS: Int64 { let o = _accessor.offset(VT.DISCOVERED_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
-  public static func startSRGResource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Expected header values for a listed CPF version 2 prediction.
+  public var CPF2_PREDICTION: SRGCPF2Prediction? { let o = _accessor.offset(VT.CPF2_PREDICTION); return o == 0 ? nil : SRGCPF2Prediction(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSRGResource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
   public static func add(RESOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESOURCE_ID, at: VT.RESOURCE_ID) }
   public static func add(URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: URL, at: VT.URL) }
@@ -259,6 +325,7 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public static func add(BYTE_LENGTH: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BYTE_LENGTH, def: 0, at: VT.BYTE_LENGTH) }
   public static func add(MODIFIED_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODIFIED_AT_MS, def: 0, at: VT.MODIFIED_AT_MS) }
   public static func add(DISCOVERED_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISCOVERED_AT_MS, def: 0, at: VT.DISCOVERED_AT_MS) }
+  public static func add(CPF2_PREDICTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CPF2_PREDICTION, at: VT.CPF2_PREDICTION) }
   public static func endSRGResource(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSRGResource(
     _ fbb: inout FlatBufferBuilder,
@@ -269,7 +336,8 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     COVERAGEOffset COVERAGE: Offset = Offset(),
     BYTE_LENGTH: UInt64 = 0,
     MODIFIED_AT_MS: Int64 = 0,
-    DISCOVERED_AT_MS: Int64 = 0
+    DISCOVERED_AT_MS: Int64 = 0,
+    CPF2_PREDICTIONOffset CPF2_PREDICTION: Offset = Offset()
   ) -> Offset {
     let __start = SRGResource.startSRGResource(&fbb)
     SRGResource.add(SOURCE_ID: SOURCE_ID, &fbb)
@@ -280,6 +348,7 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     SRGResource.add(BYTE_LENGTH: BYTE_LENGTH, &fbb)
     SRGResource.add(MODIFIED_AT_MS: MODIFIED_AT_MS, &fbb)
     SRGResource.add(DISCOVERED_AT_MS: DISCOVERED_AT_MS, &fbb)
+    SRGResource.add(CPF2_PREDICTION: CPF2_PREDICTION, &fbb)
     return SRGResource.endSRGResource(&fbb, start: __start)
   }
 
@@ -293,6 +362,7 @@ public struct SRGResource: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.BYTE_LENGTH, fieldName: "BYTE_LENGTH", required: false, type: UInt64.self)
     try _v.visit(field: VT.MODIFIED_AT_MS, fieldName: "MODIFIED_AT_MS", required: false, type: Int64.self)
     try _v.visit(field: VT.DISCOVERED_AT_MS, fieldName: "DISCOVERED_AT_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.CPF2_PREDICTION, fieldName: "CPF2_PREDICTION", required: false, type: ForwardOffset<SRGCPF2Prediction>.self)
     _v.finish()
   }
 }

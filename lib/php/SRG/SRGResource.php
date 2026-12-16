@@ -112,22 +112,30 @@ class SRGResource extends Table
         return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : 0;
     }
 
+    /// Expected header values for a listed CPF version 2 prediction.
+    public function getCPF2_PREDICTION()
+    {
+        $obj = new SRGCPF2Prediction();
+        $o = $this->__offset(20);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSRGResource(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SRGResource
      */
-    public static function createSRGResource(FlatBufferBuilder $builder, $SOURCE_ID, $RESOURCE_ID, $URL, $FORMAT, $COVERAGE, $BYTE_LENGTH, $MODIFIED_AT_MS, $DISCOVERED_AT_MS)
+    public static function createSRGResource(FlatBufferBuilder $builder, $SOURCE_ID, $RESOURCE_ID, $URL, $FORMAT, $COVERAGE, $BYTE_LENGTH, $MODIFIED_AT_MS, $DISCOVERED_AT_MS, $CPF2_PREDICTION)
     {
-        $builder->startObject(8);
+        $builder->startObject(9);
         self::addSOURCE_ID($builder, $SOURCE_ID);
         self::addRESOURCE_ID($builder, $RESOURCE_ID);
         self::addURL($builder, $URL);
@@ -136,6 +144,7 @@ class SRGResource extends Table
         self::addBYTE_LENGTH($builder, $BYTE_LENGTH);
         self::addMODIFIED_AT_MS($builder, $MODIFIED_AT_MS);
         self::addDISCOVERED_AT_MS($builder, $DISCOVERED_AT_MS);
+        self::addCPF2_PREDICTION($builder, $CPF2_PREDICTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -218,6 +227,16 @@ class SRGResource extends Table
     public static function addDISCOVERED_AT_MS(FlatBufferBuilder $builder, $DISCOVERED_AT_MS)
     {
         $builder->addLongX(7, $DISCOVERED_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCPF2_PREDICTION(FlatBufferBuilder $builder, $CPF2_PREDICTION)
+    {
+        $builder->addOffsetX(8, $CPF2_PREDICTION, 0);
     }
 
     /**

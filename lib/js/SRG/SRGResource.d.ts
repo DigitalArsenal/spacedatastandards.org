@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { DataCoverage, DataCoverageT } from './DataCoverage.js';
+import { SRGCPF2Prediction, SRGCPF2PredictionT } from './SRGCPF2Prediction.js';
 /**
  * One retrievable resource of a provider: a file or an endpoint that
  * returns one document.
@@ -50,6 +51,10 @@ export declare class SRGResource implements flatbuffers.IUnpackableObject<SRGRes
      * Unix milliseconds the resource was discovered; 0 = unknown.
      */
     DISCOVERED_AT_MS(): bigint;
+    /**
+     * Expected header values for a listed CPF version 2 prediction.
+     */
+    CPF2_PREDICTION(obj?: SRGCPF2Prediction): SRGCPF2Prediction | null;
     static startSRGResource(builder: flatbuffers.Builder): void;
     static addSourceId(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset): void;
     static addResourceId(builder: flatbuffers.Builder, RESOURCE_IDOffset: flatbuffers.Offset): void;
@@ -59,6 +64,7 @@ export declare class SRGResource implements flatbuffers.IUnpackableObject<SRGRes
     static addByteLength(builder: flatbuffers.Builder, BYTE_LENGTH: bigint): void;
     static addModifiedAtMs(builder: flatbuffers.Builder, MODIFIED_AT_MS: bigint): void;
     static addDiscoveredAtMs(builder: flatbuffers.Builder, DISCOVERED_AT_MS: bigint): void;
+    static addCpf2Prediction(builder: flatbuffers.Builder, CPF2_PREDICTIONOffset: flatbuffers.Offset): void;
     static endSRGResource(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): SRGResourceT;
     unpackTo(_o: SRGResourceT): void;
@@ -72,7 +78,8 @@ export declare class SRGResourceT implements flatbuffers.IGeneratedObject {
     BYTE_LENGTH: bigint;
     MODIFIED_AT_MS: bigint;
     DISCOVERED_AT_MS: bigint;
-    constructor(SOURCE_ID?: string | Uint8Array | null, RESOURCE_ID?: string | Uint8Array | null, URL?: string | Uint8Array | null, FORMAT?: string | Uint8Array | null, COVERAGE?: DataCoverageT | null, BYTE_LENGTH?: bigint, MODIFIED_AT_MS?: bigint, DISCOVERED_AT_MS?: bigint);
+    CPF2_PREDICTION: SRGCPF2PredictionT | null;
+    constructor(SOURCE_ID?: string | Uint8Array | null, RESOURCE_ID?: string | Uint8Array | null, URL?: string | Uint8Array | null, FORMAT?: string | Uint8Array | null, COVERAGE?: DataCoverageT | null, BYTE_LENGTH?: bigint, MODIFIED_AT_MS?: bigint, DISCOVERED_AT_MS?: bigint, CPF2_PREDICTION?: SRGCPF2PredictionT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SRGResource.d.ts.map

@@ -62,6 +62,8 @@ public struct SRGResource : IFlatbufferObject
   public long MODIFIED_AT_MS { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
   /// Unix milliseconds the resource was discovered; 0 = unknown.
   public long DISCOVERED_AT_MS { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
+  /// Expected header values for a listed CPF version 2 prediction.
+  public SRGCPF2Prediction? CPF2_PREDICTION { get { int o = __p.__offset(20); return o != 0 ? (SRGCPF2Prediction?)(new SRGCPF2Prediction()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SRGResource> CreateSRGResource(FlatBufferBuilder builder,
       StringOffset SOURCE_IDOffset = default(StringOffset),
@@ -71,11 +73,13 @@ public struct SRGResource : IFlatbufferObject
       Offset<DataCoverage> COVERAGEOffset = default(Offset<DataCoverage>),
       ulong BYTE_LENGTH = 0,
       long MODIFIED_AT_MS = 0,
-      long DISCOVERED_AT_MS = 0) {
-    builder.StartTable(8);
+      long DISCOVERED_AT_MS = 0,
+      Offset<SRGCPF2Prediction> CPF2_PREDICTIONOffset = default(Offset<SRGCPF2Prediction>)) {
+    builder.StartTable(9);
     SRGResource.AddDISCOVERED_AT_MS(builder, DISCOVERED_AT_MS);
     SRGResource.AddMODIFIED_AT_MS(builder, MODIFIED_AT_MS);
     SRGResource.AddBYTE_LENGTH(builder, BYTE_LENGTH);
+    SRGResource.AddCPF2_PREDICTION(builder, CPF2_PREDICTIONOffset);
     SRGResource.AddCOVERAGE(builder, COVERAGEOffset);
     SRGResource.AddFORMAT(builder, FORMATOffset);
     SRGResource.AddURL(builder, URLOffset);
@@ -84,7 +88,7 @@ public struct SRGResource : IFlatbufferObject
     return SRGResource.EndSRGResource(builder);
   }
 
-  public static void StartSRGResource(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartSRGResource(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddSOURCE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IDOffset) { builder.AddOffset(0, SOURCE_IDOffset.Value, 0); }
   public static void AddRESOURCE_ID(FlatBufferBuilder builder, StringOffset RESOURCE_IDOffset) { builder.AddOffset(1, RESOURCE_IDOffset.Value, 0); }
   public static void AddURL(FlatBufferBuilder builder, StringOffset URLOffset) { builder.AddOffset(2, URLOffset.Value, 0); }
@@ -93,6 +97,7 @@ public struct SRGResource : IFlatbufferObject
   public static void AddBYTE_LENGTH(FlatBufferBuilder builder, ulong BYTE_LENGTH) { builder.AddUlong(5, BYTE_LENGTH, 0); }
   public static void AddMODIFIED_AT_MS(FlatBufferBuilder builder, long MODIFIED_AT_MS) { builder.AddLong(6, MODIFIED_AT_MS, 0); }
   public static void AddDISCOVERED_AT_MS(FlatBufferBuilder builder, long DISCOVERED_AT_MS) { builder.AddLong(7, DISCOVERED_AT_MS, 0); }
+  public static void AddCPF2_PREDICTION(FlatBufferBuilder builder, Offset<SRGCPF2Prediction> CPF2_PREDICTIONOffset) { builder.AddOffset(8, CPF2_PREDICTIONOffset.Value, 0); }
   public static Offset<SRGResource> EndSRGResource(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SRGResource>(o);
@@ -111,6 +116,7 @@ public struct SRGResource : IFlatbufferObject
     _o.BYTE_LENGTH = this.BYTE_LENGTH;
     _o.MODIFIED_AT_MS = this.MODIFIED_AT_MS;
     _o.DISCOVERED_AT_MS = this.DISCOVERED_AT_MS;
+    _o.CPF2_PREDICTION = this.CPF2_PREDICTION.HasValue ? this.CPF2_PREDICTION.Value.UnPack() : null;
   }
   public static Offset<SRGResource> Pack(FlatBufferBuilder builder, SRGResourceT _o) {
     if (_o == null) return default(Offset<SRGResource>);
@@ -119,6 +125,7 @@ public struct SRGResource : IFlatbufferObject
     var _URL = _o.URL == null ? default(StringOffset) : builder.CreateString(_o.URL);
     var _FORMAT = _o.FORMAT == null ? default(StringOffset) : builder.CreateString(_o.FORMAT);
     var _COVERAGE = _o.COVERAGE == null ? default(Offset<DataCoverage>) : DataCoverage.Pack(builder, _o.COVERAGE);
+    var _CPF2_PREDICTION = _o.CPF2_PREDICTION == null ? default(Offset<SRGCPF2Prediction>) : SRGCPF2Prediction.Pack(builder, _o.CPF2_PREDICTION);
     return CreateSRGResource(
       builder,
       _SOURCE_ID,
@@ -128,7 +135,8 @@ public struct SRGResource : IFlatbufferObject
       _COVERAGE,
       _o.BYTE_LENGTH,
       _o.MODIFIED_AT_MS,
-      _o.DISCOVERED_AT_MS);
+      _o.DISCOVERED_AT_MS,
+      _CPF2_PREDICTION);
   }
 }
 
@@ -142,6 +150,7 @@ public class SRGResourceT
   public ulong BYTE_LENGTH { get; set; }
   public long MODIFIED_AT_MS { get; set; }
   public long DISCOVERED_AT_MS { get; set; }
+  public SRGCPF2PredictionT CPF2_PREDICTION { get; set; }
 
   public SRGResourceT() {
     this.SOURCE_ID = null;
@@ -152,6 +161,7 @@ public class SRGResourceT
     this.BYTE_LENGTH = 0;
     this.MODIFIED_AT_MS = 0;
     this.DISCOVERED_AT_MS = 0;
+    this.CPF2_PREDICTION = null;
   }
 }
 
@@ -169,6 +179,7 @@ static public class SRGResourceVerify
       && verifier.VerifyField(tablePos, 14 /*BYTE_LENGTH*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*MODIFIED_AT_MS*/, 8 /*long*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*DISCOVERED_AT_MS*/, 8 /*long*/, 8, false)
+      && verifier.VerifyTable(tablePos, 20 /*CPF2_PREDICTION*/, SRGCPF2PredictionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

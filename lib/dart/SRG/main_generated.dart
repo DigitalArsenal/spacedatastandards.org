@@ -307,6 +307,122 @@ class SRGProviderObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Identity stated by the listing for a Consolidated Prediction Format
+///  version 2 file. The resource carries the provider's file identifier
+///  and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+///  fields to the H1 and H2 records before accepting the downloaded file.
+class SRGCPF2Prediction {
+  SRGCPF2Prediction._(this._bc, this._bcOffset);
+  factory SRGCPF2Prediction(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SRGCPF2Prediction> reader = _SRGCPF2PredictionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Prediction provider code in H1.
+  String? get AGENCY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  ILRS satellite identifier in H2, preserving any leading zeros.
+  String? get ILRS_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get ilrsId => ILRS_ID;
+  ///  Ephemeris sequence number in H1. A negative value means unknown.
+  int get EPHEMERIS_SEQUENCE => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get ephemerisSequence => EPHEMERIS_SEQUENCE;
+  ///  Daily sequence number in H1. Zero is valid, -1 means unknown.
+  int get DAILY_SEQUENCE => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get dailySequence => DAILY_SEQUENCE;
+
+  @override
+  String toString() {
+    return 'SRGCPF2Prediction{AGENCY: ${AGENCY}, ilrsId: ${ilrsId}, ephemerisSequence: ${ephemerisSequence}, dailySequence: ${dailySequence}}';
+  }
+}
+
+class _SRGCPF2PredictionReader extends fb.TableReader<SRGCPF2Prediction> {
+  const _SRGCPF2PredictionReader();
+
+  @override
+  SRGCPF2Prediction createObject(fb.BufferContext bc, int offset) =>
+    SRGCPF2Prediction._(bc, offset);
+}
+
+class SRGCPF2PredictionBuilder {
+  SRGCPF2PredictionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addAgencyOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addIlrsIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addEphemerisSequence(int? EPHEMERIS_SEQUENCE) {
+    fbBuilder.addInt32(2, EPHEMERIS_SEQUENCE);
+    return fbBuilder.offset;
+  }
+  int addDailySequence(int? DAILY_SEQUENCE) {
+    fbBuilder.addInt32(3, DAILY_SEQUENCE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SRGCPF2PredictionObjectBuilder extends fb.ObjectBuilder {
+  final String? _AGENCY;
+  final String? _ILRS_ID;
+  final int? _EPHEMERIS_SEQUENCE;
+  final int? _DAILY_SEQUENCE;
+
+  SRGCPF2PredictionObjectBuilder({
+    String? AGENCY,
+    String? ILRS_ID,
+    String? ilrsId,
+    int? EPHEMERIS_SEQUENCE,
+    int? ephemerisSequence,
+    int? DAILY_SEQUENCE,
+    int? dailySequence,
+  })
+      : _AGENCY = AGENCY,
+        _ILRS_ID = ilrsId ?? ILRS_ID,
+        _EPHEMERIS_SEQUENCE = ephemerisSequence ?? EPHEMERIS_SEQUENCE,
+        _DAILY_SEQUENCE = dailySequence ?? DAILY_SEQUENCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? AGENCYOffset = _AGENCY == null ? null
+        : fbBuilder.writeString(_AGENCY!);
+    final int? ILRS_IDOffset = _ILRS_ID == null ? null
+        : fbBuilder.writeString(_ILRS_ID!);
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, AGENCYOffset);
+    fbBuilder.addOffset(1, ILRS_IDOffset);
+    fbBuilder.addInt32(2, _EPHEMERIS_SEQUENCE);
+    fbBuilder.addInt32(3, _DAILY_SEQUENCE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  One retrievable resource of a provider: a file or an endpoint that
 ///  returns one document.
 class SRGResource {
@@ -346,10 +462,13 @@ class SRGResource {
   ///  Unix milliseconds the resource was discovered; 0 = unknown.
   int get DISCOVERED_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 18, 0);
   int get discoveredAtMs => DISCOVERED_AT_MS;
+  ///  Expected header values for a listed CPF version 2 prediction.
+  SRGCPF2Prediction? get CPF2_PREDICTION => SRGCPF2Prediction.reader.vTableGetNullable(_bc, _bcOffset, 20);
+  SRGCPF2Prediction? get cpf2Prediction => CPF2_PREDICTION;
 
   @override
   String toString() {
-    return 'SRGResource{sourceId: ${sourceId}, resourceId: ${resourceId}, URL: ${URL}, FORMAT: ${FORMAT}, COVERAGE: ${COVERAGE}, byteLength: ${byteLength}, modifiedAtMs: ${modifiedAtMs}, discoveredAtMs: ${discoveredAtMs}}';
+    return 'SRGResource{sourceId: ${sourceId}, resourceId: ${resourceId}, URL: ${URL}, FORMAT: ${FORMAT}, COVERAGE: ${COVERAGE}, byteLength: ${byteLength}, modifiedAtMs: ${modifiedAtMs}, discoveredAtMs: ${discoveredAtMs}, cpf2Prediction: ${cpf2Prediction}}';
   }
 }
 
@@ -367,7 +486,7 @@ class SRGResourceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(9);
   }
 
   int addSourceIdOffset(int? offset) {
@@ -402,6 +521,10 @@ class SRGResourceBuilder {
     fbBuilder.addInt64(7, DISCOVERED_AT_MS);
     return fbBuilder.offset;
   }
+  int addCpf2PredictionOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -417,6 +540,7 @@ class SRGResourceObjectBuilder extends fb.ObjectBuilder {
   final int? _BYTE_LENGTH;
   final int? _MODIFIED_AT_MS;
   final int? _DISCOVERED_AT_MS;
+  final SRGCPF2PredictionObjectBuilder? _CPF2_PREDICTION;
 
   SRGResourceObjectBuilder({
     String? SOURCE_ID,
@@ -432,6 +556,8 @@ class SRGResourceObjectBuilder extends fb.ObjectBuilder {
     int? modifiedAtMs,
     int? DISCOVERED_AT_MS,
     int? discoveredAtMs,
+    SRGCPF2PredictionObjectBuilder? CPF2_PREDICTION,
+    SRGCPF2PredictionObjectBuilder? cpf2Prediction,
   })
       : _SOURCE_ID = sourceId ?? SOURCE_ID,
         _RESOURCE_ID = resourceId ?? RESOURCE_ID,
@@ -440,7 +566,8 @@ class SRGResourceObjectBuilder extends fb.ObjectBuilder {
         _COVERAGE = COVERAGE,
         _BYTE_LENGTH = byteLength ?? BYTE_LENGTH,
         _MODIFIED_AT_MS = modifiedAtMs ?? MODIFIED_AT_MS,
-        _DISCOVERED_AT_MS = discoveredAtMs ?? DISCOVERED_AT_MS;
+        _DISCOVERED_AT_MS = discoveredAtMs ?? DISCOVERED_AT_MS,
+        _CPF2_PREDICTION = cpf2Prediction ?? CPF2_PREDICTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -454,7 +581,8 @@ class SRGResourceObjectBuilder extends fb.ObjectBuilder {
     final int? FORMATOffset = _FORMAT == null ? null
         : fbBuilder.writeString(_FORMAT!);
     final int? COVERAGEOffset = _COVERAGE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(8);
+    final int? CPF2_PREDICTIONOffset = _CPF2_PREDICTION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(9);
     fbBuilder.addOffset(0, SOURCE_IDOffset);
     fbBuilder.addOffset(1, RESOURCE_IDOffset);
     fbBuilder.addOffset(2, URLOffset);
@@ -463,6 +591,7 @@ class SRGResourceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint64(5, _BYTE_LENGTH);
     fbBuilder.addInt64(6, _MODIFIED_AT_MS);
     fbBuilder.addInt64(7, _DISCOVERED_AT_MS);
+    fbBuilder.addOffset(8, CPF2_PREDICTIONOffset);
     return fbBuilder.endTable();
   }
 

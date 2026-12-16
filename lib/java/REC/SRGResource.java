@@ -73,6 +73,11 @@ public final class SRGResource extends com.google.flatbuffers.Table {
    * Unix milliseconds the resource was discovered; 0 = unknown.
    */
   public long DISCOVERED_AT_MS() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Expected header values for a listed CPF version 2 prediction.
+   */
+  public SRGCPF2Prediction CPF2_PREDICTION() { return CPF2_PREDICTION(new SRGCPF2Prediction()); }
+  public SRGCPF2Prediction CPF2_PREDICTION(SRGCPF2Prediction obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSRGResource(FlatBufferBuilder builder,
       int SOURCE_IDOffset,
@@ -82,11 +87,13 @@ public final class SRGResource extends com.google.flatbuffers.Table {
       int COVERAGEOffset,
       long BYTE_LENGTH,
       long MODIFIED_AT_MS,
-      long DISCOVERED_AT_MS) {
-    builder.startTable(8);
+      long DISCOVERED_AT_MS,
+      int CPF2_PREDICTIONOffset) {
+    builder.startTable(9);
     SRGResource.addDiscoveredAtMs(builder, DISCOVERED_AT_MS);
     SRGResource.addModifiedAtMs(builder, MODIFIED_AT_MS);
     SRGResource.addByteLength(builder, BYTE_LENGTH);
+    SRGResource.addCpf2Prediction(builder, CPF2_PREDICTIONOffset);
     SRGResource.addCoverage(builder, COVERAGEOffset);
     SRGResource.addFormat(builder, FORMATOffset);
     SRGResource.addUrl(builder, URLOffset);
@@ -95,7 +102,7 @@ public final class SRGResource extends com.google.flatbuffers.Table {
     return SRGResource.endSRGResource(builder);
   }
 
-  public static void startSRGResource(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startSRGResource(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addSourceId(FlatBufferBuilder builder, int SOURCE_IDOffset) { builder.addOffset(0, SOURCE_IDOffset, 0); }
   public static void addResourceId(FlatBufferBuilder builder, int RESOURCE_IDOffset) { builder.addOffset(1, RESOURCE_IDOffset, 0); }
   public static void addUrl(FlatBufferBuilder builder, int URLOffset) { builder.addOffset(2, URLOffset, 0); }
@@ -104,6 +111,7 @@ public final class SRGResource extends com.google.flatbuffers.Table {
   public static void addByteLength(FlatBufferBuilder builder, long BYTE_LENGTH) { builder.addLong(5, BYTE_LENGTH, 0L); }
   public static void addModifiedAtMs(FlatBufferBuilder builder, long MODIFIED_AT_MS) { builder.addLong(6, MODIFIED_AT_MS, 0L); }
   public static void addDiscoveredAtMs(FlatBufferBuilder builder, long DISCOVERED_AT_MS) { builder.addLong(7, DISCOVERED_AT_MS, 0L); }
+  public static void addCpf2Prediction(FlatBufferBuilder builder, int CPF2_PREDICTIONOffset) { builder.addOffset(8, CPF2_PREDICTIONOffset, 0); }
   public static int endSRGResource(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

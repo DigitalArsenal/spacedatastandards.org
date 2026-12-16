@@ -61,6 +61,8 @@ enum srgRetrievalState:
 
 class SRGProvider
 
+class SRGCPF2Prediction
+
 class SRGResource
 
 class SRGContentReceipt
@@ -174,6 +176,46 @@ def SRGProviderCreateORIGINSVector(b_:flatbuffers.builder, v_:[flatbuffers.offse
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// Identity stated by the listing for a Consolidated Prediction Format
+/// version 2 file. The resource carries the provider's file identifier
+/// and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+/// fields to the H1 and H2 records before accepting the downloaded file.
+class SRGCPF2Prediction : flatbuffers.handle
+    /// Prediction provider code in H1.
+    def AGENCY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// ILRS satellite identifier in H2, preserving any leading zeros.
+    def ILRS_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Ephemeris sequence number in H1. A negative value means unknown.
+    def EPHEMERIS_SEQUENCE() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 8, -1)
+    /// Daily sequence number in H1. Zero is valid, -1 means unknown.
+    def DAILY_SEQUENCE() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+
+def GetRootAsSRGCPF2Prediction(buf:string): return SRGCPF2Prediction { buf, flatbuffers.indirect(buf, 0) }
+
+struct SRGCPF2PredictionBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_AGENCY(AGENCY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, AGENCY)
+        return this
+    def add_ILRS_ID(ILRS_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ILRS_ID)
+        return this
+    def add_EPHEMERIS_SEQUENCE(EPHEMERIS_SEQUENCE:int):
+        b_.PrependInt32Slot(2, EPHEMERIS_SEQUENCE, -1)
+        return this
+    def add_DAILY_SEQUENCE(DAILY_SEQUENCE:int):
+        b_.PrependInt32Slot(3, DAILY_SEQUENCE, -1)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// One retrievable resource of a provider: a file or an endpoint that
 /// returns one document.
 class SRGResource : flatbuffers.handle
@@ -206,13 +248,17 @@ class SRGResource : flatbuffers.handle
     /// Unix milliseconds the resource was discovered; 0 = unknown.
     def DISCOVERED_AT_MS() -> int:
         return flatbuffers.field_int64(buf_, pos_, 18, 0)
+    /// Expected header values for a listed CPF version 2 prediction.
+    def CPF2_PREDICTION() -> SRGCPF2Prediction?:
+        let o = flatbuffers.field_table(buf_, pos_, 20)
+        return if o: SRGCPF2Prediction { buf_, o } else: nil
 
 def GetRootAsSRGResource(buf:string): return SRGResource { buf, flatbuffers.indirect(buf, 0) }
 
 struct SRGResourceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(9)
         return this
     def add_SOURCE_ID(SOURCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SOURCE_ID)
@@ -237,6 +283,9 @@ struct SRGResourceBuilder:
         return this
     def add_DISCOVERED_AT_MS(DISCOVERED_AT_MS:int):
         b_.PrependInt64Slot(7, DISCOVERED_AT_MS, 0)
+        return this
+    def add_CPF2_PREDICTION(CPF2_PREDICTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, CPF2_PREDICTION)
         return this
     def end():
         return b_.EndObject()

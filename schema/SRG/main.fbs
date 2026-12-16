@@ -1,5 +1,5 @@
-// Hash: d859314bd4bb0c29f540ea973d58502228e016182cec99ea339c07185d9d5c5b
-// Version: 1.248.0
+// Hash: cac405b0c46b11078df2e8dac6b2167aac788cccf44c4406ff0c7eff3b47b61b
+// Version: 1.248.1
 // -----------------------------------END_HEADER
 include "../ICN/main.fbs";
 include "../STF/main.fbs";
@@ -97,6 +97,21 @@ table SRGProvider {
   CONNECTOR: ICN;
 }
 
+/// Identity stated by the listing for a Consolidated Prediction Format
+/// version 2 file. The resource carries the provider's file identifier
+/// and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+/// fields to the H1 and H2 records before accepting the downloaded file.
+table SRGCPF2Prediction {
+  /// Prediction provider code in H1.
+  AGENCY: string (required);
+  /// ILRS satellite identifier in H2, preserving any leading zeros.
+  ILRS_ID: string (required);
+  /// Ephemeris sequence number in H1. A negative value means unknown.
+  EPHEMERIS_SEQUENCE: int32 = -1;
+  /// Daily sequence number in H1. Zero is valid, -1 means unknown.
+  DAILY_SEQUENCE: int32 = -1;
+}
+
 /// One retrievable resource of a provider: a file or an endpoint that
 /// returns one document.
 table SRGResource {
@@ -120,6 +135,8 @@ table SRGResource {
   MODIFIED_AT_MS: int64;
   /// Unix milliseconds the resource was discovered; 0 = unknown.
   DISCOVERED_AT_MS: int64;
+  /// Expected header values for a listed CPF version 2 prediction.
+  CPF2_PREDICTION: SRGCPF2Prediction;
 }
 
 /// Receipt from a content-addressed store (IPFS or similar) for bytes it

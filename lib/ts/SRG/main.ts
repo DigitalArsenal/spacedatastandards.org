@@ -22,6 +22,7 @@ export * from './ProviderReputation.js';
 export * from './SpatialCoverage.js';
 export * from './SRG.js';
 export * from './SRGContentReceipt.js';
+export * from './SRGCPF2Prediction.js';
 export * from './SRGProvider.js';
 export * from './SRGResource.js';
 export * from './SRGRetrievalSettings.js';

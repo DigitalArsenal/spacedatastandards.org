@@ -647,6 +647,239 @@ impl SRGProviderT {
     }
 }
 
+pub enum SRGCPF2PredictionOffset {}
+
+/// Identity stated by the listing for a Consolidated Prediction Format
+/// version 2 file. The resource carries the provider's file identifier
+/// and the prediction interval in COVERAGE.TEMPORAL (UTC). Match these
+/// fields to the H1 and H2 records before accepting the downloaded file.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SRGCPF2Prediction<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SRGCPF2Prediction<'a> {
+    type Inner = SRGCPF2Prediction<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SRGCPF2Prediction<'a> {
+    pub const VT_AGENCY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ILRS_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EPHEMERIS_SEQUENCE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DAILY_SEQUENCE: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SRGCPF2Prediction { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SRGCPF2PredictionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SRGCPF2Prediction<'bldr>> {
+        let mut builder = SRGCPF2PredictionBuilder::new(_fbb);
+        builder.add_DAILY_SEQUENCE(args.DAILY_SEQUENCE);
+        builder.add_EPHEMERIS_SEQUENCE(args.EPHEMERIS_SEQUENCE);
+        if let Some(x) = args.ILRS_ID { builder.add_ILRS_ID(x); }
+        if let Some(x) = args.AGENCY { builder.add_AGENCY(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SRGCPF2PredictionT {
+        let AGENCY = {
+            let x = self.AGENCY();
+            alloc::string::ToString::to_string(x)
+        };
+        let ILRS_ID = {
+            let x = self.ILRS_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let EPHEMERIS_SEQUENCE = self.EPHEMERIS_SEQUENCE();
+        let DAILY_SEQUENCE = self.DAILY_SEQUENCE();
+        SRGCPF2PredictionT {
+            AGENCY,
+            ILRS_ID,
+            EPHEMERIS_SEQUENCE,
+            DAILY_SEQUENCE,
+        }
+    }
+
+    /// Prediction provider code in H1.
+    #[inline]
+    pub fn AGENCY(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRGCPF2Prediction::VT_AGENCY, None).unwrap()}
+    }
+
+    /// ILRS satellite identifier in H2, preserving any leading zeros.
+    #[inline]
+    pub fn ILRS_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRGCPF2Prediction::VT_ILRS_ID, None).unwrap()}
+    }
+
+    /// Ephemeris sequence number in H1. A negative value means unknown.
+    #[inline]
+    pub fn EPHEMERIS_SEQUENCE(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SRGCPF2Prediction::VT_EPHEMERIS_SEQUENCE, Some(-1)).unwrap()}
+    }
+
+    /// Daily sequence number in H1. Zero is valid, -1 means unknown.
+    #[inline]
+    pub fn DAILY_SEQUENCE(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SRGCPF2Prediction::VT_DAILY_SEQUENCE, Some(-1)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SRGCPF2Prediction<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AGENCY", Self::VT_AGENCY, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ILRS_ID", Self::VT_ILRS_ID, true)?
+            .visit_field::<i32>("EPHEMERIS_SEQUENCE", Self::VT_EPHEMERIS_SEQUENCE, false)?
+            .visit_field::<i32>("DAILY_SEQUENCE", Self::VT_DAILY_SEQUENCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SRGCPF2PredictionArgs<'a> {
+    pub AGENCY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ILRS_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPHEMERIS_SEQUENCE: i32,
+    pub DAILY_SEQUENCE: i32,
+}
+
+impl<'a> Default for SRGCPF2PredictionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SRGCPF2PredictionArgs {
+            AGENCY: None, // required field
+            ILRS_ID: None, // required field
+            EPHEMERIS_SEQUENCE: -1,
+            DAILY_SEQUENCE: -1,
+        }
+    }
+}
+
+pub struct SRGCPF2PredictionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SRGCPF2PredictionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_AGENCY(&mut self, AGENCY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRGCPF2Prediction::VT_AGENCY, AGENCY);
+    }
+
+    #[inline]
+    pub fn add_ILRS_ID(&mut self, ILRS_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRGCPF2Prediction::VT_ILRS_ID, ILRS_ID);
+    }
+
+    #[inline]
+    pub fn add_EPHEMERIS_SEQUENCE(&mut self, EPHEMERIS_SEQUENCE: i32) {
+        self.fbb_.push_slot::<i32>(SRGCPF2Prediction::VT_EPHEMERIS_SEQUENCE, EPHEMERIS_SEQUENCE, -1);
+    }
+
+    #[inline]
+    pub fn add_DAILY_SEQUENCE(&mut self, DAILY_SEQUENCE: i32) {
+        self.fbb_.push_slot::<i32>(SRGCPF2Prediction::VT_DAILY_SEQUENCE, DAILY_SEQUENCE, -1);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SRGCPF2PredictionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SRGCPF2PredictionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SRGCPF2Prediction<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, SRGCPF2Prediction::VT_AGENCY,"AGENCY");
+        self.fbb_.required(o, SRGCPF2Prediction::VT_ILRS_ID,"ILRS_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SRGCPF2Prediction<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SRGCPF2Prediction");
+        ds.field("AGENCY", &self.AGENCY());
+        ds.field("ILRS_ID", &self.ILRS_ID());
+        ds.field("EPHEMERIS_SEQUENCE", &self.EPHEMERIS_SEQUENCE());
+        ds.field("DAILY_SEQUENCE", &self.DAILY_SEQUENCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SRGCPF2PredictionT {
+    pub AGENCY: alloc::string::String,
+    pub ILRS_ID: alloc::string::String,
+    pub EPHEMERIS_SEQUENCE: i32,
+    pub DAILY_SEQUENCE: i32,
+}
+
+impl Default for SRGCPF2PredictionT {
+    fn default() -> Self {
+        Self {
+            AGENCY: alloc::string::ToString::to_string(""),
+            ILRS_ID: alloc::string::ToString::to_string(""),
+            EPHEMERIS_SEQUENCE: -1,
+            DAILY_SEQUENCE: -1,
+        }
+    }
+}
+
+impl SRGCPF2PredictionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SRGCPF2Prediction<'b>> {
+        let AGENCY = Some({
+            let x = &self.AGENCY;
+            _fbb.create_string(x)
+        });
+        let ILRS_ID = Some({
+            let x = &self.ILRS_ID;
+            _fbb.create_string(x)
+        });
+        let EPHEMERIS_SEQUENCE = self.EPHEMERIS_SEQUENCE;
+        let DAILY_SEQUENCE = self.DAILY_SEQUENCE;
+        SRGCPF2Prediction::create(_fbb, &SRGCPF2PredictionArgs{
+            AGENCY,
+            ILRS_ID,
+            EPHEMERIS_SEQUENCE,
+            DAILY_SEQUENCE,
+        })
+    }
+}
+
 pub enum SRGResourceOffset {}
 
 /// One retrievable resource of a provider: a file or an endpoint that
@@ -674,6 +907,7 @@ impl<'a> SRGResource<'a> {
     pub const VT_BYTE_LENGTH: ::flatbuffers::VOffsetT = 14;
     pub const VT_MODIFIED_AT_MS: ::flatbuffers::VOffsetT = 16;
     pub const VT_DISCOVERED_AT_MS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_CPF2_PREDICTION: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -689,6 +923,7 @@ impl<'a> SRGResource<'a> {
         builder.add_DISCOVERED_AT_MS(args.DISCOVERED_AT_MS);
         builder.add_MODIFIED_AT_MS(args.MODIFIED_AT_MS);
         builder.add_BYTE_LENGTH(args.BYTE_LENGTH);
+        if let Some(x) = args.CPF2_PREDICTION { builder.add_CPF2_PREDICTION(x); }
         if let Some(x) = args.COVERAGE { builder.add_COVERAGE(x); }
         if let Some(x) = args.FORMAT { builder.add_FORMAT(x); }
         if let Some(x) = args.URL { builder.add_URL(x); }
@@ -716,6 +951,9 @@ impl<'a> SRGResource<'a> {
         let BYTE_LENGTH = self.BYTE_LENGTH();
         let MODIFIED_AT_MS = self.MODIFIED_AT_MS();
         let DISCOVERED_AT_MS = self.DISCOVERED_AT_MS();
+        let CPF2_PREDICTION = self.CPF2_PREDICTION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SRGResourceT {
             SOURCE_ID,
             RESOURCE_ID,
@@ -725,6 +963,7 @@ impl<'a> SRGResource<'a> {
             BYTE_LENGTH,
             MODIFIED_AT_MS,
             DISCOVERED_AT_MS,
+            CPF2_PREDICTION,
         }
     }
 
@@ -803,6 +1042,15 @@ impl<'a> SRGResource<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i64>(SRGResource::VT_DISCOVERED_AT_MS, Some(0)).unwrap()}
     }
+
+    /// Expected header values for a listed CPF version 2 prediction.
+    #[inline]
+    pub fn CPF2_PREDICTION(&self) -> Option<SRGCPF2Prediction<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SRGCPF2Prediction>>(SRGResource::VT_CPF2_PREDICTION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SRGResource<'_> {
@@ -819,6 +1067,7 @@ impl ::flatbuffers::Verifiable for SRGResource<'_> {
             .visit_field::<u64>("BYTE_LENGTH", Self::VT_BYTE_LENGTH, false)?
             .visit_field::<i64>("MODIFIED_AT_MS", Self::VT_MODIFIED_AT_MS, false)?
             .visit_field::<i64>("DISCOVERED_AT_MS", Self::VT_DISCOVERED_AT_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SRGCPF2Prediction>>("CPF2_PREDICTION", Self::VT_CPF2_PREDICTION, false)?
             .finish();
         Ok(())
     }
@@ -833,6 +1082,7 @@ pub struct SRGResourceArgs<'a> {
     pub BYTE_LENGTH: u64,
     pub MODIFIED_AT_MS: i64,
     pub DISCOVERED_AT_MS: i64,
+    pub CPF2_PREDICTION: Option<::flatbuffers::WIPOffset<SRGCPF2Prediction<'a>>>,
 }
 
 impl<'a> Default for SRGResourceArgs<'a> {
@@ -847,6 +1097,7 @@ impl<'a> Default for SRGResourceArgs<'a> {
             BYTE_LENGTH: 0,
             MODIFIED_AT_MS: 0,
             DISCOVERED_AT_MS: 0,
+            CPF2_PREDICTION: None,
         }
     }
 }
@@ -898,6 +1149,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SRGResourceBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_CPF2_PREDICTION(&mut self, CPF2_PREDICTION: ::flatbuffers::WIPOffset<SRGCPF2Prediction<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SRGCPF2Prediction>>(SRGResource::VT_CPF2_PREDICTION, CPF2_PREDICTION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SRGResourceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SRGResourceBuilder {
@@ -924,6 +1180,7 @@ impl ::core::fmt::Debug for SRGResource<'_> {
         ds.field("BYTE_LENGTH", &self.BYTE_LENGTH());
         ds.field("MODIFIED_AT_MS", &self.MODIFIED_AT_MS());
         ds.field("DISCOVERED_AT_MS", &self.DISCOVERED_AT_MS());
+        ds.field("CPF2_PREDICTION", &self.CPF2_PREDICTION());
         ds.finish()
     }
 }
@@ -939,6 +1196,7 @@ pub struct SRGResourceT {
     pub BYTE_LENGTH: u64,
     pub MODIFIED_AT_MS: i64,
     pub DISCOVERED_AT_MS: i64,
+    pub CPF2_PREDICTION: Option<alloc::boxed::Box<SRGCPF2PredictionT>>,
 }
 
 impl Default for SRGResourceT {
@@ -952,6 +1210,7 @@ impl Default for SRGResourceT {
             BYTE_LENGTH: 0,
             MODIFIED_AT_MS: 0,
             DISCOVERED_AT_MS: 0,
+            CPF2_PREDICTION: None,
         }
     }
 }
@@ -979,6 +1238,9 @@ impl SRGResourceT {
         let BYTE_LENGTH = self.BYTE_LENGTH;
         let MODIFIED_AT_MS = self.MODIFIED_AT_MS;
         let DISCOVERED_AT_MS = self.DISCOVERED_AT_MS;
+        let CPF2_PREDICTION = self.CPF2_PREDICTION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SRGResource::create(_fbb, &SRGResourceArgs{
             SOURCE_ID,
             RESOURCE_ID,
@@ -988,6 +1250,7 @@ impl SRGResourceT {
             BYTE_LENGTH,
             MODIFIED_AT_MS,
             DISCOVERED_AT_MS,
+            CPF2_PREDICTION,
         })
     }
 }

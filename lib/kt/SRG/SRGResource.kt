@@ -126,6 +126,18 @@ class SRGResource : Table() {
             val o = __offset(18)
             return if(o != 0) bb.getLong(o + bb_pos) else 0L
         }
+    /**
+     * Expected header values for a listed CPF version 2 prediction.
+     */
+    val cpf2Prediction : SRGCPF2Prediction? get() = cpf2Prediction(SRGCPF2Prediction())
+    fun cpf2Prediction(obj: SRGCPF2Prediction) : SRGCPF2Prediction? {
+        val o = __offset(20)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSRGResource(_bb: ByteBuffer): SRGResource = getRootAsSRGResource(_bb, SRGResource())
@@ -133,11 +145,12 @@ class SRGResource : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSRGResource(builder: FlatBufferBuilder, sourceIdOffset: Int, resourceIdOffset: Int, urlOffset: Int, formatOffset: Int, coverageOffset: Int, byteLength: ULong, modifiedAtMs: Long, discoveredAtMs: Long) : Int {
-            builder.startTable(8)
+        fun createSRGResource(builder: FlatBufferBuilder, sourceIdOffset: Int, resourceIdOffset: Int, urlOffset: Int, formatOffset: Int, coverageOffset: Int, byteLength: ULong, modifiedAtMs: Long, discoveredAtMs: Long, cpf2PredictionOffset: Int) : Int {
+            builder.startTable(9)
             addDISCOVEREDATMS(builder, discoveredAtMs)
             addMODIFIEDATMS(builder, modifiedAtMs)
             addBYTELENGTH(builder, byteLength)
+            addCPF2PREDICTION(builder, cpf2PredictionOffset)
             addCOVERAGE(builder, coverageOffset)
             addFORMAT(builder, formatOffset)
             addURL(builder, urlOffset)
@@ -145,7 +158,7 @@ class SRGResource : Table() {
             addSOURCEID(builder, sourceIdOffset)
             return endSRGResource(builder)
         }
-        fun startSRGResource(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startSRGResource(builder: FlatBufferBuilder) = builder.startTable(9)
         fun addSOURCEID(builder: FlatBufferBuilder, sourceId: Int) = builder.addOffset(0, sourceId, 0)
         fun addRESOURCEID(builder: FlatBufferBuilder, resourceId: Int) = builder.addOffset(1, resourceId, 0)
         fun addURL(builder: FlatBufferBuilder, url: Int) = builder.addOffset(2, url, 0)
@@ -154,6 +167,7 @@ class SRGResource : Table() {
         fun addBYTELENGTH(builder: FlatBufferBuilder, byteLength: ULong) = builder.addLong(5, byteLength.toLong(), 0)
         fun addMODIFIEDATMS(builder: FlatBufferBuilder, modifiedAtMs: Long) = builder.addLong(6, modifiedAtMs, 0L)
         fun addDISCOVEREDATMS(builder: FlatBufferBuilder, discoveredAtMs: Long) = builder.addLong(7, discoveredAtMs, 0L)
+        fun addCPF2PREDICTION(builder: FlatBufferBuilder, cpf2Prediction: Int) = builder.addOffset(8, cpf2Prediction, 0)
         fun endSRGResource(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

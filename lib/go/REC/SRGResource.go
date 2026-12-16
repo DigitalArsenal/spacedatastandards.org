@@ -192,8 +192,27 @@ func (rcv *SRGResource) MutateDiscoveredAtMs(n int64) bool {
 	return rcv.MutateDISCOVERED_AT_MS(n)
 }
 
+/// Expected header values for a listed CPF version 2 prediction.
+func (rcv *SRGResource) CPF2_PREDICTION(obj *SRGCPF2Prediction) *SRGCPF2Prediction {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SRGCPF2Prediction)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SRGResource) Cpf2Prediction(obj *SRGCPF2Prediction) *SRGCPF2Prediction {
+	return rcv.CPF2_PREDICTION(obj)
+}
+
+/// Expected header values for a listed CPF version 2 prediction.
 func SRGResourceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(9)
 }
 func SRGResourceAddSOURCE_ID(builder *flatbuffers.Builder, SOURCE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SOURCE_ID), 0)
@@ -242,6 +261,12 @@ func SRGResourceAddDISCOVERED_AT_MS(builder *flatbuffers.Builder, DISCOVERED_AT_
 }
 func SRGResourceAddDiscoveredAtMs(builder *flatbuffers.Builder, DISCOVERED_AT_MS int64) {
 	SRGResourceAddDISCOVERED_AT_MS(builder, DISCOVERED_AT_MS)
+}
+func SRGResourceAddCPF2_PREDICTION(builder *flatbuffers.Builder, CPF2_PREDICTION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(CPF2_PREDICTION), 0)
+}
+func SRGResourceAddCpf2Prediction(builder *flatbuffers.Builder, CPF2_PREDICTION flatbuffers.UOffsetT) {
+	SRGResourceAddCPF2_PREDICTION(builder, CPF2_PREDICTION)
 }
 func SRGResourceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
