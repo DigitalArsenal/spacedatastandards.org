@@ -1571,7 +1571,7 @@ CN_N           = 6.789e-3`
         <a href="/download" use:link class="btn btn-primary">Download All</a>
         <a href="/docs" use:link class="btn btn-primary">Documentation</a>
       </div>
-      <p class="cta-subtitle">Contact <a href="mailto:tj@edgesource.com">tj@edgesource.com</a></p>
+      <p class="cta-subtitle">Contact <a href="mailto:AdvantEdge@edgesource.com">AdvantEdge@edgesource.com</a></p>
     </div>
   </div>
 </section>

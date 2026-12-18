@@ -55,7 +55,7 @@
         <a href="/download" use:link>Download</a>
         <a href="https://github.com/DigitalArsenal/spacedatastandards.org">GitHub</a>
       </nav>
-      <p class="sdn-footer-legal">Apache-2.0 License &middot; &copy; Edgesource Corporation &middot; <a href="mailto:tj@edgesource.com">tj@edgesource.com</a></p>
+      <p class="sdn-footer-legal">Apache-2.0 License &middot; &copy; Edgesource Corporation &middot; <a href="mailto:AdvantEdge@edgesource.com">AdvantEdge@edgesource.com</a></p>
     </div>
   </footer>
   {/if}
