@@ -1752,7 +1752,7 @@ func (rcv *LAM) BranchesLength() int {
 }
 
 /// Paths of the flight other than the ascent in the top-level samples.
-/// Launch azimuth fitted to the hazard areas. Present when
+/// Launch azimuth fitted to the hazard polygons. Present when
 /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
 func (rcv *LAM) AZIMUTH_FIT(obj *lamAzimuthFit) *lamAzimuthFit {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(136))
@@ -1771,7 +1771,7 @@ func (rcv *LAM) AzimuthFit(obj *lamAzimuthFit) *lamAzimuthFit {
 	return rcv.AZIMUTH_FIT(obj)
 }
 
-/// Launch azimuth fitted to the hazard areas. Present when
+/// Launch azimuth fitted to the hazard polygons. Present when
 /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
 func LAMStart(builder *flatbuffers.Builder) {
 	builder.StartObject(67)

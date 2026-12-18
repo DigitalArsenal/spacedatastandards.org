@@ -73,8 +73,8 @@ enum lamTrajectorySource:
     /// Produced by a physics simulation of the vehicle.
     lamTrajectorySource_SIMULATED = 4
     /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-    /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-    /// ascent.
+    /// launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+    /// reference ascent.
     lamTrajectorySource_HAZARD_NOTICES = 5
 
 /// Frame of speed samples.
@@ -103,10 +103,10 @@ enum lamHazardMatchBasis:
     /// The notice's period overlaps a backup day of the launch window and not
     /// the primary window.
     lamHazardMatchBasis_BACKUP_DAY_OVERLAP = 5
-    /// The area lies at or near the launch pad.
+    /// A polygon of the notice lies at or near the launch pad.
     lamHazardMatchBasis_NEAR_PAD = 6
-    /// The area lies along the ascent bearing from the pad, within the
-    /// vehicle's reach.
+    /// A polygon of the notice lies along the ascent bearing from the pad,
+    /// within the vehicle's reach.
     lamHazardMatchBasis_ASCENT_BEARING = 7
 
 /// Whether a linked notice still stands, judged against the other notices
@@ -122,13 +122,14 @@ enum lamNoticeState:
     /// A CANCEL notice names it in SUPERSEDES_ID.
     lamNoticeState_CANCELLED = 3
 
-/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
-/// values: append only; never reorder or reuse.
+/// The part of a flight a path or a hazard polygon belongs to. Ordinals are
+/// wire values: append only; never reorder or reuse.
 enum lamBranchKind:
     /// Not assigned.
     lamBranchKind_UNSPECIFIED = 0
     /// The ascent from the pad to orbit insertion: the path of the LAM's
-    /// top-level samples. Used for hazard areas only; no branch has this kind.
+    /// top-level samples. Used for hazard polygons only; no branch has this
+    /// kind.
     lamBranchKind_ASCENT_CORRIDOR = 1
     /// A booster flying back to a landing zone or a droneship.
     lamBranchKind_BOOSTER_RETURN = 2
@@ -145,14 +146,14 @@ enum lamBranchKind:
     /// None of the above; the branch's NAME says what it is.
     lamBranchKind_OTHER = 8
 
-/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
-/// wire values: append only.
+/// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+/// are wire values: append only.
 enum lamAreaEstimateRole:
     /// Not used, or no estimate on this LAM.
     lamAreaEstimateRole_UNUSED = 0
-    /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+    /// The launch azimuth in AZIMUTH_FIT was fitted to this polygon.
     lamAreaEstimateRole_FITTED = 1
-    /// The estimate was checked against this area after the fit; its
+    /// The estimate was checked against this polygon after the fit; its
     /// disagreement is carried in the INSERTION uncertainties.
     lamAreaEstimateRole_CHECKED = 2
 
@@ -163,6 +164,8 @@ class lamConstraintViolation
 class lamTargetOrbit
 
 class lamInsertionOrbit
+
+class lamHazardPolygon
 
 class lamHazardArea
 
@@ -487,7 +490,65 @@ struct lamInsertionOrbitBuilder:
     def end():
         return b_.EndObject()
 
+/// One polygon of a linked hazard notice: where it lies from the pad, the part
+/// of the flight it is assigned to, and how the trajectory estimate used it.
+class lamHazardPolygon : flatbuffers.handle
+    /// The polygon of NOTICE this entry places: the value its rings carry in
+    /// RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+    def POLYGON_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+    /// the centroid of this polygon's OUTER rings, in degrees clockwise from
+    /// true north, [0, 360). NaN when unstated.
+    def BEARING_FROM_PAD_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+    /// meters. NaN when unstated.
+    def DISTANCE_FROM_PAD_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// The part of the flight the polygon is assigned to.
+    def BRANCH_KIND() -> lamBranchKind:
+        return lamBranchKind(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+    /// KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+    /// is estimated.
+    def BRANCH_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// How the trajectory estimate used the polygon.
+    def ESTIMATE_ROLE() -> lamAreaEstimateRole:
+        return lamAreaEstimateRole(flatbuffers.field_int8(buf_, pos_, 14, 0))
+
+def GetRootAslamHazardPolygon(buf:string): return lamHazardPolygon { buf, flatbuffers.indirect(buf, 0) }
+
+struct lamHazardPolygonBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_POLYGON_INDEX(POLYGON_INDEX:int):
+        b_.PrependUint32Slot(0, POLYGON_INDEX, 0)
+        return this
+    def add_BEARING_FROM_PAD_DEG(BEARING_FROM_PAD_DEG:float):
+        b_.PrependFloat64Slot(1, BEARING_FROM_PAD_DEG, nan)
+        return this
+    def add_DISTANCE_FROM_PAD_M(DISTANCE_FROM_PAD_M:float):
+        b_.PrependFloat64Slot(2, DISTANCE_FROM_PAD_M, nan)
+        return this
+    def add_BRANCH_KIND(BRANCH_KIND:lamBranchKind):
+        b_.PrependInt8Slot(3, BRANCH_KIND, 0)
+        return this
+    def add_BRANCH_ID(BRANCH_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, BRANCH_ID)
+        return this
+    def add_ESTIMATE_ROLE(ESTIMATE_ROLE:lamAreaEstimateRole):
+        b_.PrependInt8Slot(5, ESTIMATE_ROLE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 class lamHazardArea : flatbuffers.handle
     /// The notice volume, as the notice source published it. Its ID, NOTAM_ID,
     /// FIR and SOURCE identify the notice.
@@ -508,36 +569,51 @@ class lamHazardArea : flatbuffers.handle
     /// Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
     def CONFIDENCE() -> float:
         return flatbuffers.field_float64(buf_, pos_, 10, nan)
-    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-    /// the centroid of the volume's outer rings, in degrees clockwise from true
-    /// north, [0, 360). NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+    /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+    /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
     def BEARING_FROM_PAD_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, nan)
-    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-    /// meters. NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+    /// the same centroid, in meters. NaN when unstated.
     def DISTANCE_FROM_PAD_M() -> float:
         return flatbuffers.field_float64(buf_, pos_, 14, nan)
     /// Whether the notice still stands.
     def NOTICE_STATE() -> lamNoticeState:
         return lamNoticeState(flatbuffers.field_int8(buf_, pos_, 16, 0))
-    /// The part of the flight the area is assigned to.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the part of the flight the whole notice is
+    /// assigned to.
     def BRANCH_KIND() -> lamBranchKind:
         return lamBranchKind(flatbuffers.field_int8(buf_, pos_, 18, 0))
-    /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-    /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-    /// estimated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+    /// notice is assigned to.
     def BRANCH_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
-    /// How the trajectory estimate used the area.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: how the trajectory estimate used the whole
+    /// notice.
     def ESTIMATE_ROLE() -> lamAreaEstimateRole:
         return lamAreaEstimateRole(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+    /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+    /// one polygon included. A reader of an area whose POLYGONS has no entries
+    /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+    /// whole notice.
+    def POLYGONS(i:int) -> lamHazardPolygon:
+        return lamHazardPolygon { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 24) + i * 4) }
+    def POLYGONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
 
 def GetRootAslamHazardArea(buf:string): return lamHazardArea { buf, flatbuffers.indirect(buf, 0) }
 
 struct lamHazardAreaBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(11)
         return this
     def add_NOTICE(NOTICE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NOTICE)
@@ -569,6 +645,9 @@ struct lamHazardAreaBuilder:
     def add_ESTIMATE_ROLE(ESTIMATE_ROLE:lamAreaEstimateRole):
         b_.PrependInt8Slot(9, ESTIMATE_ROLE, 0)
         return this
+    def add_POLYGONS(POLYGONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, POLYGONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -582,6 +661,13 @@ def lamHazardAreaCreateMATCHBASISVector(b_:flatbuffers.builder, v_:[lamHazardMat
 def lamHazardAreaStartMATCHEDTERMSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def lamHazardAreaCreateMATCHEDTERMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def lamHazardAreaStartPOLYGONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def lamHazardAreaCreatePOLYGONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -688,7 +774,7 @@ def lamTrajectoryBranchCreateALTITUDEMVector(b_:flatbuffers.builder, v_:[float])
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 class lamAzimuthFit : flatbuffers.handle
@@ -699,7 +785,7 @@ class lamAzimuthFit : flatbuffers.handle
     /// One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
     def AZIMUTH_UNCERTAINTY_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 6, nan)
-    /// Root mean square of the fitted areas' cross-track residuals, with the
+    /// Root mean square of the fitted polygons' cross-track residuals, with the
     /// fit's weights, in meters. NaN when unstated.
     def RMS_CROSS_TRACK_RESIDUAL_M() -> float:
         return flatbuffers.field_float64(buf_, pos_, 8, nan)
@@ -987,7 +1073,7 @@ class LAM : flatbuffers.handle
         return lamTrajectoryBranch { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 134) + i * 4) }
     def BRANCHES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 134)
-    /// Launch azimuth fitted to the hazard areas. Present when
+    /// Launch azimuth fitted to the hazard polygons. Present when
     /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
     def AZIMUTH_FIT() -> lamAzimuthFit?:
         let o = flatbuffers.field_table(buf_, pos_, 136)

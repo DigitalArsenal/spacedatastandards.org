@@ -25,8 +25,8 @@ public final class lamTrajectorySource {
   public static final byte SIMULATED = 4;
   /**
    * Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-   * launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-   * ascent.
+   * launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+   * reference ascent.
    */
   public static final byte HAZARD_NOTICES = 5;
 

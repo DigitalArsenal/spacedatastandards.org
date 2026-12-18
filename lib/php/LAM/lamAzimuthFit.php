@@ -6,7 +6,7 @@ use \Google\FlatBuffers\Table;
 use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 class lamAzimuthFit extends Table
@@ -64,7 +64,7 @@ class lamAzimuthFit extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Root mean square of the fitted areas' cross-track residuals, with the
+    /// Root mean square of the fitted polygons' cross-track residuals, with the
     /// fit's weights, in meters. NaN when unstated.
     /**
      * @return double

@@ -17,7 +17,7 @@ import java.nio.ByteOrder
 import kotlin.math.sign
 
 /**
- * The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+ * The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
  * FITTED, by least squares on their cross-track distances from the ground
  * track on the rotating Earth.
  */
@@ -49,7 +49,7 @@ class lamAzimuthFit : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Root mean square of the fitted areas' cross-track residuals, with the
+     * Root mean square of the fitted polygons' cross-track residuals, with the
      * fit's weights, in meters. NaN when unstated.
      */
     val rmsCrossTrackResidualM : Double

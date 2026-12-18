@@ -76,8 +76,8 @@ public enum lamTrajectorySource: Int8, FlatbuffersVectorInitializable, Enum, Ver
   ///  Produced by a physics simulation of the vehicle.
   case simulated = 4
   ///  Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-  ///  launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-  ///  ascent.
+  ///  launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+  ///  reference ascent.
   case hazardNotices = 5
 
   public static var max: lamTrajectorySource { return .hazardNotices }
@@ -122,10 +122,10 @@ public enum lamHazardMatchBasis: Int8, FlatbuffersVectorInitializable, Enum, Ver
   ///  The notice's period overlaps a backup day of the launch window and not
   ///  the primary window.
   case backupDayOverlap = 5
-  ///  The area lies at or near the launch pad.
+  ///  A polygon of the notice lies at or near the launch pad.
   case nearPad = 6
-  ///  The area lies along the ascent bearing from the pad, within the
-  ///  vehicle's reach.
+  ///  A polygon of the notice lies along the ascent bearing from the pad,
+  ///  within the vehicle's reach.
   case ascentBearing = 7
 
   public static var max: lamHazardMatchBasis { return .ascentBearing }
@@ -154,8 +154,8 @@ public enum lamNoticeState: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
-///  The part of a flight a path or a hazard area belongs to. Ordinals are wire
-///  values: append only; never reorder or reuse.
+///  The part of a flight a path or a hazard polygon belongs to. Ordinals are
+///  wire values: append only; never reorder or reuse.
 public enum lamBranchKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
@@ -163,7 +163,8 @@ public enum lamBranchKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   ///  Not assigned.
   case unspecified = 0
   ///  The ascent from the pad to orbit insertion: the path of the LAM's
-  ///  top-level samples. Used for hazard areas only; no branch has this kind.
+  ///  top-level samples. Used for hazard polygons only; no branch has this
+  ///  kind.
   case ascentCorridor = 1
   ///  A booster flying back to a landing zone or a droneship.
   case boosterReturn = 2
@@ -185,17 +186,17 @@ public enum lamBranchKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
-///  How the trajectory estimate on this LAM used a hazard area. Ordinals are
-///  wire values: append only.
+///  How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+///  are wire values: append only.
 public enum lamAreaEstimateRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
   public var value: Int8 { return self.rawValue }
   ///  Not used, or no estimate on this LAM.
   case unused = 0
-  ///  The launch azimuth in AZIMUTH_FIT was fitted to this area.
+  ///  The launch azimuth in AZIMUTH_FIT was fitted to this polygon.
   case fitted = 1
-  ///  The estimate was checked against this area after the fit; its
+  ///  The estimate was checked against this polygon after the fit; its
   ///  disagreement is carried in the INSERTION uncertainties.
   case checked = 2
 
@@ -642,7 +643,89 @@ public struct lamInsertionOrbit: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+///  One polygon of a linked hazard notice: where it lies from the pad, the part
+///  of the flight it is assigned to, and how the trajectory estimate used it.
+public struct lamHazardPolygon: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: lamHazardPolygon.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let POLYGON_INDEX: VOffset = 4
+    static let BEARING_FROM_PAD_DEG: VOffset = 6
+    static let DISTANCE_FROM_PAD_M: VOffset = 8
+    static let BRANCH_KIND: VOffset = 10
+    static let BRANCH_ID: VOffset = 12
+    static let ESTIMATE_ROLE: VOffset = 14
+  }
+
+  ///  The polygon of NOTICE this entry places: the value its rings carry in
+  ///  RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+  public var POLYGON_INDEX: UInt32 { let o = _accessor.offset(VT.POLYGON_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  ///  the centroid of this polygon's OUTER rings, in degrees clockwise from
+  ///  true north, [0, 360). NaN when unstated.
+  public var BEARING_FROM_PAD_DEG: Double { let o = _accessor.offset(VT.BEARING_FROM_PAD_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Geodesic distance on WGS 84 from the pad to the same centroid, in
+  ///  meters. NaN when unstated.
+  public var DISTANCE_FROM_PAD_M: Double { let o = _accessor.offset(VT.DISTANCE_FROM_PAD_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The part of the flight the polygon is assigned to.
+  public var BRANCH_KIND: lamBranchKind { let o = _accessor.offset(VT.BRANCH_KIND); return o == 0 ? .unspecified : lamBranchKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+  ///  KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+  ///  is estimated.
+  public var BRANCH_ID: String? { let o = _accessor.offset(VT.BRANCH_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BRANCH_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BRANCH_ID) }
+  ///  How the trajectory estimate used the polygon.
+  public var ESTIMATE_ROLE: lamAreaEstimateRole { let o = _accessor.offset(VT.ESTIMATE_ROLE); return o == 0 ? .unused : lamAreaEstimateRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unused }
+  public static func startlamHazardPolygon(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(POLYGON_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POLYGON_INDEX, def: 0, at: VT.POLYGON_INDEX) }
+  public static func add(BEARING_FROM_PAD_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEARING_FROM_PAD_DEG, def: .nan, at: VT.BEARING_FROM_PAD_DEG) }
+  public static func add(DISTANCE_FROM_PAD_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISTANCE_FROM_PAD_M, def: .nan, at: VT.DISTANCE_FROM_PAD_M) }
+  public static func add(BRANCH_KIND: lamBranchKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BRANCH_KIND.rawValue, def: 0, at: VT.BRANCH_KIND) }
+  public static func add(BRANCH_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCH_ID, at: VT.BRANCH_ID) }
+  public static func add(ESTIMATE_ROLE: lamAreaEstimateRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_ROLE.rawValue, def: 0, at: VT.ESTIMATE_ROLE) }
+  public static func endlamHazardPolygon(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createlamHazardPolygon(
+    _ fbb: inout FlatBufferBuilder,
+    POLYGON_INDEX: UInt32 = 0,
+    BEARING_FROM_PAD_DEG: Double = .nan,
+    DISTANCE_FROM_PAD_M: Double = .nan,
+    BRANCH_KIND: lamBranchKind = .unspecified,
+    BRANCH_IDOffset BRANCH_ID: Offset = Offset(),
+    ESTIMATE_ROLE: lamAreaEstimateRole = .unused
+  ) -> Offset {
+    let __start = lamHazardPolygon.startlamHazardPolygon(&fbb)
+    lamHazardPolygon.add(POLYGON_INDEX: POLYGON_INDEX, &fbb)
+    lamHazardPolygon.add(BEARING_FROM_PAD_DEG: BEARING_FROM_PAD_DEG, &fbb)
+    lamHazardPolygon.add(DISTANCE_FROM_PAD_M: DISTANCE_FROM_PAD_M, &fbb)
+    lamHazardPolygon.add(BRANCH_KIND: BRANCH_KIND, &fbb)
+    lamHazardPolygon.add(BRANCH_ID: BRANCH_ID, &fbb)
+    lamHazardPolygon.add(ESTIMATE_ROLE: ESTIMATE_ROLE, &fbb)
+    return lamHazardPolygon.endlamHazardPolygon(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.POLYGON_INDEX, fieldName: "POLYGON_INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.BEARING_FROM_PAD_DEG, fieldName: "BEARING_FROM_PAD_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DISTANCE_FROM_PAD_M, fieldName: "DISTANCE_FROM_PAD_M", required: false, type: Double.self)
+    try _v.visit(field: VT.BRANCH_KIND, fieldName: "BRANCH_KIND", required: false, type: lamBranchKind.self)
+    try _v.visit(field: VT.BRANCH_ID, fieldName: "BRANCH_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ESTIMATE_ROLE, fieldName: "ESTIMATE_ROLE", required: false, type: lamAreaEstimateRole.self)
+    _v.finish()
+  }
+}
+
 ///  One hazard notice linked to this launch, with the evidence for the link.
+///  The link facts are per notice; where each polygon lies and how it is
+///  assigned are per polygon, in POLYGONS.
 public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -665,6 +748,7 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let BRANCH_KIND: VOffset = 18
     static let BRANCH_ID: VOffset = 20
     static let ESTIMATE_ROLE: VOffset = 22
+    static let POLYGONS: VOffset = 24
   }
 
   ///  The notice volume, as the notice source published it. Its ID, NOTAM_ID,
@@ -677,25 +761,37 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var MATCHED_TERMS: FlatbufferVector<String?> { return _accessor.vector(at: VT.MATCHED_TERMS, byteSize: 4) }
   ///  Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
   public var CONFIDENCE: Double { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-  ///  the centroid of the volume's outer rings, in degrees clockwise from true
-  ///  north, [0, 360). NaN when unstated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+  ///  pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+  ///  rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
   public var BEARING_FROM_PAD_DEG: Double { let o = _accessor.offset(VT.BEARING_FROM_PAD_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Geodesic distance on WGS 84 from the pad to the same centroid, in
-  ///  meters. NaN when unstated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+  ///  the same centroid, in meters. NaN when unstated.
   public var DISTANCE_FROM_PAD_M: Double { let o = _accessor.offset(VT.DISTANCE_FROM_PAD_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Whether the notice still stands.
   public var NOTICE_STATE: lamNoticeState { let o = _accessor.offset(VT.NOTICE_STATE); return o == 0 ? .unspecified : lamNoticeState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  ///  The part of the flight the area is assigned to.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the part of the flight the whole notice is
+  ///  assigned to.
   public var BRANCH_KIND: lamBranchKind { let o = _accessor.offset(VT.BRANCH_KIND); return o == 0 ? .unspecified : lamBranchKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  ///  BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-  ///  equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-  ///  estimated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+  ///  notice is assigned to.
   public var BRANCH_ID: String? { let o = _accessor.offset(VT.BRANCH_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var BRANCH_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BRANCH_ID) }
-  ///  How the trajectory estimate used the area.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: how the trajectory estimate used the whole
+  ///  notice.
   public var ESTIMATE_ROLE: lamAreaEstimateRole { let o = _accessor.offset(VT.ESTIMATE_ROLE); return o == 0 ? .unused : lamAreaEstimateRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unused }
-  public static func startlamHazardArea(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  ///  Where each polygon of NOTICE lies and how it is assigned: one entry per
+  ///  polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+  ///  one polygon included. A reader of an area whose POLYGONS has no entries
+  ///  (written by SDS 1.345.0) takes the notice-level fields as placing the
+  ///  whole notice.
+  public var POLYGONS: FlatbufferVector<lamHazardPolygon> { return _accessor.vector(at: VT.POLYGONS, byteSize: 4) }
+  public static func startlamHazardArea(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(NOTICE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTICE, at: VT.NOTICE) }
   public static func addVectorOf(MATCH_BASIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCH_BASIS, at: VT.MATCH_BASIS) }
   public static func addVectorOf(MATCHED_TERMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCHED_TERMS, at: VT.MATCHED_TERMS) }
@@ -706,6 +802,7 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(BRANCH_KIND: lamBranchKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BRANCH_KIND.rawValue, def: 0, at: VT.BRANCH_KIND) }
   public static func add(BRANCH_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCH_ID, at: VT.BRANCH_ID) }
   public static func add(ESTIMATE_ROLE: lamAreaEstimateRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_ROLE.rawValue, def: 0, at: VT.ESTIMATE_ROLE) }
+  public static func addVectorOf(POLYGONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POLYGONS, at: VT.POLYGONS) }
   public static func endlamHazardArea(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createlamHazardArea(
     _ fbb: inout FlatBufferBuilder,
@@ -718,7 +815,8 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     NOTICE_STATE: lamNoticeState = .unspecified,
     BRANCH_KIND: lamBranchKind = .unspecified,
     BRANCH_IDOffset BRANCH_ID: Offset = Offset(),
-    ESTIMATE_ROLE: lamAreaEstimateRole = .unused
+    ESTIMATE_ROLE: lamAreaEstimateRole = .unused,
+    POLYGONSVectorOffset POLYGONS: Offset = Offset()
   ) -> Offset {
     let __start = lamHazardArea.startlamHazardArea(&fbb)
     lamHazardArea.add(NOTICE: NOTICE, &fbb)
@@ -731,6 +829,7 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     lamHazardArea.add(BRANCH_KIND: BRANCH_KIND, &fbb)
     lamHazardArea.add(BRANCH_ID: BRANCH_ID, &fbb)
     lamHazardArea.add(ESTIMATE_ROLE: ESTIMATE_ROLE, &fbb)
+    lamHazardArea.addVectorOf(POLYGONS: POLYGONS, &fbb)
     return lamHazardArea.endlamHazardArea(&fbb, start: __start)
   }
 
@@ -746,6 +845,7 @@ public struct lamHazardArea: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.BRANCH_KIND, fieldName: "BRANCH_KIND", required: false, type: lamBranchKind.self)
     try _v.visit(field: VT.BRANCH_ID, fieldName: "BRANCH_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ESTIMATE_ROLE, fieldName: "ESTIMATE_ROLE", required: false, type: lamAreaEstimateRole.self)
+    try _v.visit(field: VT.POLYGONS, fieldName: "POLYGONS", required: false, type: ForwardOffset<Vector<ForwardOffset<lamHazardPolygon>, lamHazardPolygon>>.self)
     _v.finish()
   }
 }
@@ -846,7 +946,7 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
   }
 }
 
-///  The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+///  The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 ///  FITTED, by least squares on their cross-track distances from the ground
 ///  track on the rotating Earth.
 public struct lamAzimuthFit: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -871,7 +971,7 @@ public struct lamAzimuthFit: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var AZIMUTH_DEG: Double { let o = _accessor.offset(VT.AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
   public var AZIMUTH_UNCERTAINTY_DEG: Double { let o = _accessor.offset(VT.AZIMUTH_UNCERTAINTY_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Root mean square of the fitted areas' cross-track residuals, with the
+  ///  Root mean square of the fitted polygons' cross-track residuals, with the
   ///  fit's weights, in meters. NaN when unstated.
   public var RMS_CROSS_TRACK_RESIDUAL_M: Double { let o = _accessor.offset(VT.RMS_CROSS_TRACK_RESIDUAL_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public static func startlamAzimuthFit(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
@@ -1152,7 +1252,7 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var HAZARD_AREAS: FlatbufferVector<lamHazardArea> { return _accessor.vector(at: VT.HAZARD_AREAS, byteSize: 4) }
   ///  Paths of the flight other than the ascent in the top-level samples.
   public var BRANCHES: FlatbufferVector<lamTrajectoryBranch> { return _accessor.vector(at: VT.BRANCHES, byteSize: 4) }
-  ///  Launch azimuth fitted to the hazard areas. Present when
+  ///  Launch azimuth fitted to the hazard polygons. Present when
   ///  TRAJECTORY_SOURCE is HAZARD_NOTICES.
   public var AZIMUTH_FIT: lamAzimuthFit? { let o = _accessor.offset(VT.AZIMUTH_FIT); return o == 0 ? nil : lamAzimuthFit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 67) }

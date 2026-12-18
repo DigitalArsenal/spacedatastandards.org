@@ -362,7 +362,7 @@ export declare class LAM implements flatbuffers.IUnpackableObject<LAMT> {
     BRANCHES(index: number, obj?: lamTrajectoryBranch): lamTrajectoryBranch | null;
     branchesLength(): number;
     /**
-     * Launch azimuth fitted to the hazard areas. Present when
+     * Launch azimuth fitted to the hazard polygons. Present when
      * TRAJECTORY_SOURCE is HAZARD_NOTICES.
      */
     AZIMUTH_FIT(obj?: lamAzimuthFit): lamAzimuthFit | null;

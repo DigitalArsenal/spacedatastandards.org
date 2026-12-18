@@ -1119,7 +1119,7 @@ class LAM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
         return o == 0
 
-    # Launch azimuth fitted to the hazard areas. Present when
+    # Launch azimuth fitted to the hazard polygons. Present when
     # TRAJECTORY_SOURCE is HAZARD_NOTICES.
     # LAM
     def AZIMUTH_FIT(self):

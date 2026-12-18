@@ -853,7 +853,7 @@ branchesLength():number {
 }
 
 /**
- * Launch azimuth fitted to the hazard areas. Present when
+ * Launch azimuth fitted to the hazard polygons. Present when
  * TRAJECTORY_SOURCE is HAZARD_NOTICES.
  */
 AZIMUTH_FIT(obj?:lamAzimuthFit):lamAzimuthFit|null {

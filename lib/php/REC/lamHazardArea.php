@@ -7,6 +7,8 @@ use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 class lamHazardArea extends Table
 {
     /**
@@ -101,9 +103,10 @@ class lamHazardArea extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-    /// the centroid of the volume's outer rings, in degrees clockwise from true
-    /// north, [0, 360). NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+    /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+    /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
     /**
      * @return double
      */
@@ -113,8 +116,9 @@ class lamHazardArea extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-    /// meters. NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+    /// the same centroid, in meters. NaN when unstated.
     /**
      * @return double
      */
@@ -134,7 +138,9 @@ class lamHazardArea extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \lamNoticeState::UNSPECIFIED;
     }
 
-    /// The part of the flight the area is assigned to.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the part of the flight the whole notice is
+    /// assigned to.
     /**
      * @return sbyte
      */
@@ -144,16 +150,18 @@ class lamHazardArea extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \lamBranchKind::UNSPECIFIED;
     }
 
-    /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-    /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-    /// estimated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+    /// notice is assigned to.
     public function getBRANCH_ID()
     {
         $o = $this->__offset(20);
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// How the trajectory estimate used the area.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: how the trajectory estimate used the whole
+    /// notice.
     /**
      * @return sbyte
      */
@@ -163,22 +171,46 @@ class lamHazardArea extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \lamAreaEstimateRole::UNUSED;
     }
 
+    /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+    /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+    /// one polygon included. A reader of an area whose POLYGONS has no entries
+    /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+    /// whole notice.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPOLYGONS($j)
+    {
+        $o = $this->__offset(24);
+        $obj = new LamHazardPolygon();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPOLYGONSLength()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startlamHazardArea(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return lamHazardArea
      */
-    public static function createlamHazardArea(FlatBufferBuilder $builder, $NOTICE, $MATCH_BASIS, $MATCHED_TERMS, $CONFIDENCE, $BEARING_FROM_PAD_DEG, $DISTANCE_FROM_PAD_M, $NOTICE_STATE, $BRANCH_KIND, $BRANCH_ID, $ESTIMATE_ROLE)
+    public static function createlamHazardArea(FlatBufferBuilder $builder, $NOTICE, $MATCH_BASIS, $MATCHED_TERMS, $CONFIDENCE, $BEARING_FROM_PAD_DEG, $DISTANCE_FROM_PAD_M, $NOTICE_STATE, $BRANCH_KIND, $BRANCH_ID, $ESTIMATE_ROLE, $POLYGONS)
     {
-        $builder->startObject(10);
+        $builder->startObject(11);
         self::addNOTICE($builder, $NOTICE);
         self::addMATCH_BASIS($builder, $MATCH_BASIS);
         self::addMATCHED_TERMS($builder, $MATCHED_TERMS);
@@ -189,6 +221,7 @@ class lamHazardArea extends Table
         self::addBRANCH_KIND($builder, $BRANCH_KIND);
         self::addBRANCH_ID($builder, $BRANCH_ID);
         self::addESTIMATE_ROLE($builder, $ESTIMATE_ROLE);
+        self::addPOLYGONS($builder, $POLYGONS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // NOTICE
         return $o;
@@ -340,6 +373,40 @@ class lamHazardArea extends Table
     public static function addESTIMATE_ROLE(FlatBufferBuilder $builder, $ESTIMATE_ROLE)
     {
         $builder->addSbyteX(9, $ESTIMATE_ROLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPOLYGONS(FlatBufferBuilder $builder, $POLYGONS)
+    {
+        $builder->addOffsetX(10, $POLYGONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPOLYGONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPOLYGONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

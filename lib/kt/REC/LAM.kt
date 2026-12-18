@@ -944,7 +944,7 @@ class LAM : Table() {
             val o = __offset(134); return if (o != 0) __vector_len(o) else 0
         }
     /**
-     * Launch azimuth fitted to the hazard areas. Present when
+     * Launch azimuth fitted to the hazard polygons. Present when
      * TRAJECTORY_SOURCE is HAZARD_NOTICES.
      */
     val azimuthFit : lamAzimuthFit? get() = azimuthFit(lamAzimuthFit())

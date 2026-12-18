@@ -405,8 +405,8 @@ impl lamTrajectorySource {
     /// Produced by a physics simulation of the vehicle.
     pub const SIMULATED: Self = Self(4);
     /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-    /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-    /// ascent.
+    /// launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+    /// reference ascent.
     pub const HAZARD_NOTICES: Self = Self(5);
 
     pub const ENUM_MIN: i8 = 0;
@@ -634,10 +634,10 @@ impl lamHazardMatchBasis {
     /// The notice's period overlaps a backup day of the launch window and not
     /// the primary window.
     pub const BACKUP_DAY_OVERLAP: Self = Self(5);
-    /// The area lies at or near the launch pad.
+    /// A polygon of the notice lies at or near the launch pad.
     pub const NEAR_PAD: Self = Self(6);
-    /// The area lies along the ascent bearing from the pad, within the
-    /// vehicle's reach.
+    /// A polygon of the notice lies along the ascent bearing from the pad,
+    /// within the vehicle's reach.
     pub const ASCENT_BEARING: Self = Self(7);
 
     pub const ENUM_MIN: i8 = 0;
@@ -855,8 +855,8 @@ pub const ENUM_VALUES_LAM_BRANCH_KIND: [lamBranchKind; 9] = [
     lamBranchKind::OTHER,
 ];
 
-/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
-/// values: append only; never reorder or reuse.
+/// The part of a flight a path or a hazard polygon belongs to. Ordinals are
+/// wire values: append only; never reorder or reuse.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct lamBranchKind(pub i8);
@@ -866,7 +866,8 @@ impl lamBranchKind {
     /// Not assigned.
     pub const UNSPECIFIED: Self = Self(0);
     /// The ascent from the pad to orbit insertion: the path of the LAM's
-    /// top-level samples. Used for hazard areas only; no branch has this kind.
+    /// top-level samples. Used for hazard polygons only; no branch has this
+    /// kind.
     pub const ASCENT_CORRIDOR: Self = Self(1);
     /// A booster flying back to a landing zone or a droneship.
     pub const BOOSTER_RETURN: Self = Self(2);
@@ -984,8 +985,8 @@ pub const ENUM_VALUES_LAM_AREA_ESTIMATE_ROLE: [lamAreaEstimateRole; 3] = [
     lamAreaEstimateRole::CHECKED,
 ];
 
-/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
-/// wire values: append only.
+/// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+/// are wire values: append only.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct lamAreaEstimateRole(pub i8);
@@ -994,9 +995,9 @@ pub struct lamAreaEstimateRole(pub i8);
 impl lamAreaEstimateRole {
     /// Not used, or no estimate on this LAM.
     pub const UNUSED: Self = Self(0);
-    /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+    /// The launch azimuth in AZIMUTH_FIT was fitted to this polygon.
     pub const FITTED: Self = Self(1);
-    /// The estimate was checked against this area after the fit; its
+    /// The estimate was checked against this polygon after the fit; its
     /// disagreement is carried in the INSERTION uncertainties.
     pub const CHECKED: Self = Self(2);
 
@@ -2693,9 +2694,290 @@ impl lamInsertionOrbitT {
     }
 }
 
+pub enum lamHazardPolygonOffset {}
+
+/// One polygon of a linked hazard notice: where it lies from the pad, the part
+/// of the flight it is assigned to, and how the trajectory estimate used it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct lamHazardPolygon<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamHazardPolygon<'a> {
+    type Inner = lamHazardPolygon<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> lamHazardPolygon<'a> {
+    pub const VT_POLYGON_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BEARING_FROM_PAD_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DISTANCE_FROM_PAD_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BRANCH_KIND: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BRANCH_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ESTIMATE_ROLE: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        lamHazardPolygon { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args lamHazardPolygonArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<lamHazardPolygon<'bldr>> {
+        let mut builder = lamHazardPolygonBuilder::new(_fbb);
+        builder.add_DISTANCE_FROM_PAD_M(args.DISTANCE_FROM_PAD_M);
+        builder.add_BEARING_FROM_PAD_DEG(args.BEARING_FROM_PAD_DEG);
+        if let Some(x) = args.BRANCH_ID { builder.add_BRANCH_ID(x); }
+        builder.add_POLYGON_INDEX(args.POLYGON_INDEX);
+        builder.add_ESTIMATE_ROLE(args.ESTIMATE_ROLE);
+        builder.add_BRANCH_KIND(args.BRANCH_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> lamHazardPolygonT {
+        let POLYGON_INDEX = self.POLYGON_INDEX();
+        let BEARING_FROM_PAD_DEG = self.BEARING_FROM_PAD_DEG();
+        let DISTANCE_FROM_PAD_M = self.DISTANCE_FROM_PAD_M();
+        let BRANCH_KIND = self.BRANCH_KIND();
+        let BRANCH_ID = self.BRANCH_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ESTIMATE_ROLE = self.ESTIMATE_ROLE();
+        lamHazardPolygonT {
+            POLYGON_INDEX,
+            BEARING_FROM_PAD_DEG,
+            DISTANCE_FROM_PAD_M,
+            BRANCH_KIND,
+            BRANCH_ID,
+            ESTIMATE_ROLE,
+        }
+    }
+
+    /// The polygon of NOTICE this entry places: the value its rings carry in
+    /// RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+    #[inline]
+    pub fn POLYGON_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(lamHazardPolygon::VT_POLYGON_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+    /// the centroid of this polygon's OUTER rings, in degrees clockwise from
+    /// true north, [0, 360). NaN when unstated.
+    #[inline]
+    pub fn BEARING_FROM_PAD_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamHazardPolygon::VT_BEARING_FROM_PAD_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+    /// meters. NaN when unstated.
+    #[inline]
+    pub fn DISTANCE_FROM_PAD_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamHazardPolygon::VT_DISTANCE_FROM_PAD_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The part of the flight the polygon is assigned to.
+    #[inline]
+    pub fn BRANCH_KIND(&self) -> lamBranchKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamBranchKind>(lamHazardPolygon::VT_BRANCH_KIND, Some(lamBranchKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+    /// KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+    /// is estimated.
+    #[inline]
+    pub fn BRANCH_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamHazardPolygon::VT_BRANCH_ID, None)}
+    }
+
+    /// How the trajectory estimate used the polygon.
+    #[inline]
+    pub fn ESTIMATE_ROLE(&self) -> lamAreaEstimateRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamAreaEstimateRole>(lamHazardPolygon::VT_ESTIMATE_ROLE, Some(lamAreaEstimateRole::UNUSED)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for lamHazardPolygon<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("POLYGON_INDEX", Self::VT_POLYGON_INDEX, false)?
+            .visit_field::<f64>("BEARING_FROM_PAD_DEG", Self::VT_BEARING_FROM_PAD_DEG, false)?
+            .visit_field::<f64>("DISTANCE_FROM_PAD_M", Self::VT_DISTANCE_FROM_PAD_M, false)?
+            .visit_field::<lamBranchKind>("BRANCH_KIND", Self::VT_BRANCH_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_ID", Self::VT_BRANCH_ID, false)?
+            .visit_field::<lamAreaEstimateRole>("ESTIMATE_ROLE", Self::VT_ESTIMATE_ROLE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct lamHazardPolygonArgs<'a> {
+    pub POLYGON_INDEX: u32,
+    pub BEARING_FROM_PAD_DEG: f64,
+    pub DISTANCE_FROM_PAD_M: f64,
+    pub BRANCH_KIND: lamBranchKind,
+    pub BRANCH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ESTIMATE_ROLE: lamAreaEstimateRole,
+}
+
+impl<'a> Default for lamHazardPolygonArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        lamHazardPolygonArgs {
+            POLYGON_INDEX: 0,
+            BEARING_FROM_PAD_DEG: f64::NAN,
+            DISTANCE_FROM_PAD_M: f64::NAN,
+            BRANCH_KIND: lamBranchKind::UNSPECIFIED,
+            BRANCH_ID: None,
+            ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+        }
+    }
+}
+
+pub struct lamHazardPolygonBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamHazardPolygonBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_POLYGON_INDEX(&mut self, POLYGON_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(lamHazardPolygon::VT_POLYGON_INDEX, POLYGON_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_BEARING_FROM_PAD_DEG(&mut self, BEARING_FROM_PAD_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamHazardPolygon::VT_BEARING_FROM_PAD_DEG, BEARING_FROM_PAD_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DISTANCE_FROM_PAD_M(&mut self, DISTANCE_FROM_PAD_M: f64) {
+        self.fbb_.push_slot::<f64>(lamHazardPolygon::VT_DISTANCE_FROM_PAD_M, DISTANCE_FROM_PAD_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BRANCH_KIND(&mut self, BRANCH_KIND: lamBranchKind) {
+        self.fbb_.push_slot::<lamBranchKind>(lamHazardPolygon::VT_BRANCH_KIND, BRANCH_KIND, lamBranchKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BRANCH_ID(&mut self, BRANCH_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamHazardPolygon::VT_BRANCH_ID, BRANCH_ID);
+    }
+
+    #[inline]
+    pub fn add_ESTIMATE_ROLE(&mut self, ESTIMATE_ROLE: lamAreaEstimateRole) {
+        self.fbb_.push_slot::<lamAreaEstimateRole>(lamHazardPolygon::VT_ESTIMATE_ROLE, ESTIMATE_ROLE, lamAreaEstimateRole::UNUSED);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamHazardPolygonBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        lamHazardPolygonBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<lamHazardPolygon<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for lamHazardPolygon<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("lamHazardPolygon");
+        ds.field("POLYGON_INDEX", &self.POLYGON_INDEX());
+        ds.field("BEARING_FROM_PAD_DEG", &self.BEARING_FROM_PAD_DEG());
+        ds.field("DISTANCE_FROM_PAD_M", &self.DISTANCE_FROM_PAD_M());
+        ds.field("BRANCH_KIND", &self.BRANCH_KIND());
+        ds.field("BRANCH_ID", &self.BRANCH_ID());
+        ds.field("ESTIMATE_ROLE", &self.ESTIMATE_ROLE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct lamHazardPolygonT {
+    pub POLYGON_INDEX: u32,
+    pub BEARING_FROM_PAD_DEG: f64,
+    pub DISTANCE_FROM_PAD_M: f64,
+    pub BRANCH_KIND: lamBranchKind,
+    pub BRANCH_ID: Option<alloc::string::String>,
+    pub ESTIMATE_ROLE: lamAreaEstimateRole,
+}
+
+impl Default for lamHazardPolygonT {
+    fn default() -> Self {
+        Self {
+            POLYGON_INDEX: 0,
+            BEARING_FROM_PAD_DEG: f64::NAN,
+            DISTANCE_FROM_PAD_M: f64::NAN,
+            BRANCH_KIND: lamBranchKind::UNSPECIFIED,
+            BRANCH_ID: None,
+            ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+        }
+    }
+}
+
+impl lamHazardPolygonT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<lamHazardPolygon<'b>> {
+        let POLYGON_INDEX = self.POLYGON_INDEX;
+        let BEARING_FROM_PAD_DEG = self.BEARING_FROM_PAD_DEG;
+        let DISTANCE_FROM_PAD_M = self.DISTANCE_FROM_PAD_M;
+        let BRANCH_KIND = self.BRANCH_KIND;
+        let BRANCH_ID = self.BRANCH_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ESTIMATE_ROLE = self.ESTIMATE_ROLE;
+        lamHazardPolygon::create(_fbb, &lamHazardPolygonArgs{
+            POLYGON_INDEX,
+            BEARING_FROM_PAD_DEG,
+            DISTANCE_FROM_PAD_M,
+            BRANCH_KIND,
+            BRANCH_ID,
+            ESTIMATE_ROLE,
+        })
+    }
+}
+
 pub enum lamHazardAreaOffset {}
 
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 #[derive(Copy, Clone, PartialEq)]
 pub struct lamHazardArea<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -2721,6 +3003,7 @@ impl<'a> lamHazardArea<'a> {
     pub const VT_BRANCH_KIND: ::flatbuffers::VOffsetT = 18;
     pub const VT_BRANCH_ID: ::flatbuffers::VOffsetT = 20;
     pub const VT_ESTIMATE_ROLE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_POLYGONS: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2736,6 +3019,7 @@ impl<'a> lamHazardArea<'a> {
         builder.add_DISTANCE_FROM_PAD_M(args.DISTANCE_FROM_PAD_M);
         builder.add_BEARING_FROM_PAD_DEG(args.BEARING_FROM_PAD_DEG);
         builder.add_CONFIDENCE(args.CONFIDENCE);
+        if let Some(x) = args.POLYGONS { builder.add_POLYGONS(x); }
         if let Some(x) = args.BRANCH_ID { builder.add_BRANCH_ID(x); }
         if let Some(x) = args.MATCHED_TERMS { builder.add_MATCHED_TERMS(x); }
         if let Some(x) = args.MATCH_BASIS { builder.add_MATCH_BASIS(x); }
@@ -2766,6 +3050,9 @@ impl<'a> lamHazardArea<'a> {
             alloc::string::ToString::to_string(x)
         });
         let ESTIMATE_ROLE = self.ESTIMATE_ROLE();
+        let POLYGONS = self.POLYGONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         lamHazardAreaT {
             NOTICE,
             MATCH_BASIS,
@@ -2777,6 +3064,7 @@ impl<'a> lamHazardArea<'a> {
             BRANCH_KIND,
             BRANCH_ID,
             ESTIMATE_ROLE,
+            POLYGONS,
         }
     }
 
@@ -2818,9 +3106,10 @@ impl<'a> lamHazardArea<'a> {
         unsafe { self._tab.get::<f64>(lamHazardArea::VT_CONFIDENCE, Some(f64::NAN)).unwrap()}
     }
 
-    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-    /// the centroid of the volume's outer rings, in degrees clockwise from true
-    /// north, [0, 360). NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+    /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+    /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
     #[inline]
     pub fn BEARING_FROM_PAD_DEG(&self) -> f64 {
         // Safety:
@@ -2829,8 +3118,9 @@ impl<'a> lamHazardArea<'a> {
         unsafe { self._tab.get::<f64>(lamHazardArea::VT_BEARING_FROM_PAD_DEG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-    /// meters. NaN when unstated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+    /// the same centroid, in meters. NaN when unstated.
     #[inline]
     pub fn DISTANCE_FROM_PAD_M(&self) -> f64 {
         // Safety:
@@ -2848,7 +3138,9 @@ impl<'a> lamHazardArea<'a> {
         unsafe { self._tab.get::<lamNoticeState>(lamHazardArea::VT_NOTICE_STATE, Some(lamNoticeState::UNSPECIFIED)).unwrap()}
     }
 
-    /// The part of the flight the area is assigned to.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: the part of the flight the whole notice is
+    /// assigned to.
     #[inline]
     pub fn BRANCH_KIND(&self) -> lamBranchKind {
         // Safety:
@@ -2857,9 +3149,9 @@ impl<'a> lamHazardArea<'a> {
         unsafe { self._tab.get::<lamBranchKind>(lamHazardArea::VT_BRANCH_KIND, Some(lamBranchKind::UNSPECIFIED)).unwrap()}
     }
 
-    /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-    /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-    /// estimated.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+    /// notice is assigned to.
     #[inline]
     pub fn BRANCH_ID(&self) -> Option<&'a str> {
         // Safety:
@@ -2868,13 +3160,28 @@ impl<'a> lamHazardArea<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamHazardArea::VT_BRANCH_ID, None)}
     }
 
-    /// How the trajectory estimate used the area.
+    /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    /// POLYGONS has no entries: how the trajectory estimate used the whole
+    /// notice.
     #[inline]
     pub fn ESTIMATE_ROLE(&self) -> lamAreaEstimateRole {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<lamAreaEstimateRole>(lamHazardArea::VT_ESTIMATE_ROLE, Some(lamAreaEstimateRole::UNUSED)).unwrap()}
+    }
+
+    /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+    /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+    /// one polygon included. A reader of an area whose POLYGONS has no entries
+    /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+    /// whole notice.
+    #[inline]
+    pub fn POLYGONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardPolygon<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardPolygon>>>>(lamHazardArea::VT_POLYGONS, None)}
     }
 }
 
@@ -2894,6 +3201,7 @@ impl ::flatbuffers::Verifiable for lamHazardArea<'_> {
             .visit_field::<lamBranchKind>("BRANCH_KIND", Self::VT_BRANCH_KIND, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_ID", Self::VT_BRANCH_ID, false)?
             .visit_field::<lamAreaEstimateRole>("ESTIMATE_ROLE", Self::VT_ESTIMATE_ROLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamHazardPolygon>>>>("POLYGONS", Self::VT_POLYGONS, false)?
             .finish();
         Ok(())
     }
@@ -2910,6 +3218,7 @@ pub struct lamHazardAreaArgs<'a> {
     pub BRANCH_KIND: lamBranchKind,
     pub BRANCH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ESTIMATE_ROLE: lamAreaEstimateRole,
+    pub POLYGONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardPolygon<'a>>>>>,
 }
 
 impl<'a> Default for lamHazardAreaArgs<'a> {
@@ -2926,6 +3235,7 @@ impl<'a> Default for lamHazardAreaArgs<'a> {
             BRANCH_KIND: lamBranchKind::UNSPECIFIED,
             BRANCH_ID: None,
             ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+            POLYGONS: None,
         }
     }
 }
@@ -2987,6 +3297,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamHazardAreaBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_POLYGONS(&mut self, POLYGONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<lamHazardPolygon<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamHazardArea::VT_POLYGONS, POLYGONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamHazardAreaBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         lamHazardAreaBuilder {
@@ -3016,6 +3331,7 @@ impl ::core::fmt::Debug for lamHazardArea<'_> {
         ds.field("BRANCH_KIND", &self.BRANCH_KIND());
         ds.field("BRANCH_ID", &self.BRANCH_ID());
         ds.field("ESTIMATE_ROLE", &self.ESTIMATE_ROLE());
+        ds.field("POLYGONS", &self.POLYGONS());
         ds.finish()
     }
 }
@@ -3033,6 +3349,7 @@ pub struct lamHazardAreaT {
     pub BRANCH_KIND: lamBranchKind,
     pub BRANCH_ID: Option<alloc::string::String>,
     pub ESTIMATE_ROLE: lamAreaEstimateRole,
+    pub POLYGONS: Option<alloc::vec::Vec<lamHazardPolygonT>>,
 }
 
 impl Default for lamHazardAreaT {
@@ -3048,6 +3365,7 @@ impl Default for lamHazardAreaT {
             BRANCH_KIND: lamBranchKind::UNSPECIFIED,
             BRANCH_ID: None,
             ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+            POLYGONS: None,
         }
     }
 }
@@ -3076,6 +3394,9 @@ impl lamHazardAreaT {
             _fbb.create_string(x)
         });
         let ESTIMATE_ROLE = self.ESTIMATE_ROLE;
+        let POLYGONS = self.POLYGONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         lamHazardArea::create(_fbb, &lamHazardAreaArgs{
             NOTICE,
             MATCH_BASIS,
@@ -3087,6 +3408,7 @@ impl lamHazardAreaT {
             BRANCH_KIND,
             BRANCH_ID,
             ESTIMATE_ROLE,
+            POLYGONS,
         })
     }
 }
@@ -3448,7 +3770,7 @@ impl lamTrajectoryBranchT {
 
 pub enum lamAzimuthFitOffset {}
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 #[derive(Copy, Clone, PartialEq)]
@@ -3517,7 +3839,7 @@ impl<'a> lamAzimuthFit<'a> {
         unsafe { self._tab.get::<f64>(lamAzimuthFit::VT_AZIMUTH_UNCERTAINTY_DEG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Root mean square of the fitted areas' cross-track residuals, with the
+    /// Root mean square of the fitted polygons' cross-track residuals, with the
     /// fit's weights, in meters. NaN when unstated.
     #[inline]
     pub fn RMS_CROSS_TRACK_RESIDUAL_M(&self) -> f64 {
@@ -4652,7 +4974,7 @@ impl<'a> LAM<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch>>>>(LAM::VT_BRANCHES, None)}
     }
 
-    /// Launch azimuth fitted to the hazard areas. Present when
+    /// Launch azimuth fitted to the hazard polygons. Present when
     /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
     #[inline]
     pub fn AZIMUTH_FIT(&self) -> Option<lamAzimuthFit<'a>> {

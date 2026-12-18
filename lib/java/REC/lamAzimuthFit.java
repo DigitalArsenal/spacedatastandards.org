@@ -17,7 +17,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+ * The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
  * FITTED, by least squares on their cross-track distances from the ground
  * track on the rotating Earth.
  */
@@ -39,7 +39,7 @@ public final class lamAzimuthFit extends com.google.flatbuffers.Table {
    */
   public double AZIMUTH_UNCERTAINTY_DEG() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Root mean square of the fitted areas' cross-track residuals, with the
+   * Root mean square of the fitted polygons' cross-track residuals, with the
    * fit's weights, in meters. NaN when unstated.
    */
   public double RMS_CROSS_TRACK_RESIDUAL_M() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }

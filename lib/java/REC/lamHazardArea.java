@@ -18,6 +18,8 @@ import java.nio.ByteOrder;
 
 /**
  * One hazard notice linked to this launch, with the evidence for the link.
+ * The link facts are per notice; where each polygon lies and how it is
+ * assigned are per polygon, in POLYGONS.
  */
 @SuppressWarnings("unused")
 public final class lamHazardArea extends com.google.flatbuffers.Table {
@@ -55,14 +57,16 @@ public final class lamHazardArea extends com.google.flatbuffers.Table {
    */
   public double CONFIDENCE() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-   * the centroid of the volume's outer rings, in degrees clockwise from true
-   * north, [0, 360). NaN when unstated.
+   * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+   * POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+   * pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+   * rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
    */
   public double BEARING_FROM_PAD_DEG() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Geodesic distance on WGS 84 from the pad to the same centroid, in
-   * meters. NaN when unstated.
+   * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+   * POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+   * the same centroid, in meters. NaN when unstated.
    */
   public double DISTANCE_FROM_PAD_M() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
@@ -70,21 +74,37 @@ public final class lamHazardArea extends com.google.flatbuffers.Table {
    */
   public byte NOTICE_STATE() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
-   * The part of the flight the area is assigned to.
+   * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+   * POLYGONS has no entries: the part of the flight the whole notice is
+   * assigned to.
    */
   public byte BRANCH_KIND() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
-   * BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-   * equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-   * estimated.
+   * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+   * POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+   * notice is assigned to.
    */
   public String BRANCH_ID() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer BRANCH_IDAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer BRANCH_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   /**
-   * How the trajectory estimate used the area.
+   * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+   * POLYGONS has no entries: how the trajectory estimate used the whole
+   * notice.
    */
   public byte ESTIMATE_ROLE() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Where each polygon of NOTICE lies and how it is assigned: one entry per
+   * polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+   * one polygon included. A reader of an area whose POLYGONS has no entries
+   * (written by SDS 1.345.0) takes the notice-level fields as placing the
+   * whole notice.
+   */
+  public lamHazardPolygon POLYGONS(int j) { return POLYGONS(new lamHazardPolygon(), j); }
+  public lamHazardPolygon POLYGONS(lamHazardPolygon obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int POLYGONSLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public lamHazardPolygon.Vector polygonsVector() { return polygonsVector(new lamHazardPolygon.Vector()); }
+  public lamHazardPolygon.Vector polygonsVector(lamHazardPolygon.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createlamHazardArea(FlatBufferBuilder builder,
       int NOTICEOffset,
@@ -96,11 +116,13 @@ public final class lamHazardArea extends com.google.flatbuffers.Table {
       byte NOTICE_STATE,
       byte BRANCH_KIND,
       int BRANCH_IDOffset,
-      byte ESTIMATE_ROLE) {
-    builder.startTable(10);
+      byte ESTIMATE_ROLE,
+      int POLYGONSOffset) {
+    builder.startTable(11);
     lamHazardArea.addDistanceFromPadM(builder, DISTANCE_FROM_PAD_M);
     lamHazardArea.addBearingFromPadDeg(builder, BEARING_FROM_PAD_DEG);
     lamHazardArea.addConfidence(builder, CONFIDENCE);
+    lamHazardArea.addPolygons(builder, POLYGONSOffset);
     lamHazardArea.addBranchId(builder, BRANCH_IDOffset);
     lamHazardArea.addMatchedTerms(builder, MATCHED_TERMSOffset);
     lamHazardArea.addMatchBasis(builder, MATCH_BASISOffset);
@@ -111,7 +133,7 @@ public final class lamHazardArea extends com.google.flatbuffers.Table {
     return lamHazardArea.endlamHazardArea(builder);
   }
 
-  public static void startlamHazardArea(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startlamHazardArea(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addNotice(FlatBufferBuilder builder, int NOTICEOffset) { builder.addOffset(0, NOTICEOffset, 0); }
   public static void addMatchBasis(FlatBufferBuilder builder, int MATCH_BASISOffset) { builder.addOffset(1, MATCH_BASISOffset, 0); }
   public static int createMatchBasisVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
@@ -127,6 +149,9 @@ public final class lamHazardArea extends com.google.flatbuffers.Table {
   public static void addBranchKind(FlatBufferBuilder builder, byte BRANCH_KIND) { builder.addByte(7, BRANCH_KIND, 0); }
   public static void addBranchId(FlatBufferBuilder builder, int BRANCH_IDOffset) { builder.addOffset(8, BRANCH_IDOffset, 0); }
   public static void addEstimateRole(FlatBufferBuilder builder, byte ESTIMATE_ROLE) { builder.addByte(9, ESTIMATE_ROLE, 0); }
+  public static void addPolygons(FlatBufferBuilder builder, int POLYGONSOffset) { builder.addOffset(10, POLYGONSOffset, 0); }
+  public static int createPolygonsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPolygonsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endlamHazardArea(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // NOTICE

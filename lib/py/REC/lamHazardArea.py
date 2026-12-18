@@ -7,6 +7,8 @@ from flatbuffers.compat import import_numpy
 np = import_numpy()
 
 # One hazard notice linked to this launch, with the evidence for the link.
+# The link facts are per notice; where each polygon lies and how it is
+# assigned are per polygon, in POLYGONS.
 class lamHazardArea(object):
     __slots__ = ['_tab']
 
@@ -100,9 +102,10 @@ class lamHazardArea(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-    # the centroid of the volume's outer rings, in degrees clockwise from true
-    # north, [0, 360). NaN when unstated.
+    # Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    # POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+    # pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+    # rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
     # lamHazardArea
     def BEARING_FROM_PAD_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
@@ -110,8 +113,9 @@ class lamHazardArea(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Geodesic distance on WGS 84 from the pad to the same centroid, in
-    # meters. NaN when unstated.
+    # Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    # POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+    # the same centroid, in meters. NaN when unstated.
     # lamHazardArea
     def DISTANCE_FROM_PAD_M(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
@@ -127,7 +131,9 @@ class lamHazardArea(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
-    # The part of the flight the area is assigned to.
+    # Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    # POLYGONS has no entries: the part of the flight the whole notice is
+    # assigned to.
     # lamHazardArea
     def BRANCH_KIND(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
@@ -135,9 +141,9 @@ class lamHazardArea(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
-    # BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-    # equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-    # estimated.
+    # Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    # POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+    # notice is assigned to.
     # lamHazardArea
     def BRANCH_ID(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
@@ -145,7 +151,9 @@ class lamHazardArea(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # How the trajectory estimate used the area.
+    # Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+    # POLYGONS has no entries: how the trajectory estimate used the whole
+    # notice.
     # lamHazardArea
     def ESTIMATE_ROLE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
@@ -153,8 +161,38 @@ class lamHazardArea(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Where each polygon of NOTICE lies and how it is assigned: one entry per
+    # polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+    # one polygon included. A reader of an area whose POLYGONS has no entries
+    # (written by SDS 1.345.0) takes the notice-level fields as placing the
+    # whole notice.
+    # lamHazardArea
+    def POLYGONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from lamHazardPolygon import lamHazardPolygon
+            obj = lamHazardPolygon()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # lamHazardArea
+    def POLYGONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # lamHazardArea
+    def POLYGONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        return o == 0
+
 def lamHazardAreaStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(11)
 
 def Start(builder):
     lamHazardAreaStart(builder)
@@ -247,6 +285,24 @@ def lamHazardAreaAddESTIMATE_ROLE(builder, ESTIMATE_ROLE):
 def AddESTIMATE_ROLE(builder, ESTIMATE_ROLE):
     lamHazardAreaAddESTIMATE_ROLE(builder, ESTIMATE_ROLE)
 
+def lamHazardAreaAddPOLYGONS(builder, POLYGONS):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(POLYGONS), 0)
+
+def AddPOLYGONS(builder, POLYGONS):
+    lamHazardAreaAddPOLYGONS(builder, POLYGONS)
+
+def lamHazardAreaStartPOLYGONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPOLYGONSVector(builder, numElems):
+    return lamHazardAreaStartPOLYGONSVector(builder, numElems)
+
+def lamHazardAreaCreatePOLYGONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePOLYGONSVector(builder, data):
+    return lamHazardAreaCreatePOLYGONSVector(builder, data)
+
 def lamHazardAreaEnd(builder):
     return builder.EndObject()
 
@@ -254,6 +310,7 @@ def End(builder):
     return lamHazardAreaEnd(builder)
 
 import AVL
+import lamHazardPolygon
 try:
     from typing import List, Optional
 except:
@@ -274,6 +331,7 @@ class lamHazardAreaT(object):
         BRANCH_KIND = 0,
         BRANCH_ID = None,
         ESTIMATE_ROLE = 0,
+        POLYGONS = None,
     ):
         self.NOTICE = NOTICE  # type: Optional[AVL.AVLT]
         self.MATCH_BASIS = MATCH_BASIS  # type: Optional[List[int]]
@@ -285,6 +343,7 @@ class lamHazardAreaT(object):
         self.BRANCH_KIND = BRANCH_KIND  # type: int
         self.BRANCH_ID = BRANCH_ID  # type: Optional[str]
         self.ESTIMATE_ROLE = ESTIMATE_ROLE  # type: int
+        self.POLYGONS = POLYGONS  # type: Optional[List[lamHazardPolygon.lamHazardPolygonT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -327,6 +386,14 @@ class lamHazardAreaT(object):
         self.BRANCH_KIND = lamHazardArea.BRANCH_KIND()
         self.BRANCH_ID = lamHazardArea.BRANCH_ID()
         self.ESTIMATE_ROLE = lamHazardArea.ESTIMATE_ROLE()
+        if not lamHazardArea.POLYGONSIsNone():
+            self.POLYGONS = []
+            for i in range(lamHazardArea.POLYGONSLength()):
+                if lamHazardArea.POLYGONS(i) is None:
+                    self.POLYGONS.append(None)
+                else:
+                    lamHazardPolygon_ = lamHazardPolygon.lamHazardPolygonT.InitFromObj(lamHazardArea.POLYGONS(i))
+                    self.POLYGONS.append(lamHazardPolygon_)
 
     # lamHazardAreaT
     def Pack(self, builder):
@@ -350,6 +417,14 @@ class lamHazardAreaT(object):
             MATCHED_TERMS = builder.EndVector()
         if self.BRANCH_ID is not None:
             BRANCH_ID = builder.CreateString(self.BRANCH_ID)
+        if self.POLYGONS is not None:
+            POLYGONSlist = []
+            for i in range(len(self.POLYGONS)):
+                POLYGONSlist.append(self.POLYGONS[i].Pack(builder))
+            lamHazardAreaStartPOLYGONSVector(builder, len(self.POLYGONS))
+            for i in reversed(range(len(self.POLYGONS))):
+                builder.PrependUOffsetTRelative(POLYGONSlist[i])
+            POLYGONS = builder.EndVector()
         lamHazardAreaStart(builder)
         if self.NOTICE is not None:
             lamHazardAreaAddNOTICE(builder, NOTICE)
@@ -365,5 +440,7 @@ class lamHazardAreaT(object):
         if self.BRANCH_ID is not None:
             lamHazardAreaAddBRANCH_ID(builder, BRANCH_ID)
         lamHazardAreaAddESTIMATE_ROLE(builder, self.ESTIMATE_ROLE)
+        if self.POLYGONS is not None:
+            lamHazardAreaAddPOLYGONS(builder, POLYGONS)
         lamHazardArea = lamHazardAreaEnd(builder)
         return lamHazardArea

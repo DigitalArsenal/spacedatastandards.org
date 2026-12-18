@@ -467,7 +467,7 @@ public final class LAM extends com.google.flatbuffers.Table {
   public lamTrajectoryBranch.Vector branchesVector() { return branchesVector(new lamTrajectoryBranch.Vector()); }
   public lamTrajectoryBranch.Vector branchesVector(lamTrajectoryBranch.Vector obj) { int o = __offset(134); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
-   * Launch azimuth fitted to the hazard areas. Present when
+   * Launch azimuth fitted to the hazard polygons. Present when
    * TRAJECTORY_SOURCE is HAZARD_NOTICES.
    */
   public lamAzimuthFit AZIMUTH_FIT() { return AZIMUTH_FIT(new lamAzimuthFit()); }

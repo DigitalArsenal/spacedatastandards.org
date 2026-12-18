@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.345.0+1797609783226",
+  version: "1.346.0+1797615304874",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -14527,8 +14527,8 @@ file_identifier "$GNP";`,
       ]
     },
     LAM: {
-      IDL: `// Hash: ce9ee2fd2f6f7ef09e39fe17f2217ab83ad61f63e3bb0341c2139bd4a48afe87
-// Version: 1.100.3
+      IDL: `// Hash: ab7de2d4bbf18f3910e37ac88f198b83fd886ddd2f55c1c9bb942b7929886f5b
+// Version: 1.100.4
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -14630,8 +14630,8 @@ enum lamTrajectorySource : byte {
   /// Produced by a physics simulation of the vehicle.
   SIMULATED,
   /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-  /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-  /// ascent.
+  /// launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+  /// reference ascent.
   HAZARD_NOTICES
 }
 
@@ -14724,10 +14724,10 @@ enum lamHazardMatchBasis : byte {
   /// The notice's period overlaps a backup day of the launch window and not
   /// the primary window.
   BACKUP_DAY_OVERLAP,
-  /// The area lies at or near the launch pad.
+  /// A polygon of the notice lies at or near the launch pad.
   NEAR_PAD,
-  /// The area lies along the ascent bearing from the pad, within the
-  /// vehicle's reach.
+  /// A polygon of the notice lies along the ascent bearing from the pad,
+  /// within the vehicle's reach.
   ASCENT_BEARING
 }
 
@@ -14745,13 +14745,14 @@ enum lamNoticeState : byte {
   CANCELLED
 }
 
-/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
-/// values: append only; never reorder or reuse.
+/// The part of a flight a path or a hazard polygon belongs to. Ordinals are
+/// wire values: append only; never reorder or reuse.
 enum lamBranchKind : byte {
   /// Not assigned.
   UNSPECIFIED = 0,
   /// The ascent from the pad to orbit insertion: the path of the LAM's
-  /// top-level samples. Used for hazard areas only; no branch has this kind.
+  /// top-level samples. Used for hazard polygons only; no branch has this
+  /// kind.
   ASCENT_CORRIDOR,
   /// A booster flying back to a landing zone or a droneship.
   BOOSTER_RETURN,
@@ -14769,19 +14770,44 @@ enum lamBranchKind : byte {
   OTHER
 }
 
-/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
-/// wire values: append only.
+/// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+/// are wire values: append only.
 enum lamAreaEstimateRole : byte {
   /// Not used, or no estimate on this LAM.
   UNUSED = 0,
-  /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+  /// The launch azimuth in AZIMUTH_FIT was fitted to this polygon.
   FITTED,
-  /// The estimate was checked against this area after the fit; its
+  /// The estimate was checked against this polygon after the fit; its
   /// disagreement is carried in the INSERTION uncertainties.
   CHECKED
 }
 
+/// One polygon of a linked hazard notice: where it lies from the pad, the part
+/// of the flight it is assigned to, and how the trajectory estimate used it.
+table lamHazardPolygon {
+  /// The polygon of NOTICE this entry places: the value its rings carry in
+  /// RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+  POLYGON_INDEX:uint32;
+  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  /// the centroid of this polygon's OUTER rings, in degrees clockwise from
+  /// true north, [0, 360). NaN when unstated.
+  BEARING_FROM_PAD_DEG:double = nan;
+  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+  /// meters. NaN when unstated.
+  DISTANCE_FROM_PAD_M:double = nan;
+  /// The part of the flight the polygon is assigned to.
+  BRANCH_KIND:lamBranchKind = UNSPECIFIED;
+  /// BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+  /// KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+  /// is estimated.
+  BRANCH_ID:string;
+  /// How the trajectory estimate used the polygon.
+  ESTIMATE_ROLE:lamAreaEstimateRole = UNUSED;
+}
+
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 table lamHazardArea {
   /// The notice volume, as the notice source published it. Its ID, NOTAM_ID,
   /// FIR and SOURCE identify the notice.
@@ -14793,23 +14819,35 @@ table lamHazardArea {
   MATCHED_TERMS:[string];
   /// Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
   CONFIDENCE:double = nan;
-  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-  /// the centroid of the volume's outer rings, in degrees clockwise from true
-  /// north, [0, 360). NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+  /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+  /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
   BEARING_FROM_PAD_DEG:double = nan;
-  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-  /// meters. NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+  /// the same centroid, in meters. NaN when unstated.
   DISTANCE_FROM_PAD_M:double = nan;
   /// Whether the notice still stands.
   NOTICE_STATE:lamNoticeState = UNSPECIFIED;
-  /// The part of the flight the area is assigned to.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the part of the flight the whole notice is
+  /// assigned to.
   BRANCH_KIND:lamBranchKind = UNSPECIFIED;
-  /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-  /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-  /// estimated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+  /// notice is assigned to.
   BRANCH_ID:string;
-  /// How the trajectory estimate used the area.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: how the trajectory estimate used the whole
+  /// notice.
   ESTIMATE_ROLE:lamAreaEstimateRole = UNUSED;
+  /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+  /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+  /// one polygon included. A reader of an area whose POLYGONS has no entries
+  /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+  /// whole notice.
+  POLYGONS:[lamHazardPolygon];
 }
 
 /// A path of the flight other than the ascent in the LAM's top-level samples,
@@ -14836,7 +14874,7 @@ table lamTrajectoryBranch {
   TRAJECTORY_OEM:OEM;
 }
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 table lamAzimuthFit {
@@ -14845,7 +14883,7 @@ table lamAzimuthFit {
   AZIMUTH_DEG:double = nan;
   /// One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
   AZIMUTH_UNCERTAINTY_DEG:double = nan;
-  /// Root mean square of the fitted areas' cross-track residuals, with the
+  /// Root mean square of the fitted polygons' cross-track residuals, with the
   /// fit's weights, in meters. NaN when unstated.
   RMS_CROSS_TRACK_RESIDUAL_M:double = nan;
 }
@@ -14984,7 +15022,7 @@ table LAM {
   HAZARD_AREAS:[lamHazardArea];
   /// Paths of the flight other than the ascent in the top-level samples.
   BRANCHES:[lamTrajectoryBranch];
-  /// Launch azimuth fitted to the hazard areas. Present when
+  /// Launch azimuth fitted to the hazard polygons. Present when
   /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
   AZIMUTH_FIT:lamAzimuthFit;
 }
@@ -147442,9 +147480,42 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        lamHazardPolygon: {
+          type: "object",
+          description: "One polygon of a linked hazard notice: where it lies from the pad, the part\nof the flight it is assigned to, and how the trajectory estimate used it.",
+          properties: {
+            POLYGON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The polygon of NOTICE this entry places: the value its rings carry in\nRING_POLYGON_INDEXES, in [0, POLYGON_COUNT)."
+            },
+            BEARING_FROM_PAD_DEG: {
+              type: "number",
+              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of this polygon's OUTER rings, in degrees clockwise from\ntrue north, [0, 360). NaN when unstated."
+            },
+            DISTANCE_FROM_PAD_M: {
+              type: "number",
+              description: "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+            },
+            BRANCH_KIND: {
+              $ref: "#/definitions/lamBranchKind",
+              description: "The part of the flight the polygon is assigned to."
+            },
+            BRANCH_ID: {
+              type: "string",
+              description: "BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose\nKIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch\nis estimated."
+            },
+            ESTIMATE_ROLE: {
+              $ref: "#/definitions/lamAreaEstimateRole",
+              description: "How the trajectory estimate used the polygon."
+            }
+          },
+          additionalProperties: false
+        },
         lamHazardArea: {
           type: "object",
-          description: "One hazard notice linked to this launch, with the evidence for the link.",
+          description: "One hazard notice linked to this launch, with the evidence for the link.\nThe link facts are per notice; where each polygon lies and how it is\nassigned are per polygon, in POLYGONS.",
           properties: {
             NOTICE: {
               $ref: "#/definitions/AVL",
@@ -147470,11 +147541,11 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             BEARING_FROM_PAD_DEG: {
               type: "number",
-              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the\npad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer\nrings, in degrees clockwise from true north, [0, 360). NaN when unstated."
             },
             DISTANCE_FROM_PAD_M: {
               type: "number",
-              description: "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the geodesic distance on WGS 84 from the pad to\nthe same centroid, in meters. NaN when unstated."
             },
             NOTICE_STATE: {
               $ref: "#/definitions/lamNoticeState",
@@ -147482,15 +147553,22 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             BRANCH_KIND: {
               $ref: "#/definitions/lamBranchKind",
-              description: "The part of the flight the area is assigned to."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the part of the flight the whole notice is\nassigned to."
             },
             BRANCH_ID: {
               type: "string",
-              description: "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole\nnotice is assigned to."
             },
             ESTIMATE_ROLE: {
               $ref: "#/definitions/lamAreaEstimateRole",
-              description: "How the trajectory estimate used the area."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: how the trajectory estimate used the whole\nnotice."
+            },
+            POLYGONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardPolygon"
+              },
+              description: "Where each polygon of NOTICE lies and how it is assigned: one entry per\npolygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with\none polygon included. A reader of an area whose POLYGONS has no entries\n(written by SDS 1.345.0) takes the notice-level fields as placing the\nwhole notice."
             }
           },
           required: [
@@ -147554,7 +147632,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
         },
         lamAzimuthFit: {
           type: "object",
-          description: "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+          description: "The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
           properties: {
             AZIMUTH_DEG: {
               type: "number",
@@ -147566,7 +147644,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             RMS_CROSS_TRACK_RESIDUAL_M: {
               type: "number",
-              description: "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
+              description: "Root mean square of the fitted polygons' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
             }
           },
           additionalProperties: false
@@ -147925,7 +148003,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             AZIMUTH_FIT: {
               $ref: "#/definitions/lamAzimuthFit",
-              description: "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
+              description: "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
             }
           },
           additionalProperties: false
@@ -274079,9 +274157,42 @@ provider's reviewed register). Never free text.`
           },
           additionalProperties: false
         },
+        lamHazardPolygon: {
+          type: "object",
+          description: "One polygon of a linked hazard notice: where it lies from the pad, the part\nof the flight it is assigned to, and how the trajectory estimate used it.",
+          properties: {
+            POLYGON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The polygon of NOTICE this entry places: the value its rings carry in\nRING_POLYGON_INDEXES, in [0, POLYGON_COUNT)."
+            },
+            BEARING_FROM_PAD_DEG: {
+              type: "number",
+              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of this polygon's OUTER rings, in degrees clockwise from\ntrue north, [0, 360). NaN when unstated."
+            },
+            DISTANCE_FROM_PAD_M: {
+              type: "number",
+              description: "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+            },
+            BRANCH_KIND: {
+              $ref: "#/definitions/lamBranchKind",
+              description: "The part of the flight the polygon is assigned to."
+            },
+            BRANCH_ID: {
+              type: "string",
+              description: "BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose\nKIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch\nis estimated."
+            },
+            ESTIMATE_ROLE: {
+              $ref: "#/definitions/lamAreaEstimateRole",
+              description: "How the trajectory estimate used the polygon."
+            }
+          },
+          additionalProperties: false
+        },
         lamHazardArea: {
           type: "object",
-          description: "One hazard notice linked to this launch, with the evidence for the link.",
+          description: "One hazard notice linked to this launch, with the evidence for the link.\nThe link facts are per notice; where each polygon lies and how it is\nassigned are per polygon, in POLYGONS.",
           properties: {
             NOTICE: {
               $ref: "#/definitions/AVL",
@@ -274107,11 +274218,11 @@ provider's reviewed register). Never free text.`
             },
             BEARING_FROM_PAD_DEG: {
               type: "number",
-              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the\npad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer\nrings, in degrees clockwise from true north, [0, 360). NaN when unstated."
             },
             DISTANCE_FROM_PAD_M: {
               type: "number",
-              description: "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the geodesic distance on WGS 84 from the pad to\nthe same centroid, in meters. NaN when unstated."
             },
             NOTICE_STATE: {
               $ref: "#/definitions/lamNoticeState",
@@ -274119,15 +274230,22 @@ provider's reviewed register). Never free text.`
             },
             BRANCH_KIND: {
               $ref: "#/definitions/lamBranchKind",
-              description: "The part of the flight the area is assigned to."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the part of the flight the whole notice is\nassigned to."
             },
             BRANCH_ID: {
               type: "string",
-              description: "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole\nnotice is assigned to."
             },
             ESTIMATE_ROLE: {
               $ref: "#/definitions/lamAreaEstimateRole",
-              description: "How the trajectory estimate used the area."
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: how the trajectory estimate used the whole\nnotice."
+            },
+            POLYGONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardPolygon"
+              },
+              description: "Where each polygon of NOTICE lies and how it is assigned: one entry per\npolygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with\none polygon included. A reader of an area whose POLYGONS has no entries\n(written by SDS 1.345.0) takes the notice-level fields as placing the\nwhole notice."
             }
           },
           required: [
@@ -274191,7 +274309,7 @@ provider's reviewed register). Never free text.`
         },
         lamAzimuthFit: {
           type: "object",
-          description: "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+          description: "The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
           properties: {
             AZIMUTH_DEG: {
               type: "number",
@@ -274203,7 +274321,7 @@ provider's reviewed register). Never free text.`
             },
             RMS_CROSS_TRACK_RESIDUAL_M: {
               type: "number",
-              description: "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
+              description: "Root mean square of the fitted polygons' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
             }
           },
           additionalProperties: false
@@ -274562,7 +274680,7 @@ provider's reviewed register). Never free text.`
             },
             AZIMUTH_FIT: {
               $ref: "#/definitions/lamAzimuthFit",
-              description: "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
+              description: "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
             }
           },
           additionalProperties: false
@@ -632156,7 +632274,7 @@ stated.`,
             },
             HAZARD_NOTICES: {
               value: 5,
-              description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
+              description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a reference ascent."
             }
           }
         },
@@ -632224,11 +632342,11 @@ stated.`,
             },
             NEAR_PAD: {
               value: 6,
-              description: "The area lies at or near the launch pad."
+              description: "A polygon of the notice lies at or near the launch pad."
             },
             ASCENT_BEARING: {
               value: 7,
-              description: "The area lies along the ascent bearing from the pad, within the vehicle's reach."
+              description: "A polygon of the notice lies along the ascent bearing from the pad, within the vehicle's reach."
             }
           }
         },
@@ -632283,7 +632401,7 @@ stated.`,
             },
             ASCENT_CORRIDOR: {
               value: 1,
-              description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+              description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
             },
             BOOSTER_RETURN: {
               value: 2,
@@ -632331,11 +632449,11 @@ stated.`,
             },
             FITTED: {
               value: 1,
-              description: "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+              description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
             },
             CHECKED: {
               value: 2,
-              description: "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+              description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
             }
           }
         },
@@ -655373,41 +655491,20 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
-        lamHazardArea: {
+        lamHazardPolygon: {
           type: "object",
-          description: "One hazard notice linked to this launch, with the evidence for the link.",
+          description: "One polygon of a linked hazard notice: where it lies from the pad, the part\nof the flight it is assigned to, and how the trajectory estimate used it.",
           properties: {
-            NOTICE: {
-              $ref: "#/definitions/AVL",
-              description: "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
-              "x-flatbuffer-type": "AVL",
-              "x-flatbuffer-required": true
-            },
-            MATCH_BASIS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/lamHazardMatchBasis"
-              },
-              description: "Every basis the link rests on.",
-              "x-flatbuffer-type": "[lamHazardMatchBasis]"
-            },
-            MATCHED_TERMS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
-              "x-flatbuffer-type": "[string]"
-            },
-            CONFIDENCE: {
-              type: "number",
-              description: "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
+            POLYGON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The polygon of NOTICE this entry places: the value its rings carry in\nRING_POLYGON_INDEXES, in [0, POLYGON_COUNT).",
+              "x-flatbuffer-type": "uint32"
             },
             BEARING_FROM_PAD_DEG: {
               type: "number",
-              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of this polygon's OUTER rings, in degrees clockwise from\ntrue north, [0, 360). NaN when unstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             },
@@ -655417,34 +655514,9 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             },
-            NOTICE_STATE: {
-              $ref: "#/definitions/lamNoticeState",
-              description: "Whether the notice still stands.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                CURRENT: {
-                  value: 1,
-                  description: "No notice replaces or cancels it."
-                },
-                SUPERSEDED: {
-                  value: 2,
-                  description: "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
-                },
-                CANCELLED: {
-                  value: 3,
-                  description: "A CANCEL notice names it in SUPERSEDES_ID."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
             BRANCH_KIND: {
               $ref: "#/definitions/lamBranchKind",
-              description: "The part of the flight the area is assigned to.",
+              description: "The part of the flight the polygon is assigned to.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "byte",
               "x-flatbuffer-enum-values": {
@@ -655454,7 +655526,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 ASCENT_CORRIDOR: {
                   value: 1,
-                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
                 },
                 BOOSTER_RETURN: {
                   value: 2,
@@ -655489,12 +655561,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             BRANCH_ID: {
               type: "string",
-              description: "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated.",
+              description: "BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose\nKIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch\nis estimated.",
               "x-flatbuffer-type": "string"
             },
             ESTIMATE_ROLE: {
               $ref: "#/definitions/lamAreaEstimateRole",
-              description: "How the trajectory estimate used the area.",
+              description: "How the trajectory estimate used the polygon.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "byte",
               "x-flatbuffer-enum-values": {
@@ -655504,14 +655576,165 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 FITTED: {
                   value: 1,
-                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
                 },
                 CHECKED: {
                   value: 2,
-                  description: "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+                  description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
                 }
               },
               "x-flatbuffer-default": "UNUSED"
+            }
+          },
+          additionalProperties: false
+        },
+        lamHazardArea: {
+          type: "object",
+          description: "One hazard notice linked to this launch, with the evidence for the link.\nThe link facts are per notice; where each polygon lies and how it is\nassigned are per polygon, in POLYGONS.",
+          properties: {
+            NOTICE: {
+              $ref: "#/definitions/AVL",
+              description: "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
+              "x-flatbuffer-type": "AVL",
+              "x-flatbuffer-required": true
+            },
+            MATCH_BASIS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardMatchBasis"
+              },
+              description: "Every basis the link rests on.",
+              "x-flatbuffer-type": "[lamHazardMatchBasis]"
+            },
+            MATCHED_TERMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
+              "x-flatbuffer-type": "[string]"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BEARING_FROM_PAD_DEG: {
+              type: "number",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the\npad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer\nrings, in degrees clockwise from true north, [0, 360). NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISTANCE_FROM_PAD_M: {
+              type: "number",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the geodesic distance on WGS 84 from the pad to\nthe same centroid, in meters. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOTICE_STATE: {
+              $ref: "#/definitions/lamNoticeState",
+              description: "Whether the notice still stands.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                CURRENT: {
+                  value: 1,
+                  description: "No notice replaces or cancels it."
+                },
+                SUPERSEDED: {
+                  value: 2,
+                  description: "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+                },
+                CANCELLED: {
+                  value: 3,
+                  description: "A CANCEL notice names it in SUPERSEDES_ID."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BRANCH_KIND: {
+              $ref: "#/definitions/lamBranchKind",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the part of the flight the whole notice is\nassigned to.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not assigned."
+                },
+                ASCENT_CORRIDOR: {
+                  value: 1,
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
+                },
+                BOOSTER_RETURN: {
+                  value: 2,
+                  description: "A booster flying back to a landing zone or a droneship."
+                },
+                BOOSTER_DROP: {
+                  value: 3,
+                  description: "A spent booster or stage falling to the sea or ground unrecovered."
+                },
+                FAIRING: {
+                  value: 4,
+                  description: "Payload fairing halves falling or recovered."
+                },
+                UPPER_STAGE_DISPOSAL: {
+                  value: 5,
+                  description: "The upper stage's deorbit and reentry after payload separation."
+                },
+                SHIP_REENTRY: {
+                  value: 6,
+                  description: "A reusable upper stage's reentry and its splashdown or landing."
+                },
+                ESTIMATED_ORBIT: {
+                  value: 7,
+                  description: "The orbit after insertion, propagated from INSERTION."
+                },
+                OTHER: {
+                  value: 8,
+                  description: "None of the above; the branch's NAME says what it is."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BRANCH_ID: {
+              type: "string",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole\nnotice is assigned to.",
+              "x-flatbuffer-type": "string"
+            },
+            ESTIMATE_ROLE: {
+              $ref: "#/definitions/lamAreaEstimateRole",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: how the trajectory estimate used the whole\nnotice.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNUSED: {
+                  value: 0,
+                  description: "Not used, or no estimate on this LAM."
+                },
+                FITTED: {
+                  value: 1,
+                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
+                },
+                CHECKED: {
+                  value: 2,
+                  description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
+                }
+              },
+              "x-flatbuffer-default": "UNUSED"
+            },
+            POLYGONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardPolygon"
+              },
+              description: "Where each polygon of NOTICE lies and how it is assigned: one entry per\npolygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with\none polygon included. A reader of an area whose POLYGONS has no entries\n(written by SDS 1.345.0) takes the notice-level fields as placing the\nwhole notice.",
+              "x-flatbuffer-type": "[lamHazardPolygon]"
             }
           },
           required: [
@@ -655541,7 +655764,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 ASCENT_CORRIDOR: {
                   value: 1,
-                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
                 },
                 BOOSTER_RETURN: {
                   value: 2,
@@ -655624,7 +655847,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
         },
         lamAzimuthFit: {
           type: "object",
-          description: "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+          description: "The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
           properties: {
             AZIMUTH_DEG: {
               type: "number",
@@ -655640,7 +655863,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             RMS_CROSS_TRACK_RESIDUAL_M: {
               type: "number",
-              description: "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
+              description: "Root mean square of the fitted polygons' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -656088,7 +656311,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 HAZARD_NOTICES: {
                   value: 5,
-                  description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
+                  description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a reference ascent."
                 }
               }
             },
@@ -656158,7 +656381,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             AZIMUTH_FIT: {
               $ref: "#/definitions/lamAzimuthFit",
-              description: "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
+              description: "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
               "x-flatbuffer-type": "lamAzimuthFit"
             }
           },
@@ -852506,7 +852729,7 @@ empty = the provider's native frame.`,
             },
             HAZARD_NOTICES: {
               value: 5,
-              description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
+              description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a reference ascent."
             }
           }
         },
@@ -852574,11 +852797,11 @@ empty = the provider's native frame.`,
             },
             NEAR_PAD: {
               value: 6,
-              description: "The area lies at or near the launch pad."
+              description: "A polygon of the notice lies at or near the launch pad."
             },
             ASCENT_BEARING: {
               value: 7,
-              description: "The area lies along the ascent bearing from the pad, within the vehicle's reach."
+              description: "A polygon of the notice lies along the ascent bearing from the pad, within the vehicle's reach."
             }
           }
         },
@@ -852633,7 +852856,7 @@ empty = the provider's native frame.`,
             },
             ASCENT_CORRIDOR: {
               value: 1,
-              description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+              description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
             },
             BOOSTER_RETURN: {
               value: 2,
@@ -852681,11 +852904,11 @@ empty = the provider's native frame.`,
             },
             FITTED: {
               value: 1,
-              description: "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+              description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
             },
             CHECKED: {
               value: 2,
-              description: "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+              description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
             }
           }
         },
@@ -948543,41 +948766,20 @@ provider's reviewed register). Never free text.`,
           },
           additionalProperties: false
         },
-        lamHazardArea: {
+        lamHazardPolygon: {
           type: "object",
-          description: "One hazard notice linked to this launch, with the evidence for the link.",
+          description: "One polygon of a linked hazard notice: where it lies from the pad, the part\nof the flight it is assigned to, and how the trajectory estimate used it.",
           properties: {
-            NOTICE: {
-              $ref: "#/definitions/AVL",
-              description: "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
-              "x-flatbuffer-type": "AVL",
-              "x-flatbuffer-required": true
-            },
-            MATCH_BASIS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/lamHazardMatchBasis"
-              },
-              description: "Every basis the link rests on.",
-              "x-flatbuffer-type": "[lamHazardMatchBasis]"
-            },
-            MATCHED_TERMS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
-              "x-flatbuffer-type": "[string]"
-            },
-            CONFIDENCE: {
-              type: "number",
-              description: "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
+            POLYGON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The polygon of NOTICE this entry places: the value its rings carry in\nRING_POLYGON_INDEXES, in [0, POLYGON_COUNT).",
+              "x-flatbuffer-type": "uint32"
             },
             BEARING_FROM_PAD_DEG: {
               type: "number",
-              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+              description: "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of this polygon's OUTER rings, in degrees clockwise from\ntrue north, [0, 360). NaN when unstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             },
@@ -948587,34 +948789,9 @@ provider's reviewed register). Never free text.`,
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             },
-            NOTICE_STATE: {
-              $ref: "#/definitions/lamNoticeState",
-              description: "Whether the notice still stands.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                CURRENT: {
-                  value: 1,
-                  description: "No notice replaces or cancels it."
-                },
-                SUPERSEDED: {
-                  value: 2,
-                  description: "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
-                },
-                CANCELLED: {
-                  value: 3,
-                  description: "A CANCEL notice names it in SUPERSEDES_ID."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
             BRANCH_KIND: {
               $ref: "#/definitions/lamBranchKind",
-              description: "The part of the flight the area is assigned to.",
+              description: "The part of the flight the polygon is assigned to.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "byte",
               "x-flatbuffer-enum-values": {
@@ -948624,7 +948801,7 @@ provider's reviewed register). Never free text.`,
                 },
                 ASCENT_CORRIDOR: {
                   value: 1,
-                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
                 },
                 BOOSTER_RETURN: {
                   value: 2,
@@ -948659,12 +948836,12 @@ provider's reviewed register). Never free text.`,
             },
             BRANCH_ID: {
               type: "string",
-              description: "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated.",
+              description: "BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose\nKIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch\nis estimated.",
               "x-flatbuffer-type": "string"
             },
             ESTIMATE_ROLE: {
               $ref: "#/definitions/lamAreaEstimateRole",
-              description: "How the trajectory estimate used the area.",
+              description: "How the trajectory estimate used the polygon.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "byte",
               "x-flatbuffer-enum-values": {
@@ -948674,14 +948851,165 @@ provider's reviewed register). Never free text.`,
                 },
                 FITTED: {
                   value: 1,
-                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
                 },
                 CHECKED: {
                   value: 2,
-                  description: "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+                  description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
                 }
               },
               "x-flatbuffer-default": "UNUSED"
+            }
+          },
+          additionalProperties: false
+        },
+        lamHazardArea: {
+          type: "object",
+          description: "One hazard notice linked to this launch, with the evidence for the link.\nThe link facts are per notice; where each polygon lies and how it is\nassigned are per polygon, in POLYGONS.",
+          properties: {
+            NOTICE: {
+              $ref: "#/definitions/AVL",
+              description: "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
+              "x-flatbuffer-type": "AVL",
+              "x-flatbuffer-required": true
+            },
+            MATCH_BASIS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardMatchBasis"
+              },
+              description: "Every basis the link rests on.",
+              "x-flatbuffer-type": "[lamHazardMatchBasis]"
+            },
+            MATCHED_TERMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
+              "x-flatbuffer-type": "[string]"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BEARING_FROM_PAD_DEG: {
+              type: "number",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the\npad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer\nrings, in degrees clockwise from true north, [0, 360). NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISTANCE_FROM_PAD_M: {
+              type: "number",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the geodesic distance on WGS 84 from the pad to\nthe same centroid, in meters. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOTICE_STATE: {
+              $ref: "#/definitions/lamNoticeState",
+              description: "Whether the notice still stands.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                CURRENT: {
+                  value: 1,
+                  description: "No notice replaces or cancels it."
+                },
+                SUPERSEDED: {
+                  value: 2,
+                  description: "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+                },
+                CANCELLED: {
+                  value: 3,
+                  description: "A CANCEL notice names it in SUPERSEDES_ID."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BRANCH_KIND: {
+              $ref: "#/definitions/lamBranchKind",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the part of the flight the whole notice is\nassigned to.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not assigned."
+                },
+                ASCENT_CORRIDOR: {
+                  value: 1,
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
+                },
+                BOOSTER_RETURN: {
+                  value: 2,
+                  description: "A booster flying back to a landing zone or a droneship."
+                },
+                BOOSTER_DROP: {
+                  value: 3,
+                  description: "A spent booster or stage falling to the sea or ground unrecovered."
+                },
+                FAIRING: {
+                  value: 4,
+                  description: "Payload fairing halves falling or recovered."
+                },
+                UPPER_STAGE_DISPOSAL: {
+                  value: 5,
+                  description: "The upper stage's deorbit and reentry after payload separation."
+                },
+                SHIP_REENTRY: {
+                  value: 6,
+                  description: "A reusable upper stage's reentry and its splashdown or landing."
+                },
+                ESTIMATED_ORBIT: {
+                  value: 7,
+                  description: "The orbit after insertion, propagated from INSERTION."
+                },
+                OTHER: {
+                  value: 8,
+                  description: "None of the above; the branch's NAME says what it is."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BRANCH_ID: {
+              type: "string",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole\nnotice is assigned to.",
+              "x-flatbuffer-type": "string"
+            },
+            ESTIMATE_ROLE: {
+              $ref: "#/definitions/lamAreaEstimateRole",
+              description: "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: how the trajectory estimate used the whole\nnotice.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNUSED: {
+                  value: 0,
+                  description: "Not used, or no estimate on this LAM."
+                },
+                FITTED: {
+                  value: 1,
+                  description: "The launch azimuth in AZIMUTH_FIT was fitted to this polygon."
+                },
+                CHECKED: {
+                  value: 2,
+                  description: "The estimate was checked against this polygon after the fit; its disagreement is carried in the INSERTION uncertainties."
+                }
+              },
+              "x-flatbuffer-default": "UNUSED"
+            },
+            POLYGONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/lamHazardPolygon"
+              },
+              description: "Where each polygon of NOTICE lies and how it is assigned: one entry per\npolygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with\none polygon included. A reader of an area whose POLYGONS has no entries\n(written by SDS 1.345.0) takes the notice-level fields as placing the\nwhole notice.",
+              "x-flatbuffer-type": "[lamHazardPolygon]"
             }
           },
           required: [
@@ -948711,7 +949039,7 @@ provider's reviewed register). Never free text.`,
                 },
                 ASCENT_CORRIDOR: {
                   value: 1,
-                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+                  description: "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard polygons only; no branch has this kind."
                 },
                 BOOSTER_RETURN: {
                   value: 2,
@@ -948794,7 +949122,7 @@ provider's reviewed register). Never free text.`,
         },
         lamAzimuthFit: {
           type: "object",
-          description: "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+          description: "The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
           properties: {
             AZIMUTH_DEG: {
               type: "number",
@@ -948810,7 +949138,7 @@ provider's reviewed register). Never free text.`,
             },
             RMS_CROSS_TRACK_RESIDUAL_M: {
               type: "number",
-              description: "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
+              description: "Root mean square of the fitted polygons' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -949258,7 +949586,7 @@ provider's reviewed register). Never free text.`,
                 },
                 HAZARD_NOTICES: {
                   value: 5,
-                  description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
+                  description: "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a reference ascent."
                 }
               }
             },
@@ -949328,7 +949656,7 @@ provider's reviewed register). Never free text.`,
             },
             AZIMUTH_FIT: {
               $ref: "#/definitions/lamAzimuthFit",
-              description: "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
+              description: "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
               "x-flatbuffer-type": "lamAzimuthFit"
             }
           },

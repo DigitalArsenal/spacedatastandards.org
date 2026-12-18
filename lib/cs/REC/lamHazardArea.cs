@@ -7,6 +7,8 @@ using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 public struct lamHazardArea : IFlatbufferObject
 {
   private Table __p;
@@ -35,20 +37,24 @@ public struct lamHazardArea : IFlatbufferObject
   public int MATCHED_TERMSLength { get { int o = __p.__offset(8); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
   public double CONFIDENCE { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-  /// the centroid of the volume's outer rings, in degrees clockwise from true
-  /// north, [0, 360). NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+  /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+  /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
   public double BEARING_FROM_PAD_DEG { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-  /// meters. NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+  /// the same centroid, in meters. NaN when unstated.
   public double DISTANCE_FROM_PAD_M { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Whether the notice still stands.
   public lamNoticeState NOTICE_STATE { get { int o = __p.__offset(16); return o != 0 ? (lamNoticeState)__p.bb.GetSbyte(o + __p.bb_pos) : lamNoticeState.UNSPECIFIED; } }
-  /// The part of the flight the area is assigned to.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the part of the flight the whole notice is
+  /// assigned to.
   public lamBranchKind BRANCH_KIND { get { int o = __p.__offset(18); return o != 0 ? (lamBranchKind)__p.bb.GetSbyte(o + __p.bb_pos) : lamBranchKind.UNSPECIFIED; } }
-  /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-  /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-  /// estimated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+  /// notice is assigned to.
   public string BRANCH_ID { get { int o = __p.__offset(20); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetBRANCH_IDBytes() { return __p.__vector_as_span<byte>(20, 1); }
@@ -56,8 +62,17 @@ public struct lamHazardArea : IFlatbufferObject
   public ArraySegment<byte>? GetBRANCH_IDBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetBRANCH_IDArray() { return __p.__vector_as_array<byte>(20); }
-  /// How the trajectory estimate used the area.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: how the trajectory estimate used the whole
+  /// notice.
   public lamAreaEstimateRole ESTIMATE_ROLE { get { int o = __p.__offset(22); return o != 0 ? (lamAreaEstimateRole)__p.bb.GetSbyte(o + __p.bb_pos) : lamAreaEstimateRole.UNUSED; } }
+  /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+  /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+  /// one polygon included. A reader of an area whose POLYGONS has no entries
+  /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+  /// whole notice.
+  public lamHazardPolygon? POLYGONS(int j) { int o = __p.__offset(24); return o != 0 ? (lamHazardPolygon?)(new lamHazardPolygon()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int POLYGONSLength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<lamHazardArea> CreatelamHazardArea(FlatBufferBuilder builder,
       Offset<AVL> NOTICEOffset = default(Offset<AVL>),
@@ -69,11 +84,13 @@ public struct lamHazardArea : IFlatbufferObject
       lamNoticeState NOTICE_STATE = lamNoticeState.UNSPECIFIED,
       lamBranchKind BRANCH_KIND = lamBranchKind.UNSPECIFIED,
       StringOffset BRANCH_IDOffset = default(StringOffset),
-      lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole.UNUSED) {
-    builder.StartTable(10);
+      lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole.UNUSED,
+      VectorOffset POLYGONSOffset = default(VectorOffset)) {
+    builder.StartTable(11);
     lamHazardArea.AddDISTANCE_FROM_PAD_M(builder, DISTANCE_FROM_PAD_M);
     lamHazardArea.AddBEARING_FROM_PAD_DEG(builder, BEARING_FROM_PAD_DEG);
     lamHazardArea.AddCONFIDENCE(builder, CONFIDENCE);
+    lamHazardArea.AddPOLYGONS(builder, POLYGONSOffset);
     lamHazardArea.AddBRANCH_ID(builder, BRANCH_IDOffset);
     lamHazardArea.AddMATCHED_TERMS(builder, MATCHED_TERMSOffset);
     lamHazardArea.AddMATCH_BASIS(builder, MATCH_BASISOffset);
@@ -84,7 +101,7 @@ public struct lamHazardArea : IFlatbufferObject
     return lamHazardArea.EndlamHazardArea(builder);
   }
 
-  public static void StartlamHazardArea(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartlamHazardArea(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddNOTICE(FlatBufferBuilder builder, Offset<AVL> NOTICEOffset) { builder.AddOffset(0, NOTICEOffset.Value, 0); }
   public static void AddMATCH_BASIS(FlatBufferBuilder builder, VectorOffset MATCH_BASISOffset) { builder.AddOffset(1, MATCH_BASISOffset.Value, 0); }
   public static VectorOffset CreateMATCH_BASISVector(FlatBufferBuilder builder, lamHazardMatchBasis[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
@@ -105,6 +122,12 @@ public struct lamHazardArea : IFlatbufferObject
   public static void AddBRANCH_KIND(FlatBufferBuilder builder, lamBranchKind BRANCH_KIND) { builder.AddSbyte(7, (sbyte)BRANCH_KIND, 0); }
   public static void AddBRANCH_ID(FlatBufferBuilder builder, StringOffset BRANCH_IDOffset) { builder.AddOffset(8, BRANCH_IDOffset.Value, 0); }
   public static void AddESTIMATE_ROLE(FlatBufferBuilder builder, lamAreaEstimateRole ESTIMATE_ROLE) { builder.AddSbyte(9, (sbyte)ESTIMATE_ROLE, 0); }
+  public static void AddPOLYGONS(FlatBufferBuilder builder, VectorOffset POLYGONSOffset) { builder.AddOffset(10, POLYGONSOffset.Value, 0); }
+  public static VectorOffset CreatePOLYGONSVector(FlatBufferBuilder builder, Offset<lamHazardPolygon>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePOLYGONSVectorBlock(FlatBufferBuilder builder, Offset<lamHazardPolygon>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePOLYGONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<lamHazardPolygon>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePOLYGONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<lamHazardPolygon>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPOLYGONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<lamHazardArea> EndlamHazardArea(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // NOTICE
@@ -128,6 +151,8 @@ public struct lamHazardArea : IFlatbufferObject
     _o.BRANCH_KIND = this.BRANCH_KIND;
     _o.BRANCH_ID = this.BRANCH_ID;
     _o.ESTIMATE_ROLE = this.ESTIMATE_ROLE;
+    _o.POLYGONS = new List<lamHazardPolygonT>();
+    for (var _j = 0; _j < this.POLYGONSLength; ++_j) {_o.POLYGONS.Add(this.POLYGONS(_j).HasValue ? this.POLYGONS(_j).Value.UnPack() : null);}
   }
   public static Offset<lamHazardArea> Pack(FlatBufferBuilder builder, lamHazardAreaT _o) {
     if (_o == null) return default(Offset<lamHazardArea>);
@@ -144,6 +169,12 @@ public struct lamHazardArea : IFlatbufferObject
       _MATCHED_TERMS = CreateMATCHED_TERMSVector(builder, __MATCHED_TERMS);
     }
     var _BRANCH_ID = _o.BRANCH_ID == null ? default(StringOffset) : builder.CreateString(_o.BRANCH_ID);
+    var _POLYGONS = default(VectorOffset);
+    if (_o.POLYGONS != null) {
+      var __POLYGONS = new Offset<lamHazardPolygon>[_o.POLYGONS.Count];
+      for (var _j = 0; _j < __POLYGONS.Length; ++_j) { __POLYGONS[_j] = lamHazardPolygon.Pack(builder, _o.POLYGONS[_j]); }
+      _POLYGONS = CreatePOLYGONSVector(builder, __POLYGONS);
+    }
     return CreatelamHazardArea(
       builder,
       _NOTICE,
@@ -155,7 +186,8 @@ public struct lamHazardArea : IFlatbufferObject
       _o.NOTICE_STATE,
       _o.BRANCH_KIND,
       _BRANCH_ID,
-      _o.ESTIMATE_ROLE);
+      _o.ESTIMATE_ROLE,
+      _POLYGONS);
   }
 }
 
@@ -171,6 +203,7 @@ public class lamHazardAreaT
   public lamBranchKind BRANCH_KIND { get; set; }
   public string BRANCH_ID { get; set; }
   public lamAreaEstimateRole ESTIMATE_ROLE { get; set; }
+  public List<lamHazardPolygonT> POLYGONS { get; set; }
 
   public lamHazardAreaT() {
     this.NOTICE = null;
@@ -183,6 +216,7 @@ public class lamHazardAreaT
     this.BRANCH_KIND = lamBranchKind.UNSPECIFIED;
     this.BRANCH_ID = null;
     this.ESTIMATE_ROLE = lamAreaEstimateRole.UNUSED;
+    this.POLYGONS = null;
   }
 }
 
@@ -202,6 +236,7 @@ static public class lamHazardAreaVerify
       && verifier.VerifyField(tablePos, 18 /*BRANCH_KIND*/, 1 /*lamBranchKind*/, 1, false)
       && verifier.VerifyString(tablePos, 20 /*BRANCH_ID*/, false)
       && verifier.VerifyField(tablePos, 22 /*ESTIMATE_ROLE*/, 1 /*lamAreaEstimateRole*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 24 /*POLYGONS*/, lamHazardPolygonVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

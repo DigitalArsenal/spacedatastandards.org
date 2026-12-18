@@ -1,6 +1,6 @@
 /**
- * The part of a flight a path or a hazard area belongs to. Ordinals are wire
- * values: append only; never reorder or reuse.
+ * The part of a flight a path or a hazard polygon belongs to. Ordinals are
+ * wire values: append only; never reorder or reuse.
  */
 export declare enum lamBranchKind {
     /**
@@ -9,7 +9,8 @@ export declare enum lamBranchKind {
     UNSPECIFIED = 0,
     /**
      * The ascent from the pad to orbit insertion: the path of the LAM's
-     * top-level samples. Used for hazard areas only; no branch has this kind.
+     * top-level samples. Used for hazard polygons only; no branch has this
+     * kind.
      */
     ASCENT_CORRIDOR = 1,
     /**
