@@ -8,31 +8,37 @@ import "strconv"
 type lamTrajectorySource int8
 
 const (
-	lamTrajectorySourceUNSPECIFIED lamTrajectorySource = 0
+	lamTrajectorySourceUNSPECIFIED    lamTrajectorySource = 0
 	/// Projected from a target orbit and a reference ascent profile.
-	lamTrajectorySourcePROJECTED   lamTrajectorySource = 1
+	lamTrajectorySourcePROJECTED      lamTrajectorySource = 1
 	/// Reconstructed from vehicle telemetry.
-	lamTrajectorySourceTELEMETRY   lamTrajectorySource = 2
+	lamTrajectorySourceTELEMETRY      lamTrajectorySource = 2
 	/// Reconstructed from tracking observations or catalog element sets.
-	lamTrajectorySourceTRACKING    lamTrajectorySource = 3
+	lamTrajectorySourceTRACKING       lamTrajectorySource = 3
 	/// Produced by a physics simulation of the vehicle.
-	lamTrajectorySourceSIMULATED   lamTrajectorySource = 4
+	lamTrajectorySourceSIMULATED      lamTrajectorySource = 4
+	/// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+	/// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+	/// ascent.
+	lamTrajectorySourceHAZARD_NOTICES lamTrajectorySource = 5
 )
 
 var EnumNameslamTrajectorySource = map[lamTrajectorySource]string{
-	lamTrajectorySourceUNSPECIFIED: "UNSPECIFIED",
-	lamTrajectorySourcePROJECTED:   "PROJECTED",
-	lamTrajectorySourceTELEMETRY:   "TELEMETRY",
-	lamTrajectorySourceTRACKING:    "TRACKING",
-	lamTrajectorySourceSIMULATED:   "SIMULATED",
+	lamTrajectorySourceUNSPECIFIED:    "UNSPECIFIED",
+	lamTrajectorySourcePROJECTED:      "PROJECTED",
+	lamTrajectorySourceTELEMETRY:      "TELEMETRY",
+	lamTrajectorySourceTRACKING:       "TRACKING",
+	lamTrajectorySourceSIMULATED:      "SIMULATED",
+	lamTrajectorySourceHAZARD_NOTICES: "HAZARD_NOTICES",
 }
 
 var EnumValueslamTrajectorySource = map[string]lamTrajectorySource{
-	"UNSPECIFIED": lamTrajectorySourceUNSPECIFIED,
-	"PROJECTED":   lamTrajectorySourcePROJECTED,
-	"TELEMETRY":   lamTrajectorySourceTELEMETRY,
-	"TRACKING":    lamTrajectorySourceTRACKING,
-	"SIMULATED":   lamTrajectorySourceSIMULATED,
+	"UNSPECIFIED":    lamTrajectorySourceUNSPECIFIED,
+	"PROJECTED":      lamTrajectorySourcePROJECTED,
+	"TELEMETRY":      lamTrajectorySourceTELEMETRY,
+	"TRACKING":       lamTrajectorySourceTRACKING,
+	"SIMULATED":      lamTrajectorySourceSIMULATED,
+	"HAZARD_NOTICES": lamTrajectorySourceHAZARD_NOTICES,
 }
 
 func (v lamTrajectorySource) String() string {

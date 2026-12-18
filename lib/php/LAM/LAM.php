@@ -868,22 +868,71 @@ class LAM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Hazard notices linked to this launch, with the evidence for each link.
+    /**
+     * @returnVectorOffset
+     */
+    public function getHAZARD_AREAS($j)
+    {
+        $o = $this->__offset(132);
+        $obj = new LamHazardArea();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getHAZARD_AREASLength()
+    {
+        $o = $this->__offset(132);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Paths of the flight other than the ascent in the top-level samples.
+    /**
+     * @returnVectorOffset
+     */
+    public function getBRANCHES($j)
+    {
+        $o = $this->__offset(134);
+        $obj = new LamTrajectoryBranch();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBRANCHESLength()
+    {
+        $o = $this->__offset(134);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Launch azimuth fitted to the hazard areas. Present when
+    /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+    public function getAZIMUTH_FIT()
+    {
+        $obj = new LamAzimuthFit();
+        $o = $this->__offset(136);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(64);
+        $builder->StartObject(67);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LAM
      */
-    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS)
+    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT)
     {
-        $builder->startObject(64);
+        $builder->startObject(67);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -948,6 +997,9 @@ class LAM extends Table
         self::addINSTANTANEOUS_PERIAPSIS_ALTITUDE_M($builder, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M);
         self::addINSTANTANEOUS_APOAPSIS_ALTITUDE_M($builder, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M);
         self::addIN_PLANE_LIFTOFF_EPOCHS($builder, $IN_PLANE_LIFTOFF_EPOCHS);
+        self::addHAZARD_AREAS($builder, $HAZARD_AREAS);
+        self::addBRANCHES($builder, $BRANCHES);
+        self::addAZIMUTH_FIT($builder, $AZIMUTH_FIT);
         $o = $builder->endObject();
         return $o;
     }
@@ -2214,6 +2266,84 @@ class LAM extends Table
     public static function startIN_PLANE_LIFTOFF_EPOCHSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addHAZARD_AREAS(FlatBufferBuilder $builder, $HAZARD_AREAS)
+    {
+        $builder->addOffsetX(64, $HAZARD_AREAS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createHAZARD_AREASVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startHAZARD_AREASVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBRANCHES(FlatBufferBuilder $builder, $BRANCHES)
+    {
+        $builder->addOffsetX(65, $BRANCHES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBRANCHESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBRANCHESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAZIMUTH_FIT(FlatBufferBuilder $builder, $AZIMUTH_FIT)
+    {
+        $builder->addOffsetX(66, $AZIMUTH_FIT, 0);
     }
 
     /**

@@ -2071,11 +2071,27 @@
     },
     "lamTrajectorySource" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "PROJECTED", "TELEMETRY", "TRACKING", "SIMULATED"]
+      "enum": ["UNSPECIFIED", "PROJECTED", "TELEMETRY", "TRACKING", "SIMULATED", "HAZARD_NOTICES"]
     },
     "lamSpeedReference" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "EARTH_RELATIVE", "INERTIAL"]
+    },
+    "lamHazardMatchBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SPACE_OPERATIONS_TYPE", "SPACE_TERMS", "NAME_IN_TEXT", "WINDOW_OVERLAP", "BACKUP_DAY_OVERLAP", "NEAR_PAD", "ASCENT_BEARING"]
+    },
+    "lamNoticeState" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CURRENT", "SUPERSEDED", "CANCELLED"]
+    },
+    "lamBranchKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ASCENT_CORRIDOR", "BOOSTER_RETURN", "BOOSTER_DROP", "FAIRING", "UPPER_STAGE_DISPOSAL", "SHIP_REENTRY", "ESTIMATED_ORBIT", "OTHER"]
+    },
+    "lamAreaEstimateRole" : {
+      "type" : "string",
+      "enum": ["UNUSED", "FITTED", "CHECKED"]
     },
     "licensingConfigMessageType" : {
       "type" : "string",
@@ -44385,6 +44401,113 @@
       },
       "additionalProperties" : false
     },
+    "lamHazardArea" : {
+      "type" : "object",
+      "description" : "One hazard notice linked to this launch, with the evidence for the link.",
+      "properties" : {
+        "NOTICE" : {
+                "$ref" : "#/definitions/AVL",
+                "description" : "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice."
+              },
+        "MATCH_BASIS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/lamHazardMatchBasis"},
+                "description" : "Every basis the link rests on."
+              },
+        "MATCHED_TERMS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT."
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence that the notice is for this launch, 0 to 1. NaN when unstated."
+              },
+        "BEARING_FROM_PAD_DEG" : {
+                "type" : "number",
+                "description" : "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated."
+              },
+        "DISTANCE_FROM_PAD_M" : {
+                "type" : "number",
+                "description" : "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+              },
+        "NOTICE_STATE" : {
+                "$ref" : "#/definitions/lamNoticeState",
+                "description" : "Whether the notice still stands."
+              },
+        "BRANCH_KIND" : {
+                "$ref" : "#/definitions/lamBranchKind",
+                "description" : "The part of the flight the area is assigned to."
+              },
+        "BRANCH_ID" : {
+                "type" : "string",
+                "description" : "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated."
+              },
+        "ESTIMATE_ROLE" : {
+                "$ref" : "#/definitions/lamAreaEstimateRole",
+                "description" : "How the trajectory estimate used the area."
+              }
+      },
+      "required" : ["NOTICE"],
+      "additionalProperties" : false
+    },
+    "lamTrajectoryBranch" : {
+      "type" : "object",
+      "description" : "A path of the flight other than the ascent in the LAM's top-level samples,\nsuch as a booster's return or an upper stage's disposal. Sample arrays are\nparallel, one entry per sample, with the conventions of the top-level\narrays of the same names.",
+      "properties" : {
+        "BRANCH_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the branch, unique within this LAM."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/lamBranchKind",
+                "description" : "What the branch is."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the branch as shown, e.g. \"Booster landing, droneship\". Present\nwhen KIND is OTHER."
+              },
+        "TIME_FROM_LAUNCH_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Time from launch samples in seconds."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Geodetic latitude samples in degrees."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Geodetic longitude samples in degrees."
+              },
+        "ALTITUDE_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Altitude samples in meters."
+              },
+        "TRAJECTORY_OEM" : {
+                "$ref" : "#/definitions/OEM",
+                "description" : "Ephemeris of the branch."
+              }
+      },
+      "required" : ["BRANCH_ID"],
+      "additionalProperties" : false
+    },
+    "lamAzimuthFit" : {
+      "type" : "object",
+      "description" : "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+      "properties" : {
+        "AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Earth-relative launch azimuth at the pad, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated."
+              },
+        "AZIMUTH_UNCERTAINTY_DEG" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated."
+              },
+        "RMS_CROSS_TRACK_RESIDUAL_M" : {
+                "type" : "number",
+                "description" : "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LAM" : {
       "type" : "object",
       "description" : "Launch Ascent Message",
@@ -44644,6 +44767,18 @@
         "IN_PLANE_LIFTOFF_EPOCHS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane."
+              },
+        "HAZARD_AREAS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/lamHazardArea"},
+                "description" : "Hazard notices linked to this launch, with the evidence for each link."
+              },
+        "BRANCHES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/lamTrajectoryBranch"},
+                "description" : "Paths of the flight other than the ascent in the top-level samples."
+              },
+        "AZIMUTH_FIT" : {
+                "$ref" : "#/definitions/lamAzimuthFit",
+                "description" : "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
               }
       },
       "additionalProperties" : false

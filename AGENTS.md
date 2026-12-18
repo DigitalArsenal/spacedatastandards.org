@@ -434,3 +434,17 @@ already read, so a standard that includes `$SNR` sorts after `$SDR`.
 `scripts/e2e/loadout.mjs` writes definitions, hosts, groups, memberships and
 loadouts to one `$REC` file, reads it back and checks the rule's answers for
 one object, a group, a bus and a constellation at two times.
+
+### A launch's hazard notices live on $LAM (1.345.0)
+
+The notices linked to a launch, and a trajectory estimated from them, are an
+analysis product, so they ride on `$LAM` (which embeds the launch as
+`LAUNCH_DATA:LDM`), never on `$LDM`, the launch registry's own record, and
+never on `$AVL`. Each `lamHazardArea` embeds the notice volume as `NOTICE:AVL`
+verbatim and carries the evidence: `MATCH_BASIS`, `MATCHED_TERMS`,
+`CONFIDENCE`, bearing and distance from the pad, `NOTICE_STATE`, the branch
+it is assigned to and its `ESTIMATE_ROLE`. An estimate from notices sets
+`TRAJECTORY_SOURCE` to `HAZARD_NOTICES` and carries `AZIMUTH_FIT`; paths
+other than the ascent in the top-level samples are `BRANCHES`.
+`scripts/e2e/lam-hazard-links.mjs` checks the IDL against the last release
+and copies links and an estimate through JS, C++ and Go.

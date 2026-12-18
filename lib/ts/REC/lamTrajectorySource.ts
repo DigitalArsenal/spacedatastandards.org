@@ -26,5 +26,12 @@ export enum lamTrajectorySource {
   /**
    * Produced by a physics simulation of the vehicle.
    */
-  SIMULATED = 4
+  SIMULATED = 4,
+
+  /**
+   * Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+   * launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+   * ascent.
+   */
+  HAZARD_NOTICES = 5
 }

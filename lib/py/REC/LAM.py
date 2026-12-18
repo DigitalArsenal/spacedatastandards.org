@@ -1067,8 +1067,73 @@ class LAM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(130))
         return o == 0
 
+    # Hazard notices linked to this launch, with the evidence for each link.
+    # LAM
+    def HAZARD_AREAS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(132))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from lamHazardArea import lamHazardArea
+            obj = lamHazardArea()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LAM
+    def HAZARD_AREASLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(132))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LAM
+    def HAZARD_AREASIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(132))
+        return o == 0
+
+    # Paths of the flight other than the ascent in the top-level samples.
+    # LAM
+    def BRANCHES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from lamTrajectoryBranch import lamTrajectoryBranch
+            obj = lamTrajectoryBranch()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LAM
+    def BRANCHESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LAM
+    def BRANCHESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
+        return o == 0
+
+    # Launch azimuth fitted to the hazard areas. Present when
+    # TRAJECTORY_SOURCE is HAZARD_NOTICES.
+    # LAM
+    def AZIMUTH_FIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(136))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from lamAzimuthFit import lamAzimuthFit
+            obj = lamAzimuthFit()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def LAMStart(builder):
-    builder.StartObject(64)
+    builder.StartObject(67)
 
 def Start(builder):
     LAMStart(builder)
@@ -1841,6 +1906,48 @@ def LAMCreateIN_PLANE_LIFTOFF_EPOCHSVector(builder, data):
 def CreateIN_PLANE_LIFTOFF_EPOCHSVector(builder, data):
     return LAMCreateIN_PLANE_LIFTOFF_EPOCHSVector(builder, data)
 
+def LAMAddHAZARD_AREAS(builder, HAZARD_AREAS):
+    builder.PrependUOffsetTRelativeSlot(64, flatbuffers.number_types.UOffsetTFlags.py_type(HAZARD_AREAS), 0)
+
+def AddHAZARD_AREAS(builder, HAZARD_AREAS):
+    LAMAddHAZARD_AREAS(builder, HAZARD_AREAS)
+
+def LAMStartHAZARD_AREASVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartHAZARD_AREASVector(builder, numElems):
+    return LAMStartHAZARD_AREASVector(builder, numElems)
+
+def LAMCreateHAZARD_AREASVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateHAZARD_AREASVector(builder, data):
+    return LAMCreateHAZARD_AREASVector(builder, data)
+
+def LAMAddBRANCHES(builder, BRANCHES):
+    builder.PrependUOffsetTRelativeSlot(65, flatbuffers.number_types.UOffsetTFlags.py_type(BRANCHES), 0)
+
+def AddBRANCHES(builder, BRANCHES):
+    LAMAddBRANCHES(builder, BRANCHES)
+
+def LAMStartBRANCHESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartBRANCHESVector(builder, numElems):
+    return LAMStartBRANCHESVector(builder, numElems)
+
+def LAMCreateBRANCHESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateBRANCHESVector(builder, data):
+    return LAMCreateBRANCHESVector(builder, data)
+
+def LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT):
+    builder.PrependUOffsetTRelativeSlot(66, flatbuffers.number_types.UOffsetTFlags.py_type(AZIMUTH_FIT), 0)
+
+def AddAZIMUTH_FIT(builder, AZIMUTH_FIT):
+    LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
+
 def LAMEnd(builder):
     return builder.EndObject()
 
@@ -1858,9 +1965,12 @@ import OCM
 import OEM
 import ROC
 import lamAscentEvent
+import lamAzimuthFit
 import lamConstraintViolation
+import lamHazardArea
 import lamInsertionOrbit
 import lamTargetOrbit
+import lamTrajectoryBranch
 try:
     from typing import List, Optional
 except:
@@ -1935,6 +2045,9 @@ class LAMT(object):
         INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = None,
         INSTANTANEOUS_APOAPSIS_ALTITUDE_M = None,
         IN_PLANE_LIFTOFF_EPOCHS = None,
+        HAZARD_AREAS = None,
+        BRANCHES = None,
+        AZIMUTH_FIT = None,
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -2000,6 +2113,9 @@ class LAMT(object):
         self.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = INSTANTANEOUS_PERIAPSIS_ALTITUDE_M  # type: Optional[List[float]]
         self.INSTANTANEOUS_APOAPSIS_ALTITUDE_M = INSTANTANEOUS_APOAPSIS_ALTITUDE_M  # type: Optional[List[float]]
         self.IN_PLANE_LIFTOFF_EPOCHS = IN_PLANE_LIFTOFF_EPOCHS  # type: Optional[List[Optional[str]]]
+        self.HAZARD_AREAS = HAZARD_AREAS  # type: Optional[List[lamHazardArea.lamHazardAreaT]]
+        self.BRANCHES = BRANCHES  # type: Optional[List[lamTrajectoryBranch.lamTrajectoryBranchT]]
+        self.AZIMUTH_FIT = AZIMUTH_FIT  # type: Optional[lamAzimuthFit.lamAzimuthFitT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2250,6 +2366,24 @@ class LAMT(object):
             self.IN_PLANE_LIFTOFF_EPOCHS = []
             for i in range(LAM.IN_PLANE_LIFTOFF_EPOCHSLength()):
                 self.IN_PLANE_LIFTOFF_EPOCHS.append(LAM.IN_PLANE_LIFTOFF_EPOCHS(i))
+        if not LAM.HAZARD_AREASIsNone():
+            self.HAZARD_AREAS = []
+            for i in range(LAM.HAZARD_AREASLength()):
+                if LAM.HAZARD_AREAS(i) is None:
+                    self.HAZARD_AREAS.append(None)
+                else:
+                    lamHazardArea_ = lamHazardArea.lamHazardAreaT.InitFromObj(LAM.HAZARD_AREAS(i))
+                    self.HAZARD_AREAS.append(lamHazardArea_)
+        if not LAM.BRANCHESIsNone():
+            self.BRANCHES = []
+            for i in range(LAM.BRANCHESLength()):
+                if LAM.BRANCHES(i) is None:
+                    self.BRANCHES.append(None)
+                else:
+                    lamTrajectoryBranch_ = lamTrajectoryBranch.lamTrajectoryBranchT.InitFromObj(LAM.BRANCHES(i))
+                    self.BRANCHES.append(lamTrajectoryBranch_)
+        if LAM.AZIMUTH_FIT() is not None:
+            self.AZIMUTH_FIT = lamAzimuthFit.lamAzimuthFitT.InitFromObj(LAM.AZIMUTH_FIT())
 
     # LAMT
     def Pack(self, builder):
@@ -2515,6 +2649,24 @@ class LAMT(object):
             for i in reversed(range(len(self.IN_PLANE_LIFTOFF_EPOCHS))):
                 builder.PrependUOffsetTRelative(IN_PLANE_LIFTOFF_EPOCHSlist[i])
             IN_PLANE_LIFTOFF_EPOCHS = builder.EndVector()
+        if self.HAZARD_AREAS is not None:
+            HAZARD_AREASlist = []
+            for i in range(len(self.HAZARD_AREAS)):
+                HAZARD_AREASlist.append(self.HAZARD_AREAS[i].Pack(builder))
+            LAMStartHAZARD_AREASVector(builder, len(self.HAZARD_AREAS))
+            for i in reversed(range(len(self.HAZARD_AREAS))):
+                builder.PrependUOffsetTRelative(HAZARD_AREASlist[i])
+            HAZARD_AREAS = builder.EndVector()
+        if self.BRANCHES is not None:
+            BRANCHESlist = []
+            for i in range(len(self.BRANCHES)):
+                BRANCHESlist.append(self.BRANCHES[i].Pack(builder))
+            LAMStartBRANCHESVector(builder, len(self.BRANCHES))
+            for i in reversed(range(len(self.BRANCHES))):
+                builder.PrependUOffsetTRelative(BRANCHESlist[i])
+            BRANCHES = builder.EndVector()
+        if self.AZIMUTH_FIT is not None:
+            AZIMUTH_FIT = self.AZIMUTH_FIT.Pack(builder)
         LAMStart(builder)
         if self.MESSAGE_ID is not None:
             LAMAddMESSAGE_ID(builder, MESSAGE_ID)
@@ -2633,5 +2785,11 @@ class LAMT(object):
             LAMAddINSTANTANEOUS_APOAPSIS_ALTITUDE_M(builder, INSTANTANEOUS_APOAPSIS_ALTITUDE_M)
         if self.IN_PLANE_LIFTOFF_EPOCHS is not None:
             LAMAddIN_PLANE_LIFTOFF_EPOCHS(builder, IN_PLANE_LIFTOFF_EPOCHS)
+        if self.HAZARD_AREAS is not None:
+            LAMAddHAZARD_AREAS(builder, HAZARD_AREAS)
+        if self.BRANCHES is not None:
+            LAMAddBRANCHES(builder, BRANCHES)
+        if self.AZIMUTH_FIT is not None:
+            LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
         LAM = LAMEnd(builder)
         return LAM

@@ -395,6 +395,15 @@ public struct LAM : IFlatbufferObject
   /// Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane.
   public string IN_PLANE_LIFTOFF_EPOCHS(int j) { int o = __p.__offset(130); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int IN_PLANE_LIFTOFF_EPOCHSLength { get { int o = __p.__offset(130); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Hazard notices linked to this launch, with the evidence for each link.
+  public lamHazardArea? HAZARD_AREAS(int j) { int o = __p.__offset(132); return o != 0 ? (lamHazardArea?)(new lamHazardArea()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int HAZARD_AREASLength { get { int o = __p.__offset(132); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Paths of the flight other than the ascent in the top-level samples.
+  public lamTrajectoryBranch? BRANCHES(int j) { int o = __p.__offset(134); return o != 0 ? (lamTrajectoryBranch?)(new lamTrajectoryBranch()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int BRANCHESLength { get { int o = __p.__offset(134); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Launch azimuth fitted to the hazard areas. Present when
+  /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+  public lamAzimuthFit? AZIMUTH_FIT { get { int o = __p.__offset(136); return o != 0 ? (lamAzimuthFit?)(new lamAzimuthFit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<LAM> CreateLAM(FlatBufferBuilder builder,
       StringOffset MESSAGE_IDOffset = default(StringOffset),
@@ -460,8 +469,11 @@ public struct LAM : IFlatbufferObject
       Offset<lamInsertionOrbit> INSERTIONOffset = default(Offset<lamInsertionOrbit>),
       VectorOffset INSTANTANEOUS_PERIAPSIS_ALTITUDE_MOffset = default(VectorOffset),
       VectorOffset INSTANTANEOUS_APOAPSIS_ALTITUDE_MOffset = default(VectorOffset),
-      VectorOffset IN_PLANE_LIFTOFF_EPOCHSOffset = default(VectorOffset)) {
-    builder.StartTable(64);
+      VectorOffset IN_PLANE_LIFTOFF_EPOCHSOffset = default(VectorOffset),
+      VectorOffset HAZARD_AREASOffset = default(VectorOffset),
+      VectorOffset BRANCHESOffset = default(VectorOffset),
+      Offset<lamAzimuthFit> AZIMUTH_FITOffset = default(Offset<lamAzimuthFit>)) {
+    builder.StartTable(67);
     LAM.AddPAYLOAD_INJECTION_ERROR_M_PER_S(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.AddINCLINATION_DEG(builder, INCLINATION_DEG);
     LAM.AddPERIAPSIS_M(builder, PERIAPSIS_M);
@@ -469,6 +481,9 @@ public struct LAM : IFlatbufferObject
     LAM.AddMAX_HEAT_FLUX_W_PER_M2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.AddSTEP_SIZE(builder, STEP_SIZE);
+    LAM.AddAZIMUTH_FIT(builder, AZIMUTH_FITOffset);
+    LAM.AddBRANCHES(builder, BRANCHESOffset);
+    LAM.AddHAZARD_AREAS(builder, HAZARD_AREASOffset);
     LAM.AddIN_PLANE_LIFTOFF_EPOCHS(builder, IN_PLANE_LIFTOFF_EPOCHSOffset);
     LAM.AddINSTANTANEOUS_APOAPSIS_ALTITUDE_M(builder, INSTANTANEOUS_APOAPSIS_ALTITUDE_MOffset);
     LAM.AddINSTANTANEOUS_PERIAPSIS_ALTITUDE_M(builder, INSTANTANEOUS_PERIAPSIS_ALTITUDE_MOffset);
@@ -529,7 +544,7 @@ public struct LAM : IFlatbufferObject
     return LAM.EndLAM(builder);
   }
 
-  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(64); }
+  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(67); }
   public static void AddMESSAGE_ID(FlatBufferBuilder builder, StringOffset MESSAGE_IDOffset) { builder.AddOffset(0, MESSAGE_IDOffset.Value, 0); }
   public static void AddCREATION_DATE(FlatBufferBuilder builder, StringOffset CREATION_DATEOffset) { builder.AddOffset(1, CREATION_DATEOffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -724,6 +739,19 @@ public struct LAM : IFlatbufferObject
   public static VectorOffset CreateIN_PLANE_LIFTOFF_EPOCHSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateIN_PLANE_LIFTOFF_EPOCHSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartIN_PLANE_LIFTOFF_EPOCHSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddHAZARD_AREAS(FlatBufferBuilder builder, VectorOffset HAZARD_AREASOffset) { builder.AddOffset(64, HAZARD_AREASOffset.Value, 0); }
+  public static VectorOffset CreateHAZARD_AREASVector(FlatBufferBuilder builder, Offset<lamHazardArea>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateHAZARD_AREASVectorBlock(FlatBufferBuilder builder, Offset<lamHazardArea>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateHAZARD_AREASVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<lamHazardArea>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateHAZARD_AREASVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<lamHazardArea>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartHAZARD_AREASVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBRANCHES(FlatBufferBuilder builder, VectorOffset BRANCHESOffset) { builder.AddOffset(65, BRANCHESOffset.Value, 0); }
+  public static VectorOffset CreateBRANCHESVector(FlatBufferBuilder builder, Offset<lamTrajectoryBranch>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateBRANCHESVectorBlock(FlatBufferBuilder builder, Offset<lamTrajectoryBranch>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBRANCHESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<lamTrajectoryBranch>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBRANCHESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<lamTrajectoryBranch>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBRANCHESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddAZIMUTH_FIT(FlatBufferBuilder builder, Offset<lamAzimuthFit> AZIMUTH_FITOffset) { builder.AddOffset(66, AZIMUTH_FITOffset.Value, 0); }
   public static Offset<LAM> EndLAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LAM>(o);
@@ -826,6 +854,11 @@ public struct LAM : IFlatbufferObject
     for (var _j = 0; _j < this.INSTANTANEOUS_APOAPSIS_ALTITUDE_MLength; ++_j) {_o.INSTANTANEOUS_APOAPSIS_ALTITUDE_M.Add(this.INSTANTANEOUS_APOAPSIS_ALTITUDE_M(_j));}
     _o.IN_PLANE_LIFTOFF_EPOCHS = new List<string>();
     for (var _j = 0; _j < this.IN_PLANE_LIFTOFF_EPOCHSLength; ++_j) {_o.IN_PLANE_LIFTOFF_EPOCHS.Add(this.IN_PLANE_LIFTOFF_EPOCHS(_j));}
+    _o.HAZARD_AREAS = new List<lamHazardAreaT>();
+    for (var _j = 0; _j < this.HAZARD_AREASLength; ++_j) {_o.HAZARD_AREAS.Add(this.HAZARD_AREAS(_j).HasValue ? this.HAZARD_AREAS(_j).Value.UnPack() : null);}
+    _o.BRANCHES = new List<lamTrajectoryBranchT>();
+    for (var _j = 0; _j < this.BRANCHESLength; ++_j) {_o.BRANCHES.Add(this.BRANCHES(_j).HasValue ? this.BRANCHES(_j).Value.UnPack() : null);}
+    _o.AZIMUTH_FIT = this.AZIMUTH_FIT.HasValue ? this.AZIMUTH_FIT.Value.UnPack() : null;
   }
   public static Offset<LAM> Pack(FlatBufferBuilder builder, LAMT _o) {
     if (_o == null) return default(Offset<LAM>);
@@ -994,6 +1027,19 @@ public struct LAM : IFlatbufferObject
       for (var _j = 0; _j < __IN_PLANE_LIFTOFF_EPOCHS.Length; ++_j) { __IN_PLANE_LIFTOFF_EPOCHS[_j] = builder.CreateString(_o.IN_PLANE_LIFTOFF_EPOCHS[_j]); }
       _IN_PLANE_LIFTOFF_EPOCHS = CreateIN_PLANE_LIFTOFF_EPOCHSVector(builder, __IN_PLANE_LIFTOFF_EPOCHS);
     }
+    var _HAZARD_AREAS = default(VectorOffset);
+    if (_o.HAZARD_AREAS != null) {
+      var __HAZARD_AREAS = new Offset<lamHazardArea>[_o.HAZARD_AREAS.Count];
+      for (var _j = 0; _j < __HAZARD_AREAS.Length; ++_j) { __HAZARD_AREAS[_j] = lamHazardArea.Pack(builder, _o.HAZARD_AREAS[_j]); }
+      _HAZARD_AREAS = CreateHAZARD_AREASVector(builder, __HAZARD_AREAS);
+    }
+    var _BRANCHES = default(VectorOffset);
+    if (_o.BRANCHES != null) {
+      var __BRANCHES = new Offset<lamTrajectoryBranch>[_o.BRANCHES.Count];
+      for (var _j = 0; _j < __BRANCHES.Length; ++_j) { __BRANCHES[_j] = lamTrajectoryBranch.Pack(builder, _o.BRANCHES[_j]); }
+      _BRANCHES = CreateBRANCHESVector(builder, __BRANCHES);
+    }
+    var _AZIMUTH_FIT = _o.AZIMUTH_FIT == null ? default(Offset<lamAzimuthFit>) : lamAzimuthFit.Pack(builder, _o.AZIMUTH_FIT);
     return CreateLAM(
       builder,
       _MESSAGE_ID,
@@ -1059,7 +1105,10 @@ public struct LAM : IFlatbufferObject
       _INSERTION,
       _INSTANTANEOUS_PERIAPSIS_ALTITUDE_M,
       _INSTANTANEOUS_APOAPSIS_ALTITUDE_M,
-      _IN_PLANE_LIFTOFF_EPOCHS);
+      _IN_PLANE_LIFTOFF_EPOCHS,
+      _HAZARD_AREAS,
+      _BRANCHES,
+      _AZIMUTH_FIT);
   }
 }
 
@@ -1129,6 +1178,9 @@ public class LAMT
   public List<double> INSTANTANEOUS_PERIAPSIS_ALTITUDE_M { get; set; }
   public List<double> INSTANTANEOUS_APOAPSIS_ALTITUDE_M { get; set; }
   public List<string> IN_PLANE_LIFTOFF_EPOCHS { get; set; }
+  public List<lamHazardAreaT> HAZARD_AREAS { get; set; }
+  public List<lamTrajectoryBranchT> BRANCHES { get; set; }
+  public lamAzimuthFitT AZIMUTH_FIT { get; set; }
 
   public LAMT() {
     this.MESSAGE_ID = null;
@@ -1195,6 +1247,9 @@ public class LAMT
     this.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = null;
     this.INSTANTANEOUS_APOAPSIS_ALTITUDE_M = null;
     this.IN_PLANE_LIFTOFF_EPOCHS = null;
+    this.HAZARD_AREAS = null;
+    this.BRANCHES = null;
+    this.AZIMUTH_FIT = null;
   }
   public static LAMT DeserializeFromBinary(byte[] fbBuffer) {
     return LAM.GetRootAsLAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -1276,6 +1331,9 @@ static public class LAMVerify
       && verifier.VerifyVectorOfData(tablePos, 126 /*INSTANTANEOUS_PERIAPSIS_ALTITUDE_M*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 128 /*INSTANTANEOUS_APOAPSIS_ALTITUDE_M*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 130 /*IN_PLANE_LIFTOFF_EPOCHS*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 132 /*HAZARD_AREAS*/, lamHazardAreaVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 134 /*BRANCHES*/, lamTrajectoryBranchVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 136 /*AZIMUTH_FIT*/, lamAzimuthFitVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

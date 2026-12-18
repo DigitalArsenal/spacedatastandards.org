@@ -13,6 +13,10 @@ class lamTrajectorySource
     const TRACKING = 3;
     /// Produced by a physics simulation of the vehicle.
     const SIMULATED = 4;
+    /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+    /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+    /// ascent.
+    const HAZARD_NOTICES = 5;
 
     private static $names = array(
         lamTrajectorySource::UNSPECIFIED=>"UNSPECIFIED",
@@ -20,6 +24,7 @@ class lamTrajectorySource
         lamTrajectorySource::TELEMETRY=>"TELEMETRY",
         lamTrajectorySource::TRACKING=>"TRACKING",
         lamTrajectorySource::SIMULATED=>"SIMULATED",
+        lamTrajectorySource::HAZARD_NOTICES=>"HAZARD_NOTICES",
     );
 
     public static function Name($e)

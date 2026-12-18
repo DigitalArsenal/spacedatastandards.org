@@ -6,6 +6,7 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 import '../ATM/main_generated.dart';
+import '../AVL/main_generated.dart';
 import '../BOV/main_generated.dart';
 import '../CAT/main_generated.dart';
 import '../CVR/main_generated.dart';
@@ -171,7 +172,8 @@ enum lamTrajectorySource {
   PROJECTED(1),
   TELEMETRY(2),
   TRACKING(3),
-  SIMULATED(4);
+  SIMULATED(4),
+  HAZARD_NOTICES(5);
 
   final int value;
   const lamTrajectorySource(this.value);
@@ -183,6 +185,7 @@ enum lamTrajectorySource {
       case 2: return lamTrajectorySource.TELEMETRY;
       case 3: return lamTrajectorySource.TRACKING;
       case 4: return lamTrajectorySource.SIMULATED;
+      case 5: return lamTrajectorySource.HAZARD_NOTICES;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -191,7 +194,7 @@ enum lamTrajectorySource {
       value == null ? null : lamTrajectorySource.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 5;
   static const fb.Reader<lamTrajectorySource> reader = _lamTrajectorySourceReader();
 }
 
@@ -241,6 +244,182 @@ class _lamSpeedReferenceReader extends fb.Reader<lamSpeedReference> {
   @override
   lamSpeedReference read(fb.BufferContext bc, int offset) =>
       lamSpeedReference.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Why a hazard notice is linked to this launch. A link states every basis
+///  it rests on. Ordinals are wire values: append only; never reorder or reuse.
+enum lamHazardMatchBasis {
+  UNSPECIFIED(0),
+  SPACE_OPERATIONS_TYPE(1),
+  SPACE_TERMS(2),
+  NAME_IN_TEXT(3),
+  WINDOW_OVERLAP(4),
+  BACKUP_DAY_OVERLAP(5),
+  NEAR_PAD(6),
+  ASCENT_BEARING(7);
+
+  final int value;
+  const lamHazardMatchBasis(this.value);
+
+  factory lamHazardMatchBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return lamHazardMatchBasis.UNSPECIFIED;
+      case 1: return lamHazardMatchBasis.SPACE_OPERATIONS_TYPE;
+      case 2: return lamHazardMatchBasis.SPACE_TERMS;
+      case 3: return lamHazardMatchBasis.NAME_IN_TEXT;
+      case 4: return lamHazardMatchBasis.WINDOW_OVERLAP;
+      case 5: return lamHazardMatchBasis.BACKUP_DAY_OVERLAP;
+      case 6: return lamHazardMatchBasis.NEAR_PAD;
+      case 7: return lamHazardMatchBasis.ASCENT_BEARING;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static lamHazardMatchBasis? _createOrNull(int? value) =>
+      value == null ? null : lamHazardMatchBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<lamHazardMatchBasis> reader = _lamHazardMatchBasisReader();
+}
+
+class _lamHazardMatchBasisReader extends fb.Reader<lamHazardMatchBasis> {
+  const _lamHazardMatchBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  lamHazardMatchBasis read(fb.BufferContext bc, int offset) =>
+      lamHazardMatchBasis.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Whether a linked notice still stands, judged against the other notices
+///  the link was made from. Ordinals are wire values: append only.
+enum lamNoticeState {
+  UNSPECIFIED(0),
+  CURRENT(1),
+  SUPERSEDED(2),
+  CANCELLED(3);
+
+  final int value;
+  const lamNoticeState(this.value);
+
+  factory lamNoticeState.fromValue(int value) {
+    switch (value) {
+      case 0: return lamNoticeState.UNSPECIFIED;
+      case 1: return lamNoticeState.CURRENT;
+      case 2: return lamNoticeState.SUPERSEDED;
+      case 3: return lamNoticeState.CANCELLED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static lamNoticeState? _createOrNull(int? value) =>
+      value == null ? null : lamNoticeState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<lamNoticeState> reader = _lamNoticeStateReader();
+}
+
+class _lamNoticeStateReader extends fb.Reader<lamNoticeState> {
+  const _lamNoticeStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  lamNoticeState read(fb.BufferContext bc, int offset) =>
+      lamNoticeState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The part of a flight a path or a hazard area belongs to. Ordinals are wire
+///  values: append only; never reorder or reuse.
+enum lamBranchKind {
+  UNSPECIFIED(0),
+  ASCENT_CORRIDOR(1),
+  BOOSTER_RETURN(2),
+  BOOSTER_DROP(3),
+  FAIRING(4),
+  UPPER_STAGE_DISPOSAL(5),
+  SHIP_REENTRY(6),
+  ESTIMATED_ORBIT(7),
+  OTHER(8);
+
+  final int value;
+  const lamBranchKind(this.value);
+
+  factory lamBranchKind.fromValue(int value) {
+    switch (value) {
+      case 0: return lamBranchKind.UNSPECIFIED;
+      case 1: return lamBranchKind.ASCENT_CORRIDOR;
+      case 2: return lamBranchKind.BOOSTER_RETURN;
+      case 3: return lamBranchKind.BOOSTER_DROP;
+      case 4: return lamBranchKind.FAIRING;
+      case 5: return lamBranchKind.UPPER_STAGE_DISPOSAL;
+      case 6: return lamBranchKind.SHIP_REENTRY;
+      case 7: return lamBranchKind.ESTIMATED_ORBIT;
+      case 8: return lamBranchKind.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static lamBranchKind? _createOrNull(int? value) =>
+      value == null ? null : lamBranchKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<lamBranchKind> reader = _lamBranchKindReader();
+}
+
+class _lamBranchKindReader extends fb.Reader<lamBranchKind> {
+  const _lamBranchKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  lamBranchKind read(fb.BufferContext bc, int offset) =>
+      lamBranchKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How the trajectory estimate on this LAM used a hazard area. Ordinals are
+///  wire values: append only.
+enum lamAreaEstimateRole {
+  UNUSED(0),
+  FITTED(1),
+  CHECKED(2);
+
+  final int value;
+  const lamAreaEstimateRole(this.value);
+
+  factory lamAreaEstimateRole.fromValue(int value) {
+    switch (value) {
+      case 0: return lamAreaEstimateRole.UNUSED;
+      case 1: return lamAreaEstimateRole.FITTED;
+      case 2: return lamAreaEstimateRole.CHECKED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static lamAreaEstimateRole? _createOrNull(int? value) =>
+      value == null ? null : lamAreaEstimateRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<lamAreaEstimateRole> reader = _lamAreaEstimateRoleReader();
+}
+
+class _lamAreaEstimateRoleReader extends fb.Reader<lamAreaEstimateRole> {
+  const _lamAreaEstimateRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  lamAreaEstimateRole read(fb.BufferContext bc, int offset) =>
+      lamAreaEstimateRole.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Launch-ascent event.
@@ -1016,6 +1195,474 @@ class lamInsertionOrbitObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One hazard notice linked to this launch, with the evidence for the link.
+class lamHazardArea {
+  lamHazardArea._(this._bc, this._bcOffset);
+  factory lamHazardArea(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<lamHazardArea> reader = _lamHazardAreaReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The notice volume, as the notice source published it. Its ID, NOTAM_ID,
+  ///  FIR and SOURCE identify the notice.
+  AVL? get NOTICE => AVL.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Every basis the link rests on.
+  List<lamHazardMatchBasis>? get MATCH_BASIS => const fb.ListReader<lamHazardMatchBasis>(lamHazardMatchBasis.reader).vTableGetNullable(_bc, _bcOffset, 6);
+  List<lamHazardMatchBasis>? get matchBasis => MATCH_BASIS;
+  ///  The words of the notice text the link matched, space terms and names,
+  ///  as they appear in RAW_TEXT.
+  List<String>? get MATCHED_TERMS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<String>? get matchedTerms => MATCHED_TERMS;
+  ///  Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
+  double get CONFIDENCE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  ///  Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  ///  the centroid of the volume's outer rings, in degrees clockwise from true
+  ///  north, [0, 360). NaN when unstated.
+  double get BEARING_FROM_PAD_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get bearingFromPadDeg => BEARING_FROM_PAD_DEG;
+  ///  Geodesic distance on WGS 84 from the pad to the same centroid, in
+  ///  meters. NaN when unstated.
+  double get DISTANCE_FROM_PAD_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get distanceFromPadM => DISTANCE_FROM_PAD_M;
+  ///  Whether the notice still stands.
+  lamNoticeState get NOTICE_STATE => lamNoticeState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  lamNoticeState get noticeState => NOTICE_STATE;
+  ///  The part of the flight the area is assigned to.
+  lamBranchKind get BRANCH_KIND => lamBranchKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  lamBranchKind get branchKind => BRANCH_KIND;
+  ///  BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
+  ///  equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
+  ///  estimated.
+  String? get BRANCH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get branchId => BRANCH_ID;
+  ///  How the trajectory estimate used the area.
+  lamAreaEstimateRole get ESTIMATE_ROLE => lamAreaEstimateRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 22, 0));
+  lamAreaEstimateRole get estimateRole => ESTIMATE_ROLE;
+
+  @override
+  String toString() {
+    return 'lamHazardArea{NOTICE: ${NOTICE}, matchBasis: ${matchBasis}, matchedTerms: ${matchedTerms}, CONFIDENCE: ${CONFIDENCE}, bearingFromPadDeg: ${bearingFromPadDeg}, distanceFromPadM: ${distanceFromPadM}, noticeState: ${noticeState}, branchKind: ${branchKind}, branchId: ${branchId}, estimateRole: ${estimateRole}}';
+  }
+}
+
+class _lamHazardAreaReader extends fb.TableReader<lamHazardArea> {
+  const _lamHazardAreaReader();
+
+  @override
+  lamHazardArea createObject(fb.BufferContext bc, int offset) =>
+    lamHazardArea._(bc, offset);
+}
+
+class lamHazardAreaBuilder {
+  lamHazardAreaBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addNoticeOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMatchBasisOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addMatchedTermsOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat64(3, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+  int addBearingFromPadDeg(double? BEARING_FROM_PAD_DEG) {
+    fbBuilder.addFloat64(4, BEARING_FROM_PAD_DEG);
+    return fbBuilder.offset;
+  }
+  int addDistanceFromPadM(double? DISTANCE_FROM_PAD_M) {
+    fbBuilder.addFloat64(5, DISTANCE_FROM_PAD_M);
+    return fbBuilder.offset;
+  }
+  int addNoticeState(lamNoticeState? NOTICE_STATE) {
+    fbBuilder.addInt8(6, NOTICE_STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addBranchKind(lamBranchKind? BRANCH_KIND) {
+    fbBuilder.addInt8(7, BRANCH_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addBranchIdOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addEstimateRole(lamAreaEstimateRole? ESTIMATE_ROLE) {
+    fbBuilder.addInt8(9, ESTIMATE_ROLE?.value);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
+  final AVLObjectBuilder? _NOTICE;
+  final List<lamHazardMatchBasis>? _MATCH_BASIS;
+  final List<String>? _MATCHED_TERMS;
+  final double? _CONFIDENCE;
+  final double? _BEARING_FROM_PAD_DEG;
+  final double? _DISTANCE_FROM_PAD_M;
+  final lamNoticeState? _NOTICE_STATE;
+  final lamBranchKind? _BRANCH_KIND;
+  final String? _BRANCH_ID;
+  final lamAreaEstimateRole? _ESTIMATE_ROLE;
+
+  lamHazardAreaObjectBuilder({
+    AVLObjectBuilder? NOTICE,
+    List<lamHazardMatchBasis>? MATCH_BASIS,
+    List<lamHazardMatchBasis>? matchBasis,
+    List<String>? MATCHED_TERMS,
+    List<String>? matchedTerms,
+    double? CONFIDENCE,
+    double? BEARING_FROM_PAD_DEG,
+    double? bearingFromPadDeg,
+    double? DISTANCE_FROM_PAD_M,
+    double? distanceFromPadM,
+    lamNoticeState? NOTICE_STATE,
+    lamNoticeState? noticeState,
+    lamBranchKind? BRANCH_KIND,
+    lamBranchKind? branchKind,
+    String? BRANCH_ID,
+    String? branchId,
+    lamAreaEstimateRole? ESTIMATE_ROLE,
+    lamAreaEstimateRole? estimateRole,
+  })
+      : _NOTICE = NOTICE,
+        _MATCH_BASIS = matchBasis ?? MATCH_BASIS,
+        _MATCHED_TERMS = matchedTerms ?? MATCHED_TERMS,
+        _CONFIDENCE = CONFIDENCE,
+        _BEARING_FROM_PAD_DEG = bearingFromPadDeg ?? BEARING_FROM_PAD_DEG,
+        _DISTANCE_FROM_PAD_M = distanceFromPadM ?? DISTANCE_FROM_PAD_M,
+        _NOTICE_STATE = noticeState ?? NOTICE_STATE,
+        _BRANCH_KIND = branchKind ?? BRANCH_KIND,
+        _BRANCH_ID = branchId ?? BRANCH_ID,
+        _ESTIMATE_ROLE = estimateRole ?? ESTIMATE_ROLE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NOTICEOffset = _NOTICE?.getOrCreateOffset(fbBuilder);
+    final int? MATCH_BASISOffset = _MATCH_BASIS == null ? null
+        : fbBuilder.writeListInt8(_MATCH_BASIS!.map((f) => f.value).toList());
+    final int? MATCHED_TERMSOffset = _MATCHED_TERMS == null ? null
+        : fbBuilder.writeList(_MATCHED_TERMS!.map(fbBuilder.writeString).toList());
+    final int? BRANCH_IDOffset = _BRANCH_ID == null ? null
+        : fbBuilder.writeString(_BRANCH_ID!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, NOTICEOffset);
+    fbBuilder.addOffset(1, MATCH_BASISOffset);
+    fbBuilder.addOffset(2, MATCHED_TERMSOffset);
+    fbBuilder.addFloat64(3, _CONFIDENCE);
+    fbBuilder.addFloat64(4, _BEARING_FROM_PAD_DEG);
+    fbBuilder.addFloat64(5, _DISTANCE_FROM_PAD_M);
+    fbBuilder.addInt8(6, _NOTICE_STATE?.value);
+    fbBuilder.addInt8(7, _BRANCH_KIND?.value);
+    fbBuilder.addOffset(8, BRANCH_IDOffset);
+    fbBuilder.addInt8(9, _ESTIMATE_ROLE?.value);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A path of the flight other than the ascent in the LAM's top-level samples,
+///  such as a booster's return or an upper stage's disposal. Sample arrays are
+///  parallel, one entry per sample, with the conventions of the top-level
+///  arrays of the same names.
+class lamTrajectoryBranch {
+  lamTrajectoryBranch._(this._bc, this._bcOffset);
+  factory lamTrajectoryBranch(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<lamTrajectoryBranch> reader = _lamTrajectoryBranchReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the branch, unique within this LAM.
+  String? get BRANCH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get branchId => BRANCH_ID;
+  ///  What the branch is.
+  lamBranchKind get KIND => lamBranchKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Name of the branch as shown, e.g. "Booster landing, droneship". Present
+  ///  when KIND is OTHER.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Time from launch samples in seconds.
+  List<double>? get TIME_FROM_LAUNCH_S => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get timeFromLaunchS => TIME_FROM_LAUNCH_S;
+  ///  Geodetic latitude samples in degrees.
+  List<double>? get LATITUDE_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<double>? get latitudeDeg => LATITUDE_DEG;
+  ///  Geodetic longitude samples in degrees.
+  List<double>? get LONGITUDE_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 14);
+  List<double>? get longitudeDeg => LONGITUDE_DEG;
+  ///  Altitude samples in meters.
+  List<double>? get ALTITUDE_M => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 16);
+  List<double>? get altitudeM => ALTITUDE_M;
+  ///  Ephemeris of the branch.
+  OEM? get TRAJECTORY_OEM => OEM.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  OEM? get trajectoryOem => TRAJECTORY_OEM;
+
+  @override
+  String toString() {
+    return 'lamTrajectoryBranch{branchId: ${branchId}, KIND: ${KIND}, NAME: ${NAME}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, trajectoryOem: ${trajectoryOem}}';
+  }
+}
+
+class _lamTrajectoryBranchReader extends fb.TableReader<lamTrajectoryBranch> {
+  const _lamTrajectoryBranchReader();
+
+  @override
+  lamTrajectoryBranch createObject(fb.BufferContext bc, int offset) =>
+    lamTrajectoryBranch._(bc, offset);
+}
+
+class lamTrajectoryBranchBuilder {
+  lamTrajectoryBranchBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addBranchIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(lamBranchKind? KIND) {
+    fbBuilder.addInt8(1, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addTimeFromLaunchSOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDegOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDegOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addAltitudeMOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addTrajectoryOemOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
+  final String? _BRANCH_ID;
+  final lamBranchKind? _KIND;
+  final String? _NAME;
+  final List<double>? _TIME_FROM_LAUNCH_S;
+  final List<double>? _LATITUDE_DEG;
+  final List<double>? _LONGITUDE_DEG;
+  final List<double>? _ALTITUDE_M;
+  final OEMObjectBuilder? _TRAJECTORY_OEM;
+
+  lamTrajectoryBranchObjectBuilder({
+    String? BRANCH_ID,
+    String? branchId,
+    lamBranchKind? KIND,
+    String? NAME,
+    List<double>? TIME_FROM_LAUNCH_S,
+    List<double>? timeFromLaunchS,
+    List<double>? LATITUDE_DEG,
+    List<double>? latitudeDeg,
+    List<double>? LONGITUDE_DEG,
+    List<double>? longitudeDeg,
+    List<double>? ALTITUDE_M,
+    List<double>? altitudeM,
+    OEMObjectBuilder? TRAJECTORY_OEM,
+    OEMObjectBuilder? trajectoryOem,
+  })
+      : _BRANCH_ID = branchId ?? BRANCH_ID,
+        _KIND = KIND,
+        _NAME = NAME,
+        _TIME_FROM_LAUNCH_S = timeFromLaunchS ?? TIME_FROM_LAUNCH_S,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _ALTITUDE_M = altitudeM ?? ALTITUDE_M,
+        _TRAJECTORY_OEM = trajectoryOem ?? TRAJECTORY_OEM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BRANCH_IDOffset = _BRANCH_ID == null ? null
+        : fbBuilder.writeString(_BRANCH_ID!);
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? TIME_FROM_LAUNCH_SOffset = _TIME_FROM_LAUNCH_S == null ? null
+        : fbBuilder.writeListFloat64(_TIME_FROM_LAUNCH_S!);
+    final int? LATITUDE_DEGOffset = _LATITUDE_DEG == null ? null
+        : fbBuilder.writeListFloat64(_LATITUDE_DEG!);
+    final int? LONGITUDE_DEGOffset = _LONGITUDE_DEG == null ? null
+        : fbBuilder.writeListFloat64(_LONGITUDE_DEG!);
+    final int? ALTITUDE_MOffset = _ALTITUDE_M == null ? null
+        : fbBuilder.writeListFloat64(_ALTITUDE_M!);
+    final int? TRAJECTORY_OEMOffset = _TRAJECTORY_OEM?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, BRANCH_IDOffset);
+    fbBuilder.addInt8(1, _KIND?.value);
+    fbBuilder.addOffset(2, NAMEOffset);
+    fbBuilder.addOffset(3, TIME_FROM_LAUNCH_SOffset);
+    fbBuilder.addOffset(4, LATITUDE_DEGOffset);
+    fbBuilder.addOffset(5, LONGITUDE_DEGOffset);
+    fbBuilder.addOffset(6, ALTITUDE_MOffset);
+    fbBuilder.addOffset(7, TRAJECTORY_OEMOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+///  FITTED, by least squares on their cross-track distances from the ground
+///  track on the rotating Earth.
+class lamAzimuthFit {
+  lamAzimuthFit._(this._bc, this._bcOffset);
+  factory lamAzimuthFit(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<lamAzimuthFit> reader = _lamAzimuthFitReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Earth-relative launch azimuth at the pad, in degrees clockwise from true
+  ///  north, [0, 360). NaN when unstated.
+  double get AZIMUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get azimuthDeg => AZIMUTH_DEG;
+  ///  One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
+  double get AZIMUTH_UNCERTAINTY_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get azimuthUncertaintyDeg => AZIMUTH_UNCERTAINTY_DEG;
+  ///  Root mean square of the fitted areas' cross-track residuals, with the
+  ///  fit's weights, in meters. NaN when unstated.
+  double get RMS_CROSS_TRACK_RESIDUAL_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get rmsCrossTrackResidualM => RMS_CROSS_TRACK_RESIDUAL_M;
+
+  @override
+  String toString() {
+    return 'lamAzimuthFit{azimuthDeg: ${azimuthDeg}, azimuthUncertaintyDeg: ${azimuthUncertaintyDeg}, rmsCrossTrackResidualM: ${rmsCrossTrackResidualM}}';
+  }
+}
+
+class _lamAzimuthFitReader extends fb.TableReader<lamAzimuthFit> {
+  const _lamAzimuthFitReader();
+
+  @override
+  lamAzimuthFit createObject(fb.BufferContext bc, int offset) =>
+    lamAzimuthFit._(bc, offset);
+}
+
+class lamAzimuthFitBuilder {
+  lamAzimuthFitBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addAzimuthDeg(double? AZIMUTH_DEG) {
+    fbBuilder.addFloat64(0, AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addAzimuthUncertaintyDeg(double? AZIMUTH_UNCERTAINTY_DEG) {
+    fbBuilder.addFloat64(1, AZIMUTH_UNCERTAINTY_DEG);
+    return fbBuilder.offset;
+  }
+  int addRmsCrossTrackResidualM(double? RMS_CROSS_TRACK_RESIDUAL_M) {
+    fbBuilder.addFloat64(2, RMS_CROSS_TRACK_RESIDUAL_M);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class lamAzimuthFitObjectBuilder extends fb.ObjectBuilder {
+  final double? _AZIMUTH_DEG;
+  final double? _AZIMUTH_UNCERTAINTY_DEG;
+  final double? _RMS_CROSS_TRACK_RESIDUAL_M;
+
+  lamAzimuthFitObjectBuilder({
+    double? AZIMUTH_DEG,
+    double? azimuthDeg,
+    double? AZIMUTH_UNCERTAINTY_DEG,
+    double? azimuthUncertaintyDeg,
+    double? RMS_CROSS_TRACK_RESIDUAL_M,
+    double? rmsCrossTrackResidualM,
+  })
+      : _AZIMUTH_DEG = azimuthDeg ?? AZIMUTH_DEG,
+        _AZIMUTH_UNCERTAINTY_DEG = azimuthUncertaintyDeg ?? AZIMUTH_UNCERTAINTY_DEG,
+        _RMS_CROSS_TRACK_RESIDUAL_M = rmsCrossTrackResidualM ?? RMS_CROSS_TRACK_RESIDUAL_M;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(3);
+    fbBuilder.addFloat64(0, _AZIMUTH_DEG);
+    fbBuilder.addFloat64(1, _AZIMUTH_UNCERTAINTY_DEG);
+    fbBuilder.addFloat64(2, _RMS_CROSS_TRACK_RESIDUAL_M);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Launch Ascent Message
 class LAM {
   LAM._(this._bc, this._bcOffset);
@@ -1213,10 +1860,19 @@ class LAM {
   ///  Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane.
   List<String>? get IN_PLANE_LIFTOFF_EPOCHS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 130);
   List<String>? get inPlaneLiftoffEpochs => IN_PLANE_LIFTOFF_EPOCHS;
+  ///  Hazard notices linked to this launch, with the evidence for each link.
+  List<lamHazardArea>? get HAZARD_AREAS => const fb.ListReader<lamHazardArea>(lamHazardArea.reader).vTableGetNullable(_bc, _bcOffset, 132);
+  List<lamHazardArea>? get hazardAreas => HAZARD_AREAS;
+  ///  Paths of the flight other than the ascent in the top-level samples.
+  List<lamTrajectoryBranch>? get BRANCHES => const fb.ListReader<lamTrajectoryBranch>(lamTrajectoryBranch.reader).vTableGetNullable(_bc, _bcOffset, 134);
+  ///  Launch azimuth fitted to the hazard areas. Present when
+  ///  TRAJECTORY_SOURCE is HAZARD_NOTICES.
+  lamAzimuthFit? get AZIMUTH_FIT => lamAzimuthFit.reader.vTableGetNullable(_bc, _bcOffset, 136);
+  lamAzimuthFit? get azimuthFit => AZIMUTH_FIT;
 
   @override
   String toString() {
-    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}}';
+    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}, hazardAreas: ${hazardAreas}, BRANCHES: ${BRANCHES}, azimuthFit: ${azimuthFit}}';
   }
 }
 
@@ -1234,7 +1890,7 @@ class LAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(64);
+    fbBuilder.startTable(67);
   }
 
   int addMessageIdOffset(int? offset) {
@@ -1493,6 +2149,18 @@ class LAMBuilder {
     fbBuilder.addOffset(63, offset);
     return fbBuilder.offset;
   }
+  int addHazardAreasOffset(int? offset) {
+    fbBuilder.addOffset(64, offset);
+    return fbBuilder.offset;
+  }
+  int addBranchesOffset(int? offset) {
+    fbBuilder.addOffset(65, offset);
+    return fbBuilder.offset;
+  }
+  int addAzimuthFitOffset(int? offset) {
+    fbBuilder.addOffset(66, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1564,6 +2232,9 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _INSTANTANEOUS_PERIAPSIS_ALTITUDE_M;
   final List<double>? _INSTANTANEOUS_APOAPSIS_ALTITUDE_M;
   final List<String>? _IN_PLANE_LIFTOFF_EPOCHS;
+  final List<lamHazardAreaObjectBuilder>? _HAZARD_AREAS;
+  final List<lamTrajectoryBranchObjectBuilder>? _BRANCHES;
+  final lamAzimuthFitObjectBuilder? _AZIMUTH_FIT;
 
   LAMObjectBuilder({
     String? MESSAGE_ID,
@@ -1686,6 +2357,11 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     List<double>? instantaneousApoapsisAltitudeM,
     List<String>? IN_PLANE_LIFTOFF_EPOCHS,
     List<String>? inPlaneLiftoffEpochs,
+    List<lamHazardAreaObjectBuilder>? HAZARD_AREAS,
+    List<lamHazardAreaObjectBuilder>? hazardAreas,
+    List<lamTrajectoryBranchObjectBuilder>? BRANCHES,
+    lamAzimuthFitObjectBuilder? AZIMUTH_FIT,
+    lamAzimuthFitObjectBuilder? azimuthFit,
   })
       : _MESSAGE_ID = messageId ?? MESSAGE_ID,
         _CREATION_DATE = creationDate ?? CREATION_DATE,
@@ -1750,7 +2426,10 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         _INSERTION = INSERTION,
         _INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = instantaneousPeriapsisAltitudeM ?? INSTANTANEOUS_PERIAPSIS_ALTITUDE_M,
         _INSTANTANEOUS_APOAPSIS_ALTITUDE_M = instantaneousApoapsisAltitudeM ?? INSTANTANEOUS_APOAPSIS_ALTITUDE_M,
-        _IN_PLANE_LIFTOFF_EPOCHS = inPlaneLiftoffEpochs ?? IN_PLANE_LIFTOFF_EPOCHS;
+        _IN_PLANE_LIFTOFF_EPOCHS = inPlaneLiftoffEpochs ?? IN_PLANE_LIFTOFF_EPOCHS,
+        _HAZARD_AREAS = hazardAreas ?? HAZARD_AREAS,
+        _BRANCHES = BRANCHES,
+        _AZIMUTH_FIT = azimuthFit ?? AZIMUTH_FIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1853,7 +2532,12 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_INSTANTANEOUS_APOAPSIS_ALTITUDE_M!);
     final int? IN_PLANE_LIFTOFF_EPOCHSOffset = _IN_PLANE_LIFTOFF_EPOCHS == null ? null
         : fbBuilder.writeList(_IN_PLANE_LIFTOFF_EPOCHS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(64);
+    final int? HAZARD_AREASOffset = _HAZARD_AREAS == null ? null
+        : fbBuilder.writeList(_HAZARD_AREAS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? BRANCHESOffset = _BRANCHES == null ? null
+        : fbBuilder.writeList(_BRANCHES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? AZIMUTH_FITOffset = _AZIMUTH_FIT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(67);
     fbBuilder.addOffset(0, MESSAGE_IDOffset);
     fbBuilder.addOffset(1, CREATION_DATEOffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -1918,6 +2602,9 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(61, INSTANTANEOUS_PERIAPSIS_ALTITUDE_MOffset);
     fbBuilder.addOffset(62, INSTANTANEOUS_APOAPSIS_ALTITUDE_MOffset);
     fbBuilder.addOffset(63, IN_PLANE_LIFTOFF_EPOCHSOffset);
+    fbBuilder.addOffset(64, HAZARD_AREASOffset);
+    fbBuilder.addOffset(65, BRANCHESOffset);
+    fbBuilder.addOffset(66, AZIMUTH_FITOffset);
     return fbBuilder.endTable();
   }
 

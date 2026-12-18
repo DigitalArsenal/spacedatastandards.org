@@ -23,8 +23,14 @@ public final class lamTrajectorySource {
    * Produced by a physics simulation of the vehicle.
    */
   public static final byte SIMULATED = 4;
+  /**
+   * Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+   * launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+   * ascent.
+   */
+  public static final byte HAZARD_NOTICES = 5;
 
-  public static final String[] names = { "UNSPECIFIED", "PROJECTED", "TELEMETRY", "TRACKING", "SIMULATED", };
+  public static final String[] names = { "UNSPECIFIED", "PROJECTED", "TELEMETRY", "TRACKING", "SIMULATED", "HAZARD_NOTICES", };
 
   public static String name(int e) { return names[e]; }
 }

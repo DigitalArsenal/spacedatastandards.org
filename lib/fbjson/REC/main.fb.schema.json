@@ -21328,7 +21328,8 @@
         "PROJECTED",
         "TELEMETRY",
         "TRACKING",
-        "SIMULATED"
+        "SIMULATED",
+        "HAZARD_NOTICES"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -21351,6 +21352,10 @@
         "SIMULATED": {
           "value": 4,
           "description": "Produced by a physics simulation of the vehicle."
+        },
+        "HAZARD_NOTICES": {
+          "value": 5,
+          "description": "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
         }
       }
     },
@@ -21374,6 +21379,162 @@
         "INERTIAL": {
           "value": 2,
           "description": "Speed in an inertial frame."
+        }
+      }
+    },
+    "lamHazardMatchBasis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACE_OPERATIONS_TYPE",
+        "SPACE_TERMS",
+        "NAME_IN_TEXT",
+        "WINDOW_OVERLAP",
+        "BACKUP_DAY_OVERLAP",
+        "NEAR_PAD",
+        "ASCENT_BEARING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not a basis; never written."
+        },
+        "SPACE_OPERATIONS_TYPE": {
+          "value": 1,
+          "description": "The notice's VOLUME_TYPE is SPACE_OPERATIONS."
+        },
+        "SPACE_TERMS": {
+          "value": 2,
+          "description": "The notice text names space activity (a launch, rocket, space flight, reentry or debris); the words matched are in MATCHED_TERMS."
+        },
+        "NAME_IN_TEXT": {
+          "value": 3,
+          "description": "The notice text names this launch's mission or vehicle, or the operator's designator for it; the words matched are in MATCHED_TERMS."
+        },
+        "WINDOW_OVERLAP": {
+          "value": 4,
+          "description": "The notice's period overlaps the launch window."
+        },
+        "BACKUP_DAY_OVERLAP": {
+          "value": 5,
+          "description": "The notice's period overlaps a backup day of the launch window and not the primary window."
+        },
+        "NEAR_PAD": {
+          "value": 6,
+          "description": "The area lies at or near the launch pad."
+        },
+        "ASCENT_BEARING": {
+          "value": 7,
+          "description": "The area lies along the ascent bearing from the pad, within the vehicle's reach."
+        }
+      }
+    },
+    "lamNoticeState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CURRENT",
+        "SUPERSEDED",
+        "CANCELLED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "CURRENT": {
+          "value": 1,
+          "description": "No notice replaces or cancels it."
+        },
+        "SUPERSEDED": {
+          "value": 2,
+          "description": "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+        },
+        "CANCELLED": {
+          "value": 3,
+          "description": "A CANCEL notice names it in SUPERSEDES_ID."
+        }
+      }
+    },
+    "lamBranchKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ASCENT_CORRIDOR",
+        "BOOSTER_RETURN",
+        "BOOSTER_DROP",
+        "FAIRING",
+        "UPPER_STAGE_DISPOSAL",
+        "SHIP_REENTRY",
+        "ESTIMATED_ORBIT",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not assigned."
+        },
+        "ASCENT_CORRIDOR": {
+          "value": 1,
+          "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+        },
+        "BOOSTER_RETURN": {
+          "value": 2,
+          "description": "A booster flying back to a landing zone or a droneship."
+        },
+        "BOOSTER_DROP": {
+          "value": 3,
+          "description": "A spent booster or stage falling to the sea or ground unrecovered."
+        },
+        "FAIRING": {
+          "value": 4,
+          "description": "Payload fairing halves falling or recovered."
+        },
+        "UPPER_STAGE_DISPOSAL": {
+          "value": 5,
+          "description": "The upper stage's deorbit and reentry after payload separation."
+        },
+        "SHIP_REENTRY": {
+          "value": 6,
+          "description": "A reusable upper stage's reentry and its splashdown or landing."
+        },
+        "ESTIMATED_ORBIT": {
+          "value": 7,
+          "description": "The orbit after insertion, propagated from INSERTION."
+        },
+        "OTHER": {
+          "value": 8,
+          "description": "None of the above; the branch's NAME says what it is."
+        }
+      }
+    },
+    "lamAreaEstimateRole": {
+      "type": "string",
+      "enum": [
+        "UNUSED",
+        "FITTED",
+        "CHECKED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNUSED": {
+          "value": 0,
+          "description": "Not used, or no estimate on this LAM."
+        },
+        "FITTED": {
+          "value": 1,
+          "description": "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+        },
+        "CHECKED": {
+          "value": 2,
+          "description": "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
         }
       }
     },
@@ -117137,6 +117298,280 @@
       },
       "additionalProperties": false
     },
+    "lamHazardArea": {
+      "type": "object",
+      "description": "One hazard notice linked to this launch, with the evidence for the link.",
+      "properties": {
+        "NOTICE": {
+          "$ref": "#/definitions/AVL",
+          "description": "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
+          "x-flatbuffer-type": "AVL",
+          "x-flatbuffer-required": true
+        },
+        "MATCH_BASIS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamHazardMatchBasis"
+          },
+          "description": "Every basis the link rests on.",
+          "x-flatbuffer-type": "[lamHazardMatchBasis]"
+        },
+        "MATCHED_TERMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEARING_FROM_PAD_DEG": {
+          "type": "number",
+          "description": "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DISTANCE_FROM_PAD_M": {
+          "type": "number",
+          "description": "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOTICE_STATE": {
+          "$ref": "#/definitions/lamNoticeState",
+          "description": "Whether the notice still stands.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "CURRENT": {
+              "value": 1,
+              "description": "No notice replaces or cancels it."
+            },
+            "SUPERSEDED": {
+              "value": 2,
+              "description": "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+            },
+            "CANCELLED": {
+              "value": 3,
+              "description": "A CANCEL notice names it in SUPERSEDES_ID."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BRANCH_KIND": {
+          "$ref": "#/definitions/lamBranchKind",
+          "description": "The part of the flight the area is assigned to.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not assigned."
+            },
+            "ASCENT_CORRIDOR": {
+              "value": 1,
+              "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+            },
+            "BOOSTER_RETURN": {
+              "value": 2,
+              "description": "A booster flying back to a landing zone or a droneship."
+            },
+            "BOOSTER_DROP": {
+              "value": 3,
+              "description": "A spent booster or stage falling to the sea or ground unrecovered."
+            },
+            "FAIRING": {
+              "value": 4,
+              "description": "Payload fairing halves falling or recovered."
+            },
+            "UPPER_STAGE_DISPOSAL": {
+              "value": 5,
+              "description": "The upper stage's deorbit and reentry after payload separation."
+            },
+            "SHIP_REENTRY": {
+              "value": 6,
+              "description": "A reusable upper stage's reentry and its splashdown or landing."
+            },
+            "ESTIMATED_ORBIT": {
+              "value": 7,
+              "description": "The orbit after insertion, propagated from INSERTION."
+            },
+            "OTHER": {
+              "value": 8,
+              "description": "None of the above; the branch's NAME says what it is."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BRANCH_ID": {
+          "type": "string",
+          "description": "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated.",
+          "x-flatbuffer-type": "string"
+        },
+        "ESTIMATE_ROLE": {
+          "$ref": "#/definitions/lamAreaEstimateRole",
+          "description": "How the trajectory estimate used the area.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNUSED": {
+              "value": 0,
+              "description": "Not used, or no estimate on this LAM."
+            },
+            "FITTED": {
+              "value": 1,
+              "description": "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+            },
+            "CHECKED": {
+              "value": 2,
+              "description": "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+            }
+          },
+          "x-flatbuffer-default": "UNUSED"
+        }
+      },
+      "required": [
+        "NOTICE"
+      ],
+      "additionalProperties": false
+    },
+    "lamTrajectoryBranch": {
+      "type": "object",
+      "description": "A path of the flight other than the ascent in the LAM's top-level samples,\nsuch as a booster's return or an upper stage's disposal. Sample arrays are\nparallel, one entry per sample, with the conventions of the top-level\narrays of the same names.",
+      "properties": {
+        "BRANCH_ID": {
+          "type": "string",
+          "description": "Identifier of the branch, unique within this LAM.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "$ref": "#/definitions/lamBranchKind",
+          "description": "What the branch is.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not assigned."
+            },
+            "ASCENT_CORRIDOR": {
+              "value": 1,
+              "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+            },
+            "BOOSTER_RETURN": {
+              "value": 2,
+              "description": "A booster flying back to a landing zone or a droneship."
+            },
+            "BOOSTER_DROP": {
+              "value": 3,
+              "description": "A spent booster or stage falling to the sea or ground unrecovered."
+            },
+            "FAIRING": {
+              "value": 4,
+              "description": "Payload fairing halves falling or recovered."
+            },
+            "UPPER_STAGE_DISPOSAL": {
+              "value": 5,
+              "description": "The upper stage's deorbit and reentry after payload separation."
+            },
+            "SHIP_REENTRY": {
+              "value": 6,
+              "description": "A reusable upper stage's reentry and its splashdown or landing."
+            },
+            "ESTIMATED_ORBIT": {
+              "value": 7,
+              "description": "The orbit after insertion, propagated from INSERTION."
+            },
+            "OTHER": {
+              "value": 8,
+              "description": "None of the above; the branch's NAME says what it is."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Name of the branch as shown, e.g. \"Booster landing, droneship\". Present\nwhen KIND is OTHER.",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_FROM_LAUNCH_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Time from launch samples in seconds.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LATITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic latitude samples in degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LONGITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic longitude samples in degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALTITUDE_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Altitude samples in meters.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "TRAJECTORY_OEM": {
+          "$ref": "#/definitions/OEM",
+          "description": "Ephemeris of the branch.",
+          "x-flatbuffer-type": "OEM"
+        }
+      },
+      "required": [
+        "BRANCH_ID"
+      ],
+      "additionalProperties": false
+    },
+    "lamAzimuthFit": {
+      "type": "object",
+      "description": "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+      "properties": {
+        "AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Earth-relative launch azimuth at the pad, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AZIMUTH_UNCERTAINTY_DEG": {
+          "type": "number",
+          "description": "One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_CROSS_TRACK_RESIDUAL_M": {
+          "type": "number",
+          "description": "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "LAM": {
       "type": "object",
       "description": "Launch Ascent Message",
@@ -117575,6 +118010,10 @@
             "SIMULATED": {
               "value": 4,
               "description": "Produced by a physics simulation of the vehicle."
+            },
+            "HAZARD_NOTICES": {
+              "value": 5,
+              "description": "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
             }
           }
         },
@@ -117625,6 +118064,27 @@
           },
           "description": "Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane.",
           "x-flatbuffer-type": "[string]"
+        },
+        "HAZARD_AREAS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamHazardArea"
+          },
+          "description": "Hazard notices linked to this launch, with the evidence for each link.",
+          "x-flatbuffer-type": "[lamHazardArea]"
+        },
+        "BRANCHES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamTrajectoryBranch"
+          },
+          "description": "Paths of the flight other than the ascent in the top-level samples.",
+          "x-flatbuffer-type": "[lamTrajectoryBranch]"
+        },
+        "AZIMUTH_FIT": {
+          "$ref": "#/definitions/lamAzimuthFit",
+          "description": "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
+          "x-flatbuffer-type": "lamAzimuthFit"
         }
       },
       "additionalProperties": false
