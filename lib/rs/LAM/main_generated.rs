@@ -30,6 +30,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -374,16 +375,17 @@ impl ::flatbuffers::SimpleToVerifyInSlice for lamPassDirection {}
 pub const ENUM_MIN_LAM_TRAJECTORY_SOURCE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LAM_TRAJECTORY_SOURCE: i8 = 4;
+pub const ENUM_MAX_LAM_TRAJECTORY_SOURCE: i8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LAM_TRAJECTORY_SOURCE: [lamTrajectorySource; 5] = [
+pub const ENUM_VALUES_LAM_TRAJECTORY_SOURCE: [lamTrajectorySource; 6] = [
     lamTrajectorySource::UNSPECIFIED,
     lamTrajectorySource::PROJECTED,
     lamTrajectorySource::TELEMETRY,
     lamTrajectorySource::TRACKING,
     lamTrajectorySource::SIMULATED,
+    lamTrajectorySource::HAZARD_NOTICES,
 ];
 
 /// Origin of trajectory samples.
@@ -402,15 +404,20 @@ impl lamTrajectorySource {
     pub const TRACKING: Self = Self(3);
     /// Produced by a physics simulation of the vehicle.
     pub const SIMULATED: Self = Self(4);
+    /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+    /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+    /// ascent.
+    pub const HAZARD_NOTICES: Self = Self(5);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::PROJECTED,
         Self::TELEMETRY,
         Self::TRACKING,
         Self::SIMULATED,
+        Self::HAZARD_NOTICES,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -421,6 +428,7 @@ impl lamTrajectorySource {
             Self::TELEMETRY => Some("TELEMETRY"),
             Self::TRACKING => Some("TRACKING"),
             Self::SIMULATED => Some("SIMULATED"),
+            Self::HAZARD_NOTICES => Some("HAZARD_NOTICES"),
             _ => None,
         }
     }
@@ -583,6 +591,489 @@ impl<'a> ::flatbuffers::Verifiable for lamSpeedReference {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for lamSpeedReference {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_HAZARD_MATCH_BASIS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_HAZARD_MATCH_BASIS: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_HAZARD_MATCH_BASIS: [lamHazardMatchBasis; 8] = [
+    lamHazardMatchBasis::UNSPECIFIED,
+    lamHazardMatchBasis::SPACE_OPERATIONS_TYPE,
+    lamHazardMatchBasis::SPACE_TERMS,
+    lamHazardMatchBasis::NAME_IN_TEXT,
+    lamHazardMatchBasis::WINDOW_OVERLAP,
+    lamHazardMatchBasis::BACKUP_DAY_OVERLAP,
+    lamHazardMatchBasis::NEAR_PAD,
+    lamHazardMatchBasis::ASCENT_BEARING,
+];
+
+/// Why a hazard notice is linked to this launch. A link states every basis
+/// it rests on. Ordinals are wire values: append only; never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamHazardMatchBasis(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamHazardMatchBasis {
+    /// Not a basis; never written.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The notice's VOLUME_TYPE is SPACE_OPERATIONS.
+    pub const SPACE_OPERATIONS_TYPE: Self = Self(1);
+    /// The notice text names space activity (a launch, rocket, space flight,
+    /// reentry or debris); the words matched are in MATCHED_TERMS.
+    pub const SPACE_TERMS: Self = Self(2);
+    /// The notice text names this launch's mission or vehicle, or the
+    /// operator's designator for it; the words matched are in MATCHED_TERMS.
+    pub const NAME_IN_TEXT: Self = Self(3);
+    /// The notice's period overlaps the launch window.
+    pub const WINDOW_OVERLAP: Self = Self(4);
+    /// The notice's period overlaps a backup day of the launch window and not
+    /// the primary window.
+    pub const BACKUP_DAY_OVERLAP: Self = Self(5);
+    /// The area lies at or near the launch pad.
+    pub const NEAR_PAD: Self = Self(6);
+    /// The area lies along the ascent bearing from the pad, within the
+    /// vehicle's reach.
+    pub const ASCENT_BEARING: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SPACE_OPERATIONS_TYPE,
+        Self::SPACE_TERMS,
+        Self::NAME_IN_TEXT,
+        Self::WINDOW_OVERLAP,
+        Self::BACKUP_DAY_OVERLAP,
+        Self::NEAR_PAD,
+        Self::ASCENT_BEARING,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SPACE_OPERATIONS_TYPE => Some("SPACE_OPERATIONS_TYPE"),
+            Self::SPACE_TERMS => Some("SPACE_TERMS"),
+            Self::NAME_IN_TEXT => Some("NAME_IN_TEXT"),
+            Self::WINDOW_OVERLAP => Some("WINDOW_OVERLAP"),
+            Self::BACKUP_DAY_OVERLAP => Some("BACKUP_DAY_OVERLAP"),
+            Self::NEAR_PAD => Some("NEAR_PAD"),
+            Self::ASCENT_BEARING => Some("ASCENT_BEARING"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamHazardMatchBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamHazardMatchBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamHazardMatchBasis {
+    type Output = lamHazardMatchBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamHazardMatchBasis {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamHazardMatchBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamHazardMatchBasis {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_NOTICE_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_NOTICE_STATE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_NOTICE_STATE: [lamNoticeState; 4] = [
+    lamNoticeState::UNSPECIFIED,
+    lamNoticeState::CURRENT,
+    lamNoticeState::SUPERSEDED,
+    lamNoticeState::CANCELLED,
+];
+
+/// Whether a linked notice still stands, judged against the other notices
+/// the link was made from. Ordinals are wire values: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamNoticeState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamNoticeState {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No notice replaces or cancels it.
+    pub const CURRENT: Self = Self(1);
+    /// A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked
+    /// in its own entry.
+    pub const SUPERSEDED: Self = Self(2);
+    /// A CANCEL notice names it in SUPERSEDES_ID.
+    pub const CANCELLED: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CURRENT,
+        Self::SUPERSEDED,
+        Self::CANCELLED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CURRENT => Some("CURRENT"),
+            Self::SUPERSEDED => Some("SUPERSEDED"),
+            Self::CANCELLED => Some("CANCELLED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamNoticeState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamNoticeState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamNoticeState {
+    type Output = lamNoticeState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamNoticeState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamNoticeState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamNoticeState {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_BRANCH_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_BRANCH_KIND: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_BRANCH_KIND: [lamBranchKind; 9] = [
+    lamBranchKind::UNSPECIFIED,
+    lamBranchKind::ASCENT_CORRIDOR,
+    lamBranchKind::BOOSTER_RETURN,
+    lamBranchKind::BOOSTER_DROP,
+    lamBranchKind::FAIRING,
+    lamBranchKind::UPPER_STAGE_DISPOSAL,
+    lamBranchKind::SHIP_REENTRY,
+    lamBranchKind::ESTIMATED_ORBIT,
+    lamBranchKind::OTHER,
+];
+
+/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
+/// values: append only; never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamBranchKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamBranchKind {
+    /// Not assigned.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The ascent from the pad to orbit insertion: the path of the LAM's
+    /// top-level samples. Used for hazard areas only; no branch has this kind.
+    pub const ASCENT_CORRIDOR: Self = Self(1);
+    /// A booster flying back to a landing zone or a droneship.
+    pub const BOOSTER_RETURN: Self = Self(2);
+    /// A spent booster or stage falling to the sea or ground unrecovered.
+    pub const BOOSTER_DROP: Self = Self(3);
+    /// Payload fairing halves falling or recovered.
+    pub const FAIRING: Self = Self(4);
+    /// The upper stage's deorbit and reentry after payload separation.
+    pub const UPPER_STAGE_DISPOSAL: Self = Self(5);
+    /// A reusable upper stage's reentry and its splashdown or landing.
+    pub const SHIP_REENTRY: Self = Self(6);
+    /// The orbit after insertion, propagated from INSERTION.
+    pub const ESTIMATED_ORBIT: Self = Self(7);
+    /// None of the above; the branch's NAME says what it is.
+    pub const OTHER: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ASCENT_CORRIDOR,
+        Self::BOOSTER_RETURN,
+        Self::BOOSTER_DROP,
+        Self::FAIRING,
+        Self::UPPER_STAGE_DISPOSAL,
+        Self::SHIP_REENTRY,
+        Self::ESTIMATED_ORBIT,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ASCENT_CORRIDOR => Some("ASCENT_CORRIDOR"),
+            Self::BOOSTER_RETURN => Some("BOOSTER_RETURN"),
+            Self::BOOSTER_DROP => Some("BOOSTER_DROP"),
+            Self::FAIRING => Some("FAIRING"),
+            Self::UPPER_STAGE_DISPOSAL => Some("UPPER_STAGE_DISPOSAL"),
+            Self::SHIP_REENTRY => Some("SHIP_REENTRY"),
+            Self::ESTIMATED_ORBIT => Some("ESTIMATED_ORBIT"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamBranchKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamBranchKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamBranchKind {
+    type Output = lamBranchKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamBranchKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamBranchKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamBranchKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_AREA_ESTIMATE_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_AREA_ESTIMATE_ROLE: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_AREA_ESTIMATE_ROLE: [lamAreaEstimateRole; 3] = [
+    lamAreaEstimateRole::UNUSED,
+    lamAreaEstimateRole::FITTED,
+    lamAreaEstimateRole::CHECKED,
+];
+
+/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
+/// wire values: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamAreaEstimateRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamAreaEstimateRole {
+    /// Not used, or no estimate on this LAM.
+    pub const UNUSED: Self = Self(0);
+    /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+    pub const FITTED: Self = Self(1);
+    /// The estimate was checked against this area after the fit; its
+    /// disagreement is carried in the INSERTION uncertainties.
+    pub const CHECKED: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNUSED,
+        Self::FITTED,
+        Self::CHECKED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNUSED => Some("UNUSED"),
+            Self::FITTED => Some("FITTED"),
+            Self::CHECKED => Some("CHECKED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamAreaEstimateRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamAreaEstimateRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamAreaEstimateRole {
+    type Output = lamAreaEstimateRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamAreaEstimateRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamAreaEstimateRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamAreaEstimateRole {}
 
 pub enum lamAscentEventOffset {}
 
@@ -2202,6 +2693,953 @@ impl lamInsertionOrbitT {
     }
 }
 
+pub enum lamHazardAreaOffset {}
+
+/// One hazard notice linked to this launch, with the evidence for the link.
+#[derive(Copy, Clone, PartialEq)]
+pub struct lamHazardArea<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamHazardArea<'a> {
+    type Inner = lamHazardArea<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> lamHazardArea<'a> {
+    pub const VT_NOTICE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MATCH_BASIS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MATCHED_TERMS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CONFIDENCE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BEARING_FROM_PAD_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DISTANCE_FROM_PAD_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_NOTICE_STATE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_BRANCH_KIND: ::flatbuffers::VOffsetT = 18;
+    pub const VT_BRANCH_ID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ESTIMATE_ROLE: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        lamHazardArea { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args lamHazardAreaArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<lamHazardArea<'bldr>> {
+        let mut builder = lamHazardAreaBuilder::new(_fbb);
+        builder.add_DISTANCE_FROM_PAD_M(args.DISTANCE_FROM_PAD_M);
+        builder.add_BEARING_FROM_PAD_DEG(args.BEARING_FROM_PAD_DEG);
+        builder.add_CONFIDENCE(args.CONFIDENCE);
+        if let Some(x) = args.BRANCH_ID { builder.add_BRANCH_ID(x); }
+        if let Some(x) = args.MATCHED_TERMS { builder.add_MATCHED_TERMS(x); }
+        if let Some(x) = args.MATCH_BASIS { builder.add_MATCH_BASIS(x); }
+        if let Some(x) = args.NOTICE { builder.add_NOTICE(x); }
+        builder.add_ESTIMATE_ROLE(args.ESTIMATE_ROLE);
+        builder.add_BRANCH_KIND(args.BRANCH_KIND);
+        builder.add_NOTICE_STATE(args.NOTICE_STATE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> lamHazardAreaT {
+        let NOTICE = {
+            let x = self.NOTICE();
+            alloc::boxed::Box::new(x.unpack())
+        };
+        let MATCH_BASIS = self.MATCH_BASIS().map(|x| {
+            x.into_iter().collect()
+        });
+        let MATCHED_TERMS = self.MATCHED_TERMS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let CONFIDENCE = self.CONFIDENCE();
+        let BEARING_FROM_PAD_DEG = self.BEARING_FROM_PAD_DEG();
+        let DISTANCE_FROM_PAD_M = self.DISTANCE_FROM_PAD_M();
+        let NOTICE_STATE = self.NOTICE_STATE();
+        let BRANCH_KIND = self.BRANCH_KIND();
+        let BRANCH_ID = self.BRANCH_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ESTIMATE_ROLE = self.ESTIMATE_ROLE();
+        lamHazardAreaT {
+            NOTICE,
+            MATCH_BASIS,
+            MATCHED_TERMS,
+            CONFIDENCE,
+            BEARING_FROM_PAD_DEG,
+            DISTANCE_FROM_PAD_M,
+            NOTICE_STATE,
+            BRANCH_KIND,
+            BRANCH_ID,
+            ESTIMATE_ROLE,
+        }
+    }
+
+    /// The notice volume, as the notice source published it. Its ID, NOTAM_ID,
+    /// FIR and SOURCE identify the notice.
+    #[inline]
+    pub fn NOTICE(&self) -> AVL<'a> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<AVL>>(lamHazardArea::VT_NOTICE, None).unwrap()}
+    }
+
+    /// Every basis the link rests on.
+    #[inline]
+    pub fn MATCH_BASIS(&self) -> Option<::flatbuffers::Vector<'a, lamHazardMatchBasis>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, lamHazardMatchBasis>>>(lamHazardArea::VT_MATCH_BASIS, None)}
+    }
+
+    /// The words of the notice text the link matched, space terms and names,
+    /// as they appear in RAW_TEXT.
+    #[inline]
+    pub fn MATCHED_TERMS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(lamHazardArea::VT_MATCHED_TERMS, None)}
+    }
+
+    /// Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
+    #[inline]
+    pub fn CONFIDENCE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamHazardArea::VT_CONFIDENCE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+    /// the centroid of the volume's outer rings, in degrees clockwise from true
+    /// north, [0, 360). NaN when unstated.
+    #[inline]
+    pub fn BEARING_FROM_PAD_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamHazardArea::VT_BEARING_FROM_PAD_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+    /// meters. NaN when unstated.
+    #[inline]
+    pub fn DISTANCE_FROM_PAD_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamHazardArea::VT_DISTANCE_FROM_PAD_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Whether the notice still stands.
+    #[inline]
+    pub fn NOTICE_STATE(&self) -> lamNoticeState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamNoticeState>(lamHazardArea::VT_NOTICE_STATE, Some(lamNoticeState::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The part of the flight the area is assigned to.
+    #[inline]
+    pub fn BRANCH_KIND(&self) -> lamBranchKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamBranchKind>(lamHazardArea::VT_BRANCH_KIND, Some(lamBranchKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
+    /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
+    /// estimated.
+    #[inline]
+    pub fn BRANCH_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamHazardArea::VT_BRANCH_ID, None)}
+    }
+
+    /// How the trajectory estimate used the area.
+    #[inline]
+    pub fn ESTIMATE_ROLE(&self) -> lamAreaEstimateRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamAreaEstimateRole>(lamHazardArea::VT_ESTIMATE_ROLE, Some(lamAreaEstimateRole::UNUSED)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for lamHazardArea<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<AVL>>("NOTICE", Self::VT_NOTICE, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, lamHazardMatchBasis>>>("MATCH_BASIS", Self::VT_MATCH_BASIS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("MATCHED_TERMS", Self::VT_MATCHED_TERMS, false)?
+            .visit_field::<f64>("CONFIDENCE", Self::VT_CONFIDENCE, false)?
+            .visit_field::<f64>("BEARING_FROM_PAD_DEG", Self::VT_BEARING_FROM_PAD_DEG, false)?
+            .visit_field::<f64>("DISTANCE_FROM_PAD_M", Self::VT_DISTANCE_FROM_PAD_M, false)?
+            .visit_field::<lamNoticeState>("NOTICE_STATE", Self::VT_NOTICE_STATE, false)?
+            .visit_field::<lamBranchKind>("BRANCH_KIND", Self::VT_BRANCH_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_ID", Self::VT_BRANCH_ID, false)?
+            .visit_field::<lamAreaEstimateRole>("ESTIMATE_ROLE", Self::VT_ESTIMATE_ROLE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct lamHazardAreaArgs<'a> {
+    pub NOTICE: Option<::flatbuffers::WIPOffset<AVL<'a>>>,
+    pub MATCH_BASIS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, lamHazardMatchBasis>>>,
+    pub MATCHED_TERMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub CONFIDENCE: f64,
+    pub BEARING_FROM_PAD_DEG: f64,
+    pub DISTANCE_FROM_PAD_M: f64,
+    pub NOTICE_STATE: lamNoticeState,
+    pub BRANCH_KIND: lamBranchKind,
+    pub BRANCH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ESTIMATE_ROLE: lamAreaEstimateRole,
+}
+
+impl<'a> Default for lamHazardAreaArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        lamHazardAreaArgs {
+            NOTICE: None, // required field
+            MATCH_BASIS: None,
+            MATCHED_TERMS: None,
+            CONFIDENCE: f64::NAN,
+            BEARING_FROM_PAD_DEG: f64::NAN,
+            DISTANCE_FROM_PAD_M: f64::NAN,
+            NOTICE_STATE: lamNoticeState::UNSPECIFIED,
+            BRANCH_KIND: lamBranchKind::UNSPECIFIED,
+            BRANCH_ID: None,
+            ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+        }
+    }
+}
+
+pub struct lamHazardAreaBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamHazardAreaBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NOTICE(&mut self, NOTICE: ::flatbuffers::WIPOffset<AVL<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<AVL>>(lamHazardArea::VT_NOTICE, NOTICE);
+    }
+
+    #[inline]
+    pub fn add_MATCH_BASIS(&mut self, MATCH_BASIS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , lamHazardMatchBasis>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamHazardArea::VT_MATCH_BASIS, MATCH_BASIS);
+    }
+
+    #[inline]
+    pub fn add_MATCHED_TERMS(&mut self, MATCHED_TERMS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamHazardArea::VT_MATCHED_TERMS, MATCHED_TERMS);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE(&mut self, CONFIDENCE: f64) {
+        self.fbb_.push_slot::<f64>(lamHazardArea::VT_CONFIDENCE, CONFIDENCE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BEARING_FROM_PAD_DEG(&mut self, BEARING_FROM_PAD_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamHazardArea::VT_BEARING_FROM_PAD_DEG, BEARING_FROM_PAD_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DISTANCE_FROM_PAD_M(&mut self, DISTANCE_FROM_PAD_M: f64) {
+        self.fbb_.push_slot::<f64>(lamHazardArea::VT_DISTANCE_FROM_PAD_M, DISTANCE_FROM_PAD_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOTICE_STATE(&mut self, NOTICE_STATE: lamNoticeState) {
+        self.fbb_.push_slot::<lamNoticeState>(lamHazardArea::VT_NOTICE_STATE, NOTICE_STATE, lamNoticeState::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BRANCH_KIND(&mut self, BRANCH_KIND: lamBranchKind) {
+        self.fbb_.push_slot::<lamBranchKind>(lamHazardArea::VT_BRANCH_KIND, BRANCH_KIND, lamBranchKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BRANCH_ID(&mut self, BRANCH_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamHazardArea::VT_BRANCH_ID, BRANCH_ID);
+    }
+
+    #[inline]
+    pub fn add_ESTIMATE_ROLE(&mut self, ESTIMATE_ROLE: lamAreaEstimateRole) {
+        self.fbb_.push_slot::<lamAreaEstimateRole>(lamHazardArea::VT_ESTIMATE_ROLE, ESTIMATE_ROLE, lamAreaEstimateRole::UNUSED);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamHazardAreaBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        lamHazardAreaBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<lamHazardArea<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, lamHazardArea::VT_NOTICE,"NOTICE");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for lamHazardArea<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("lamHazardArea");
+        ds.field("NOTICE", &self.NOTICE());
+        ds.field("MATCH_BASIS", &self.MATCH_BASIS());
+        ds.field("MATCHED_TERMS", &self.MATCHED_TERMS());
+        ds.field("CONFIDENCE", &self.CONFIDENCE());
+        ds.field("BEARING_FROM_PAD_DEG", &self.BEARING_FROM_PAD_DEG());
+        ds.field("DISTANCE_FROM_PAD_M", &self.DISTANCE_FROM_PAD_M());
+        ds.field("NOTICE_STATE", &self.NOTICE_STATE());
+        ds.field("BRANCH_KIND", &self.BRANCH_KIND());
+        ds.field("BRANCH_ID", &self.BRANCH_ID());
+        ds.field("ESTIMATE_ROLE", &self.ESTIMATE_ROLE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct lamHazardAreaT {
+    pub NOTICE: alloc::boxed::Box<AVLT>,
+    pub MATCH_BASIS: Option<alloc::vec::Vec<lamHazardMatchBasis>>,
+    pub MATCHED_TERMS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub CONFIDENCE: f64,
+    pub BEARING_FROM_PAD_DEG: f64,
+    pub DISTANCE_FROM_PAD_M: f64,
+    pub NOTICE_STATE: lamNoticeState,
+    pub BRANCH_KIND: lamBranchKind,
+    pub BRANCH_ID: Option<alloc::string::String>,
+    pub ESTIMATE_ROLE: lamAreaEstimateRole,
+}
+
+impl Default for lamHazardAreaT {
+    fn default() -> Self {
+        Self {
+            NOTICE: Default::default(),
+            MATCH_BASIS: None,
+            MATCHED_TERMS: None,
+            CONFIDENCE: f64::NAN,
+            BEARING_FROM_PAD_DEG: f64::NAN,
+            DISTANCE_FROM_PAD_M: f64::NAN,
+            NOTICE_STATE: lamNoticeState::UNSPECIFIED,
+            BRANCH_KIND: lamBranchKind::UNSPECIFIED,
+            BRANCH_ID: None,
+            ESTIMATE_ROLE: lamAreaEstimateRole::UNUSED,
+        }
+    }
+}
+
+impl lamHazardAreaT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<lamHazardArea<'b>> {
+        let NOTICE = Some({
+            let x = &self.NOTICE;
+            x.pack(_fbb)
+        });
+        let MATCH_BASIS = self.MATCH_BASIS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let MATCHED_TERMS = self.MATCHED_TERMS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let CONFIDENCE = self.CONFIDENCE;
+        let BEARING_FROM_PAD_DEG = self.BEARING_FROM_PAD_DEG;
+        let DISTANCE_FROM_PAD_M = self.DISTANCE_FROM_PAD_M;
+        let NOTICE_STATE = self.NOTICE_STATE;
+        let BRANCH_KIND = self.BRANCH_KIND;
+        let BRANCH_ID = self.BRANCH_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ESTIMATE_ROLE = self.ESTIMATE_ROLE;
+        lamHazardArea::create(_fbb, &lamHazardAreaArgs{
+            NOTICE,
+            MATCH_BASIS,
+            MATCHED_TERMS,
+            CONFIDENCE,
+            BEARING_FROM_PAD_DEG,
+            DISTANCE_FROM_PAD_M,
+            NOTICE_STATE,
+            BRANCH_KIND,
+            BRANCH_ID,
+            ESTIMATE_ROLE,
+        })
+    }
+}
+
+pub enum lamTrajectoryBranchOffset {}
+
+/// A path of the flight other than the ascent in the LAM's top-level samples,
+/// such as a booster's return or an upper stage's disposal. Sample arrays are
+/// parallel, one entry per sample, with the conventions of the top-level
+/// arrays of the same names.
+#[derive(Copy, Clone, PartialEq)]
+pub struct lamTrajectoryBranch<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamTrajectoryBranch<'a> {
+    type Inner = lamTrajectoryBranch<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> lamTrajectoryBranch<'a> {
+    pub const VT_BRANCH_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_TIME_FROM_LAUNCH_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_LATITUDE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ALTITUDE_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_TRAJECTORY_OEM: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        lamTrajectoryBranch { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args lamTrajectoryBranchArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<lamTrajectoryBranch<'bldr>> {
+        let mut builder = lamTrajectoryBranchBuilder::new(_fbb);
+        if let Some(x) = args.TRAJECTORY_OEM { builder.add_TRAJECTORY_OEM(x); }
+        if let Some(x) = args.ALTITUDE_M { builder.add_ALTITUDE_M(x); }
+        if let Some(x) = args.LONGITUDE_DEG { builder.add_LONGITUDE_DEG(x); }
+        if let Some(x) = args.LATITUDE_DEG { builder.add_LATITUDE_DEG(x); }
+        if let Some(x) = args.TIME_FROM_LAUNCH_S { builder.add_TIME_FROM_LAUNCH_S(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        if let Some(x) = args.BRANCH_ID { builder.add_BRANCH_ID(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> lamTrajectoryBranchT {
+        let BRANCH_ID = {
+            let x = self.BRANCH_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let KIND = self.KIND();
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TIME_FROM_LAUNCH_S = self.TIME_FROM_LAUNCH_S().map(|x| {
+            x.into_iter().collect()
+        });
+        let LATITUDE_DEG = self.LATITUDE_DEG().map(|x| {
+            x.into_iter().collect()
+        });
+        let LONGITUDE_DEG = self.LONGITUDE_DEG().map(|x| {
+            x.into_iter().collect()
+        });
+        let ALTITUDE_M = self.ALTITUDE_M().map(|x| {
+            x.into_iter().collect()
+        });
+        let TRAJECTORY_OEM = self.TRAJECTORY_OEM().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        lamTrajectoryBranchT {
+            BRANCH_ID,
+            KIND,
+            NAME,
+            TIME_FROM_LAUNCH_S,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            ALTITUDE_M,
+            TRAJECTORY_OEM,
+        }
+    }
+
+    /// Identifier of the branch, unique within this LAM.
+    #[inline]
+    pub fn BRANCH_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamTrajectoryBranch::VT_BRANCH_ID, None).unwrap()}
+    }
+
+    /// What the branch is.
+    #[inline]
+    pub fn KIND(&self) -> lamBranchKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamBranchKind>(lamTrajectoryBranch::VT_KIND, Some(lamBranchKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Name of the branch as shown, e.g. "Booster landing, droneship". Present
+    /// when KIND is OTHER.
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamTrajectoryBranch::VT_NAME, None)}
+    }
+
+    /// Time from launch samples in seconds.
+    #[inline]
+    pub fn TIME_FROM_LAUNCH_S(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(lamTrajectoryBranch::VT_TIME_FROM_LAUNCH_S, None)}
+    }
+
+    /// Geodetic latitude samples in degrees.
+    #[inline]
+    pub fn LATITUDE_DEG(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(lamTrajectoryBranch::VT_LATITUDE_DEG, None)}
+    }
+
+    /// Geodetic longitude samples in degrees.
+    #[inline]
+    pub fn LONGITUDE_DEG(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(lamTrajectoryBranch::VT_LONGITUDE_DEG, None)}
+    }
+
+    /// Altitude samples in meters.
+    #[inline]
+    pub fn ALTITUDE_M(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(lamTrajectoryBranch::VT_ALTITUDE_M, None)}
+    }
+
+    /// Ephemeris of the branch.
+    #[inline]
+    pub fn TRAJECTORY_OEM(&self) -> Option<OEM<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OEM>>(lamTrajectoryBranch::VT_TRAJECTORY_OEM, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for lamTrajectoryBranch<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_ID", Self::VT_BRANCH_ID, true)?
+            .visit_field::<lamBranchKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("TIME_FROM_LAUNCH_S", Self::VT_TIME_FROM_LAUNCH_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("LATITUDE_DEG", Self::VT_LATITUDE_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("ALTITUDE_M", Self::VT_ALTITUDE_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OEM>>("TRAJECTORY_OEM", Self::VT_TRAJECTORY_OEM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct lamTrajectoryBranchArgs<'a> {
+    pub BRANCH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: lamBranchKind,
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TIME_FROM_LAUNCH_S: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub LATITUDE_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub LONGITUDE_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub ALTITUDE_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub TRAJECTORY_OEM: Option<::flatbuffers::WIPOffset<OEM<'a>>>,
+}
+
+impl<'a> Default for lamTrajectoryBranchArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        lamTrajectoryBranchArgs {
+            BRANCH_ID: None, // required field
+            KIND: lamBranchKind::UNSPECIFIED,
+            NAME: None,
+            TIME_FROM_LAUNCH_S: None,
+            LATITUDE_DEG: None,
+            LONGITUDE_DEG: None,
+            ALTITUDE_M: None,
+            TRAJECTORY_OEM: None,
+        }
+    }
+}
+
+pub struct lamTrajectoryBranchBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamTrajectoryBranchBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BRANCH_ID(&mut self, BRANCH_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_BRANCH_ID, BRANCH_ID);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: lamBranchKind) {
+        self.fbb_.push_slot::<lamBranchKind>(lamTrajectoryBranch::VT_KIND, KIND, lamBranchKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_TIME_FROM_LAUNCH_S(&mut self, TIME_FROM_LAUNCH_S: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_TIME_FROM_LAUNCH_S, TIME_FROM_LAUNCH_S);
+    }
+
+    #[inline]
+    pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_LATITUDE_DEG, LATITUDE_DEG);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_LONGITUDE_DEG, LONGITUDE_DEG);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_M(&mut self, ALTITUDE_M: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_ALTITUDE_M, ALTITUDE_M);
+    }
+
+    #[inline]
+    pub fn add_TRAJECTORY_OEM(&mut self, TRAJECTORY_OEM: ::flatbuffers::WIPOffset<OEM<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OEM>>(lamTrajectoryBranch::VT_TRAJECTORY_OEM, TRAJECTORY_OEM);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamTrajectoryBranchBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        lamTrajectoryBranchBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<lamTrajectoryBranch<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, lamTrajectoryBranch::VT_BRANCH_ID,"BRANCH_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for lamTrajectoryBranch<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("lamTrajectoryBranch");
+        ds.field("BRANCH_ID", &self.BRANCH_ID());
+        ds.field("KIND", &self.KIND());
+        ds.field("NAME", &self.NAME());
+        ds.field("TIME_FROM_LAUNCH_S", &self.TIME_FROM_LAUNCH_S());
+        ds.field("LATITUDE_DEG", &self.LATITUDE_DEG());
+        ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
+        ds.field("ALTITUDE_M", &self.ALTITUDE_M());
+        ds.field("TRAJECTORY_OEM", &self.TRAJECTORY_OEM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct lamTrajectoryBranchT {
+    pub BRANCH_ID: alloc::string::String,
+    pub KIND: lamBranchKind,
+    pub NAME: Option<alloc::string::String>,
+    pub TIME_FROM_LAUNCH_S: Option<alloc::vec::Vec<f64>>,
+    pub LATITUDE_DEG: Option<alloc::vec::Vec<f64>>,
+    pub LONGITUDE_DEG: Option<alloc::vec::Vec<f64>>,
+    pub ALTITUDE_M: Option<alloc::vec::Vec<f64>>,
+    pub TRAJECTORY_OEM: Option<alloc::boxed::Box<OEMT>>,
+}
+
+impl Default for lamTrajectoryBranchT {
+    fn default() -> Self {
+        Self {
+            BRANCH_ID: alloc::string::ToString::to_string(""),
+            KIND: lamBranchKind::UNSPECIFIED,
+            NAME: None,
+            TIME_FROM_LAUNCH_S: None,
+            LATITUDE_DEG: None,
+            LONGITUDE_DEG: None,
+            ALTITUDE_M: None,
+            TRAJECTORY_OEM: None,
+        }
+    }
+}
+
+impl lamTrajectoryBranchT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<lamTrajectoryBranch<'b>> {
+        let BRANCH_ID = Some({
+            let x = &self.BRANCH_ID;
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TIME_FROM_LAUNCH_S = self.TIME_FROM_LAUNCH_S.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let LATITUDE_DEG = self.LATITUDE_DEG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let LONGITUDE_DEG = self.LONGITUDE_DEG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let ALTITUDE_M = self.ALTITUDE_M.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let TRAJECTORY_OEM = self.TRAJECTORY_OEM.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        lamTrajectoryBranch::create(_fbb, &lamTrajectoryBranchArgs{
+            BRANCH_ID,
+            KIND,
+            NAME,
+            TIME_FROM_LAUNCH_S,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            ALTITUDE_M,
+            TRAJECTORY_OEM,
+        })
+    }
+}
+
+pub enum lamAzimuthFitOffset {}
+
+/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// FITTED, by least squares on their cross-track distances from the ground
+/// track on the rotating Earth.
+#[derive(Copy, Clone, PartialEq)]
+pub struct lamAzimuthFit<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamAzimuthFit<'a> {
+    type Inner = lamAzimuthFit<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> lamAzimuthFit<'a> {
+    pub const VT_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_AZIMUTH_UNCERTAINTY_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RMS_CROSS_TRACK_RESIDUAL_M: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        lamAzimuthFit { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args lamAzimuthFitArgs
+    ) -> ::flatbuffers::WIPOffset<lamAzimuthFit<'bldr>> {
+        let mut builder = lamAzimuthFitBuilder::new(_fbb);
+        builder.add_RMS_CROSS_TRACK_RESIDUAL_M(args.RMS_CROSS_TRACK_RESIDUAL_M);
+        builder.add_AZIMUTH_UNCERTAINTY_DEG(args.AZIMUTH_UNCERTAINTY_DEG);
+        builder.add_AZIMUTH_DEG(args.AZIMUTH_DEG);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> lamAzimuthFitT {
+        let AZIMUTH_DEG = self.AZIMUTH_DEG();
+        let AZIMUTH_UNCERTAINTY_DEG = self.AZIMUTH_UNCERTAINTY_DEG();
+        let RMS_CROSS_TRACK_RESIDUAL_M = self.RMS_CROSS_TRACK_RESIDUAL_M();
+        lamAzimuthFitT {
+            AZIMUTH_DEG,
+            AZIMUTH_UNCERTAINTY_DEG,
+            RMS_CROSS_TRACK_RESIDUAL_M,
+        }
+    }
+
+    /// Earth-relative launch azimuth at the pad, in degrees clockwise from true
+    /// north, [0, 360). NaN when unstated.
+    #[inline]
+    pub fn AZIMUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamAzimuthFit::VT_AZIMUTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
+    #[inline]
+    pub fn AZIMUTH_UNCERTAINTY_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamAzimuthFit::VT_AZIMUTH_UNCERTAINTY_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Root mean square of the fitted areas' cross-track residuals, with the
+    /// fit's weights, in meters. NaN when unstated.
+    #[inline]
+    pub fn RMS_CROSS_TRACK_RESIDUAL_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamAzimuthFit::VT_RMS_CROSS_TRACK_RESIDUAL_M, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for lamAzimuthFit<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("AZIMUTH_DEG", Self::VT_AZIMUTH_DEG, false)?
+            .visit_field::<f64>("AZIMUTH_UNCERTAINTY_DEG", Self::VT_AZIMUTH_UNCERTAINTY_DEG, false)?
+            .visit_field::<f64>("RMS_CROSS_TRACK_RESIDUAL_M", Self::VT_RMS_CROSS_TRACK_RESIDUAL_M, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct lamAzimuthFitArgs {
+    pub AZIMUTH_DEG: f64,
+    pub AZIMUTH_UNCERTAINTY_DEG: f64,
+    pub RMS_CROSS_TRACK_RESIDUAL_M: f64,
+}
+
+impl<'a> Default for lamAzimuthFitArgs {
+    #[inline]
+    fn default() -> Self {
+        lamAzimuthFitArgs {
+            AZIMUTH_DEG: f64::NAN,
+            AZIMUTH_UNCERTAINTY_DEG: f64::NAN,
+            RMS_CROSS_TRACK_RESIDUAL_M: f64::NAN,
+        }
+    }
+}
+
+pub struct lamAzimuthFitBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamAzimuthFitBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_AZIMUTH_DEG(&mut self, AZIMUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamAzimuthFit::VT_AZIMUTH_DEG, AZIMUTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_UNCERTAINTY_DEG(&mut self, AZIMUTH_UNCERTAINTY_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamAzimuthFit::VT_AZIMUTH_UNCERTAINTY_DEG, AZIMUTH_UNCERTAINTY_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RMS_CROSS_TRACK_RESIDUAL_M(&mut self, RMS_CROSS_TRACK_RESIDUAL_M: f64) {
+        self.fbb_.push_slot::<f64>(lamAzimuthFit::VT_RMS_CROSS_TRACK_RESIDUAL_M, RMS_CROSS_TRACK_RESIDUAL_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamAzimuthFitBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        lamAzimuthFitBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<lamAzimuthFit<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for lamAzimuthFit<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("lamAzimuthFit");
+        ds.field("AZIMUTH_DEG", &self.AZIMUTH_DEG());
+        ds.field("AZIMUTH_UNCERTAINTY_DEG", &self.AZIMUTH_UNCERTAINTY_DEG());
+        ds.field("RMS_CROSS_TRACK_RESIDUAL_M", &self.RMS_CROSS_TRACK_RESIDUAL_M());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct lamAzimuthFitT {
+    pub AZIMUTH_DEG: f64,
+    pub AZIMUTH_UNCERTAINTY_DEG: f64,
+    pub RMS_CROSS_TRACK_RESIDUAL_M: f64,
+}
+
+impl Default for lamAzimuthFitT {
+    fn default() -> Self {
+        Self {
+            AZIMUTH_DEG: f64::NAN,
+            AZIMUTH_UNCERTAINTY_DEG: f64::NAN,
+            RMS_CROSS_TRACK_RESIDUAL_M: f64::NAN,
+        }
+    }
+}
+
+impl lamAzimuthFitT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<lamAzimuthFit<'b>> {
+        let AZIMUTH_DEG = self.AZIMUTH_DEG;
+        let AZIMUTH_UNCERTAINTY_DEG = self.AZIMUTH_UNCERTAINTY_DEG;
+        let RMS_CROSS_TRACK_RESIDUAL_M = self.RMS_CROSS_TRACK_RESIDUAL_M;
+        lamAzimuthFit::create(_fbb, &lamAzimuthFitArgs{
+            AZIMUTH_DEG,
+            AZIMUTH_UNCERTAINTY_DEG,
+            RMS_CROSS_TRACK_RESIDUAL_M,
+        })
+    }
+}
+
 pub enum LAMOffset {}
 
 /// Launch Ascent Message
@@ -2284,6 +3722,9 @@ impl<'a> LAM<'a> {
     pub const VT_INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: ::flatbuffers::VOffsetT = 126;
     pub const VT_INSTANTANEOUS_APOAPSIS_ALTITUDE_M: ::flatbuffers::VOffsetT = 128;
     pub const VT_IN_PLANE_LIFTOFF_EPOCHS: ::flatbuffers::VOffsetT = 130;
+    pub const VT_HAZARD_AREAS: ::flatbuffers::VOffsetT = 132;
+    pub const VT_BRANCHES: ::flatbuffers::VOffsetT = 134;
+    pub const VT_AZIMUTH_FIT: ::flatbuffers::VOffsetT = 136;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2303,6 +3744,9 @@ impl<'a> LAM<'a> {
         builder.add_MAX_HEAT_FLUX_W_PER_M2(args.MAX_HEAT_FLUX_W_PER_M2);
         builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
         builder.add_STEP_SIZE(args.STEP_SIZE);
+        if let Some(x) = args.AZIMUTH_FIT { builder.add_AZIMUTH_FIT(x); }
+        if let Some(x) = args.BRANCHES { builder.add_BRANCHES(x); }
+        if let Some(x) = args.HAZARD_AREAS { builder.add_HAZARD_AREAS(x); }
         if let Some(x) = args.IN_PLANE_LIFTOFF_EPOCHS { builder.add_IN_PLANE_LIFTOFF_EPOCHS(x); }
         if let Some(x) = args.INSTANTANEOUS_APOAPSIS_ALTITUDE_M { builder.add_INSTANTANEOUS_APOAPSIS_ALTITUDE_M(x); }
         if let Some(x) = args.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M { builder.add_INSTANTANEOUS_PERIAPSIS_ALTITUDE_M(x); }
@@ -2534,6 +3978,15 @@ impl<'a> LAM<'a> {
         let IN_PLANE_LIFTOFF_EPOCHS = self.IN_PLANE_LIFTOFF_EPOCHS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let HAZARD_AREAS = self.HAZARD_AREAS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let BRANCHES = self.BRANCHES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let AZIMUTH_FIT = self.AZIMUTH_FIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         LAMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -2599,6 +4052,9 @@ impl<'a> LAM<'a> {
             INSTANTANEOUS_PERIAPSIS_ALTITUDE_M,
             INSTANTANEOUS_APOAPSIS_ALTITUDE_M,
             IN_PLANE_LIFTOFF_EPOCHS,
+            HAZARD_AREAS,
+            BRANCHES,
+            AZIMUTH_FIT,
         }
     }
 
@@ -3177,6 +4633,34 @@ impl<'a> LAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(LAM::VT_IN_PLANE_LIFTOFF_EPOCHS, None)}
     }
+
+    /// Hazard notices linked to this launch, with the evidence for each link.
+    #[inline]
+    pub fn HAZARD_AREAS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardArea<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardArea>>>>(LAM::VT_HAZARD_AREAS, None)}
+    }
+
+    /// Paths of the flight other than the ascent in the top-level samples.
+    #[inline]
+    pub fn BRANCHES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch>>>>(LAM::VT_BRANCHES, None)}
+    }
+
+    /// Launch azimuth fitted to the hazard areas. Present when
+    /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+    #[inline]
+    pub fn AZIMUTH_FIT(&self) -> Option<lamAzimuthFit<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<lamAzimuthFit>>(LAM::VT_AZIMUTH_FIT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LAM<'_> {
@@ -3249,6 +4733,9 @@ impl ::flatbuffers::Verifiable for LAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("INSTANTANEOUS_PERIAPSIS_ALTITUDE_M", Self::VT_INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("INSTANTANEOUS_APOAPSIS_ALTITUDE_M", Self::VT_INSTANTANEOUS_APOAPSIS_ALTITUDE_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("IN_PLANE_LIFTOFF_EPOCHS", Self::VT_IN_PLANE_LIFTOFF_EPOCHS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamHazardArea>>>>("HAZARD_AREAS", Self::VT_HAZARD_AREAS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch>>>>("BRANCHES", Self::VT_BRANCHES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<lamAzimuthFit>>("AZIMUTH_FIT", Self::VT_AZIMUTH_FIT, false)?
             .finish();
         Ok(())
     }
@@ -3319,6 +4806,9 @@ pub struct LAMArgs<'a> {
     pub INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub INSTANTANEOUS_APOAPSIS_ALTITUDE_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub IN_PLANE_LIFTOFF_EPOCHS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub HAZARD_AREAS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardArea<'a>>>>>,
+    pub BRANCHES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch<'a>>>>>,
+    pub AZIMUTH_FIT: Option<::flatbuffers::WIPOffset<lamAzimuthFit<'a>>>,
 }
 
 impl<'a> Default for LAMArgs<'a> {
@@ -3389,6 +4879,9 @@ impl<'a> Default for LAMArgs<'a> {
             INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: None,
             INSTANTANEOUS_APOAPSIS_ALTITUDE_M: None,
             IN_PLANE_LIFTOFF_EPOCHS: None,
+            HAZARD_AREAS: None,
+            BRANCHES: None,
+            AZIMUTH_FIT: None,
         }
     }
 }
@@ -3720,6 +5213,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_HAZARD_AREAS(&mut self, HAZARD_AREAS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<lamHazardArea<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_HAZARD_AREAS, HAZARD_AREAS);
+    }
+
+    #[inline]
+    pub fn add_BRANCHES(&mut self, BRANCHES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_BRANCHES, BRANCHES);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_FIT(&mut self, AZIMUTH_FIT: ::flatbuffers::WIPOffset<lamAzimuthFit<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<lamAzimuthFit>>(LAM::VT_AZIMUTH_FIT, AZIMUTH_FIT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LAMBuilder {
@@ -3802,6 +5310,9 @@ impl ::core::fmt::Debug for LAM<'_> {
         ds.field("INSTANTANEOUS_PERIAPSIS_ALTITUDE_M", &self.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M());
         ds.field("INSTANTANEOUS_APOAPSIS_ALTITUDE_M", &self.INSTANTANEOUS_APOAPSIS_ALTITUDE_M());
         ds.field("IN_PLANE_LIFTOFF_EPOCHS", &self.IN_PLANE_LIFTOFF_EPOCHS());
+        ds.field("HAZARD_AREAS", &self.HAZARD_AREAS());
+        ds.field("BRANCHES", &self.BRANCHES());
+        ds.field("AZIMUTH_FIT", &self.AZIMUTH_FIT());
         ds.finish()
     }
 }
@@ -3873,6 +5384,9 @@ pub struct LAMT {
     pub INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: Option<alloc::vec::Vec<f64>>,
     pub INSTANTANEOUS_APOAPSIS_ALTITUDE_M: Option<alloc::vec::Vec<f64>>,
     pub IN_PLANE_LIFTOFF_EPOCHS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub HAZARD_AREAS: Option<alloc::vec::Vec<lamHazardAreaT>>,
+    pub BRANCHES: Option<alloc::vec::Vec<lamTrajectoryBranchT>>,
+    pub AZIMUTH_FIT: Option<alloc::boxed::Box<lamAzimuthFitT>>,
 }
 
 impl Default for LAMT {
@@ -3942,6 +5456,9 @@ impl Default for LAMT {
             INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: None,
             INSTANTANEOUS_APOAPSIS_ALTITUDE_M: None,
             IN_PLANE_LIFTOFF_EPOCHS: None,
+            HAZARD_AREAS: None,
+            BRANCHES: None,
+            AZIMUTH_FIT: None,
         }
     }
 }
@@ -4121,6 +5638,15 @@ impl LAMT {
         let IN_PLANE_LIFTOFF_EPOCHS = self.IN_PLANE_LIFTOFF_EPOCHS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let HAZARD_AREAS = self.HAZARD_AREAS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let BRANCHES = self.BRANCHES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let AZIMUTH_FIT = self.AZIMUTH_FIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         LAM::create(_fbb, &LAMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -4186,6 +5712,9 @@ impl LAMT {
             INSTANTANEOUS_PERIAPSIS_ALTITUDE_M,
             INSTANTANEOUS_APOAPSIS_ALTITUDE_M,
             IN_PLANE_LIFTOFF_EPOCHS,
+            HAZARD_AREAS,
+            BRANCHES,
+            AZIMUTH_FIT,
         })
     }
 }

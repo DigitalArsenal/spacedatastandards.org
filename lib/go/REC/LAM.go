@@ -1686,8 +1686,95 @@ func (rcv *LAM) InPlaneLiftoffEpochsLength() int {
 }
 
 /// Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane.
+/// Hazard notices linked to this launch, with the evidence for each link.
+func (rcv *LAM) HAZARD_AREAS(obj *lamHazardArea, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(132))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(lamHazardArea)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LAM) HazardAreas(obj *lamHazardArea, j int) bool {
+	return rcv.HAZARD_AREAS(obj, j)
+}
+
+func (rcv *LAM) HAZARD_AREASLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(132))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LAM) HazardAreasLength() int {
+	return rcv.HAZARD_AREASLength()
+}
+
+/// Hazard notices linked to this launch, with the evidence for each link.
+/// Paths of the flight other than the ascent in the top-level samples.
+func (rcv *LAM) BRANCHES(obj *lamTrajectoryBranch, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(134))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(lamTrajectoryBranch)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LAM) Branches(obj *lamTrajectoryBranch, j int) bool {
+	return rcv.BRANCHES(obj, j)
+}
+
+func (rcv *LAM) BRANCHESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(134))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LAM) BranchesLength() int {
+	return rcv.BRANCHESLength()
+}
+
+/// Paths of the flight other than the ascent in the top-level samples.
+/// Launch azimuth fitted to the hazard areas. Present when
+/// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+func (rcv *LAM) AZIMUTH_FIT(obj *lamAzimuthFit) *lamAzimuthFit {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(136))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(lamAzimuthFit)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *LAM) AzimuthFit(obj *lamAzimuthFit) *lamAzimuthFit {
+	return rcv.AZIMUTH_FIT(obj)
+}
+
+/// Launch azimuth fitted to the hazard areas. Present when
+/// TRAJECTORY_SOURCE is HAZARD_NOTICES.
 func LAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(64)
+	builder.StartObject(67)
 }
 func LAMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -2228,6 +2315,36 @@ func LAMStartIN_PLANE_LIFTOFF_EPOCHSVector(builder *flatbuffers.Builder, numElem
 }
 func LAMStartInPlaneLiftoffEpochsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return LAMStartIN_PLANE_LIFTOFF_EPOCHSVector(builder, numElems)
+}
+func LAMAddHAZARD_AREAS(builder *flatbuffers.Builder, HAZARD_AREAS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(64, flatbuffers.UOffsetT(HAZARD_AREAS), 0)
+}
+func LAMAddHazardAreas(builder *flatbuffers.Builder, HAZARD_AREAS flatbuffers.UOffsetT) {
+	LAMAddHAZARD_AREAS(builder, HAZARD_AREAS)
+}
+func LAMStartHAZARD_AREASVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LAMStartHazardAreasVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LAMStartHAZARD_AREASVector(builder, numElems)
+}
+func LAMAddBRANCHES(builder *flatbuffers.Builder, BRANCHES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(65, flatbuffers.UOffsetT(BRANCHES), 0)
+}
+func LAMAddBranches(builder *flatbuffers.Builder, BRANCHES flatbuffers.UOffsetT) {
+	LAMAddBRANCHES(builder, BRANCHES)
+}
+func LAMStartBRANCHESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LAMStartBranchesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LAMStartBRANCHESVector(builder, numElems)
+}
+func LAMAddAZIMUTH_FIT(builder *flatbuffers.Builder, AZIMUTH_FIT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(66, flatbuffers.UOffsetT(AZIMUTH_FIT), 0)
+}
+func LAMAddAzimuthFit(builder *flatbuffers.Builder, AZIMUTH_FIT flatbuffers.UOffsetT) {
+	LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
 }
 func LAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

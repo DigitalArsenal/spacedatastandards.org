@@ -450,6 +450,28 @@ public final class LAM extends com.google.flatbuffers.Table {
   public int IN_PLANE_LIFTOFF_EPOCHSLength() { int o = __offset(130); return o != 0 ? __vector_len(o) : 0; }
   public StringVector inPlaneLiftoffEpochsVector() { return inPlaneLiftoffEpochsVector(new StringVector()); }
   public StringVector inPlaneLiftoffEpochsVector(StringVector obj) { int o = __offset(130); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Hazard notices linked to this launch, with the evidence for each link.
+   */
+  public lamHazardArea HAZARD_AREAS(int j) { return HAZARD_AREAS(new lamHazardArea(), j); }
+  public lamHazardArea HAZARD_AREAS(lamHazardArea obj, int j) { int o = __offset(132); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int HAZARD_AREASLength() { int o = __offset(132); return o != 0 ? __vector_len(o) : 0; }
+  public lamHazardArea.Vector hazardAreasVector() { return hazardAreasVector(new lamHazardArea.Vector()); }
+  public lamHazardArea.Vector hazardAreasVector(lamHazardArea.Vector obj) { int o = __offset(132); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Paths of the flight other than the ascent in the top-level samples.
+   */
+  public lamTrajectoryBranch BRANCHES(int j) { return BRANCHES(new lamTrajectoryBranch(), j); }
+  public lamTrajectoryBranch BRANCHES(lamTrajectoryBranch obj, int j) { int o = __offset(134); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int BRANCHESLength() { int o = __offset(134); return o != 0 ? __vector_len(o) : 0; }
+  public lamTrajectoryBranch.Vector branchesVector() { return branchesVector(new lamTrajectoryBranch.Vector()); }
+  public lamTrajectoryBranch.Vector branchesVector(lamTrajectoryBranch.Vector obj) { int o = __offset(134); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Launch azimuth fitted to the hazard areas. Present when
+   * TRAJECTORY_SOURCE is HAZARD_NOTICES.
+   */
+  public lamAzimuthFit AZIMUTH_FIT() { return AZIMUTH_FIT(new lamAzimuthFit()); }
+  public lamAzimuthFit AZIMUTH_FIT(lamAzimuthFit obj) { int o = __offset(136); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createLAM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -515,8 +537,11 @@ public final class LAM extends com.google.flatbuffers.Table {
       int INSERTIONOffset,
       int INSTANTANEOUS_PERIAPSIS_ALTITUDE_MOffset,
       int INSTANTANEOUS_APOAPSIS_ALTITUDE_MOffset,
-      int IN_PLANE_LIFTOFF_EPOCHSOffset) {
-    builder.startTable(64);
+      int IN_PLANE_LIFTOFF_EPOCHSOffset,
+      int HAZARD_AREASOffset,
+      int BRANCHESOffset,
+      int AZIMUTH_FITOffset) {
+    builder.startTable(67);
     LAM.addPayloadInjectionErrorMPerS(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.addInclinationDeg(builder, INCLINATION_DEG);
     LAM.addPeriapsisM(builder, PERIAPSIS_M);
@@ -524,6 +549,9 @@ public final class LAM extends com.google.flatbuffers.Table {
     LAM.addMaxHeatFluxWPerM2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.addStepSize(builder, STEP_SIZE);
+    LAM.addAzimuthFit(builder, AZIMUTH_FITOffset);
+    LAM.addBranches(builder, BRANCHESOffset);
+    LAM.addHazardAreas(builder, HAZARD_AREASOffset);
     LAM.addInPlaneLiftoffEpochs(builder, IN_PLANE_LIFTOFF_EPOCHSOffset);
     LAM.addInstantaneousApoapsisAltitudeM(builder, INSTANTANEOUS_APOAPSIS_ALTITUDE_MOffset);
     LAM.addInstantaneousPeriapsisAltitudeM(builder, INSTANTANEOUS_PERIAPSIS_ALTITUDE_MOffset);
@@ -584,7 +612,7 @@ public final class LAM extends com.google.flatbuffers.Table {
     return LAM.endLAM(builder);
   }
 
-  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(64); }
+  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(67); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -701,6 +729,13 @@ public final class LAM extends com.google.flatbuffers.Table {
   public static void addInPlaneLiftoffEpochs(FlatBufferBuilder builder, int IN_PLANE_LIFTOFF_EPOCHSOffset) { builder.addOffset(63, IN_PLANE_LIFTOFF_EPOCHSOffset, 0); }
   public static int createInPlaneLiftoffEpochsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startInPlaneLiftoffEpochsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addHazardAreas(FlatBufferBuilder builder, int HAZARD_AREASOffset) { builder.addOffset(64, HAZARD_AREASOffset, 0); }
+  public static int createHazardAreasVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startHazardAreasVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBranches(FlatBufferBuilder builder, int BRANCHESOffset) { builder.addOffset(65, BRANCHESOffset, 0); }
+  public static int createBranchesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startBranchesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAzimuthFit(FlatBufferBuilder builder, int AZIMUTH_FITOffset) { builder.addOffset(66, AZIMUTH_FITOffset, 0); }
   public static int endLAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -14,6 +14,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
              "Non-compatible flatbuffers version included");
 
 #include "../ATM/main_generated.h"
+#include "../AVL/main_generated.h"
 #include "../BOV/main_generated.h"
 #include "../HFC/main_generated.h"
 #include "../LDM/main_generated.h"
@@ -35,6 +36,15 @@ struct lamTargetOrbitBuilder;
 
 struct lamInsertionOrbit;
 struct lamInsertionOrbitBuilder;
+
+struct lamHazardArea;
+struct lamHazardAreaBuilder;
+
+struct lamTrajectoryBranch;
+struct lamTrajectoryBranchBuilder;
+
+struct lamAzimuthFit;
+struct lamAzimuthFitBuilder;
 
 struct LAM;
 struct LAMBuilder;
@@ -181,35 +191,41 @@ enum lamTrajectorySource : int8_t {
   lamTrajectorySource_TRACKING = 3,
   /// Produced by a physics simulation of the vehicle.
   lamTrajectorySource_SIMULATED = 4,
+  /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+  /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+  /// ascent.
+  lamTrajectorySource_HAZARD_NOTICES = 5,
   lamTrajectorySource_MIN = lamTrajectorySource_UNSPECIFIED,
-  lamTrajectorySource_MAX = lamTrajectorySource_SIMULATED
+  lamTrajectorySource_MAX = lamTrajectorySource_HAZARD_NOTICES
 };
 
-inline const lamTrajectorySource (&EnumValueslamTrajectorySource())[5] {
+inline const lamTrajectorySource (&EnumValueslamTrajectorySource())[6] {
   static const lamTrajectorySource values[] = {
     lamTrajectorySource_UNSPECIFIED,
     lamTrajectorySource_PROJECTED,
     lamTrajectorySource_TELEMETRY,
     lamTrajectorySource_TRACKING,
-    lamTrajectorySource_SIMULATED
+    lamTrajectorySource_SIMULATED,
+    lamTrajectorySource_HAZARD_NOTICES
   };
   return values;
 }
 
 inline const char * const *EnumNameslamTrajectorySource() {
-  static const char * const names[6] = {
+  static const char * const names[7] = {
     "UNSPECIFIED",
     "PROJECTED",
     "TELEMETRY",
     "TRACKING",
     "SIMULATED",
+    "HAZARD_NOTICES",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamelamTrajectorySource(lamTrajectorySource e) {
-  if (::flatbuffers::IsOutRange(e, lamTrajectorySource_UNSPECIFIED, lamTrajectorySource_SIMULATED)) return "";
+  if (::flatbuffers::IsOutRange(e, lamTrajectorySource_UNSPECIFIED, lamTrajectorySource_HAZARD_NOTICES)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamTrajectorySource()[index];
 }
@@ -248,6 +264,213 @@ inline const char *EnumNamelamSpeedReference(lamSpeedReference e) {
   if (::flatbuffers::IsOutRange(e, lamSpeedReference_UNSPECIFIED, lamSpeedReference_INERTIAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamSpeedReference()[index];
+}
+
+/// Why a hazard notice is linked to this launch. A link states every basis
+/// it rests on. Ordinals are wire values: append only; never reorder or reuse.
+enum lamHazardMatchBasis : int8_t {
+  /// Not a basis; never written.
+  lamHazardMatchBasis_UNSPECIFIED = 0,
+  /// The notice's VOLUME_TYPE is SPACE_OPERATIONS.
+  lamHazardMatchBasis_SPACE_OPERATIONS_TYPE = 1,
+  /// The notice text names space activity (a launch, rocket, space flight,
+  /// reentry or debris); the words matched are in MATCHED_TERMS.
+  lamHazardMatchBasis_SPACE_TERMS = 2,
+  /// The notice text names this launch's mission or vehicle, or the
+  /// operator's designator for it; the words matched are in MATCHED_TERMS.
+  lamHazardMatchBasis_NAME_IN_TEXT = 3,
+  /// The notice's period overlaps the launch window.
+  lamHazardMatchBasis_WINDOW_OVERLAP = 4,
+  /// The notice's period overlaps a backup day of the launch window and not
+  /// the primary window.
+  lamHazardMatchBasis_BACKUP_DAY_OVERLAP = 5,
+  /// The area lies at or near the launch pad.
+  lamHazardMatchBasis_NEAR_PAD = 6,
+  /// The area lies along the ascent bearing from the pad, within the
+  /// vehicle's reach.
+  lamHazardMatchBasis_ASCENT_BEARING = 7,
+  lamHazardMatchBasis_MIN = lamHazardMatchBasis_UNSPECIFIED,
+  lamHazardMatchBasis_MAX = lamHazardMatchBasis_ASCENT_BEARING
+};
+
+inline const lamHazardMatchBasis (&EnumValueslamHazardMatchBasis())[8] {
+  static const lamHazardMatchBasis values[] = {
+    lamHazardMatchBasis_UNSPECIFIED,
+    lamHazardMatchBasis_SPACE_OPERATIONS_TYPE,
+    lamHazardMatchBasis_SPACE_TERMS,
+    lamHazardMatchBasis_NAME_IN_TEXT,
+    lamHazardMatchBasis_WINDOW_OVERLAP,
+    lamHazardMatchBasis_BACKUP_DAY_OVERLAP,
+    lamHazardMatchBasis_NEAR_PAD,
+    lamHazardMatchBasis_ASCENT_BEARING
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamHazardMatchBasis() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "SPACE_OPERATIONS_TYPE",
+    "SPACE_TERMS",
+    "NAME_IN_TEXT",
+    "WINDOW_OVERLAP",
+    "BACKUP_DAY_OVERLAP",
+    "NEAR_PAD",
+    "ASCENT_BEARING",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamHazardMatchBasis(lamHazardMatchBasis e) {
+  if (::flatbuffers::IsOutRange(e, lamHazardMatchBasis_UNSPECIFIED, lamHazardMatchBasis_ASCENT_BEARING)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamHazardMatchBasis()[index];
+}
+
+/// Whether a linked notice still stands, judged against the other notices
+/// the link was made from. Ordinals are wire values: append only.
+enum lamNoticeState : int8_t {
+  /// Not stated.
+  lamNoticeState_UNSPECIFIED = 0,
+  /// No notice replaces or cancels it.
+  lamNoticeState_CURRENT = 1,
+  /// A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked
+  /// in its own entry.
+  lamNoticeState_SUPERSEDED = 2,
+  /// A CANCEL notice names it in SUPERSEDES_ID.
+  lamNoticeState_CANCELLED = 3,
+  lamNoticeState_MIN = lamNoticeState_UNSPECIFIED,
+  lamNoticeState_MAX = lamNoticeState_CANCELLED
+};
+
+inline const lamNoticeState (&EnumValueslamNoticeState())[4] {
+  static const lamNoticeState values[] = {
+    lamNoticeState_UNSPECIFIED,
+    lamNoticeState_CURRENT,
+    lamNoticeState_SUPERSEDED,
+    lamNoticeState_CANCELLED
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamNoticeState() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "CURRENT",
+    "SUPERSEDED",
+    "CANCELLED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamNoticeState(lamNoticeState e) {
+  if (::flatbuffers::IsOutRange(e, lamNoticeState_UNSPECIFIED, lamNoticeState_CANCELLED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamNoticeState()[index];
+}
+
+/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
+/// values: append only; never reorder or reuse.
+enum lamBranchKind : int8_t {
+  /// Not assigned.
+  lamBranchKind_UNSPECIFIED = 0,
+  /// The ascent from the pad to orbit insertion: the path of the LAM's
+  /// top-level samples. Used for hazard areas only; no branch has this kind.
+  lamBranchKind_ASCENT_CORRIDOR = 1,
+  /// A booster flying back to a landing zone or a droneship.
+  lamBranchKind_BOOSTER_RETURN = 2,
+  /// A spent booster or stage falling to the sea or ground unrecovered.
+  lamBranchKind_BOOSTER_DROP = 3,
+  /// Payload fairing halves falling or recovered.
+  lamBranchKind_FAIRING = 4,
+  /// The upper stage's deorbit and reentry after payload separation.
+  lamBranchKind_UPPER_STAGE_DISPOSAL = 5,
+  /// A reusable upper stage's reentry and its splashdown or landing.
+  lamBranchKind_SHIP_REENTRY = 6,
+  /// The orbit after insertion, propagated from INSERTION.
+  lamBranchKind_ESTIMATED_ORBIT = 7,
+  /// None of the above; the branch's NAME says what it is.
+  lamBranchKind_OTHER = 8,
+  lamBranchKind_MIN = lamBranchKind_UNSPECIFIED,
+  lamBranchKind_MAX = lamBranchKind_OTHER
+};
+
+inline const lamBranchKind (&EnumValueslamBranchKind())[9] {
+  static const lamBranchKind values[] = {
+    lamBranchKind_UNSPECIFIED,
+    lamBranchKind_ASCENT_CORRIDOR,
+    lamBranchKind_BOOSTER_RETURN,
+    lamBranchKind_BOOSTER_DROP,
+    lamBranchKind_FAIRING,
+    lamBranchKind_UPPER_STAGE_DISPOSAL,
+    lamBranchKind_SHIP_REENTRY,
+    lamBranchKind_ESTIMATED_ORBIT,
+    lamBranchKind_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamBranchKind() {
+  static const char * const names[10] = {
+    "UNSPECIFIED",
+    "ASCENT_CORRIDOR",
+    "BOOSTER_RETURN",
+    "BOOSTER_DROP",
+    "FAIRING",
+    "UPPER_STAGE_DISPOSAL",
+    "SHIP_REENTRY",
+    "ESTIMATED_ORBIT",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamBranchKind(lamBranchKind e) {
+  if (::flatbuffers::IsOutRange(e, lamBranchKind_UNSPECIFIED, lamBranchKind_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamBranchKind()[index];
+}
+
+/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
+/// wire values: append only.
+enum lamAreaEstimateRole : int8_t {
+  /// Not used, or no estimate on this LAM.
+  lamAreaEstimateRole_UNUSED = 0,
+  /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+  lamAreaEstimateRole_FITTED = 1,
+  /// The estimate was checked against this area after the fit; its
+  /// disagreement is carried in the INSERTION uncertainties.
+  lamAreaEstimateRole_CHECKED = 2,
+  lamAreaEstimateRole_MIN = lamAreaEstimateRole_UNUSED,
+  lamAreaEstimateRole_MAX = lamAreaEstimateRole_CHECKED
+};
+
+inline const lamAreaEstimateRole (&EnumValueslamAreaEstimateRole())[3] {
+  static const lamAreaEstimateRole values[] = {
+    lamAreaEstimateRole_UNUSED,
+    lamAreaEstimateRole_FITTED,
+    lamAreaEstimateRole_CHECKED
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamAreaEstimateRole() {
+  static const char * const names[4] = {
+    "UNUSED",
+    "FITTED",
+    "CHECKED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamAreaEstimateRole(lamAreaEstimateRole e) {
+  if (::flatbuffers::IsOutRange(e, lamAreaEstimateRole_UNUSED, lamAreaEstimateRole_CHECKED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamAreaEstimateRole()[index];
 }
 
 /// Launch-ascent event.
@@ -974,6 +1197,422 @@ inline ::flatbuffers::Offset<lamInsertionOrbit> CreatelamInsertionOrbitDirect(
       HAS_INCLINATION_UNCERTAINTY_DEG);
 }
 
+/// One hazard notice linked to this launch, with the evidence for the link.
+struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef lamHazardAreaBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NOTICE = 4,
+    VT_MATCH_BASIS = 6,
+    VT_MATCHED_TERMS = 8,
+    VT_CONFIDENCE = 10,
+    VT_BEARING_FROM_PAD_DEG = 12,
+    VT_DISTANCE_FROM_PAD_M = 14,
+    VT_NOTICE_STATE = 16,
+    VT_BRANCH_KIND = 18,
+    VT_BRANCH_ID = 20,
+    VT_ESTIMATE_ROLE = 22
+  };
+  /// The notice volume, as the notice source published it. Its ID, NOTAM_ID,
+  /// FIR and SOURCE identify the notice.
+  const AVL *NOTICE() const {
+    return GetPointer<const AVL *>(VT_NOTICE);
+  }
+  /// Every basis the link rests on.
+  const ::flatbuffers::Vector<int8_t> *MATCH_BASIS() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_MATCH_BASIS);
+  }
+  /// The words of the notice text the link matched, space terms and names,
+  /// as they appear in RAW_TEXT.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *MATCHED_TERMS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_MATCHED_TERMS);
+  }
+  /// Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
+  double CONFIDENCE() const {
+    return GetField<double>(VT_CONFIDENCE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  /// the centroid of the volume's outer rings, in degrees clockwise from true
+  /// north, [0, 360). NaN when unstated.
+  double BEARING_FROM_PAD_DEG() const {
+    return GetField<double>(VT_BEARING_FROM_PAD_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+  /// meters. NaN when unstated.
+  double DISTANCE_FROM_PAD_M() const {
+    return GetField<double>(VT_DISTANCE_FROM_PAD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Whether the notice still stands.
+  lamNoticeState NOTICE_STATE() const {
+    return static_cast<lamNoticeState>(GetField<int8_t>(VT_NOTICE_STATE, 0));
+  }
+  /// The part of the flight the area is assigned to.
+  lamBranchKind BRANCH_KIND() const {
+    return static_cast<lamBranchKind>(GetField<int8_t>(VT_BRANCH_KIND, 0));
+  }
+  /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
+  /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
+  /// estimated.
+  const ::flatbuffers::String *BRANCH_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_ID);
+  }
+  /// How the trajectory estimate used the area.
+  lamAreaEstimateRole ESTIMATE_ROLE() const {
+    return static_cast<lamAreaEstimateRole>(GetField<int8_t>(VT_ESTIMATE_ROLE, 0));
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_NOTICE) &&
+           verifier.VerifyTable(NOTICE()) &&
+           VerifyOffset(verifier, VT_MATCH_BASIS) &&
+           verifier.VerifyVector(MATCH_BASIS()) &&
+           VerifyOffset(verifier, VT_MATCHED_TERMS) &&
+           verifier.VerifyVector(MATCHED_TERMS()) &&
+           verifier.VerifyVectorOfStrings(MATCHED_TERMS()) &&
+           VerifyField<double>(verifier, VT_CONFIDENCE, 8) &&
+           VerifyField<double>(verifier, VT_BEARING_FROM_PAD_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DISTANCE_FROM_PAD_M, 8) &&
+           VerifyField<int8_t>(verifier, VT_NOTICE_STATE, 1) &&
+           VerifyField<int8_t>(verifier, VT_BRANCH_KIND, 1) &&
+           VerifyOffset(verifier, VT_BRANCH_ID) &&
+           verifier.VerifyString(BRANCH_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ESTIMATE_ROLE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct lamHazardAreaBuilder {
+  typedef lamHazardArea Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NOTICE(::flatbuffers::Offset<AVL> NOTICE) {
+    fbb_.AddOffset(lamHazardArea::VT_NOTICE, NOTICE);
+  }
+  void add_MATCH_BASIS(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> MATCH_BASIS) {
+    fbb_.AddOffset(lamHazardArea::VT_MATCH_BASIS, MATCH_BASIS);
+  }
+  void add_MATCHED_TERMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> MATCHED_TERMS) {
+    fbb_.AddOffset(lamHazardArea::VT_MATCHED_TERMS, MATCHED_TERMS);
+  }
+  void add_CONFIDENCE(double CONFIDENCE) {
+    fbb_.AddElement<double>(lamHazardArea::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BEARING_FROM_PAD_DEG(double BEARING_FROM_PAD_DEG) {
+    fbb_.AddElement<double>(lamHazardArea::VT_BEARING_FROM_PAD_DEG, BEARING_FROM_PAD_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DISTANCE_FROM_PAD_M(double DISTANCE_FROM_PAD_M) {
+    fbb_.AddElement<double>(lamHazardArea::VT_DISTANCE_FROM_PAD_M, DISTANCE_FROM_PAD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOTICE_STATE(lamNoticeState NOTICE_STATE) {
+    fbb_.AddElement<int8_t>(lamHazardArea::VT_NOTICE_STATE, static_cast<int8_t>(NOTICE_STATE), 0);
+  }
+  void add_BRANCH_KIND(lamBranchKind BRANCH_KIND) {
+    fbb_.AddElement<int8_t>(lamHazardArea::VT_BRANCH_KIND, static_cast<int8_t>(BRANCH_KIND), 0);
+  }
+  void add_BRANCH_ID(::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID) {
+    fbb_.AddOffset(lamHazardArea::VT_BRANCH_ID, BRANCH_ID);
+  }
+  void add_ESTIMATE_ROLE(lamAreaEstimateRole ESTIMATE_ROLE) {
+    fbb_.AddElement<int8_t>(lamHazardArea::VT_ESTIMATE_ROLE, static_cast<int8_t>(ESTIMATE_ROLE), 0);
+  }
+  explicit lamHazardAreaBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<lamHazardArea> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<lamHazardArea>(end);
+    fbb_.Required(o, lamHazardArea::VT_NOTICE);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<lamHazardArea> CreatelamHazardArea(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<AVL> NOTICE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> MATCH_BASIS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> MATCHED_TERMS = 0,
+    double CONFIDENCE = std::numeric_limits<double>::quiet_NaN(),
+    double BEARING_FROM_PAD_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_PAD_M = std::numeric_limits<double>::quiet_NaN(),
+    lamNoticeState NOTICE_STATE = lamNoticeState_UNSPECIFIED,
+    lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID = 0,
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+  lamHazardAreaBuilder builder_(_fbb);
+  builder_.add_DISTANCE_FROM_PAD_M(DISTANCE_FROM_PAD_M);
+  builder_.add_BEARING_FROM_PAD_DEG(BEARING_FROM_PAD_DEG);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_BRANCH_ID(BRANCH_ID);
+  builder_.add_MATCHED_TERMS(MATCHED_TERMS);
+  builder_.add_MATCH_BASIS(MATCH_BASIS);
+  builder_.add_NOTICE(NOTICE);
+  builder_.add_ESTIMATE_ROLE(ESTIMATE_ROLE);
+  builder_.add_BRANCH_KIND(BRANCH_KIND);
+  builder_.add_NOTICE_STATE(NOTICE_STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<lamHazardArea> CreatelamHazardAreaDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<AVL> NOTICE = 0,
+    const std::vector<int8_t> *MATCH_BASIS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *MATCHED_TERMS = nullptr,
+    double CONFIDENCE = std::numeric_limits<double>::quiet_NaN(),
+    double BEARING_FROM_PAD_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_PAD_M = std::numeric_limits<double>::quiet_NaN(),
+    lamNoticeState NOTICE_STATE = lamNoticeState_UNSPECIFIED,
+    lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
+    const char *BRANCH_ID = nullptr,
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+  auto MATCH_BASIS__ = MATCH_BASIS ? _fbb.CreateVector<int8_t>(*MATCH_BASIS) : 0;
+  auto MATCHED_TERMS__ = MATCHED_TERMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*MATCHED_TERMS) : 0;
+  auto BRANCH_ID__ = BRANCH_ID ? _fbb.CreateString(BRANCH_ID) : 0;
+  return CreatelamHazardArea(
+      _fbb,
+      NOTICE,
+      MATCH_BASIS__,
+      MATCHED_TERMS__,
+      CONFIDENCE,
+      BEARING_FROM_PAD_DEG,
+      DISTANCE_FROM_PAD_M,
+      NOTICE_STATE,
+      BRANCH_KIND,
+      BRANCH_ID__,
+      ESTIMATE_ROLE);
+}
+
+/// A path of the flight other than the ascent in the LAM's top-level samples,
+/// such as a booster's return or an upper stage's disposal. Sample arrays are
+/// parallel, one entry per sample, with the conventions of the top-level
+/// arrays of the same names.
+struct lamTrajectoryBranch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef lamTrajectoryBranchBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BRANCH_ID = 4,
+    VT_KIND = 6,
+    VT_NAME = 8,
+    VT_TIME_FROM_LAUNCH_S = 10,
+    VT_LATITUDE_DEG = 12,
+    VT_LONGITUDE_DEG = 14,
+    VT_ALTITUDE_M = 16,
+    VT_TRAJECTORY_OEM = 18
+  };
+  /// Identifier of the branch, unique within this LAM.
+  const ::flatbuffers::String *BRANCH_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_ID);
+  }
+  /// What the branch is.
+  lamBranchKind KIND() const {
+    return static_cast<lamBranchKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// Name of the branch as shown, e.g. "Booster landing, droneship". Present
+  /// when KIND is OTHER.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// Time from launch samples in seconds.
+  const ::flatbuffers::Vector<double> *TIME_FROM_LAUNCH_S() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_TIME_FROM_LAUNCH_S);
+  }
+  /// Geodetic latitude samples in degrees.
+  const ::flatbuffers::Vector<double> *LATITUDE_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_LATITUDE_DEG);
+  }
+  /// Geodetic longitude samples in degrees.
+  const ::flatbuffers::Vector<double> *LONGITUDE_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_LONGITUDE_DEG);
+  }
+  /// Altitude samples in meters.
+  const ::flatbuffers::Vector<double> *ALTITUDE_M() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_ALTITUDE_M);
+  }
+  /// Ephemeris of the branch.
+  const OEM *TRAJECTORY_OEM() const {
+    return GetPointer<const OEM *>(VT_TRAJECTORY_OEM);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_BRANCH_ID) &&
+           verifier.VerifyString(BRANCH_ID()) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyOffset(verifier, VT_TIME_FROM_LAUNCH_S) &&
+           verifier.VerifyVector(TIME_FROM_LAUNCH_S()) &&
+           VerifyOffset(verifier, VT_LATITUDE_DEG) &&
+           verifier.VerifyVector(LATITUDE_DEG()) &&
+           VerifyOffset(verifier, VT_LONGITUDE_DEG) &&
+           verifier.VerifyVector(LONGITUDE_DEG()) &&
+           VerifyOffset(verifier, VT_ALTITUDE_M) &&
+           verifier.VerifyVector(ALTITUDE_M()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_OEM) &&
+           verifier.VerifyTable(TRAJECTORY_OEM()) &&
+           verifier.EndTable();
+  }
+};
+
+struct lamTrajectoryBranchBuilder {
+  typedef lamTrajectoryBranch Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BRANCH_ID(::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_BRANCH_ID, BRANCH_ID);
+  }
+  void add_KIND(lamBranchKind KIND) {
+    fbb_.AddElement<int8_t>(lamTrajectoryBranch::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_NAME, NAME);
+  }
+  void add_TIME_FROM_LAUNCH_S(::flatbuffers::Offset<::flatbuffers::Vector<double>> TIME_FROM_LAUNCH_S) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_TIME_FROM_LAUNCH_S, TIME_FROM_LAUNCH_S);
+  }
+  void add_LATITUDE_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> LATITUDE_DEG) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_LATITUDE_DEG, LATITUDE_DEG);
+  }
+  void add_LONGITUDE_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> LONGITUDE_DEG) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_LONGITUDE_DEG, LONGITUDE_DEG);
+  }
+  void add_ALTITUDE_M(::flatbuffers::Offset<::flatbuffers::Vector<double>> ALTITUDE_M) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_ALTITUDE_M, ALTITUDE_M);
+  }
+  void add_TRAJECTORY_OEM(::flatbuffers::Offset<OEM> TRAJECTORY_OEM) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_TRAJECTORY_OEM, TRAJECTORY_OEM);
+  }
+  explicit lamTrajectoryBranchBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<lamTrajectoryBranch> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<lamTrajectoryBranch>(end);
+    fbb_.Required(o, lamTrajectoryBranch::VT_BRANCH_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranch(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID = 0,
+    lamBranchKind KIND = lamBranchKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> TIME_FROM_LAUNCH_S = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> LATITUDE_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> LONGITUDE_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> ALTITUDE_M = 0,
+    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0) {
+  lamTrajectoryBranchBuilder builder_(_fbb);
+  builder_.add_TRAJECTORY_OEM(TRAJECTORY_OEM);
+  builder_.add_ALTITUDE_M(ALTITUDE_M);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_TIME_FROM_LAUNCH_S(TIME_FROM_LAUNCH_S);
+  builder_.add_NAME(NAME);
+  builder_.add_BRANCH_ID(BRANCH_ID);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranchDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BRANCH_ID = nullptr,
+    lamBranchKind KIND = lamBranchKind_UNSPECIFIED,
+    const char *NAME = nullptr,
+    const std::vector<double> *TIME_FROM_LAUNCH_S = nullptr,
+    const std::vector<double> *LATITUDE_DEG = nullptr,
+    const std::vector<double> *LONGITUDE_DEG = nullptr,
+    const std::vector<double> *ALTITUDE_M = nullptr,
+    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0) {
+  auto BRANCH_ID__ = BRANCH_ID ? _fbb.CreateString(BRANCH_ID) : 0;
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto TIME_FROM_LAUNCH_S__ = TIME_FROM_LAUNCH_S ? _fbb.CreateVector<double>(*TIME_FROM_LAUNCH_S) : 0;
+  auto LATITUDE_DEG__ = LATITUDE_DEG ? _fbb.CreateVector<double>(*LATITUDE_DEG) : 0;
+  auto LONGITUDE_DEG__ = LONGITUDE_DEG ? _fbb.CreateVector<double>(*LONGITUDE_DEG) : 0;
+  auto ALTITUDE_M__ = ALTITUDE_M ? _fbb.CreateVector<double>(*ALTITUDE_M) : 0;
+  return CreatelamTrajectoryBranch(
+      _fbb,
+      BRANCH_ID__,
+      KIND,
+      NAME__,
+      TIME_FROM_LAUNCH_S__,
+      LATITUDE_DEG__,
+      LONGITUDE_DEG__,
+      ALTITUDE_M__,
+      TRAJECTORY_OEM);
+}
+
+/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// FITTED, by least squares on their cross-track distances from the ground
+/// track on the rotating Earth.
+struct lamAzimuthFit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef lamAzimuthFitBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_AZIMUTH_DEG = 4,
+    VT_AZIMUTH_UNCERTAINTY_DEG = 6,
+    VT_RMS_CROSS_TRACK_RESIDUAL_M = 8
+  };
+  /// Earth-relative launch azimuth at the pad, in degrees clockwise from true
+  /// north, [0, 360). NaN when unstated.
+  double AZIMUTH_DEG() const {
+    return GetField<double>(VT_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
+  double AZIMUTH_UNCERTAINTY_DEG() const {
+    return GetField<double>(VT_AZIMUTH_UNCERTAINTY_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Root mean square of the fitted areas' cross-track residuals, with the
+  /// fit's weights, in meters. NaN when unstated.
+  double RMS_CROSS_TRACK_RESIDUAL_M() const {
+    return GetField<double>(VT_RMS_CROSS_TRACK_RESIDUAL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_AZIMUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_AZIMUTH_UNCERTAINTY_DEG, 8) &&
+           VerifyField<double>(verifier, VT_RMS_CROSS_TRACK_RESIDUAL_M, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct lamAzimuthFitBuilder {
+  typedef lamAzimuthFit Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_AZIMUTH_DEG(double AZIMUTH_DEG) {
+    fbb_.AddElement<double>(lamAzimuthFit::VT_AZIMUTH_DEG, AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AZIMUTH_UNCERTAINTY_DEG(double AZIMUTH_UNCERTAINTY_DEG) {
+    fbb_.AddElement<double>(lamAzimuthFit::VT_AZIMUTH_UNCERTAINTY_DEG, AZIMUTH_UNCERTAINTY_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RMS_CROSS_TRACK_RESIDUAL_M(double RMS_CROSS_TRACK_RESIDUAL_M) {
+    fbb_.AddElement<double>(lamAzimuthFit::VT_RMS_CROSS_TRACK_RESIDUAL_M, RMS_CROSS_TRACK_RESIDUAL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit lamAzimuthFitBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<lamAzimuthFit> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<lamAzimuthFit>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<lamAzimuthFit> CreatelamAzimuthFit(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double AZIMUTH_UNCERTAINTY_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double RMS_CROSS_TRACK_RESIDUAL_M = std::numeric_limits<double>::quiet_NaN()) {
+  lamAzimuthFitBuilder builder_(_fbb);
+  builder_.add_RMS_CROSS_TRACK_RESIDUAL_M(RMS_CROSS_TRACK_RESIDUAL_M);
+  builder_.add_AZIMUTH_UNCERTAINTY_DEG(AZIMUTH_UNCERTAINTY_DEG);
+  builder_.add_AZIMUTH_DEG(AZIMUTH_DEG);
+  return builder_.Finish();
+}
+
 /// Launch Ascent Message
 struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LAMBuilder Builder;
@@ -1041,7 +1680,10 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INSERTION = 124,
     VT_INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = 126,
     VT_INSTANTANEOUS_APOAPSIS_ALTITUDE_M = 128,
-    VT_IN_PLANE_LIFTOFF_EPOCHS = 130
+    VT_IN_PLANE_LIFTOFF_EPOCHS = 130,
+    VT_HAZARD_AREAS = 132,
+    VT_BRANCHES = 134,
+    VT_AZIMUTH_FIT = 136
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -1299,6 +1941,19 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *IN_PLANE_LIFTOFF_EPOCHS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_IN_PLANE_LIFTOFF_EPOCHS);
   }
+  /// Hazard notices linked to this launch, with the evidence for each link.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>> *HAZARD_AREAS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>> *>(VT_HAZARD_AREAS);
+  }
+  /// Paths of the flight other than the ascent in the top-level samples.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>> *BRANCHES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>> *>(VT_BRANCHES);
+  }
+  /// Launch azimuth fitted to the hazard areas. Present when
+  /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+  const lamAzimuthFit *AZIMUTH_FIT() const {
+    return GetPointer<const lamAzimuthFit *>(VT_AZIMUTH_FIT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1427,6 +2082,14 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_IN_PLANE_LIFTOFF_EPOCHS) &&
            verifier.VerifyVector(IN_PLANE_LIFTOFF_EPOCHS()) &&
            verifier.VerifyVectorOfStrings(IN_PLANE_LIFTOFF_EPOCHS()) &&
+           VerifyOffset(verifier, VT_HAZARD_AREAS) &&
+           verifier.VerifyVector(HAZARD_AREAS()) &&
+           verifier.VerifyVectorOfTables(HAZARD_AREAS()) &&
+           VerifyOffset(verifier, VT_BRANCHES) &&
+           verifier.VerifyVector(BRANCHES()) &&
+           verifier.VerifyVectorOfTables(BRANCHES()) &&
+           VerifyOffset(verifier, VT_AZIMUTH_FIT) &&
+           verifier.VerifyTable(AZIMUTH_FIT()) &&
            verifier.EndTable();
   }
 };
@@ -1627,6 +2290,15 @@ struct LAMBuilder {
   void add_IN_PLANE_LIFTOFF_EPOCHS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> IN_PLANE_LIFTOFF_EPOCHS) {
     fbb_.AddOffset(LAM::VT_IN_PLANE_LIFTOFF_EPOCHS, IN_PLANE_LIFTOFF_EPOCHS);
   }
+  void add_HAZARD_AREAS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>>> HAZARD_AREAS) {
+    fbb_.AddOffset(LAM::VT_HAZARD_AREAS, HAZARD_AREAS);
+  }
+  void add_BRANCHES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>>> BRANCHES) {
+    fbb_.AddOffset(LAM::VT_BRANCHES, BRANCHES);
+  }
+  void add_AZIMUTH_FIT(::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT) {
+    fbb_.AddOffset(LAM::VT_AZIMUTH_FIT, AZIMUTH_FIT);
+  }
   explicit LAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1703,7 +2375,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
     ::flatbuffers::Offset<lamInsertionOrbit> INSERTION = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> INSTANTANEOUS_APOAPSIS_ALTITUDE_M = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> IN_PLANE_LIFTOFF_EPOCHS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> IN_PLANE_LIFTOFF_EPOCHS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>>> HAZARD_AREAS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>>> BRANCHES = 0,
+    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0) {
   LAMBuilder builder_(_fbb);
   builder_.add_PAYLOAD_INJECTION_ERROR_M_PER_S(PAYLOAD_INJECTION_ERROR_M_PER_S);
   builder_.add_INCLINATION_DEG(INCLINATION_DEG);
@@ -1712,6 +2387,9 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
   builder_.add_MAX_HEAT_FLUX_W_PER_M2(MAX_HEAT_FLUX_W_PER_M2);
   builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
   builder_.add_STEP_SIZE(STEP_SIZE);
+  builder_.add_AZIMUTH_FIT(AZIMUTH_FIT);
+  builder_.add_BRANCHES(BRANCHES);
+  builder_.add_HAZARD_AREAS(HAZARD_AREAS);
   builder_.add_IN_PLANE_LIFTOFF_EPOCHS(IN_PLANE_LIFTOFF_EPOCHS);
   builder_.add_INSTANTANEOUS_APOAPSIS_ALTITUDE_M(INSTANTANEOUS_APOAPSIS_ALTITUDE_M);
   builder_.add_INSTANTANEOUS_PERIAPSIS_ALTITUDE_M(INSTANTANEOUS_PERIAPSIS_ALTITUDE_M);
@@ -1837,7 +2515,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
     ::flatbuffers::Offset<lamInsertionOrbit> INSERTION = 0,
     const std::vector<double> *INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = nullptr,
     const std::vector<double> *INSTANTANEOUS_APOAPSIS_ALTITUDE_M = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *IN_PLANE_LIFTOFF_EPOCHS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *IN_PLANE_LIFTOFF_EPOCHS = nullptr,
+    const std::vector<::flatbuffers::Offset<lamHazardArea>> *HAZARD_AREAS = nullptr,
+    const std::vector<::flatbuffers::Offset<lamTrajectoryBranch>> *BRANCHES = nullptr,
+    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -1883,6 +2564,8 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
   auto INSTANTANEOUS_PERIAPSIS_ALTITUDE_M__ = INSTANTANEOUS_PERIAPSIS_ALTITUDE_M ? _fbb.CreateVector<double>(*INSTANTANEOUS_PERIAPSIS_ALTITUDE_M) : 0;
   auto INSTANTANEOUS_APOAPSIS_ALTITUDE_M__ = INSTANTANEOUS_APOAPSIS_ALTITUDE_M ? _fbb.CreateVector<double>(*INSTANTANEOUS_APOAPSIS_ALTITUDE_M) : 0;
   auto IN_PLANE_LIFTOFF_EPOCHS__ = IN_PLANE_LIFTOFF_EPOCHS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*IN_PLANE_LIFTOFF_EPOCHS) : 0;
+  auto HAZARD_AREAS__ = HAZARD_AREAS ? _fbb.CreateVector<::flatbuffers::Offset<lamHazardArea>>(*HAZARD_AREAS) : 0;
+  auto BRANCHES__ = BRANCHES ? _fbb.CreateVector<::flatbuffers::Offset<lamTrajectoryBranch>>(*BRANCHES) : 0;
   return CreateLAM(
       _fbb,
       MESSAGE_ID__,
@@ -1948,7 +2631,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
       INSERTION,
       INSTANTANEOUS_PERIAPSIS_ALTITUDE_M__,
       INSTANTANEOUS_APOAPSIS_ALTITUDE_M__,
-      IN_PLANE_LIFTOFF_EPOCHS__);
+      IN_PLANE_LIFTOFF_EPOCHS__,
+      HAZARD_AREAS__,
+      BRANCHES__,
+      AZIMUTH_FIT);
 }
 
 inline const LAM *GetLAM(const void *buf) {

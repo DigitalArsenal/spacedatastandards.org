@@ -10,12 +10,15 @@ import { OCM, OCMT } from './OCM.js';
 import { OEM, OEMT } from './OEM.js';
 import { ROC, ROCT } from './ROC.js';
 import { lamAscentEvent, lamAscentEventT } from './lamAscentEvent.js';
+import { lamAzimuthFit, lamAzimuthFitT } from './lamAzimuthFit.js';
 import { lamConstraintStatus } from './lamConstraintStatus.js';
 import { lamConstraintViolation, lamConstraintViolationT } from './lamConstraintViolation.js';
+import { lamHazardArea, lamHazardAreaT } from './lamHazardArea.js';
 import { lamInsertionOrbit, lamInsertionOrbitT } from './lamInsertionOrbit.js';
 import { lamMissionPhase } from './lamMissionPhase.js';
 import { lamSpeedReference } from './lamSpeedReference.js';
 import { lamTargetOrbit, lamTargetOrbitT } from './lamTargetOrbit.js';
+import { lamTrajectoryBranch, lamTrajectoryBranchT } from './lamTrajectoryBranch.js';
 import { lamTrajectorySource } from './lamTrajectorySource.js';
 /**
  * Launch Ascent Message
@@ -348,6 +351,21 @@ export declare class LAM implements flatbuffers.IUnpackableObject<LAMT> {
     IN_PLANE_LIFTOFF_EPOCHS(index: number): string;
     IN_PLANE_LIFTOFF_EPOCHS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     inPlaneLiftoffEpochsLength(): number;
+    /**
+     * Hazard notices linked to this launch, with the evidence for each link.
+     */
+    HAZARD_AREAS(index: number, obj?: lamHazardArea): lamHazardArea | null;
+    hazardAreasLength(): number;
+    /**
+     * Paths of the flight other than the ascent in the top-level samples.
+     */
+    BRANCHES(index: number, obj?: lamTrajectoryBranch): lamTrajectoryBranch | null;
+    branchesLength(): number;
+    /**
+     * Launch azimuth fitted to the hazard areas. Present when
+     * TRAJECTORY_SOURCE is HAZARD_NOTICES.
+     */
+    AZIMUTH_FIT(obj?: lamAzimuthFit): lamAzimuthFit | null;
     static startLAM(builder: flatbuffers.Builder): void;
     static addMessageId(builder: flatbuffers.Builder, MESSAGE_IDOffset: flatbuffers.Offset): void;
     static addCreationDate(builder: flatbuffers.Builder, CREATION_DATEOffset: flatbuffers.Offset): void;
@@ -537,6 +555,13 @@ export declare class LAM implements flatbuffers.IUnpackableObject<LAMT> {
     static addInPlaneLiftoffEpochs(builder: flatbuffers.Builder, IN_PLANE_LIFTOFF_EPOCHSOffset: flatbuffers.Offset): void;
     static createInPlaneLiftoffEpochsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startInPlaneLiftoffEpochsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addHazardAreas(builder: flatbuffers.Builder, HAZARD_AREASOffset: flatbuffers.Offset): void;
+    static createHazardAreasVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startHazardAreasVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBranches(builder: flatbuffers.Builder, BRANCHESOffset: flatbuffers.Offset): void;
+    static createBranchesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startBranchesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAzimuthFit(builder: flatbuffers.Builder, AZIMUTH_FITOffset: flatbuffers.Offset): void;
     static endLAM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -608,7 +633,10 @@ export declare class LAMT implements flatbuffers.IGeneratedObject {
     INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: (number)[];
     INSTANTANEOUS_APOAPSIS_ALTITUDE_M: (number)[];
     IN_PLANE_LIFTOFF_EPOCHS: (string)[];
-    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, VEHICLE_NAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, LAUNCH_EPOCH?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, STEP_SIZE?: number, LAUNCH_DATA?: LDMT | null, ROCKET_CONFIGURATION?: ROCT | null, EVENT_RECORDS?: (LNET)[], DETECTIONS?: (LNDT)[], BOOST_TRACKS?: (MSTT)[], BURN_OUT_VECTORS?: (BOVT)[], TRAJECTORY_OEM?: OEMT | null, TRAJECTORY_OCM?: OCMT | null, ATMOSPHERE?: ATMT | null, HYPERSONIC_CONDITIONS?: HFCT | null, PROPAGATOR_NAME?: string | Uint8Array | null, PROPAGATOR_VERSION?: string | Uint8Array | null, GUIDANCE_MODEL?: string | Uint8Array | null, THRUST_MODEL?: string | Uint8Array | null, AERODYNAMIC_MODEL?: string | Uint8Array | null, PHASE?: lamMissionPhase, CONSTRAINT_STATUS?: lamConstraintStatus, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], DOWNRANGE_M?: (number)[], SPEED_M_PER_S?: (number)[], MACH?: (number)[], DYNAMIC_PRESSURE_PA?: (number)[], HEAT_FLUX_W_PER_M2?: (number)[], MASS_KG?: (number)[], THRUST_N?: (number)[], ACCELERATION_G?: (number)[], PITCH_DEG?: (number)[], FLIGHT_PATH_ANGLE_DEG?: (number)[], IIP_LATITUDE_DEG?: (number)[], IIP_LONGITUDE_DEG?: (number)[], MAX_DYNAMIC_PRESSURE_PA?: number, MAX_DYNAMIC_PRESSURE_EPOCH?: string | Uint8Array | null, MAX_HEAT_FLUX_W_PER_M2?: number, MAX_HEAT_FLUX_EPOCH?: string | Uint8Array | null, ORBIT_INSERTION_EPOCH?: string | Uint8Array | null, APOAPSIS_M?: number, PERIAPSIS_M?: number, INCLINATION_DEG?: number, PAYLOAD_INJECTION_ERROR_M_PER_S?: number, ASCENT_EVENTS?: (lamAscentEventT)[], CONSTRAINT_VIOLATIONS?: (lamConstraintViolationT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, TARGET_ORBIT?: lamTargetOrbitT | null, TRAJECTORY_SOURCE?: lamTrajectorySource, SPEED_REFERENCE?: lamSpeedReference, INSERTION?: lamInsertionOrbitT | null, INSTANTANEOUS_PERIAPSIS_ALTITUDE_M?: (number)[], INSTANTANEOUS_APOAPSIS_ALTITUDE_M?: (number)[], IN_PLANE_LIFTOFF_EPOCHS?: (string)[]);
+    HAZARD_AREAS: (lamHazardAreaT)[];
+    BRANCHES: (lamTrajectoryBranchT)[];
+    AZIMUTH_FIT: lamAzimuthFitT | null;
+    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, VEHICLE_NAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, LAUNCH_EPOCH?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, STEP_SIZE?: number, LAUNCH_DATA?: LDMT | null, ROCKET_CONFIGURATION?: ROCT | null, EVENT_RECORDS?: (LNET)[], DETECTIONS?: (LNDT)[], BOOST_TRACKS?: (MSTT)[], BURN_OUT_VECTORS?: (BOVT)[], TRAJECTORY_OEM?: OEMT | null, TRAJECTORY_OCM?: OCMT | null, ATMOSPHERE?: ATMT | null, HYPERSONIC_CONDITIONS?: HFCT | null, PROPAGATOR_NAME?: string | Uint8Array | null, PROPAGATOR_VERSION?: string | Uint8Array | null, GUIDANCE_MODEL?: string | Uint8Array | null, THRUST_MODEL?: string | Uint8Array | null, AERODYNAMIC_MODEL?: string | Uint8Array | null, PHASE?: lamMissionPhase, CONSTRAINT_STATUS?: lamConstraintStatus, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], DOWNRANGE_M?: (number)[], SPEED_M_PER_S?: (number)[], MACH?: (number)[], DYNAMIC_PRESSURE_PA?: (number)[], HEAT_FLUX_W_PER_M2?: (number)[], MASS_KG?: (number)[], THRUST_N?: (number)[], ACCELERATION_G?: (number)[], PITCH_DEG?: (number)[], FLIGHT_PATH_ANGLE_DEG?: (number)[], IIP_LATITUDE_DEG?: (number)[], IIP_LONGITUDE_DEG?: (number)[], MAX_DYNAMIC_PRESSURE_PA?: number, MAX_DYNAMIC_PRESSURE_EPOCH?: string | Uint8Array | null, MAX_HEAT_FLUX_W_PER_M2?: number, MAX_HEAT_FLUX_EPOCH?: string | Uint8Array | null, ORBIT_INSERTION_EPOCH?: string | Uint8Array | null, APOAPSIS_M?: number, PERIAPSIS_M?: number, INCLINATION_DEG?: number, PAYLOAD_INJECTION_ERROR_M_PER_S?: number, ASCENT_EVENTS?: (lamAscentEventT)[], CONSTRAINT_VIOLATIONS?: (lamConstraintViolationT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, TARGET_ORBIT?: lamTargetOrbitT | null, TRAJECTORY_SOURCE?: lamTrajectorySource, SPEED_REFERENCE?: lamSpeedReference, INSERTION?: lamInsertionOrbitT | null, INSTANTANEOUS_PERIAPSIS_ALTITUDE_M?: (number)[], INSTANTANEOUS_APOAPSIS_ALTITUDE_M?: (number)[], IN_PLANE_LIFTOFF_EPOCHS?: (string)[], HAZARD_AREAS?: (lamHazardAreaT)[], BRANCHES?: (lamTrajectoryBranchT)[], AZIMUTH_FIT?: lamAzimuthFitT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LAM.d.ts.map

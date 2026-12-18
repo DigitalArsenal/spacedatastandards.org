@@ -15,12 +15,15 @@ import { OCM, OCMT } from './OCM.js';
 import { OEM, OEMT } from './OEM.js';
 import { ROC, ROCT } from './ROC.js';
 import { lamAscentEvent, lamAscentEventT } from './lamAscentEvent.js';
+import { lamAzimuthFit, lamAzimuthFitT } from './lamAzimuthFit.js';
 import { lamConstraintStatus } from './lamConstraintStatus.js';
 import { lamConstraintViolation, lamConstraintViolationT } from './lamConstraintViolation.js';
+import { lamHazardArea, lamHazardAreaT } from './lamHazardArea.js';
 import { lamInsertionOrbit, lamInsertionOrbitT } from './lamInsertionOrbit.js';
 import { lamMissionPhase } from './lamMissionPhase.js';
 import { lamSpeedReference } from './lamSpeedReference.js';
 import { lamTargetOrbit, lamTargetOrbitT } from './lamTargetOrbit.js';
+import { lamTrajectoryBranch, lamTrajectoryBranchT } from './lamTrajectoryBranch.js';
 import { lamTrajectorySource } from './lamTrajectorySource.js';
 
 
@@ -823,8 +826,43 @@ inPlaneLiftoffEpochsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Hazard notices linked to this launch, with the evidence for each link.
+ */
+HAZARD_AREAS(index: number, obj?:lamHazardArea):lamHazardArea|null {
+  const offset = this.bb!.__offset(this.bb_pos, 132);
+  return offset ? (obj || new lamHazardArea()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+hazardAreasLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 132);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Paths of the flight other than the ascent in the top-level samples.
+ */
+BRANCHES(index: number, obj?:lamTrajectoryBranch):lamTrajectoryBranch|null {
+  const offset = this.bb!.__offset(this.bb_pos, 134);
+  return offset ? (obj || new lamTrajectoryBranch()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+branchesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 134);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Launch azimuth fitted to the hazard areas. Present when
+ * TRAJECTORY_SOURCE is HAZARD_NOTICES.
+ */
+AZIMUTH_FIT(obj?:lamAzimuthFit):lamAzimuthFit|null {
+  const offset = this.bb!.__offset(this.bb_pos, 136);
+  return offset ? (obj || new lamAzimuthFit()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startLAM(builder:flatbuffers.Builder) {
-  builder.startObject(64);
+  builder.startObject(67);
 }
 
 static addMessageId(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset) {
@@ -1485,6 +1523,42 @@ static startInPlaneLiftoffEpochsVector(builder:flatbuffers.Builder, numElems:num
   builder.startVector(4, numElems, 4);
 }
 
+static addHazardAreas(builder:flatbuffers.Builder, HAZARD_AREASOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(64, HAZARD_AREASOffset, 0);
+}
+
+static createHazardAreasVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startHazardAreasVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addBranches(builder:flatbuffers.Builder, BRANCHESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(65, BRANCHESOffset, 0);
+}
+
+static createBranchesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBranchesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addAzimuthFit(builder:flatbuffers.Builder, AZIMUTH_FITOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(66, AZIMUTH_FITOffset, 0);
+}
+
 static endLAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1564,7 +1638,10 @@ unpack(): LAMT {
     (this.INSERTION() !== null ? this.INSERTION()!.unpack() : null),
     this.bb!.createScalarList<number>(this.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M.bind(this), this.instantaneousPeriapsisAltitudeMLength()),
     this.bb!.createScalarList<number>(this.INSTANTANEOUS_APOAPSIS_ALTITUDE_M.bind(this), this.instantaneousApoapsisAltitudeMLength()),
-    this.bb!.createScalarList<string>(this.IN_PLANE_LIFTOFF_EPOCHS.bind(this), this.inPlaneLiftoffEpochsLength())
+    this.bb!.createScalarList<string>(this.IN_PLANE_LIFTOFF_EPOCHS.bind(this), this.inPlaneLiftoffEpochsLength()),
+    this.bb!.createObjList<lamHazardArea, lamHazardAreaT>(this.HAZARD_AREAS.bind(this), this.hazardAreasLength()),
+    this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength()),
+    (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null)
   );
 }
 
@@ -1634,6 +1711,9 @@ unpackTo(_o: LAMT): void {
   _o.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = this.bb!.createScalarList<number>(this.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M.bind(this), this.instantaneousPeriapsisAltitudeMLength());
   _o.INSTANTANEOUS_APOAPSIS_ALTITUDE_M = this.bb!.createScalarList<number>(this.INSTANTANEOUS_APOAPSIS_ALTITUDE_M.bind(this), this.instantaneousApoapsisAltitudeMLength());
   _o.IN_PLANE_LIFTOFF_EPOCHS = this.bb!.createScalarList<string>(this.IN_PLANE_LIFTOFF_EPOCHS.bind(this), this.inPlaneLiftoffEpochsLength());
+  _o.HAZARD_AREAS = this.bb!.createObjList<lamHazardArea, lamHazardAreaT>(this.HAZARD_AREAS.bind(this), this.hazardAreasLength());
+  _o.BRANCHES = this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength());
+  _o.AZIMUTH_FIT = (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null);
 }
 }
 
@@ -1702,7 +1782,10 @@ constructor(
   public INSERTION: lamInsertionOrbitT|null = null,
   public INSTANTANEOUS_PERIAPSIS_ALTITUDE_M: (number)[] = [],
   public INSTANTANEOUS_APOAPSIS_ALTITUDE_M: (number)[] = [],
-  public IN_PLANE_LIFTOFF_EPOCHS: (string)[] = []
+  public IN_PLANE_LIFTOFF_EPOCHS: (string)[] = [],
+  public HAZARD_AREAS: (lamHazardAreaT)[] = [],
+  public BRANCHES: (lamTrajectoryBranchT)[] = [],
+  public AZIMUTH_FIT: lamAzimuthFitT|null = null
 ){}
 
 
@@ -1760,6 +1843,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const INSTANTANEOUS_PERIAPSIS_ALTITUDE_M = LAM.createInstantaneousPeriapsisAltitudeMVector(builder, this.INSTANTANEOUS_PERIAPSIS_ALTITUDE_M);
   const INSTANTANEOUS_APOAPSIS_ALTITUDE_M = LAM.createInstantaneousApoapsisAltitudeMVector(builder, this.INSTANTANEOUS_APOAPSIS_ALTITUDE_M);
   const IN_PLANE_LIFTOFF_EPOCHS = LAM.createInPlaneLiftoffEpochsVector(builder, builder.createObjectOffsetList(this.IN_PLANE_LIFTOFF_EPOCHS));
+  const HAZARD_AREAS = LAM.createHazardAreasVector(builder, builder.createObjectOffsetList(this.HAZARD_AREAS));
+  const BRANCHES = LAM.createBranchesVector(builder, builder.createObjectOffsetList(this.BRANCHES));
+  const AZIMUTH_FIT = (this.AZIMUTH_FIT !== null ? this.AZIMUTH_FIT!.pack(builder) : 0);
 
   LAM.startLAM(builder);
   LAM.addMessageId(builder, MESSAGE_ID);
@@ -1826,6 +1912,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LAM.addInstantaneousPeriapsisAltitudeM(builder, INSTANTANEOUS_PERIAPSIS_ALTITUDE_M);
   LAM.addInstantaneousApoapsisAltitudeM(builder, INSTANTANEOUS_APOAPSIS_ALTITUDE_M);
   LAM.addInPlaneLiftoffEpochs(builder, IN_PLANE_LIFTOFF_EPOCHS);
+  LAM.addHazardAreas(builder, HAZARD_AREAS);
+  LAM.addBranches(builder, BRANCHES);
+  LAM.addAzimuthFit(builder, AZIMUTH_FIT);
 
   return LAM.endLAM(builder);
 }

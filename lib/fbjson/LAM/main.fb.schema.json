@@ -95,6 +95,225 @@
         }
       }
     },
+    "avlRingRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OUTER",
+        "INNER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "OUTER": {
+          "value": 1
+        },
+        "INNER": {
+          "value": 2
+        }
+      }
+    },
+    "avlAirspaceClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CLASS_A",
+        "CLASS_B",
+        "CLASS_C",
+        "CLASS_D",
+        "CLASS_E",
+        "CLASS_F",
+        "CLASS_G"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The source publishes no class, or a class this enum does not model."
+        },
+        "CLASS_A": {
+          "value": 1
+        },
+        "CLASS_B": {
+          "value": 2
+        },
+        "CLASS_C": {
+          "value": 3
+        },
+        "CLASS_D": {
+          "value": 4
+        },
+        "CLASS_E": {
+          "value": 5
+        },
+        "CLASS_F": {
+          "value": 6
+        },
+        "CLASS_G": {
+          "value": 7
+        }
+      }
+    },
+    "avlVolumeType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONTROLLED",
+        "RESTRICTED",
+        "PROHIBITED",
+        "DANGER",
+        "TMA",
+        "CTR",
+        "ATZ",
+        "FIR",
+        "UIR",
+        "MOA",
+        "ADIZ",
+        "TFR",
+        "SPACE_OPERATIONS",
+        "NAVIGATION_WARNING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONTROLLED": {
+          "value": 1,
+          "description": "A controlled airspace volume not otherwise classified below."
+        },
+        "RESTRICTED": {
+          "value": 2,
+          "description": "Restricted area: entry restricted per published conditions."
+        },
+        "PROHIBITED": {
+          "value": 3,
+          "description": "Prohibited area: flight prohibited."
+        },
+        "DANGER": {
+          "value": 4,
+          "description": "Danger area: activities hazardous to flight may exist."
+        },
+        "TMA": {
+          "value": 5,
+          "description": "Terminal control area."
+        },
+        "CTR": {
+          "value": 6,
+          "description": "Control zone."
+        },
+        "ATZ": {
+          "value": 7,
+          "description": "Aerodrome traffic zone."
+        },
+        "FIR": {
+          "value": 8,
+          "description": "Flight information region."
+        },
+        "UIR": {
+          "value": 9,
+          "description": "Upper flight information region."
+        },
+        "MOA": {
+          "value": 10,
+          "description": "Military operations area."
+        },
+        "ADIZ": {
+          "value": 11,
+          "description": "Air defense identification zone."
+        },
+        "TFR": {
+          "value": 12,
+          "description": "Temporary flight restriction."
+        },
+        "SPACE_OPERATIONS": {
+          "value": 13,
+          "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+        },
+        "NAVIGATION_WARNING": {
+          "value": 14,
+          "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
+        }
+      }
+    },
+    "avlNotamType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NEW",
+        "REPLACE",
+        "CANCEL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "No notice action stated, or the volume was not published by a notice."
+        },
+        "NEW": {
+          "value": 1,
+          "description": "ICAO NOTAMN: a new notice."
+        },
+        "REPLACE": {
+          "value": 2,
+          "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+        },
+        "CANCEL": {
+          "value": 3,
+          "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
+        }
+      }
+    },
+    "avlVerticalDatum": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AGL",
+        "MSL",
+        "FLIGHT_LEVEL",
+        "WGS84_ELLIPSOID",
+        "SURFACE",
+        "UNLIMITED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "No datum stated. A consumer MUST refuse a boundary whose value is present but whose datum is UNSPECIFIED rather than guess a reference."
+        },
+        "AGL": {
+          "value": 1,
+          "description": "Metres above ground level."
+        },
+        "MSL": {
+          "value": 2,
+          "description": "Metres above mean sea level."
+        },
+        "FLIGHT_LEVEL": {
+          "value": 3,
+          "description": "Flight level: the value is the flight level number (hundreds of feet on the standard atmosphere), not metres."
+        },
+        "WGS84_ELLIPSOID": {
+          "value": 4,
+          "description": "Metres above the WGS 84 ellipsoid."
+        },
+        "SURFACE": {
+          "value": 5,
+          "description": "The ground or water surface itself; the boundary value is NaN."
+        },
+        "UNLIMITED": {
+          "value": 6,
+          "description": "No upper limit; the boundary value is NaN. A datum member, never a sentinel altitude."
+        }
+      }
+    },
     "CelestialFrame": {
       "type": "string",
       "enum": [
@@ -6701,7 +6920,8 @@
         "PROJECTED",
         "TELEMETRY",
         "TRACKING",
-        "SIMULATED"
+        "SIMULATED",
+        "HAZARD_NOTICES"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -6724,6 +6944,10 @@
         "SIMULATED": {
           "value": 4,
           "description": "Produced by a physics simulation of the vehicle."
+        },
+        "HAZARD_NOTICES": {
+          "value": 5,
+          "description": "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
         }
       }
     },
@@ -6747,6 +6971,162 @@
         "INERTIAL": {
           "value": 2,
           "description": "Speed in an inertial frame."
+        }
+      }
+    },
+    "lamHazardMatchBasis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACE_OPERATIONS_TYPE",
+        "SPACE_TERMS",
+        "NAME_IN_TEXT",
+        "WINDOW_OVERLAP",
+        "BACKUP_DAY_OVERLAP",
+        "NEAR_PAD",
+        "ASCENT_BEARING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not a basis; never written."
+        },
+        "SPACE_OPERATIONS_TYPE": {
+          "value": 1,
+          "description": "The notice's VOLUME_TYPE is SPACE_OPERATIONS."
+        },
+        "SPACE_TERMS": {
+          "value": 2,
+          "description": "The notice text names space activity (a launch, rocket, space flight, reentry or debris); the words matched are in MATCHED_TERMS."
+        },
+        "NAME_IN_TEXT": {
+          "value": 3,
+          "description": "The notice text names this launch's mission or vehicle, or the operator's designator for it; the words matched are in MATCHED_TERMS."
+        },
+        "WINDOW_OVERLAP": {
+          "value": 4,
+          "description": "The notice's period overlaps the launch window."
+        },
+        "BACKUP_DAY_OVERLAP": {
+          "value": 5,
+          "description": "The notice's period overlaps a backup day of the launch window and not the primary window."
+        },
+        "NEAR_PAD": {
+          "value": 6,
+          "description": "The area lies at or near the launch pad."
+        },
+        "ASCENT_BEARING": {
+          "value": 7,
+          "description": "The area lies along the ascent bearing from the pad, within the vehicle's reach."
+        }
+      }
+    },
+    "lamNoticeState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CURRENT",
+        "SUPERSEDED",
+        "CANCELLED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "CURRENT": {
+          "value": 1,
+          "description": "No notice replaces or cancels it."
+        },
+        "SUPERSEDED": {
+          "value": 2,
+          "description": "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+        },
+        "CANCELLED": {
+          "value": 3,
+          "description": "A CANCEL notice names it in SUPERSEDES_ID."
+        }
+      }
+    },
+    "lamBranchKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ASCENT_CORRIDOR",
+        "BOOSTER_RETURN",
+        "BOOSTER_DROP",
+        "FAIRING",
+        "UPPER_STAGE_DISPOSAL",
+        "SHIP_REENTRY",
+        "ESTIMATED_ORBIT",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not assigned."
+        },
+        "ASCENT_CORRIDOR": {
+          "value": 1,
+          "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+        },
+        "BOOSTER_RETURN": {
+          "value": 2,
+          "description": "A booster flying back to a landing zone or a droneship."
+        },
+        "BOOSTER_DROP": {
+          "value": 3,
+          "description": "A spent booster or stage falling to the sea or ground unrecovered."
+        },
+        "FAIRING": {
+          "value": 4,
+          "description": "Payload fairing halves falling or recovered."
+        },
+        "UPPER_STAGE_DISPOSAL": {
+          "value": 5,
+          "description": "The upper stage's deorbit and reentry after payload separation."
+        },
+        "SHIP_REENTRY": {
+          "value": 6,
+          "description": "A reusable upper stage's reentry and its splashdown or landing."
+        },
+        "ESTIMATED_ORBIT": {
+          "value": 7,
+          "description": "The orbit after insertion, propagated from INSERTION."
+        },
+        "OTHER": {
+          "value": 8,
+          "description": "None of the above; the branch's NAME says what it is."
+        }
+      }
+    },
+    "lamAreaEstimateRole": {
+      "type": "string",
+      "enum": [
+        "UNUSED",
+        "FITTED",
+        "CHECKED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNUSED": {
+          "value": 0,
+          "description": "Not used, or no estimate on this LAM."
+        },
+        "FITTED": {
+          "value": 1,
+          "description": "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+        },
+        "CHECKED": {
+          "value": 2,
+          "description": "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
         }
       }
     },
@@ -6838,6 +7218,475 @@
           "x-flatbuffer-type": "int"
         }
       },
+      "additionalProperties": false
+    },
+    "AVLProvenance": {
+      "type": "object",
+      "description": "Dataset lineage and redistribution terms for one airspace volume.\n\nRequired on every record: a redistributed volume whose dataset, epoch,\nand licence are unstated is not publishable. Dataset identity is DATA;\nthe standard names no dataset, provider, or site.",
+      "properties": {
+        "DATASET_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier for the aeronautical dataset\nthis volume was taken from, unique within the publisher's own dataset\nregistry. Never a display name and never a URL.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DATASET_NAME": {
+          "type": "string",
+          "description": "The dataset's own name, verbatim as its publisher states it.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATASET_URL": {
+          "type": "string",
+          "description": "Replayable URL of the dataset as published.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATASET_EPOCH": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond epoch of the dataset edition this\nvolume was decoded from \u2014 the edition boundary (e.g. an AIRAC cycle\neffective date), not the fetch.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DATASET_CID": {
+          "type": "string",
+          "description": "Content identifier of the exact dataset artifact, when the publisher\ndistributes one.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL identifying the source material within the dataset.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_QUERY": {
+          "type": "string",
+          "description": "The exact query, filter, or file selection used.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond retrieval timestamp.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LICENSE": {
+          "type": "string",
+          "description": "Redistribution terms verbatim. Unknown terms are never public domain\nand never an implied grant.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LICENSE_URL": {
+          "type": "string",
+          "description": "URL of the full licence text as the dataset publishes it.",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Attribution text the licence requires a redistributor to display.",
+          "x-flatbuffer-type": "string"
+        },
+        "NON_COMMERCIAL_ONLY": {
+          "type": "boolean",
+          "description": "The licence forbids commercial use.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SHARE_ALIKE": {
+          "type": "boolean",
+          "description": "The licence obliges derived works to carry the same terms.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NATIVE_ID": {
+          "type": "string",
+          "description": "The source dataset's own identifier for this volume, verbatim. The\njoin key back to the source; never re-minted by the publisher.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NATIVE_MODIFIED": {
+          "type": "string",
+          "description": "RFC 3339 UTC date the source last modified this volume, as it states.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "DATASET_ID",
+        "DATASET_EPOCH",
+        "RETRIEVED_AT",
+        "LICENSE",
+        "NATIVE_ID"
+      ],
+      "additionalProperties": false
+    },
+    "AVL": {
+      "type": "object",
+      "description": "Airspace Volume",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Publisher-stable identifier for this volume record. Never the source's\nown identifier, which rides verbatim in SOURCE.NATIVE_ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DESIGNATOR": {
+          "type": "string",
+          "description": "Published designator of the volume, verbatim (e.g. an area designator).",
+          "x-flatbuffer-type": "string"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Published display name of the volume, verbatim.",
+          "x-flatbuffer-type": "string"
+        },
+        "AIRSPACE_CLASS": {
+          "$ref": "#/definitions/avlAirspaceClass",
+          "description": "ICAO airspace class.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The source publishes no class, or a class this enum does not model."
+            },
+            "CLASS_A": {
+              "value": 1
+            },
+            "CLASS_B": {
+              "value": 2
+            },
+            "CLASS_C": {
+              "value": 3
+            },
+            "CLASS_D": {
+              "value": 4
+            },
+            "CLASS_E": {
+              "value": 5
+            },
+            "CLASS_F": {
+              "value": 6
+            },
+            "CLASS_G": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "VOLUME_TYPE": {
+          "$ref": "#/definitions/avlVolumeType",
+          "description": "Kind of volume.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONTROLLED": {
+              "value": 1,
+              "description": "A controlled airspace volume not otherwise classified below."
+            },
+            "RESTRICTED": {
+              "value": 2,
+              "description": "Restricted area: entry restricted per published conditions."
+            },
+            "PROHIBITED": {
+              "value": 3,
+              "description": "Prohibited area: flight prohibited."
+            },
+            "DANGER": {
+              "value": 4,
+              "description": "Danger area: activities hazardous to flight may exist."
+            },
+            "TMA": {
+              "value": 5,
+              "description": "Terminal control area."
+            },
+            "CTR": {
+              "value": 6,
+              "description": "Control zone."
+            },
+            "ATZ": {
+              "value": 7,
+              "description": "Aerodrome traffic zone."
+            },
+            "FIR": {
+              "value": 8,
+              "description": "Flight information region."
+            },
+            "UIR": {
+              "value": 9,
+              "description": "Upper flight information region."
+            },
+            "MOA": {
+              "value": 10,
+              "description": "Military operations area."
+            },
+            "ADIZ": {
+              "value": 11,
+              "description": "Air defense identification zone."
+            },
+            "TFR": {
+              "value": 12,
+              "description": "Temporary flight restriction."
+            },
+            "SPACE_OPERATIONS": {
+              "value": 13,
+              "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+            },
+            "NAVIGATION_WARNING": {
+              "value": 14,
+              "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "COUNTRY_CODE": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code, uppercase, as the source states it.",
+          "x-flatbuffer-type": "string"
+        },
+        "FLOOR_VALUE": {
+          "type": "number",
+          "description": "Lower vertical limit, metres in FLOOR_DATUM (flight-level number when\nFLOOR_DATUM is FLIGHT_LEVEL; NaN when SURFACE). NaN when unpublished.",
+          "x-flatbuffer-type": "double"
+        },
+        "FLOOR_DATUM": {
+          "$ref": "#/definitions/avlVerticalDatum",
+          "description": "Datum of FLOOR_VALUE.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "No datum stated. A consumer MUST refuse a boundary whose value is present but whose datum is UNSPECIFIED rather than guess a reference."
+            },
+            "AGL": {
+              "value": 1,
+              "description": "Metres above ground level."
+            },
+            "MSL": {
+              "value": 2,
+              "description": "Metres above mean sea level."
+            },
+            "FLIGHT_LEVEL": {
+              "value": 3,
+              "description": "Flight level: the value is the flight level number (hundreds of feet on the standard atmosphere), not metres."
+            },
+            "WGS84_ELLIPSOID": {
+              "value": 4,
+              "description": "Metres above the WGS 84 ellipsoid."
+            },
+            "SURFACE": {
+              "value": 5,
+              "description": "The ground or water surface itself; the boundary value is NaN."
+            },
+            "UNLIMITED": {
+              "value": 6,
+              "description": "No upper limit; the boundary value is NaN. A datum member, never a sentinel altitude."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CEILING_VALUE": {
+          "type": "number",
+          "description": "Upper vertical limit, metres in CEILING_DATUM (flight-level number\nwhen FLIGHT_LEVEL; NaN when UNLIMITED). NaN when unpublished.",
+          "x-flatbuffer-type": "double"
+        },
+        "CEILING_DATUM": {
+          "$ref": "#/definitions/avlVerticalDatum",
+          "description": "Datum of CEILING_VALUE.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "No datum stated. A consumer MUST refuse a boundary whose value is present but whose datum is UNSPECIFIED rather than guess a reference."
+            },
+            "AGL": {
+              "value": 1,
+              "description": "Metres above ground level."
+            },
+            "MSL": {
+              "value": 2,
+              "description": "Metres above mean sea level."
+            },
+            "FLIGHT_LEVEL": {
+              "value": 3,
+              "description": "Flight level: the value is the flight level number (hundreds of feet on the standard atmosphere), not metres."
+            },
+            "WGS84_ELLIPSOID": {
+              "value": 4,
+              "description": "Metres above the WGS 84 ellipsoid."
+            },
+            "SURFACE": {
+              "value": 5,
+              "description": "The ground or water surface itself; the boundary value is NaN."
+            },
+            "UNLIMITED": {
+              "value": 6,
+              "description": "No upper limit; the boundary value is NaN. A datum member, never a sentinel altitude."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EFFECTIVE_FROM": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond instant this volume becomes effective.",
+          "x-flatbuffer-type": "string"
+        },
+        "EFFECTIVE_TO": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond instant this volume ceases. Absent for\na volume with no published end.",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_OF_ACTIVITY": {
+          "type": "string",
+          "description": "Activity schedule verbatim as the source publishes it (NOTAM-style\ntext). Never parsed into structure by the publisher: schedule grammar\nis source-specific and coercion would invent activations.",
+          "x-flatbuffer-type": "string"
+        },
+        "VERTEX_LONGITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Vertex longitudes, geodetic degrees in [-180, 180].",
+          "x-flatbuffer-type": "[double]",
+          "x-flatbuffer-required": true
+        },
+        "VERTEX_LATITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Vertex latitudes, geodetic degrees in [-90, 90]. Same length as\nVERTEX_LONGITUDE_DEG.",
+          "x-flatbuffer-type": "[double]",
+          "x-flatbuffer-required": true
+        },
+        "RING_OFFSETS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Ring start indexes; RING_COUNT + 1 entries, last equals vertex count.",
+          "x-flatbuffer-type": "[uint32]",
+          "x-flatbuffer-required": true
+        },
+        "RING_POLYGON_INDEXES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Polygon each ring belongs to. One entry per ring, so its length is\nRING_OFFSETS length - 1.",
+          "x-flatbuffer-type": "[uint32]",
+          "x-flatbuffer-required": true
+        },
+        "RING_ROLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/avlRingRole"
+          },
+          "description": "Role of each ring. One entry per ring, so its length is RING_OFFSETS\nlength - 1.",
+          "x-flatbuffer-type": "[avlRingRole]",
+          "x-flatbuffer-required": true
+        },
+        "POLYGON_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of polygons; equals max(RING_POLYGON_INDEXES) + 1, published so\nan empty geometry is distinguishable from an unpopulated record.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ARC_DENSIFIED": {
+          "type": "boolean",
+          "description": "The source's arc or circle boundary segments were densified into the\nvertices above by the ingest.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DENSIFICATION_TOLERANCE_M": {
+          "type": "number",
+          "description": "Maximum deviation, metres, between a densified chord and the published\narc. Required knowledge when ARC_DENSIFIED; NaN otherwise.",
+          "x-flatbuffer-type": "double"
+        },
+        "SOURCE": {
+          "$ref": "#/definitions/AVLProvenance",
+          "description": "Dataset lineage and licence. Required.",
+          "x-flatbuffer-type": "AVLProvenance",
+          "x-flatbuffer-required": true
+        },
+        "NOTAM_ID": {
+          "type": "string",
+          "description": "Published notice identifier, verbatim (e.g. A5564/26, 6/1234,\nHYDROPAC 1234/26).",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTAM_TYPE": {
+          "$ref": "#/definitions/avlNotamType",
+          "description": "ICAO action of the notice.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "No notice action stated, or the volume was not published by a notice."
+            },
+            "NEW": {
+              "value": 1,
+              "description": "ICAO NOTAMN: a new notice."
+            },
+            "REPLACE": {
+              "value": 2,
+              "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+            },
+            "CANCEL": {
+              "value": 3,
+              "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SUPERSEDES_ID": {
+          "type": "string",
+          "description": "NOTAM_ID of the notice this one replaces or cancels, verbatim. Present\nwhen NOTAM_TYPE is REPLACE or CANCEL.",
+          "x-flatbuffer-type": "string"
+        },
+        "Q_CODE": {
+          "type": "string",
+          "description": "ICAO Q-code of the notice, the five letters verbatim as published\n(e.g. QRTCA, QWMLW).",
+          "x-flatbuffer-type": "string"
+        },
+        "FIR": {
+          "type": "string",
+          "description": "Four-letter ICAO flight information region or issuing facility of the\nnotice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).",
+          "x-flatbuffer-type": "string"
+        },
+        "RAW_TEXT": {
+          "type": "string",
+          "description": "The notice body verbatim: the ICAO E field or the source's advisory\ntext. Never machine-summarized.",
+          "x-flatbuffer-type": "string"
+        },
+        "EFFECTIVE_TO_ESTIMATED": {
+          "type": "boolean",
+          "description": "EFFECTIVE_TO is the notice's estimated end (ICAO EST).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PERMANENT": {
+          "type": "boolean",
+          "description": "The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "required": [
+        "ID",
+        "VERTEX_LONGITUDE_DEG",
+        "VERTEX_LATITUDE_DEG",
+        "RING_OFFSETS",
+        "RING_POLYGON_INDEXES",
+        "RING_ROLES",
+        "SOURCE"
+      ],
       "additionalProperties": false
     },
     "BOV": {
@@ -29262,6 +30111,280 @@
       },
       "additionalProperties": false
     },
+    "lamHazardArea": {
+      "type": "object",
+      "description": "One hazard notice linked to this launch, with the evidence for the link.",
+      "properties": {
+        "NOTICE": {
+          "$ref": "#/definitions/AVL",
+          "description": "The notice volume, as the notice source published it. Its ID, NOTAM_ID,\nFIR and SOURCE identify the notice.",
+          "x-flatbuffer-type": "AVL",
+          "x-flatbuffer-required": true
+        },
+        "MATCH_BASIS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamHazardMatchBasis"
+          },
+          "description": "Every basis the link rests on.",
+          "x-flatbuffer-type": "[lamHazardMatchBasis]"
+        },
+        "MATCHED_TERMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The words of the notice text the link matched, space terms and names,\nas they appear in RAW_TEXT.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence that the notice is for this launch, 0 to 1. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEARING_FROM_PAD_DEG": {
+          "type": "number",
+          "description": "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DISTANCE_FROM_PAD_M": {
+          "type": "number",
+          "description": "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOTICE_STATE": {
+          "$ref": "#/definitions/lamNoticeState",
+          "description": "Whether the notice still stands.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "CURRENT": {
+              "value": 1,
+              "description": "No notice replaces or cancels it."
+            },
+            "SUPERSEDED": {
+              "value": 2,
+              "description": "A REPLACE notice names it in SUPERSEDES_ID; the replacement is linked in its own entry."
+            },
+            "CANCELLED": {
+              "value": 3,
+              "description": "A CANCEL notice names it in SUPERSEDES_ID."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BRANCH_KIND": {
+          "$ref": "#/definitions/lamBranchKind",
+          "description": "The part of the flight the area is assigned to.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not assigned."
+            },
+            "ASCENT_CORRIDOR": {
+              "value": 1,
+              "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+            },
+            "BOOSTER_RETURN": {
+              "value": 2,
+              "description": "A booster flying back to a landing zone or a droneship."
+            },
+            "BOOSTER_DROP": {
+              "value": 3,
+              "description": "A spent booster or stage falling to the sea or ground unrecovered."
+            },
+            "FAIRING": {
+              "value": 4,
+              "description": "Payload fairing halves falling or recovered."
+            },
+            "UPPER_STAGE_DISPOSAL": {
+              "value": 5,
+              "description": "The upper stage's deorbit and reentry after payload separation."
+            },
+            "SHIP_REENTRY": {
+              "value": 6,
+              "description": "A reusable upper stage's reentry and its splashdown or landing."
+            },
+            "ESTIMATED_ORBIT": {
+              "value": 7,
+              "description": "The orbit after insertion, propagated from INSERTION."
+            },
+            "OTHER": {
+              "value": 8,
+              "description": "None of the above; the branch's NAME says what it is."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BRANCH_ID": {
+          "type": "string",
+          "description": "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated.",
+          "x-flatbuffer-type": "string"
+        },
+        "ESTIMATE_ROLE": {
+          "$ref": "#/definitions/lamAreaEstimateRole",
+          "description": "How the trajectory estimate used the area.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNUSED": {
+              "value": 0,
+              "description": "Not used, or no estimate on this LAM."
+            },
+            "FITTED": {
+              "value": 1,
+              "description": "The launch azimuth in AZIMUTH_FIT was fitted to this area."
+            },
+            "CHECKED": {
+              "value": 2,
+              "description": "The estimate was checked against this area after the fit; its disagreement is carried in the INSERTION uncertainties."
+            }
+          },
+          "x-flatbuffer-default": "UNUSED"
+        }
+      },
+      "required": [
+        "NOTICE"
+      ],
+      "additionalProperties": false
+    },
+    "lamTrajectoryBranch": {
+      "type": "object",
+      "description": "A path of the flight other than the ascent in the LAM's top-level samples,\nsuch as a booster's return or an upper stage's disposal. Sample arrays are\nparallel, one entry per sample, with the conventions of the top-level\narrays of the same names.",
+      "properties": {
+        "BRANCH_ID": {
+          "type": "string",
+          "description": "Identifier of the branch, unique within this LAM.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "$ref": "#/definitions/lamBranchKind",
+          "description": "What the branch is.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not assigned."
+            },
+            "ASCENT_CORRIDOR": {
+              "value": 1,
+              "description": "The ascent from the pad to orbit insertion: the path of the LAM's top-level samples. Used for hazard areas only; no branch has this kind."
+            },
+            "BOOSTER_RETURN": {
+              "value": 2,
+              "description": "A booster flying back to a landing zone or a droneship."
+            },
+            "BOOSTER_DROP": {
+              "value": 3,
+              "description": "A spent booster or stage falling to the sea or ground unrecovered."
+            },
+            "FAIRING": {
+              "value": 4,
+              "description": "Payload fairing halves falling or recovered."
+            },
+            "UPPER_STAGE_DISPOSAL": {
+              "value": 5,
+              "description": "The upper stage's deorbit and reentry after payload separation."
+            },
+            "SHIP_REENTRY": {
+              "value": 6,
+              "description": "A reusable upper stage's reentry and its splashdown or landing."
+            },
+            "ESTIMATED_ORBIT": {
+              "value": 7,
+              "description": "The orbit after insertion, propagated from INSERTION."
+            },
+            "OTHER": {
+              "value": 8,
+              "description": "None of the above; the branch's NAME says what it is."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Name of the branch as shown, e.g. \"Booster landing, droneship\". Present\nwhen KIND is OTHER.",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_FROM_LAUNCH_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Time from launch samples in seconds.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LATITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic latitude samples in degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LONGITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic longitude samples in degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALTITUDE_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Altitude samples in meters.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "TRAJECTORY_OEM": {
+          "$ref": "#/definitions/OEM",
+          "description": "Ephemeris of the branch.",
+          "x-flatbuffer-type": "OEM"
+        }
+      },
+      "required": [
+        "BRANCH_ID"
+      ],
+      "additionalProperties": false
+    },
+    "lamAzimuthFit": {
+      "type": "object",
+      "description": "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+      "properties": {
+        "AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Earth-relative launch azimuth at the pad, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AZIMUTH_UNCERTAINTY_DEG": {
+          "type": "number",
+          "description": "One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_CROSS_TRACK_RESIDUAL_M": {
+          "type": "number",
+          "description": "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "LAM": {
       "type": "object",
       "description": "Launch Ascent Message",
@@ -29700,6 +30823,10 @@
             "SIMULATED": {
               "value": 4,
               "description": "Produced by a physics simulation of the vehicle."
+            },
+            "HAZARD_NOTICES": {
+              "value": 5,
+              "description": "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference ascent."
             }
           }
         },
@@ -29750,6 +30877,27 @@
           },
           "description": "Liftoff epochs, ISO 8601 UTC, at which the ascent joins the TARGET_ORBIT reference plane.",
           "x-flatbuffer-type": "[string]"
+        },
+        "HAZARD_AREAS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamHazardArea"
+          },
+          "description": "Hazard notices linked to this launch, with the evidence for each link.",
+          "x-flatbuffer-type": "[lamHazardArea]"
+        },
+        "BRANCHES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lamTrajectoryBranch"
+          },
+          "description": "Paths of the flight other than the ascent in the top-level samples.",
+          "x-flatbuffer-type": "[lamTrajectoryBranch]"
+        },
+        "AZIMUTH_FIT": {
+          "$ref": "#/definitions/lamAzimuthFit",
+          "description": "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
+          "x-flatbuffer-type": "lamAzimuthFit"
         }
       },
       "additionalProperties": false

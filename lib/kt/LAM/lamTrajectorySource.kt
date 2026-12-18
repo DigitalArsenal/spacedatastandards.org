@@ -23,5 +23,11 @@ class lamTrajectorySource private constructor() {
          * Produced by a physics simulation of the vehicle.
          */
         const val SIMULATED: Byte = 4
+        /**
+         * Estimated from the hazard notices in HAZARD_AREAS: the plane from the
+         * launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
+         * ascent.
+         */
+        const val HAZARD_NOTICES: Byte = 5
     }
 }

@@ -911,6 +911,51 @@ class LAM : Table() {
         get() {
             val o = __offset(130); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Hazard notices linked to this launch, with the evidence for each link.
+     */
+    fun hazardAreas(j: Int) : lamHazardArea? = hazardAreas(lamHazardArea(), j)
+    fun hazardAreas(obj: lamHazardArea, j: Int) : lamHazardArea? {
+        val o = __offset(132)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val hazardAreasLength : Int
+        get() {
+            val o = __offset(132); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Paths of the flight other than the ascent in the top-level samples.
+     */
+    fun branches(j: Int) : lamTrajectoryBranch? = branches(lamTrajectoryBranch(), j)
+    fun branches(obj: lamTrajectoryBranch, j: Int) : lamTrajectoryBranch? {
+        val o = __offset(134)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val branchesLength : Int
+        get() {
+            val o = __offset(134); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Launch azimuth fitted to the hazard areas. Present when
+     * TRAJECTORY_SOURCE is HAZARD_NOTICES.
+     */
+    val azimuthFit : lamAzimuthFit? get() = azimuthFit(lamAzimuthFit())
+    fun azimuthFit(obj: lamAzimuthFit) : lamAzimuthFit? {
+        val o = __offset(136)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLAM(_bb: ByteBuffer): LAM = getRootAsLAM(_bb, LAM())
@@ -919,8 +964,8 @@ class LAM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LAM")
-        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int) : Int {
-            builder.startTable(64)
+        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int) : Int {
+            builder.startTable(67)
             addPAYLOADINJECTIONERRORMPERS(builder, payloadInjectionErrorMPerS)
             addINCLINATIONDEG(builder, inclinationDeg)
             addPERIAPSISM(builder, periapsisM)
@@ -928,6 +973,9 @@ class LAM : Table() {
             addMAXHEATFLUXWPERM2(builder, maxHeatFluxWPerM2)
             addMAXDYNAMICPRESSUREPA(builder, maxDynamicPressurePa)
             addSTEPSIZE(builder, stepSize)
+            addAZIMUTHFIT(builder, azimuthFitOffset)
+            addBRANCHES(builder, branchesOffset)
+            addHAZARDAREAS(builder, hazardAreasOffset)
             addINPLANELIFTOFFEPOCHS(builder, inPlaneLiftoffEpochsOffset)
             addINSTANTANEOUSAPOAPSISALTITUDEM(builder, instantaneousApoapsisAltitudeMOffset)
             addINSTANTANEOUSPERIAPSISALTITUDEM(builder, instantaneousPeriapsisAltitudeMOffset)
@@ -987,7 +1035,7 @@ class LAM : Table() {
             addPHASE(builder, phase)
             return endLAM(builder)
         }
-        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(64)
+        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(67)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -1260,6 +1308,25 @@ class LAM : Table() {
             return builder.endVector()
         }
         fun startInPlaneLiftoffEpochsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addHAZARDAREAS(builder: FlatBufferBuilder, hazardAreas: Int) = builder.addOffset(64, hazardAreas, 0)
+        fun createHazardAreasVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startHazardAreasVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addBRANCHES(builder: FlatBufferBuilder, branches: Int) = builder.addOffset(65, branches, 0)
+        fun createBranchesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startBranchesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addAZIMUTHFIT(builder: FlatBufferBuilder, azimuthFit: Int) = builder.addOffset(66, azimuthFit, 0)
         fun endLAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
