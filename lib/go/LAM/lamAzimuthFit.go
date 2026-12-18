@@ -7,7 +7,7 @@ import (
 	"math"
 )
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 type lamAzimuthFit struct {
@@ -91,7 +91,7 @@ func (rcv *lamAzimuthFit) MutateAzimuthUncertaintyDeg(n float64) bool {
 	return rcv.MutateAZIMUTH_UNCERTAINTY_DEG(n)
 }
 
-/// Root mean square of the fitted areas' cross-track residuals, with the
+/// Root mean square of the fitted polygons' cross-track residuals, with the
 /// fit's weights, in meters. NaN when unstated.
 func (rcv *lamAzimuthFit) RMS_CROSS_TRACK_RESIDUAL_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
@@ -105,7 +105,7 @@ func (rcv *lamAzimuthFit) RmsCrossTrackResidualM() float64 {
 	return rcv.RMS_CROSS_TRACK_RESIDUAL_M()
 }
 
-/// Root mean square of the fitted areas' cross-track residuals, with the
+/// Root mean square of the fitted polygons' cross-track residuals, with the
 /// fit's weights, in meters. NaN when unstated.
 func (rcv *lamAzimuthFit) MutateRMS_CROSS_TRACK_RESIDUAL_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(8, n)

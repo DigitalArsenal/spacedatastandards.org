@@ -35,12 +35,12 @@ class lamHazardMatchBasis private constructor() {
          */
         const val BACKUP_DAY_OVERLAP: Byte = 5
         /**
-         * The area lies at or near the launch pad.
+         * A polygon of the notice lies at or near the launch pad.
          */
         const val NEAR_PAD: Byte = 6
         /**
-         * The area lies along the ascent bearing from the pad, within the
-         * vehicle's reach.
+         * A polygon of the notice lies along the ascent bearing from the pad,
+         * within the vehicle's reach.
          */
         const val ASCENT_BEARING: Byte = 7
     }

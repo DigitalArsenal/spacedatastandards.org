@@ -3,9 +3,12 @@ import { AVL, AVLT } from './AVL.js';
 import { lamAreaEstimateRole } from './lamAreaEstimateRole.js';
 import { lamBranchKind } from './lamBranchKind.js';
 import { lamHazardMatchBasis } from './lamHazardMatchBasis.js';
+import { lamHazardPolygon, lamHazardPolygonT } from './lamHazardPolygon.js';
 import { lamNoticeState } from './lamNoticeState.js';
 /**
  * One hazard notice linked to this launch, with the evidence for the link.
+ * The link facts are per notice; where each polygon lies and how it is
+ * assigned are per polygon, in POLYGONS.
  */
 export declare class lamHazardArea implements flatbuffers.IUnpackableObject<lamHazardAreaT> {
     bb: flatbuffers.ByteBuffer | null;
@@ -36,14 +39,16 @@ export declare class lamHazardArea implements flatbuffers.IUnpackableObject<lamH
      */
     CONFIDENCE(): number;
     /**
-     * Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-     * the centroid of the volume's outer rings, in degrees clockwise from true
-     * north, [0, 360). NaN when unstated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+     * pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+     * rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
      */
     BEARING_FROM_PAD_DEG(): number;
     /**
-     * Geodesic distance on WGS 84 from the pad to the same centroid, in
-     * meters. NaN when unstated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+     * the same centroid, in meters. NaN when unstated.
      */
     DISTANCE_FROM_PAD_M(): number;
     /**
@@ -51,20 +56,33 @@ export declare class lamHazardArea implements flatbuffers.IUnpackableObject<lamH
      */
     NOTICE_STATE(): lamNoticeState;
     /**
-     * The part of the flight the area is assigned to.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the part of the flight the whole notice is
+     * assigned to.
      */
     BRANCH_KIND(): lamBranchKind;
     /**
-     * BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-     * equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-     * estimated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+     * notice is assigned to.
      */
     BRANCH_ID(): string | null;
     BRANCH_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
-     * How the trajectory estimate used the area.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: how the trajectory estimate used the whole
+     * notice.
      */
     ESTIMATE_ROLE(): lamAreaEstimateRole;
+    /**
+     * Where each polygon of NOTICE lies and how it is assigned: one entry per
+     * polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+     * one polygon included. A reader of an area whose POLYGONS has no entries
+     * (written by SDS 1.345.0) takes the notice-level fields as placing the
+     * whole notice.
+     */
+    POLYGONS(index: number, obj?: lamHazardPolygon): lamHazardPolygon | null;
+    polygonsLength(): number;
     static startlamHazardArea(builder: flatbuffers.Builder): void;
     static addNotice(builder: flatbuffers.Builder, NOTICEOffset: flatbuffers.Offset): void;
     static addMatchBasis(builder: flatbuffers.Builder, MATCH_BASISOffset: flatbuffers.Offset): void;
@@ -80,8 +98,11 @@ export declare class lamHazardArea implements flatbuffers.IUnpackableObject<lamH
     static addBranchKind(builder: flatbuffers.Builder, BRANCH_KIND: lamBranchKind): void;
     static addBranchId(builder: flatbuffers.Builder, BRANCH_IDOffset: flatbuffers.Offset): void;
     static addEstimateRole(builder: flatbuffers.Builder, ESTIMATE_ROLE: lamAreaEstimateRole): void;
+    static addPolygons(builder: flatbuffers.Builder, POLYGONSOffset: flatbuffers.Offset): void;
+    static createPolygonsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPolygonsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endlamHazardArea(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createlamHazardArea(builder: flatbuffers.Builder, NOTICEOffset: flatbuffers.Offset, MATCH_BASISOffset: flatbuffers.Offset, MATCHED_TERMSOffset: flatbuffers.Offset, CONFIDENCE: number, BEARING_FROM_PAD_DEG: number, DISTANCE_FROM_PAD_M: number, NOTICE_STATE: lamNoticeState, BRANCH_KIND: lamBranchKind, BRANCH_IDOffset: flatbuffers.Offset, ESTIMATE_ROLE: lamAreaEstimateRole): flatbuffers.Offset;
+    static createlamHazardArea(builder: flatbuffers.Builder, NOTICEOffset: flatbuffers.Offset, MATCH_BASISOffset: flatbuffers.Offset, MATCHED_TERMSOffset: flatbuffers.Offset, CONFIDENCE: number, BEARING_FROM_PAD_DEG: number, DISTANCE_FROM_PAD_M: number, NOTICE_STATE: lamNoticeState, BRANCH_KIND: lamBranchKind, BRANCH_IDOffset: flatbuffers.Offset, ESTIMATE_ROLE: lamAreaEstimateRole, POLYGONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): lamHazardAreaT;
     unpackTo(_o: lamHazardAreaT): void;
 }
@@ -96,7 +117,8 @@ export declare class lamHazardAreaT implements flatbuffers.IGeneratedObject {
     BRANCH_KIND: lamBranchKind;
     BRANCH_ID: string | Uint8Array | null;
     ESTIMATE_ROLE: lamAreaEstimateRole;
-    constructor(NOTICE?: AVLT | null, MATCH_BASIS?: (lamHazardMatchBasis)[], MATCHED_TERMS?: (string)[], CONFIDENCE?: number, BEARING_FROM_PAD_DEG?: number, DISTANCE_FROM_PAD_M?: number, NOTICE_STATE?: lamNoticeState, BRANCH_KIND?: lamBranchKind, BRANCH_ID?: string | Uint8Array | null, ESTIMATE_ROLE?: lamAreaEstimateRole);
+    POLYGONS: (lamHazardPolygonT)[];
+    constructor(NOTICE?: AVLT | null, MATCH_BASIS?: (lamHazardMatchBasis)[], MATCHED_TERMS?: (string)[], CONFIDENCE?: number, BEARING_FROM_PAD_DEG?: number, DISTANCE_FROM_PAD_M?: number, NOTICE_STATE?: lamNoticeState, BRANCH_KIND?: lamBranchKind, BRANCH_ID?: string | Uint8Array | null, ESTIMATE_ROLE?: lamAreaEstimateRole, POLYGONS?: (lamHazardPolygonT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=lamHazardArea.d.ts.map

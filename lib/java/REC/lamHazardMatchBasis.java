@@ -35,12 +35,12 @@ public final class lamHazardMatchBasis {
    */
   public static final byte BACKUP_DAY_OVERLAP = 5;
   /**
-   * The area lies at or near the launch pad.
+   * A polygon of the notice lies at or near the launch pad.
    */
   public static final byte NEAR_PAD = 6;
   /**
-   * The area lies along the ascent bearing from the pad, within the
-   * vehicle's reach.
+   * A polygon of the notice lies along the ascent bearing from the pad,
+   * within the vehicle's reach.
    */
   public static final byte ASCENT_BEARING = 7;
 

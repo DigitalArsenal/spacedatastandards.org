@@ -6,7 +6,7 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 public struct lamAzimuthFit : IFlatbufferObject
@@ -24,7 +24,7 @@ public struct lamAzimuthFit : IFlatbufferObject
   public double AZIMUTH_DEG { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
   public double AZIMUTH_UNCERTAINTY_DEG { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Root mean square of the fitted areas' cross-track residuals, with the
+  /// Root mean square of the fitted polygons' cross-track residuals, with the
   /// fit's weights, in meters. NaN when unstated.
   public double RMS_CROSS_TRACK_RESIDUAL_M { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 

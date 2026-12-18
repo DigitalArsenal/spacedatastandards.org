@@ -21,9 +21,9 @@ public enum lamHazardMatchBasis : sbyte
   /// The notice's period overlaps a backup day of the launch window and not
   /// the primary window.
   BACKUP_DAY_OVERLAP = 5,
-  /// The area lies at or near the launch pad.
+  /// A polygon of the notice lies at or near the launch pad.
   NEAR_PAD = 6,
-  /// The area lies along the ascent bearing from the pad, within the
-  /// vehicle's reach.
+  /// A polygon of the notice lies along the ascent bearing from the pad,
+  /// within the vehicle's reach.
   ASCENT_BEARING = 7,
 };

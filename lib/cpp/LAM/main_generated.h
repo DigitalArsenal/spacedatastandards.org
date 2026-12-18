@@ -37,6 +37,9 @@ struct lamTargetOrbitBuilder;
 struct lamInsertionOrbit;
 struct lamInsertionOrbitBuilder;
 
+struct lamHazardPolygon;
+struct lamHazardPolygonBuilder;
+
 struct lamHazardArea;
 struct lamHazardAreaBuilder;
 
@@ -192,8 +195,8 @@ enum lamTrajectorySource : int8_t {
   /// Produced by a physics simulation of the vehicle.
   lamTrajectorySource_SIMULATED = 4,
   /// Estimated from the hazard notices in HAZARD_AREAS: the plane from the
-  /// launch azimuth fitted to them (AZIMUTH_FIT), the profile from a reference
-  /// ascent.
+  /// launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a
+  /// reference ascent.
   lamTrajectorySource_HAZARD_NOTICES = 5,
   lamTrajectorySource_MIN = lamTrajectorySource_UNSPECIFIED,
   lamTrajectorySource_MAX = lamTrajectorySource_HAZARD_NOTICES
@@ -284,10 +287,10 @@ enum lamHazardMatchBasis : int8_t {
   /// The notice's period overlaps a backup day of the launch window and not
   /// the primary window.
   lamHazardMatchBasis_BACKUP_DAY_OVERLAP = 5,
-  /// The area lies at or near the launch pad.
+  /// A polygon of the notice lies at or near the launch pad.
   lamHazardMatchBasis_NEAR_PAD = 6,
-  /// The area lies along the ascent bearing from the pad, within the
-  /// vehicle's reach.
+  /// A polygon of the notice lies along the ascent bearing from the pad,
+  /// within the vehicle's reach.
   lamHazardMatchBasis_ASCENT_BEARING = 7,
   lamHazardMatchBasis_MIN = lamHazardMatchBasis_UNSPECIFIED,
   lamHazardMatchBasis_MAX = lamHazardMatchBasis_ASCENT_BEARING
@@ -371,13 +374,14 @@ inline const char *EnumNamelamNoticeState(lamNoticeState e) {
   return EnumNameslamNoticeState()[index];
 }
 
-/// The part of a flight a path or a hazard area belongs to. Ordinals are wire
-/// values: append only; never reorder or reuse.
+/// The part of a flight a path or a hazard polygon belongs to. Ordinals are
+/// wire values: append only; never reorder or reuse.
 enum lamBranchKind : int8_t {
   /// Not assigned.
   lamBranchKind_UNSPECIFIED = 0,
   /// The ascent from the pad to orbit insertion: the path of the LAM's
-  /// top-level samples. Used for hazard areas only; no branch has this kind.
+  /// top-level samples. Used for hazard polygons only; no branch has this
+  /// kind.
   lamBranchKind_ASCENT_CORRIDOR = 1,
   /// A booster flying back to a landing zone or a droneship.
   lamBranchKind_BOOSTER_RETURN = 2,
@@ -434,14 +438,14 @@ inline const char *EnumNamelamBranchKind(lamBranchKind e) {
   return EnumNameslamBranchKind()[index];
 }
 
-/// How the trajectory estimate on this LAM used a hazard area. Ordinals are
-/// wire values: append only.
+/// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+/// are wire values: append only.
 enum lamAreaEstimateRole : int8_t {
   /// Not used, or no estimate on this LAM.
   lamAreaEstimateRole_UNUSED = 0,
-  /// The launch azimuth in AZIMUTH_FIT was fitted to this area.
+  /// The launch azimuth in AZIMUTH_FIT was fitted to this polygon.
   lamAreaEstimateRole_FITTED = 1,
-  /// The estimate was checked against this area after the fit; its
+  /// The estimate was checked against this polygon after the fit; its
   /// disagreement is carried in the INSERTION uncertainties.
   lamAreaEstimateRole_CHECKED = 2,
   lamAreaEstimateRole_MIN = lamAreaEstimateRole_UNUSED,
@@ -1197,7 +1201,135 @@ inline ::flatbuffers::Offset<lamInsertionOrbit> CreatelamInsertionOrbitDirect(
       HAS_INCLINATION_UNCERTAINTY_DEG);
 }
 
+/// One polygon of a linked hazard notice: where it lies from the pad, the part
+/// of the flight it is assigned to, and how the trajectory estimate used it.
+struct lamHazardPolygon FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef lamHazardPolygonBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_POLYGON_INDEX = 4,
+    VT_BEARING_FROM_PAD_DEG = 6,
+    VT_DISTANCE_FROM_PAD_M = 8,
+    VT_BRANCH_KIND = 10,
+    VT_BRANCH_ID = 12,
+    VT_ESTIMATE_ROLE = 14
+  };
+  /// The polygon of NOTICE this entry places: the value its rings carry in
+  /// RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+  uint32_t POLYGON_INDEX() const {
+    return GetField<uint32_t>(VT_POLYGON_INDEX, 0);
+  }
+  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  /// the centroid of this polygon's OUTER rings, in degrees clockwise from
+  /// true north, [0, 360). NaN when unstated.
+  double BEARING_FROM_PAD_DEG() const {
+    return GetField<double>(VT_BEARING_FROM_PAD_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
+  /// meters. NaN when unstated.
+  double DISTANCE_FROM_PAD_M() const {
+    return GetField<double>(VT_DISTANCE_FROM_PAD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The part of the flight the polygon is assigned to.
+  lamBranchKind BRANCH_KIND() const {
+    return static_cast<lamBranchKind>(GetField<int8_t>(VT_BRANCH_KIND, 0));
+  }
+  /// BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+  /// KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+  /// is estimated.
+  const ::flatbuffers::String *BRANCH_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_ID);
+  }
+  /// How the trajectory estimate used the polygon.
+  lamAreaEstimateRole ESTIMATE_ROLE() const {
+    return static_cast<lamAreaEstimateRole>(GetField<int8_t>(VT_ESTIMATE_ROLE, 0));
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_POLYGON_INDEX, 4) &&
+           VerifyField<double>(verifier, VT_BEARING_FROM_PAD_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DISTANCE_FROM_PAD_M, 8) &&
+           VerifyField<int8_t>(verifier, VT_BRANCH_KIND, 1) &&
+           VerifyOffset(verifier, VT_BRANCH_ID) &&
+           verifier.VerifyString(BRANCH_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ESTIMATE_ROLE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct lamHazardPolygonBuilder {
+  typedef lamHazardPolygon Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_POLYGON_INDEX(uint32_t POLYGON_INDEX) {
+    fbb_.AddElement<uint32_t>(lamHazardPolygon::VT_POLYGON_INDEX, POLYGON_INDEX, 0);
+  }
+  void add_BEARING_FROM_PAD_DEG(double BEARING_FROM_PAD_DEG) {
+    fbb_.AddElement<double>(lamHazardPolygon::VT_BEARING_FROM_PAD_DEG, BEARING_FROM_PAD_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DISTANCE_FROM_PAD_M(double DISTANCE_FROM_PAD_M) {
+    fbb_.AddElement<double>(lamHazardPolygon::VT_DISTANCE_FROM_PAD_M, DISTANCE_FROM_PAD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BRANCH_KIND(lamBranchKind BRANCH_KIND) {
+    fbb_.AddElement<int8_t>(lamHazardPolygon::VT_BRANCH_KIND, static_cast<int8_t>(BRANCH_KIND), 0);
+  }
+  void add_BRANCH_ID(::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID) {
+    fbb_.AddOffset(lamHazardPolygon::VT_BRANCH_ID, BRANCH_ID);
+  }
+  void add_ESTIMATE_ROLE(lamAreaEstimateRole ESTIMATE_ROLE) {
+    fbb_.AddElement<int8_t>(lamHazardPolygon::VT_ESTIMATE_ROLE, static_cast<int8_t>(ESTIMATE_ROLE), 0);
+  }
+  explicit lamHazardPolygonBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<lamHazardPolygon> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<lamHazardPolygon>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<lamHazardPolygon> CreatelamHazardPolygon(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t POLYGON_INDEX = 0,
+    double BEARING_FROM_PAD_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_PAD_M = std::numeric_limits<double>::quiet_NaN(),
+    lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID = 0,
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+  lamHazardPolygonBuilder builder_(_fbb);
+  builder_.add_DISTANCE_FROM_PAD_M(DISTANCE_FROM_PAD_M);
+  builder_.add_BEARING_FROM_PAD_DEG(BEARING_FROM_PAD_DEG);
+  builder_.add_BRANCH_ID(BRANCH_ID);
+  builder_.add_POLYGON_INDEX(POLYGON_INDEX);
+  builder_.add_ESTIMATE_ROLE(ESTIMATE_ROLE);
+  builder_.add_BRANCH_KIND(BRANCH_KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<lamHazardPolygon> CreatelamHazardPolygonDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t POLYGON_INDEX = 0,
+    double BEARING_FROM_PAD_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_PAD_M = std::numeric_limits<double>::quiet_NaN(),
+    lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
+    const char *BRANCH_ID = nullptr,
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+  auto BRANCH_ID__ = BRANCH_ID ? _fbb.CreateString(BRANCH_ID) : 0;
+  return CreatelamHazardPolygon(
+      _fbb,
+      POLYGON_INDEX,
+      BEARING_FROM_PAD_DEG,
+      DISTANCE_FROM_PAD_M,
+      BRANCH_KIND,
+      BRANCH_ID__,
+      ESTIMATE_ROLE);
+}
+
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef lamHazardAreaBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -1210,7 +1342,8 @@ struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NOTICE_STATE = 16,
     VT_BRANCH_KIND = 18,
     VT_BRANCH_ID = 20,
-    VT_ESTIMATE_ROLE = 22
+    VT_ESTIMATE_ROLE = 22,
+    VT_POLYGONS = 24
   };
   /// The notice volume, as the notice source published it. Its ID, NOTAM_ID,
   /// FIR and SOURCE identify the notice.
@@ -1230,14 +1363,16 @@ struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double CONFIDENCE() const {
     return GetField<double>(VT_CONFIDENCE, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-  /// the centroid of the volume's outer rings, in degrees clockwise from true
-  /// north, [0, 360). NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+  /// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+  /// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
   double BEARING_FROM_PAD_DEG() const {
     return GetField<double>(VT_BEARING_FROM_PAD_DEG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Geodesic distance on WGS 84 from the pad to the same centroid, in
-  /// meters. NaN when unstated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+  /// the same centroid, in meters. NaN when unstated.
   double DISTANCE_FROM_PAD_M() const {
     return GetField<double>(VT_DISTANCE_FROM_PAD_M, std::numeric_limits<double>::quiet_NaN());
   }
@@ -1245,19 +1380,31 @@ struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   lamNoticeState NOTICE_STATE() const {
     return static_cast<lamNoticeState>(GetField<int8_t>(VT_NOTICE_STATE, 0));
   }
-  /// The part of the flight the area is assigned to.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: the part of the flight the whole notice is
+  /// assigned to.
   lamBranchKind BRANCH_KIND() const {
     return static_cast<lamBranchKind>(GetField<int8_t>(VT_BRANCH_KIND, 0));
   }
-  /// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-  /// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-  /// estimated.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+  /// notice is assigned to.
   const ::flatbuffers::String *BRANCH_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_ID);
   }
-  /// How the trajectory estimate used the area.
+  /// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  /// POLYGONS has no entries: how the trajectory estimate used the whole
+  /// notice.
   lamAreaEstimateRole ESTIMATE_ROLE() const {
     return static_cast<lamAreaEstimateRole>(GetField<int8_t>(VT_ESTIMATE_ROLE, 0));
+  }
+  /// Where each polygon of NOTICE lies and how it is assigned: one entry per
+  /// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+  /// one polygon included. A reader of an area whose POLYGONS has no entries
+  /// (written by SDS 1.345.0) takes the notice-level fields as placing the
+  /// whole notice.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<lamHazardPolygon>> *POLYGONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<lamHazardPolygon>> *>(VT_POLYGONS);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -1277,6 +1424,9 @@ struct lamHazardArea FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_BRANCH_ID) &&
            verifier.VerifyString(BRANCH_ID()) &&
            VerifyField<int8_t>(verifier, VT_ESTIMATE_ROLE, 1) &&
+           VerifyOffset(verifier, VT_POLYGONS) &&
+           verifier.VerifyVector(POLYGONS()) &&
+           verifier.VerifyVectorOfTables(POLYGONS()) &&
            verifier.EndTable();
   }
 };
@@ -1315,6 +1465,9 @@ struct lamHazardAreaBuilder {
   void add_ESTIMATE_ROLE(lamAreaEstimateRole ESTIMATE_ROLE) {
     fbb_.AddElement<int8_t>(lamHazardArea::VT_ESTIMATE_ROLE, static_cast<int8_t>(ESTIMATE_ROLE), 0);
   }
+  void add_POLYGONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardPolygon>>> POLYGONS) {
+    fbb_.AddOffset(lamHazardArea::VT_POLYGONS, POLYGONS);
+  }
   explicit lamHazardAreaBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1338,11 +1491,13 @@ inline ::flatbuffers::Offset<lamHazardArea> CreatelamHazardArea(
     lamNoticeState NOTICE_STATE = lamNoticeState_UNSPECIFIED,
     lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::String> BRANCH_ID = 0,
-    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardPolygon>>> POLYGONS = 0) {
   lamHazardAreaBuilder builder_(_fbb);
   builder_.add_DISTANCE_FROM_PAD_M(DISTANCE_FROM_PAD_M);
   builder_.add_BEARING_FROM_PAD_DEG(BEARING_FROM_PAD_DEG);
   builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_POLYGONS(POLYGONS);
   builder_.add_BRANCH_ID(BRANCH_ID);
   builder_.add_MATCHED_TERMS(MATCHED_TERMS);
   builder_.add_MATCH_BASIS(MATCH_BASIS);
@@ -1364,10 +1519,12 @@ inline ::flatbuffers::Offset<lamHazardArea> CreatelamHazardAreaDirect(
     lamNoticeState NOTICE_STATE = lamNoticeState_UNSPECIFIED,
     lamBranchKind BRANCH_KIND = lamBranchKind_UNSPECIFIED,
     const char *BRANCH_ID = nullptr,
-    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED) {
+    lamAreaEstimateRole ESTIMATE_ROLE = lamAreaEstimateRole_UNUSED,
+    const std::vector<::flatbuffers::Offset<lamHazardPolygon>> *POLYGONS = nullptr) {
   auto MATCH_BASIS__ = MATCH_BASIS ? _fbb.CreateVector<int8_t>(*MATCH_BASIS) : 0;
   auto MATCHED_TERMS__ = MATCHED_TERMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*MATCHED_TERMS) : 0;
   auto BRANCH_ID__ = BRANCH_ID ? _fbb.CreateString(BRANCH_ID) : 0;
+  auto POLYGONS__ = POLYGONS ? _fbb.CreateVector<::flatbuffers::Offset<lamHazardPolygon>>(*POLYGONS) : 0;
   return CreatelamHazardArea(
       _fbb,
       NOTICE,
@@ -1379,7 +1536,8 @@ inline ::flatbuffers::Offset<lamHazardArea> CreatelamHazardAreaDirect(
       NOTICE_STATE,
       BRANCH_KIND,
       BRANCH_ID__,
-      ESTIMATE_ROLE);
+      ESTIMATE_ROLE,
+      POLYGONS__);
 }
 
 /// A path of the flight other than the ascent in the LAM's top-level samples,
@@ -1543,7 +1701,7 @@ inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranchDirec
       TRAJECTORY_OEM);
 }
 
-/// The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+/// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 /// FITTED, by least squares on their cross-track distances from the ground
 /// track on the rotating Earth.
 struct lamAzimuthFit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -1562,7 +1720,7 @@ struct lamAzimuthFit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double AZIMUTH_UNCERTAINTY_DEG() const {
     return GetField<double>(VT_AZIMUTH_UNCERTAINTY_DEG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Root mean square of the fitted areas' cross-track residuals, with the
+  /// Root mean square of the fitted polygons' cross-track residuals, with the
   /// fit's weights, in meters. NaN when unstated.
   double RMS_CROSS_TRACK_RESIDUAL_M() const {
     return GetField<double>(VT_RMS_CROSS_TRACK_RESIDUAL_M, std::numeric_limits<double>::quiet_NaN());
@@ -1949,7 +2107,7 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>> *BRANCHES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>> *>(VT_BRANCHES);
   }
-  /// Launch azimuth fitted to the hazard areas. Present when
+  /// Launch azimuth fitted to the hazard polygons. Present when
   /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
   const lamAzimuthFit *AZIMUTH_FIT() const {
     return GetPointer<const lamAzimuthFit *>(VT_AZIMUTH_FIT);

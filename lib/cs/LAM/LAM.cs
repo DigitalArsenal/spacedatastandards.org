@@ -401,7 +401,7 @@ public struct LAM : IFlatbufferObject
   /// Paths of the flight other than the ascent in the top-level samples.
   public lamTrajectoryBranch? BRANCHES(int j) { int o = __p.__offset(134); return o != 0 ? (lamTrajectoryBranch?)(new lamTrajectoryBranch()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int BRANCHESLength { get { int o = __p.__offset(134); return o != 0 ? __p.__vector_len(o) : 0; } }
-  /// Launch azimuth fitted to the hazard areas. Present when
+  /// Launch azimuth fitted to the hazard polygons. Present when
   /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
   public lamAzimuthFit? AZIMUTH_FIT { get { int o = __p.__offset(136); return o != 0 ? (lamAzimuthFit?)(new lamAzimuthFit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 

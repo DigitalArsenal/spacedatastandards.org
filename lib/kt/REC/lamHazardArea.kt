@@ -18,6 +18,8 @@ import kotlin.math.sign
 
 /**
  * One hazard notice linked to this launch, with the evidence for the link.
+ * The link facts are per notice; where each polygon lies and how it is
+ * assigned are per polygon, in POLYGONS.
  */
 @Suppress("unused")
 class lamHazardArea : Table() {
@@ -84,9 +86,10 @@ class lamHazardArea : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-     * the centroid of the volume's outer rings, in degrees clockwise from true
-     * north, [0, 360). NaN when unstated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+     * pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+     * rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
      */
     val bearingFromPadDeg : Double
         get() {
@@ -94,8 +97,9 @@ class lamHazardArea : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Geodesic distance on WGS 84 from the pad to the same centroid, in
-     * meters. NaN when unstated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+     * the same centroid, in meters. NaN when unstated.
      */
     val distanceFromPadM : Double
         get() {
@@ -111,7 +115,9 @@ class lamHazardArea : Table() {
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
     /**
-     * The part of the flight the area is assigned to.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: the part of the flight the whole notice is
+     * assigned to.
      */
     val branchKind : Byte
         get() {
@@ -119,9 +125,9 @@ class lamHazardArea : Table() {
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
     /**
-     * BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-     * equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-     * estimated.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+     * notice is assigned to.
      */
     val branchId : String?
         get() {
@@ -135,12 +141,34 @@ class lamHazardArea : Table() {
     val branchIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun branchIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
     /**
-     * How the trajectory estimate used the area.
+     * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+     * POLYGONS has no entries: how the trajectory estimate used the whole
+     * notice.
      */
     val estimateRole : Byte
         get() {
             val o = __offset(22)
             return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Where each polygon of NOTICE lies and how it is assigned: one entry per
+     * polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+     * one polygon included. A reader of an area whose POLYGONS has no entries
+     * (written by SDS 1.345.0) takes the notice-level fields as placing the
+     * whole notice.
+     */
+    fun polygons(j: Int) : lamHazardPolygon? = polygons(lamHazardPolygon(), j)
+    fun polygons(obj: lamHazardPolygon, j: Int) : lamHazardPolygon? {
+        val o = __offset(24)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val polygonsLength : Int
+        get() {
+            val o = __offset(24); return if (o != 0) __vector_len(o) else 0
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -149,11 +177,12 @@ class lamHazardArea : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createlamHazardArea(builder: FlatBufferBuilder, noticeOffset: Int, matchBasisOffset: Int, matchedTermsOffset: Int, confidence: Double, bearingFromPadDeg: Double, distanceFromPadM: Double, noticeState: Byte, branchKind: Byte, branchIdOffset: Int, estimateRole: Byte) : Int {
-            builder.startTable(10)
+        fun createlamHazardArea(builder: FlatBufferBuilder, noticeOffset: Int, matchBasisOffset: Int, matchedTermsOffset: Int, confidence: Double, bearingFromPadDeg: Double, distanceFromPadM: Double, noticeState: Byte, branchKind: Byte, branchIdOffset: Int, estimateRole: Byte, polygonsOffset: Int) : Int {
+            builder.startTable(11)
             addDISTANCEFROMPADM(builder, distanceFromPadM)
             addBEARINGFROMPADDEG(builder, bearingFromPadDeg)
             addCONFIDENCE(builder, confidence)
+            addPOLYGONS(builder, polygonsOffset)
             addBRANCHID(builder, branchIdOffset)
             addMATCHEDTERMS(builder, matchedTermsOffset)
             addMATCHBASIS(builder, matchBasisOffset)
@@ -163,7 +192,7 @@ class lamHazardArea : Table() {
             addNOTICESTATE(builder, noticeState)
             return endlamHazardArea(builder)
         }
-        fun startlamHazardArea(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startlamHazardArea(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addNOTICE(builder: FlatBufferBuilder, notice: Int) = builder.addOffset(0, notice, 0)
         fun addMATCHBASIS(builder: FlatBufferBuilder, matchBasis: Int) = builder.addOffset(1, matchBasis, 0)
         fun createMatchBasisVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
@@ -190,6 +219,15 @@ class lamHazardArea : Table() {
         fun addBRANCHKIND(builder: FlatBufferBuilder, branchKind: Byte) = builder.addByte(7, branchKind, 0)
         fun addBRANCHID(builder: FlatBufferBuilder, branchId: Int) = builder.addOffset(8, branchId, 0)
         fun addESTIMATEROLE(builder: FlatBufferBuilder, estimateRole: Byte) = builder.addByte(9, estimateRole, 0)
+        fun addPOLYGONS(builder: FlatBufferBuilder, polygons: Int) = builder.addOffset(10, polygons, 0)
+        fun createPolygonsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPolygonsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endlamHazardArea(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -3,8 +3,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 /**
- * The part of a flight a path or a hazard area belongs to. Ordinals are wire
- * values: append only; never reorder or reuse.
+ * The part of a flight a path or a hazard polygon belongs to. Ordinals are
+ * wire values: append only; never reorder or reuse.
  */
 export enum lamBranchKind {
   /**
@@ -14,7 +14,8 @@ export enum lamBranchKind {
 
   /**
    * The ascent from the pad to orbit insertion: the path of the LAM's
-   * top-level samples. Used for hazard areas only; no branch has this kind.
+   * top-level samples. Used for hazard polygons only; no branch has this
+   * kind.
    */
   ASCENT_CORRIDOR = 1,
 

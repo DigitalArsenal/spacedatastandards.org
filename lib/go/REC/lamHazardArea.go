@@ -8,6 +8,8 @@ import (
 )
 
 /// One hazard notice linked to this launch, with the evidence for the link.
+/// The link facts are per notice; where each polygon lies and how it is
+/// assigned are per polygon, in POLYGONS.
 type lamHazardArea struct {
 	_tab flatbuffers.Table
 }
@@ -155,9 +157,10 @@ func (rcv *lamHazardArea) MutateConfidence(n float64) bool {
 	return rcv.MutateCONFIDENCE(n)
 }
 
-/// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-/// the centroid of the volume's outer rings, in degrees clockwise from true
-/// north, [0, 360). NaN when unstated.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+/// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+/// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
 func (rcv *lamHazardArea) BEARING_FROM_PAD_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -170,9 +173,10 @@ func (rcv *lamHazardArea) BearingFromPadDeg() float64 {
 	return rcv.BEARING_FROM_PAD_DEG()
 }
 
-/// Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-/// the centroid of the volume's outer rings, in degrees clockwise from true
-/// north, [0, 360). NaN when unstated.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+/// pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+/// rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
 func (rcv *lamHazardArea) MutateBEARING_FROM_PAD_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(12, n)
 }
@@ -181,8 +185,9 @@ func (rcv *lamHazardArea) MutateBearingFromPadDeg(n float64) bool {
 	return rcv.MutateBEARING_FROM_PAD_DEG(n)
 }
 
-/// Geodesic distance on WGS 84 from the pad to the same centroid, in
-/// meters. NaN when unstated.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+/// the same centroid, in meters. NaN when unstated.
 func (rcv *lamHazardArea) DISTANCE_FROM_PAD_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
 	if o != 0 {
@@ -195,8 +200,9 @@ func (rcv *lamHazardArea) DistanceFromPadM() float64 {
 	return rcv.DISTANCE_FROM_PAD_M()
 }
 
-/// Geodesic distance on WGS 84 from the pad to the same centroid, in
-/// meters. NaN when unstated.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+/// the same centroid, in meters. NaN when unstated.
 func (rcv *lamHazardArea) MutateDISTANCE_FROM_PAD_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(14, n)
 }
@@ -227,7 +233,9 @@ func (rcv *lamHazardArea) MutateNoticeState(n lamNoticeState) bool {
 	return rcv.MutateNOTICE_STATE(n)
 }
 
-/// The part of the flight the area is assigned to.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the part of the flight the whole notice is
+/// assigned to.
 func (rcv *lamHazardArea) BRANCH_KIND() lamBranchKind {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -240,7 +248,9 @@ func (rcv *lamHazardArea) BranchKind() lamBranchKind {
 	return rcv.BRANCH_KIND()
 }
 
-/// The part of the flight the area is assigned to.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: the part of the flight the whole notice is
+/// assigned to.
 func (rcv *lamHazardArea) MutateBRANCH_KIND(n lamBranchKind) bool {
 	return rcv._tab.MutateInt8Slot(18, int8(n))
 }
@@ -249,9 +259,9 @@ func (rcv *lamHazardArea) MutateBranchKind(n lamBranchKind) bool {
 	return rcv.MutateBRANCH_KIND(n)
 }
 
-/// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-/// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-/// estimated.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+/// notice is assigned to.
 func (rcv *lamHazardArea) BRANCH_ID() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -264,10 +274,12 @@ func (rcv *lamHazardArea) BranchId() []byte {
 	return rcv.BRANCH_ID()
 }
 
-/// BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-/// equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-/// estimated.
-/// How the trajectory estimate used the area.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+/// notice is assigned to.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: how the trajectory estimate used the whole
+/// notice.
 func (rcv *lamHazardArea) ESTIMATE_ROLE() lamAreaEstimateRole {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
@@ -280,7 +292,9 @@ func (rcv *lamHazardArea) EstimateRole() lamAreaEstimateRole {
 	return rcv.ESTIMATE_ROLE()
 }
 
-/// How the trajectory estimate used the area.
+/// Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+/// POLYGONS has no entries: how the trajectory estimate used the whole
+/// notice.
 func (rcv *lamHazardArea) MutateESTIMATE_ROLE(n lamAreaEstimateRole) bool {
 	return rcv._tab.MutateInt8Slot(22, int8(n))
 }
@@ -289,8 +303,49 @@ func (rcv *lamHazardArea) MutateEstimateRole(n lamAreaEstimateRole) bool {
 	return rcv.MutateESTIMATE_ROLE(n)
 }
 
+/// Where each polygon of NOTICE lies and how it is assigned: one entry per
+/// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+/// one polygon included. A reader of an area whose POLYGONS has no entries
+/// (written by SDS 1.345.0) takes the notice-level fields as placing the
+/// whole notice.
+func (rcv *lamHazardArea) POLYGONS(obj *lamHazardPolygon, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(lamHazardPolygon)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *lamHazardArea) Polygons(obj *lamHazardPolygon, j int) bool {
+	return rcv.POLYGONS(obj, j)
+}
+
+func (rcv *lamHazardArea) POLYGONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *lamHazardArea) PolygonsLength() int {
+	return rcv.POLYGONSLength()
+}
+
+/// Where each polygon of NOTICE lies and how it is assigned: one entry per
+/// polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+/// one polygon included. A reader of an area whose POLYGONS has no entries
+/// (written by SDS 1.345.0) takes the notice-level fields as placing the
+/// whole notice.
 func lamHazardAreaStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(11)
 }
 func lamHazardAreaAddNOTICE(builder *flatbuffers.Builder, NOTICE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NOTICE), 0)
@@ -363,6 +418,18 @@ func lamHazardAreaAddESTIMATE_ROLE(builder *flatbuffers.Builder, ESTIMATE_ROLE l
 }
 func lamHazardAreaAddEstimateRole(builder *flatbuffers.Builder, ESTIMATE_ROLE lamAreaEstimateRole) {
 	lamHazardAreaAddESTIMATE_ROLE(builder, ESTIMATE_ROLE)
+}
+func lamHazardAreaAddPOLYGONS(builder *flatbuffers.Builder, POLYGONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(POLYGONS), 0)
+}
+func lamHazardAreaAddPolygons(builder *flatbuffers.Builder, POLYGONS flatbuffers.UOffsetT) {
+	lamHazardAreaAddPOLYGONS(builder, POLYGONS)
+}
+func lamHazardAreaStartPOLYGONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func lamHazardAreaStartPolygonsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return lamHazardAreaStartPOLYGONSVector(builder, numElems)
 }
 func lamHazardAreaEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

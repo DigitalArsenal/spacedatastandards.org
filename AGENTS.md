@@ -448,3 +448,21 @@ it is assigned to and its `ESTIMATE_ROLE`. An estimate from notices sets
 other than the ascent in the top-level samples are `BRANCHES`.
 `scripts/e2e/lam-hazard-links.mjs` checks the IDL against the last release
 and copies links and an estimate through JS, C++ and Go.
+
+### A hazard notice is placed polygon by polygon (1.346.0)
+
+One notice can hold several polygons on different parts of a flight, such as a
+pad polygon and a droneship polygon in one USCG launch hazard area. The link
+facts stay per notice on `lamHazardArea`: `NOTICE`, `MATCH_BASIS`,
+`MATCHED_TERMS`, `CONFIDENCE` and `NOTICE_STATE`. Placement is per polygon, in
+`POLYGONS:[lamHazardPolygon]`, one entry for each `$AVL` polygon in ascending
+`POLYGON_INDEX` (the value in `RING_POLYGON_INDEXES`). Each entry carries its
+bearing and distance from the pad to that polygon's OUTER-ring centroid, plus
+`BRANCH_KIND`, `BRANCH_ID` and `ESTIMATE_ROLE`. The notice-level bearing,
+distance, branch and role fields from 1.345.0 are superseded, and writers leave
+them unset. A reader uses them only when `POLYGONS` has no entries. They are
+not marked `(deprecated)` because that would remove their accessors.
+`AZIMUTH_FIT` is fitted to the polygons whose `ESTIMATE_ROLE` is `FITTED`.
+`scripts/e2e/lam-hazard-polygons.mjs` checks the IDL against the last
+release, copies placements through JS, C++ and Go, and reads records across
+1.345.0 and 1.346.0.

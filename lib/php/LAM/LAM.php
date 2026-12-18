@@ -908,7 +908,7 @@ class LAM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
-    /// Launch azimuth fitted to the hazard areas. Present when
+    /// Launch azimuth fitted to the hazard polygons. Present when
     /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
     public function getAZIMUTH_FIT()
     {

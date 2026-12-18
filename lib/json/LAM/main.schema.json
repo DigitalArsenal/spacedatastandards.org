@@ -9410,9 +9410,40 @@
       },
       "additionalProperties" : false
     },
+    "lamHazardPolygon" : {
+      "type" : "object",
+      "description" : "One polygon of a linked hazard notice: where it lies from the pad, the part\nof the flight it is assigned to, and how the trajectory estimate used it.",
+      "properties" : {
+        "POLYGON_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The polygon of NOTICE this entry places: the value its rings carry in\nRING_POLYGON_INDEXES, in [0, POLYGON_COUNT)."
+              },
+        "BEARING_FROM_PAD_DEG" : {
+                "type" : "number",
+                "description" : "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of this polygon's OUTER rings, in degrees clockwise from\ntrue north, [0, 360). NaN when unstated."
+              },
+        "DISTANCE_FROM_PAD_M" : {
+                "type" : "number",
+                "description" : "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+              },
+        "BRANCH_KIND" : {
+                "$ref" : "#/definitions/lamBranchKind",
+                "description" : "The part of the flight the polygon is assigned to."
+              },
+        "BRANCH_ID" : {
+                "type" : "string",
+                "description" : "BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose\nKIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch\nis estimated."
+              },
+        "ESTIMATE_ROLE" : {
+                "$ref" : "#/definitions/lamAreaEstimateRole",
+                "description" : "How the trajectory estimate used the polygon."
+              }
+      },
+      "additionalProperties" : false
+    },
     "lamHazardArea" : {
       "type" : "object",
-      "description" : "One hazard notice linked to this launch, with the evidence for the link.",
+      "description" : "One hazard notice linked to this launch, with the evidence for the link.\nThe link facts are per notice; where each polygon lies and how it is\nassigned are per polygon, in POLYGONS.",
       "properties" : {
         "NOTICE" : {
                 "$ref" : "#/definitions/AVL",
@@ -9432,11 +9463,11 @@
               },
         "BEARING_FROM_PAD_DEG" : {
                 "type" : "number",
-                "description" : "Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to\nthe centroid of the volume's outer rings, in degrees clockwise from true\nnorth, [0, 360). NaN when unstated."
+                "description" : "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the\npad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer\nrings, in degrees clockwise from true north, [0, 360). NaN when unstated."
               },
         "DISTANCE_FROM_PAD_M" : {
                 "type" : "number",
-                "description" : "Geodesic distance on WGS 84 from the pad to the same centroid, in\nmeters. NaN when unstated."
+                "description" : "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the geodesic distance on WGS 84 from the pad to\nthe same centroid, in meters. NaN when unstated."
               },
         "NOTICE_STATE" : {
                 "$ref" : "#/definitions/lamNoticeState",
@@ -9444,15 +9475,19 @@
               },
         "BRANCH_KIND" : {
                 "$ref" : "#/definitions/lamBranchKind",
-                "description" : "The part of the flight the area is assigned to."
+                "description" : "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: the part of the flight the whole notice is\nassigned to."
               },
         "BRANCH_ID" : {
                 "type" : "string",
-                "description" : "BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND\nequals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is\nestimated."
+                "description" : "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole\nnotice is assigned to."
               },
         "ESTIMATE_ROLE" : {
                 "$ref" : "#/definitions/lamAreaEstimateRole",
-                "description" : "How the trajectory estimate used the area."
+                "description" : "Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When\nPOLYGONS has no entries: how the trajectory estimate used the whole\nnotice."
+              },
+        "POLYGONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/lamHazardPolygon"},
+                "description" : "Where each polygon of NOTICE lies and how it is assigned: one entry per\npolygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with\none polygon included. A reader of an area whose POLYGONS has no entries\n(written by SDS 1.345.0) takes the notice-level fields as placing the\nwhole notice."
               }
       },
       "required" : ["NOTICE"],
@@ -9500,7 +9535,7 @@
     },
     "lamAzimuthFit" : {
       "type" : "object",
-      "description" : "The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
+      "description" : "The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is\nFITTED, by least squares on their cross-track distances from the ground\ntrack on the rotating Earth.",
       "properties" : {
         "AZIMUTH_DEG" : {
                 "type" : "number",
@@ -9512,7 +9547,7 @@
               },
         "RMS_CROSS_TRACK_RESIDUAL_M" : {
                 "type" : "number",
-                "description" : "Root mean square of the fitted areas' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
+                "description" : "Root mean square of the fitted polygons' cross-track residuals, with the\nfit's weights, in meters. NaN when unstated."
               }
       },
       "additionalProperties" : false
@@ -9787,7 +9822,7 @@
               },
         "AZIMUTH_FIT" : {
                 "$ref" : "#/definitions/lamAzimuthFit",
-                "description" : "Launch azimuth fitted to the hazard areas. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
+                "description" : "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
               }
       },
       "additionalProperties" : false

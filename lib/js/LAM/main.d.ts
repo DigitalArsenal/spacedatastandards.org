@@ -88,6 +88,7 @@ export * from './lamConstraintStatus.js';
 export * from './lamConstraintViolation.js';
 export * from './lamHazardArea.js';
 export * from './lamHazardMatchBasis.js';
+export * from './lamHazardPolygon.js';
 export * from './lamInsertionOrbit.js';
 export * from './lamMissionPhase.js';
 export * from './lamNoticeState.js';

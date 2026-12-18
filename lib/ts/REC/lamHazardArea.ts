@@ -8,11 +8,14 @@ import { AVL, AVLT } from './AVL.js';
 import { lamAreaEstimateRole } from './lamAreaEstimateRole.js';
 import { lamBranchKind } from './lamBranchKind.js';
 import { lamHazardMatchBasis } from './lamHazardMatchBasis.js';
+import { lamHazardPolygon, lamHazardPolygonT } from './lamHazardPolygon.js';
 import { lamNoticeState } from './lamNoticeState.js';
 
 
 /**
  * One hazard notice linked to this launch, with the evidence for the link.
+ * The link facts are per notice; where each polygon lies and how it is
+ * assigned are per polygon, in POLYGONS.
  */
 export class lamHazardArea implements flatbuffers.IUnpackableObject<lamHazardAreaT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -84,9 +87,10 @@ CONFIDENCE():number {
 }
 
 /**
- * Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
- * the centroid of the volume's outer rings, in degrees clockwise from true
- * north, [0, 360). NaN when unstated.
+ * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+ * POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+ * pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+ * rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
  */
 BEARING_FROM_PAD_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 12);
@@ -94,8 +98,9 @@ BEARING_FROM_PAD_DEG():number {
 }
 
 /**
- * Geodesic distance on WGS 84 from the pad to the same centroid, in
- * meters. NaN when unstated.
+ * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+ * POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+ * the same centroid, in meters. NaN when unstated.
  */
 DISTANCE_FROM_PAD_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 14);
@@ -111,7 +116,9 @@ NOTICE_STATE():lamNoticeState {
 }
 
 /**
- * The part of the flight the area is assigned to.
+ * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+ * POLYGONS has no entries: the part of the flight the whole notice is
+ * assigned to.
  */
 BRANCH_KIND():lamBranchKind {
   const offset = this.bb!.__offset(this.bb_pos, 18);
@@ -119,9 +126,9 @@ BRANCH_KIND():lamBranchKind {
 }
 
 /**
- * BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
- * equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
- * estimated.
+ * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+ * POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+ * notice is assigned to.
  */
 BRANCH_ID():string|null
 BRANCH_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
@@ -131,15 +138,34 @@ BRANCH_ID(optionalEncoding?:any):string|Uint8Array|null {
 }
 
 /**
- * How the trajectory estimate used the area.
+ * Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+ * POLYGONS has no entries: how the trajectory estimate used the whole
+ * notice.
  */
 ESTIMATE_ROLE():lamAreaEstimateRole {
   const offset = this.bb!.__offset(this.bb_pos, 22);
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : lamAreaEstimateRole.UNUSED;
 }
 
+/**
+ * Where each polygon of NOTICE lies and how it is assigned: one entry per
+ * polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+ * one polygon included. A reader of an area whose POLYGONS has no entries
+ * (written by SDS 1.345.0) takes the notice-level fields as placing the
+ * whole notice.
+ */
+POLYGONS(index: number, obj?:lamHazardPolygon):lamHazardPolygon|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new lamHazardPolygon()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+polygonsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startlamHazardArea(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(11);
 }
 
 static addNotice(builder:flatbuffers.Builder, NOTICEOffset:flatbuffers.Offset) {
@@ -206,13 +232,29 @@ static addEstimateRole(builder:flatbuffers.Builder, ESTIMATE_ROLE:lamAreaEstimat
   builder.addFieldInt8(9, ESTIMATE_ROLE, lamAreaEstimateRole.UNUSED);
 }
 
+static addPolygons(builder:flatbuffers.Builder, POLYGONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, POLYGONSOffset, 0);
+}
+
+static createPolygonsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPolygonsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endlamHazardArea(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // NOTICE
   return offset;
 }
 
-static createlamHazardArea(builder:flatbuffers.Builder, NOTICEOffset:flatbuffers.Offset, MATCH_BASISOffset:flatbuffers.Offset, MATCHED_TERMSOffset:flatbuffers.Offset, CONFIDENCE:number, BEARING_FROM_PAD_DEG:number, DISTANCE_FROM_PAD_M:number, NOTICE_STATE:lamNoticeState, BRANCH_KIND:lamBranchKind, BRANCH_IDOffset:flatbuffers.Offset, ESTIMATE_ROLE:lamAreaEstimateRole):flatbuffers.Offset {
+static createlamHazardArea(builder:flatbuffers.Builder, NOTICEOffset:flatbuffers.Offset, MATCH_BASISOffset:flatbuffers.Offset, MATCHED_TERMSOffset:flatbuffers.Offset, CONFIDENCE:number, BEARING_FROM_PAD_DEG:number, DISTANCE_FROM_PAD_M:number, NOTICE_STATE:lamNoticeState, BRANCH_KIND:lamBranchKind, BRANCH_IDOffset:flatbuffers.Offset, ESTIMATE_ROLE:lamAreaEstimateRole, POLYGONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   lamHazardArea.startlamHazardArea(builder);
   lamHazardArea.addNotice(builder, NOTICEOffset);
   lamHazardArea.addMatchBasis(builder, MATCH_BASISOffset);
@@ -224,6 +266,7 @@ static createlamHazardArea(builder:flatbuffers.Builder, NOTICEOffset:flatbuffers
   lamHazardArea.addBranchKind(builder, BRANCH_KIND);
   lamHazardArea.addBranchId(builder, BRANCH_IDOffset);
   lamHazardArea.addEstimateRole(builder, ESTIMATE_ROLE);
+  lamHazardArea.addPolygons(builder, POLYGONSOffset);
   return lamHazardArea.endlamHazardArea(builder);
 }
 
@@ -238,7 +281,8 @@ unpack(): lamHazardAreaT {
     this.NOTICE_STATE(),
     this.BRANCH_KIND(),
     this.BRANCH_ID(),
-    this.ESTIMATE_ROLE()
+    this.ESTIMATE_ROLE(),
+    this.bb!.createObjList<lamHazardPolygon, lamHazardPolygonT>(this.POLYGONS.bind(this), this.polygonsLength())
   );
 }
 
@@ -254,6 +298,7 @@ unpackTo(_o: lamHazardAreaT): void {
   _o.BRANCH_KIND = this.BRANCH_KIND();
   _o.BRANCH_ID = this.BRANCH_ID();
   _o.ESTIMATE_ROLE = this.ESTIMATE_ROLE();
+  _o.POLYGONS = this.bb!.createObjList<lamHazardPolygon, lamHazardPolygonT>(this.POLYGONS.bind(this), this.polygonsLength());
 }
 }
 
@@ -268,7 +313,8 @@ constructor(
   public NOTICE_STATE: lamNoticeState = lamNoticeState.UNSPECIFIED,
   public BRANCH_KIND: lamBranchKind = lamBranchKind.UNSPECIFIED,
   public BRANCH_ID: string|Uint8Array|null = null,
-  public ESTIMATE_ROLE: lamAreaEstimateRole = lamAreaEstimateRole.UNUSED
+  public ESTIMATE_ROLE: lamAreaEstimateRole = lamAreaEstimateRole.UNUSED,
+  public POLYGONS: (lamHazardPolygonT)[] = []
 ){}
 
 
@@ -277,6 +323,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MATCH_BASIS = lamHazardArea.createMatchBasisVector(builder, this.MATCH_BASIS);
   const MATCHED_TERMS = lamHazardArea.createMatchedTermsVector(builder, builder.createObjectOffsetList(this.MATCHED_TERMS));
   const BRANCH_ID = (this.BRANCH_ID !== null ? builder.createString(this.BRANCH_ID!) : 0);
+  const POLYGONS = lamHazardArea.createPolygonsVector(builder, builder.createObjectOffsetList(this.POLYGONS));
 
   return lamHazardArea.createlamHazardArea(builder,
     NOTICE,
@@ -288,7 +335,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.NOTICE_STATE,
     this.BRANCH_KIND,
     BRANCH_ID,
-    this.ESTIMATE_ROLE
+    this.ESTIMATE_ROLE,
+    POLYGONS
   );
 }
 }

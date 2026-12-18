@@ -334,8 +334,8 @@ class _lamNoticeStateReader extends fb.Reader<lamNoticeState> {
       lamNoticeState.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
-///  The part of a flight a path or a hazard area belongs to. Ordinals are wire
-///  values: append only; never reorder or reuse.
+///  The part of a flight a path or a hazard polygon belongs to. Ordinals are
+///  wire values: append only; never reorder or reuse.
 enum lamBranchKind {
   UNSPECIFIED(0),
   ASCENT_CORRIDOR(1),
@@ -384,8 +384,8 @@ class _lamBranchKindReader extends fb.Reader<lamBranchKind> {
       lamBranchKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
-///  How the trajectory estimate on this LAM used a hazard area. Ordinals are
-///  wire values: append only.
+///  How the trajectory estimate on this LAM used a hazard polygon. Ordinals
+///  are wire values: append only.
 enum lamAreaEstimateRole {
   UNUSED(0),
   FITTED(1),
@@ -1195,7 +1195,153 @@ class lamInsertionOrbitObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One polygon of a linked hazard notice: where it lies from the pad, the part
+///  of the flight it is assigned to, and how the trajectory estimate used it.
+class lamHazardPolygon {
+  lamHazardPolygon._(this._bc, this._bcOffset);
+  factory lamHazardPolygon(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<lamHazardPolygon> reader = _lamHazardPolygonReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The polygon of NOTICE this entry places: the value its rings carry in
+  ///  RING_POLYGON_INDEXES, in [0, POLYGON_COUNT).
+  int get POLYGON_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get polygonIndex => POLYGON_INDEX;
+  ///  Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
+  ///  the centroid of this polygon's OUTER rings, in degrees clockwise from
+  ///  true north, [0, 360). NaN when unstated.
+  double get BEARING_FROM_PAD_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get bearingFromPadDeg => BEARING_FROM_PAD_DEG;
+  ///  Geodesic distance on WGS 84 from the pad to the same centroid, in
+  ///  meters. NaN when unstated.
+  double get DISTANCE_FROM_PAD_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get distanceFromPadM => DISTANCE_FROM_PAD_M;
+  ///  The part of the flight the polygon is assigned to.
+  lamBranchKind get BRANCH_KIND => lamBranchKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  lamBranchKind get branchKind => BRANCH_KIND;
+  ///  BRANCH_ID of the entry in BRANCHES the polygon is assigned to, whose
+  ///  KIND equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch
+  ///  is estimated.
+  String? get BRANCH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get branchId => BRANCH_ID;
+  ///  How the trajectory estimate used the polygon.
+  lamAreaEstimateRole get ESTIMATE_ROLE => lamAreaEstimateRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  lamAreaEstimateRole get estimateRole => ESTIMATE_ROLE;
+
+  @override
+  String toString() {
+    return 'lamHazardPolygon{polygonIndex: ${polygonIndex}, bearingFromPadDeg: ${bearingFromPadDeg}, distanceFromPadM: ${distanceFromPadM}, branchKind: ${branchKind}, branchId: ${branchId}, estimateRole: ${estimateRole}}';
+  }
+}
+
+class _lamHazardPolygonReader extends fb.TableReader<lamHazardPolygon> {
+  const _lamHazardPolygonReader();
+
+  @override
+  lamHazardPolygon createObject(fb.BufferContext bc, int offset) =>
+    lamHazardPolygon._(bc, offset);
+}
+
+class lamHazardPolygonBuilder {
+  lamHazardPolygonBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addPolygonIndex(int? POLYGON_INDEX) {
+    fbBuilder.addUint32(0, POLYGON_INDEX);
+    return fbBuilder.offset;
+  }
+  int addBearingFromPadDeg(double? BEARING_FROM_PAD_DEG) {
+    fbBuilder.addFloat64(1, BEARING_FROM_PAD_DEG);
+    return fbBuilder.offset;
+  }
+  int addDistanceFromPadM(double? DISTANCE_FROM_PAD_M) {
+    fbBuilder.addFloat64(2, DISTANCE_FROM_PAD_M);
+    return fbBuilder.offset;
+  }
+  int addBranchKind(lamBranchKind? BRANCH_KIND) {
+    fbBuilder.addInt8(3, BRANCH_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addBranchIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addEstimateRole(lamAreaEstimateRole? ESTIMATE_ROLE) {
+    fbBuilder.addInt8(5, ESTIMATE_ROLE?.value);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class lamHazardPolygonObjectBuilder extends fb.ObjectBuilder {
+  final int? _POLYGON_INDEX;
+  final double? _BEARING_FROM_PAD_DEG;
+  final double? _DISTANCE_FROM_PAD_M;
+  final lamBranchKind? _BRANCH_KIND;
+  final String? _BRANCH_ID;
+  final lamAreaEstimateRole? _ESTIMATE_ROLE;
+
+  lamHazardPolygonObjectBuilder({
+    int? POLYGON_INDEX,
+    int? polygonIndex,
+    double? BEARING_FROM_PAD_DEG,
+    double? bearingFromPadDeg,
+    double? DISTANCE_FROM_PAD_M,
+    double? distanceFromPadM,
+    lamBranchKind? BRANCH_KIND,
+    lamBranchKind? branchKind,
+    String? BRANCH_ID,
+    String? branchId,
+    lamAreaEstimateRole? ESTIMATE_ROLE,
+    lamAreaEstimateRole? estimateRole,
+  })
+      : _POLYGON_INDEX = polygonIndex ?? POLYGON_INDEX,
+        _BEARING_FROM_PAD_DEG = bearingFromPadDeg ?? BEARING_FROM_PAD_DEG,
+        _DISTANCE_FROM_PAD_M = distanceFromPadM ?? DISTANCE_FROM_PAD_M,
+        _BRANCH_KIND = branchKind ?? BRANCH_KIND,
+        _BRANCH_ID = branchId ?? BRANCH_ID,
+        _ESTIMATE_ROLE = estimateRole ?? ESTIMATE_ROLE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BRANCH_IDOffset = _BRANCH_ID == null ? null
+        : fbBuilder.writeString(_BRANCH_ID!);
+    fbBuilder.startTable(6);
+    fbBuilder.addUint32(0, _POLYGON_INDEX);
+    fbBuilder.addFloat64(1, _BEARING_FROM_PAD_DEG);
+    fbBuilder.addFloat64(2, _DISTANCE_FROM_PAD_M);
+    fbBuilder.addInt8(3, _BRANCH_KIND?.value);
+    fbBuilder.addOffset(4, BRANCH_IDOffset);
+    fbBuilder.addInt8(5, _ESTIMATE_ROLE?.value);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  One hazard notice linked to this launch, with the evidence for the link.
+///  The link facts are per notice; where each polygon lies and how it is
+///  assigned are per polygon, in POLYGONS.
 class lamHazardArea {
   lamHazardArea._(this._bc, this._bcOffset);
   factory lamHazardArea(List<int> bytes) {
@@ -1220,33 +1366,45 @@ class lamHazardArea {
   List<String>? get matchedTerms => MATCHED_TERMS;
   ///  Confidence that the notice is for this launch, 0 to 1. NaN when unstated.
   double get CONFIDENCE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
-  ///  Initial geodesic azimuth on WGS 84 from the pad (LAUNCH_DATA.SITE) to
-  ///  the centroid of the volume's outer rings, in degrees clockwise from true
-  ///  north, [0, 360). NaN when unstated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the initial geodesic azimuth on WGS 84 from the
+  ///  pad (LAUNCH_DATA.SITE) to the centroid of all of the volume's outer
+  ///  rings, in degrees clockwise from true north, [0, 360). NaN when unstated.
   double get BEARING_FROM_PAD_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
   double get bearingFromPadDeg => BEARING_FROM_PAD_DEG;
-  ///  Geodesic distance on WGS 84 from the pad to the same centroid, in
-  ///  meters. NaN when unstated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the geodesic distance on WGS 84 from the pad to
+  ///  the same centroid, in meters. NaN when unstated.
   double get DISTANCE_FROM_PAD_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
   double get distanceFromPadM => DISTANCE_FROM_PAD_M;
   ///  Whether the notice still stands.
   lamNoticeState get NOTICE_STATE => lamNoticeState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
   lamNoticeState get noticeState => NOTICE_STATE;
-  ///  The part of the flight the area is assigned to.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: the part of the flight the whole notice is
+  ///  assigned to.
   lamBranchKind get BRANCH_KIND => lamBranchKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, 0));
   lamBranchKind get branchKind => BRANCH_KIND;
-  ///  BRANCH_ID of the entry in BRANCHES the area is assigned to, whose KIND
-  ///  equals BRANCH_KIND. Absent for ASCENT_CORRIDOR and while no branch is
-  ///  estimated.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: BRANCH_ID of the entry in BRANCHES the whole
+  ///  notice is assigned to.
   String? get BRANCH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   String? get branchId => BRANCH_ID;
-  ///  How the trajectory estimate used the area.
+  ///  Superseded by POLYGONS from SDS 1.346.0; writers leave it unset. When
+  ///  POLYGONS has no entries: how the trajectory estimate used the whole
+  ///  notice.
   lamAreaEstimateRole get ESTIMATE_ROLE => lamAreaEstimateRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 22, 0));
   lamAreaEstimateRole get estimateRole => ESTIMATE_ROLE;
+  ///  Where each polygon of NOTICE lies and how it is assigned: one entry per
+  ///  polygon, POLYGON_COUNT entries in ascending POLYGON_INDEX, a notice with
+  ///  one polygon included. A reader of an area whose POLYGONS has no entries
+  ///  (written by SDS 1.345.0) takes the notice-level fields as placing the
+  ///  whole notice.
+  List<lamHazardPolygon>? get POLYGONS => const fb.ListReader<lamHazardPolygon>(lamHazardPolygon.reader).vTableGetNullable(_bc, _bcOffset, 24);
 
   @override
   String toString() {
-    return 'lamHazardArea{NOTICE: ${NOTICE}, matchBasis: ${matchBasis}, matchedTerms: ${matchedTerms}, CONFIDENCE: ${CONFIDENCE}, bearingFromPadDeg: ${bearingFromPadDeg}, distanceFromPadM: ${distanceFromPadM}, noticeState: ${noticeState}, branchKind: ${branchKind}, branchId: ${branchId}, estimateRole: ${estimateRole}}';
+    return 'lamHazardArea{NOTICE: ${NOTICE}, matchBasis: ${matchBasis}, matchedTerms: ${matchedTerms}, CONFIDENCE: ${CONFIDENCE}, bearingFromPadDeg: ${bearingFromPadDeg}, distanceFromPadM: ${distanceFromPadM}, noticeState: ${noticeState}, branchKind: ${branchKind}, branchId: ${branchId}, estimateRole: ${estimateRole}, POLYGONS: ${POLYGONS}}';
   }
 }
 
@@ -1264,7 +1422,7 @@ class lamHazardAreaBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(11);
   }
 
   int addNoticeOffset(int? offset) {
@@ -1307,6 +1465,10 @@ class lamHazardAreaBuilder {
     fbBuilder.addInt8(9, ESTIMATE_ROLE?.value);
     return fbBuilder.offset;
   }
+  int addPolygonsOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1324,6 +1486,7 @@ class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
   final lamBranchKind? _BRANCH_KIND;
   final String? _BRANCH_ID;
   final lamAreaEstimateRole? _ESTIMATE_ROLE;
+  final List<lamHazardPolygonObjectBuilder>? _POLYGONS;
 
   lamHazardAreaObjectBuilder({
     AVLObjectBuilder? NOTICE,
@@ -1344,6 +1507,7 @@ class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
     String? branchId,
     lamAreaEstimateRole? ESTIMATE_ROLE,
     lamAreaEstimateRole? estimateRole,
+    List<lamHazardPolygonObjectBuilder>? POLYGONS,
   })
       : _NOTICE = NOTICE,
         _MATCH_BASIS = matchBasis ?? MATCH_BASIS,
@@ -1354,7 +1518,8 @@ class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
         _NOTICE_STATE = noticeState ?? NOTICE_STATE,
         _BRANCH_KIND = branchKind ?? BRANCH_KIND,
         _BRANCH_ID = branchId ?? BRANCH_ID,
-        _ESTIMATE_ROLE = estimateRole ?? ESTIMATE_ROLE;
+        _ESTIMATE_ROLE = estimateRole ?? ESTIMATE_ROLE,
+        _POLYGONS = POLYGONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1366,7 +1531,9 @@ class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_MATCHED_TERMS!.map(fbBuilder.writeString).toList());
     final int? BRANCH_IDOffset = _BRANCH_ID == null ? null
         : fbBuilder.writeString(_BRANCH_ID!);
-    fbBuilder.startTable(10);
+    final int? POLYGONSOffset = _POLYGONS == null ? null
+        : fbBuilder.writeList(_POLYGONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(11);
     fbBuilder.addOffset(0, NOTICEOffset);
     fbBuilder.addOffset(1, MATCH_BASISOffset);
     fbBuilder.addOffset(2, MATCHED_TERMSOffset);
@@ -1377,6 +1544,7 @@ class lamHazardAreaObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(7, _BRANCH_KIND?.value);
     fbBuilder.addOffset(8, BRANCH_IDOffset);
     fbBuilder.addInt8(9, _ESTIMATE_ROLE?.value);
+    fbBuilder.addOffset(10, POLYGONSOffset);
     return fbBuilder.endTable();
   }
 
@@ -1560,7 +1728,7 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
-///  The launch azimuth fitted to the hazard areas whose ESTIMATE_ROLE is
+///  The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
 ///  FITTED, by least squares on their cross-track distances from the ground
 ///  track on the rotating Earth.
 class lamAzimuthFit {
@@ -1582,7 +1750,7 @@ class lamAzimuthFit {
   ///  One-sigma uncertainty of AZIMUTH_DEG in degrees. NaN when unstated.
   double get AZIMUTH_UNCERTAINTY_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
   double get azimuthUncertaintyDeg => AZIMUTH_UNCERTAINTY_DEG;
-  ///  Root mean square of the fitted areas' cross-track residuals, with the
+  ///  Root mean square of the fitted polygons' cross-track residuals, with the
   ///  fit's weights, in meters. NaN when unstated.
   double get RMS_CROSS_TRACK_RESIDUAL_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
   double get rmsCrossTrackResidualM => RMS_CROSS_TRACK_RESIDUAL_M;
@@ -1865,7 +2033,7 @@ class LAM {
   List<lamHazardArea>? get hazardAreas => HAZARD_AREAS;
   ///  Paths of the flight other than the ascent in the top-level samples.
   List<lamTrajectoryBranch>? get BRANCHES => const fb.ListReader<lamTrajectoryBranch>(lamTrajectoryBranch.reader).vTableGetNullable(_bc, _bcOffset, 134);
-  ///  Launch azimuth fitted to the hazard areas. Present when
+  ///  Launch azimuth fitted to the hazard polygons. Present when
   ///  TRAJECTORY_SOURCE is HAZARD_NOTICES.
   lamAzimuthFit? get AZIMUTH_FIT => lamAzimuthFit.reader.vTableGetNullable(_bc, _bcOffset, 136);
   lamAzimuthFit? get azimuthFit => AZIMUTH_FIT;
