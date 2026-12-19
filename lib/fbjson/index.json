@@ -34143,6 +34143,271 @@
             "x-flatbuffer-root-type": "CAQ",
             "x-flatbuffer-file-identifier": "$CAQ"
         },
+        "CAR": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "carKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPANY",
+                        "AIRCRAFT",
+                        "BALLOON",
+                        "INSTRUMENT",
+                        "SERVICE",
+                        "UPDATE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "COMPANY": {
+                            "value": 1
+                        },
+                        "AIRCRAFT": {
+                            "value": 2
+                        },
+                        "BALLOON": {
+                            "value": 3
+                        },
+                        "INSTRUMENT": {
+                            "value": 4
+                        },
+                        "SERVICE": {
+                            "value": 5
+                        },
+                        "UPDATE": {
+                            "value": 6
+                        }
+                    }
+                },
+                "CAREvidence": {
+                    "type": "object",
+                    "description": "One source of the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ACCESS": {
+                            "type": "string",
+                            "description": "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...).",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "CAR": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/carKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "COMPANY": {
+                                    "value": 1
+                                },
+                                "AIRCRAFT": {
+                                    "value": 2
+                                },
+                                "BALLOON": {
+                                    "value": 3
+                                },
+                                "INSTRUMENT": {
+                                    "value": 4
+                                },
+                                "SERVICE": {
+                                    "value": 5
+                                },
+                                "UPDATE": {
+                                    "value": 6
+                                }
+                            }
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Activity (Atmospheric research, Commercial launch ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Manufacturer or developer.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OPERATOR": {
+                            "type": "string",
+                            "description": "Operator of a configuration (DLR, NOAA, NASA ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COUNTRY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "description": "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "APPLICATION": {
+                            "type": "string",
+                            "description": "Civil use.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEASUREMENT": {
+                            "type": "string",
+                            "description": "What an instrument measures.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DIMENSIONS": {
+                            "type": "string",
+                            "description": "Dimensions as reported, with units.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DIMENSION_BASIS": {
+                            "type": "string",
+                            "description": "Axis order, dimension basis and flight condition.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LENGTH_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WINGSPAN_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MIN_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MAX_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS": {
+                            "type": "string",
+                            "description": "Equipment mass as reported, with units and qualifications.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PAYLOAD": {
+                            "type": "string",
+                            "description": "Payload as reported.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PAYLOAD_LIMIT_KG": {
+                            "type": "number",
+                            "description": "A stated limit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_REFERENCE_KG": {
+                            "type": "number",
+                            "description": "A separate typical, approximate or conditional quantity.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_BASIS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CREW": {
+                            "type": "string",
+                            "description": "Occupancy.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ELECTRICAL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVIRONMENT": {
+                            "type": "string",
+                            "description": "Operating conditions.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MOUNTING": {
+                            "type": "string",
+                            "description": "Installation.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the values depend on.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PUBLISHED_UTC": {
+                            "type": "string",
+                            "description": "Original notice time of an UPDATE, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CAREvidence"
+                            },
+                            "description": "Sources, the primary first.",
+                            "x-flatbuffer-type": "[CAREvidence]"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/CAR",
+            "x-flatbuffer-root-type": "CAR",
+            "x-flatbuffer-file-identifier": "$CAR"
+        },
         "CAT": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -423321,6 +423586,43 @@
                         }
                     }
                 },
+                "carKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPANY",
+                        "AIRCRAFT",
+                        "BALLOON",
+                        "INSTRUMENT",
+                        "SERVICE",
+                        "UPDATE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "COMPANY": {
+                            "value": 1
+                        },
+                        "AIRCRAFT": {
+                            "value": 2
+                        },
+                        "BALLOON": {
+                            "value": 3
+                        },
+                        "INSTRUMENT": {
+                            "value": 4
+                        },
+                        "SERVICE": {
+                            "value": 5
+                        },
+                        "UPDATE": {
+                            "value": 6
+                        }
+                    }
+                },
                 "PolarizationType": {
                     "type": "string",
                     "enum": [
@@ -448166,6 +448468,200 @@
                         }
                     }
                 },
+                "spcProductKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS",
+                        "PAYLOAD"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "BUS": {
+                            "value": 1
+                        },
+                        "PAYLOAD": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcProductRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PRODUCT",
+                        "REFERENCE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "PRODUCT": {
+                            "value": 1
+                        },
+                        "REFERENCE": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcPowerBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVERAGE",
+                        "SUN_TRACKING",
+                        "UP_TO",
+                        "CONTINUOUS",
+                        "ORBIT_ENERGY",
+                        "CONDITIONAL",
+                        "PEAK",
+                        "NOMINAL",
+                        "MODE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "AVERAGE": {
+                            "value": 1
+                        },
+                        "SUN_TRACKING": {
+                            "value": 2
+                        },
+                        "UP_TO": {
+                            "value": 3
+                        },
+                        "CONTINUOUS": {
+                            "value": 4
+                        },
+                        "ORBIT_ENERGY": {
+                            "value": 5
+                        },
+                        "CONDITIONAL": {
+                            "value": 6
+                        },
+                        "PEAK": {
+                            "value": 7
+                        },
+                        "NOMINAL": {
+                            "value": 8
+                        },
+                        "MODE": {
+                            "value": 9
+                        }
+                    }
+                },
+                "spcCircuitKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS_INPUT",
+                        "LOAD_INPUT",
+                        "BATTERY_OUTPUT",
+                        "SOLAR_INPUT",
+                        "MOTOR_INPUT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "BUS_INPUT": {
+                            "value": 1
+                        },
+                        "LOAD_INPUT": {
+                            "value": 2
+                        },
+                        "BATTERY_OUTPUT": {
+                            "value": 3
+                        },
+                        "SOLAR_INPUT": {
+                            "value": 4
+                        },
+                        "MOTOR_INPUT": {
+                            "value": 5
+                        }
+                    }
+                },
+                "spcCurrentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LISTED",
+                        "DISPUTED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "LISTED": {
+                            "value": 1
+                        },
+                        "DISPUTED": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcDimensionBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STOWED",
+                        "ARTICLE",
+                        "STRUCTURE",
+                        "MAXIMUM",
+                        "PARTIAL",
+                        "BOUNDING_BOX",
+                        "EXCLUDES_CONNECTOR",
+                        "EXCLUDES_RODS",
+                        "HOUSING"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "STOWED": {
+                            "value": 1
+                        },
+                        "ARTICLE": {
+                            "value": 2
+                        },
+                        "STRUCTURE": {
+                            "value": 3
+                        },
+                        "MAXIMUM": {
+                            "value": 4
+                        },
+                        "PARTIAL": {
+                            "value": 5
+                        },
+                        "BOUNDING_BOX": {
+                            "value": 6
+                        },
+                        "EXCLUDES_CONNECTOR": {
+                            "value": 7
+                        },
+                        "EXCLUDES_RODS": {
+                            "value": 8
+                        },
+                        "HOUSING": {
+                            "value": 9
+                        }
+                    }
+                },
                 "packetKind": {
                     "type": "string",
                     "enum": [
@@ -454647,7 +455143,10 @@
                         "XRC",
                         "DSR",
                         "SSG",
-                        "WSH"
+                        "WSH",
+                        "CAR",
+                        "SPC",
+                        "SUE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ushort",
@@ -454891,6 +455390,15 @@
                         },
                         "WSH": {
                             "value": 334
+                        },
+                        "CAR": {
+                            "value": 335
+                        },
+                        "SPC": {
+                            "value": 336
+                        },
+                        "SUE": {
+                            "value": 337
                         }
                     }
                 },
@@ -474209,6 +474717,226 @@
                             "x-flatbuffer-type": "CAQResult"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "CAREvidence": {
+                    "type": "object",
+                    "description": "One source of the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ACCESS": {
+                            "type": "string",
+                            "description": "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...).",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "CAR": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/carKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "COMPANY": {
+                                    "value": 1
+                                },
+                                "AIRCRAFT": {
+                                    "value": 2
+                                },
+                                "BALLOON": {
+                                    "value": 3
+                                },
+                                "INSTRUMENT": {
+                                    "value": 4
+                                },
+                                "SERVICE": {
+                                    "value": 5
+                                },
+                                "UPDATE": {
+                                    "value": 6
+                                }
+                            }
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Activity (Atmospheric research, Commercial launch ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Manufacturer or developer.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OPERATOR": {
+                            "type": "string",
+                            "description": "Operator of a configuration (DLR, NOAA, NASA ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COUNTRY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "description": "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "APPLICATION": {
+                            "type": "string",
+                            "description": "Civil use.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEASUREMENT": {
+                            "type": "string",
+                            "description": "What an instrument measures.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DIMENSIONS": {
+                            "type": "string",
+                            "description": "Dimensions as reported, with units.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DIMENSION_BASIS": {
+                            "type": "string",
+                            "description": "Axis order, dimension basis and flight condition.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LENGTH_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WINGSPAN_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MIN_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MAX_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS": {
+                            "type": "string",
+                            "description": "Equipment mass as reported, with units and qualifications.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PAYLOAD": {
+                            "type": "string",
+                            "description": "Payload as reported.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PAYLOAD_LIMIT_KG": {
+                            "type": "number",
+                            "description": "A stated limit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_REFERENCE_KG": {
+                            "type": "number",
+                            "description": "A separate typical, approximate or conditional quantity.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_BASIS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CREW": {
+                            "type": "string",
+                            "description": "Occupancy.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ELECTRICAL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVIRONMENT": {
+                            "type": "string",
+                            "description": "Operating conditions.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MOUNTING": {
+                            "type": "string",
+                            "description": "Installation.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the values depend on.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PUBLISHED_UTC": {
+                            "type": "string",
+                            "description": "Original notice time of an UPDATE, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CAREvidence"
+                            },
+                            "description": "Sources, the primary first.",
+                            "x-flatbuffer-type": "[CAREvidence]"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
                     "additionalProperties": false
                 },
                 "FrequencyRange": {
@@ -576024,6 +576752,979 @@
                     },
                     "additionalProperties": false
                 },
+                "SPCSource": {
+                    "type": "object",
+                    "description": "A source of one or more facts in the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document, as the supplier or publisher serves it (https).",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PUBLISHER": {
+                            "type": "string",
+                            "description": "The publisher where it is not the product's maker (an agency, a survey, a retailer).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the retrieved document in lowercase hex, when recorded.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "How this source's value was converted, when it was (for example grams divided by 1000).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FIELDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).\nEmpty: the record as a whole.",
+                            "x-flatbuffer-type": "[string]"
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_AT"
+                    ],
+                    "additionalProperties": false
+                },
+                "SPCMass": {
+                    "type": "object",
+                    "description": "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
+                    "properties": {
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Published nominal article mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_MIN_KG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_MAX_KG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_TOLERANCE_PCT": {
+                            "type": "number",
+                            "description": "Declared tolerance of MASS_KG, percent.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DRY_KG": {
+                            "type": "number",
+                            "description": "Dry spacecraft mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WET_KG": {
+                            "type": "number",
+                            "description": "Reported wet spacecraft mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CAPACITY_KG": {
+                            "type": "number",
+                            "description": "Payload capacity of a bus or deployer. Never an installed mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CAPACITY_MIN_KG": {
+                            "type": "number",
+                            "description": "Lower bound where the capacity is a range.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SPACECRAFT_MAX_KG": {
+                            "type": "number",
+                            "description": "Total spacecraft mass limit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCGeometry": {
+                    "type": "object",
+                    "description": "Size. Axes keep the supplier's order.",
+                    "properties": {
+                        "DIMENSION_BASIS": {
+                            "$ref": "#/definitions/spcDimensionBasis",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "STOWED": {
+                                    "value": 1
+                                },
+                                "ARTICLE": {
+                                    "value": 2
+                                },
+                                "STRUCTURE": {
+                                    "value": 3
+                                },
+                                "MAXIMUM": {
+                                    "value": 4
+                                },
+                                "PARTIAL": {
+                                    "value": 5
+                                },
+                                "BOUNDING_BOX": {
+                                    "value": 6
+                                },
+                                "EXCLUDES_CONNECTOR": {
+                                    "value": 7
+                                },
+                                "EXCLUDES_RODS": {
+                                    "value": 8
+                                },
+                                "HOUSING": {
+                                    "value": 9
+                                }
+                            }
+                        },
+                        "FORM_U": {
+                            "type": "number",
+                            "description": "Form factor in CubeSat units.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "X_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_X_MM": {
+                            "type": "number",
+                            "description": "Deployed envelope.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_U": {
+                            "type": "number",
+                            "description": "Payload bay: volume in CubeSat units and in litres are distinct, as is the box.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_L": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_X_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MM": {
+                            "type": "number",
+                            "description": "Cylindrical parts.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LENGTH_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYER_CAPACITY_U": {
+                            "type": "number",
+                            "description": "Capacity of a deployer in CubeSat units.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCPower": {
+                    "type": "object",
+                    "description": "Power draw, allowance, generation and storage, in W, Wh, Ah and A.",
+                    "properties": {
+                        "POWER_BASIS": {
+                            "$ref": "#/definitions/spcPowerBasis",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "AVERAGE": {
+                                    "value": 1
+                                },
+                                "SUN_TRACKING": {
+                                    "value": 2
+                                },
+                                "UP_TO": {
+                                    "value": 3
+                                },
+                                "CONTINUOUS": {
+                                    "value": 4
+                                },
+                                "ORBIT_ENERGY": {
+                                    "value": 5
+                                },
+                                "CONDITIONAL": {
+                                    "value": 6
+                                },
+                                "PEAK": {
+                                    "value": 7
+                                },
+                                "NOMINAL": {
+                                    "value": 8
+                                },
+                                "MODE": {
+                                    "value": 9
+                                }
+                            }
+                        },
+                        "OPERATING_MODE": {
+                            "type": "string",
+                            "description": "The mode the load figures belong to (Imaging, Idle, Nominal ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "AVERAGE_W": {
+                            "type": "number",
+                            "description": "Bus: payload power. Average allocation, peak, and ranges where only bounds are stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "AVERAGE_MIN_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "AVERAGE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_MIN_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload allowance under POWER_BASIS and CONDITIONS.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_ORBIT_WH": {
+                            "type": "number",
+                            "description": "Energy available to the payload over a complete orbit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PLATFORM_AVERAGE_W": {
+                            "type": "number",
+                            "description": "The platform's own consumption.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PLATFORM_PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "IDLE_W": {
+                            "type": "number",
+                            "description": "Part: electrical load by mode.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACTIVE_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACTIVE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "READOUT_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "READOUT_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GENERATION_W": {
+                            "type": "number",
+                            "description": "Generation, and what it is measured as (bol, solar_peak, orbit_average ...).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GENERATION_BASIS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BATTERY_WH": {
+                            "type": "number",
+                            "description": "Storage. Nameplate charge and nominal voltage give no usable energy budget.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_MIN_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_MAX_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_AH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_NOMINAL_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "OUTPUT_MAX_W": {
+                            "type": "number",
+                            "description": "Power conversion and charging limits.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DISCHARGE_MAX_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MIN_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MAX_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_RECOMMENDED_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCInterface": {
+                    "type": "object",
+                    "description": "Electrical and data interfaces.",
+                    "properties": {
+                        "VOLTAGE_KIND": {
+                            "$ref": "#/definitions/spcCircuitKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "BUS_INPUT": {
+                                    "value": 1
+                                },
+                                "LOAD_INPUT": {
+                                    "value": 2
+                                },
+                                "BATTERY_OUTPUT": {
+                                    "value": 3
+                                },
+                                "SOLAR_INPUT": {
+                                    "value": 4
+                                },
+                                "MOTOR_INPUT": {
+                                    "value": 5
+                                }
+                            }
+                        },
+                        "VOLTAGE_MIN_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VOLTAGE_MAX_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CURRENT_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CURRENT_STATUS": {
+                            "$ref": "#/definitions/spcCurrentStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "LISTED": {
+                                    "value": 1
+                                },
+                                "DISPUTED": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "RAILS_V": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail voltages, in the supplier's order.",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "RAIL_CURRENT_A": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail current limits, aligned by position with RAILS_V.",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Power and control interfaces as published (I2C, CAN FD, RS-422 ...).",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "DATA_INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Data interfaces as published (SpaceWire, 100BASE-TX ...).",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "BATTERY_PORT_MAX_V": {
+                            "type": "number",
+                            "description": "EPS battery terminal rating.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PV_INPUT_LIMIT_W": {
+                            "type": "number",
+                            "description": "Per photovoltaic input channel.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CONTACTS": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Connectors. -1: not stated.",
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "PITCH_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CONTACT_CURRENT_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCThermal": {
+                    "type": "object",
+                    "description": "Thermal limits and heat transport.",
+                    "properties": {
+                        "MIN_C": {
+                            "type": "number",
+                            "description": "Operating temperature range.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DISSIPATION_W": {
+                            "type": "number",
+                            "description": "Heat produced by the installed device.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COOLING_W": {
+                            "type": "number",
+                            "description": "Cooler: cooling power at COLD_TIP_K with rejection at REJECT_C.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COLD_TIP_K": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "REJECT_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRANSFER_MAX_W": {
+                            "type": "number",
+                            "description": "Maximum heat carried along a thermal path.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "REJECTION_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload heat the platform can reject under the stated conditions.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCRadio": {
+                    "type": "object",
+                    "description": "Radio ratings. Frequencies in MHz.",
+                    "properties": {
+                        "RX_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND2_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND2_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_MIN_DBM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_MAX_DBM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_HANDLING_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GAIN_DBI": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GAIN_MIN_DBI": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DATA_RATE_KBPS": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POLARIZATION": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "LHCP, RHCP, circular, linear.",
+                            "x-flatbuffer-type": "[string]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSolar": {
+                    "type": "object",
+                    "description": "Solar cell or array ratings. A rating describes one cell or the specified array.",
+                    "properties": {
+                        "SOLAR_PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_BOL_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_EOL_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_RATED_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_VMP_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_IMP_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_MAX_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_MAX_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CELL_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "-1: not stated.",
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "EFFICIENCY_PCT": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSensing": {
+                    "type": "object",
+                    "description": "Attitude, navigation and imaging performance. It depends on axis, statistic, mode and altitude.",
+                    "properties": {
+                        "SENSOR_TYPE": {
+                            "type": "string",
+                            "description": "sun_sensor, star_tracker, gnss, earth_horizon, magnetometer, InGaAs ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UPDATE_HZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "FIELD_OF_VIEW_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_ACCURACY_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACCURACY_ARCSEC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GSD_M": {
+                            "type": "number",
+                            "description": "Ground sample distance at GSD_ALTITUDE_KM.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GSD_ALTITUDE_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SWATH_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCActuation": {
+                    "type": "object",
+                    "description": "Reaction wheels and other momentum devices.",
+                    "properties": {
+                        "TORQUE_MNM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MOMENTUM_MNMS": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SPEED_RPM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPC": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/spcProductKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "BUS": {
+                                    "value": 1
+                                },
+                                "PAYLOAD": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/spcProductRole",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "PRODUCT": {
+                                    "value": 1
+                                },
+                                "REFERENCE": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "platform, camera, radio, computer, eps, battery, solar_array, reaction_wheel, thermal ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MAKER": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the ratings depend on. Read with every rating.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Primary source of the product and when it was read.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPCSource"
+                            },
+                            "description": "Every other source, each with its own link and date, and the fields it supports.",
+                            "x-flatbuffer-type": "[SPCSource]"
+                        },
+                        "MASS": {
+                            "$ref": "#/definitions/SPCMass",
+                            "x-flatbuffer-type": "SPCMass"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/SPCGeometry",
+                            "x-flatbuffer-type": "SPCGeometry"
+                        },
+                        "POWER": {
+                            "$ref": "#/definitions/SPCPower",
+                            "x-flatbuffer-type": "SPCPower"
+                        },
+                        "INTERFACE": {
+                            "$ref": "#/definitions/SPCInterface",
+                            "x-flatbuffer-type": "SPCInterface"
+                        },
+                        "THERMAL": {
+                            "$ref": "#/definitions/SPCThermal",
+                            "x-flatbuffer-type": "SPCThermal"
+                        },
+                        "RADIO": {
+                            "$ref": "#/definitions/SPCRadio",
+                            "x-flatbuffer-type": "SPCRadio"
+                        },
+                        "SOLAR": {
+                            "$ref": "#/definitions/SPCSolar",
+                            "x-flatbuffer-type": "SPCSolar"
+                        },
+                        "SENSING": {
+                            "$ref": "#/definitions/SPCSensing",
+                            "x-flatbuffer-type": "SPCSensing"
+                        },
+                        "ACTUATION": {
+                            "$ref": "#/definitions/SPCActuation",
+                            "x-flatbuffer-type": "SPCActuation"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "SPP": {
                     "type": "object",
                     "description": "Space Packet Protocol (CCSDS 133.0-B-1)",
@@ -581317,6 +583018,68 @@
                     },
                     "required": [
                         "SUBSCRIPTION_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "SUE": {
+                    "type": "object",
+                    "properties": {
+                        "SUPPLIER": {
+                            "type": "string",
+                            "description": "Organization name as the source gives it.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "COUNTRY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OFFERING": {
+                            "type": "string",
+                            "description": "The fact: what the organization offers.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document the fact comes from.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When it was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PRODUCT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SPC.ID of each product this row evidences.",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page or section inside the document.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SUPPLIER",
+                        "OFFERING",
+                        "URL",
+                        "RETRIEVED_UTC"
                     ],
                     "additionalProperties": false
                 },
@@ -600266,6 +602029,15 @@
                                 },
                                 "WSH": {
                                     "value": 334
+                                },
+                                "CAR": {
+                                    "value": 335
+                                },
+                                "SPC": {
+                                    "value": 336
+                                },
+                                "SUE": {
+                                    "value": 337
                                 }
                             },
                             "x-flatbuffer-default": "NONE"
@@ -731908,6 +733680,1181 @@
             "x-flatbuffer-root-type": "SON",
             "x-flatbuffer-file-identifier": "$SON"
         },
+        "SPC": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "spcProductKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS",
+                        "PAYLOAD"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "BUS": {
+                            "value": 1
+                        },
+                        "PAYLOAD": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcProductRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PRODUCT",
+                        "REFERENCE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "PRODUCT": {
+                            "value": 1
+                        },
+                        "REFERENCE": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcPowerBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVERAGE",
+                        "SUN_TRACKING",
+                        "UP_TO",
+                        "CONTINUOUS",
+                        "ORBIT_ENERGY",
+                        "CONDITIONAL",
+                        "PEAK",
+                        "NOMINAL",
+                        "MODE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "AVERAGE": {
+                            "value": 1
+                        },
+                        "SUN_TRACKING": {
+                            "value": 2
+                        },
+                        "UP_TO": {
+                            "value": 3
+                        },
+                        "CONTINUOUS": {
+                            "value": 4
+                        },
+                        "ORBIT_ENERGY": {
+                            "value": 5
+                        },
+                        "CONDITIONAL": {
+                            "value": 6
+                        },
+                        "PEAK": {
+                            "value": 7
+                        },
+                        "NOMINAL": {
+                            "value": 8
+                        },
+                        "MODE": {
+                            "value": 9
+                        }
+                    }
+                },
+                "spcCircuitKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS_INPUT",
+                        "LOAD_INPUT",
+                        "BATTERY_OUTPUT",
+                        "SOLAR_INPUT",
+                        "MOTOR_INPUT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "BUS_INPUT": {
+                            "value": 1
+                        },
+                        "LOAD_INPUT": {
+                            "value": 2
+                        },
+                        "BATTERY_OUTPUT": {
+                            "value": 3
+                        },
+                        "SOLAR_INPUT": {
+                            "value": 4
+                        },
+                        "MOTOR_INPUT": {
+                            "value": 5
+                        }
+                    }
+                },
+                "spcCurrentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LISTED",
+                        "DISPUTED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "LISTED": {
+                            "value": 1
+                        },
+                        "DISPUTED": {
+                            "value": 2
+                        }
+                    }
+                },
+                "spcDimensionBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STOWED",
+                        "ARTICLE",
+                        "STRUCTURE",
+                        "MAXIMUM",
+                        "PARTIAL",
+                        "BOUNDING_BOX",
+                        "EXCLUDES_CONNECTOR",
+                        "EXCLUDES_RODS",
+                        "HOUSING"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "STOWED": {
+                            "value": 1
+                        },
+                        "ARTICLE": {
+                            "value": 2
+                        },
+                        "STRUCTURE": {
+                            "value": 3
+                        },
+                        "MAXIMUM": {
+                            "value": 4
+                        },
+                        "PARTIAL": {
+                            "value": 5
+                        },
+                        "BOUNDING_BOX": {
+                            "value": 6
+                        },
+                        "EXCLUDES_CONNECTOR": {
+                            "value": 7
+                        },
+                        "EXCLUDES_RODS": {
+                            "value": 8
+                        },
+                        "HOUSING": {
+                            "value": 9
+                        }
+                    }
+                },
+                "SPCSource": {
+                    "type": "object",
+                    "description": "A source of one or more facts in the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document, as the supplier or publisher serves it (https).",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PUBLISHER": {
+                            "type": "string",
+                            "description": "The publisher where it is not the product's maker (an agency, a survey, a retailer).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the retrieved document in lowercase hex, when recorded.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "How this source's value was converted, when it was (for example grams divided by 1000).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FIELDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).\nEmpty: the record as a whole.",
+                            "x-flatbuffer-type": "[string]"
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_AT"
+                    ],
+                    "additionalProperties": false
+                },
+                "SPCMass": {
+                    "type": "object",
+                    "description": "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
+                    "properties": {
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Published nominal article mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_MIN_KG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_MAX_KG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MASS_TOLERANCE_PCT": {
+                            "type": "number",
+                            "description": "Declared tolerance of MASS_KG, percent.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DRY_KG": {
+                            "type": "number",
+                            "description": "Dry spacecraft mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WET_KG": {
+                            "type": "number",
+                            "description": "Reported wet spacecraft mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CAPACITY_KG": {
+                            "type": "number",
+                            "description": "Payload capacity of a bus or deployer. Never an installed mass.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CAPACITY_MIN_KG": {
+                            "type": "number",
+                            "description": "Lower bound where the capacity is a range.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SPACECRAFT_MAX_KG": {
+                            "type": "number",
+                            "description": "Total spacecraft mass limit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCGeometry": {
+                    "type": "object",
+                    "description": "Size. Axes keep the supplier's order.",
+                    "properties": {
+                        "DIMENSION_BASIS": {
+                            "$ref": "#/definitions/spcDimensionBasis",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "STOWED": {
+                                    "value": 1
+                                },
+                                "ARTICLE": {
+                                    "value": 2
+                                },
+                                "STRUCTURE": {
+                                    "value": 3
+                                },
+                                "MAXIMUM": {
+                                    "value": 4
+                                },
+                                "PARTIAL": {
+                                    "value": 5
+                                },
+                                "BOUNDING_BOX": {
+                                    "value": 6
+                                },
+                                "EXCLUDES_CONNECTOR": {
+                                    "value": 7
+                                },
+                                "EXCLUDES_RODS": {
+                                    "value": 8
+                                },
+                                "HOUSING": {
+                                    "value": 9
+                                }
+                            }
+                        },
+                        "FORM_U": {
+                            "type": "number",
+                            "description": "Form factor in CubeSat units.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "X_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_X_MM": {
+                            "type": "number",
+                            "description": "Deployed envelope.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYED_Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_U": {
+                            "type": "number",
+                            "description": "Payload bay: volume in CubeSat units and in litres are distinct, as is the box.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_L": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_X_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_Y_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAY_Z_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIAMETER_MM": {
+                            "type": "number",
+                            "description": "Cylindrical parts.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LENGTH_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DEPLOYER_CAPACITY_U": {
+                            "type": "number",
+                            "description": "Capacity of a deployer in CubeSat units.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCPower": {
+                    "type": "object",
+                    "description": "Power draw, allowance, generation and storage, in W, Wh, Ah and A.",
+                    "properties": {
+                        "POWER_BASIS": {
+                            "$ref": "#/definitions/spcPowerBasis",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "AVERAGE": {
+                                    "value": 1
+                                },
+                                "SUN_TRACKING": {
+                                    "value": 2
+                                },
+                                "UP_TO": {
+                                    "value": 3
+                                },
+                                "CONTINUOUS": {
+                                    "value": 4
+                                },
+                                "ORBIT_ENERGY": {
+                                    "value": 5
+                                },
+                                "CONDITIONAL": {
+                                    "value": 6
+                                },
+                                "PEAK": {
+                                    "value": 7
+                                },
+                                "NOMINAL": {
+                                    "value": 8
+                                },
+                                "MODE": {
+                                    "value": 9
+                                }
+                            }
+                        },
+                        "OPERATING_MODE": {
+                            "type": "string",
+                            "description": "The mode the load figures belong to (Imaging, Idle, Nominal ...).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "AVERAGE_W": {
+                            "type": "number",
+                            "description": "Bus: payload power. Average allocation, peak, and ranges where only bounds are stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "AVERAGE_MIN_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "AVERAGE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_MIN_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PEAK_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload allowance under POWER_BASIS and CONDITIONS.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PAYLOAD_ORBIT_WH": {
+                            "type": "number",
+                            "description": "Energy available to the payload over a complete orbit.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PLATFORM_AVERAGE_W": {
+                            "type": "number",
+                            "description": "The platform's own consumption.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PLATFORM_PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "IDLE_W": {
+                            "type": "number",
+                            "description": "Part: electrical load by mode.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACTIVE_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACTIVE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "READOUT_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "READOUT_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GENERATION_W": {
+                            "type": "number",
+                            "description": "Generation, and what it is measured as (bol, solar_peak, orbit_average ...).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GENERATION_BASIS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BATTERY_WH": {
+                            "type": "number",
+                            "description": "Storage. Nameplate charge and nominal voltage give no usable energy budget.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_MIN_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_MAX_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_AH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BATTERY_NOMINAL_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "OUTPUT_MAX_W": {
+                            "type": "number",
+                            "description": "Power conversion and charging limits.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DISCHARGE_MAX_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MIN_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_MAX_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHARGE_RECOMMENDED_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCInterface": {
+                    "type": "object",
+                    "description": "Electrical and data interfaces.",
+                    "properties": {
+                        "VOLTAGE_KIND": {
+                            "$ref": "#/definitions/spcCircuitKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "BUS_INPUT": {
+                                    "value": 1
+                                },
+                                "LOAD_INPUT": {
+                                    "value": 2
+                                },
+                                "BATTERY_OUTPUT": {
+                                    "value": 3
+                                },
+                                "SOLAR_INPUT": {
+                                    "value": 4
+                                },
+                                "MOTOR_INPUT": {
+                                    "value": 5
+                                }
+                            }
+                        },
+                        "VOLTAGE_MIN_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VOLTAGE_MAX_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CURRENT_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CURRENT_STATUS": {
+                            "$ref": "#/definitions/spcCurrentStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "LISTED": {
+                                    "value": 1
+                                },
+                                "DISPUTED": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "RAILS_V": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail voltages, in the supplier's order.",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "RAIL_CURRENT_A": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail current limits, aligned by position with RAILS_V.",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Power and control interfaces as published (I2C, CAN FD, RS-422 ...).",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "DATA_INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Data interfaces as published (SpaceWire, 100BASE-TX ...).",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "BATTERY_PORT_MAX_V": {
+                            "type": "number",
+                            "description": "EPS battery terminal rating.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PV_INPUT_LIMIT_W": {
+                            "type": "number",
+                            "description": "Per photovoltaic input channel.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CONTACTS": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Connectors. -1: not stated.",
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "PITCH_MM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CONTACT_CURRENT_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCThermal": {
+                    "type": "object",
+                    "description": "Thermal limits and heat transport.",
+                    "properties": {
+                        "MIN_C": {
+                            "type": "number",
+                            "description": "Operating temperature range.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DISSIPATION_W": {
+                            "type": "number",
+                            "description": "Heat produced by the installed device.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COOLING_W": {
+                            "type": "number",
+                            "description": "Cooler: cooling power at COLD_TIP_K with rejection at REJECT_C.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COLD_TIP_K": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "REJECT_C": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRANSFER_MAX_W": {
+                            "type": "number",
+                            "description": "Maximum heat carried along a thermal path.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "REJECTION_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload heat the platform can reject under the stated conditions.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCRadio": {
+                    "type": "object",
+                    "description": "Radio ratings. Frequencies in MHz.",
+                    "properties": {
+                        "RX_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND2_MIN_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "BAND2_MAX_MHZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_MIN_DBM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_OUTPUT_MAX_DBM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RF_HANDLING_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RX_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TX_MAX_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GAIN_DBI": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GAIN_MIN_DBI": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DATA_RATE_KBPS": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POLARIZATION": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "LHCP, RHCP, circular, linear.",
+                            "x-flatbuffer-type": "[string]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSolar": {
+                    "type": "object",
+                    "description": "Solar cell or array ratings. A rating describes one cell or the specified array.",
+                    "properties": {
+                        "SOLAR_PEAK_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_BOL_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_EOL_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_RATED_W": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_VMP_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_IMP_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_MAX_V": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SOLAR_MAX_A": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CELL_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "-1: not stated.",
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "EFFICIENCY_PCT": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSensing": {
+                    "type": "object",
+                    "description": "Attitude, navigation and imaging performance. It depends on axis, statistic, mode and altitude.",
+                    "properties": {
+                        "SENSOR_TYPE": {
+                            "type": "string",
+                            "description": "sun_sensor, star_tracker, gnss, earth_horizon, magnetometer, InGaAs ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UPDATE_HZ": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "FIELD_OF_VIEW_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_ACCURACY_M": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ACCURACY_ARCSEC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GSD_M": {
+                            "type": "number",
+                            "description": "Ground sample distance at GSD_ALTITUDE_KM.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GSD_ALTITUDE_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SWATH_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCActuation": {
+                    "type": "object",
+                    "description": "Reaction wheels and other momentum devices.",
+                    "properties": {
+                        "TORQUE_MNM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MOMENTUM_MNMS": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SPEED_RPM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPC": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/spcProductKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "BUS": {
+                                    "value": 1
+                                },
+                                "PAYLOAD": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/spcProductRole",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "PRODUCT": {
+                                    "value": 1
+                                },
+                                "REFERENCE": {
+                                    "value": 2
+                                }
+                            }
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "platform, camera, radio, computer, eps, battery, solar_array, reaction_wheel, thermal ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MAKER": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the ratings depend on. Read with every rating.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Primary source of the product and when it was read.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPCSource"
+                            },
+                            "description": "Every other source, each with its own link and date, and the fields it supports.",
+                            "x-flatbuffer-type": "[SPCSource]"
+                        },
+                        "MASS": {
+                            "$ref": "#/definitions/SPCMass",
+                            "x-flatbuffer-type": "SPCMass"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/SPCGeometry",
+                            "x-flatbuffer-type": "SPCGeometry"
+                        },
+                        "POWER": {
+                            "$ref": "#/definitions/SPCPower",
+                            "x-flatbuffer-type": "SPCPower"
+                        },
+                        "INTERFACE": {
+                            "$ref": "#/definitions/SPCInterface",
+                            "x-flatbuffer-type": "SPCInterface"
+                        },
+                        "THERMAL": {
+                            "$ref": "#/definitions/SPCThermal",
+                            "x-flatbuffer-type": "SPCThermal"
+                        },
+                        "RADIO": {
+                            "$ref": "#/definitions/SPCRadio",
+                            "x-flatbuffer-type": "SPCRadio"
+                        },
+                        "SOLAR": {
+                            "$ref": "#/definitions/SPCSolar",
+                            "x-flatbuffer-type": "SPCSolar"
+                        },
+                        "SENSING": {
+                            "$ref": "#/definitions/SPCSensing",
+                            "x-flatbuffer-type": "SPCSensing"
+                        },
+                        "ACTUATION": {
+                            "$ref": "#/definitions/SPCActuation",
+                            "x-flatbuffer-type": "SPCActuation"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/SPC",
+            "x-flatbuffer-root-type": "SPC",
+            "x-flatbuffer-file-identifier": "$SPC"
+        },
         "SPP": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -745751,6 +748698,76 @@
             "$ref": "#/definitions/SUB",
             "x-flatbuffer-root-type": "SUB",
             "x-flatbuffer-file-identifier": "$SUB"
+        },
+        "SUE": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "SUE": {
+                    "type": "object",
+                    "properties": {
+                        "SUPPLIER": {
+                            "type": "string",
+                            "description": "Organization name as the source gives it.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "COUNTRY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ...",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OFFERING": {
+                            "type": "string",
+                            "description": "The fact: what the organization offers.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document the fact comes from.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When it was read, ISO 8601 UTC.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PRODUCT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SPC.ID of each product this row evidences.",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page or section inside the document.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "required": [
+                        "SUPPLIER",
+                        "OFFERING",
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/SUE",
+            "x-flatbuffer-root-type": "SUE",
+            "x-flatbuffer-file-identifier": "$SUE"
         },
         "SWA": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",

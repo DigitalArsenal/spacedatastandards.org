@@ -384,8 +384,11 @@ public enum RecordTypeExtended: UInt16, FlatbuffersVectorInitializable, Enum, Ve
   case dsr = 332
   case ssg = 333
   case wsh = 334
+  case car = 335
+  case spc = 336
+  case sue = 337
 
-  public static var max: RecordTypeExtended { return .wsh }
+  public static var max: RecordTypeExtended { return .sue }
   public static var min: RecordTypeExtended { return .none_ }
 }
 

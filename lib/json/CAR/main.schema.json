@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "carKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "COMPANY", "AIRCRAFT", "BALLOON", "INSTRUMENT", "SERVICE", "UPDATE"]
+    },
+    "CAREvidence" : {
+      "type" : "object",
+      "description" : "One source of the record, with its own link and access date.",
+      "properties" : {
+        "URL" : {
+                "type" : "string"
+              },
+        "RETRIEVED_UTC" : {
+                "type" : "string",
+                "description" : "When the page was read, ISO 8601 UTC."
+              },
+        "LOCATOR" : {
+                "type" : "string",
+                "description" : "Page, section or table inside the document."
+              },
+        "ACCESS" : {
+                "type" : "string",
+                "description" : "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...)."
+              }
+      },
+      "required" : ["URL", "RETRIEVED_UTC"],
+      "additionalProperties" : false
+    },
+    "CAR" : {
+      "type" : "object",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/carKind"
+              },
+        "CATEGORY" : {
+                "type" : "string",
+                "description" : "Activity (Atmospheric research, Commercial launch ...)."
+              },
+        "PROVIDER" : {
+                "type" : "string",
+                "description" : "Manufacturer or developer."
+              },
+        "OPERATOR" : {
+                "type" : "string",
+                "description" : "Operator of a configuration (DLR, NOAA, NASA ...)."
+              },
+        "COUNTRY" : {
+                "type" : "string"
+              },
+        "MODEL" : {
+                "type" : "string"
+              },
+        "VARIANT" : {
+                "type" : "string"
+              },
+        "STATUS" : {
+                "type" : "string",
+                "description" : "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ..."
+              },
+        "APPLICATION" : {
+                "type" : "string",
+                "description" : "Civil use."
+              },
+        "MEASUREMENT" : {
+                "type" : "string",
+                "description" : "What an instrument measures."
+              },
+        "DIMENSIONS" : {
+                "type" : "string",
+                "description" : "Dimensions as reported, with units."
+              },
+        "DIMENSION_BASIS" : {
+                "type" : "string",
+                "description" : "Axis order, dimension basis and flight condition."
+              },
+        "LENGTH_M" : {
+                "type" : "number"
+              },
+        "WINGSPAN_M" : {
+                "type" : "number"
+              },
+        "HEIGHT_M" : {
+                "type" : "number"
+              },
+        "DIAMETER_M" : {
+                "type" : "number"
+              },
+        "DIAMETER_MIN_M" : {
+                "type" : "number"
+              },
+        "DIAMETER_MAX_M" : {
+                "type" : "number"
+              },
+        "MASS" : {
+                "type" : "string",
+                "description" : "Equipment mass as reported, with units and qualifications."
+              },
+        "PAYLOAD" : {
+                "type" : "string",
+                "description" : "Payload as reported."
+              },
+        "PAYLOAD_LIMIT_KG" : {
+                "type" : "number",
+                "description" : "A stated limit."
+              },
+        "PAYLOAD_REFERENCE_KG" : {
+                "type" : "number",
+                "description" : "A separate typical, approximate or conditional quantity."
+              },
+        "PAYLOAD_BASIS" : {
+                "type" : "string"
+              },
+        "CREW" : {
+                "type" : "string",
+                "description" : "Occupancy."
+              },
+        "ELECTRICAL" : {
+                "type" : "string"
+              },
+        "ENVIRONMENT" : {
+                "type" : "string",
+                "description" : "Operating conditions."
+              },
+        "MOUNTING" : {
+                "type" : "string",
+                "description" : "Installation."
+              },
+        "CONDITIONS" : {
+                "type" : "string",
+                "description" : "Qualifications the values depend on."
+              },
+        "PUBLISHED_UTC" : {
+                "type" : "string",
+                "description" : "Original notice time of an UPDATE, ISO 8601 UTC."
+              },
+        "EVIDENCE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CAREvidence"},
+                "description" : "Sources, the primary first."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/CAR"
+}

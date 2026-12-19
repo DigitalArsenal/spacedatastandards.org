@@ -1,0 +1,347 @@
+// Hash: fb45ef60522ba1e1454c080b9236009f76ab252e3590276dd911bb4afd4f896d
+// Version: 1.347.0
+// -----------------------------------END_HEADER
+// Spacecraft Product (SPC)
+// Description
+// One selectable spacecraft product: a bus (platform) or a part, component or instrument that a
+// bus carries, with the ratings a designer compares: mass, size, power, electrical and data
+// interfaces, thermal limits, and for specific kinds the radio, solar, sensing and actuation
+// figures. A product is a statement of what its supplier published, never a verified design or a
+// statement of availability.
+//
+// Joins. ID is the key. It equals $OPP.ID and $OPP.ENTITY_ID of the product's physical record and,
+// for KIND BUS, $BUS.ID. $SUE.PRODUCT_IDS lists the ID of every product a supplier row evidences.
+//
+// Unknown is not zero. Every number that can be absent defaults to NaN (counts: -1), so an unset
+// field reads as "the supplier did not state it" and an explicit 0 is data. A writer never fills
+// a field from a sibling product, from a neighbouring variant or from a bus family. A group table
+// that is absent says nothing about any value in it.
+//
+// Units are in the field name: _KG kilograms, _MM millimetres, _W watts, _WH watt-hours, _AH
+// ampere-hours, _V volts, _A amperes, _C degrees Celsius, _K kelvin, _MHZ megahertz, _KBPS
+// kilobits per second, _DBI and _DBM decibels, _DEG degrees, _ARCSEC arcseconds, _KM kilometres,
+// _M metres, _HZ hertz, _RPM revolutions per minute, _PCT percent, _MNM millinewton-metres,
+// _MNMS millinewton-metre-seconds, _L litres, _U CubeSat units. A value is kept in the supplier's
+// unit where this standard names that unit; a conversion is never silent.
+//
+// Evidence. URL and RETRIEVED_UTC are the product's primary source. Each further source is an
+// SPCSource with its own URL and retrieval time, and FIELDS names the fields it supports (by their
+// IDL names, which are unique within this standard), so a single fact such as an envelope or a
+// rating can carry its own source and date. Vendor data is facts with a source link and an access
+// date: no datasheet text, image, logo or CAD is carried. Times are ISO 8601 UTC with a trailing Z.
+//
+// Reading rules a consumer applies, restated from the source catalog:
+//   * ROLE REFERENCE is a specific mission design, historical profile or launch dispenser, not a
+//     part to select. Filter ROLE PRODUCT before selecting parts. A dispenser adds nothing to
+//     spacecraft mass or power.
+//   * A capacity (CAPACITY_KG, BAY_*, DEPLOYER_CAPACITY_U) is never an installed payload mass.
+//     A reported wet mass belongs in WET_KG, never in $BUS.WET_MASS.
+//   * On a bus, AVERAGE_W is an explicit average payload allocation and PEAK_W a stated payload
+//     peak. Other allowances use PAYLOAD_LIMIT_W with POWER_BASIS and CONDITIONS. PLATFORM_*
+//     is the platform's own consumption and is kept apart from GENERATION_W and BATTERY_WH.
+//   * RAILS_V and RAIL_CURRENT_A align by position. They are outputs on a converter, whose
+//     VOLTAGE_MIN_V and VOLTAGE_MAX_V describe the continuous input. A thermal switch adds no
+//     electrical load and no heat-rejection capacity from TRANSFER_MAX_W.
+//   * A geometric fit or an overlapping voltage or frequency range alone never establishes
+//     compatibility; read CONDITIONS and the interface document.
+
+/// Product kind. A bus is a platform; a payload covers every part, component and instrument.
+enum spcProductKind : byte {
+  UNSPECIFIED = 0,
+  BUS = 1,
+  PAYLOAD = 2
+}
+
+/// Whether the record is a product to select or a reference design.
+enum spcProductRole : byte {
+  UNSPECIFIED = 0,
+  PRODUCT = 1,
+  REFERENCE = 2
+}
+
+/// What the product's power fields describe. UNSPECIFIED is the supplier's own "unknown".
+enum spcPowerBasis : byte {
+  UNSPECIFIED = 0,
+  AVERAGE = 1,
+  SUN_TRACKING = 2,
+  UP_TO = 3,
+  CONTINUOUS = 4,
+  ORBIT_ENERGY = 5,
+  CONDITIONAL = 6,
+  PEAK = 7,
+  NOMINAL = 8,
+  MODE = 9
+}
+
+/// The circuit VOLTAGE_MIN_V and VOLTAGE_MAX_V belong to.
+enum spcCircuitKind : byte {
+  UNSPECIFIED = 0,
+  BUS_INPUT = 1,
+  LOAD_INPUT = 2,
+  BATTERY_OUTPUT = 3,
+  SOLAR_INPUT = 4,
+  MOTOR_INPUT = 5
+}
+
+/// Whether the published current limits agree.
+enum spcCurrentStatus : byte {
+  UNSPECIFIED = 0,
+  LISTED = 1,
+  DISPUTED = 2
+}
+
+/// What the X_MM, Y_MM, Z_MM envelope measures. An envelope is never turned into a bounding box.
+enum spcDimensionBasis : byte {
+  UNSPECIFIED = 0,
+  STOWED = 1,
+  ARTICLE = 2,
+  STRUCTURE = 3,
+  MAXIMUM = 4,
+  PARTIAL = 5,
+  BOUNDING_BOX = 6,
+  EXCLUDES_CONNECTOR = 7,
+  EXCLUDES_RODS = 8,
+  HOUSING = 9
+}
+
+/// A source of one or more facts in the record, with its own link and access date.
+table SPCSource {
+  /// The page or document, as the supplier or publisher serves it (https).
+  URL:string (required);
+  /// When the page was read, ISO 8601 UTC.
+  RETRIEVED_AT:string (required);
+  /// The publisher where it is not the product's maker (an agency, a survey, a retailer).
+  PUBLISHER:string;
+  /// SHA-256 of the retrieved document in lowercase hex, when recorded.
+  SHA256:string;
+  /// Page, section or table inside the document.
+  LOCATOR:string;
+  /// How this source's value was converted, when it was (for example grams divided by 1000).
+  NOTES:string;
+  /// IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).
+  /// Empty: the record as a whole.
+  FIELDS:[string];
+}
+
+/// Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.
+table SPCMass {
+  /// Published nominal article mass.
+  MASS_KG:double = nan;
+  MASS_MIN_KG:double = nan;
+  MASS_MAX_KG:double = nan;
+  /// Declared tolerance of MASS_KG, percent.
+  MASS_TOLERANCE_PCT:double = nan;
+  /// Dry spacecraft mass.
+  DRY_KG:double = nan;
+  /// Reported wet spacecraft mass.
+  WET_KG:double = nan;
+  /// Payload capacity of a bus or deployer. Never an installed mass.
+  CAPACITY_KG:double = nan;
+  /// Lower bound where the capacity is a range.
+  CAPACITY_MIN_KG:double = nan;
+  /// Total spacecraft mass limit.
+  SPACECRAFT_MAX_KG:double = nan;
+}
+
+/// Size. Axes keep the supplier's order.
+table SPCGeometry {
+  DIMENSION_BASIS:spcDimensionBasis;
+  /// Form factor in CubeSat units.
+  FORM_U:double = nan;
+  X_MM:double = nan;
+  Y_MM:double = nan;
+  Z_MM:double = nan;
+  /// Deployed envelope.
+  DEPLOYED_X_MM:double = nan;
+  DEPLOYED_Y_MM:double = nan;
+  DEPLOYED_Z_MM:double = nan;
+  /// Payload bay: volume in CubeSat units and in litres are distinct, as is the box.
+  BAY_U:double = nan;
+  BAY_L:double = nan;
+  BAY_X_MM:double = nan;
+  BAY_Y_MM:double = nan;
+  BAY_Z_MM:double = nan;
+  /// Cylindrical parts.
+  DIAMETER_MM:double = nan;
+  LENGTH_MM:double = nan;
+  /// Capacity of a deployer in CubeSat units.
+  DEPLOYER_CAPACITY_U:double = nan;
+}
+
+/// Power draw, allowance, generation and storage, in W, Wh, Ah and A.
+table SPCPower {
+  POWER_BASIS:spcPowerBasis;
+  /// The mode the load figures belong to (Imaging, Idle, Nominal ...).
+  OPERATING_MODE:string;
+  /// Bus: payload power. Average allocation, peak, and ranges where only bounds are stated.
+  AVERAGE_W:double = nan;
+  AVERAGE_MIN_W:double = nan;
+  AVERAGE_MAX_W:double = nan;
+  PEAK_W:double = nan;
+  PEAK_MIN_W:double = nan;
+  PEAK_MAX_W:double = nan;
+  /// Payload allowance under POWER_BASIS and CONDITIONS.
+  PAYLOAD_LIMIT_W:double = nan;
+  /// Energy available to the payload over a complete orbit.
+  PAYLOAD_ORBIT_WH:double = nan;
+  /// The platform's own consumption.
+  PLATFORM_AVERAGE_W:double = nan;
+  PLATFORM_PEAK_W:double = nan;
+  /// Part: electrical load by mode.
+  IDLE_W:double = nan;
+  ACTIVE_W:double = nan;
+  ACTIVE_MAX_W:double = nan;
+  READOUT_W:double = nan;
+  READOUT_MAX_W:double = nan;
+  /// Generation, and what it is measured as (bol, solar_peak, orbit_average ...).
+  GENERATION_W:double = nan;
+  GENERATION_BASIS:string;
+  /// Storage. Nameplate charge and nominal voltage give no usable energy budget.
+  BATTERY_WH:double = nan;
+  BATTERY_MIN_WH:double = nan;
+  BATTERY_MAX_WH:double = nan;
+  BATTERY_AH:double = nan;
+  BATTERY_NOMINAL_V:double = nan;
+  /// Power conversion and charging limits.
+  OUTPUT_MAX_W:double = nan;
+  CHARGE_MAX_W:double = nan;
+  DISCHARGE_MAX_A:double = nan;
+  CHARGE_MIN_C:double = nan;
+  CHARGE_MAX_C:double = nan;
+  CHARGE_RECOMMENDED_A:double = nan;
+}
+
+/// Electrical and data interfaces.
+table SPCInterface {
+  VOLTAGE_KIND:spcCircuitKind;
+  VOLTAGE_MIN_V:double = nan;
+  VOLTAGE_MAX_V:double = nan;
+  CURRENT_A:double = nan;
+  CURRENT_STATUS:spcCurrentStatus;
+  /// Rail voltages, in the supplier's order.
+  RAILS_V:[double];
+  /// Rail current limits, aligned by position with RAILS_V.
+  RAIL_CURRENT_A:[double];
+  /// Power and control interfaces as published (I2C, CAN FD, RS-422 ...).
+  INTERFACES:[string];
+  /// Data interfaces as published (SpaceWire, 100BASE-TX ...).
+  DATA_INTERFACES:[string];
+  /// EPS battery terminal rating.
+  BATTERY_PORT_MAX_V:double = nan;
+  /// Per photovoltaic input channel.
+  PV_INPUT_LIMIT_W:double = nan;
+  /// Connectors. -1: not stated.
+  CONTACTS:int32 = -1;
+  PITCH_MM:double = nan;
+  CONTACT_CURRENT_A:double = nan;
+}
+
+/// Thermal limits and heat transport.
+table SPCThermal {
+  /// Operating temperature range.
+  MIN_C:double = nan;
+  MAX_C:double = nan;
+  /// Heat produced by the installed device.
+  DISSIPATION_W:double = nan;
+  /// Cooler: cooling power at COLD_TIP_K with rejection at REJECT_C.
+  COOLING_W:double = nan;
+  COLD_TIP_K:double = nan;
+  REJECT_C:double = nan;
+  /// Maximum heat carried along a thermal path.
+  TRANSFER_MAX_W:double = nan;
+  /// Payload heat the platform can reject under the stated conditions.
+  REJECTION_LIMIT_W:double = nan;
+}
+
+/// Radio ratings. Frequencies in MHz.
+table SPCRadio {
+  RX_MIN_MHZ:double = nan;
+  RX_MAX_MHZ:double = nan;
+  TX_MIN_MHZ:double = nan;
+  TX_MAX_MHZ:double = nan;
+  BAND_MIN_MHZ:double = nan;
+  BAND_MAX_MHZ:double = nan;
+  BAND2_MIN_MHZ:double = nan;
+  BAND2_MAX_MHZ:double = nan;
+  RF_OUTPUT_W:double = nan;
+  RF_OUTPUT_MIN_DBM:double = nan;
+  RF_OUTPUT_MAX_DBM:double = nan;
+  RF_HANDLING_W:double = nan;
+  RX_W:double = nan;
+  TX_W:double = nan;
+  RX_MAX_W:double = nan;
+  TX_MAX_W:double = nan;
+  GAIN_DBI:double = nan;
+  GAIN_MIN_DBI:double = nan;
+  DATA_RATE_KBPS:double = nan;
+  /// LHCP, RHCP, circular, linear.
+  POLARIZATION:[string];
+}
+
+/// Solar cell or array ratings. A rating describes one cell or the specified array.
+table SPCSolar {
+  SOLAR_PEAK_W:double = nan;
+  SOLAR_BOL_W:double = nan;
+  SOLAR_EOL_W:double = nan;
+  SOLAR_RATED_W:double = nan;
+  SOLAR_VMP_V:double = nan;
+  SOLAR_IMP_A:double = nan;
+  SOLAR_MAX_V:double = nan;
+  SOLAR_MAX_A:double = nan;
+  /// -1: not stated.
+  CELL_COUNT:int32 = -1;
+  EFFICIENCY_PCT:double = nan;
+}
+
+/// Attitude, navigation and imaging performance. It depends on axis, statistic, mode and altitude.
+table SPCSensing {
+  /// sun_sensor, star_tracker, gnss, earth_horizon, magnetometer, InGaAs ...
+  SENSOR_TYPE:string;
+  UPDATE_HZ:double = nan;
+  FIELD_OF_VIEW_DEG:double = nan;
+  POSITION_ACCURACY_M:double = nan;
+  ACCURACY_ARCSEC:double = nan;
+  /// Ground sample distance at GSD_ALTITUDE_KM.
+  GSD_M:double = nan;
+  GSD_ALTITUDE_KM:double = nan;
+  SWATH_KM:double = nan;
+}
+
+/// Reaction wheels and other momentum devices.
+table SPCActuation {
+  TORQUE_MNM:double = nan;
+  MOMENTUM_MNMS:double = nan;
+  SPEED_RPM:double = nan;
+}
+
+table SPC {
+  /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
+  ID:string (required);
+  KIND:spcProductKind;
+  ROLE:spcProductRole;
+  /// platform, camera, radio, computer, eps, battery, solar_array, reaction_wheel, thermal ...
+  CATEGORY:string;
+  MAKER:string;
+  MODEL:string;
+  VARIANT:string;
+  DESCRIPTION:string;
+  /// Qualifications the ratings depend on. Read with every rating.
+  CONDITIONS:string;
+  /// Primary source of the product and when it was read.
+  URL:string;
+  RETRIEVED_UTC:string;
+  /// Every other source, each with its own link and date, and the fields it supports.
+  SOURCES:[SPCSource];
+  MASS:SPCMass;
+  GEOMETRY:SPCGeometry;
+  POWER:SPCPower;
+  INTERFACE:SPCInterface;
+  THERMAL:SPCThermal;
+  RADIO:SPCRadio;
+  SOLAR:SPCSolar;
+  SENSING:SPCSensing;
+  ACTUATION:SPCActuation;
+}
+
+root_type SPC;
+file_identifier "$SPC";

@@ -1,5 +1,5 @@
-// Hash: 779072f47fd6ba6f91c0582a9c21582e1c52b4f6848de52138903555668879df
-// Version: 1.44.110
+// Hash: e9d45228c5ea4ae513125268e36326244d683e61b2a683e915a0938839f807e3
+// Version: 1.44.111
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -36,6 +36,7 @@ include "../BPF/main.fbs";
 include "../BSP/main.fbs";
 include "../BUS/main.fbs";
 include "../CAQ/main.fbs";
+include "../CAR/main.fbs";
 include "../CAT/main.fbs";
 include "../CCT/main.fbs";
 include "../CDM/main.fbs";
@@ -274,6 +275,7 @@ include "../SNR/main.fbs";
 include "../SNW/main.fbs";
 include "../SOI/main.fbs";
 include "../SON/main.fbs";
+include "../SPC/main.fbs";
 include "../SPP/main.fbs";
 include "../SPW/main.fbs";
 include "../SRG/main.fbs";
@@ -291,6 +293,7 @@ include "../STR/main.fbs";
 include "../STV/main.fbs";
 include "../STX/main.fbs";
 include "../SUB/main.fbs";
+include "../SUE/main.fbs";
 include "../SWA/main.fbs";
 include "../SWR/main.fbs";
 include "../SWS/main.fbs";
@@ -504,7 +507,10 @@ enum RecordTypeExtended : ushort {
   XRC = 331,
   DSR = 332,
   SSG = 333,
-  WSH = 334
+  WSH = 334,
+  CAR = 335,
+  SPC = 336,
+  SUE = 337
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

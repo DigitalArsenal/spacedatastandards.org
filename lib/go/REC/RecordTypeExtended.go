@@ -94,6 +94,9 @@ const (
 	RecordTypeExtendedDSR  RecordTypeExtended = 332
 	RecordTypeExtendedSSG  RecordTypeExtended = 333
 	RecordTypeExtendedWSH  RecordTypeExtended = 334
+	RecordTypeExtendedCAR  RecordTypeExtended = 335
+	RecordTypeExtendedSPC  RecordTypeExtended = 336
+	RecordTypeExtendedSUE  RecordTypeExtended = 337
 )
 
 var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
@@ -177,6 +180,9 @@ var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
 	RecordTypeExtendedDSR:  "DSR",
 	RecordTypeExtendedSSG:  "SSG",
 	RecordTypeExtendedWSH:  "WSH",
+	RecordTypeExtendedCAR:  "CAR",
+	RecordTypeExtendedSPC:  "SPC",
+	RecordTypeExtendedSUE:  "SUE",
 }
 
 var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
@@ -260,6 +266,9 @@ var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
 	"DSR":  RecordTypeExtendedDSR,
 	"SSG":  RecordTypeExtendedSSG,
 	"WSH":  RecordTypeExtendedWSH,
+	"CAR":  RecordTypeExtendedCAR,
+	"SPC":  RecordTypeExtendedSPC,
+	"SUE":  RecordTypeExtendedSUE,
 }
 
 func (v RecordTypeExtended) String() string {

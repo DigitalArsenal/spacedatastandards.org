@@ -1,0 +1,41 @@
+// Hash: d1a0af4dc6cc9f483a90b9c0d8deb1af9377591ebfeebcb9a866b8481cc5d019
+// Version: 1.347.0
+// -----------------------------------END_HEADER
+// Supplier Evidence (SUE)
+// Description
+// One row of a supplier directory: an organization offers a capability, with the page that says so
+// and when it was read. It is a discovery and evidence record, never a verified design, a quote,
+// stock or current availability, and a listing confers no certification or verified legal identity.
+// A supplier with several capabilities, or several sources for one capability, has several rows.
+//
+// Joins. PRODUCT_IDS holds the $SPC.ID of every product this row evidences. A capability may have
+// no product in a catalog edition, and a product has exactly one linked row. A reader matches an
+// ID exactly. A publisher that omits reference products keeps the IDs of the omitted ones, so the
+// same evidence survives; a reader skips an ID it does not hold.
+//
+// Evidence. URL and RETRIEVED_UTC are this fact's own source and access date (ISO 8601 UTC, trailing
+// Z). STATUS says what kind of source it is (Manufacturer, NASA survey, Agency, Research, Directory
+// lead, Mission filing, a parts list, a JAXA readiness stage) and is carried as published, because
+// the vocabulary grows with the sources. A blank COUNTRY is unavailable or conflicting evidence.
+// OFFERING is the fact summary: what the source says the organization offers.
+table SUE {
+  /// Organization name as the source gives it.
+  SUPPLIER:string (required);
+  COUNTRY:string;
+  /// Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ...
+  CATEGORY:string;
+  /// The fact: what the organization offers.
+  OFFERING:string (required);
+  STATUS:string;
+  /// The page or document the fact comes from.
+  URL:string (required);
+  /// When it was read, ISO 8601 UTC.
+  RETRIEVED_UTC:string (required);
+  /// $SPC.ID of each product this row evidences.
+  PRODUCT_IDS:[string];
+  /// Page or section inside the document.
+  LOCATOR:string;
+}
+
+root_type SUE;
+file_identifier "$SUE";

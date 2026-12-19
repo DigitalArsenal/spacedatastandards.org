@@ -1,0 +1,112 @@
+// Hash: 8df1e54b716aa6ce2cfb20344a12a75da93ea590b435b2376af4b2c76faab26c
+// Version: 1.347.0
+// -----------------------------------END_HEADER
+// Civil Aerospace Reference (CAR)
+// Description
+// One civil aerospace reference for research and discovery: a manufacturer or developer, an aircraft
+// or balloon variant, a scientific instrument installation, a commercial launch service, or a dated
+// program announcement. It is never a spacecraft product, bus, selectable payload or orbiting
+// object; the service and the customer's mission are independent records. It confers no
+// certification, booking, completed mission, flight clearance or current inventory.
+//
+// KIND decides the reading.
+//   COMPANY     one documented civil offering per manufacturer or developer; a location is a
+//               documented presence; STATUS separates development, research, kit and listed aircraft.
+//   AIRCRAFT,   a manufacturer variant or a specific operator configuration. Axis order, the
+//   BALLOON     dimension basis and the flight condition stay in DIMENSIONS and DIMENSION_BASIS;
+//               the _M fields are the normalized meters.
+//   INSTRUMENT  a scientific installation: package, accessories, measurement, mounting, electrical
+//               modes and environmental limits are read together. Loads stay separate.
+//   SERVICE,    a commercial launch service, or a dated announcement. PUBLISHED_UTC is the original
+//   UPDATE      notice time of an UPDATE. Neither defines a part.
+//
+// Unknown is not zero. A number defaults to NaN and means the source did not state it; a string left
+// empty is unknown. PAYLOAD_LIMIT_KG is a stated limit. PAYLOAD_REFERENCE_KG is a separate typical,
+// approximate or conditional quantity. A suspended balloon load can include the whole flight train.
+// DIMENSIONS, PAYLOAD and MASS keep the reported units and qualifications as text. A dash inside a
+// dimension triplet marks a missing axis. Masses of alternative variants are never added, and power
+// is never inferred from a supply rating.
+//
+// Evidence. Every record has at least one CAREvidence, each with its own link, access date, locator
+// and access method; the first is the primary source. The date of access and the date of
+// publication are distinct. Where a document was reviewed through an indexed public edition, ACCESS
+// says so. Times are ISO 8601 UTC with a trailing Z.
+
+/// What kind of reference the record is.
+enum carKind : byte {
+  UNSPECIFIED = 0,
+  COMPANY = 1,
+  AIRCRAFT = 2,
+  BALLOON = 3,
+  INSTRUMENT = 4,
+  SERVICE = 5,
+  UPDATE = 6
+}
+
+/// One source of the record, with its own link and access date.
+table CAREvidence {
+  URL:string (required);
+  /// When the page was read, ISO 8601 UTC.
+  RETRIEVED_UTC:string (required);
+  /// Page, section or table inside the document.
+  LOCATOR:string;
+  /// How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...).
+  ACCESS:string;
+}
+
+table CAR {
+  /// Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never
+  /// equals a $SPC.ID.
+  ID:string (required);
+  KIND:carKind;
+  /// Activity (Atmospheric research, Commercial launch ...).
+  CATEGORY:string;
+  /// Manufacturer or developer.
+  PROVIDER:string;
+  /// Operator of a configuration (DLR, NOAA, NASA ...).
+  OPERATOR:string;
+  COUNTRY:string;
+  MODEL:string;
+  VARIANT:string;
+  /// Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ...
+  STATUS:string;
+  /// Civil use.
+  APPLICATION:string;
+  /// What an instrument measures.
+  MEASUREMENT:string;
+  /// Dimensions as reported, with units.
+  DIMENSIONS:string;
+  /// Axis order, dimension basis and flight condition.
+  DIMENSION_BASIS:string;
+  LENGTH_M:double = nan;
+  WINGSPAN_M:double = nan;
+  HEIGHT_M:double = nan;
+  DIAMETER_M:double = nan;
+  DIAMETER_MIN_M:double = nan;
+  DIAMETER_MAX_M:double = nan;
+  /// Equipment mass as reported, with units and qualifications.
+  MASS:string;
+  /// Payload as reported.
+  PAYLOAD:string;
+  /// A stated limit.
+  PAYLOAD_LIMIT_KG:double = nan;
+  /// A separate typical, approximate or conditional quantity.
+  PAYLOAD_REFERENCE_KG:double = nan;
+  PAYLOAD_BASIS:string;
+  /// Occupancy.
+  CREW:string;
+  ELECTRICAL:string;
+  /// Operating conditions.
+  ENVIRONMENT:string;
+  /// Installation.
+  MOUNTING:string;
+  /// Qualifications the values depend on.
+  CONDITIONS:string;
+  /// Original notice time of an UPDATE, ISO 8601 UTC.
+  PUBLISHED_UTC:string;
+  /// Sources, the primary first.
+  EVIDENCE:[CAREvidence];
+}
+
+root_type CAR;
+file_identifier "$CAR";

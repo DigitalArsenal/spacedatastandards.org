@@ -35,6 +35,7 @@ import BPF.main_generated
 import BSP.main_generated
 import BUS.main_generated
 import CAQ.main_generated
+import CAR.main_generated
 import CAT.main_generated
 import CCT.main_generated
 import CDM.main_generated
@@ -273,6 +274,7 @@ import SNR.main_generated
 import SNW.main_generated
 import SOI.main_generated
 import SON.main_generated
+import SPC.main_generated
 import SPP.main_generated
 import SPW.main_generated
 import SRG.main_generated
@@ -290,6 +292,7 @@ import STR.main_generated
 import STV.main_generated
 import STX.main_generated
 import SUB.main_generated
+import SUE.main_generated
 import SWA.main_generated
 import SWR.main_generated
 import SWS.main_generated
@@ -1074,6 +1077,9 @@ enum RecordTypeExtended:
     RecordTypeExtended_DSR = 332
     RecordTypeExtended_SSG = 333
     RecordTypeExtended_WSH = 334
+    RecordTypeExtended_CAR = 335
+    RecordTypeExtended_SPC = 336
+    RecordTypeExtended_SUE = 337
 
 class Record
 
