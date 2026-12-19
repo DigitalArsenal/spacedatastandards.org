@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "carKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COMPANY",
+        "AIRCRAFT",
+        "BALLOON",
+        "INSTRUMENT",
+        "SERVICE",
+        "UPDATE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "COMPANY": {
+          "value": 1
+        },
+        "AIRCRAFT": {
+          "value": 2
+        },
+        "BALLOON": {
+          "value": 3
+        },
+        "INSTRUMENT": {
+          "value": 4
+        },
+        "SERVICE": {
+          "value": 5
+        },
+        "UPDATE": {
+          "value": 6
+        }
+      }
+    },
+    "CAREvidence": {
+      "type": "object",
+      "description": "One source of the record, with its own link and access date.",
+      "properties": {
+        "URL": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "RETRIEVED_UTC": {
+          "type": "string",
+          "description": "When the page was read, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LOCATOR": {
+          "type": "string",
+          "description": "Page, section or table inside the document.",
+          "x-flatbuffer-type": "string"
+        },
+        "ACCESS": {
+          "type": "string",
+          "description": "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...).",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "URL",
+        "RETRIEVED_UTC"
+      ],
+      "additionalProperties": false
+    },
+    "CAR": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "$ref": "#/definitions/carKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "COMPANY": {
+              "value": 1
+            },
+            "AIRCRAFT": {
+              "value": 2
+            },
+            "BALLOON": {
+              "value": 3
+            },
+            "INSTRUMENT": {
+              "value": 4
+            },
+            "SERVICE": {
+              "value": 5
+            },
+            "UPDATE": {
+              "value": 6
+            }
+          }
+        },
+        "CATEGORY": {
+          "type": "string",
+          "description": "Activity (Atmospheric research, Commercial launch ...).",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER": {
+          "type": "string",
+          "description": "Manufacturer or developer.",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATOR": {
+          "type": "string",
+          "description": "Operator of a configuration (DLR, NOAA, NASA ...).",
+          "x-flatbuffer-type": "string"
+        },
+        "COUNTRY": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MODEL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "VARIANT": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS": {
+          "type": "string",
+          "description": "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ...",
+          "x-flatbuffer-type": "string"
+        },
+        "APPLICATION": {
+          "type": "string",
+          "description": "Civil use.",
+          "x-flatbuffer-type": "string"
+        },
+        "MEASUREMENT": {
+          "type": "string",
+          "description": "What an instrument measures.",
+          "x-flatbuffer-type": "string"
+        },
+        "DIMENSIONS": {
+          "type": "string",
+          "description": "Dimensions as reported, with units.",
+          "x-flatbuffer-type": "string"
+        },
+        "DIMENSION_BASIS": {
+          "type": "string",
+          "description": "Axis order, dimension basis and flight condition.",
+          "x-flatbuffer-type": "string"
+        },
+        "LENGTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WINGSPAN_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEIGHT_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_MIN_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_MAX_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MASS": {
+          "type": "string",
+          "description": "Equipment mass as reported, with units and qualifications.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD": {
+          "type": "string",
+          "description": "Payload as reported.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD_LIMIT_KG": {
+          "type": "number",
+          "description": "A stated limit.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAYLOAD_REFERENCE_KG": {
+          "type": "number",
+          "description": "A separate typical, approximate or conditional quantity.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAYLOAD_BASIS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CREW": {
+          "type": "string",
+          "description": "Occupancy.",
+          "x-flatbuffer-type": "string"
+        },
+        "ELECTRICAL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVIRONMENT": {
+          "type": "string",
+          "description": "Operating conditions.",
+          "x-flatbuffer-type": "string"
+        },
+        "MOUNTING": {
+          "type": "string",
+          "description": "Installation.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONDITIONS": {
+          "type": "string",
+          "description": "Qualifications the values depend on.",
+          "x-flatbuffer-type": "string"
+        },
+        "PUBLISHED_UTC": {
+          "type": "string",
+          "description": "Original notice time of an UPDATE, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "EVIDENCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CAREvidence"
+          },
+          "description": "Sources, the primary first.",
+          "x-flatbuffer-type": "[CAREvidence]"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/CAR",
+  "x-flatbuffer-root-type": "CAR",
+  "x-flatbuffer-file-identifier": "$CAR"
+}

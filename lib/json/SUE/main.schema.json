@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "SUE" : {
+      "type" : "object",
+      "properties" : {
+        "SUPPLIER" : {
+                "type" : "string",
+                "description" : "Organization name as the source gives it."
+              },
+        "COUNTRY" : {
+                "type" : "string"
+              },
+        "CATEGORY" : {
+                "type" : "string",
+                "description" : "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ..."
+              },
+        "OFFERING" : {
+                "type" : "string",
+                "description" : "The fact: what the organization offers."
+              },
+        "STATUS" : {
+                "type" : "string"
+              },
+        "URL" : {
+                "type" : "string",
+                "description" : "The page or document the fact comes from."
+              },
+        "RETRIEVED_UTC" : {
+                "type" : "string",
+                "description" : "When it was read, ISO 8601 UTC."
+              },
+        "PRODUCT_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "$SPC.ID of each product this row evidences."
+              },
+        "LOCATOR" : {
+                "type" : "string",
+                "description" : "Page or section inside the document."
+              }
+      },
+      "required" : ["SUPPLIER", "OFFERING", "URL", "RETRIEVED_UTC"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/SUE"
+}

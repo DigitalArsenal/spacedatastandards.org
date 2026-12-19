@@ -40,6 +40,7 @@ import '../BPF/main_generated.dart';
 import '../BSP/main_generated.dart';
 import '../BUS/main_generated.dart';
 import '../CAQ/main_generated.dart';
+import '../CAR/main_generated.dart';
 import '../CAT/main_generated.dart';
 import '../CCT/main_generated.dart';
 import '../CDM/main_generated.dart';
@@ -278,6 +279,7 @@ import '../SNR/main_generated.dart';
 import '../SNW/main_generated.dart';
 import '../SOI/main_generated.dart';
 import '../SON/main_generated.dart';
+import '../SPC/main_generated.dart';
 import '../SPP/main_generated.dart';
 import '../SPW/main_generated.dart';
 import '../SRG/main_generated.dart';
@@ -295,6 +297,7 @@ import '../STR/main_generated.dart';
 import '../STV/main_generated.dart';
 import '../STX/main_generated.dart';
 import '../SUB/main_generated.dart';
+import '../SUE/main_generated.dart';
 import '../SWA/main_generated.dart';
 import '../SWR/main_generated.dart';
 import '../SWS/main_generated.dart';
@@ -983,7 +986,10 @@ enum RecordTypeExtended {
   XRC(331),
   DSR(332),
   SSG(333),
-  WSH(334);
+  WSH(334),
+  CAR(335),
+  SPC(336),
+  SUE(337);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1070,6 +1076,9 @@ enum RecordTypeExtended {
       case 332: return RecordTypeExtended.DSR;
       case 333: return RecordTypeExtended.SSG;
       case 334: return RecordTypeExtended.WSH;
+      case 335: return RecordTypeExtended.CAR;
+      case 336: return RecordTypeExtended.SPC;
+      case 337: return RecordTypeExtended.SUE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1078,7 +1087,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 334;
+  static const int maxValue = 337;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

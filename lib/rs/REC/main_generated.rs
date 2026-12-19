@@ -334,6 +334,9 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8838,11 +8841,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 334;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 337;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 80] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 83] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8923,6 +8926,9 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 80] = [
     RecordTypeExtended::DSR,
     RecordTypeExtended::SSG,
     RecordTypeExtended::WSH,
+    RecordTypeExtended::CAR,
+    RecordTypeExtended::SPC,
+    RecordTypeExtended::SUE,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9018,9 +9024,12 @@ impl RecordTypeExtended {
     pub const DSR: Self = Self(332);
     pub const SSG: Self = Self(333);
     pub const WSH: Self = Self(334);
+    pub const CAR: Self = Self(335);
+    pub const SPC: Self = Self(336);
+    pub const SUE: Self = Self(337);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 334;
+    pub const ENUM_MAX: u16 = 337;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9102,6 +9111,9 @@ impl RecordTypeExtended {
         Self::DSR,
         Self::SSG,
         Self::WSH,
+        Self::CAR,
+        Self::SPC,
+        Self::SUE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9187,6 +9199,9 @@ impl RecordTypeExtended {
             Self::DSR => Some("DSR"),
             Self::SSG => Some("SSG"),
             Self::WSH => Some("WSH"),
+            Self::CAR => Some("CAR"),
+            Self::SPC => Some("SPC"),
+            Self::SUE => Some("SUE"),
             _ => None,
         }
     }

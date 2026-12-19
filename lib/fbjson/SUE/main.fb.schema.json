@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "SUE": {
+      "type": "object",
+      "properties": {
+        "SUPPLIER": {
+          "type": "string",
+          "description": "Organization name as the source gives it.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "COUNTRY": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CATEGORY": {
+          "type": "string",
+          "description": "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ...",
+          "x-flatbuffer-type": "string"
+        },
+        "OFFERING": {
+          "type": "string",
+          "description": "The fact: what the organization offers.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "STATUS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "URL": {
+          "type": "string",
+          "description": "The page or document the fact comes from.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "RETRIEVED_UTC": {
+          "type": "string",
+          "description": "When it was read, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PRODUCT_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$SPC.ID of each product this row evidences.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "LOCATOR": {
+          "type": "string",
+          "description": "Page or section inside the document.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "SUPPLIER",
+        "OFFERING",
+        "URL",
+        "RETRIEVED_UTC"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/SUE",
+  "x-flatbuffer-root-type": "SUE",
+  "x-flatbuffer-file-identifier": "$SUE"
+}

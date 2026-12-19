@@ -91,5 +91,8 @@ export enum RecordTypeExtended {
   XRC = 331,
   DSR = 332,
   SSG = 333,
-  WSH = 334
+  WSH = 334,
+  CAR = 335,
+  SPC = 336,
+  SUE = 337
 }

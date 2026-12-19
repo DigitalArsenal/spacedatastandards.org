@@ -479,3 +479,24 @@ and for records written before 1.347.0. Readers treat NaN and 0 as unset.
 `scripts/e2e/scn-path-revolutions.mjs` checks the IDL against the last
 release, copies the windows through JS, C++ and Go, and reads records across
 1.346.0 and 1.347.0.
+
+### Spacecraft hardware catalog lives in SDS ($SPC / $SUE / $CAR, 1.348.0)
+
+What a spacecraft supplier publishes about a bus, part or instrument is typed SDS records, never a CSV carried in
+`$FIL`. `$SPC` (wide ordinal 336) is one product: `KIND` bus or payload, `ROLE` product or reference, and the ratings in
+group tables (`SPCMass`, `SPCGeometry`, `SPCPower`, `SPCInterface`, `SPCThermal`, `SPCRadio`, `SPCSolar`, `SPCSensing`,
+`SPCActuation`). Each product column of the spacecraft-products module is one field, named by upper-casing the column
+(`payload_limit_w` is `PAYLOAD_LIMIT_W`); the unit stays in the name. `$SUE` (337) is one supplier directory row: organization,
+capability, the page that says so, and the date it was read, with `PRODUCT_IDS` joining `$SPC.ID`. `$CAR` (335) is one civil
+aerospace reference (aircraft, balloon, instrument, company, launch service, program update) with its own `EVIDENCE` rows.
+
+Unknown is not zero. A number defaults to NaN (a count to -1) and an absent group table says nothing, so an explicit 0 is
+data. A writer never fills a field from a sibling product. Vendor data is facts with a source link and an access date:
+`$SPC.URL` and `RETRIEVED_UTC` are the primary source, every other source is an `SPCSource` with its own URL and date, and
+`SPCSource.FIELDS` names the fields it supports, so one fact can carry its own source. No datasheet text, image, logo or CAD is
+carried. `$SPC.ID` joins `$OPP.ID` and, for a bus, `$BUS.ID`; `$OPP` stays the per-source mass and dimension truth and
+`$BUS` the bus design. A `$CAR` is never a spacecraft product, bus or payload and its ID is never a `$SPC.ID`.
+
+`scripts/e2e/spacecraft-hardware-records.mjs` takes real rows of the module's three sheets
+(`scripts/e2e/fixtures/spacecraft-hardware/module-sample.json`, covering every column and enum value), writes them as records,
+copies them through JS, C++ and Go byte for byte, reads them back as the same sheet cells, and reads them across 1.347.0.

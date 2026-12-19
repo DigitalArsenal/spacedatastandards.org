@@ -17578,6 +17578,174 @@
             },
             "$ref": "#/definitions/CAQ"
         },
+        "CAR": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "carKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPANY",
+                        "AIRCRAFT",
+                        "BALLOON",
+                        "INSTRUMENT",
+                        "SERVICE",
+                        "UPDATE"
+                    ]
+                },
+                "CAREvidence": {
+                    "type": "object",
+                    "description": "One source of the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string"
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document."
+                        },
+                        "ACCESS": {
+                            "type": "string",
+                            "description": "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...)."
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "CAR": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/carKind"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Activity (Atmospheric research, Commercial launch ...)."
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Manufacturer or developer."
+                        },
+                        "OPERATOR": {
+                            "type": "string",
+                            "description": "Operator of a configuration (DLR, NOAA, NASA ...)."
+                        },
+                        "COUNTRY": {
+                            "type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string"
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "description": "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ..."
+                        },
+                        "APPLICATION": {
+                            "type": "string",
+                            "description": "Civil use."
+                        },
+                        "MEASUREMENT": {
+                            "type": "string",
+                            "description": "What an instrument measures."
+                        },
+                        "DIMENSIONS": {
+                            "type": "string",
+                            "description": "Dimensions as reported, with units."
+                        },
+                        "DIMENSION_BASIS": {
+                            "type": "string",
+                            "description": "Axis order, dimension basis and flight condition."
+                        },
+                        "LENGTH_M": {
+                            "type": "number"
+                        },
+                        "WINGSPAN_M": {
+                            "type": "number"
+                        },
+                        "HEIGHT_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MIN_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MAX_M": {
+                            "type": "number"
+                        },
+                        "MASS": {
+                            "type": "string",
+                            "description": "Equipment mass as reported, with units and qualifications."
+                        },
+                        "PAYLOAD": {
+                            "type": "string",
+                            "description": "Payload as reported."
+                        },
+                        "PAYLOAD_LIMIT_KG": {
+                            "type": "number",
+                            "description": "A stated limit."
+                        },
+                        "PAYLOAD_REFERENCE_KG": {
+                            "type": "number",
+                            "description": "A separate typical, approximate or conditional quantity."
+                        },
+                        "PAYLOAD_BASIS": {
+                            "type": "string"
+                        },
+                        "CREW": {
+                            "type": "string",
+                            "description": "Occupancy."
+                        },
+                        "ELECTRICAL": {
+                            "type": "string"
+                        },
+                        "ENVIRONMENT": {
+                            "type": "string",
+                            "description": "Operating conditions."
+                        },
+                        "MOUNTING": {
+                            "type": "string",
+                            "description": "Installation."
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the values depend on."
+                        },
+                        "PUBLISHED_UTC": {
+                            "type": "string",
+                            "description": "Original notice time of an UPDATE, ISO 8601 UTC."
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CAREvidence"
+                            },
+                            "description": "Sources, the primary first."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/CAR"
+        },
         "CAT": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -175087,6 +175255,18 @@
                         "CATALOG_ROW"
                     ]
                 },
+                "carKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPANY",
+                        "AIRCRAFT",
+                        "BALLOON",
+                        "INSTRUMENT",
+                        "SERVICE",
+                        "UPDATE"
+                    ]
+                },
                 "PolarizationType": {
                     "type": "string",
                     "enum": [
@@ -182644,6 +182824,71 @@
                         "CEILING_BOUNCE"
                     ]
                 },
+                "spcProductKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS",
+                        "PAYLOAD"
+                    ]
+                },
+                "spcProductRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PRODUCT",
+                        "REFERENCE"
+                    ]
+                },
+                "spcPowerBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVERAGE",
+                        "SUN_TRACKING",
+                        "UP_TO",
+                        "CONTINUOUS",
+                        "ORBIT_ENERGY",
+                        "CONDITIONAL",
+                        "PEAK",
+                        "NOMINAL",
+                        "MODE"
+                    ]
+                },
+                "spcCircuitKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS_INPUT",
+                        "LOAD_INPUT",
+                        "BATTERY_OUTPUT",
+                        "SOLAR_INPUT",
+                        "MOTOR_INPUT"
+                    ]
+                },
+                "spcCurrentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LISTED",
+                        "DISPUTED"
+                    ]
+                },
+                "spcDimensionBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STOWED",
+                        "ARTICLE",
+                        "STRUCTURE",
+                        "MAXIMUM",
+                        "PARTIAL",
+                        "BOUNDING_BOX",
+                        "EXCLUDES_CONNECTOR",
+                        "EXCLUDES_RODS",
+                        "HOUSING"
+                    ]
+                },
                 "packetKind": {
                     "type": "string",
                     "enum": [
@@ -184848,7 +185093,10 @@
                         "XRC",
                         "DSR",
                         "SSG",
-                        "WSH"
+                        "WSH",
+                        "CAR",
+                        "SPC",
+                        "SUE"
                     ]
                 },
                 "ABA": {
@@ -196691,6 +196939,156 @@
                             "$ref": "#/definitions/CAQResult"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "CAREvidence": {
+                    "type": "object",
+                    "description": "One source of the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string"
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document."
+                        },
+                        "ACCESS": {
+                            "type": "string",
+                            "description": "How it was read (Direct HTTPS, Public embed, a public index of the manufacturer PDF ...)."
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "CAR": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never\nequals a $SPC.ID."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/carKind"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Activity (Atmospheric research, Commercial launch ...)."
+                        },
+                        "PROVIDER": {
+                            "type": "string",
+                            "description": "Manufacturer or developer."
+                        },
+                        "OPERATOR": {
+                            "type": "string",
+                            "description": "Operator of a configuration (DLR, NOAA, NASA ...)."
+                        },
+                        "COUNTRY": {
+                            "type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string"
+                        },
+                        "STATUS": {
+                            "type": "string",
+                            "description": "Record type: Operator configuration, Manufacturer specification, Research instrument, Kit ..."
+                        },
+                        "APPLICATION": {
+                            "type": "string",
+                            "description": "Civil use."
+                        },
+                        "MEASUREMENT": {
+                            "type": "string",
+                            "description": "What an instrument measures."
+                        },
+                        "DIMENSIONS": {
+                            "type": "string",
+                            "description": "Dimensions as reported, with units."
+                        },
+                        "DIMENSION_BASIS": {
+                            "type": "string",
+                            "description": "Axis order, dimension basis and flight condition."
+                        },
+                        "LENGTH_M": {
+                            "type": "number"
+                        },
+                        "WINGSPAN_M": {
+                            "type": "number"
+                        },
+                        "HEIGHT_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MIN_M": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MAX_M": {
+                            "type": "number"
+                        },
+                        "MASS": {
+                            "type": "string",
+                            "description": "Equipment mass as reported, with units and qualifications."
+                        },
+                        "PAYLOAD": {
+                            "type": "string",
+                            "description": "Payload as reported."
+                        },
+                        "PAYLOAD_LIMIT_KG": {
+                            "type": "number",
+                            "description": "A stated limit."
+                        },
+                        "PAYLOAD_REFERENCE_KG": {
+                            "type": "number",
+                            "description": "A separate typical, approximate or conditional quantity."
+                        },
+                        "PAYLOAD_BASIS": {
+                            "type": "string"
+                        },
+                        "CREW": {
+                            "type": "string",
+                            "description": "Occupancy."
+                        },
+                        "ELECTRICAL": {
+                            "type": "string"
+                        },
+                        "ENVIRONMENT": {
+                            "type": "string",
+                            "description": "Operating conditions."
+                        },
+                        "MOUNTING": {
+                            "type": "string",
+                            "description": "Installation."
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the values depend on."
+                        },
+                        "PUBLISHED_UTC": {
+                            "type": "string",
+                            "description": "Original notice time of an UPDATE, ISO 8601 UTC."
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CAREvidence"
+                            },
+                            "description": "Sources, the primary first."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
                     "additionalProperties": false
                 },
                 "FrequencyRange": {
@@ -257387,6 +257785,601 @@
                     },
                     "additionalProperties": false
                 },
+                "SPCSource": {
+                    "type": "object",
+                    "description": "A source of one or more facts in the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document, as the supplier or publisher serves it (https)."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC."
+                        },
+                        "PUBLISHER": {
+                            "type": "string",
+                            "description": "The publisher where it is not the product's maker (an agency, a survey, a retailer)."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the retrieved document in lowercase hex, when recorded."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document."
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "How this source's value was converted, when it was (for example grams divided by 1000)."
+                        },
+                        "FIELDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).\nEmpty: the record as a whole."
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_AT"
+                    ],
+                    "additionalProperties": false
+                },
+                "SPCMass": {
+                    "type": "object",
+                    "description": "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
+                    "properties": {
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Published nominal article mass."
+                        },
+                        "MASS_MIN_KG": {
+                            "type": "number"
+                        },
+                        "MASS_MAX_KG": {
+                            "type": "number"
+                        },
+                        "MASS_TOLERANCE_PCT": {
+                            "type": "number",
+                            "description": "Declared tolerance of MASS_KG, percent."
+                        },
+                        "DRY_KG": {
+                            "type": "number",
+                            "description": "Dry spacecraft mass."
+                        },
+                        "WET_KG": {
+                            "type": "number",
+                            "description": "Reported wet spacecraft mass."
+                        },
+                        "CAPACITY_KG": {
+                            "type": "number",
+                            "description": "Payload capacity of a bus or deployer. Never an installed mass."
+                        },
+                        "CAPACITY_MIN_KG": {
+                            "type": "number",
+                            "description": "Lower bound where the capacity is a range."
+                        },
+                        "SPACECRAFT_MAX_KG": {
+                            "type": "number",
+                            "description": "Total spacecraft mass limit."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCGeometry": {
+                    "type": "object",
+                    "description": "Size. Axes keep the supplier's order.",
+                    "properties": {
+                        "DIMENSION_BASIS": {
+                            "$ref": "#/definitions/spcDimensionBasis"
+                        },
+                        "FORM_U": {
+                            "type": "number",
+                            "description": "Form factor in CubeSat units."
+                        },
+                        "X_MM": {
+                            "type": "number"
+                        },
+                        "Y_MM": {
+                            "type": "number"
+                        },
+                        "Z_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYED_X_MM": {
+                            "type": "number",
+                            "description": "Deployed envelope."
+                        },
+                        "DEPLOYED_Y_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYED_Z_MM": {
+                            "type": "number"
+                        },
+                        "BAY_U": {
+                            "type": "number",
+                            "description": "Payload bay: volume in CubeSat units and in litres are distinct, as is the box."
+                        },
+                        "BAY_L": {
+                            "type": "number"
+                        },
+                        "BAY_X_MM": {
+                            "type": "number"
+                        },
+                        "BAY_Y_MM": {
+                            "type": "number"
+                        },
+                        "BAY_Z_MM": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MM": {
+                            "type": "number",
+                            "description": "Cylindrical parts."
+                        },
+                        "LENGTH_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYER_CAPACITY_U": {
+                            "type": "number",
+                            "description": "Capacity of a deployer in CubeSat units."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCPower": {
+                    "type": "object",
+                    "description": "Power draw, allowance, generation and storage, in W, Wh, Ah and A.",
+                    "properties": {
+                        "POWER_BASIS": {
+                            "$ref": "#/definitions/spcPowerBasis"
+                        },
+                        "OPERATING_MODE": {
+                            "type": "string",
+                            "description": "The mode the load figures belong to (Imaging, Idle, Nominal ...)."
+                        },
+                        "AVERAGE_W": {
+                            "type": "number",
+                            "description": "Bus: payload power. Average allocation, peak, and ranges where only bounds are stated."
+                        },
+                        "AVERAGE_MIN_W": {
+                            "type": "number"
+                        },
+                        "AVERAGE_MAX_W": {
+                            "type": "number"
+                        },
+                        "PEAK_W": {
+                            "type": "number"
+                        },
+                        "PEAK_MIN_W": {
+                            "type": "number"
+                        },
+                        "PEAK_MAX_W": {
+                            "type": "number"
+                        },
+                        "PAYLOAD_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload allowance under POWER_BASIS and CONDITIONS."
+                        },
+                        "PAYLOAD_ORBIT_WH": {
+                            "type": "number",
+                            "description": "Energy available to the payload over a complete orbit."
+                        },
+                        "PLATFORM_AVERAGE_W": {
+                            "type": "number",
+                            "description": "The platform's own consumption."
+                        },
+                        "PLATFORM_PEAK_W": {
+                            "type": "number"
+                        },
+                        "IDLE_W": {
+                            "type": "number",
+                            "description": "Part: electrical load by mode."
+                        },
+                        "ACTIVE_W": {
+                            "type": "number"
+                        },
+                        "ACTIVE_MAX_W": {
+                            "type": "number"
+                        },
+                        "READOUT_W": {
+                            "type": "number"
+                        },
+                        "READOUT_MAX_W": {
+                            "type": "number"
+                        },
+                        "GENERATION_W": {
+                            "type": "number",
+                            "description": "Generation, and what it is measured as (bol, solar_peak, orbit_average ...)."
+                        },
+                        "GENERATION_BASIS": {
+                            "type": "string"
+                        },
+                        "BATTERY_WH": {
+                            "type": "number",
+                            "description": "Storage. Nameplate charge and nominal voltage give no usable energy budget."
+                        },
+                        "BATTERY_MIN_WH": {
+                            "type": "number"
+                        },
+                        "BATTERY_MAX_WH": {
+                            "type": "number"
+                        },
+                        "BATTERY_AH": {
+                            "type": "number"
+                        },
+                        "BATTERY_NOMINAL_V": {
+                            "type": "number"
+                        },
+                        "OUTPUT_MAX_W": {
+                            "type": "number",
+                            "description": "Power conversion and charging limits."
+                        },
+                        "CHARGE_MAX_W": {
+                            "type": "number"
+                        },
+                        "DISCHARGE_MAX_A": {
+                            "type": "number"
+                        },
+                        "CHARGE_MIN_C": {
+                            "type": "number"
+                        },
+                        "CHARGE_MAX_C": {
+                            "type": "number"
+                        },
+                        "CHARGE_RECOMMENDED_A": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCInterface": {
+                    "type": "object",
+                    "description": "Electrical and data interfaces.",
+                    "properties": {
+                        "VOLTAGE_KIND": {
+                            "$ref": "#/definitions/spcCircuitKind"
+                        },
+                        "VOLTAGE_MIN_V": {
+                            "type": "number"
+                        },
+                        "VOLTAGE_MAX_V": {
+                            "type": "number"
+                        },
+                        "CURRENT_A": {
+                            "type": "number"
+                        },
+                        "CURRENT_STATUS": {
+                            "$ref": "#/definitions/spcCurrentStatus"
+                        },
+                        "RAILS_V": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail voltages, in the supplier's order."
+                        },
+                        "RAIL_CURRENT_A": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail current limits, aligned by position with RAILS_V."
+                        },
+                        "INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Power and control interfaces as published (I2C, CAN FD, RS-422 ...)."
+                        },
+                        "DATA_INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Data interfaces as published (SpaceWire, 100BASE-TX ...)."
+                        },
+                        "BATTERY_PORT_MAX_V": {
+                            "type": "number",
+                            "description": "EPS battery terminal rating."
+                        },
+                        "PV_INPUT_LIMIT_W": {
+                            "type": "number",
+                            "description": "Per photovoltaic input channel."
+                        },
+                        "CONTACTS": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Connectors. -1: not stated."
+                        },
+                        "PITCH_MM": {
+                            "type": "number"
+                        },
+                        "CONTACT_CURRENT_A": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCThermal": {
+                    "type": "object",
+                    "description": "Thermal limits and heat transport.",
+                    "properties": {
+                        "MIN_C": {
+                            "type": "number",
+                            "description": "Operating temperature range."
+                        },
+                        "MAX_C": {
+                            "type": "number"
+                        },
+                        "DISSIPATION_W": {
+                            "type": "number",
+                            "description": "Heat produced by the installed device."
+                        },
+                        "COOLING_W": {
+                            "type": "number",
+                            "description": "Cooler: cooling power at COLD_TIP_K with rejection at REJECT_C."
+                        },
+                        "COLD_TIP_K": {
+                            "type": "number"
+                        },
+                        "REJECT_C": {
+                            "type": "number"
+                        },
+                        "TRANSFER_MAX_W": {
+                            "type": "number",
+                            "description": "Maximum heat carried along a thermal path."
+                        },
+                        "REJECTION_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload heat the platform can reject under the stated conditions."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCRadio": {
+                    "type": "object",
+                    "description": "Radio ratings. Frequencies in MHz.",
+                    "properties": {
+                        "RX_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "RX_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "TX_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "TX_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND2_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND2_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_W": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_MIN_DBM": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_MAX_DBM": {
+                            "type": "number"
+                        },
+                        "RF_HANDLING_W": {
+                            "type": "number"
+                        },
+                        "RX_W": {
+                            "type": "number"
+                        },
+                        "TX_W": {
+                            "type": "number"
+                        },
+                        "RX_MAX_W": {
+                            "type": "number"
+                        },
+                        "TX_MAX_W": {
+                            "type": "number"
+                        },
+                        "GAIN_DBI": {
+                            "type": "number"
+                        },
+                        "GAIN_MIN_DBI": {
+                            "type": "number"
+                        },
+                        "DATA_RATE_KBPS": {
+                            "type": "number"
+                        },
+                        "POLARIZATION": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "LHCP, RHCP, circular, linear."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSolar": {
+                    "type": "object",
+                    "description": "Solar cell or array ratings. A rating describes one cell or the specified array.",
+                    "properties": {
+                        "SOLAR_PEAK_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_BOL_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_EOL_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_RATED_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_VMP_V": {
+                            "type": "number"
+                        },
+                        "SOLAR_IMP_A": {
+                            "type": "number"
+                        },
+                        "SOLAR_MAX_V": {
+                            "type": "number"
+                        },
+                        "SOLAR_MAX_A": {
+                            "type": "number"
+                        },
+                        "CELL_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "-1: not stated."
+                        },
+                        "EFFICIENCY_PCT": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSensing": {
+                    "type": "object",
+                    "description": "Attitude, navigation and imaging performance. It depends on axis, statistic, mode and altitude.",
+                    "properties": {
+                        "SENSOR_TYPE": {
+                            "type": "string",
+                            "description": "sun_sensor, star_tracker, gnss, earth_horizon, magnetometer, InGaAs ..."
+                        },
+                        "UPDATE_HZ": {
+                            "type": "number"
+                        },
+                        "FIELD_OF_VIEW_DEG": {
+                            "type": "number"
+                        },
+                        "POSITION_ACCURACY_M": {
+                            "type": "number"
+                        },
+                        "ACCURACY_ARCSEC": {
+                            "type": "number"
+                        },
+                        "GSD_M": {
+                            "type": "number",
+                            "description": "Ground sample distance at GSD_ALTITUDE_KM."
+                        },
+                        "GSD_ALTITUDE_KM": {
+                            "type": "number"
+                        },
+                        "SWATH_KM": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCActuation": {
+                    "type": "object",
+                    "description": "Reaction wheels and other momentum devices.",
+                    "properties": {
+                        "TORQUE_MNM": {
+                            "type": "number"
+                        },
+                        "MOMENTUM_MNMS": {
+                            "type": "number"
+                        },
+                        "SPEED_RPM": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPC": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/spcProductKind"
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/spcProductRole"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "platform, camera, radio, computer, eps, battery, solar_array, reaction_wheel, thermal ..."
+                        },
+                        "MAKER": {
+                            "type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the ratings depend on. Read with every rating."
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Primary source of the product and when it was read."
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string"
+                        },
+                        "SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPCSource"
+                            },
+                            "description": "Every other source, each with its own link and date, and the fields it supports."
+                        },
+                        "MASS": {
+                            "$ref": "#/definitions/SPCMass"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/SPCGeometry"
+                        },
+                        "POWER": {
+                            "$ref": "#/definitions/SPCPower"
+                        },
+                        "INTERFACE": {
+                            "$ref": "#/definitions/SPCInterface"
+                        },
+                        "THERMAL": {
+                            "$ref": "#/definitions/SPCThermal"
+                        },
+                        "RADIO": {
+                            "$ref": "#/definitions/SPCRadio"
+                        },
+                        "SOLAR": {
+                            "$ref": "#/definitions/SPCSolar"
+                        },
+                        "SENSING": {
+                            "$ref": "#/definitions/SPCSensing"
+                        },
+                        "ACTUATION": {
+                            "$ref": "#/definitions/SPCActuation"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "SPP": {
                     "type": "object",
                     "description": "Space Packet Protocol (CCSDS 133.0-B-1)",
@@ -260459,6 +261452,55 @@
                     },
                     "required": [
                         "SUBSCRIPTION_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "SUE": {
+                    "type": "object",
+                    "properties": {
+                        "SUPPLIER": {
+                            "type": "string",
+                            "description": "Organization name as the source gives it."
+                        },
+                        "COUNTRY": {
+                            "type": "string"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ..."
+                        },
+                        "OFFERING": {
+                            "type": "string",
+                            "description": "The fact: what the organization offers."
+                        },
+                        "STATUS": {
+                            "type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document the fact comes from."
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When it was read, ISO 8601 UTC."
+                        },
+                        "PRODUCT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SPC.ID of each product this row evidences."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page or section inside the document."
+                        }
+                    },
+                    "required": [
+                        "SUPPLIER",
+                        "OFFERING",
+                        "URL",
+                        "RETRIEVED_UTC"
                     ],
                     "additionalProperties": false
                 },
@@ -328392,6 +329434,672 @@
             },
             "$ref": "#/definitions/SON"
         },
+        "SPC": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "spcProductKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS",
+                        "PAYLOAD"
+                    ]
+                },
+                "spcProductRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PRODUCT",
+                        "REFERENCE"
+                    ]
+                },
+                "spcPowerBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVERAGE",
+                        "SUN_TRACKING",
+                        "UP_TO",
+                        "CONTINUOUS",
+                        "ORBIT_ENERGY",
+                        "CONDITIONAL",
+                        "PEAK",
+                        "NOMINAL",
+                        "MODE"
+                    ]
+                },
+                "spcCircuitKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BUS_INPUT",
+                        "LOAD_INPUT",
+                        "BATTERY_OUTPUT",
+                        "SOLAR_INPUT",
+                        "MOTOR_INPUT"
+                    ]
+                },
+                "spcCurrentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LISTED",
+                        "DISPUTED"
+                    ]
+                },
+                "spcDimensionBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STOWED",
+                        "ARTICLE",
+                        "STRUCTURE",
+                        "MAXIMUM",
+                        "PARTIAL",
+                        "BOUNDING_BOX",
+                        "EXCLUDES_CONNECTOR",
+                        "EXCLUDES_RODS",
+                        "HOUSING"
+                    ]
+                },
+                "SPCSource": {
+                    "type": "object",
+                    "description": "A source of one or more facts in the record, with its own link and access date.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document, as the supplier or publisher serves it (https)."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "When the page was read, ISO 8601 UTC."
+                        },
+                        "PUBLISHER": {
+                            "type": "string",
+                            "description": "The publisher where it is not the product's maker (an agency, a survey, a retailer)."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the retrieved document in lowercase hex, when recorded."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page, section or table inside the document."
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "How this source's value was converted, when it was (for example grams divided by 1000)."
+                        },
+                        "FIELDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).\nEmpty: the record as a whole."
+                        }
+                    },
+                    "required": [
+                        "URL",
+                        "RETRIEVED_AT"
+                    ],
+                    "additionalProperties": false
+                },
+                "SPCMass": {
+                    "type": "object",
+                    "description": "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
+                    "properties": {
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Published nominal article mass."
+                        },
+                        "MASS_MIN_KG": {
+                            "type": "number"
+                        },
+                        "MASS_MAX_KG": {
+                            "type": "number"
+                        },
+                        "MASS_TOLERANCE_PCT": {
+                            "type": "number",
+                            "description": "Declared tolerance of MASS_KG, percent."
+                        },
+                        "DRY_KG": {
+                            "type": "number",
+                            "description": "Dry spacecraft mass."
+                        },
+                        "WET_KG": {
+                            "type": "number",
+                            "description": "Reported wet spacecraft mass."
+                        },
+                        "CAPACITY_KG": {
+                            "type": "number",
+                            "description": "Payload capacity of a bus or deployer. Never an installed mass."
+                        },
+                        "CAPACITY_MIN_KG": {
+                            "type": "number",
+                            "description": "Lower bound where the capacity is a range."
+                        },
+                        "SPACECRAFT_MAX_KG": {
+                            "type": "number",
+                            "description": "Total spacecraft mass limit."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCGeometry": {
+                    "type": "object",
+                    "description": "Size. Axes keep the supplier's order.",
+                    "properties": {
+                        "DIMENSION_BASIS": {
+                            "$ref": "#/definitions/spcDimensionBasis"
+                        },
+                        "FORM_U": {
+                            "type": "number",
+                            "description": "Form factor in CubeSat units."
+                        },
+                        "X_MM": {
+                            "type": "number"
+                        },
+                        "Y_MM": {
+                            "type": "number"
+                        },
+                        "Z_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYED_X_MM": {
+                            "type": "number",
+                            "description": "Deployed envelope."
+                        },
+                        "DEPLOYED_Y_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYED_Z_MM": {
+                            "type": "number"
+                        },
+                        "BAY_U": {
+                            "type": "number",
+                            "description": "Payload bay: volume in CubeSat units and in litres are distinct, as is the box."
+                        },
+                        "BAY_L": {
+                            "type": "number"
+                        },
+                        "BAY_X_MM": {
+                            "type": "number"
+                        },
+                        "BAY_Y_MM": {
+                            "type": "number"
+                        },
+                        "BAY_Z_MM": {
+                            "type": "number"
+                        },
+                        "DIAMETER_MM": {
+                            "type": "number",
+                            "description": "Cylindrical parts."
+                        },
+                        "LENGTH_MM": {
+                            "type": "number"
+                        },
+                        "DEPLOYER_CAPACITY_U": {
+                            "type": "number",
+                            "description": "Capacity of a deployer in CubeSat units."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCPower": {
+                    "type": "object",
+                    "description": "Power draw, allowance, generation and storage, in W, Wh, Ah and A.",
+                    "properties": {
+                        "POWER_BASIS": {
+                            "$ref": "#/definitions/spcPowerBasis"
+                        },
+                        "OPERATING_MODE": {
+                            "type": "string",
+                            "description": "The mode the load figures belong to (Imaging, Idle, Nominal ...)."
+                        },
+                        "AVERAGE_W": {
+                            "type": "number",
+                            "description": "Bus: payload power. Average allocation, peak, and ranges where only bounds are stated."
+                        },
+                        "AVERAGE_MIN_W": {
+                            "type": "number"
+                        },
+                        "AVERAGE_MAX_W": {
+                            "type": "number"
+                        },
+                        "PEAK_W": {
+                            "type": "number"
+                        },
+                        "PEAK_MIN_W": {
+                            "type": "number"
+                        },
+                        "PEAK_MAX_W": {
+                            "type": "number"
+                        },
+                        "PAYLOAD_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload allowance under POWER_BASIS and CONDITIONS."
+                        },
+                        "PAYLOAD_ORBIT_WH": {
+                            "type": "number",
+                            "description": "Energy available to the payload over a complete orbit."
+                        },
+                        "PLATFORM_AVERAGE_W": {
+                            "type": "number",
+                            "description": "The platform's own consumption."
+                        },
+                        "PLATFORM_PEAK_W": {
+                            "type": "number"
+                        },
+                        "IDLE_W": {
+                            "type": "number",
+                            "description": "Part: electrical load by mode."
+                        },
+                        "ACTIVE_W": {
+                            "type": "number"
+                        },
+                        "ACTIVE_MAX_W": {
+                            "type": "number"
+                        },
+                        "READOUT_W": {
+                            "type": "number"
+                        },
+                        "READOUT_MAX_W": {
+                            "type": "number"
+                        },
+                        "GENERATION_W": {
+                            "type": "number",
+                            "description": "Generation, and what it is measured as (bol, solar_peak, orbit_average ...)."
+                        },
+                        "GENERATION_BASIS": {
+                            "type": "string"
+                        },
+                        "BATTERY_WH": {
+                            "type": "number",
+                            "description": "Storage. Nameplate charge and nominal voltage give no usable energy budget."
+                        },
+                        "BATTERY_MIN_WH": {
+                            "type": "number"
+                        },
+                        "BATTERY_MAX_WH": {
+                            "type": "number"
+                        },
+                        "BATTERY_AH": {
+                            "type": "number"
+                        },
+                        "BATTERY_NOMINAL_V": {
+                            "type": "number"
+                        },
+                        "OUTPUT_MAX_W": {
+                            "type": "number",
+                            "description": "Power conversion and charging limits."
+                        },
+                        "CHARGE_MAX_W": {
+                            "type": "number"
+                        },
+                        "DISCHARGE_MAX_A": {
+                            "type": "number"
+                        },
+                        "CHARGE_MIN_C": {
+                            "type": "number"
+                        },
+                        "CHARGE_MAX_C": {
+                            "type": "number"
+                        },
+                        "CHARGE_RECOMMENDED_A": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCInterface": {
+                    "type": "object",
+                    "description": "Electrical and data interfaces.",
+                    "properties": {
+                        "VOLTAGE_KIND": {
+                            "$ref": "#/definitions/spcCircuitKind"
+                        },
+                        "VOLTAGE_MIN_V": {
+                            "type": "number"
+                        },
+                        "VOLTAGE_MAX_V": {
+                            "type": "number"
+                        },
+                        "CURRENT_A": {
+                            "type": "number"
+                        },
+                        "CURRENT_STATUS": {
+                            "$ref": "#/definitions/spcCurrentStatus"
+                        },
+                        "RAILS_V": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail voltages, in the supplier's order."
+                        },
+                        "RAIL_CURRENT_A": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Rail current limits, aligned by position with RAILS_V."
+                        },
+                        "INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Power and control interfaces as published (I2C, CAN FD, RS-422 ...)."
+                        },
+                        "DATA_INTERFACES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Data interfaces as published (SpaceWire, 100BASE-TX ...)."
+                        },
+                        "BATTERY_PORT_MAX_V": {
+                            "type": "number",
+                            "description": "EPS battery terminal rating."
+                        },
+                        "PV_INPUT_LIMIT_W": {
+                            "type": "number",
+                            "description": "Per photovoltaic input channel."
+                        },
+                        "CONTACTS": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Connectors. -1: not stated."
+                        },
+                        "PITCH_MM": {
+                            "type": "number"
+                        },
+                        "CONTACT_CURRENT_A": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCThermal": {
+                    "type": "object",
+                    "description": "Thermal limits and heat transport.",
+                    "properties": {
+                        "MIN_C": {
+                            "type": "number",
+                            "description": "Operating temperature range."
+                        },
+                        "MAX_C": {
+                            "type": "number"
+                        },
+                        "DISSIPATION_W": {
+                            "type": "number",
+                            "description": "Heat produced by the installed device."
+                        },
+                        "COOLING_W": {
+                            "type": "number",
+                            "description": "Cooler: cooling power at COLD_TIP_K with rejection at REJECT_C."
+                        },
+                        "COLD_TIP_K": {
+                            "type": "number"
+                        },
+                        "REJECT_C": {
+                            "type": "number"
+                        },
+                        "TRANSFER_MAX_W": {
+                            "type": "number",
+                            "description": "Maximum heat carried along a thermal path."
+                        },
+                        "REJECTION_LIMIT_W": {
+                            "type": "number",
+                            "description": "Payload heat the platform can reject under the stated conditions."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCRadio": {
+                    "type": "object",
+                    "description": "Radio ratings. Frequencies in MHz.",
+                    "properties": {
+                        "RX_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "RX_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "TX_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "TX_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND2_MIN_MHZ": {
+                            "type": "number"
+                        },
+                        "BAND2_MAX_MHZ": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_W": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_MIN_DBM": {
+                            "type": "number"
+                        },
+                        "RF_OUTPUT_MAX_DBM": {
+                            "type": "number"
+                        },
+                        "RF_HANDLING_W": {
+                            "type": "number"
+                        },
+                        "RX_W": {
+                            "type": "number"
+                        },
+                        "TX_W": {
+                            "type": "number"
+                        },
+                        "RX_MAX_W": {
+                            "type": "number"
+                        },
+                        "TX_MAX_W": {
+                            "type": "number"
+                        },
+                        "GAIN_DBI": {
+                            "type": "number"
+                        },
+                        "GAIN_MIN_DBI": {
+                            "type": "number"
+                        },
+                        "DATA_RATE_KBPS": {
+                            "type": "number"
+                        },
+                        "POLARIZATION": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "LHCP, RHCP, circular, linear."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSolar": {
+                    "type": "object",
+                    "description": "Solar cell or array ratings. A rating describes one cell or the specified array.",
+                    "properties": {
+                        "SOLAR_PEAK_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_BOL_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_EOL_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_RATED_W": {
+                            "type": "number"
+                        },
+                        "SOLAR_VMP_V": {
+                            "type": "number"
+                        },
+                        "SOLAR_IMP_A": {
+                            "type": "number"
+                        },
+                        "SOLAR_MAX_V": {
+                            "type": "number"
+                        },
+                        "SOLAR_MAX_A": {
+                            "type": "number"
+                        },
+                        "CELL_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "-1: not stated."
+                        },
+                        "EFFICIENCY_PCT": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCSensing": {
+                    "type": "object",
+                    "description": "Attitude, navigation and imaging performance. It depends on axis, statistic, mode and altitude.",
+                    "properties": {
+                        "SENSOR_TYPE": {
+                            "type": "string",
+                            "description": "sun_sensor, star_tracker, gnss, earth_horizon, magnetometer, InGaAs ..."
+                        },
+                        "UPDATE_HZ": {
+                            "type": "number"
+                        },
+                        "FIELD_OF_VIEW_DEG": {
+                            "type": "number"
+                        },
+                        "POSITION_ACCURACY_M": {
+                            "type": "number"
+                        },
+                        "ACCURACY_ARCSEC": {
+                            "type": "number"
+                        },
+                        "GSD_M": {
+                            "type": "number",
+                            "description": "Ground sample distance at GSD_ALTITUDE_KM."
+                        },
+                        "GSD_ALTITUDE_KM": {
+                            "type": "number"
+                        },
+                        "SWATH_KM": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPCActuation": {
+                    "type": "object",
+                    "description": "Reaction wheels and other momentum devices.",
+                    "properties": {
+                        "TORQUE_MNM": {
+                            "type": "number"
+                        },
+                        "MOMENTUM_MNMS": {
+                            "type": "number"
+                        },
+                        "SPEED_RPM": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPC": {
+                    "type": "object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/spcProductKind"
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/spcProductRole"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "platform, camera, radio, computer, eps, battery, solar_array, reaction_wheel, thermal ..."
+                        },
+                        "MAKER": {
+                            "type": "string"
+                        },
+                        "MODEL": {
+                            "type": "string"
+                        },
+                        "VARIANT": {
+                            "type": "string"
+                        },
+                        "DESCRIPTION": {
+                            "type": "string"
+                        },
+                        "CONDITIONS": {
+                            "type": "string",
+                            "description": "Qualifications the ratings depend on. Read with every rating."
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Primary source of the product and when it was read."
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string"
+                        },
+                        "SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPCSource"
+                            },
+                            "description": "Every other source, each with its own link and date, and the fields it supports."
+                        },
+                        "MASS": {
+                            "$ref": "#/definitions/SPCMass"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/SPCGeometry"
+                        },
+                        "POWER": {
+                            "$ref": "#/definitions/SPCPower"
+                        },
+                        "INTERFACE": {
+                            "$ref": "#/definitions/SPCInterface"
+                        },
+                        "THERMAL": {
+                            "$ref": "#/definitions/SPCThermal"
+                        },
+                        "RADIO": {
+                            "$ref": "#/definitions/SPCRadio"
+                        },
+                        "SOLAR": {
+                            "$ref": "#/definitions/SPCSolar"
+                        },
+                        "SENSING": {
+                            "$ref": "#/definitions/SPCSensing"
+                        },
+                        "ACTUATION": {
+                            "$ref": "#/definitions/SPCActuation"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/SPC"
+        },
         "SPP": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -335449,6 +337157,61 @@
                 }
             },
             "$ref": "#/definitions/SUB"
+        },
+        "SUE": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "SUE": {
+                    "type": "object",
+                    "properties": {
+                        "SUPPLIER": {
+                            "type": "string",
+                            "description": "Organization name as the source gives it."
+                        },
+                        "COUNTRY": {
+                            "type": "string"
+                        },
+                        "CATEGORY": {
+                            "type": "string",
+                            "description": "Capability group: Spacecraft, Payloads, Communications, Power, Thermal, Deployment, Avionics ..."
+                        },
+                        "OFFERING": {
+                            "type": "string",
+                            "description": "The fact: what the organization offers."
+                        },
+                        "STATUS": {
+                            "type": "string"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "The page or document the fact comes from."
+                        },
+                        "RETRIEVED_UTC": {
+                            "type": "string",
+                            "description": "When it was read, ISO 8601 UTC."
+                        },
+                        "PRODUCT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SPC.ID of each product this row evidences."
+                        },
+                        "LOCATOR": {
+                            "type": "string",
+                            "description": "Page or section inside the document."
+                        }
+                    },
+                    "required": [
+                        "SUPPLIER",
+                        "OFFERING",
+                        "URL",
+                        "RETRIEVED_UTC"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/SUE"
         },
         "SWA": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
