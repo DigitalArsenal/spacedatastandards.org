@@ -76,6 +76,20 @@ class PCFSpaceWeather : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else 3.0
         }
+    /**
+     * Additional solar and storm indices held constant for a design study.
+     * F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+     * to constant inputs. Absent for weather supplied as daily records.
+     */
+    val solarIndices : PCFSolarIndices? get() = solarIndices(PCFSolarIndices())
+    fun solarIndices(obj: PCFSolarIndices) : PCFSolarIndices? {
+        val o = __offset(14)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPCFSpaceWeather(_bb: ByteBuffer): PCFSpaceWeather = getRootAsPCFSpaceWeather(_bb, PCFSpaceWeather())
@@ -83,21 +97,23 @@ class PCFSpaceWeather : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPCFSpaceWeather(builder: FlatBufferBuilder, epochOffset: Int, f107: Double, f107Average: Double, apIndex: Double, kpIndex: Double) : Int {
-            builder.startTable(5)
+        fun createPCFSpaceWeather(builder: FlatBufferBuilder, epochOffset: Int, f107: Double, f107Average: Double, apIndex: Double, kpIndex: Double, solarIndicesOffset: Int) : Int {
+            builder.startTable(6)
             addKPINDEX(builder, kpIndex)
             addAPINDEX(builder, apIndex)
             addF107AVERAGE(builder, f107Average)
             addF107(builder, f107)
+            addSOLARINDICES(builder, solarIndicesOffset)
             addEPOCH(builder, epochOffset)
             return endPCFSpaceWeather(builder)
         }
-        fun startPCFSpaceWeather(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startPCFSpaceWeather(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(0, epoch, 0)
         fun addF107(builder: FlatBufferBuilder, f107: Double) = builder.addDouble(1, f107, 150.0)
         fun addF107AVERAGE(builder: FlatBufferBuilder, f107Average: Double) = builder.addDouble(2, f107Average, 150.0)
         fun addAPINDEX(builder: FlatBufferBuilder, apIndex: Double) = builder.addDouble(3, apIndex, 15.0)
         fun addKPINDEX(builder: FlatBufferBuilder, kpIndex: Double) = builder.addDouble(4, kpIndex, 3.0)
+        fun addSOLARINDICES(builder: FlatBufferBuilder, solarIndices: Int) = builder.addOffset(5, solarIndices, 0)
         fun endPCFSpaceWeather(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

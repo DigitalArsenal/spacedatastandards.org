@@ -18,6 +18,10 @@ class pcfGravitySelection
     /// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
     /// its PDS label.
     const MRO120F = 8;
+    /// GRAIL fields for the Moon, in lunar principal axes. The selected
+    /// field uses its own coefficients, GM and reference radius ($SHC).
+    const GRGM1200B = 9;
+    const GL1500E = 10;
 
     private static $names = array(
         pcfGravitySelection::INFER_FLAGS=>"INFER_FLAGS",
@@ -29,6 +33,8 @@ class pcfGravitySelection
         pcfGravitySelection::EGM96=>"EGM96",
         pcfGravitySelection::GRGM660PRIM=>"GRGM660PRIM",
         pcfGravitySelection::MRO120F=>"MRO120F",
+        pcfGravitySelection::GRGM1200B=>"GRGM1200B",
+        pcfGravitySelection::GL1500E=>"GL1500E",
     );
 
     public static function Name($e)

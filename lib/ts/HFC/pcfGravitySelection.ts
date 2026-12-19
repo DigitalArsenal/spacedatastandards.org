@@ -26,5 +26,12 @@ export enum pcfGravitySelection {
    * doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
    * its PDS label.
    */
-  MRO120F = 8
+  MRO120F = 8,
+
+  /**
+   * GRAIL fields for the Moon, in lunar principal axes. The selected
+   * field uses its own coefficients, GM and reference radius ($SHC).
+   */
+  GRGM1200B = 9,
+  GL1500E = 10
 }

@@ -51,28 +51,38 @@ public final class PCFSpaceWeather extends com.google.flatbuffers.Table {
    * acceleration). Default 3.
    */
   public double KP_INDEX() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 3.0; }
+  /**
+   * Additional solar and storm indices held constant for a design study.
+   * F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+   * to constant inputs. Absent for weather supplied as daily records.
+   */
+  public PCFSolarIndices SOLAR_INDICES() { return SOLAR_INDICES(new PCFSolarIndices()); }
+  public PCFSolarIndices SOLAR_INDICES(PCFSolarIndices obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createPCFSpaceWeather(FlatBufferBuilder builder,
       int EPOCHOffset,
       double F107,
       double F107_AVERAGE,
       double AP_INDEX,
-      double KP_INDEX) {
-    builder.startTable(5);
+      double KP_INDEX,
+      int SOLAR_INDICESOffset) {
+    builder.startTable(6);
     PCFSpaceWeather.addKpIndex(builder, KP_INDEX);
     PCFSpaceWeather.addApIndex(builder, AP_INDEX);
     PCFSpaceWeather.addF107Average(builder, F107_AVERAGE);
     PCFSpaceWeather.addF107(builder, F107);
+    PCFSpaceWeather.addSolarIndices(builder, SOLAR_INDICESOffset);
     PCFSpaceWeather.addEpoch(builder, EPOCHOffset);
     return PCFSpaceWeather.endPCFSpaceWeather(builder);
   }
 
-  public static void startPCFSpaceWeather(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startPCFSpaceWeather(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(0, EPOCHOffset, 0); }
   public static void addF107(FlatBufferBuilder builder, double F107) { builder.addDouble(1, F107, 150.0); }
   public static void addF107Average(FlatBufferBuilder builder, double F107_AVERAGE) { builder.addDouble(2, F107_AVERAGE, 150.0); }
   public static void addApIndex(FlatBufferBuilder builder, double AP_INDEX) { builder.addDouble(3, AP_INDEX, 15.0); }
   public static void addKpIndex(FlatBufferBuilder builder, double KP_INDEX) { builder.addDouble(4, KP_INDEX, 3.0); }
+  public static void addSolarIndices(FlatBufferBuilder builder, int SOLAR_INDICESOffset) { builder.addOffset(5, SOLAR_INDICESOffset, 0); }
   public static int endPCFSpaceWeather(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // EPOCH

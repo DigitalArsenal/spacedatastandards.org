@@ -92,27 +92,38 @@ class PCFSpaceWeather extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 3.0;
     }
 
+    /// Additional solar and storm indices held constant for a design study.
+    /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+    /// to constant inputs. Absent for weather supplied as daily records.
+    public function getSOLAR_INDICES()
+    {
+        $obj = new PCFSolarIndices();
+        $o = $this->__offset(14);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPCFSpaceWeather(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PCFSpaceWeather
      */
-    public static function createPCFSpaceWeather(FlatBufferBuilder $builder, $EPOCH, $F107, $F107_AVERAGE, $AP_INDEX, $KP_INDEX)
+    public static function createPCFSpaceWeather(FlatBufferBuilder $builder, $EPOCH, $F107, $F107_AVERAGE, $AP_INDEX, $KP_INDEX, $SOLAR_INDICES)
     {
-        $builder->startObject(5);
+        $builder->startObject(6);
         self::addEPOCH($builder, $EPOCH);
         self::addF107($builder, $F107);
         self::addF107_AVERAGE($builder, $F107_AVERAGE);
         self::addAP_INDEX($builder, $AP_INDEX);
         self::addKP_INDEX($builder, $KP_INDEX);
+        self::addSOLAR_INDICES($builder, $SOLAR_INDICES);
         $o = $builder->endObject();
         $builder->required($o, 4);  // EPOCH
         return $o;
@@ -166,6 +177,16 @@ class PCFSpaceWeather extends Table
     public static function addKP_INDEX(FlatBufferBuilder $builder, $KP_INDEX)
     {
         $builder->addDoubleX(4, $KP_INDEX, 3.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSOLAR_INDICES(FlatBufferBuilder $builder, $SOLAR_INDICES)
+    {
+        $builder->addOffsetX(5, $SOLAR_INDICES, 0);
     }
 
     /**

@@ -7,6 +7,9 @@
  * spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
  * Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
  * under nominal yaw steering, with the mass INITIAL_MASS_KG.
+ * FLAT_PANELS resolves radiation pressure on the individual surfaces
+ * of a $PNL model using their areas, normals and optical coefficients.
+ * It requires the panel model and its orientation at the evaluation time.
  */
 @SuppressWarnings("unused")
 public final class pcfRadiationPressureFamily {
@@ -14,8 +17,9 @@ public final class pcfRadiationPressureFamily {
   public static final int CANNONBALL = 0;
   public static final int GNSS_BOX_WING = 1;
   public static final int NONE = 2;
+  public static final int FLAT_PANELS = 3;
 
-  public static final String[] names = { "CANNONBALL", "GNSS_BOX_WING", "NONE", };
+  public static final String[] names = { "CANNONBALL", "GNSS_BOX_WING", "NONE", "FLAT_PANELS", };
 
   public static String name(int e) { return names[e]; }
 }

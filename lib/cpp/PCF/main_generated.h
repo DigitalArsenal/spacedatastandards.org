@@ -39,6 +39,9 @@ struct PCFOutputBuilder;
 struct PCFSpaceWeather;
 struct PCFSpaceWeatherBuilder;
 
+struct PCFSolarIndices;
+struct PCFSolarIndicesBuilder;
+
 struct PCFEcom2;
 struct PCFEcom2Builder;
 
@@ -837,11 +840,15 @@ enum pcfGravitySelection : uint8_t {
   /// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
   /// its PDS label.
   pcfGravitySelection_MRO120F = 8,
+  /// GRAIL fields for the Moon, in lunar principal axes. The selected
+  /// field uses its own coefficients, GM and reference radius ($SHC).
+  pcfGravitySelection_GRGM1200B = 9,
+  pcfGravitySelection_GL1500E = 10,
   pcfGravitySelection_MIN = pcfGravitySelection_INFER_FLAGS,
-  pcfGravitySelection_MAX = pcfGravitySelection_MRO120F
+  pcfGravitySelection_MAX = pcfGravitySelection_GL1500E
 };
 
-inline const pcfGravitySelection (&EnumValuespcfGravitySelection())[9] {
+inline const pcfGravitySelection (&EnumValuespcfGravitySelection())[11] {
   static const pcfGravitySelection values[] = {
     pcfGravitySelection_INFER_FLAGS,
     pcfGravitySelection_POINT_MASS,
@@ -851,13 +858,15 @@ inline const pcfGravitySelection (&EnumValuespcfGravitySelection())[9] {
     pcfGravitySelection_EGM2008,
     pcfGravitySelection_EGM96,
     pcfGravitySelection_GRGM660PRIM,
-    pcfGravitySelection_MRO120F
+    pcfGravitySelection_MRO120F,
+    pcfGravitySelection_GRGM1200B,
+    pcfGravitySelection_GL1500E
   };
   return values;
 }
 
 inline const char * const *EnumNamespcfGravitySelection() {
-  static const char * const names[10] = {
+  static const char * const names[12] = {
     "INFER_FLAGS",
     "POINT_MASS",
     "J2_ONLY",
@@ -867,15 +876,61 @@ inline const char * const *EnumNamespcfGravitySelection() {
     "EGM96",
     "GRGM660PRIM",
     "MRO120F",
+    "GRGM1200B",
+    "GL1500E",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepcfGravitySelection(pcfGravitySelection e) {
-  if (::flatbuffers::IsOutRange(e, pcfGravitySelection_INFER_FLAGS, pcfGravitySelection_MRO120F)) return "";
+  if (::flatbuffers::IsOutRange(e, pcfGravitySelection_INFER_FLAGS, pcfGravitySelection_GL1500E)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespcfGravitySelection()[index];
+}
+
+/// Main magnetic field of the central body for a coupled attitude model.
+/// IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+enum pcfMagneticFieldFamily : uint8_t {
+  pcfMagneticFieldFamily_UNSPECIFIED = 0,
+  pcfMagneticFieldFamily_DIPOLE = 1,
+  pcfMagneticFieldFamily_IGRF13 = 2,
+  pcfMagneticFieldFamily_IGRF14 = 3,
+  pcfMagneticFieldFamily_WMM2020 = 4,
+  pcfMagneticFieldFamily_WMM2025 = 5,
+  pcfMagneticFieldFamily_MIN = pcfMagneticFieldFamily_UNSPECIFIED,
+  pcfMagneticFieldFamily_MAX = pcfMagneticFieldFamily_WMM2025
+};
+
+inline const pcfMagneticFieldFamily (&EnumValuespcfMagneticFieldFamily())[6] {
+  static const pcfMagneticFieldFamily values[] = {
+    pcfMagneticFieldFamily_UNSPECIFIED,
+    pcfMagneticFieldFamily_DIPOLE,
+    pcfMagneticFieldFamily_IGRF13,
+    pcfMagneticFieldFamily_IGRF14,
+    pcfMagneticFieldFamily_WMM2020,
+    pcfMagneticFieldFamily_WMM2025
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespcfMagneticFieldFamily() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "DIPOLE",
+    "IGRF13",
+    "IGRF14",
+    "WMM2020",
+    "WMM2025",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepcfMagneticFieldFamily(pcfMagneticFieldFamily e) {
+  if (::flatbuffers::IsOutRange(e, pcfMagneticFieldFamily_UNSPECIFIED, pcfMagneticFieldFamily_WMM2025)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespcfMagneticFieldFamily()[index];
 }
 
 enum pcfAtmosphereFamily : uint8_t {
@@ -1029,35 +1084,41 @@ inline const char *EnumNamepcfRelativityTerms(pcfRelativityTerms e) {
 /// spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 /// Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 /// under nominal yaw steering, with the mass INITIAL_MASS_KG.
+/// FLAT_PANELS resolves radiation pressure on the individual surfaces
+/// of a $PNL model using their areas, normals and optical coefficients.
+/// It requires the panel model and its orientation at the evaluation time.
 enum pcfRadiationPressureFamily : uint8_t {
   pcfRadiationPressureFamily_CANNONBALL = 0,
   pcfRadiationPressureFamily_GNSS_BOX_WING = 1,
   pcfRadiationPressureFamily_NONE = 2,
+  pcfRadiationPressureFamily_FLAT_PANELS = 3,
   pcfRadiationPressureFamily_MIN = pcfRadiationPressureFamily_CANNONBALL,
-  pcfRadiationPressureFamily_MAX = pcfRadiationPressureFamily_NONE
+  pcfRadiationPressureFamily_MAX = pcfRadiationPressureFamily_FLAT_PANELS
 };
 
-inline const pcfRadiationPressureFamily (&EnumValuespcfRadiationPressureFamily())[3] {
+inline const pcfRadiationPressureFamily (&EnumValuespcfRadiationPressureFamily())[4] {
   static const pcfRadiationPressureFamily values[] = {
     pcfRadiationPressureFamily_CANNONBALL,
     pcfRadiationPressureFamily_GNSS_BOX_WING,
-    pcfRadiationPressureFamily_NONE
+    pcfRadiationPressureFamily_NONE,
+    pcfRadiationPressureFamily_FLAT_PANELS
   };
   return values;
 }
 
 inline const char * const *EnumNamespcfRadiationPressureFamily() {
-  static const char * const names[4] = {
+  static const char * const names[5] = {
     "CANNONBALL",
     "GNSS_BOX_WING",
     "NONE",
+    "FLAT_PANELS",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepcfRadiationPressureFamily(pcfRadiationPressureFamily e) {
-  if (::flatbuffers::IsOutRange(e, pcfRadiationPressureFamily_CANNONBALL, pcfRadiationPressureFamily_NONE)) return "";
+  if (::flatbuffers::IsOutRange(e, pcfRadiationPressureFamily_CANNONBALL, pcfRadiationPressureFamily_FLAT_PANELS)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespcfRadiationPressureFamily()[index];
 }
@@ -1971,7 +2032,8 @@ struct PCFSpaceWeather FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_F107 = 6,
     VT_F107_AVERAGE = 8,
     VT_AP_INDEX = 10,
-    VT_KP_INDEX = 12
+    VT_KP_INDEX = 12,
+    VT_SOLAR_INDICES = 14
   };
   /// Epoch the values apply to. Required; no default.
   const TIMInstant *EPOCH() const {
@@ -1995,6 +2057,12 @@ struct PCFSpaceWeather FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double KP_INDEX() const {
     return GetField<double>(VT_KP_INDEX, 3.0);
   }
+  /// Additional solar and storm indices held constant for a design study.
+  /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+  /// to constant inputs. Absent for weather supplied as daily records.
+  const PCFSolarIndices *SOLAR_INDICES() const {
+    return GetPointer<const PCFSolarIndices *>(VT_SOLAR_INDICES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2004,6 +2072,8 @@ struct PCFSpaceWeather FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_F107_AVERAGE, 8) &&
            VerifyField<double>(verifier, VT_AP_INDEX, 8) &&
            VerifyField<double>(verifier, VT_KP_INDEX, 8) &&
+           VerifyOffset(verifier, VT_SOLAR_INDICES) &&
+           verifier.VerifyTable(SOLAR_INDICES()) &&
            verifier.EndTable();
   }
 };
@@ -2027,6 +2097,9 @@ struct PCFSpaceWeatherBuilder {
   void add_KP_INDEX(double KP_INDEX) {
     fbb_.AddElement<double>(PCFSpaceWeather::VT_KP_INDEX, KP_INDEX, 3.0);
   }
+  void add_SOLAR_INDICES(::flatbuffers::Offset<PCFSolarIndices> SOLAR_INDICES) {
+    fbb_.AddOffset(PCFSpaceWeather::VT_SOLAR_INDICES, SOLAR_INDICES);
+  }
   explicit PCFSpaceWeatherBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2045,13 +2118,121 @@ inline ::flatbuffers::Offset<PCFSpaceWeather> CreatePCFSpaceWeather(
     double F107 = 150.0,
     double F107_AVERAGE = 150.0,
     double AP_INDEX = 15.0,
-    double KP_INDEX = 3.0) {
+    double KP_INDEX = 3.0,
+    ::flatbuffers::Offset<PCFSolarIndices> SOLAR_INDICES = 0) {
   PCFSpaceWeatherBuilder builder_(_fbb);
   builder_.add_KP_INDEX(KP_INDEX);
   builder_.add_AP_INDEX(AP_INDEX);
   builder_.add_F107_AVERAGE(F107_AVERAGE);
   builder_.add_F107(F107);
+  builder_.add_SOLAR_INDICES(SOLAR_INDICES);
   builder_.add_EPOCH(EPOCH);
+  return builder_.Finish();
+}
+
+/// Constant study inputs in SFU and their centered 81-day averages. These
+/// apply to a complete, constant design case. Each index defaults to zero.
+/// Omit SOLAR_INDICES when those inputs are unavailable.
+struct PCFSolarIndices FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PCFSolarIndicesBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_S10 = 4,
+    VT_S10_CENTRED_81 = 6,
+    VT_M10 = 8,
+    VT_M10_CENTRED_81 = 10,
+    VT_Y10 = 12,
+    VT_Y10_CENTRED_81 = 14,
+    VT_DTC_K = 16
+  };
+  double S10() const {
+    return GetField<double>(VT_S10, 0.0);
+  }
+  double S10_CENTRED_81() const {
+    return GetField<double>(VT_S10_CENTRED_81, 0.0);
+  }
+  double M10() const {
+    return GetField<double>(VT_M10, 0.0);
+  }
+  double M10_CENTRED_81() const {
+    return GetField<double>(VT_M10_CENTRED_81, 0.0);
+  }
+  double Y10() const {
+    return GetField<double>(VT_Y10, 0.0);
+  }
+  double Y10_CENTRED_81() const {
+    return GetField<double>(VT_Y10_CENTRED_81, 0.0);
+  }
+  /// Dst-derived exospheric temperature correction, kelvin.
+  double DTC_K() const {
+    return GetField<double>(VT_DTC_K, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_S10, 8) &&
+           VerifyField<double>(verifier, VT_S10_CENTRED_81, 8) &&
+           VerifyField<double>(verifier, VT_M10, 8) &&
+           VerifyField<double>(verifier, VT_M10_CENTRED_81, 8) &&
+           VerifyField<double>(verifier, VT_Y10, 8) &&
+           VerifyField<double>(verifier, VT_Y10_CENTRED_81, 8) &&
+           VerifyField<double>(verifier, VT_DTC_K, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PCFSolarIndicesBuilder {
+  typedef PCFSolarIndices Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_S10(double S10) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_S10, S10, 0.0);
+  }
+  void add_S10_CENTRED_81(double S10_CENTRED_81) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, 0.0);
+  }
+  void add_M10(double M10) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_M10, M10, 0.0);
+  }
+  void add_M10_CENTRED_81(double M10_CENTRED_81) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, 0.0);
+  }
+  void add_Y10(double Y10) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10, Y10, 0.0);
+  }
+  void add_Y10_CENTRED_81(double Y10_CENTRED_81) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, 0.0);
+  }
+  void add_DTC_K(double DTC_K) {
+    fbb_.AddElement<double>(PCFSolarIndices::VT_DTC_K, DTC_K, 0.0);
+  }
+  explicit PCFSolarIndicesBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PCFSolarIndices> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PCFSolarIndices>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PCFSolarIndices> CreatePCFSolarIndices(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double S10 = 0.0,
+    double S10_CENTRED_81 = 0.0,
+    double M10 = 0.0,
+    double M10_CENTRED_81 = 0.0,
+    double Y10 = 0.0,
+    double Y10_CENTRED_81 = 0.0,
+    double DTC_K = 0.0) {
+  PCFSolarIndicesBuilder builder_(_fbb);
+  builder_.add_DTC_K(DTC_K);
+  builder_.add_Y10_CENTRED_81(Y10_CENTRED_81);
+  builder_.add_Y10(Y10);
+  builder_.add_M10_CENTRED_81(M10_CENTRED_81);
+  builder_.add_M10(M10);
+  builder_.add_S10_CENTRED_81(S10_CENTRED_81);
+  builder_.add_S10(S10);
   return builder_.Finish();
 }
 
@@ -2393,7 +2574,10 @@ struct PCFForceModel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_HAS_DENSITY_CORRECTION_RELAXATION_HOURS = 98,
     VT_NEUTRAL_WIND = 100,
     VT_THIRD_BODY_MAXIMUM_DEGREE = 102,
-    VT_THIRD_BODY_MAXIMUM_ORDER = 104
+    VT_THIRD_BODY_MAXIMUM_ORDER = 104,
+    VT_THIRD_BODY_GRAVITY_CHOICE = 106,
+    VT_THIRD_BODY_HARMONIC_RADIUS_M = 108,
+    VT_MAGNETIC_FIELD_MODEL = 110
   };
   /// Gravity field. Default INFER_FLAGS (the ENABLE_ flags decide).
   pcfGravitySelection GRAVITY_CHOICE() const {
@@ -2634,6 +2818,23 @@ struct PCFForceModel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint16_t THIRD_BODY_MAXIMUM_ORDER() const {
     return GetField<uint16_t>(VT_THIRD_BODY_MAXIMUM_ORDER, 0);
   }
+  /// Field for the harmonic third body identified above. INFER_FLAGS
+  /// retains the provider's field for that body. This choice does not
+  /// enable third-body gravity or change the central body's gravity.
+  pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE() const {
+    return static_cast<pcfGravitySelection>(GetField<uint8_t>(VT_THIRD_BODY_GRAVITY_CHOICE, 0));
+  }
+  /// Apply harmonics at or below this spacecraft distance from the centre
+  /// of that third body, metres. Above it use only the point mass. Zero
+  /// means no distance limit.
+  double THIRD_BODY_HARMONIC_RADIUS_M() const {
+    return GetField<double>(VT_THIRD_BODY_HARMONIC_RADIUS_M, 0.0);
+  }
+  /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+  /// field to the attitude provider. This does not enable a torque.
+  pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL() const {
+    return static_cast<pcfMagneticFieldFamily>(GetField<uint8_t>(VT_MAGNETIC_FIELD_MODEL, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2692,6 +2893,9 @@ struct PCFForceModel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_NEUTRAL_WIND, 1) &&
            VerifyField<uint16_t>(verifier, VT_THIRD_BODY_MAXIMUM_DEGREE, 2) &&
            VerifyField<uint16_t>(verifier, VT_THIRD_BODY_MAXIMUM_ORDER, 2) &&
+           VerifyField<uint8_t>(verifier, VT_THIRD_BODY_GRAVITY_CHOICE, 1) &&
+           VerifyField<double>(verifier, VT_THIRD_BODY_HARMONIC_RADIUS_M, 8) &&
+           VerifyField<uint8_t>(verifier, VT_MAGNETIC_FIELD_MODEL, 1) &&
            verifier.EndTable();
   }
 };
@@ -2853,6 +3057,15 @@ struct PCFForceModelBuilder {
   void add_THIRD_BODY_MAXIMUM_ORDER(uint16_t THIRD_BODY_MAXIMUM_ORDER) {
     fbb_.AddElement<uint16_t>(PCFForceModel::VT_THIRD_BODY_MAXIMUM_ORDER, THIRD_BODY_MAXIMUM_ORDER, 0);
   }
+  void add_THIRD_BODY_GRAVITY_CHOICE(pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE) {
+    fbb_.AddElement<uint8_t>(PCFForceModel::VT_THIRD_BODY_GRAVITY_CHOICE, static_cast<uint8_t>(THIRD_BODY_GRAVITY_CHOICE), 0);
+  }
+  void add_THIRD_BODY_HARMONIC_RADIUS_M(double THIRD_BODY_HARMONIC_RADIUS_M) {
+    fbb_.AddElement<double>(PCFForceModel::VT_THIRD_BODY_HARMONIC_RADIUS_M, THIRD_BODY_HARMONIC_RADIUS_M, 0.0);
+  }
+  void add_MAGNETIC_FIELD_MODEL(pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL) {
+    fbb_.AddElement<uint8_t>(PCFForceModel::VT_MAGNETIC_FIELD_MODEL, static_cast<uint8_t>(MAGNETIC_FIELD_MODEL), 0);
+  }
   explicit PCFForceModelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2917,8 +3130,12 @@ inline ::flatbuffers::Offset<PCFForceModel> CreatePCFForceModel(
     bool HAS_DENSITY_CORRECTION_RELAXATION_HOURS = false,
     pcfNeutralWind NEUTRAL_WIND = pcfNeutralWind_NONE,
     uint16_t THIRD_BODY_MAXIMUM_DEGREE = 0,
-    uint16_t THIRD_BODY_MAXIMUM_ORDER = 0) {
+    uint16_t THIRD_BODY_MAXIMUM_ORDER = 0,
+    pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE = pcfGravitySelection_INFER_FLAGS,
+    double THIRD_BODY_HARMONIC_RADIUS_M = 0.0,
+    pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL = pcfMagneticFieldFamily_UNSPECIFIED) {
   PCFForceModelBuilder builder_(_fbb);
+  builder_.add_THIRD_BODY_HARMONIC_RADIUS_M(THIRD_BODY_HARMONIC_RADIUS_M);
   builder_.add_DENSITY_CORRECTION_RELAXATION_HOURS(DENSITY_CORRECTION_RELAXATION_HOURS);
   builder_.add_EARTH_RADIATION_AREA_OVER_MASS_M2_KG(EARTH_RADIATION_AREA_OVER_MASS_M2_KG);
   builder_.add_EARTH_RADIATION_RESOLUTION_DEG(EARTH_RADIATION_RESOLUTION_DEG);
@@ -2941,6 +3158,8 @@ inline ::flatbuffers::Offset<PCFForceModel> CreatePCFForceModel(
   builder_.add_MAXIMUM_TESSERAL_DEGREE(MAXIMUM_TESSERAL_DEGREE);
   builder_.add_MAXIMUM_ORDER(MAXIMUM_ORDER);
   builder_.add_MAXIMUM_DEGREE(MAXIMUM_DEGREE);
+  builder_.add_MAGNETIC_FIELD_MODEL(MAGNETIC_FIELD_MODEL);
+  builder_.add_THIRD_BODY_GRAVITY_CHOICE(THIRD_BODY_GRAVITY_CHOICE);
   builder_.add_NEUTRAL_WIND(NEUTRAL_WIND);
   builder_.add_HAS_DENSITY_CORRECTION_RELAXATION_HOURS(HAS_DENSITY_CORRECTION_RELAXATION_HOURS);
   builder_.add_DENSITY_CORRECTION(DENSITY_CORRECTION);
@@ -3025,7 +3244,10 @@ inline ::flatbuffers::Offset<PCFForceModel> CreatePCFForceModelDirect(
     bool HAS_DENSITY_CORRECTION_RELAXATION_HOURS = false,
     pcfNeutralWind NEUTRAL_WIND = pcfNeutralWind_NONE,
     uint16_t THIRD_BODY_MAXIMUM_DEGREE = 0,
-    uint16_t THIRD_BODY_MAXIMUM_ORDER = 0) {
+    uint16_t THIRD_BODY_MAXIMUM_ORDER = 0,
+    pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE = pcfGravitySelection_INFER_FLAGS,
+    double THIRD_BODY_HARMONIC_RADIUS_M = 0.0,
+    pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL = pcfMagneticFieldFamily_UNSPECIFIED) {
   auto THIRD_BODY_IDS__ = THIRD_BODY_IDS ? _fbb.CreateVector<int32_t>(*THIRD_BODY_IDS) : 0;
   auto EPHEMERIS_SOURCE__ = EPHEMERIS_SOURCE ? _fbb.CreateString(EPHEMERIS_SOURCE) : 0;
   return CreatePCFForceModel(
@@ -3080,7 +3302,10 @@ inline ::flatbuffers::Offset<PCFForceModel> CreatePCFForceModelDirect(
       HAS_DENSITY_CORRECTION_RELAXATION_HOURS,
       NEUTRAL_WIND,
       THIRD_BODY_MAXIMUM_DEGREE,
-      THIRD_BODY_MAXIMUM_ORDER);
+      THIRD_BODY_MAXIMUM_ORDER,
+      THIRD_BODY_GRAVITY_CHOICE,
+      THIRD_BODY_HARMONIC_RADIUS_M,
+      MAGNETIC_FIELD_MODEL);
 }
 
 /// The multi-epoch element store of SDN-AP and the sync harness that fills it:

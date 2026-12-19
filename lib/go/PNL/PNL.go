@@ -235,8 +235,99 @@ func (rcv *PNL) Source() []byte {
 }
 
 /// Provenance of the geometry and the optical coefficients.
+/// XYZ location of the spacecraft center of mass relative to the source
+/// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+/// numbers when known. Absent on input asks a mesh processor to estimate
+/// the center, which must then be identified as an estimate below.
+func (rcv *PNL) SOURCE_CENTER_OF_MASS_M(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *PNL) SourceCenterOfMassM(j int) float64 {
+	return rcv.SOURCE_CENTER_OF_MASS_M(j)
+}
+
+func (rcv *PNL) SOURCE_CENTER_OF_MASS_MLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PNL) SourceCenterOfMassMLength() int {
+	return rcv.SOURCE_CENTER_OF_MASS_MLength()
+}
+
+/// XYZ location of the spacecraft center of mass relative to the source
+/// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+/// numbers when known. Absent on input asks a mesh processor to estimate
+/// the center, which must then be identified as an estimate below.
+func (rcv *PNL) MutateSOURCE_CENTER_OF_MASS_M(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *PNL) MutateSourceCenterOfMassM(j int, n float64) bool {
+	return rcv.MutateSOURCE_CENTER_OF_MASS_M(j, n)
+}
+
+/// True for a geometrically estimated source center. Default false.
+/// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+func (rcv *PNL) CENTER_OF_MASS_ESTIMATED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PNL) CenterOfMassEstimated() bool {
+	return rcv.CENTER_OF_MASS_ESTIMATED()
+}
+
+/// True for a geometrically estimated source center. Default false.
+/// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+func (rcv *PNL) MutateCENTER_OF_MASS_ESTIMATED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(24, n)
+}
+
+func (rcv *PNL) MutateCenterOfMassEstimated(n bool) bool {
+	return rcv.MutateCENTER_OF_MASS_ESTIMATED(n)
+}
+
+/// Optional exterior sampling controls. Absent for an explicit list of
+/// surfaces or a direct, unsimplified triangle import.
+func (rcv *PNL) MESH_GENERATION(obj *PNLMeshGeneration) *PNLMeshGeneration {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PNLMeshGeneration)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PNL) MeshGeneration(obj *PNLMeshGeneration) *PNLMeshGeneration {
+	return rcv.MESH_GENERATION(obj)
+}
+
+/// Optional exterior sampling controls. Absent for an explicit list of
+/// surfaces or a direct, unsimplified triangle import.
 func PNLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(12)
 }
 func PNLAddOBJECT_ID(builder *flatbuffers.Builder, OBJECT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_ID), 0)
@@ -297,6 +388,30 @@ func PNLAddSOURCE(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 }
 func PNLAddSource(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 	PNLAddSOURCE(builder, SOURCE)
+}
+func PNLAddSOURCE_CENTER_OF_MASS_M(builder *flatbuffers.Builder, SOURCE_CENTER_OF_MASS_M flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(SOURCE_CENTER_OF_MASS_M), 0)
+}
+func PNLAddSourceCenterOfMassM(builder *flatbuffers.Builder, SOURCE_CENTER_OF_MASS_M flatbuffers.UOffsetT) {
+	PNLAddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_M)
+}
+func PNLStartSOURCE_CENTER_OF_MASS_MVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func PNLStartSourceCenterOfMassMVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PNLStartSOURCE_CENTER_OF_MASS_MVector(builder, numElems)
+}
+func PNLAddCENTER_OF_MASS_ESTIMATED(builder *flatbuffers.Builder, CENTER_OF_MASS_ESTIMATED bool) {
+	builder.PrependBoolSlot(10, CENTER_OF_MASS_ESTIMATED, false)
+}
+func PNLAddCenterOfMassEstimated(builder *flatbuffers.Builder, CENTER_OF_MASS_ESTIMATED bool) {
+	PNLAddCENTER_OF_MASS_ESTIMATED(builder, CENTER_OF_MASS_ESTIMATED)
+}
+func PNLAddMESH_GENERATION(builder *flatbuffers.Builder, MESH_GENERATION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(MESH_GENERATION), 0)
+}
+func PNLAddMeshGeneration(builder *flatbuffers.Builder, MESH_GENERATION flatbuffers.UOffsetT) {
+	PNLAddMESH_GENERATION(builder, MESH_GENERATION)
 }
 func PNLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

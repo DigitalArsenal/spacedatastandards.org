@@ -136,22 +136,65 @@ class PNL extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// XYZ location of the spacecraft center of mass relative to the source
+    /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+    /// numbers when known. Absent on input asks a mesh processor to estimate
+    /// the center, which must then be identified as an estimate below.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getSOURCE_CENTER_OF_MASS_M($j)
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSOURCE_CENTER_OF_MASS_MLength()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// True for a geometrically estimated source center. Default false.
+    /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+    /**
+     * @return bool
+     */
+    public function getCENTER_OF_MASS_ESTIMATED()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Optional exterior sampling controls. Absent for an explicit list of
+    /// surfaces or a direct, unsimplified triangle import.
+    public function getMESH_GENERATION()
+    {
+        $obj = new PNLMeshGeneration();
+        $o = $this->__offset(26);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPNL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PNL
      */
-    public static function createPNL(FlatBufferBuilder $builder, $OBJECT_ID, $OBJECT_NAME, $NORAD_CAT_ID, $BODY_FRAME, $TOTAL_MASS_KG, $EPOCH, $PANELS, $REFERENCE_AREA_M2, $SOURCE)
+    public static function createPNL(FlatBufferBuilder $builder, $OBJECT_ID, $OBJECT_NAME, $NORAD_CAT_ID, $BODY_FRAME, $TOTAL_MASS_KG, $EPOCH, $PANELS, $REFERENCE_AREA_M2, $SOURCE, $SOURCE_CENTER_OF_MASS_M, $CENTER_OF_MASS_ESTIMATED, $MESH_GENERATION)
     {
-        $builder->startObject(9);
+        $builder->startObject(12);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addOBJECT_NAME($builder, $OBJECT_NAME);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -161,6 +204,9 @@ class PNL extends Table
         self::addPANELS($builder, $PANELS);
         self::addREFERENCE_AREA_M2($builder, $REFERENCE_AREA_M2);
         self::addSOURCE($builder, $SOURCE);
+        self::addSOURCE_CENTER_OF_MASS_M($builder, $SOURCE_CENTER_OF_MASS_M);
+        self::addCENTER_OF_MASS_ESTIMATED($builder, $CENTER_OF_MASS_ESTIMATED);
+        self::addMESH_GENERATION($builder, $MESH_GENERATION);
         $o = $builder->endObject();
         $builder->required($o, 4);  // OBJECT_ID
         return $o;
@@ -278,6 +324,60 @@ class PNL extends Table
     public static function addSOURCE(FlatBufferBuilder $builder, $SOURCE)
     {
         $builder->addOffsetX(8, $SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSOURCE_CENTER_OF_MASS_M(FlatBufferBuilder $builder, $SOURCE_CENTER_OF_MASS_M)
+    {
+        $builder->addOffsetX(9, $SOURCE_CENTER_OF_MASS_M, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSOURCE_CENTER_OF_MASS_MVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSOURCE_CENTER_OF_MASS_MVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCENTER_OF_MASS_ESTIMATED(FlatBufferBuilder $builder, $CENTER_OF_MASS_ESTIMATED)
+    {
+        $builder->addBoolX(10, $CENTER_OF_MASS_ESTIMATED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMESH_GENERATION(FlatBufferBuilder $builder, $MESH_GENERATION)
+    {
+        $builder->addOffsetX(11, $MESH_GENERATION, 0);
     }
 
     /**

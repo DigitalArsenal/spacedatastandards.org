@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PCFSolarIndices, PCFSolarIndicesT } from './PCFSolarIndices.js';
 import { TIMInstant, TIMInstantT } from './TIMInstant.js';
 
 
@@ -71,8 +72,18 @@ KP_INDEX():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 3.0;
 }
 
+/**
+ * Additional solar and storm indices held constant for a design study.
+ * F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+ * to constant inputs. Absent for weather supplied as daily records.
+ */
+SOLAR_INDICES(obj?:PCFSolarIndices):PCFSolarIndices|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? (obj || new PCFSolarIndices()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startPCFSpaceWeather(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
@@ -95,21 +106,16 @@ static addKpIndex(builder:flatbuffers.Builder, KP_INDEX:number) {
   builder.addFieldFloat64(4, KP_INDEX, 3.0);
 }
 
+static addSolarIndices(builder:flatbuffers.Builder, SOLAR_INDICESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(5, SOLAR_INDICESOffset, 0);
+}
+
 static endPCFSpaceWeather(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // EPOCH
   return offset;
 }
 
-static createPCFSpaceWeather(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset, F107:number, F107_AVERAGE:number, AP_INDEX:number, KP_INDEX:number):flatbuffers.Offset {
-  PCFSpaceWeather.startPCFSpaceWeather(builder);
-  PCFSpaceWeather.addEpoch(builder, EPOCHOffset);
-  PCFSpaceWeather.addF107(builder, F107);
-  PCFSpaceWeather.addF107Average(builder, F107_AVERAGE);
-  PCFSpaceWeather.addApIndex(builder, AP_INDEX);
-  PCFSpaceWeather.addKpIndex(builder, KP_INDEX);
-  return PCFSpaceWeather.endPCFSpaceWeather(builder);
-}
 
 unpack(): PCFSpaceWeatherT {
   return new PCFSpaceWeatherT(
@@ -117,7 +123,8 @@ unpack(): PCFSpaceWeatherT {
     this.F107(),
     this.F107_AVERAGE(),
     this.AP_INDEX(),
-    this.KP_INDEX()
+    this.KP_INDEX(),
+    (this.SOLAR_INDICES() !== null ? this.SOLAR_INDICES()!.unpack() : null)
   );
 }
 
@@ -128,6 +135,7 @@ unpackTo(_o: PCFSpaceWeatherT): void {
   _o.F107_AVERAGE = this.F107_AVERAGE();
   _o.AP_INDEX = this.AP_INDEX();
   _o.KP_INDEX = this.KP_INDEX();
+  _o.SOLAR_INDICES = (this.SOLAR_INDICES() !== null ? this.SOLAR_INDICES()!.unpack() : null);
 }
 }
 
@@ -137,19 +145,23 @@ constructor(
   public F107: number = 150.0,
   public F107_AVERAGE: number = 150.0,
   public AP_INDEX: number = 15.0,
-  public KP_INDEX: number = 3.0
+  public KP_INDEX: number = 3.0,
+  public SOLAR_INDICES: PCFSolarIndicesT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EPOCH = (this.EPOCH !== null ? this.EPOCH!.pack(builder) : 0);
+  const SOLAR_INDICES = (this.SOLAR_INDICES !== null ? this.SOLAR_INDICES!.pack(builder) : 0);
 
-  return PCFSpaceWeather.createPCFSpaceWeather(builder,
-    EPOCH,
-    this.F107,
-    this.F107_AVERAGE,
-    this.AP_INDEX,
-    this.KP_INDEX
-  );
+  PCFSpaceWeather.startPCFSpaceWeather(builder);
+  PCFSpaceWeather.addEpoch(builder, EPOCH);
+  PCFSpaceWeather.addF107(builder, this.F107);
+  PCFSpaceWeather.addF107Average(builder, this.F107_AVERAGE);
+  PCFSpaceWeather.addApIndex(builder, this.AP_INDEX);
+  PCFSpaceWeather.addKpIndex(builder, this.KP_INDEX);
+  PCFSpaceWeather.addSolarIndices(builder, SOLAR_INDICES);
+
+  return PCFSpaceWeather.endPCFSpaceWeather(builder);
 }
 }

@@ -170,6 +170,17 @@ public struct PCFForceModel : IFlatbufferObject
   public ushort THIRD_BODY_MAXIMUM_DEGREE { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
   /// Highest order of that field; dimensionless. Default 0.
   public ushort THIRD_BODY_MAXIMUM_ORDER { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Field for the harmonic third body identified above. INFER_FLAGS
+  /// retains the provider's field for that body. This choice does not
+  /// enable third-body gravity or change the central body's gravity.
+  public pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE { get { int o = __p.__offset(106); return o != 0 ? (pcfGravitySelection)__p.bb.Get(o + __p.bb_pos) : pcfGravitySelection.INFER_FLAGS; } }
+  /// Apply harmonics at or below this spacecraft distance from the centre
+  /// of that third body, metres. Above it use only the point mass. Zero
+  /// means no distance limit.
+  public double THIRD_BODY_HARMONIC_RADIUS_M { get { int o = __p.__offset(108); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+  /// field to the attitude provider. This does not enable a torque.
+  public pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL { get { int o = __p.__offset(110); return o != 0 ? (pcfMagneticFieldFamily)__p.bb.Get(o + __p.bb_pos) : pcfMagneticFieldFamily.UNSPECIFIED; } }
 
   public static Offset<PCFForceModel> CreatePCFForceModel(FlatBufferBuilder builder,
       pcfGravitySelection GRAVITY_CHOICE = pcfGravitySelection.INFER_FLAGS,
@@ -222,8 +233,12 @@ public struct PCFForceModel : IFlatbufferObject
       bool HAS_DENSITY_CORRECTION_RELAXATION_HOURS = false,
       pcfNeutralWind NEUTRAL_WIND = pcfNeutralWind.NONE,
       ushort THIRD_BODY_MAXIMUM_DEGREE = 0,
-      ushort THIRD_BODY_MAXIMUM_ORDER = 0) {
-    builder.StartTable(51);
+      ushort THIRD_BODY_MAXIMUM_ORDER = 0,
+      pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE = pcfGravitySelection.INFER_FLAGS,
+      double THIRD_BODY_HARMONIC_RADIUS_M = 0.0,
+      pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL = pcfMagneticFieldFamily.UNSPECIFIED) {
+    builder.StartTable(54);
+    PCFForceModel.AddTHIRD_BODY_HARMONIC_RADIUS_M(builder, THIRD_BODY_HARMONIC_RADIUS_M);
     PCFForceModel.AddDENSITY_CORRECTION_RELAXATION_HOURS(builder, DENSITY_CORRECTION_RELAXATION_HOURS);
     PCFForceModel.AddEARTH_RADIATION_AREA_OVER_MASS_M2_KG(builder, EARTH_RADIATION_AREA_OVER_MASS_M2_KG);
     PCFForceModel.AddEARTH_RADIATION_RESOLUTION_DEG(builder, EARTH_RADIATION_RESOLUTION_DEG);
@@ -246,6 +261,8 @@ public struct PCFForceModel : IFlatbufferObject
     PCFForceModel.AddMAXIMUM_TESSERAL_DEGREE(builder, MAXIMUM_TESSERAL_DEGREE);
     PCFForceModel.AddMAXIMUM_ORDER(builder, MAXIMUM_ORDER);
     PCFForceModel.AddMAXIMUM_DEGREE(builder, MAXIMUM_DEGREE);
+    PCFForceModel.AddMAGNETIC_FIELD_MODEL(builder, MAGNETIC_FIELD_MODEL);
+    PCFForceModel.AddTHIRD_BODY_GRAVITY_CHOICE(builder, THIRD_BODY_GRAVITY_CHOICE);
     PCFForceModel.AddNEUTRAL_WIND(builder, NEUTRAL_WIND);
     PCFForceModel.AddHAS_DENSITY_CORRECTION_RELAXATION_HOURS(builder, HAS_DENSITY_CORRECTION_RELAXATION_HOURS);
     PCFForceModel.AddDENSITY_CORRECTION(builder, DENSITY_CORRECTION);
@@ -278,7 +295,7 @@ public struct PCFForceModel : IFlatbufferObject
     return PCFForceModel.EndPCFForceModel(builder);
   }
 
-  public static void StartPCFForceModel(FlatBufferBuilder builder) { builder.StartTable(51); }
+  public static void StartPCFForceModel(FlatBufferBuilder builder) { builder.StartTable(54); }
   public static void AddGRAVITY_CHOICE(FlatBufferBuilder builder, pcfGravitySelection GRAVITY_CHOICE) { builder.AddByte(0, (byte)GRAVITY_CHOICE, 0); }
   public static void AddENABLE_POINT_MASS(FlatBufferBuilder builder, bool ENABLE_POINT_MASS) { builder.AddBool(1, ENABLE_POINT_MASS, true); }
   public static void AddGRAVITATIONAL_PARAMETER(FlatBufferBuilder builder, double GRAVITATIONAL_PARAMETER) { builder.AddDouble(2, GRAVITATIONAL_PARAMETER, 0.0); }
@@ -335,6 +352,9 @@ public struct PCFForceModel : IFlatbufferObject
   public static void AddNEUTRAL_WIND(FlatBufferBuilder builder, pcfNeutralWind NEUTRAL_WIND) { builder.AddByte(48, (byte)NEUTRAL_WIND, 0); }
   public static void AddTHIRD_BODY_MAXIMUM_DEGREE(FlatBufferBuilder builder, ushort THIRD_BODY_MAXIMUM_DEGREE) { builder.AddUshort(49, THIRD_BODY_MAXIMUM_DEGREE, 0); }
   public static void AddTHIRD_BODY_MAXIMUM_ORDER(FlatBufferBuilder builder, ushort THIRD_BODY_MAXIMUM_ORDER) { builder.AddUshort(50, THIRD_BODY_MAXIMUM_ORDER, 0); }
+  public static void AddTHIRD_BODY_GRAVITY_CHOICE(FlatBufferBuilder builder, pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE) { builder.AddByte(51, (byte)THIRD_BODY_GRAVITY_CHOICE, 0); }
+  public static void AddTHIRD_BODY_HARMONIC_RADIUS_M(FlatBufferBuilder builder, double THIRD_BODY_HARMONIC_RADIUS_M) { builder.AddDouble(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0); }
+  public static void AddMAGNETIC_FIELD_MODEL(FlatBufferBuilder builder, pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL) { builder.AddByte(53, (byte)MAGNETIC_FIELD_MODEL, 0); }
   public static Offset<PCFForceModel> EndPCFForceModel(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 46);  // EPHEMERIS_SOURCE
@@ -398,6 +418,9 @@ public struct PCFForceModel : IFlatbufferObject
     _o.NEUTRAL_WIND = this.NEUTRAL_WIND;
     _o.THIRD_BODY_MAXIMUM_DEGREE = this.THIRD_BODY_MAXIMUM_DEGREE;
     _o.THIRD_BODY_MAXIMUM_ORDER = this.THIRD_BODY_MAXIMUM_ORDER;
+    _o.THIRD_BODY_GRAVITY_CHOICE = this.THIRD_BODY_GRAVITY_CHOICE;
+    _o.THIRD_BODY_HARMONIC_RADIUS_M = this.THIRD_BODY_HARMONIC_RADIUS_M;
+    _o.MAGNETIC_FIELD_MODEL = this.MAGNETIC_FIELD_MODEL;
   }
   public static Offset<PCFForceModel> Pack(FlatBufferBuilder builder, PCFForceModelT _o) {
     if (_o == null) return default(Offset<PCFForceModel>);
@@ -461,7 +484,10 @@ public struct PCFForceModel : IFlatbufferObject
       _o.HAS_DENSITY_CORRECTION_RELAXATION_HOURS,
       _o.NEUTRAL_WIND,
       _o.THIRD_BODY_MAXIMUM_DEGREE,
-      _o.THIRD_BODY_MAXIMUM_ORDER);
+      _o.THIRD_BODY_MAXIMUM_ORDER,
+      _o.THIRD_BODY_GRAVITY_CHOICE,
+      _o.THIRD_BODY_HARMONIC_RADIUS_M,
+      _o.MAGNETIC_FIELD_MODEL);
   }
 }
 
@@ -518,6 +544,9 @@ public class PCFForceModelT
   public pcfNeutralWind NEUTRAL_WIND { get; set; }
   public ushort THIRD_BODY_MAXIMUM_DEGREE { get; set; }
   public ushort THIRD_BODY_MAXIMUM_ORDER { get; set; }
+  public pcfGravitySelection THIRD_BODY_GRAVITY_CHOICE { get; set; }
+  public double THIRD_BODY_HARMONIC_RADIUS_M { get; set; }
+  public pcfMagneticFieldFamily MAGNETIC_FIELD_MODEL { get; set; }
 
   public PCFForceModelT() {
     this.GRAVITY_CHOICE = pcfGravitySelection.INFER_FLAGS;
@@ -571,6 +600,9 @@ public class PCFForceModelT
     this.NEUTRAL_WIND = pcfNeutralWind.NONE;
     this.THIRD_BODY_MAXIMUM_DEGREE = 0;
     this.THIRD_BODY_MAXIMUM_ORDER = 0;
+    this.THIRD_BODY_GRAVITY_CHOICE = pcfGravitySelection.INFER_FLAGS;
+    this.THIRD_BODY_HARMONIC_RADIUS_M = 0.0;
+    this.MAGNETIC_FIELD_MODEL = pcfMagneticFieldFamily.UNSPECIFIED;
   }
 }
 
@@ -631,6 +663,9 @@ static public class PCFForceModelVerify
       && verifier.VerifyField(tablePos, 100 /*NEUTRAL_WIND*/, 1 /*pcfNeutralWind*/, 1, false)
       && verifier.VerifyField(tablePos, 102 /*THIRD_BODY_MAXIMUM_DEGREE*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyField(tablePos, 104 /*THIRD_BODY_MAXIMUM_ORDER*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyField(tablePos, 106 /*THIRD_BODY_GRAVITY_CHOICE*/, 1 /*pcfGravitySelection*/, 1, false)
+      && verifier.VerifyField(tablePos, 108 /*THIRD_BODY_HARMONIC_RADIUS_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 110 /*MAGNETIC_FIELD_MODEL*/, 1 /*pcfMagneticFieldFamily*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

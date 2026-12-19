@@ -1,5 +1,5 @@
-// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
-// Version: 1.0.11
+// Hash: 90862d8ad05f59a5ca28093fc45447ca69f03ae99795cc0f2b42dc8c911e37f5
+// Version: 1.0.12
 // -----------------------------------END_HEADER
 include "../FRM/main.fbs";
 include "../TIM/main.fbs";
@@ -299,7 +299,22 @@ enum pcfGravitySelection : ubyte {
   /// MRO120F (Konopliv et al. 2020, Geophys. Res. Lett. 47,
   /// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
   /// its PDS label.
-  MRO120F = 8
+  MRO120F = 8,
+  /// GRAIL fields for the Moon, in lunar principal axes. The selected
+  /// field uses its own coefficients, GM and reference radius ($SHC).
+  GRGM1200B = 9,
+  GL1500E = 10
+}
+
+/// Main magnetic field of the central body for a coupled attitude model.
+/// IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+enum pcfMagneticFieldFamily : ubyte {
+  UNSPECIFIED = 0,
+  DIPOLE = 1,
+  IGRF13 = 2,
+  IGRF14 = 3,
+  WMM2020 = 4,
+  WMM2025 = 5
 }
 
 enum pcfAtmosphereFamily : ubyte {
@@ -353,7 +368,10 @@ enum pcfRelativityTerms : ubyte {
 /// spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 /// Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 /// under nominal yaw steering, with the mass INITIAL_MASS_KG.
-enum pcfRadiationPressureFamily : ubyte { CANNONBALL = 0, GNSS_BOX_WING = 1, NONE = 2 }
+/// FLAT_PANELS resolves radiation pressure on the individual surfaces
+/// of a $PNL model using their areas, normals and optical coefficients.
+/// It requires the panel model and its orientation at the evaluation time.
+enum pcfRadiationPressureFamily : ubyte { CANNONBALL = 0, GNSS_BOX_WING = 1, NONE = 2, FLAT_PANELS = 3 }
 
 /// Earth radiation pressure: the sunlight the Earth reflects (albedo) and the
 /// infrared it emits, pushing on an isotropic (cannonball) spacecraft. KNOCKE
@@ -511,6 +529,24 @@ table PCFSpaceWeather {
   /// Conventional three-hour Kp index value, dimensionless (not an
   /// acceleration). Default 3.
   KP_INDEX:double = 3;
+  /// Additional solar and storm indices held constant for a design study.
+  /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+  /// to constant inputs. Absent for weather supplied as daily records.
+  SOLAR_INDICES:PCFSolarIndices;
+}
+
+/// Constant study inputs in SFU and their centered 81-day averages. These
+/// apply to a complete, constant design case. Each index defaults to zero.
+/// Omit SOLAR_INDICES when those inputs are unavailable.
+table PCFSolarIndices {
+  S10:double;
+  S10_CENTRED_81:double;
+  M10:double;
+  M10_CENTRED_81:double;
+  Y10:double;
+  Y10_CENTRED_81:double;
+  /// Dst-derived exospheric temperature correction, kelvin.
+  DTC_K:double;
 }
 
 /// ECOM2 empirical solar radiation pressure (Arnold et al. 2015, J. Geod. 89,
@@ -693,6 +729,17 @@ table PCFForceModel {
   THIRD_BODY_MAXIMUM_DEGREE:ushort = 0;
   /// Highest order of that field; dimensionless. Default 0.
   THIRD_BODY_MAXIMUM_ORDER:ushort = 0;
+  /// Field for the harmonic third body identified above. INFER_FLAGS
+  /// retains the provider's field for that body. This choice does not
+  /// enable third-body gravity or change the central body's gravity.
+  THIRD_BODY_GRAVITY_CHOICE:pcfGravitySelection = INFER_FLAGS;
+  /// Apply harmonics at or below this spacecraft distance from the centre
+  /// of that third body, metres. Above it use only the point mass. Zero
+  /// means no distance limit.
+  THIRD_BODY_HARMONIC_RADIUS_M:double = 0;
+  /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+  /// field to the attitude provider. This does not enable a torque.
+  MAGNETIC_FIELD_MODEL:pcfMagneticFieldFamily = UNSPECIFIED;
 }
 
 /// The multi-epoch element store of SDN-AP and the sync harness that fills it:

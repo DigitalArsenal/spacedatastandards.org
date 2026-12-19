@@ -287,7 +287,11 @@
     },
     "pcfGravitySelection" : {
       "type" : "string",
-      "enum": ["INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F"]
+      "enum": ["INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F", "GRGM1200B", "GL1500E"]
+    },
+    "pcfMagneticFieldFamily" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DIPOLE", "IGRF13", "IGRF14", "WMM2020", "WMM2025"]
     },
     "pcfAtmosphereFamily" : {
       "type" : "string",
@@ -303,7 +307,7 @@
     },
     "pcfRadiationPressureFamily" : {
       "type" : "string",
-      "enum": ["CANNONBALL", "GNSS_BOX_WING", "NONE"]
+      "enum": ["CANNONBALL", "GNSS_BOX_WING", "NONE", "FLAT_PANELS"]
     },
     "pcfEarthRadiationModel" : {
       "type" : "string",
@@ -3528,9 +3532,42 @@
         "KP_INDEX" : {
                 "type" : "number",
                 "description" : "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              },
+        "SOLAR_INDICES" : {
+                "$ref" : "#/definitions/PCFSolarIndices",
+                "description" : "Additional solar and storm indices held constant for a design study.\nF107 and F107_AVERAGE above supply the F10 pair. No time lags apply\nto constant inputs. Absent for weather supplied as daily records."
               }
       },
       "required" : ["EPOCH"],
+      "additionalProperties" : false
+    },
+    "PCFSolarIndices" : {
+      "type" : "object",
+      "description" : "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+      "properties" : {
+        "S10" : {
+                "type" : "number"
+              },
+        "S10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "M10" : {
+                "type" : "number"
+              },
+        "M10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "Y10" : {
+                "type" : "number"
+              },
+        "Y10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "DTC_K" : {
+                "type" : "number",
+                "description" : "Dst-derived exospheric temperature correction, kelvin."
+              }
+      },
       "additionalProperties" : false
     },
     "PCFEcom2" : {
@@ -3816,6 +3853,18 @@
         "THIRD_BODY_MAXIMUM_ORDER" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 65535,
                 "description" : "Highest order of that field; dimensionless. Default 0."
+              },
+        "THIRD_BODY_GRAVITY_CHOICE" : {
+                "$ref" : "#/definitions/pcfGravitySelection",
+                "description" : "Field for the harmonic third body identified above. INFER_FLAGS\nretains the provider's field for that body. This choice does not\nenable third-body gravity or change the central body's gravity."
+              },
+        "THIRD_BODY_HARMONIC_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Apply harmonics at or below this spacecraft distance from the centre\nof that third body, metres. Above it use only the point mass. Zero\nmeans no distance limit."
+              },
+        "MAGNETIC_FIELD_MODEL" : {
+                "$ref" : "#/definitions/pcfMagneticFieldFamily",
+                "description" : "Central-body field used for magnetic torques. UNSPECIFIED leaves the\nfield to the attitude provider. This does not enable a torque."
               }
       },
       "required" : ["EPHEMERIS_SOURCE"],

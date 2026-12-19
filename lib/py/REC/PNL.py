@@ -129,8 +129,61 @@ class PNL(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # XYZ location of the spacecraft center of mass relative to the source
+    # mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+    # numbers when known. Absent on input asks a mesh processor to estimate
+    # the center, which must then be identified as an estimate below.
+    # PNL
+    def SOURCE_CENTER_OF_MASS_M(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # PNL
+    def SOURCE_CENTER_OF_MASS_MAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # PNL
+    def SOURCE_CENTER_OF_MASS_MLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PNL
+    def SOURCE_CENTER_OF_MASS_MIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        return o == 0
+
+    # True for a geometrically estimated source center. Default false.
+    # Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+    # PNL
+    def CENTER_OF_MASS_ESTIMATED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Optional exterior sampling controls. Absent for an explicit list of
+    # surfaces or a direct, unsimplified triangle import.
+    # PNL
+    def MESH_GENERATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PNLMeshGeneration import PNLMeshGeneration
+            obj = PNLMeshGeneration()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PNLStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(12)
 
 def Start(builder):
     PNLStart(builder)
@@ -201,15 +254,50 @@ def PNLAddSOURCE(builder, SOURCE):
 def AddSOURCE(builder, SOURCE):
     PNLAddSOURCE(builder, SOURCE)
 
+def PNLAddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_M):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_CENTER_OF_MASS_M), 0)
+
+def AddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_M):
+    PNLAddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_M)
+
+def PNLStartSOURCE_CENTER_OF_MASS_MVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartSOURCE_CENTER_OF_MASS_MVector(builder, numElems):
+    return PNLStartSOURCE_CENTER_OF_MASS_MVector(builder, numElems)
+
+def PNLCreateSOURCE_CENTER_OF_MASS_MVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateSOURCE_CENTER_OF_MASS_MVector(builder, data):
+    return PNLCreateSOURCE_CENTER_OF_MASS_MVector(builder, data)
+
+def PNLAddCENTER_OF_MASS_ESTIMATED(builder, CENTER_OF_MASS_ESTIMATED):
+    builder.PrependBoolSlot(10, CENTER_OF_MASS_ESTIMATED, 0)
+
+def AddCENTER_OF_MASS_ESTIMATED(builder, CENTER_OF_MASS_ESTIMATED):
+    PNLAddCENTER_OF_MASS_ESTIMATED(builder, CENTER_OF_MASS_ESTIMATED)
+
+def PNLAddMESH_GENERATION(builder, MESH_GENERATION):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(MESH_GENERATION), 0)
+
+def AddMESH_GENERATION(builder, MESH_GENERATION):
+    PNLAddMESH_GENERATION(builder, MESH_GENERATION)
+
 def PNLEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PNLEnd(builder)
 
+import PNLMeshGeneration
 import PNLPanel
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -227,6 +315,9 @@ class PNLT(object):
         PANELS = None,
         REFERENCE_AREA_M2 = 0.0,
         SOURCE = None,
+        SOURCE_CENTER_OF_MASS_M = None,
+        CENTER_OF_MASS_ESTIMATED = False,
+        MESH_GENERATION = None,
     ):
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
@@ -237,6 +328,9 @@ class PNLT(object):
         self.PANELS = PANELS  # type: Optional[List[PNLPanel.PNLPanelT]]
         self.REFERENCE_AREA_M2 = REFERENCE_AREA_M2  # type: float
         self.SOURCE = SOURCE  # type: Optional[str]
+        self.SOURCE_CENTER_OF_MASS_M = SOURCE_CENTER_OF_MASS_M  # type: Optional[List[float]]
+        self.CENTER_OF_MASS_ESTIMATED = CENTER_OF_MASS_ESTIMATED  # type: bool
+        self.MESH_GENERATION = MESH_GENERATION  # type: Optional[PNLMeshGeneration.PNLMeshGenerationT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -275,6 +369,16 @@ class PNLT(object):
                     self.PANELS.append(pNLPanel_)
         self.REFERENCE_AREA_M2 = PNL.REFERENCE_AREA_M2()
         self.SOURCE = PNL.SOURCE()
+        if not PNL.SOURCE_CENTER_OF_MASS_MIsNone():
+            if np is None:
+                self.SOURCE_CENTER_OF_MASS_M = []
+                for i in range(PNL.SOURCE_CENTER_OF_MASS_MLength()):
+                    self.SOURCE_CENTER_OF_MASS_M.append(PNL.SOURCE_CENTER_OF_MASS_M(i))
+            else:
+                self.SOURCE_CENTER_OF_MASS_M = PNL.SOURCE_CENTER_OF_MASS_MAsNumpy()
+        self.CENTER_OF_MASS_ESTIMATED = PNL.CENTER_OF_MASS_ESTIMATED()
+        if PNL.MESH_GENERATION() is not None:
+            self.MESH_GENERATION = PNLMeshGeneration.PNLMeshGenerationT.InitFromObj(PNL.MESH_GENERATION())
 
     # PNLT
     def Pack(self, builder):
@@ -296,6 +400,16 @@ class PNLT(object):
             PANELS = builder.EndVector()
         if self.SOURCE is not None:
             SOURCE = builder.CreateString(self.SOURCE)
+        if self.SOURCE_CENTER_OF_MASS_M is not None:
+            if np is not None and type(self.SOURCE_CENTER_OF_MASS_M) is np.ndarray:
+                SOURCE_CENTER_OF_MASS_M = builder.CreateNumpyVector(self.SOURCE_CENTER_OF_MASS_M)
+            else:
+                PNLStartSOURCE_CENTER_OF_MASS_MVector(builder, len(self.SOURCE_CENTER_OF_MASS_M))
+                for i in reversed(range(len(self.SOURCE_CENTER_OF_MASS_M))):
+                    builder.PrependFloat64(self.SOURCE_CENTER_OF_MASS_M[i])
+                SOURCE_CENTER_OF_MASS_M = builder.EndVector()
+        if self.MESH_GENERATION is not None:
+            MESH_GENERATION = self.MESH_GENERATION.Pack(builder)
         PNLStart(builder)
         if self.OBJECT_ID is not None:
             PNLAddOBJECT_ID(builder, OBJECT_ID)
@@ -312,5 +426,10 @@ class PNLT(object):
         PNLAddREFERENCE_AREA_M2(builder, self.REFERENCE_AREA_M2)
         if self.SOURCE is not None:
             PNLAddSOURCE(builder, SOURCE)
+        if self.SOURCE_CENTER_OF_MASS_M is not None:
+            PNLAddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_M)
+        PNLAddCENTER_OF_MASS_ESTIMATED(builder, self.CENTER_OF_MASS_ESTIMATED)
+        if self.MESH_GENERATION is not None:
+            PNLAddMESH_GENERATION(builder, MESH_GENERATION)
         PNL = PNLEnd(builder)
         return PNL

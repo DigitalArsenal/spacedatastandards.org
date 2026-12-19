@@ -7,16 +7,21 @@
 /// spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 /// Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 /// under nominal yaw steering, with the mass INITIAL_MASS_KG.
+/// FLAT_PANELS resolves radiation pressure on the individual surfaces
+/// of a $PNL model using their areas, normals and optical coefficients.
+/// It requires the panel model and its orientation at the evaluation time.
 class pcfRadiationPressureFamily
 {
     const CANNONBALL = 0;
     const GNSS_BOX_WING = 1;
     const NONE = 2;
+    const FLAT_PANELS = 3;
 
     private static $names = array(
         pcfRadiationPressureFamily::CANNONBALL=>"CANNONBALL",
         pcfRadiationPressureFamily::GNSS_BOX_WING=>"GNSS_BOX_WING",
         pcfRadiationPressureFamily::NONE=>"NONE",
+        pcfRadiationPressureFamily::FLAT_PANELS=>"FLAT_PANELS",
     );
 
     public static function Name($e)

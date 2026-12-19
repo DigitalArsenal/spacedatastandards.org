@@ -138,8 +138,81 @@ class PNLPanel(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Pressure center relative to the spacecraft center of mass, XYZ in
+    # BODY_FRAME, metres. Exactly three finite values when present. Absent
+    # means the triangle centroid if the vertices are supplied, otherwise
+    # unknown. A zero moment arm must be stated explicitly.
+    # PNLPanel
+    def PRESSURE_CENTER_M(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # PNLPanel
+    def PRESSURE_CENTER_MAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # PNLPanel
+    def PRESSURE_CENTER_MLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PNLPanel
+    def PRESSURE_CENTER_MIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        return o == 0
+
+    # One triangle of the physical surface mesh. Nine finite values, XYZ
+    # per vertex, in BODY_FRAME relative to the center of mass, metres.
+    # Winding follows the right-hand rule about the outward normal. If
+    # supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+    # for a plate described only by its area, normal and pressure center.
+    # PNLPanel
+    def TRIANGLE_VERTICES_M(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # PNLPanel
+    def TRIANGLE_VERTICES_MAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # PNLPanel
+    def TRIANGLE_VERTICES_MLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PNLPanel
+    def TRIANGLE_VERTICES_MIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        return o == 0
+
+    # Signed aerodynamic lift coefficient, dimensionless, per projected area.
+    # Positive lift points away from the outward normal in the plane normal
+    # to the relative velocity. Zero means no lift. Default zero.
+    # PNLPanel
+    def LIFT_COEFFICIENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def PNLPanelStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(16)
 
 def Start(builder):
     PNLPanelStart(builder)
@@ -222,12 +295,66 @@ def PNLPanelAddMATERIAL_NAME(builder, MATERIAL_NAME):
 def AddMATERIAL_NAME(builder, MATERIAL_NAME):
     PNLPanelAddMATERIAL_NAME(builder, MATERIAL_NAME)
 
+def PNLPanelAddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_M):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(PRESSURE_CENTER_M), 0)
+
+def AddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_M):
+    PNLPanelAddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_M)
+
+def PNLPanelStartPRESSURE_CENTER_MVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartPRESSURE_CENTER_MVector(builder, numElems):
+    return PNLPanelStartPRESSURE_CENTER_MVector(builder, numElems)
+
+def PNLPanelCreatePRESSURE_CENTER_MVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreatePRESSURE_CENTER_MVector(builder, data):
+    return PNLPanelCreatePRESSURE_CENTER_MVector(builder, data)
+
+def PNLPanelAddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(TRIANGLE_VERTICES_M), 0)
+
+def AddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M):
+    PNLPanelAddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M)
+
+def PNLPanelStartTRIANGLE_VERTICES_MVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartTRIANGLE_VERTICES_MVector(builder, numElems):
+    return PNLPanelStartTRIANGLE_VERTICES_MVector(builder, numElems)
+
+def PNLPanelCreateTRIANGLE_VERTICES_MVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateTRIANGLE_VERTICES_MVector(builder, data):
+    return PNLPanelCreateTRIANGLE_VERTICES_MVector(builder, data)
+
+def PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT):
+    builder.PrependFloat64Slot(15, LIFT_COEFFICIENT, 0.0)
+
+def AddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT):
+    PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT)
+
 def PNLPanelEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PNLPanelEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class PNLPanelT(object):
 
@@ -247,6 +374,9 @@ class PNLPanelT(object):
         INSTANTANEOUS_RERADIATION = True,
         DRAG_COEFFICIENT = 0.0,
         MATERIAL_NAME = None,
+        PRESSURE_CENTER_M = None,
+        TRIANGLE_VERTICES_M = None,
+        LIFT_COEFFICIENT = 0.0,
     ):
         self.PANEL_ID = PANEL_ID  # type: Optional[str]
         self.AREA_M2 = AREA_M2  # type: float
@@ -261,6 +391,9 @@ class PNLPanelT(object):
         self.INSTANTANEOUS_RERADIATION = INSTANTANEOUS_RERADIATION  # type: bool
         self.DRAG_COEFFICIENT = DRAG_COEFFICIENT  # type: float
         self.MATERIAL_NAME = MATERIAL_NAME  # type: Optional[str]
+        self.PRESSURE_CENTER_M = PRESSURE_CENTER_M  # type: Optional[List[float]]
+        self.TRIANGLE_VERTICES_M = TRIANGLE_VERTICES_M  # type: Optional[List[float]]
+        self.LIFT_COEFFICIENT = LIFT_COEFFICIENT  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -296,6 +429,21 @@ class PNLPanelT(object):
         self.INSTANTANEOUS_RERADIATION = PNLPanel.INSTANTANEOUS_RERADIATION()
         self.DRAG_COEFFICIENT = PNLPanel.DRAG_COEFFICIENT()
         self.MATERIAL_NAME = PNLPanel.MATERIAL_NAME()
+        if not PNLPanel.PRESSURE_CENTER_MIsNone():
+            if np is None:
+                self.PRESSURE_CENTER_M = []
+                for i in range(PNLPanel.PRESSURE_CENTER_MLength()):
+                    self.PRESSURE_CENTER_M.append(PNLPanel.PRESSURE_CENTER_M(i))
+            else:
+                self.PRESSURE_CENTER_M = PNLPanel.PRESSURE_CENTER_MAsNumpy()
+        if not PNLPanel.TRIANGLE_VERTICES_MIsNone():
+            if np is None:
+                self.TRIANGLE_VERTICES_M = []
+                for i in range(PNLPanel.TRIANGLE_VERTICES_MLength()):
+                    self.TRIANGLE_VERTICES_M.append(PNLPanel.TRIANGLE_VERTICES_M(i))
+            else:
+                self.TRIANGLE_VERTICES_M = PNLPanel.TRIANGLE_VERTICES_MAsNumpy()
+        self.LIFT_COEFFICIENT = PNLPanel.LIFT_COEFFICIENT()
 
     # PNLPanelT
     def Pack(self, builder):
@@ -303,6 +451,22 @@ class PNLPanelT(object):
             PANEL_ID = builder.CreateString(self.PANEL_ID)
         if self.MATERIAL_NAME is not None:
             MATERIAL_NAME = builder.CreateString(self.MATERIAL_NAME)
+        if self.PRESSURE_CENTER_M is not None:
+            if np is not None and type(self.PRESSURE_CENTER_M) is np.ndarray:
+                PRESSURE_CENTER_M = builder.CreateNumpyVector(self.PRESSURE_CENTER_M)
+            else:
+                PNLPanelStartPRESSURE_CENTER_MVector(builder, len(self.PRESSURE_CENTER_M))
+                for i in reversed(range(len(self.PRESSURE_CENTER_M))):
+                    builder.PrependFloat64(self.PRESSURE_CENTER_M[i])
+                PRESSURE_CENTER_M = builder.EndVector()
+        if self.TRIANGLE_VERTICES_M is not None:
+            if np is not None and type(self.TRIANGLE_VERTICES_M) is np.ndarray:
+                TRIANGLE_VERTICES_M = builder.CreateNumpyVector(self.TRIANGLE_VERTICES_M)
+            else:
+                PNLPanelStartTRIANGLE_VERTICES_MVector(builder, len(self.TRIANGLE_VERTICES_M))
+                for i in reversed(range(len(self.TRIANGLE_VERTICES_M))):
+                    builder.PrependFloat64(self.TRIANGLE_VERTICES_M[i])
+                TRIANGLE_VERTICES_M = builder.EndVector()
         PNLPanelStart(builder)
         if self.PANEL_ID is not None:
             PNLPanelAddPANEL_ID(builder, PANEL_ID)
@@ -319,5 +483,10 @@ class PNLPanelT(object):
         PNLPanelAddDRAG_COEFFICIENT(builder, self.DRAG_COEFFICIENT)
         if self.MATERIAL_NAME is not None:
             PNLPanelAddMATERIAL_NAME(builder, MATERIAL_NAME)
+        if self.PRESSURE_CENTER_M is not None:
+            PNLPanelAddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_M)
+        if self.TRIANGLE_VERTICES_M is not None:
+            PNLPanelAddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M)
+        PNLPanelAddLIFT_COEFFICIENT(builder, self.LIFT_COEFFICIENT)
         PNLPanel = PNLPanelEnd(builder)
         return PNLPanel

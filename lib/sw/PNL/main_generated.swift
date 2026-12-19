@@ -63,6 +63,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let INSTANTANEOUS_RERADIATION: VOffset = 24
     static let DRAG_COEFFICIENT: VOffset = 26
     static let MATERIAL_NAME: VOffset = 28
+    static let PRESSURE_CENTER_M: VOffset = 30
+    static let TRIANGLE_VERTICES_M: VOffset = 32
+    static let LIFT_COEFFICIENT: VOffset = 34
   }
 
   ///  Stable panel identifier within the model.
@@ -92,7 +95,24 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   ///  Material name, for traceability back to a materials table.
   public var MATERIAL_NAME: String? { let o = _accessor.offset(VT.MATERIAL_NAME); return o == 0 ? nil : _accessor.string(at: o) }
   public var MATERIAL_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MATERIAL_NAME) }
-  public static func startPNLPanel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Pressure center relative to the spacecraft center of mass, XYZ in
+  ///  BODY_FRAME, metres. Exactly three finite values when present. Absent
+  ///  means the triangle centroid if the vertices are supplied, otherwise
+  ///  unknown. A zero moment arm must be stated explicitly.
+  public var PRESSURE_CENTER_M: FlatbufferVector<Double> { return _accessor.vector(at: VT.PRESSURE_CENTER_M, byteSize: 8) }
+  public func withUnsafePointerToPressureCenterM<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PRESSURE_CENTER_M, body: body) }
+  ///  One triangle of the physical surface mesh. Nine finite values, XYZ
+  ///  per vertex, in BODY_FRAME relative to the center of mass, metres.
+  ///  Winding follows the right-hand rule about the outward normal. If
+  ///  supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+  ///  for a plate described only by its area, normal and pressure center.
+  public var TRIANGLE_VERTICES_M: FlatbufferVector<Double> { return _accessor.vector(at: VT.TRIANGLE_VERTICES_M, byteSize: 8) }
+  public func withUnsafePointerToTriangleVerticesM<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.TRIANGLE_VERTICES_M, body: body) }
+  ///  Signed aerodynamic lift coefficient, dimensionless, per projected area.
+  ///  Positive lift points away from the outward normal in the plane normal
+  ///  to the relative velocity. Zero means no lift. Default zero.
+  public var LIFT_COEFFICIENT: Double { let o = _accessor.offset(VT.LIFT_COEFFICIENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPNLPanel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(PANEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PANEL_ID, at: VT.PANEL_ID) }
   public static func add(AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_M2, def: 0.0, at: VT.AREA_M2) }
   public static func add(NORMAL_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORMAL_X, def: 0.0, at: VT.NORMAL_X) }
@@ -107,6 +127,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
    at: VT.INSTANTANEOUS_RERADIATION) }
   public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: 0.0, at: VT.DRAG_COEFFICIENT) }
   public static func add(MATERIAL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATERIAL_NAME, at: VT.MATERIAL_NAME) }
+  public static func addVectorOf(PRESSURE_CENTER_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRESSURE_CENTER_M, at: VT.PRESSURE_CENTER_M) }
+  public static func addVectorOf(TRIANGLE_VERTICES_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRIANGLE_VERTICES_M, at: VT.TRIANGLE_VERTICES_M) }
+  public static func add(LIFT_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIFT_COEFFICIENT, def: 0.0, at: VT.LIFT_COEFFICIENT) }
   public static func endPNLPanel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPNLPanel(
     _ fbb: inout FlatBufferBuilder,
@@ -122,7 +145,10 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     EMISSIVITY: Double = 0.0,
     INSTANTANEOUS_RERADIATION: Bool = true,
     DRAG_COEFFICIENT: Double = 0.0,
-    MATERIAL_NAMEOffset MATERIAL_NAME: Offset = Offset()
+    MATERIAL_NAMEOffset MATERIAL_NAME: Offset = Offset(),
+    PRESSURE_CENTER_MVectorOffset PRESSURE_CENTER_M: Offset = Offset(),
+    TRIANGLE_VERTICES_MVectorOffset TRIANGLE_VERTICES_M: Offset = Offset(),
+    LIFT_COEFFICIENT: Double = 0.0
   ) -> Offset {
     let __start = PNLPanel.startPNLPanel(&fbb)
     PNLPanel.add(PANEL_ID: PANEL_ID, &fbb)
@@ -138,6 +164,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     PNLPanel.add(INSTANTANEOUS_RERADIATION: INSTANTANEOUS_RERADIATION, &fbb)
     PNLPanel.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
     PNLPanel.add(MATERIAL_NAME: MATERIAL_NAME, &fbb)
+    PNLPanel.addVectorOf(PRESSURE_CENTER_M: PRESSURE_CENTER_M, &fbb)
+    PNLPanel.addVectorOf(TRIANGLE_VERTICES_M: TRIANGLE_VERTICES_M, &fbb)
+    PNLPanel.add(LIFT_COEFFICIENT: LIFT_COEFFICIENT, &fbb)
     return PNLPanel.endPNLPanel(&fbb, start: __start)
   }
 
@@ -156,6 +185,63 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.INSTANTANEOUS_RERADIATION, fieldName: "INSTANTANEOUS_RERADIATION", required: false, type: Bool.self)
     try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
     try _v.visit(field: VT.MATERIAL_NAME, fieldName: "MATERIAL_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PRESSURE_CENTER_M, fieldName: "PRESSURE_CENTER_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.TRIANGLE_VERTICES_M, fieldName: "TRIANGLE_VERTICES_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.LIFT_COEFFICIENT, fieldName: "LIFT_COEFFICIENT", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Parameters for estimating an exterior panel model from a source mesh.
+///  Counts are dimensionless. A producer records the settings it used so
+///  the result can be reproduced independently of the display geometry.
+public struct PNLMeshGeneration: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PNL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PNLMeshGeneration.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RAY_COUNT: VOffset = 4
+    static let CLUSTER_COUNT: VOffset = 6
+    static let ITERATIONS: VOffset = 8
+  }
+
+  ///  Number of exterior sampling rays. Positive, default 4096.
+  public var RAY_COUNT: UInt32 { let o = _accessor.offset(VT.RAY_COUNT); return o == 0 ? 4096 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Target number of representative surface patches. Positive, default
+  ///  64. There may be fewer when too few distinct surfaces are visible.
+  public var CLUSTER_COUNT: UInt32 { let o = _accessor.offset(VT.CLUSTER_COUNT); return o == 0 ? 64 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Maximum number of cluster refinement passes. Positive, default 8.
+  public var ITERATIONS: UInt32 { let o = _accessor.offset(VT.ITERATIONS); return o == 0 ? 8 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startPNLMeshGeneration(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(RAY_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RAY_COUNT, def: 4096, at: VT.RAY_COUNT) }
+  public static func add(CLUSTER_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLUSTER_COUNT, def: 64, at: VT.CLUSTER_COUNT) }
+  public static func add(ITERATIONS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ITERATIONS, def: 8, at: VT.ITERATIONS) }
+  public static func endPNLMeshGeneration(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPNLMeshGeneration(
+    _ fbb: inout FlatBufferBuilder,
+    RAY_COUNT: UInt32 = 4096,
+    CLUSTER_COUNT: UInt32 = 64,
+    ITERATIONS: UInt32 = 8
+  ) -> Offset {
+    let __start = PNLMeshGeneration.startPNLMeshGeneration(&fbb)
+    PNLMeshGeneration.add(RAY_COUNT: RAY_COUNT, &fbb)
+    PNLMeshGeneration.add(CLUSTER_COUNT: CLUSTER_COUNT, &fbb)
+    PNLMeshGeneration.add(ITERATIONS: ITERATIONS, &fbb)
+    return PNLMeshGeneration.endPNLMeshGeneration(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RAY_COUNT, fieldName: "RAY_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CLUSTER_COUNT, fieldName: "CLUSTER_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.ITERATIONS, fieldName: "ITERATIONS", required: false, type: UInt32.self)
     _v.finish()
   }
 }
@@ -190,6 +276,9 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PANELS: VOffset = 16
     static let REFERENCE_AREA_M2: VOffset = 18
     static let SOURCE: VOffset = 20
+    static let SOURCE_CENTER_OF_MASS_M: VOffset = 22
+    static let CENTER_OF_MASS_ESTIMATED: VOffset = 24
+    static let MESH_GENERATION: VOffset = 26
   }
 
   ///  Object this macro model describes.
@@ -217,7 +306,19 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Provenance of the geometry and the optical coefficients.
   public var SOURCE: String? { let o = _accessor.offset(VT.SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE) }
-  public static func startPNL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  XYZ location of the spacecraft center of mass relative to the source
+  ///  mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+  ///  numbers when known. Absent on input asks a mesh processor to estimate
+  ///  the center, which must then be identified as an estimate below.
+  public var SOURCE_CENTER_OF_MASS_M: FlatbufferVector<Double> { return _accessor.vector(at: VT.SOURCE_CENTER_OF_MASS_M, byteSize: 8) }
+  public func withUnsafePointerToSourceCenterOfMassM<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SOURCE_CENTER_OF_MASS_M, body: body) }
+  ///  True for a geometrically estimated source center. Default false.
+  ///  Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+  public var CENTER_OF_MASS_ESTIMATED: Bool { let o = _accessor.offset(VT.CENTER_OF_MASS_ESTIMATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional exterior sampling controls. Absent for an explicit list of
+  ///  surfaces or a direct, unsimplified triangle import.
+  public var MESH_GENERATION: PNLMeshGeneration? { let o = _accessor.offset(VT.MESH_GENERATION); return o == 0 ? nil : PNLMeshGeneration(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startPNL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -227,6 +328,10 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(PANELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PANELS, at: VT.PANELS) }
   public static func add(REFERENCE_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_AREA_M2, def: 0.0, at: VT.REFERENCE_AREA_M2) }
   public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func addVectorOf(SOURCE_CENTER_OF_MASS_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CENTER_OF_MASS_M, at: VT.SOURCE_CENTER_OF_MASS_M) }
+  public static func add(CENTER_OF_MASS_ESTIMATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_OF_MASS_ESTIMATED, def: false,
+   at: VT.CENTER_OF_MASS_ESTIMATED) }
+  public static func add(MESH_GENERATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESH_GENERATION, at: VT.MESH_GENERATION) }
   public static func endPNL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPNL(
     _ fbb: inout FlatBufferBuilder,
@@ -238,7 +343,10 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EPOCHOffset EPOCH: Offset = Offset(),
     PANELSVectorOffset PANELS: Offset = Offset(),
     REFERENCE_AREA_M2: Double = 0.0,
-    SOURCEOffset SOURCE: Offset = Offset()
+    SOURCEOffset SOURCE: Offset = Offset(),
+    SOURCE_CENTER_OF_MASS_MVectorOffset SOURCE_CENTER_OF_MASS_M: Offset = Offset(),
+    CENTER_OF_MASS_ESTIMATED: Bool = false,
+    MESH_GENERATIONOffset MESH_GENERATION: Offset = Offset()
   ) -> Offset {
     let __start = PNL.startPNL(&fbb)
     PNL.add(OBJECT_ID: OBJECT_ID, &fbb)
@@ -250,6 +358,9 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PNL.addVectorOf(PANELS: PANELS, &fbb)
     PNL.add(REFERENCE_AREA_M2: REFERENCE_AREA_M2, &fbb)
     PNL.add(SOURCE: SOURCE, &fbb)
+    PNL.addVectorOf(SOURCE_CENTER_OF_MASS_M: SOURCE_CENTER_OF_MASS_M, &fbb)
+    PNL.add(CENTER_OF_MASS_ESTIMATED: CENTER_OF_MASS_ESTIMATED, &fbb)
+    PNL.add(MESH_GENERATION: MESH_GENERATION, &fbb)
     return PNL.endPNL(&fbb, start: __start)
   }
 
@@ -264,6 +375,9 @@ public struct PNL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PANELS, fieldName: "PANELS", required: false, type: ForwardOffset<Vector<ForwardOffset<PNLPanel>, PNLPanel>>.self)
     try _v.visit(field: VT.REFERENCE_AREA_M2, fieldName: "REFERENCE_AREA_M2", required: false, type: Double.self)
     try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_CENTER_OF_MASS_M, fieldName: "SOURCE_CENTER_OF_MASS_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.CENTER_OF_MASS_ESTIMATED, fieldName: "CENTER_OF_MASS_ESTIMATED", required: false, type: Bool.self)
+    try _v.visit(field: VT.MESH_GENERATION, fieldName: "MESH_GENERATION", required: false, type: ForwardOffset<PNLMeshGeneration>.self)
     _v.finish()
   }
 }

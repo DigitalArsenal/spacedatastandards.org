@@ -498,6 +498,35 @@ class PCFForceModel : Table() {
             val o = __offset(104)
             return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
         }
+    /**
+     * Field for the harmonic third body identified above. INFER_FLAGS
+     * retains the provider's field for that body. This choice does not
+     * enable third-body gravity or change the central body's gravity.
+     */
+    val thirdBodyGravityChoice : UByte
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Apply harmonics at or below this spacecraft distance from the centre
+     * of that third body, metres. Above it use only the point mass. Zero
+     * means no distance limit.
+     */
+    val thirdBodyHarmonicRadiusM : Double
+        get() {
+            val o = __offset(108)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Central-body field used for magnetic torques. UNSPECIFIED leaves the
+     * field to the attitude provider. This does not enable a torque.
+     */
+    val magneticFieldModel : UByte
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPCFForceModel(_bb: ByteBuffer): PCFForceModel = getRootAsPCFForceModel(_bb, PCFForceModel())
@@ -505,8 +534,9 @@ class PCFForceModel : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPCFForceModel(builder: FlatBufferBuilder, gravityChoice: UByte, enablePointMass: Boolean, gravitationalParameter: Double, enableJ2: Boolean, enableJ3: Boolean, enableJ4: Boolean, enableHigherZonals: Boolean, maximumDegree: UShort, hasMaximumDegree: Boolean, maximumOrder: UShort, hasMaximumOrder: Boolean, enableThirdBody: Boolean, thirdBodyIdsOffset: Int, enableSrp: Boolean, enableDrag: Boolean, initialMassKg: Double, areaM2: Double, reflectivityCoefficient: Double, dragCoefficient: Double, atmosphereModel: UByte, weatherOffset: Int, ephemerisSourceOffset: Int, solidTides: UByte, relativity: UByte, inTrackAccelerationMS2: Double, hasInTrackAccelerationMS2: Boolean, dragAreaOverMassRateM2KgS: Double, hasDragAreaOverMassRateM2KgS: Boolean, maximumTesseralDegree: UShort, hasMaximumTesseralDegree: Boolean, radiationPressureModel: UByte, gnssBlock: UByte, ecom2Offset: Int, earthRadiation: UByte, earthRadiationResolutionDeg: Double, earthRadiationAreaOverMassM2Kg: Double, hasEarthRadiationAreaOverMassM2Kg: Boolean, oceanTides: UByte, oceanTideMaximumDegree: UShort, oceanTideMaximumOrder: UShort, centralBodyNaifId: Int, ephemerisKind: UByte, shadowModel: UByte, weatherSource: UByte, weatherExtension: UByte, densityCorrection: UByte, densityCorrectionRelaxationHours: Double, hasDensityCorrectionRelaxationHours: Boolean, neutralWind: UByte, thirdBodyMaximumDegree: UShort, thirdBodyMaximumOrder: UShort) : Int {
-            builder.startTable(51)
+        fun createPCFForceModel(builder: FlatBufferBuilder, gravityChoice: UByte, enablePointMass: Boolean, gravitationalParameter: Double, enableJ2: Boolean, enableJ3: Boolean, enableJ4: Boolean, enableHigherZonals: Boolean, maximumDegree: UShort, hasMaximumDegree: Boolean, maximumOrder: UShort, hasMaximumOrder: Boolean, enableThirdBody: Boolean, thirdBodyIdsOffset: Int, enableSrp: Boolean, enableDrag: Boolean, initialMassKg: Double, areaM2: Double, reflectivityCoefficient: Double, dragCoefficient: Double, atmosphereModel: UByte, weatherOffset: Int, ephemerisSourceOffset: Int, solidTides: UByte, relativity: UByte, inTrackAccelerationMS2: Double, hasInTrackAccelerationMS2: Boolean, dragAreaOverMassRateM2KgS: Double, hasDragAreaOverMassRateM2KgS: Boolean, maximumTesseralDegree: UShort, hasMaximumTesseralDegree: Boolean, radiationPressureModel: UByte, gnssBlock: UByte, ecom2Offset: Int, earthRadiation: UByte, earthRadiationResolutionDeg: Double, earthRadiationAreaOverMassM2Kg: Double, hasEarthRadiationAreaOverMassM2Kg: Boolean, oceanTides: UByte, oceanTideMaximumDegree: UShort, oceanTideMaximumOrder: UShort, centralBodyNaifId: Int, ephemerisKind: UByte, shadowModel: UByte, weatherSource: UByte, weatherExtension: UByte, densityCorrection: UByte, densityCorrectionRelaxationHours: Double, hasDensityCorrectionRelaxationHours: Boolean, neutralWind: UByte, thirdBodyMaximumDegree: UShort, thirdBodyMaximumOrder: UShort, thirdBodyGravityChoice: UByte, thirdBodyHarmonicRadiusM: Double, magneticFieldModel: UByte) : Int {
+            builder.startTable(54)
+            addTHIRDBODYHARMONICRADIUSM(builder, thirdBodyHarmonicRadiusM)
             addDENSITYCORRECTIONRELAXATIONHOURS(builder, densityCorrectionRelaxationHours)
             addEARTHRADIATIONAREAOVERMASSM2KG(builder, earthRadiationAreaOverMassM2Kg)
             addEARTHRADIATIONRESOLUTIONDEG(builder, earthRadiationResolutionDeg)
@@ -529,6 +559,8 @@ class PCFForceModel : Table() {
             addMAXIMUMTESSERALDEGREE(builder, maximumTesseralDegree)
             addMAXIMUMORDER(builder, maximumOrder)
             addMAXIMUMDEGREE(builder, maximumDegree)
+            addMAGNETICFIELDMODEL(builder, magneticFieldModel)
+            addTHIRDBODYGRAVITYCHOICE(builder, thirdBodyGravityChoice)
             addNEUTRALWIND(builder, neutralWind)
             addHASDENSITYCORRECTIONRELAXATIONHOURS(builder, hasDensityCorrectionRelaxationHours)
             addDENSITYCORRECTION(builder, densityCorrection)
@@ -560,7 +592,7 @@ class PCFForceModel : Table() {
             addGRAVITYCHOICE(builder, gravityChoice)
             return endPCFForceModel(builder)
         }
-        fun startPCFForceModel(builder: FlatBufferBuilder) = builder.startTable(51)
+        fun startPCFForceModel(builder: FlatBufferBuilder) = builder.startTable(54)
         fun addGRAVITYCHOICE(builder: FlatBufferBuilder, gravityChoice: UByte) = builder.addByte(0, gravityChoice.toByte(), 0)
         fun addENABLEPOINTMASS(builder: FlatBufferBuilder, enablePointMass: Boolean) = builder.addBoolean(1, enablePointMass, true)
         fun addGRAVITATIONALPARAMETER(builder: FlatBufferBuilder, gravitationalParameter: Double) = builder.addDouble(2, gravitationalParameter, 0.0)
@@ -620,6 +652,9 @@ class PCFForceModel : Table() {
         fun addNEUTRALWIND(builder: FlatBufferBuilder, neutralWind: UByte) = builder.addByte(48, neutralWind.toByte(), 0)
         fun addTHIRDBODYMAXIMUMDEGREE(builder: FlatBufferBuilder, thirdBodyMaximumDegree: UShort) = builder.addShort(49, thirdBodyMaximumDegree.toShort(), 0)
         fun addTHIRDBODYMAXIMUMORDER(builder: FlatBufferBuilder, thirdBodyMaximumOrder: UShort) = builder.addShort(50, thirdBodyMaximumOrder.toShort(), 0)
+        fun addTHIRDBODYGRAVITYCHOICE(builder: FlatBufferBuilder, thirdBodyGravityChoice: UByte) = builder.addByte(51, thirdBodyGravityChoice.toByte(), 0)
+        fun addTHIRDBODYHARMONICRADIUSM(builder: FlatBufferBuilder, thirdBodyHarmonicRadiusM: Double) = builder.addDouble(52, thirdBodyHarmonicRadiusM, 0.0)
+        fun addMAGNETICFIELDMODEL(builder: FlatBufferBuilder, magneticFieldModel: UByte) = builder.addByte(53, magneticFieldModel.toByte(), 0)
         fun endPCFForceModel(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 46)

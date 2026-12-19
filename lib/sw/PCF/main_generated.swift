@@ -413,9 +413,31 @@ public enum pcfGravitySelection: UInt8, FlatbuffersVectorInitializable, Enum, Ve
   ///  doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
   ///  its PDS label.
   case mro120f = 8
+  ///  GRAIL fields for the Moon, in lunar principal axes. The selected
+  ///  field uses its own coefficients, GM and reference radius ($SHC).
+  case grgm1200b = 9
+  case gl1500e = 10
 
-  public static var max: pcfGravitySelection { return .mro120f }
+  public static var max: pcfGravitySelection { return .gl1500e }
   public static var min: pcfGravitySelection { return .inferFlags }
+}
+
+
+///  Main magnetic field of the central body for a coupled attitude model.
+///  IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+public enum pcfMagneticFieldFamily: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case dipole = 1
+  case igrf13 = 2
+  case igrf14 = 3
+  case wmm2020 = 4
+  case wmm2025 = 5
+
+  public static var max: pcfMagneticFieldFamily { return .wmm2025 }
+  public static var min: pcfMagneticFieldFamily { return .unspecified }
 }
 
 
@@ -498,6 +520,9 @@ public enum pcfRelativityTerms: UInt8, FlatbuffersVectorInitializable, Enum, Ver
 ///  spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 ///  Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 ///  under nominal yaw steering, with the mass INITIAL_MASS_KG.
+///  FLAT_PANELS resolves radiation pressure on the individual surfaces
+///  of a $PNL model using their areas, normals and optical coefficients.
+///  It requires the panel model and its orientation at the evaluation time.
 public enum pcfRadiationPressureFamily: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = UInt8
   public static var byteSize: Int { return MemoryLayout<UInt8>.size }
@@ -505,8 +530,9 @@ public enum pcfRadiationPressureFamily: UInt8, FlatbuffersVectorInitializable, E
   case cannonball = 0
   case gnssBoxWing = 1
   case none_ = 2
+  case flatPanels = 3
 
-  public static var max: pcfRadiationPressureFamily { return .none_ }
+  public static var max: pcfRadiationPressureFamily { return .flatPanels }
   public static var min: pcfRadiationPressureFamily { return .cannonball }
 }
 
@@ -1072,6 +1098,7 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let F107_AVERAGE: VOffset = 8
     static let AP_INDEX: VOffset = 10
     static let KP_INDEX: VOffset = 12
+    static let SOLAR_INDICES: VOffset = 14
   }
 
   ///  Epoch the values apply to. Required; no default.
@@ -1086,12 +1113,17 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  Conventional three-hour Kp index value, dimensionless (not an
   ///  acceleration). Default 3.
   public var KP_INDEX: Double { let o = _accessor.offset(VT.KP_INDEX); return o == 0 ? 3.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPCFSpaceWeather(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  Additional solar and storm indices held constant for a design study.
+  ///  F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+  ///  to constant inputs. Absent for weather supplied as daily records.
+  public var SOLAR_INDICES: PCFSolarIndices? { let o = _accessor.offset(VT.SOLAR_INDICES); return o == 0 ? nil : PCFSolarIndices(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startPCFSpaceWeather(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
   public static func add(F107: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107, def: 150.0, at: VT.F107) }
   public static func add(F107_AVERAGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_AVERAGE, def: 150.0, at: VT.F107_AVERAGE) }
   public static func add(AP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_INDEX, def: 15.0, at: VT.AP_INDEX) }
   public static func add(KP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP_INDEX, def: 3.0, at: VT.KP_INDEX) }
+  public static func add(SOLAR_INDICES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR_INDICES, at: VT.SOLAR_INDICES) }
   public static func endPCFSpaceWeather(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPCFSpaceWeather(
     _ fbb: inout FlatBufferBuilder,
@@ -1099,7 +1131,8 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     F107: Double = 150.0,
     F107_AVERAGE: Double = 150.0,
     AP_INDEX: Double = 15.0,
-    KP_INDEX: Double = 3.0
+    KP_INDEX: Double = 3.0,
+    SOLAR_INDICESOffset SOLAR_INDICES: Offset = Offset()
   ) -> Offset {
     let __start = PCFSpaceWeather.startPCFSpaceWeather(&fbb)
     PCFSpaceWeather.add(EPOCH: EPOCH, &fbb)
@@ -1107,6 +1140,7 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     PCFSpaceWeather.add(F107_AVERAGE: F107_AVERAGE, &fbb)
     PCFSpaceWeather.add(AP_INDEX: AP_INDEX, &fbb)
     PCFSpaceWeather.add(KP_INDEX: KP_INDEX, &fbb)
+    PCFSpaceWeather.add(SOLAR_INDICES: SOLAR_INDICES, &fbb)
     return PCFSpaceWeather.endPCFSpaceWeather(&fbb, start: __start)
   }
 
@@ -1117,6 +1151,82 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.F107_AVERAGE, fieldName: "F107_AVERAGE", required: false, type: Double.self)
     try _v.visit(field: VT.AP_INDEX, fieldName: "AP_INDEX", required: false, type: Double.self)
     try _v.visit(field: VT.KP_INDEX, fieldName: "KP_INDEX", required: false, type: Double.self)
+    try _v.visit(field: VT.SOLAR_INDICES, fieldName: "SOLAR_INDICES", required: false, type: ForwardOffset<PCFSolarIndices>.self)
+    _v.finish()
+  }
+}
+
+///  Constant study inputs in SFU and their centered 81-day averages. These
+///  apply to a complete, constant design case. Each index defaults to zero.
+///  Omit SOLAR_INDICES when those inputs are unavailable.
+public struct PCFSolarIndices: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PCF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PCFSolarIndices.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let S10: VOffset = 4
+    static let S10_CENTRED_81: VOffset = 6
+    static let M10: VOffset = 8
+    static let M10_CENTRED_81: VOffset = 10
+    static let Y10: VOffset = 12
+    static let Y10_CENTRED_81: VOffset = 14
+    static let DTC_K: VOffset = 16
+  }
+
+  public var S10: Double { let o = _accessor.offset(VT.S10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var S10_CENTRED_81: Double { let o = _accessor.offset(VT.S10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var M10: Double { let o = _accessor.offset(VT.M10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var M10_CENTRED_81: Double { let o = _accessor.offset(VT.M10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var Y10: Double { let o = _accessor.offset(VT.Y10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var Y10_CENTRED_81: Double { let o = _accessor.offset(VT.Y10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Dst-derived exospheric temperature correction, kelvin.
+  public var DTC_K: Double { let o = _accessor.offset(VT.DTC_K); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPCFSolarIndices(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(S10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10, def: 0.0, at: VT.S10) }
+  public static func add(S10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10_CENTRED_81, def: 0.0, at: VT.S10_CENTRED_81) }
+  public static func add(M10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10, def: 0.0, at: VT.M10) }
+  public static func add(M10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10_CENTRED_81, def: 0.0, at: VT.M10_CENTRED_81) }
+  public static func add(Y10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10, def: 0.0, at: VT.Y10) }
+  public static func add(Y10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10_CENTRED_81, def: 0.0, at: VT.Y10_CENTRED_81) }
+  public static func add(DTC_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DTC_K, def: 0.0, at: VT.DTC_K) }
+  public static func endPCFSolarIndices(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPCFSolarIndices(
+    _ fbb: inout FlatBufferBuilder,
+    S10: Double = 0.0,
+    S10_CENTRED_81: Double = 0.0,
+    M10: Double = 0.0,
+    M10_CENTRED_81: Double = 0.0,
+    Y10: Double = 0.0,
+    Y10_CENTRED_81: Double = 0.0,
+    DTC_K: Double = 0.0
+  ) -> Offset {
+    let __start = PCFSolarIndices.startPCFSolarIndices(&fbb)
+    PCFSolarIndices.add(S10: S10, &fbb)
+    PCFSolarIndices.add(S10_CENTRED_81: S10_CENTRED_81, &fbb)
+    PCFSolarIndices.add(M10: M10, &fbb)
+    PCFSolarIndices.add(M10_CENTRED_81: M10_CENTRED_81, &fbb)
+    PCFSolarIndices.add(Y10: Y10, &fbb)
+    PCFSolarIndices.add(Y10_CENTRED_81: Y10_CENTRED_81, &fbb)
+    PCFSolarIndices.add(DTC_K: DTC_K, &fbb)
+    return PCFSolarIndices.endPCFSolarIndices(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.S10, fieldName: "S10", required: false, type: Double.self)
+    try _v.visit(field: VT.S10_CENTRED_81, fieldName: "S10_CENTRED_81", required: false, type: Double.self)
+    try _v.visit(field: VT.M10, fieldName: "M10", required: false, type: Double.self)
+    try _v.visit(field: VT.M10_CENTRED_81, fieldName: "M10_CENTRED_81", required: false, type: Double.self)
+    try _v.visit(field: VT.Y10, fieldName: "Y10", required: false, type: Double.self)
+    try _v.visit(field: VT.Y10_CENTRED_81, fieldName: "Y10_CENTRED_81", required: false, type: Double.self)
+    try _v.visit(field: VT.DTC_K, fieldName: "DTC_K", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -1369,6 +1479,9 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let NEUTRAL_WIND: VOffset = 100
     static let THIRD_BODY_MAXIMUM_DEGREE: VOffset = 102
     static let THIRD_BODY_MAXIMUM_ORDER: VOffset = 104
+    static let THIRD_BODY_GRAVITY_CHOICE: VOffset = 106
+    static let THIRD_BODY_HARMONIC_RADIUS_M: VOffset = 108
+    static let MAGNETIC_FIELD_MODEL: VOffset = 110
   }
 
   ///  Gravity field. Default INFER_FLAGS (the ENABLE_ flags decide).
@@ -1510,7 +1623,18 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var THIRD_BODY_MAXIMUM_DEGREE: UInt16 { let o = _accessor.offset(VT.THIRD_BODY_MAXIMUM_DEGREE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
   ///  Highest order of that field; dimensionless. Default 0.
   public var THIRD_BODY_MAXIMUM_ORDER: UInt16 { let o = _accessor.offset(VT.THIRD_BODY_MAXIMUM_ORDER); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
-  public static func startPCFForceModel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 51) }
+  ///  Field for the harmonic third body identified above. INFER_FLAGS
+  ///  retains the provider's field for that body. This choice does not
+  ///  enable third-body gravity or change the central body's gravity.
+  public var THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection { let o = _accessor.offset(VT.THIRD_BODY_GRAVITY_CHOICE); return o == 0 ? .inferFlags : pcfGravitySelection(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .inferFlags }
+  ///  Apply harmonics at or below this spacecraft distance from the centre
+  ///  of that third body, metres. Above it use only the point mass. Zero
+  ///  means no distance limit.
+  public var THIRD_BODY_HARMONIC_RADIUS_M: Double { let o = _accessor.offset(VT.THIRD_BODY_HARMONIC_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Central-body field used for magnetic torques. UNSPECIFIED leaves the
+  ///  field to the attitude provider. This does not enable a torque.
+  public var MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily { let o = _accessor.offset(VT.MAGNETIC_FIELD_MODEL); return o == 0 ? .unspecified : pcfMagneticFieldFamily(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public static func startPCFForceModel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 54) }
   public static func add(GRAVITY_CHOICE: pcfGravitySelection, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRAVITY_CHOICE.rawValue, def: 0, at: VT.GRAVITY_CHOICE) }
   public static func add(ENABLE_POINT_MASS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENABLE_POINT_MASS, def: true,
    at: VT.ENABLE_POINT_MASS) }
@@ -1577,6 +1701,9 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(NEUTRAL_WIND: pcfNeutralWind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NEUTRAL_WIND.rawValue, def: 0, at: VT.NEUTRAL_WIND) }
   public static func add(THIRD_BODY_MAXIMUM_DEGREE: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THIRD_BODY_MAXIMUM_DEGREE, def: 0, at: VT.THIRD_BODY_MAXIMUM_DEGREE) }
   public static func add(THIRD_BODY_MAXIMUM_ORDER: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THIRD_BODY_MAXIMUM_ORDER, def: 0, at: VT.THIRD_BODY_MAXIMUM_ORDER) }
+  public static func add(THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THIRD_BODY_GRAVITY_CHOICE.rawValue, def: 0, at: VT.THIRD_BODY_GRAVITY_CHOICE) }
+  public static func add(THIRD_BODY_HARMONIC_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THIRD_BODY_HARMONIC_RADIUS_M, def: 0.0, at: VT.THIRD_BODY_HARMONIC_RADIUS_M) }
+  public static func add(MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAGNETIC_FIELD_MODEL.rawValue, def: 0, at: VT.MAGNETIC_FIELD_MODEL) }
   public static func endPCFForceModel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [46]); return end }
   public static func createPCFForceModel(
     _ fbb: inout FlatBufferBuilder,
@@ -1630,7 +1757,10 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     HAS_DENSITY_CORRECTION_RELAXATION_HOURS: Bool = false,
     NEUTRAL_WIND: pcfNeutralWind = .none_,
     THIRD_BODY_MAXIMUM_DEGREE: UInt16 = 0,
-    THIRD_BODY_MAXIMUM_ORDER: UInt16 = 0
+    THIRD_BODY_MAXIMUM_ORDER: UInt16 = 0,
+    THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection = .inferFlags,
+    THIRD_BODY_HARMONIC_RADIUS_M: Double = 0.0,
+    MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily = .unspecified
   ) -> Offset {
     let __start = PCFForceModel.startPCFForceModel(&fbb)
     PCFForceModel.add(GRAVITY_CHOICE: GRAVITY_CHOICE, &fbb)
@@ -1684,6 +1814,9 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     PCFForceModel.add(NEUTRAL_WIND: NEUTRAL_WIND, &fbb)
     PCFForceModel.add(THIRD_BODY_MAXIMUM_DEGREE: THIRD_BODY_MAXIMUM_DEGREE, &fbb)
     PCFForceModel.add(THIRD_BODY_MAXIMUM_ORDER: THIRD_BODY_MAXIMUM_ORDER, &fbb)
+    PCFForceModel.add(THIRD_BODY_GRAVITY_CHOICE: THIRD_BODY_GRAVITY_CHOICE, &fbb)
+    PCFForceModel.add(THIRD_BODY_HARMONIC_RADIUS_M: THIRD_BODY_HARMONIC_RADIUS_M, &fbb)
+    PCFForceModel.add(MAGNETIC_FIELD_MODEL: MAGNETIC_FIELD_MODEL, &fbb)
     return PCFForceModel.endPCFForceModel(&fbb, start: __start)
   }
 
@@ -1740,6 +1873,9 @@ public struct PCFForceModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.NEUTRAL_WIND, fieldName: "NEUTRAL_WIND", required: false, type: pcfNeutralWind.self)
     try _v.visit(field: VT.THIRD_BODY_MAXIMUM_DEGREE, fieldName: "THIRD_BODY_MAXIMUM_DEGREE", required: false, type: UInt16.self)
     try _v.visit(field: VT.THIRD_BODY_MAXIMUM_ORDER, fieldName: "THIRD_BODY_MAXIMUM_ORDER", required: false, type: UInt16.self)
+    try _v.visit(field: VT.THIRD_BODY_GRAVITY_CHOICE, fieldName: "THIRD_BODY_GRAVITY_CHOICE", required: false, type: pcfGravitySelection.self)
+    try _v.visit(field: VT.THIRD_BODY_HARMONIC_RADIUS_M, fieldName: "THIRD_BODY_HARMONIC_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.MAGNETIC_FIELD_MODEL, fieldName: "MAGNETIC_FIELD_MODEL", required: false, type: pcfMagneticFieldFamily.self)
     _v.finish()
   }
 }

@@ -67,6 +67,17 @@ try {
 
   // Each case: a root, the table whose closure is populated, and how to build the JS value.
   const cases = [
+    { name: 'PNL', code: 'PNL', start: 'PNL', sweeps: null, build: (model, M, visited) => {
+      const modelValue = populate(model, M, 'PNL', visited);
+      modelValue.SOURCE_CENTER_OF_MASS_M = [0.2, -1, 0.125];
+      Object.assign(modelValue.MESH_GENERATION, { RAY_COUNT: 2048, CLUSTER_COUNT: 32, ITERATIONS: 6 });
+      Object.assign(modelValue.PANELS[0], {
+        AREA_M2: 1, NORMAL_X: 0, NORMAL_Y: 0, NORMAL_Z: 1,
+        PRESSURE_CENTER_M: [0.25, 0.5, 1], TRIANGLE_VERTICES_M: [0, 0, 1, 1, 0, 1, 0, 2, 1],
+        LIFT_COEFFICIENT: -0.125,
+      });
+      return modelValue;
+    } },
     { name: 'PCF', code: 'PCF', start: 'PCF', sweeps: 'config', build: (model, M, visited) => populate(model, M, 'PCF', visited) },
     {
       name: 'PRW', code: 'PRW', start: 'PRWExecutionRequest', sweeps: 'request',
@@ -119,6 +130,16 @@ try {
       assert.deepEqual(algorithm.members.slice(frozen.length).map((m) => m.name),
         ['DOPRI5', 'RK65', 'RKV98', 'RKN1210', 'GAUSS_JACKSON_8', 'GAUSS_VOP', 'DROMO', 'STIEFEL', 'DOPRI853']);
       const expectEnum = (enumName, names) => assert.deepEqual(model.enums.get(enumName).members.map((m) => `${m.name}=${m.value}`), names, `${enumName} numbering`);
+      expectEnum('pcfRadiationPressureFamily', ['CANNONBALL=0', 'GNSS_BOX_WING=1', 'NONE=2', 'FLAT_PANELS=3']);
+      const forceSettings = c.code === 'PCF' ? value.FORCES : value.EXECUTION_REQUEST?.FORCES;
+      expectEnum('pcfMagneticFieldFamily', ['UNSPECIFIED=0', 'DIPOLE=1', 'IGRF13=2', 'IGRF14=3', 'WMM2020=4', 'WMM2025=5']);
+      assert.equal(M.pcfGravitySelection.GRGM1200B, 9);
+      assert.equal(M.pcfGravitySelection.GL1500E, 10);
+      if (forceSettings) {
+        forceSettings.RADIATION_PRESSURE_MODEL = M.pcfRadiationPressureFamily.FLAT_PANELS;
+        forceSettings.MAGNETIC_FIELD_MODEL = M.pcfMagneticFieldFamily.IGRF14;
+        forceSettings.THIRD_BODY_GRAVITY_CHOICE = M.pcfGravitySelection.GL1500E;
+      }
       expectEnum('pcfEventKind', ['UNSPECIFIED=0', 'APSIS=1', 'PLANE_CROSSING=2', 'TRUE_ANOMALY=3', 'ARGUMENT_OF_LATITUDE=4', 'LATITUDE_EXTREMUM=5', 'UMBRA=6', 'PENUMBRA=7', 'CLOSEST_APPROACH=8', 'EXPRESSION=9']);
       expectEnum('pcfEventDirection', ['ANY=0', 'INCREASING=1', 'DECREASING=2']);
       expectEnum('pcfEventAction', ['CONTINUE=0', 'RECORD=1', 'STOP=2']);

@@ -146,6 +146,57 @@ class PNLPanel : Table() {
         }
     val materialNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun materialNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Pressure center relative to the spacecraft center of mass, XYZ in
+     * BODY_FRAME, metres. Exactly three finite values when present. Absent
+     * means the triangle centroid if the vertices are supplied, otherwise
+     * unknown. A zero moment arm must be stated explicitly.
+     */
+    fun pressureCenterM(j: Int) : Double {
+        val o = __offset(30)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val pressureCenterMLength : Int
+        get() {
+            val o = __offset(30); return if (o != 0) __vector_len(o) else 0
+        }
+    val pressureCenterMAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 8)
+    fun pressureCenterMInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 8)
+    /**
+     * One triangle of the physical surface mesh. Nine finite values, XYZ
+     * per vertex, in BODY_FRAME relative to the center of mass, metres.
+     * Winding follows the right-hand rule about the outward normal. If
+     * supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+     * for a plate described only by its area, normal and pressure center.
+     */
+    fun triangleVerticesM(j: Int) : Double {
+        val o = __offset(32)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val triangleVerticesMLength : Int
+        get() {
+            val o = __offset(32); return if (o != 0) __vector_len(o) else 0
+        }
+    val triangleVerticesMAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 8)
+    fun triangleVerticesMInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 8)
+    /**
+     * Signed aerodynamic lift coefficient, dimensionless, per projected area.
+     * Positive lift points away from the outward normal in the plane normal
+     * to the relative velocity. Zero means no lift. Default zero.
+     */
+    val liftCoefficient : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPNLPanel(_bb: ByteBuffer): PNLPanel = getRootAsPNLPanel(_bb, PNLPanel())
@@ -153,8 +204,9 @@ class PNLPanel : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPNLPanel(builder: FlatBufferBuilder, panelIdOffset: Int, areaM2: Double, normalX: Double, normalY: Double, normalZ: Double, trackingMode: UByte, specularReflectivity: Double, diffuseReflectivity: Double, absorptivity: Double, emissivity: Double, instantaneousReradiation: Boolean, dragCoefficient: Double, materialNameOffset: Int) : Int {
-            builder.startTable(13)
+        fun createPNLPanel(builder: FlatBufferBuilder, panelIdOffset: Int, areaM2: Double, normalX: Double, normalY: Double, normalZ: Double, trackingMode: UByte, specularReflectivity: Double, diffuseReflectivity: Double, absorptivity: Double, emissivity: Double, instantaneousReradiation: Boolean, dragCoefficient: Double, materialNameOffset: Int, pressureCenterMOffset: Int, triangleVerticesMOffset: Int, liftCoefficient: Double) : Int {
+            builder.startTable(16)
+            addLIFTCOEFFICIENT(builder, liftCoefficient)
             addDRAGCOEFFICIENT(builder, dragCoefficient)
             addEMISSIVITY(builder, emissivity)
             addABSORPTIVITY(builder, absorptivity)
@@ -164,13 +216,15 @@ class PNLPanel : Table() {
             addNORMALY(builder, normalY)
             addNORMALX(builder, normalX)
             addAREAM2(builder, areaM2)
+            addTRIANGLEVERTICESM(builder, triangleVerticesMOffset)
+            addPRESSURECENTERM(builder, pressureCenterMOffset)
             addMATERIALNAME(builder, materialNameOffset)
             addPANELID(builder, panelIdOffset)
             addINSTANTANEOUSRERADIATION(builder, instantaneousReradiation)
             addTRACKINGMODE(builder, trackingMode)
             return endPNLPanel(builder)
         }
-        fun startPNLPanel(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startPNLPanel(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addPANELID(builder: FlatBufferBuilder, panelId: Int) = builder.addOffset(0, panelId, 0)
         fun addAREAM2(builder: FlatBufferBuilder, areaM2: Double) = builder.addDouble(1, areaM2, 0.0)
         fun addNORMALX(builder: FlatBufferBuilder, normalX: Double) = builder.addDouble(2, normalX, 0.0)
@@ -184,6 +238,25 @@ class PNLPanel : Table() {
         fun addINSTANTANEOUSRERADIATION(builder: FlatBufferBuilder, instantaneousReradiation: Boolean) = builder.addBoolean(10, instantaneousReradiation, true)
         fun addDRAGCOEFFICIENT(builder: FlatBufferBuilder, dragCoefficient: Double) = builder.addDouble(11, dragCoefficient, 0.0)
         fun addMATERIALNAME(builder: FlatBufferBuilder, materialName: Int) = builder.addOffset(12, materialName, 0)
+        fun addPRESSURECENTERM(builder: FlatBufferBuilder, pressureCenterM: Int) = builder.addOffset(13, pressureCenterM, 0)
+        fun createPressureCenterMVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPressureCenterMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addTRIANGLEVERTICESM(builder: FlatBufferBuilder, triangleVerticesM: Int) = builder.addOffset(14, triangleVerticesM, 0)
+        fun createTriangleVerticesMVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTriangleVerticesMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addLIFTCOEFFICIENT(builder: FlatBufferBuilder, liftCoefficient: Double) = builder.addDouble(15, liftCoefficient, 0.0)
         fun endPNLPanel(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

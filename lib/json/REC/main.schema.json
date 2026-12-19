@@ -1019,7 +1019,11 @@
     },
     "pcfGravitySelection" : {
       "type" : "string",
-      "enum": ["INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F"]
+      "enum": ["INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F", "GRGM1200B", "GL1500E"]
+    },
+    "pcfMagneticFieldFamily" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DIPOLE", "IGRF13", "IGRF14", "WMM2020", "WMM2025"]
     },
     "pcfAtmosphereFamily" : {
       "type" : "string",
@@ -1035,7 +1039,7 @@
     },
     "pcfRadiationPressureFamily" : {
       "type" : "string",
-      "enum": ["CANNONBALL", "GNSS_BOX_WING", "NONE"]
+      "enum": ["CANNONBALL", "GNSS_BOX_WING", "NONE", "FLAT_PANELS"]
     },
     "pcfEarthRadiationModel" : {
       "type" : "string",
@@ -20332,9 +20336,42 @@
         "KP_INDEX" : {
                 "type" : "number",
                 "description" : "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              },
+        "SOLAR_INDICES" : {
+                "$ref" : "#/definitions/PCFSolarIndices",
+                "description" : "Additional solar and storm indices held constant for a design study.\nF107 and F107_AVERAGE above supply the F10 pair. No time lags apply\nto constant inputs. Absent for weather supplied as daily records."
               }
       },
       "required" : ["EPOCH"],
+      "additionalProperties" : false
+    },
+    "PCFSolarIndices" : {
+      "type" : "object",
+      "description" : "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+      "properties" : {
+        "S10" : {
+                "type" : "number"
+              },
+        "S10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "M10" : {
+                "type" : "number"
+              },
+        "M10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "Y10" : {
+                "type" : "number"
+              },
+        "Y10_CENTRED_81" : {
+                "type" : "number"
+              },
+        "DTC_K" : {
+                "type" : "number",
+                "description" : "Dst-derived exospheric temperature correction, kelvin."
+              }
+      },
       "additionalProperties" : false
     },
     "PCFEcom2" : {
@@ -20620,6 +20657,18 @@
         "THIRD_BODY_MAXIMUM_ORDER" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 65535,
                 "description" : "Highest order of that field; dimensionless. Default 0."
+              },
+        "THIRD_BODY_GRAVITY_CHOICE" : {
+                "$ref" : "#/definitions/pcfGravitySelection",
+                "description" : "Field for the harmonic third body identified above. INFER_FLAGS\nretains the provider's field for that body. This choice does not\nenable third-body gravity or change the central body's gravity."
+              },
+        "THIRD_BODY_HARMONIC_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Apply harmonics at or below this spacecraft distance from the centre\nof that third body, metres. Above it use only the point mass. Zero\nmeans no distance limit."
+              },
+        "MAGNETIC_FIELD_MODEL" : {
+                "$ref" : "#/definitions/pcfMagneticFieldFamily",
+                "description" : "Central-body field used for magnetic torques. UNSPECIFIED leaves the\nfield to the attitude provider. This does not enable a torque."
               }
       },
       "required" : ["EPHEMERIS_SOURCE"],
@@ -54966,6 +55015,37 @@
         "MATERIAL_NAME" : {
                 "type" : "string",
                 "description" : "Material name, for traceability back to a materials table."
+              },
+        "PRESSURE_CENTER_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Pressure center relative to the spacecraft center of mass, XYZ in\nBODY_FRAME, metres. Exactly three finite values when present. Absent\nmeans the triangle centroid if the vertices are supplied, otherwise\nunknown. A zero moment arm must be stated explicitly."
+              },
+        "TRIANGLE_VERTICES_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "One triangle of the physical surface mesh. Nine finite values, XYZ\nper vertex, in BODY_FRAME relative to the center of mass, metres.\nWinding follows the right-hand rule about the outward normal. If\nsupplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent\nfor a plate described only by its area, normal and pressure center."
+              },
+        "LIFT_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PNLMeshGeneration" : {
+      "type" : "object",
+      "description" : "Parameters for estimating an exterior panel model from a source mesh.\nCounts are dimensionless. A producer records the settings it used so\nthe result can be reproduced independently of the display geometry.",
+      "properties" : {
+        "RAY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of exterior sampling rays. Positive, default 4096."
+              },
+        "CLUSTER_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Target number of representative surface patches. Positive, default\n64. There may be fewer when too few distinct surfaces are visible."
+              },
+        "ITERATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Maximum number of cluster refinement passes. Positive, default 8."
               }
       },
       "additionalProperties" : false
@@ -55009,6 +55089,18 @@
         "SOURCE" : {
                 "type" : "string",
                 "description" : "Provenance of the geometry and the optical coefficients."
+              },
+        "SOURCE_CENTER_OF_MASS_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "XYZ location of the spacecraft center of mass relative to the source\nmesh origin, along BODY_FRAME axes, metres. Exactly three finite\nnumbers when known. Absent on input asks a mesh processor to estimate\nthe center, which must then be identified as an estimate below."
+              },
+        "CENTER_OF_MASS_ESTIMATED" : {
+                "type" : "boolean",
+                "description" : "True for a geometrically estimated source center. Default false.\nMeaningful only when SOURCE_CENTER_OF_MASS_M is present."
+              },
+        "MESH_GENERATION" : {
+                "$ref" : "#/definitions/PNLMeshGeneration",
+                "description" : "Optional exterior sampling controls. Absent for an explicit list of\nsurfaces or a direct, unsimplified triangle import."
               }
       },
       "required" : ["OBJECT_ID"],

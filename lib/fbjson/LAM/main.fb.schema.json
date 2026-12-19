@@ -5168,7 +5168,9 @@
         "EGM2008",
         "EGM96",
         "GRGM660PRIM",
-        "MRO120F"
+        "MRO120F",
+        "GRGM1200B",
+        "GL1500E"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -5190,6 +5192,46 @@
         "MRO120F": {
           "value": 8,
           "description": "MRO120F (Konopliv et al. 2020, Geophys. Res. Lett. 47, doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of its PDS label."
+        },
+        "GRGM1200B": {
+          "value": 9,
+          "description": "GRAIL fields for the Moon, in lunar principal axes. The selected field uses its own coefficients, GM and reference radius ($SHC)."
+        },
+        "GL1500E": {
+          "value": 10
+        }
+      }
+    },
+    "pcfMagneticFieldFamily": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DIPOLE",
+        "IGRF13",
+        "IGRF14",
+        "WMM2020",
+        "WMM2025"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DIPOLE": {
+          "value": 1
+        },
+        "IGRF13": {
+          "value": 2
+        },
+        "IGRF14": {
+          "value": 3
+        },
+        "WMM2020": {
+          "value": 4
+        },
+        "WMM2025": {
+          "value": 5
         }
       }
     },
@@ -5268,7 +5310,8 @@
       "enum": [
         "CANNONBALL",
         "GNSS_BOX_WING",
-        "NONE"
+        "NONE",
+        "FLAT_PANELS"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -20409,11 +20452,52 @@
           "description": "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "3"
+        },
+        "SOLAR_INDICES": {
+          "$ref": "#/definitions/PCFSolarIndices",
+          "description": "Additional solar and storm indices held constant for a design study.\nF107 and F107_AVERAGE above supply the F10 pair. No time lags apply\nto constant inputs. Absent for weather supplied as daily records.",
+          "x-flatbuffer-type": "PCFSolarIndices"
         }
       },
       "required": [
         "EPOCH"
       ],
+      "additionalProperties": false
+    },
+    "PCFSolarIndices": {
+      "type": "object",
+      "description": "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+      "properties": {
+        "S10": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "S10_CENTRED_81": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "M10": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "M10_CENTRED_81": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "Y10": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "Y10_CENTRED_81": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "DTC_K": {
+          "type": "number",
+          "description": "Dst-derived exospheric temperature correction, kelvin.",
+          "x-flatbuffer-type": "double"
+        }
+      },
       "additionalProperties": false
     },
     "PCFEcom2": {
@@ -20634,6 +20718,13 @@
             "MRO120F": {
               "value": 8,
               "description": "MRO120F (Konopliv et al. 2020, Geophys. Res. Lett. 47, doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of its PDS label."
+            },
+            "GRGM1200B": {
+              "value": 9,
+              "description": "GRAIL fields for the Moon, in lunar principal axes. The selected field uses its own coefficients, GM and reference radius ($SHC)."
+            },
+            "GL1500E": {
+              "value": 10
             }
           },
           "x-flatbuffer-default": "INFER_FLAGS"
@@ -21106,6 +21197,73 @@
           "description": "Highest order of that field; dimensionless. Default 0.",
           "x-flatbuffer-type": "ushort",
           "x-flatbuffer-default": "0"
+        },
+        "THIRD_BODY_GRAVITY_CHOICE": {
+          "$ref": "#/definitions/pcfGravitySelection",
+          "description": "Field for the harmonic third body identified above. INFER_FLAGS\nretains the provider's field for that body. This choice does not\nenable third-body gravity or change the central body's gravity.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "INFER_FLAGS": {
+              "value": 0
+            },
+            "SPHERICAL_HARMONICS": {
+              "value": 4
+            },
+            "EGM96": {
+              "value": 6,
+              "description": "NGA EGM96 (Lemoine et al. 1998, NASA/TP-1998-206861), tide-free."
+            },
+            "GRGM660PRIM": {
+              "value": 7,
+              "description": "GRGM660PRIM (Lemoine et al. 2013, J. Geophys. Res. Planets 118), the Moon's field, in the Moon's principal-axis frame."
+            },
+            "MRO120F": {
+              "value": 8,
+              "description": "MRO120F (Konopliv et al. 2020, Geophys. Res. Lett. 47, doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of its PDS label."
+            },
+            "GRGM1200B": {
+              "value": 9,
+              "description": "GRAIL fields for the Moon, in lunar principal axes. The selected field uses its own coefficients, GM and reference radius ($SHC)."
+            },
+            "GL1500E": {
+              "value": 10
+            }
+          },
+          "x-flatbuffer-default": "INFER_FLAGS"
+        },
+        "THIRD_BODY_HARMONIC_RADIUS_M": {
+          "type": "number",
+          "description": "Apply harmonics at or below this spacecraft distance from the centre\nof that third body, metres. Above it use only the point mass. Zero\nmeans no distance limit.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "MAGNETIC_FIELD_MODEL": {
+          "$ref": "#/definitions/pcfMagneticFieldFamily",
+          "description": "Central-body field used for magnetic torques. UNSPECIFIED leaves the\nfield to the attitude provider. This does not enable a torque.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DIPOLE": {
+              "value": 1
+            },
+            "IGRF13": {
+              "value": 2
+            },
+            "IGRF14": {
+              "value": 3
+            },
+            "WMM2020": {
+              "value": 4
+            },
+            "WMM2025": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "required": [

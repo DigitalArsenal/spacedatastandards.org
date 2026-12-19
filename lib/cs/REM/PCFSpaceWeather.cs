@@ -30,28 +30,35 @@ public struct PCFSpaceWeather : IFlatbufferObject
   /// Conventional three-hour Kp index value, dimensionless (not an
   /// acceleration). Default 3.
   public double KP_INDEX { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)3.0; } }
+  /// Additional solar and storm indices held constant for a design study.
+  /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+  /// to constant inputs. Absent for weather supplied as daily records.
+  public PCFSolarIndices? SOLAR_INDICES { get { int o = __p.__offset(14); return o != 0 ? (PCFSolarIndices?)(new PCFSolarIndices()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<PCFSpaceWeather> CreatePCFSpaceWeather(FlatBufferBuilder builder,
       Offset<TIMInstant> EPOCHOffset = default(Offset<TIMInstant>),
       double F107 = 150.0,
       double F107_AVERAGE = 150.0,
       double AP_INDEX = 15.0,
-      double KP_INDEX = 3.0) {
-    builder.StartTable(5);
+      double KP_INDEX = 3.0,
+      Offset<PCFSolarIndices> SOLAR_INDICESOffset = default(Offset<PCFSolarIndices>)) {
+    builder.StartTable(6);
     PCFSpaceWeather.AddKP_INDEX(builder, KP_INDEX);
     PCFSpaceWeather.AddAP_INDEX(builder, AP_INDEX);
     PCFSpaceWeather.AddF107_AVERAGE(builder, F107_AVERAGE);
     PCFSpaceWeather.AddF107(builder, F107);
+    PCFSpaceWeather.AddSOLAR_INDICES(builder, SOLAR_INDICESOffset);
     PCFSpaceWeather.AddEPOCH(builder, EPOCHOffset);
     return PCFSpaceWeather.EndPCFSpaceWeather(builder);
   }
 
-  public static void StartPCFSpaceWeather(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartPCFSpaceWeather(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddEPOCH(FlatBufferBuilder builder, Offset<TIMInstant> EPOCHOffset) { builder.AddOffset(0, EPOCHOffset.Value, 0); }
   public static void AddF107(FlatBufferBuilder builder, double F107) { builder.AddDouble(1, F107, 150.0); }
   public static void AddF107_AVERAGE(FlatBufferBuilder builder, double F107_AVERAGE) { builder.AddDouble(2, F107_AVERAGE, 150.0); }
   public static void AddAP_INDEX(FlatBufferBuilder builder, double AP_INDEX) { builder.AddDouble(3, AP_INDEX, 15.0); }
   public static void AddKP_INDEX(FlatBufferBuilder builder, double KP_INDEX) { builder.AddDouble(4, KP_INDEX, 3.0); }
+  public static void AddSOLAR_INDICES(FlatBufferBuilder builder, Offset<PCFSolarIndices> SOLAR_INDICESOffset) { builder.AddOffset(5, SOLAR_INDICESOffset.Value, 0); }
   public static Offset<PCFSpaceWeather> EndPCFSpaceWeather(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // EPOCH
@@ -68,17 +75,20 @@ public struct PCFSpaceWeather : IFlatbufferObject
     _o.F107_AVERAGE = this.F107_AVERAGE;
     _o.AP_INDEX = this.AP_INDEX;
     _o.KP_INDEX = this.KP_INDEX;
+    _o.SOLAR_INDICES = this.SOLAR_INDICES.HasValue ? this.SOLAR_INDICES.Value.UnPack() : null;
   }
   public static Offset<PCFSpaceWeather> Pack(FlatBufferBuilder builder, PCFSpaceWeatherT _o) {
     if (_o == null) return default(Offset<PCFSpaceWeather>);
     var _EPOCH = _o.EPOCH == null ? default(Offset<TIMInstant>) : TIMInstant.Pack(builder, _o.EPOCH);
+    var _SOLAR_INDICES = _o.SOLAR_INDICES == null ? default(Offset<PCFSolarIndices>) : PCFSolarIndices.Pack(builder, _o.SOLAR_INDICES);
     return CreatePCFSpaceWeather(
       builder,
       _EPOCH,
       _o.F107,
       _o.F107_AVERAGE,
       _o.AP_INDEX,
-      _o.KP_INDEX);
+      _o.KP_INDEX,
+      _SOLAR_INDICES);
   }
 }
 
@@ -89,6 +99,7 @@ public class PCFSpaceWeatherT
   public double F107_AVERAGE { get; set; }
   public double AP_INDEX { get; set; }
   public double KP_INDEX { get; set; }
+  public PCFSolarIndicesT SOLAR_INDICES { get; set; }
 
   public PCFSpaceWeatherT() {
     this.EPOCH = null;
@@ -96,6 +107,7 @@ public class PCFSpaceWeatherT
     this.F107_AVERAGE = 150.0;
     this.AP_INDEX = 15.0;
     this.KP_INDEX = 3.0;
+    this.SOLAR_INDICES = null;
   }
 }
 
@@ -110,6 +122,7 @@ static public class PCFSpaceWeatherVerify
       && verifier.VerifyField(tablePos, 8 /*F107_AVERAGE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 10 /*AP_INDEX*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*KP_INDEX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyTable(tablePos, 14 /*SOLAR_INDICES*/, PCFSolarIndicesVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

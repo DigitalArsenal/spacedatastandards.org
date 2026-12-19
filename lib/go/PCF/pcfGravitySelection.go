@@ -22,6 +22,10 @@ const (
 	/// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
 	/// its PDS label.
 	pcfGravitySelectionMRO120F             pcfGravitySelection = 8
+	/// GRAIL fields for the Moon, in lunar principal axes. The selected
+	/// field uses its own coefficients, GM and reference radius ($SHC).
+	pcfGravitySelectionGRGM1200B           pcfGravitySelection = 9
+	pcfGravitySelectionGL1500E             pcfGravitySelection = 10
 )
 
 var EnumNamespcfGravitySelection = map[pcfGravitySelection]string{
@@ -34,6 +38,8 @@ var EnumNamespcfGravitySelection = map[pcfGravitySelection]string{
 	pcfGravitySelectionEGM96:               "EGM96",
 	pcfGravitySelectionGRGM660PRIM:         "GRGM660PRIM",
 	pcfGravitySelectionMRO120F:             "MRO120F",
+	pcfGravitySelectionGRGM1200B:           "GRGM1200B",
+	pcfGravitySelectionGL1500E:             "GL1500E",
 }
 
 var EnumValuespcfGravitySelection = map[string]pcfGravitySelection{
@@ -46,6 +52,8 @@ var EnumValuespcfGravitySelection = map[string]pcfGravitySelection{
 	"EGM96":               pcfGravitySelectionEGM96,
 	"GRGM660PRIM":         pcfGravitySelectionGRGM660PRIM,
 	"MRO120F":             pcfGravitySelectionMRO120F,
+	"GRGM1200B":           pcfGravitySelectionGRGM1200B,
+	"GL1500E":             pcfGravitySelectionGL1500E,
 }
 
 func (v pcfGravitySelection) String() string {

@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { PCFSolarIndices, PCFSolarIndicesT } from './PCFSolarIndices.js';
 import { TIMInstant, TIMInstantT } from './TIMInstant.js';
 /**
  * Instantaneous space weather, held for an arc when WEATHER_SOURCE selects it.
@@ -32,14 +33,20 @@ export declare class PCFSpaceWeather implements flatbuffers.IUnpackableObject<PC
      * acceleration). Default 3.
      */
     KP_INDEX(): number;
+    /**
+     * Additional solar and storm indices held constant for a design study.
+     * F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+     * to constant inputs. Absent for weather supplied as daily records.
+     */
+    SOLAR_INDICES(obj?: PCFSolarIndices): PCFSolarIndices | null;
     static startPCFSpaceWeather(builder: flatbuffers.Builder): void;
     static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
     static addF107(builder: flatbuffers.Builder, F107: number): void;
     static addF107Average(builder: flatbuffers.Builder, F107_AVERAGE: number): void;
     static addApIndex(builder: flatbuffers.Builder, AP_INDEX: number): void;
     static addKpIndex(builder: flatbuffers.Builder, KP_INDEX: number): void;
+    static addSolarIndices(builder: flatbuffers.Builder, SOLAR_INDICESOffset: flatbuffers.Offset): void;
     static endPCFSpaceWeather(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPCFSpaceWeather(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset, F107: number, F107_AVERAGE: number, AP_INDEX: number, KP_INDEX: number): flatbuffers.Offset;
     unpack(): PCFSpaceWeatherT;
     unpackTo(_o: PCFSpaceWeatherT): void;
 }
@@ -49,7 +56,8 @@ export declare class PCFSpaceWeatherT implements flatbuffers.IGeneratedObject {
     F107_AVERAGE: number;
     AP_INDEX: number;
     KP_INDEX: number;
-    constructor(EPOCH?: TIMInstantT | null, F107?: number, F107_AVERAGE?: number, AP_INDEX?: number, KP_INDEX?: number);
+    SOLAR_INDICES: PCFSolarIndicesT | null;
+    constructor(EPOCH?: TIMInstantT | null, F107?: number, F107_AVERAGE?: number, AP_INDEX?: number, KP_INDEX?: number, SOLAR_INDICES?: PCFSolarIndicesT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PCFSpaceWeather.d.ts.map

@@ -278,6 +278,23 @@ public final class PCFForceModel extends com.google.flatbuffers.Table {
    * Highest order of that field; dimensionless. Default 0.
    */
   public int THIRD_BODY_MAXIMUM_ORDER() { int o = __offset(104); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * Field for the harmonic third body identified above. INFER_FLAGS
+   * retains the provider's field for that body. This choice does not
+   * enable third-body gravity or change the central body's gravity.
+   */
+  public int THIRD_BODY_GRAVITY_CHOICE() { int o = __offset(106); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Apply harmonics at or below this spacecraft distance from the centre
+   * of that third body, metres. Above it use only the point mass. Zero
+   * means no distance limit.
+   */
+  public double THIRD_BODY_HARMONIC_RADIUS_M() { int o = __offset(108); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Central-body field used for magnetic torques. UNSPECIFIED leaves the
+   * field to the attitude provider. This does not enable a torque.
+   */
+  public int MAGNETIC_FIELD_MODEL() { int o = __offset(110); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createPCFForceModel(FlatBufferBuilder builder,
       int GRAVITY_CHOICE,
@@ -330,8 +347,12 @@ public final class PCFForceModel extends com.google.flatbuffers.Table {
       boolean HAS_DENSITY_CORRECTION_RELAXATION_HOURS,
       int NEUTRAL_WIND,
       int THIRD_BODY_MAXIMUM_DEGREE,
-      int THIRD_BODY_MAXIMUM_ORDER) {
-    builder.startTable(51);
+      int THIRD_BODY_MAXIMUM_ORDER,
+      int THIRD_BODY_GRAVITY_CHOICE,
+      double THIRD_BODY_HARMONIC_RADIUS_M,
+      int MAGNETIC_FIELD_MODEL) {
+    builder.startTable(54);
+    PCFForceModel.addThirdBodyHarmonicRadiusM(builder, THIRD_BODY_HARMONIC_RADIUS_M);
     PCFForceModel.addDensityCorrectionRelaxationHours(builder, DENSITY_CORRECTION_RELAXATION_HOURS);
     PCFForceModel.addEarthRadiationAreaOverMassM2Kg(builder, EARTH_RADIATION_AREA_OVER_MASS_M2_KG);
     PCFForceModel.addEarthRadiationResolutionDeg(builder, EARTH_RADIATION_RESOLUTION_DEG);
@@ -354,6 +375,8 @@ public final class PCFForceModel extends com.google.flatbuffers.Table {
     PCFForceModel.addMaximumTesseralDegree(builder, MAXIMUM_TESSERAL_DEGREE);
     PCFForceModel.addMaximumOrder(builder, MAXIMUM_ORDER);
     PCFForceModel.addMaximumDegree(builder, MAXIMUM_DEGREE);
+    PCFForceModel.addMagneticFieldModel(builder, MAGNETIC_FIELD_MODEL);
+    PCFForceModel.addThirdBodyGravityChoice(builder, THIRD_BODY_GRAVITY_CHOICE);
     PCFForceModel.addNeutralWind(builder, NEUTRAL_WIND);
     PCFForceModel.addHasDensityCorrectionRelaxationHours(builder, HAS_DENSITY_CORRECTION_RELAXATION_HOURS);
     PCFForceModel.addDensityCorrection(builder, DENSITY_CORRECTION);
@@ -386,7 +409,7 @@ public final class PCFForceModel extends com.google.flatbuffers.Table {
     return PCFForceModel.endPCFForceModel(builder);
   }
 
-  public static void startPCFForceModel(FlatBufferBuilder builder) { builder.startTable(51); }
+  public static void startPCFForceModel(FlatBufferBuilder builder) { builder.startTable(54); }
   public static void addGravityChoice(FlatBufferBuilder builder, int GRAVITY_CHOICE) { builder.addByte(0, (byte) GRAVITY_CHOICE, (byte) 0); }
   public static void addEnablePointMass(FlatBufferBuilder builder, boolean ENABLE_POINT_MASS) { builder.addBoolean(1, ENABLE_POINT_MASS, true); }
   public static void addGravitationalParameter(FlatBufferBuilder builder, double GRAVITATIONAL_PARAMETER) { builder.addDouble(2, GRAVITATIONAL_PARAMETER, 0.0); }
@@ -440,6 +463,9 @@ public final class PCFForceModel extends com.google.flatbuffers.Table {
   public static void addNeutralWind(FlatBufferBuilder builder, int NEUTRAL_WIND) { builder.addByte(48, (byte) NEUTRAL_WIND, (byte) 0); }
   public static void addThirdBodyMaximumDegree(FlatBufferBuilder builder, int THIRD_BODY_MAXIMUM_DEGREE) { builder.addShort(49, (short) THIRD_BODY_MAXIMUM_DEGREE, (short) 0); }
   public static void addThirdBodyMaximumOrder(FlatBufferBuilder builder, int THIRD_BODY_MAXIMUM_ORDER) { builder.addShort(50, (short) THIRD_BODY_MAXIMUM_ORDER, (short) 0); }
+  public static void addThirdBodyGravityChoice(FlatBufferBuilder builder, int THIRD_BODY_GRAVITY_CHOICE) { builder.addByte(51, (byte) THIRD_BODY_GRAVITY_CHOICE, (byte) 0); }
+  public static void addThirdBodyHarmonicRadiusM(FlatBufferBuilder builder, double THIRD_BODY_HARMONIC_RADIUS_M) { builder.addDouble(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0); }
+  public static void addMagneticFieldModel(FlatBufferBuilder builder, int MAGNETIC_FIELD_MODEL) { builder.addByte(53, (byte) MAGNETIC_FIELD_MODEL, (byte) 0); }
   public static int endPCFForceModel(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 46);  // EPHEMERIS_SOURCE

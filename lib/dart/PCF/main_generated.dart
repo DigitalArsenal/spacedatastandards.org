@@ -672,7 +672,9 @@ enum pcfGravitySelection {
   EGM2008(5),
   EGM96(6),
   GRGM660PRIM(7),
-  MRO120F(8);
+  MRO120F(8),
+  GRGM1200B(9),
+  GL1500E(10);
 
   final int value;
   const pcfGravitySelection(this.value);
@@ -688,6 +690,8 @@ enum pcfGravitySelection {
       case 6: return pcfGravitySelection.EGM96;
       case 7: return pcfGravitySelection.GRGM660PRIM;
       case 8: return pcfGravitySelection.MRO120F;
+      case 9: return pcfGravitySelection.GRGM1200B;
+      case 10: return pcfGravitySelection.GL1500E;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -696,7 +700,7 @@ enum pcfGravitySelection {
       value == null ? null : pcfGravitySelection.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 10;
   static const fb.Reader<pcfGravitySelection> reader = _pcfGravitySelectionReader();
 }
 
@@ -709,6 +713,50 @@ class _pcfGravitySelectionReader extends fb.Reader<pcfGravitySelection> {
   @override
   pcfGravitySelection read(fb.BufferContext bc, int offset) =>
       pcfGravitySelection.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Main magnetic field of the central body for a coupled attitude model.
+///  IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+enum pcfMagneticFieldFamily {
+  UNSPECIFIED(0),
+  DIPOLE(1),
+  IGRF13(2),
+  IGRF14(3),
+  WMM2020(4),
+  WMM2025(5);
+
+  final int value;
+  const pcfMagneticFieldFamily(this.value);
+
+  factory pcfMagneticFieldFamily.fromValue(int value) {
+    switch (value) {
+      case 0: return pcfMagneticFieldFamily.UNSPECIFIED;
+      case 1: return pcfMagneticFieldFamily.DIPOLE;
+      case 2: return pcfMagneticFieldFamily.IGRF13;
+      case 3: return pcfMagneticFieldFamily.IGRF14;
+      case 4: return pcfMagneticFieldFamily.WMM2020;
+      case 5: return pcfMagneticFieldFamily.WMM2025;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pcfMagneticFieldFamily? _createOrNull(int? value) =>
+      value == null ? null : pcfMagneticFieldFamily.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<pcfMagneticFieldFamily> reader = _pcfMagneticFieldFamilyReader();
+}
+
+class _pcfMagneticFieldFamilyReader extends fb.Reader<pcfMagneticFieldFamily> {
+  const _pcfMagneticFieldFamilyReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pcfMagneticFieldFamily read(fb.BufferContext bc, int offset) =>
+      pcfMagneticFieldFamily.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 enum pcfAtmosphereFamily {
@@ -849,10 +897,14 @@ class _pcfRelativityTermsReader extends fb.Reader<pcfRelativityTerms> {
 ///  spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 ///  Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 ///  under nominal yaw steering, with the mass INITIAL_MASS_KG.
+///  FLAT_PANELS resolves radiation pressure on the individual surfaces
+///  of a $PNL model using their areas, normals and optical coefficients.
+///  It requires the panel model and its orientation at the evaluation time.
 enum pcfRadiationPressureFamily {
   CANNONBALL(0),
   GNSS_BOX_WING(1),
-  NONE(2);
+  NONE(2),
+  FLAT_PANELS(3);
 
   final int value;
   const pcfRadiationPressureFamily(this.value);
@@ -862,6 +914,7 @@ enum pcfRadiationPressureFamily {
       case 0: return pcfRadiationPressureFamily.CANNONBALL;
       case 1: return pcfRadiationPressureFamily.GNSS_BOX_WING;
       case 2: return pcfRadiationPressureFamily.NONE;
+      case 3: return pcfRadiationPressureFamily.FLAT_PANELS;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -870,7 +923,7 @@ enum pcfRadiationPressureFamily {
       value == null ? null : pcfRadiationPressureFamily.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 3;
   static const fb.Reader<pcfRadiationPressureFamily> reader = _pcfRadiationPressureFamilyReader();
 }
 
@@ -1926,10 +1979,15 @@ class PCFSpaceWeather {
   ///  acceleration). Default 3.
   double get KP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 3.0);
   double get kpIndex => KP_INDEX;
+  ///  Additional solar and storm indices held constant for a design study.
+  ///  F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+  ///  to constant inputs. Absent for weather supplied as daily records.
+  PCFSolarIndices? get SOLAR_INDICES => PCFSolarIndices.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  PCFSolarIndices? get solarIndices => SOLAR_INDICES;
 
   @override
   String toString() {
-    return 'PCFSpaceWeather{EPOCH: ${EPOCH}, F107: ${F107}, f107Average: ${f107Average}, apIndex: ${apIndex}, kpIndex: ${kpIndex}}';
+    return 'PCFSpaceWeather{EPOCH: ${EPOCH}, F107: ${F107}, f107Average: ${f107Average}, apIndex: ${apIndex}, kpIndex: ${kpIndex}, solarIndices: ${solarIndices}}';
   }
 }
 
@@ -1947,7 +2005,7 @@ class PCFSpaceWeatherBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
   }
 
   int addEpochOffset(int? offset) {
@@ -1970,6 +2028,10 @@ class PCFSpaceWeatherBuilder {
     fbBuilder.addFloat64(4, KP_INDEX);
     return fbBuilder.offset;
   }
+  int addSolarIndicesOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1982,6 +2044,7 @@ class PCFSpaceWeatherObjectBuilder extends fb.ObjectBuilder {
   final double? _F107_AVERAGE;
   final double? _AP_INDEX;
   final double? _KP_INDEX;
+  final PCFSolarIndicesObjectBuilder? _SOLAR_INDICES;
 
   PCFSpaceWeatherObjectBuilder({
     TIMInstantObjectBuilder? EPOCH,
@@ -1992,23 +2055,165 @@ class PCFSpaceWeatherObjectBuilder extends fb.ObjectBuilder {
     double? apIndex,
     double? KP_INDEX,
     double? kpIndex,
+    PCFSolarIndicesObjectBuilder? SOLAR_INDICES,
+    PCFSolarIndicesObjectBuilder? solarIndices,
   })
       : _EPOCH = EPOCH,
         _F107 = F107,
         _F107_AVERAGE = f107Average ?? F107_AVERAGE,
         _AP_INDEX = apIndex ?? AP_INDEX,
-        _KP_INDEX = kpIndex ?? KP_INDEX;
+        _KP_INDEX = kpIndex ?? KP_INDEX,
+        _SOLAR_INDICES = solarIndices ?? SOLAR_INDICES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? EPOCHOffset = _EPOCH?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(5);
+    final int? SOLAR_INDICESOffset = _SOLAR_INDICES?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(6);
     fbBuilder.addOffset(0, EPOCHOffset);
     fbBuilder.addFloat64(1, _F107);
     fbBuilder.addFloat64(2, _F107_AVERAGE);
     fbBuilder.addFloat64(3, _AP_INDEX);
     fbBuilder.addFloat64(4, _KP_INDEX);
+    fbBuilder.addOffset(5, SOLAR_INDICESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Constant study inputs in SFU and their centered 81-day averages. These
+///  apply to a complete, constant design case. Each index defaults to zero.
+///  Omit SOLAR_INDICES when those inputs are unavailable.
+class PCFSolarIndices {
+  PCFSolarIndices._(this._bc, this._bcOffset);
+  factory PCFSolarIndices(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PCFSolarIndices> reader = _PCFSolarIndicesReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get S10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get S10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get s10Centred81 => S10_CENTRED_81;
+  double get M10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get M10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get m10Centred81 => M10_CENTRED_81;
+  double get Y10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get Y10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get y10Centred81 => Y10_CENTRED_81;
+  ///  Dst-derived exospheric temperature correction, kelvin.
+  double get DTC_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get dtcK => DTC_K;
+
+  @override
+  String toString() {
+    return 'PCFSolarIndices{S10: ${S10}, s10Centred81: ${s10Centred81}, M10: ${M10}, m10Centred81: ${m10Centred81}, Y10: ${Y10}, y10Centred81: ${y10Centred81}, dtcK: ${dtcK}}';
+  }
+}
+
+class _PCFSolarIndicesReader extends fb.TableReader<PCFSolarIndices> {
+  const _PCFSolarIndicesReader();
+
+  @override
+  PCFSolarIndices createObject(fb.BufferContext bc, int offset) =>
+    PCFSolarIndices._(bc, offset);
+}
+
+class PCFSolarIndicesBuilder {
+  PCFSolarIndicesBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addS10(double? S10) {
+    fbBuilder.addFloat64(0, S10);
+    return fbBuilder.offset;
+  }
+  int addS10Centred81(double? S10_CENTRED_81) {
+    fbBuilder.addFloat64(1, S10_CENTRED_81);
+    return fbBuilder.offset;
+  }
+  int addM10(double? M10) {
+    fbBuilder.addFloat64(2, M10);
+    return fbBuilder.offset;
+  }
+  int addM10Centred81(double? M10_CENTRED_81) {
+    fbBuilder.addFloat64(3, M10_CENTRED_81);
+    return fbBuilder.offset;
+  }
+  int addY10(double? Y10) {
+    fbBuilder.addFloat64(4, Y10);
+    return fbBuilder.offset;
+  }
+  int addY10Centred81(double? Y10_CENTRED_81) {
+    fbBuilder.addFloat64(5, Y10_CENTRED_81);
+    return fbBuilder.offset;
+  }
+  int addDtcK(double? DTC_K) {
+    fbBuilder.addFloat64(6, DTC_K);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PCFSolarIndicesObjectBuilder extends fb.ObjectBuilder {
+  final double? _S10;
+  final double? _S10_CENTRED_81;
+  final double? _M10;
+  final double? _M10_CENTRED_81;
+  final double? _Y10;
+  final double? _Y10_CENTRED_81;
+  final double? _DTC_K;
+
+  PCFSolarIndicesObjectBuilder({
+    double? S10,
+    double? S10_CENTRED_81,
+    double? s10Centred81,
+    double? M10,
+    double? M10_CENTRED_81,
+    double? m10Centred81,
+    double? Y10,
+    double? Y10_CENTRED_81,
+    double? y10Centred81,
+    double? DTC_K,
+    double? dtcK,
+  })
+      : _S10 = S10,
+        _S10_CENTRED_81 = s10Centred81 ?? S10_CENTRED_81,
+        _M10 = M10,
+        _M10_CENTRED_81 = m10Centred81 ?? M10_CENTRED_81,
+        _Y10 = Y10,
+        _Y10_CENTRED_81 = y10Centred81 ?? Y10_CENTRED_81,
+        _DTC_K = dtcK ?? DTC_K;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(7);
+    fbBuilder.addFloat64(0, _S10);
+    fbBuilder.addFloat64(1, _S10_CENTRED_81);
+    fbBuilder.addFloat64(2, _M10);
+    fbBuilder.addFloat64(3, _M10_CENTRED_81);
+    fbBuilder.addFloat64(4, _Y10);
+    fbBuilder.addFloat64(5, _Y10_CENTRED_81);
+    fbBuilder.addFloat64(6, _DTC_K);
     return fbBuilder.endTable();
   }
 
@@ -2557,10 +2762,24 @@ class PCFForceModel {
   ///  Highest order of that field; dimensionless. Default 0.
   int get THIRD_BODY_MAXIMUM_ORDER => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 104, 0);
   int get thirdBodyMaximumOrder => THIRD_BODY_MAXIMUM_ORDER;
+  ///  Field for the harmonic third body identified above. INFER_FLAGS
+  ///  retains the provider's field for that body. This choice does not
+  ///  enable third-body gravity or change the central body's gravity.
+  pcfGravitySelection get THIRD_BODY_GRAVITY_CHOICE => pcfGravitySelection.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 106, 0));
+  pcfGravitySelection get thirdBodyGravityChoice => THIRD_BODY_GRAVITY_CHOICE;
+  ///  Apply harmonics at or below this spacecraft distance from the centre
+  ///  of that third body, metres. Above it use only the point mass. Zero
+  ///  means no distance limit.
+  double get THIRD_BODY_HARMONIC_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 108, 0.0);
+  double get thirdBodyHarmonicRadiusM => THIRD_BODY_HARMONIC_RADIUS_M;
+  ///  Central-body field used for magnetic torques. UNSPECIFIED leaves the
+  ///  field to the attitude provider. This does not enable a torque.
+  pcfMagneticFieldFamily get MAGNETIC_FIELD_MODEL => pcfMagneticFieldFamily.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 110, 0));
+  pcfMagneticFieldFamily get magneticFieldModel => MAGNETIC_FIELD_MODEL;
 
   @override
   String toString() {
-    return 'PCFForceModel{gravityChoice: ${gravityChoice}, enablePointMass: ${enablePointMass}, gravitationalParameter: ${gravitationalParameter}, enableJ2: ${enableJ2}, enableJ3: ${enableJ3}, enableJ4: ${enableJ4}, enableHigherZonals: ${enableHigherZonals}, maximumDegree: ${maximumDegree}, hasMaximumDegree: ${hasMaximumDegree}, maximumOrder: ${maximumOrder}, hasMaximumOrder: ${hasMaximumOrder}, enableThirdBody: ${enableThirdBody}, thirdBodyIds: ${thirdBodyIds}, enableSrp: ${enableSrp}, enableDrag: ${enableDrag}, initialMassKg: ${initialMassKg}, areaM2: ${areaM2}, reflectivityCoefficient: ${reflectivityCoefficient}, dragCoefficient: ${dragCoefficient}, atmosphereModel: ${atmosphereModel}, WEATHER: ${WEATHER}, ephemerisSource: ${ephemerisSource}, solidTides: ${solidTides}, RELATIVITY: ${RELATIVITY}, inTrackAccelerationMS2: ${inTrackAccelerationMS2}, hasInTrackAccelerationMS2: ${hasInTrackAccelerationMS2}, dragAreaOverMassRateM2KgS: ${dragAreaOverMassRateM2KgS}, hasDragAreaOverMassRateM2KgS: ${hasDragAreaOverMassRateM2KgS}, maximumTesseralDegree: ${maximumTesseralDegree}, hasMaximumTesseralDegree: ${hasMaximumTesseralDegree}, radiationPressureModel: ${radiationPressureModel}, gnssBlock: ${gnssBlock}, ECOM2: ${ECOM2}, earthRadiation: ${earthRadiation}, earthRadiationResolutionDeg: ${earthRadiationResolutionDeg}, earthRadiationAreaOverMassM2Kg: ${earthRadiationAreaOverMassM2Kg}, hasEarthRadiationAreaOverMassM2Kg: ${hasEarthRadiationAreaOverMassM2Kg}, oceanTides: ${oceanTides}, oceanTideMaximumDegree: ${oceanTideMaximumDegree}, oceanTideMaximumOrder: ${oceanTideMaximumOrder}, centralBodyNaifId: ${centralBodyNaifId}, ephemerisKind: ${ephemerisKind}, shadowModel: ${shadowModel}, weatherSource: ${weatherSource}, weatherExtension: ${weatherExtension}, densityCorrection: ${densityCorrection}, densityCorrectionRelaxationHours: ${densityCorrectionRelaxationHours}, hasDensityCorrectionRelaxationHours: ${hasDensityCorrectionRelaxationHours}, neutralWind: ${neutralWind}, thirdBodyMaximumDegree: ${thirdBodyMaximumDegree}, thirdBodyMaximumOrder: ${thirdBodyMaximumOrder}}';
+    return 'PCFForceModel{gravityChoice: ${gravityChoice}, enablePointMass: ${enablePointMass}, gravitationalParameter: ${gravitationalParameter}, enableJ2: ${enableJ2}, enableJ3: ${enableJ3}, enableJ4: ${enableJ4}, enableHigherZonals: ${enableHigherZonals}, maximumDegree: ${maximumDegree}, hasMaximumDegree: ${hasMaximumDegree}, maximumOrder: ${maximumOrder}, hasMaximumOrder: ${hasMaximumOrder}, enableThirdBody: ${enableThirdBody}, thirdBodyIds: ${thirdBodyIds}, enableSrp: ${enableSrp}, enableDrag: ${enableDrag}, initialMassKg: ${initialMassKg}, areaM2: ${areaM2}, reflectivityCoefficient: ${reflectivityCoefficient}, dragCoefficient: ${dragCoefficient}, atmosphereModel: ${atmosphereModel}, WEATHER: ${WEATHER}, ephemerisSource: ${ephemerisSource}, solidTides: ${solidTides}, RELATIVITY: ${RELATIVITY}, inTrackAccelerationMS2: ${inTrackAccelerationMS2}, hasInTrackAccelerationMS2: ${hasInTrackAccelerationMS2}, dragAreaOverMassRateM2KgS: ${dragAreaOverMassRateM2KgS}, hasDragAreaOverMassRateM2KgS: ${hasDragAreaOverMassRateM2KgS}, maximumTesseralDegree: ${maximumTesseralDegree}, hasMaximumTesseralDegree: ${hasMaximumTesseralDegree}, radiationPressureModel: ${radiationPressureModel}, gnssBlock: ${gnssBlock}, ECOM2: ${ECOM2}, earthRadiation: ${earthRadiation}, earthRadiationResolutionDeg: ${earthRadiationResolutionDeg}, earthRadiationAreaOverMassM2Kg: ${earthRadiationAreaOverMassM2Kg}, hasEarthRadiationAreaOverMassM2Kg: ${hasEarthRadiationAreaOverMassM2Kg}, oceanTides: ${oceanTides}, oceanTideMaximumDegree: ${oceanTideMaximumDegree}, oceanTideMaximumOrder: ${oceanTideMaximumOrder}, centralBodyNaifId: ${centralBodyNaifId}, ephemerisKind: ${ephemerisKind}, shadowModel: ${shadowModel}, weatherSource: ${weatherSource}, weatherExtension: ${weatherExtension}, densityCorrection: ${densityCorrection}, densityCorrectionRelaxationHours: ${densityCorrectionRelaxationHours}, hasDensityCorrectionRelaxationHours: ${hasDensityCorrectionRelaxationHours}, neutralWind: ${neutralWind}, thirdBodyMaximumDegree: ${thirdBodyMaximumDegree}, thirdBodyMaximumOrder: ${thirdBodyMaximumOrder}, thirdBodyGravityChoice: ${thirdBodyGravityChoice}, thirdBodyHarmonicRadiusM: ${thirdBodyHarmonicRadiusM}, magneticFieldModel: ${magneticFieldModel}}';
   }
 }
 
@@ -2578,7 +2797,7 @@ class PCFForceModelBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(51);
+    fbBuilder.startTable(54);
   }
 
   int addGravityChoice(pcfGravitySelection? GRAVITY_CHOICE) {
@@ -2785,6 +3004,18 @@ class PCFForceModelBuilder {
     fbBuilder.addUint16(50, THIRD_BODY_MAXIMUM_ORDER);
     return fbBuilder.offset;
   }
+  int addThirdBodyGravityChoice(pcfGravitySelection? THIRD_BODY_GRAVITY_CHOICE) {
+    fbBuilder.addUint8(51, THIRD_BODY_GRAVITY_CHOICE?.value);
+    return fbBuilder.offset;
+  }
+  int addThirdBodyHarmonicRadiusM(double? THIRD_BODY_HARMONIC_RADIUS_M) {
+    fbBuilder.addFloat64(52, THIRD_BODY_HARMONIC_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addMagneticFieldModel(pcfMagneticFieldFamily? MAGNETIC_FIELD_MODEL) {
+    fbBuilder.addUint8(53, MAGNETIC_FIELD_MODEL?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2843,6 +3074,9 @@ class PCFForceModelObjectBuilder extends fb.ObjectBuilder {
   final pcfNeutralWind? _NEUTRAL_WIND;
   final int? _THIRD_BODY_MAXIMUM_DEGREE;
   final int? _THIRD_BODY_MAXIMUM_ORDER;
+  final pcfGravitySelection? _THIRD_BODY_GRAVITY_CHOICE;
+  final double? _THIRD_BODY_HARMONIC_RADIUS_M;
+  final pcfMagneticFieldFamily? _MAGNETIC_FIELD_MODEL;
 
   PCFForceModelObjectBuilder({
     pcfGravitySelection? GRAVITY_CHOICE,
@@ -2944,6 +3178,12 @@ class PCFForceModelObjectBuilder extends fb.ObjectBuilder {
     int? thirdBodyMaximumDegree,
     int? THIRD_BODY_MAXIMUM_ORDER,
     int? thirdBodyMaximumOrder,
+    pcfGravitySelection? THIRD_BODY_GRAVITY_CHOICE,
+    pcfGravitySelection? thirdBodyGravityChoice,
+    double? THIRD_BODY_HARMONIC_RADIUS_M,
+    double? thirdBodyHarmonicRadiusM,
+    pcfMagneticFieldFamily? MAGNETIC_FIELD_MODEL,
+    pcfMagneticFieldFamily? magneticFieldModel,
   })
       : _GRAVITY_CHOICE = gravityChoice ?? GRAVITY_CHOICE,
         _ENABLE_POINT_MASS = enablePointMass ?? ENABLE_POINT_MASS,
@@ -2995,7 +3235,10 @@ class PCFForceModelObjectBuilder extends fb.ObjectBuilder {
         _HAS_DENSITY_CORRECTION_RELAXATION_HOURS = hasDensityCorrectionRelaxationHours ?? HAS_DENSITY_CORRECTION_RELAXATION_HOURS,
         _NEUTRAL_WIND = neutralWind ?? NEUTRAL_WIND,
         _THIRD_BODY_MAXIMUM_DEGREE = thirdBodyMaximumDegree ?? THIRD_BODY_MAXIMUM_DEGREE,
-        _THIRD_BODY_MAXIMUM_ORDER = thirdBodyMaximumOrder ?? THIRD_BODY_MAXIMUM_ORDER;
+        _THIRD_BODY_MAXIMUM_ORDER = thirdBodyMaximumOrder ?? THIRD_BODY_MAXIMUM_ORDER,
+        _THIRD_BODY_GRAVITY_CHOICE = thirdBodyGravityChoice ?? THIRD_BODY_GRAVITY_CHOICE,
+        _THIRD_BODY_HARMONIC_RADIUS_M = thirdBodyHarmonicRadiusM ?? THIRD_BODY_HARMONIC_RADIUS_M,
+        _MAGNETIC_FIELD_MODEL = magneticFieldModel ?? MAGNETIC_FIELD_MODEL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3006,7 +3249,7 @@ class PCFForceModelObjectBuilder extends fb.ObjectBuilder {
     final int? EPHEMERIS_SOURCEOffset = _EPHEMERIS_SOURCE == null ? null
         : fbBuilder.writeString(_EPHEMERIS_SOURCE!);
     final int? ECOM2Offset = _ECOM2?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(51);
+    fbBuilder.startTable(54);
     fbBuilder.addUint8(0, _GRAVITY_CHOICE?.value);
     fbBuilder.addBool(1, _ENABLE_POINT_MASS);
     fbBuilder.addFloat64(2, _GRAVITATIONAL_PARAMETER);
@@ -3058,6 +3301,9 @@ class PCFForceModelObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(48, _NEUTRAL_WIND?.value);
     fbBuilder.addUint16(49, _THIRD_BODY_MAXIMUM_DEGREE);
     fbBuilder.addUint16(50, _THIRD_BODY_MAXIMUM_ORDER);
+    fbBuilder.addUint8(51, _THIRD_BODY_GRAVITY_CHOICE?.value);
+    fbBuilder.addFloat64(52, _THIRD_BODY_HARMONIC_RADIUS_M);
+    fbBuilder.addUint8(53, _MAGNETIC_FIELD_MODEL?.value);
     return fbBuilder.endTable();
   }
 

@@ -170,22 +170,81 @@ class PNLPanel extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Pressure center relative to the spacecraft center of mass, XYZ in
+    /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+    /// means the triangle centroid if the vertices are supplied, otherwise
+    /// unknown. A zero moment arm must be stated explicitly.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getPRESSURE_CENTER_M($j)
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPRESSURE_CENTER_MLength()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// One triangle of the physical surface mesh. Nine finite values, XYZ
+    /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+    /// Winding follows the right-hand rule about the outward normal. If
+    /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+    /// for a plate described only by its area, normal and pressure center.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getTRIANGLE_VERTICES_M($j)
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTRIANGLE_VERTICES_MLength()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+    /// Positive lift points away from the outward normal in the plane normal
+    /// to the relative velocity. Zero means no lift. Default zero.
+    /**
+     * @return double
+     */
+    public function getLIFT_COEFFICIENT()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPNLPanel(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PNLPanel
      */
-    public static function createPNLPanel(FlatBufferBuilder $builder, $PANEL_ID, $AREA_M2, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $TRACKING_MODE, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $INSTANTANEOUS_RERADIATION, $DRAG_COEFFICIENT, $MATERIAL_NAME)
+    public static function createPNLPanel(FlatBufferBuilder $builder, $PANEL_ID, $AREA_M2, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $TRACKING_MODE, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $INSTANTANEOUS_RERADIATION, $DRAG_COEFFICIENT, $MATERIAL_NAME, $PRESSURE_CENTER_M, $TRIANGLE_VERTICES_M, $LIFT_COEFFICIENT)
     {
-        $builder->startObject(13);
+        $builder->startObject(16);
         self::addPANEL_ID($builder, $PANEL_ID);
         self::addAREA_M2($builder, $AREA_M2);
         self::addNORMAL_X($builder, $NORMAL_X);
@@ -199,6 +258,9 @@ class PNLPanel extends Table
         self::addINSTANTANEOUS_RERADIATION($builder, $INSTANTANEOUS_RERADIATION);
         self::addDRAG_COEFFICIENT($builder, $DRAG_COEFFICIENT);
         self::addMATERIAL_NAME($builder, $MATERIAL_NAME);
+        self::addPRESSURE_CENTER_M($builder, $PRESSURE_CENTER_M);
+        self::addTRIANGLE_VERTICES_M($builder, $TRIANGLE_VERTICES_M);
+        self::addLIFT_COEFFICIENT($builder, $LIFT_COEFFICIENT);
         $o = $builder->endObject();
         return $o;
     }
@@ -331,6 +393,84 @@ class PNLPanel extends Table
     public static function addMATERIAL_NAME(FlatBufferBuilder $builder, $MATERIAL_NAME)
     {
         $builder->addOffsetX(12, $MATERIAL_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPRESSURE_CENTER_M(FlatBufferBuilder $builder, $PRESSURE_CENTER_M)
+    {
+        $builder->addOffsetX(13, $PRESSURE_CENTER_M, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPRESSURE_CENTER_MVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPRESSURE_CENTER_MVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTRIANGLE_VERTICES_M(FlatBufferBuilder $builder, $TRIANGLE_VERTICES_M)
+    {
+        $builder->addOffsetX(14, $TRIANGLE_VERTICES_M, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTRIANGLE_VERTICES_MVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTRIANGLE_VERTICES_MVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLIFT_COEFFICIENT(FlatBufferBuilder $builder, $LIFT_COEFFICIENT)
+    {
+        $builder->addDoubleX(15, $LIFT_COEFFICIENT, 0.0);
     }
 
     /**
