@@ -157,6 +157,9 @@ impl<'a> PNLPanel<'a> {
     pub const VT_INSTANTANEOUS_RERADIATION: ::flatbuffers::VOffsetT = 24;
     pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 26;
     pub const VT_MATERIAL_NAME: ::flatbuffers::VOffsetT = 28;
+    pub const VT_PRESSURE_CENTER_M: ::flatbuffers::VOffsetT = 30;
+    pub const VT_TRIANGLE_VERTICES_M: ::flatbuffers::VOffsetT = 32;
+    pub const VT_LIFT_COEFFICIENT: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -169,6 +172,7 @@ impl<'a> PNLPanel<'a> {
         args: &'args PNLPanelArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PNLPanel<'bldr>> {
         let mut builder = PNLPanelBuilder::new(_fbb);
+        builder.add_LIFT_COEFFICIENT(args.LIFT_COEFFICIENT);
         builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
         builder.add_EMISSIVITY(args.EMISSIVITY);
         builder.add_ABSORPTIVITY(args.ABSORPTIVITY);
@@ -178,6 +182,8 @@ impl<'a> PNLPanel<'a> {
         builder.add_NORMAL_Y(args.NORMAL_Y);
         builder.add_NORMAL_X(args.NORMAL_X);
         builder.add_AREA_M2(args.AREA_M2);
+        if let Some(x) = args.TRIANGLE_VERTICES_M { builder.add_TRIANGLE_VERTICES_M(x); }
+        if let Some(x) = args.PRESSURE_CENTER_M { builder.add_PRESSURE_CENTER_M(x); }
         if let Some(x) = args.MATERIAL_NAME { builder.add_MATERIAL_NAME(x); }
         if let Some(x) = args.PANEL_ID { builder.add_PANEL_ID(x); }
         builder.add_INSTANTANEOUS_RERADIATION(args.INSTANTANEOUS_RERADIATION);
@@ -203,6 +209,13 @@ impl<'a> PNLPanel<'a> {
         let MATERIAL_NAME = self.MATERIAL_NAME().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PRESSURE_CENTER_M = self.PRESSURE_CENTER_M().map(|x| {
+            x.into_iter().collect()
+        });
+        let TRIANGLE_VERTICES_M = self.TRIANGLE_VERTICES_M().map(|x| {
+            x.into_iter().collect()
+        });
+        let LIFT_COEFFICIENT = self.LIFT_COEFFICIENT();
         PNLPanelT {
             PANEL_ID,
             AREA_M2,
@@ -217,6 +230,9 @@ impl<'a> PNLPanel<'a> {
             INSTANTANEOUS_RERADIATION,
             DRAG_COEFFICIENT,
             MATERIAL_NAME,
+            PRESSURE_CENTER_M,
+            TRIANGLE_VERTICES_M,
+            LIFT_COEFFICIENT,
         }
     }
 
@@ -335,6 +351,42 @@ impl<'a> PNLPanel<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PNLPanel::VT_MATERIAL_NAME, None)}
     }
+
+    /// Pressure center relative to the spacecraft center of mass, XYZ in
+    /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+    /// means the triangle centroid if the vertices are supplied, otherwise
+    /// unknown. A zero moment arm must be stated explicitly.
+    #[inline]
+    pub fn PRESSURE_CENTER_M(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(PNLPanel::VT_PRESSURE_CENTER_M, None)}
+    }
+
+    /// One triangle of the physical surface mesh. Nine finite values, XYZ
+    /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+    /// Winding follows the right-hand rule about the outward normal. If
+    /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+    /// for a plate described only by its area, normal and pressure center.
+    #[inline]
+    pub fn TRIANGLE_VERTICES_M(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(PNLPanel::VT_TRIANGLE_VERTICES_M, None)}
+    }
+
+    /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+    /// Positive lift points away from the outward normal in the plane normal
+    /// to the relative velocity. Zero means no lift. Default zero.
+    #[inline]
+    pub fn LIFT_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PNLPanel::VT_LIFT_COEFFICIENT, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PNLPanel<'_> {
@@ -356,6 +408,9 @@ impl ::flatbuffers::Verifiable for PNLPanel<'_> {
             .visit_field::<bool>("INSTANTANEOUS_RERADIATION", Self::VT_INSTANTANEOUS_RERADIATION, false)?
             .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MATERIAL_NAME", Self::VT_MATERIAL_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("PRESSURE_CENTER_M", Self::VT_PRESSURE_CENTER_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("TRIANGLE_VERTICES_M", Self::VT_TRIANGLE_VERTICES_M, false)?
+            .visit_field::<f64>("LIFT_COEFFICIENT", Self::VT_LIFT_COEFFICIENT, false)?
             .finish();
         Ok(())
     }
@@ -375,6 +430,9 @@ pub struct PNLPanelArgs<'a> {
     pub INSTANTANEOUS_RERADIATION: bool,
     pub DRAG_COEFFICIENT: f64,
     pub MATERIAL_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PRESSURE_CENTER_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub TRIANGLE_VERTICES_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub LIFT_COEFFICIENT: f64,
 }
 
 impl<'a> Default for PNLPanelArgs<'a> {
@@ -394,6 +452,9 @@ impl<'a> Default for PNLPanelArgs<'a> {
             INSTANTANEOUS_RERADIATION: true,
             DRAG_COEFFICIENT: 0.0,
             MATERIAL_NAME: None,
+            PRESSURE_CENTER_M: None,
+            TRIANGLE_VERTICES_M: None,
+            LIFT_COEFFICIENT: 0.0,
         }
     }
 }
@@ -470,6 +531,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PNLPanelBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PRESSURE_CENTER_M(&mut self, PRESSURE_CENTER_M: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNLPanel::VT_PRESSURE_CENTER_M, PRESSURE_CENTER_M);
+    }
+
+    #[inline]
+    pub fn add_TRIANGLE_VERTICES_M(&mut self, TRIANGLE_VERTICES_M: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNLPanel::VT_TRIANGLE_VERTICES_M, TRIANGLE_VERTICES_M);
+    }
+
+    #[inline]
+    pub fn add_LIFT_COEFFICIENT(&mut self, LIFT_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(PNLPanel::VT_LIFT_COEFFICIENT, LIFT_COEFFICIENT, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PNLPanelBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PNLPanelBuilder {
@@ -501,6 +577,9 @@ impl ::core::fmt::Debug for PNLPanel<'_> {
         ds.field("INSTANTANEOUS_RERADIATION", &self.INSTANTANEOUS_RERADIATION());
         ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
         ds.field("MATERIAL_NAME", &self.MATERIAL_NAME());
+        ds.field("PRESSURE_CENTER_M", &self.PRESSURE_CENTER_M());
+        ds.field("TRIANGLE_VERTICES_M", &self.TRIANGLE_VERTICES_M());
+        ds.field("LIFT_COEFFICIENT", &self.LIFT_COEFFICIENT());
         ds.finish()
     }
 }
@@ -521,6 +600,9 @@ pub struct PNLPanelT {
     pub INSTANTANEOUS_RERADIATION: bool,
     pub DRAG_COEFFICIENT: f64,
     pub MATERIAL_NAME: Option<alloc::string::String>,
+    pub PRESSURE_CENTER_M: Option<alloc::vec::Vec<f64>>,
+    pub TRIANGLE_VERTICES_M: Option<alloc::vec::Vec<f64>>,
+    pub LIFT_COEFFICIENT: f64,
 }
 
 impl Default for PNLPanelT {
@@ -539,6 +621,9 @@ impl Default for PNLPanelT {
             INSTANTANEOUS_RERADIATION: true,
             DRAG_COEFFICIENT: 0.0,
             MATERIAL_NAME: None,
+            PRESSURE_CENTER_M: None,
+            TRIANGLE_VERTICES_M: None,
+            LIFT_COEFFICIENT: 0.0,
         }
     }
 }
@@ -565,6 +650,13 @@ impl PNLPanelT {
         let MATERIAL_NAME = self.MATERIAL_NAME.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PRESSURE_CENTER_M = self.PRESSURE_CENTER_M.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let TRIANGLE_VERTICES_M = self.TRIANGLE_VERTICES_M.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let LIFT_COEFFICIENT = self.LIFT_COEFFICIENT;
         PNLPanel::create(_fbb, &PNLPanelArgs{
             PANEL_ID,
             AREA_M2,
@@ -579,6 +671,202 @@ impl PNLPanelT {
             INSTANTANEOUS_RERADIATION,
             DRAG_COEFFICIENT,
             MATERIAL_NAME,
+            PRESSURE_CENTER_M,
+            TRIANGLE_VERTICES_M,
+            LIFT_COEFFICIENT,
+        })
+    }
+}
+
+pub enum PNLMeshGenerationOffset {}
+
+/// Parameters for estimating an exterior panel model from a source mesh.
+/// Counts are dimensionless. A producer records the settings it used so
+/// the result can be reproduced independently of the display geometry.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PNLMeshGeneration<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PNLMeshGeneration<'a> {
+    type Inner = PNLMeshGeneration<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PNLMeshGeneration<'a> {
+    pub const VT_RAY_COUNT: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CLUSTER_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ITERATIONS: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PNLMeshGeneration { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PNLMeshGenerationArgs
+    ) -> ::flatbuffers::WIPOffset<PNLMeshGeneration<'bldr>> {
+        let mut builder = PNLMeshGenerationBuilder::new(_fbb);
+        builder.add_ITERATIONS(args.ITERATIONS);
+        builder.add_CLUSTER_COUNT(args.CLUSTER_COUNT);
+        builder.add_RAY_COUNT(args.RAY_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PNLMeshGenerationT {
+        let RAY_COUNT = self.RAY_COUNT();
+        let CLUSTER_COUNT = self.CLUSTER_COUNT();
+        let ITERATIONS = self.ITERATIONS();
+        PNLMeshGenerationT {
+            RAY_COUNT,
+            CLUSTER_COUNT,
+            ITERATIONS,
+        }
+    }
+
+    /// Number of exterior sampling rays. Positive, default 4096.
+    #[inline]
+    pub fn RAY_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PNLMeshGeneration::VT_RAY_COUNT, Some(4096)).unwrap()}
+    }
+
+    /// Target number of representative surface patches. Positive, default
+    /// 64. There may be fewer when too few distinct surfaces are visible.
+    #[inline]
+    pub fn CLUSTER_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PNLMeshGeneration::VT_CLUSTER_COUNT, Some(64)).unwrap()}
+    }
+
+    /// Maximum number of cluster refinement passes. Positive, default 8.
+    #[inline]
+    pub fn ITERATIONS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PNLMeshGeneration::VT_ITERATIONS, Some(8)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PNLMeshGeneration<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("RAY_COUNT", Self::VT_RAY_COUNT, false)?
+            .visit_field::<u32>("CLUSTER_COUNT", Self::VT_CLUSTER_COUNT, false)?
+            .visit_field::<u32>("ITERATIONS", Self::VT_ITERATIONS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PNLMeshGenerationArgs {
+    pub RAY_COUNT: u32,
+    pub CLUSTER_COUNT: u32,
+    pub ITERATIONS: u32,
+}
+
+impl<'a> Default for PNLMeshGenerationArgs {
+    #[inline]
+    fn default() -> Self {
+        PNLMeshGenerationArgs {
+            RAY_COUNT: 4096,
+            CLUSTER_COUNT: 64,
+            ITERATIONS: 8,
+        }
+    }
+}
+
+pub struct PNLMeshGenerationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PNLMeshGenerationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_RAY_COUNT(&mut self, RAY_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(PNLMeshGeneration::VT_RAY_COUNT, RAY_COUNT, 4096);
+    }
+
+    #[inline]
+    pub fn add_CLUSTER_COUNT(&mut self, CLUSTER_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(PNLMeshGeneration::VT_CLUSTER_COUNT, CLUSTER_COUNT, 64);
+    }
+
+    #[inline]
+    pub fn add_ITERATIONS(&mut self, ITERATIONS: u32) {
+        self.fbb_.push_slot::<u32>(PNLMeshGeneration::VT_ITERATIONS, ITERATIONS, 8);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PNLMeshGenerationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PNLMeshGenerationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PNLMeshGeneration<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PNLMeshGeneration<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PNLMeshGeneration");
+        ds.field("RAY_COUNT", &self.RAY_COUNT());
+        ds.field("CLUSTER_COUNT", &self.CLUSTER_COUNT());
+        ds.field("ITERATIONS", &self.ITERATIONS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PNLMeshGenerationT {
+    pub RAY_COUNT: u32,
+    pub CLUSTER_COUNT: u32,
+    pub ITERATIONS: u32,
+}
+
+impl Default for PNLMeshGenerationT {
+    fn default() -> Self {
+        Self {
+            RAY_COUNT: 4096,
+            CLUSTER_COUNT: 64,
+            ITERATIONS: 8,
+        }
+    }
+}
+
+impl PNLMeshGenerationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PNLMeshGeneration<'b>> {
+        let RAY_COUNT = self.RAY_COUNT;
+        let CLUSTER_COUNT = self.CLUSTER_COUNT;
+        let ITERATIONS = self.ITERATIONS;
+        PNLMeshGeneration::create(_fbb, &PNLMeshGenerationArgs{
+            RAY_COUNT,
+            CLUSTER_COUNT,
+            ITERATIONS,
         })
     }
 }
@@ -618,6 +906,9 @@ impl<'a> PNL<'a> {
     pub const VT_PANELS: ::flatbuffers::VOffsetT = 16;
     pub const VT_REFERENCE_AREA_M2: ::flatbuffers::VOffsetT = 18;
     pub const VT_SOURCE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SOURCE_CENTER_OF_MASS_M: ::flatbuffers::VOffsetT = 22;
+    pub const VT_CENTER_OF_MASS_ESTIMATED: ::flatbuffers::VOffsetT = 24;
+    pub const VT_MESH_GENERATION: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -632,6 +923,8 @@ impl<'a> PNL<'a> {
         let mut builder = PNLBuilder::new(_fbb);
         builder.add_REFERENCE_AREA_M2(args.REFERENCE_AREA_M2);
         builder.add_TOTAL_MASS_KG(args.TOTAL_MASS_KG);
+        if let Some(x) = args.MESH_GENERATION { builder.add_MESH_GENERATION(x); }
+        if let Some(x) = args.SOURCE_CENTER_OF_MASS_M { builder.add_SOURCE_CENTER_OF_MASS_M(x); }
         if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
         if let Some(x) = args.PANELS { builder.add_PANELS(x); }
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
@@ -639,6 +932,7 @@ impl<'a> PNL<'a> {
         builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
         if let Some(x) = args.OBJECT_NAME { builder.add_OBJECT_NAME(x); }
         if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
+        builder.add_CENTER_OF_MASS_ESTIMATED(args.CENTER_OF_MASS_ESTIMATED);
         builder.finish()
     }
 
@@ -665,6 +959,13 @@ impl<'a> PNL<'a> {
         let SOURCE = self.SOURCE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SOURCE_CENTER_OF_MASS_M = self.SOURCE_CENTER_OF_MASS_M().map(|x| {
+            x.into_iter().collect()
+        });
+        let CENTER_OF_MASS_ESTIMATED = self.CENTER_OF_MASS_ESTIMATED();
+        let MESH_GENERATION = self.MESH_GENERATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         PNLT {
             OBJECT_ID,
             OBJECT_NAME,
@@ -675,6 +976,9 @@ impl<'a> PNL<'a> {
             PANELS,
             REFERENCE_AREA_M2,
             SOURCE,
+            SOURCE_CENTER_OF_MASS_M,
+            CENTER_OF_MASS_ESTIMATED,
+            MESH_GENERATION,
         }
     }
 
@@ -760,6 +1064,38 @@ impl<'a> PNL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PNL::VT_SOURCE, None)}
     }
+
+    /// XYZ location of the spacecraft center of mass relative to the source
+    /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+    /// numbers when known. Absent on input asks a mesh processor to estimate
+    /// the center, which must then be identified as an estimate below.
+    #[inline]
+    pub fn SOURCE_CENTER_OF_MASS_M(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(PNL::VT_SOURCE_CENTER_OF_MASS_M, None)}
+    }
+
+    /// True for a geometrically estimated source center. Default false.
+    /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+    #[inline]
+    pub fn CENTER_OF_MASS_ESTIMATED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PNL::VT_CENTER_OF_MASS_ESTIMATED, Some(false)).unwrap()}
+    }
+
+    /// Optional exterior sampling controls. Absent for an explicit list of
+    /// surfaces or a direct, unsimplified triangle import.
+    #[inline]
+    pub fn MESH_GENERATION(&self) -> Option<PNLMeshGeneration<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PNLMeshGeneration>>(PNL::VT_MESH_GENERATION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PNL<'_> {
@@ -777,6 +1113,9 @@ impl ::flatbuffers::Verifiable for PNL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PNLPanel>>>>("PANELS", Self::VT_PANELS, false)?
             .visit_field::<f64>("REFERENCE_AREA_M2", Self::VT_REFERENCE_AREA_M2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE", Self::VT_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SOURCE_CENTER_OF_MASS_M", Self::VT_SOURCE_CENTER_OF_MASS_M, false)?
+            .visit_field::<bool>("CENTER_OF_MASS_ESTIMATED", Self::VT_CENTER_OF_MASS_ESTIMATED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PNLMeshGeneration>>("MESH_GENERATION", Self::VT_MESH_GENERATION, false)?
             .finish();
         Ok(())
     }
@@ -792,6 +1131,9 @@ pub struct PNLArgs<'a> {
     pub PANELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PNLPanel<'a>>>>>,
     pub REFERENCE_AREA_M2: f64,
     pub SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_CENTER_OF_MASS_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub CENTER_OF_MASS_ESTIMATED: bool,
+    pub MESH_GENERATION: Option<::flatbuffers::WIPOffset<PNLMeshGeneration<'a>>>,
 }
 
 impl<'a> Default for PNLArgs<'a> {
@@ -807,6 +1149,9 @@ impl<'a> Default for PNLArgs<'a> {
             PANELS: None,
             REFERENCE_AREA_M2: 0.0,
             SOURCE: None,
+            SOURCE_CENTER_OF_MASS_M: None,
+            CENTER_OF_MASS_ESTIMATED: false,
+            MESH_GENERATION: None,
         }
     }
 }
@@ -863,6 +1208,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PNLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SOURCE_CENTER_OF_MASS_M(&mut self, SOURCE_CENTER_OF_MASS_M: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNL::VT_SOURCE_CENTER_OF_MASS_M, SOURCE_CENTER_OF_MASS_M);
+    }
+
+    #[inline]
+    pub fn add_CENTER_OF_MASS_ESTIMATED(&mut self, CENTER_OF_MASS_ESTIMATED: bool) {
+        self.fbb_.push_slot::<bool>(PNL::VT_CENTER_OF_MASS_ESTIMATED, CENTER_OF_MASS_ESTIMATED, false);
+    }
+
+    #[inline]
+    pub fn add_MESH_GENERATION(&mut self, MESH_GENERATION: ::flatbuffers::WIPOffset<PNLMeshGeneration<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PNLMeshGeneration>>(PNL::VT_MESH_GENERATION, MESH_GENERATION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PNLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PNLBuilder {
@@ -891,6 +1251,9 @@ impl ::core::fmt::Debug for PNL<'_> {
         ds.field("PANELS", &self.PANELS());
         ds.field("REFERENCE_AREA_M2", &self.REFERENCE_AREA_M2());
         ds.field("SOURCE", &self.SOURCE());
+        ds.field("SOURCE_CENTER_OF_MASS_M", &self.SOURCE_CENTER_OF_MASS_M());
+        ds.field("CENTER_OF_MASS_ESTIMATED", &self.CENTER_OF_MASS_ESTIMATED());
+        ds.field("MESH_GENERATION", &self.MESH_GENERATION());
         ds.finish()
     }
 }
@@ -907,6 +1270,9 @@ pub struct PNLT {
     pub PANELS: Option<alloc::vec::Vec<PNLPanelT>>,
     pub REFERENCE_AREA_M2: f64,
     pub SOURCE: Option<alloc::string::String>,
+    pub SOURCE_CENTER_OF_MASS_M: Option<alloc::vec::Vec<f64>>,
+    pub CENTER_OF_MASS_ESTIMATED: bool,
+    pub MESH_GENERATION: Option<alloc::boxed::Box<PNLMeshGenerationT>>,
 }
 
 impl Default for PNLT {
@@ -921,6 +1287,9 @@ impl Default for PNLT {
             PANELS: None,
             REFERENCE_AREA_M2: 0.0,
             SOURCE: None,
+            SOURCE_CENTER_OF_MASS_M: None,
+            CENTER_OF_MASS_ESTIMATED: false,
+            MESH_GENERATION: None,
         }
     }
 }
@@ -952,6 +1321,13 @@ impl PNLT {
         let SOURCE = self.SOURCE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SOURCE_CENTER_OF_MASS_M = self.SOURCE_CENTER_OF_MASS_M.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let CENTER_OF_MASS_ESTIMATED = self.CENTER_OF_MASS_ESTIMATED;
+        let MESH_GENERATION = self.MESH_GENERATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         PNL::create(_fbb, &PNLArgs{
             OBJECT_ID,
             OBJECT_NAME,
@@ -962,6 +1338,9 @@ impl PNLT {
             PANELS,
             REFERENCE_AREA_M2,
             SOURCE,
+            SOURCE_CENTER_OF_MASS_M,
+            CENTER_OF_MASS_ESTIMATED,
+            MESH_GENERATION,
         })
     }
 }

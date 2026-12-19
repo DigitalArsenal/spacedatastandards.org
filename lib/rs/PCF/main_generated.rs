@@ -1807,11 +1807,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pcfIntegratorAlgorithm {}
 pub const ENUM_MIN_PCF_GRAVITY_SELECTION: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PCF_GRAVITY_SELECTION: u8 = 8;
+pub const ENUM_MAX_PCF_GRAVITY_SELECTION: u8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PCF_GRAVITY_SELECTION: [pcfGravitySelection; 9] = [
+pub const ENUM_VALUES_PCF_GRAVITY_SELECTION: [pcfGravitySelection; 11] = [
     pcfGravitySelection::INFER_FLAGS,
     pcfGravitySelection::POINT_MASS,
     pcfGravitySelection::J2_ONLY,
@@ -1821,6 +1821,8 @@ pub const ENUM_VALUES_PCF_GRAVITY_SELECTION: [pcfGravitySelection; 9] = [
     pcfGravitySelection::EGM96,
     pcfGravitySelection::GRGM660PRIM,
     pcfGravitySelection::MRO120F,
+    pcfGravitySelection::GRGM1200B,
+    pcfGravitySelection::GL1500E,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -1844,9 +1846,13 @@ impl pcfGravitySelection {
     /// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
     /// its PDS label.
     pub const MRO120F: Self = Self(8);
+    /// GRAIL fields for the Moon, in lunar principal axes. The selected
+    /// field uses its own coefficients, GM and reference radius ($SHC).
+    pub const GRGM1200B: Self = Self(9);
+    pub const GL1500E: Self = Self(10);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 8;
+    pub const ENUM_MAX: u8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::INFER_FLAGS,
         Self::POINT_MASS,
@@ -1857,6 +1863,8 @@ impl pcfGravitySelection {
         Self::EGM96,
         Self::GRGM660PRIM,
         Self::MRO120F,
+        Self::GRGM1200B,
+        Self::GL1500E,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -1871,6 +1879,8 @@ impl pcfGravitySelection {
             Self::EGM96 => Some("EGM96"),
             Self::GRGM660PRIM => Some("GRGM660PRIM"),
             Self::MRO120F => Some("MRO120F"),
+            Self::GRGM1200B => Some("GRGM1200B"),
+            Self::GL1500E => Some("GL1500E"),
             _ => None,
         }
     }
@@ -1931,6 +1941,119 @@ impl<'a> ::flatbuffers::Verifiable for pcfGravitySelection {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pcfGravitySelection {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PCF_MAGNETIC_FIELD_FAMILY: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PCF_MAGNETIC_FIELD_FAMILY: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PCF_MAGNETIC_FIELD_FAMILY: [pcfMagneticFieldFamily; 6] = [
+    pcfMagneticFieldFamily::UNSPECIFIED,
+    pcfMagneticFieldFamily::DIPOLE,
+    pcfMagneticFieldFamily::IGRF13,
+    pcfMagneticFieldFamily::IGRF14,
+    pcfMagneticFieldFamily::WMM2020,
+    pcfMagneticFieldFamily::WMM2025,
+];
+
+/// Main magnetic field of the central body for a coupled attitude model.
+/// IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pcfMagneticFieldFamily(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pcfMagneticFieldFamily {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const DIPOLE: Self = Self(1);
+    pub const IGRF13: Self = Self(2);
+    pub const IGRF14: Self = Self(3);
+    pub const WMM2020: Self = Self(4);
+    pub const WMM2025: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::DIPOLE,
+        Self::IGRF13,
+        Self::IGRF14,
+        Self::WMM2020,
+        Self::WMM2025,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::DIPOLE => Some("DIPOLE"),
+            Self::IGRF13 => Some("IGRF13"),
+            Self::IGRF14 => Some("IGRF14"),
+            Self::WMM2020 => Some("WMM2020"),
+            Self::WMM2025 => Some("WMM2025"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pcfMagneticFieldFamily {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pcfMagneticFieldFamily {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pcfMagneticFieldFamily {
+    type Output = pcfMagneticFieldFamily;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pcfMagneticFieldFamily {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pcfMagneticFieldFamily {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pcfMagneticFieldFamily {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_PCF_ATMOSPHERE_FAMILY: u8 = 0;
@@ -2285,14 +2408,15 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pcfRelativityTerms {}
 pub const ENUM_MIN_PCF_RADIATION_PRESSURE_FAMILY: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PCF_RADIATION_PRESSURE_FAMILY: u8 = 2;
+pub const ENUM_MAX_PCF_RADIATION_PRESSURE_FAMILY: u8 = 3;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PCF_RADIATION_PRESSURE_FAMILY: [pcfRadiationPressureFamily; 3] = [
+pub const ENUM_VALUES_PCF_RADIATION_PRESSURE_FAMILY: [pcfRadiationPressureFamily; 4] = [
     pcfRadiationPressureFamily::CANNONBALL,
     pcfRadiationPressureFamily::GNSS_BOX_WING,
     pcfRadiationPressureFamily::NONE,
+    pcfRadiationPressureFamily::FLAT_PANELS,
 ];
 
 /// Solar radiation pressure model family. CANNONBALL uses the
@@ -2301,6 +2425,9 @@ pub const ENUM_VALUES_PCF_RADIATION_PRESSURE_FAMILY: [pcfRadiationPressureFamily
 /// spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 /// Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 /// under nominal yaw steering, with the mass INITIAL_MASS_KG.
+/// FLAT_PANELS resolves radiation pressure on the individual surfaces
+/// of a $PNL model using their areas, normals and optical coefficients.
+/// It requires the panel model and its orientation at the evaluation time.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct pcfRadiationPressureFamily(pub u8);
@@ -2310,13 +2437,15 @@ impl pcfRadiationPressureFamily {
     pub const CANNONBALL: Self = Self(0);
     pub const GNSS_BOX_WING: Self = Self(1);
     pub const NONE: Self = Self(2);
+    pub const FLAT_PANELS: Self = Self(3);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 2;
+    pub const ENUM_MAX: u8 = 3;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::CANNONBALL,
         Self::GNSS_BOX_WING,
         Self::NONE,
+        Self::FLAT_PANELS,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -2325,6 +2454,7 @@ impl pcfRadiationPressureFamily {
             Self::CANNONBALL => Some("CANNONBALL"),
             Self::GNSS_BOX_WING => Some("GNSS_BOX_WING"),
             Self::NONE => Some("NONE"),
+            Self::FLAT_PANELS => Some("FLAT_PANELS"),
             _ => None,
         }
     }
@@ -4576,6 +4706,7 @@ impl<'a> PCFSpaceWeather<'a> {
     pub const VT_F107_AVERAGE: ::flatbuffers::VOffsetT = 8;
     pub const VT_AP_INDEX: ::flatbuffers::VOffsetT = 10;
     pub const VT_KP_INDEX: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SOLAR_INDICES: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4592,6 +4723,7 @@ impl<'a> PCFSpaceWeather<'a> {
         builder.add_AP_INDEX(args.AP_INDEX);
         builder.add_F107_AVERAGE(args.F107_AVERAGE);
         builder.add_F107(args.F107);
+        if let Some(x) = args.SOLAR_INDICES { builder.add_SOLAR_INDICES(x); }
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
         builder.finish()
     }
@@ -4605,12 +4737,16 @@ impl<'a> PCFSpaceWeather<'a> {
         let F107_AVERAGE = self.F107_AVERAGE();
         let AP_INDEX = self.AP_INDEX();
         let KP_INDEX = self.KP_INDEX();
+        let SOLAR_INDICES = self.SOLAR_INDICES().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         PCFSpaceWeatherT {
             EPOCH,
             F107,
             F107_AVERAGE,
             AP_INDEX,
             KP_INDEX,
+            SOLAR_INDICES,
         }
     }
 
@@ -4660,6 +4796,17 @@ impl<'a> PCFSpaceWeather<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_KP_INDEX, Some(3.0)).unwrap()}
     }
+
+    /// Additional solar and storm indices held constant for a design study.
+    /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+    /// to constant inputs. Absent for weather supplied as daily records.
+    #[inline]
+    pub fn SOLAR_INDICES(&self) -> Option<PCFSolarIndices<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PCFSolarIndices>>(PCFSpaceWeather::VT_SOLAR_INDICES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PCFSpaceWeather<'_> {
@@ -4673,6 +4820,7 @@ impl ::flatbuffers::Verifiable for PCFSpaceWeather<'_> {
             .visit_field::<f64>("F107_AVERAGE", Self::VT_F107_AVERAGE, false)?
             .visit_field::<f64>("AP_INDEX", Self::VT_AP_INDEX, false)?
             .visit_field::<f64>("KP_INDEX", Self::VT_KP_INDEX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PCFSolarIndices>>("SOLAR_INDICES", Self::VT_SOLAR_INDICES, false)?
             .finish();
         Ok(())
     }
@@ -4684,6 +4832,7 @@ pub struct PCFSpaceWeatherArgs<'a> {
     pub F107_AVERAGE: f64,
     pub AP_INDEX: f64,
     pub KP_INDEX: f64,
+    pub SOLAR_INDICES: Option<::flatbuffers::WIPOffset<PCFSolarIndices<'a>>>,
 }
 
 impl<'a> Default for PCFSpaceWeatherArgs<'a> {
@@ -4695,6 +4844,7 @@ impl<'a> Default for PCFSpaceWeatherArgs<'a> {
             F107_AVERAGE: 150.0,
             AP_INDEX: 15.0,
             KP_INDEX: 3.0,
+            SOLAR_INDICES: None,
         }
     }
 }
@@ -4731,6 +4881,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFSpaceWeatherBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_SOLAR_INDICES(&mut self, SOLAR_INDICES: ::flatbuffers::WIPOffset<PCFSolarIndices<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PCFSolarIndices>>(PCFSpaceWeather::VT_SOLAR_INDICES, SOLAR_INDICES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PCFSpaceWeatherBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PCFSpaceWeatherBuilder {
@@ -4755,6 +4910,7 @@ impl ::core::fmt::Debug for PCFSpaceWeather<'_> {
         ds.field("F107_AVERAGE", &self.F107_AVERAGE());
         ds.field("AP_INDEX", &self.AP_INDEX());
         ds.field("KP_INDEX", &self.KP_INDEX());
+        ds.field("SOLAR_INDICES", &self.SOLAR_INDICES());
         ds.finish()
     }
 }
@@ -4767,6 +4923,7 @@ pub struct PCFSpaceWeatherT {
     pub F107_AVERAGE: f64,
     pub AP_INDEX: f64,
     pub KP_INDEX: f64,
+    pub SOLAR_INDICES: Option<alloc::boxed::Box<PCFSolarIndicesT>>,
 }
 
 impl Default for PCFSpaceWeatherT {
@@ -4777,6 +4934,7 @@ impl Default for PCFSpaceWeatherT {
             F107_AVERAGE: 150.0,
             AP_INDEX: 15.0,
             KP_INDEX: 3.0,
+            SOLAR_INDICES: None,
         }
     }
 }
@@ -4794,12 +4952,306 @@ impl PCFSpaceWeatherT {
         let F107_AVERAGE = self.F107_AVERAGE;
         let AP_INDEX = self.AP_INDEX;
         let KP_INDEX = self.KP_INDEX;
+        let SOLAR_INDICES = self.SOLAR_INDICES.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         PCFSpaceWeather::create(_fbb, &PCFSpaceWeatherArgs{
             EPOCH,
             F107,
             F107_AVERAGE,
             AP_INDEX,
             KP_INDEX,
+            SOLAR_INDICES,
+        })
+    }
+}
+
+pub enum PCFSolarIndicesOffset {}
+
+/// Constant study inputs in SFU and their centered 81-day averages. These
+/// apply to a complete, constant design case. Each index defaults to zero.
+/// Omit SOLAR_INDICES when those inputs are unavailable.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PCFSolarIndices<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PCFSolarIndices<'a> {
+    type Inner = PCFSolarIndices<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PCFSolarIndices<'a> {
+    pub const VT_S10: ::flatbuffers::VOffsetT = 4;
+    pub const VT_S10_CENTRED_81: ::flatbuffers::VOffsetT = 6;
+    pub const VT_M10: ::flatbuffers::VOffsetT = 8;
+    pub const VT_M10_CENTRED_81: ::flatbuffers::VOffsetT = 10;
+    pub const VT_Y10: ::flatbuffers::VOffsetT = 12;
+    pub const VT_Y10_CENTRED_81: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DTC_K: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PCFSolarIndices { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PCFSolarIndicesArgs
+    ) -> ::flatbuffers::WIPOffset<PCFSolarIndices<'bldr>> {
+        let mut builder = PCFSolarIndicesBuilder::new(_fbb);
+        builder.add_DTC_K(args.DTC_K);
+        builder.add_Y10_CENTRED_81(args.Y10_CENTRED_81);
+        builder.add_Y10(args.Y10);
+        builder.add_M10_CENTRED_81(args.M10_CENTRED_81);
+        builder.add_M10(args.M10);
+        builder.add_S10_CENTRED_81(args.S10_CENTRED_81);
+        builder.add_S10(args.S10);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PCFSolarIndicesT {
+        let S10 = self.S10();
+        let S10_CENTRED_81 = self.S10_CENTRED_81();
+        let M10 = self.M10();
+        let M10_CENTRED_81 = self.M10_CENTRED_81();
+        let Y10 = self.Y10();
+        let Y10_CENTRED_81 = self.Y10_CENTRED_81();
+        let DTC_K = self.DTC_K();
+        PCFSolarIndicesT {
+            S10,
+            S10_CENTRED_81,
+            M10,
+            M10_CENTRED_81,
+            Y10,
+            Y10_CENTRED_81,
+            DTC_K,
+        }
+    }
+
+    #[inline]
+    pub fn S10(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn S10_CENTRED_81(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn M10(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn M10_CENTRED_81(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn Y10(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn Y10_CENTRED_81(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Some(0.0)).unwrap()}
+    }
+
+    /// Dst-derived exospheric temperature correction, kelvin.
+    #[inline]
+    pub fn DTC_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_DTC_K, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PCFSolarIndices<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("S10", Self::VT_S10, false)?
+            .visit_field::<f64>("S10_CENTRED_81", Self::VT_S10_CENTRED_81, false)?
+            .visit_field::<f64>("M10", Self::VT_M10, false)?
+            .visit_field::<f64>("M10_CENTRED_81", Self::VT_M10_CENTRED_81, false)?
+            .visit_field::<f64>("Y10", Self::VT_Y10, false)?
+            .visit_field::<f64>("Y10_CENTRED_81", Self::VT_Y10_CENTRED_81, false)?
+            .visit_field::<f64>("DTC_K", Self::VT_DTC_K, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PCFSolarIndicesArgs {
+    pub S10: f64,
+    pub S10_CENTRED_81: f64,
+    pub M10: f64,
+    pub M10_CENTRED_81: f64,
+    pub Y10: f64,
+    pub Y10_CENTRED_81: f64,
+    pub DTC_K: f64,
+}
+
+impl<'a> Default for PCFSolarIndicesArgs {
+    #[inline]
+    fn default() -> Self {
+        PCFSolarIndicesArgs {
+            S10: 0.0,
+            S10_CENTRED_81: 0.0,
+            M10: 0.0,
+            M10_CENTRED_81: 0.0,
+            Y10: 0.0,
+            Y10_CENTRED_81: 0.0,
+            DTC_K: 0.0,
+        }
+    }
+}
+
+pub struct PCFSolarIndicesBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFSolarIndicesBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_S10(&mut self, S10: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10, S10, 0.0);
+    }
+
+    #[inline]
+    pub fn add_S10_CENTRED_81(&mut self, S10_CENTRED_81: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, 0.0);
+    }
+
+    #[inline]
+    pub fn add_M10(&mut self, M10: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10, M10, 0.0);
+    }
+
+    #[inline]
+    pub fn add_M10_CENTRED_81(&mut self, M10_CENTRED_81: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, 0.0);
+    }
+
+    #[inline]
+    pub fn add_Y10(&mut self, Y10: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10, Y10, 0.0);
+    }
+
+    #[inline]
+    pub fn add_Y10_CENTRED_81(&mut self, Y10_CENTRED_81: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DTC_K(&mut self, DTC_K: f64) {
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_DTC_K, DTC_K, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PCFSolarIndicesBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PCFSolarIndicesBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PCFSolarIndices<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PCFSolarIndices<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PCFSolarIndices");
+        ds.field("S10", &self.S10());
+        ds.field("S10_CENTRED_81", &self.S10_CENTRED_81());
+        ds.field("M10", &self.M10());
+        ds.field("M10_CENTRED_81", &self.M10_CENTRED_81());
+        ds.field("Y10", &self.Y10());
+        ds.field("Y10_CENTRED_81", &self.Y10_CENTRED_81());
+        ds.field("DTC_K", &self.DTC_K());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PCFSolarIndicesT {
+    pub S10: f64,
+    pub S10_CENTRED_81: f64,
+    pub M10: f64,
+    pub M10_CENTRED_81: f64,
+    pub Y10: f64,
+    pub Y10_CENTRED_81: f64,
+    pub DTC_K: f64,
+}
+
+impl Default for PCFSolarIndicesT {
+    fn default() -> Self {
+        Self {
+            S10: 0.0,
+            S10_CENTRED_81: 0.0,
+            M10: 0.0,
+            M10_CENTRED_81: 0.0,
+            Y10: 0.0,
+            Y10_CENTRED_81: 0.0,
+            DTC_K: 0.0,
+        }
+    }
+}
+
+impl PCFSolarIndicesT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PCFSolarIndices<'b>> {
+        let S10 = self.S10;
+        let S10_CENTRED_81 = self.S10_CENTRED_81;
+        let M10 = self.M10;
+        let M10_CENTRED_81 = self.M10_CENTRED_81;
+        let Y10 = self.Y10;
+        let Y10_CENTRED_81 = self.Y10_CENTRED_81;
+        let DTC_K = self.DTC_K;
+        PCFSolarIndices::create(_fbb, &PCFSolarIndicesArgs{
+            S10,
+            S10_CENTRED_81,
+            M10,
+            M10_CENTRED_81,
+            Y10,
+            Y10_CENTRED_81,
+            DTC_K,
         })
     }
 }
@@ -5569,6 +6021,9 @@ impl<'a> PCFForceModel<'a> {
     pub const VT_NEUTRAL_WIND: ::flatbuffers::VOffsetT = 100;
     pub const VT_THIRD_BODY_MAXIMUM_DEGREE: ::flatbuffers::VOffsetT = 102;
     pub const VT_THIRD_BODY_MAXIMUM_ORDER: ::flatbuffers::VOffsetT = 104;
+    pub const VT_THIRD_BODY_GRAVITY_CHOICE: ::flatbuffers::VOffsetT = 106;
+    pub const VT_THIRD_BODY_HARMONIC_RADIUS_M: ::flatbuffers::VOffsetT = 108;
+    pub const VT_MAGNETIC_FIELD_MODEL: ::flatbuffers::VOffsetT = 110;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5581,6 +6036,7 @@ impl<'a> PCFForceModel<'a> {
         args: &'args PCFForceModelArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PCFForceModel<'bldr>> {
         let mut builder = PCFForceModelBuilder::new(_fbb);
+        builder.add_THIRD_BODY_HARMONIC_RADIUS_M(args.THIRD_BODY_HARMONIC_RADIUS_M);
         builder.add_DENSITY_CORRECTION_RELAXATION_HOURS(args.DENSITY_CORRECTION_RELAXATION_HOURS);
         builder.add_EARTH_RADIATION_AREA_OVER_MASS_M2_KG(args.EARTH_RADIATION_AREA_OVER_MASS_M2_KG);
         builder.add_EARTH_RADIATION_RESOLUTION_DEG(args.EARTH_RADIATION_RESOLUTION_DEG);
@@ -5603,6 +6059,8 @@ impl<'a> PCFForceModel<'a> {
         builder.add_MAXIMUM_TESSERAL_DEGREE(args.MAXIMUM_TESSERAL_DEGREE);
         builder.add_MAXIMUM_ORDER(args.MAXIMUM_ORDER);
         builder.add_MAXIMUM_DEGREE(args.MAXIMUM_DEGREE);
+        builder.add_MAGNETIC_FIELD_MODEL(args.MAGNETIC_FIELD_MODEL);
+        builder.add_THIRD_BODY_GRAVITY_CHOICE(args.THIRD_BODY_GRAVITY_CHOICE);
         builder.add_NEUTRAL_WIND(args.NEUTRAL_WIND);
         builder.add_HAS_DENSITY_CORRECTION_RELAXATION_HOURS(args.HAS_DENSITY_CORRECTION_RELAXATION_HOURS);
         builder.add_DENSITY_CORRECTION(args.DENSITY_CORRECTION);
@@ -5696,6 +6154,9 @@ impl<'a> PCFForceModel<'a> {
         let NEUTRAL_WIND = self.NEUTRAL_WIND();
         let THIRD_BODY_MAXIMUM_DEGREE = self.THIRD_BODY_MAXIMUM_DEGREE();
         let THIRD_BODY_MAXIMUM_ORDER = self.THIRD_BODY_MAXIMUM_ORDER();
+        let THIRD_BODY_GRAVITY_CHOICE = self.THIRD_BODY_GRAVITY_CHOICE();
+        let THIRD_BODY_HARMONIC_RADIUS_M = self.THIRD_BODY_HARMONIC_RADIUS_M();
+        let MAGNETIC_FIELD_MODEL = self.MAGNETIC_FIELD_MODEL();
         PCFForceModelT {
             GRAVITY_CHOICE,
             ENABLE_POINT_MASS,
@@ -5748,6 +6209,9 @@ impl<'a> PCFForceModel<'a> {
             NEUTRAL_WIND,
             THIRD_BODY_MAXIMUM_DEGREE,
             THIRD_BODY_MAXIMUM_ORDER,
+            THIRD_BODY_GRAVITY_CHOICE,
+            THIRD_BODY_HARMONIC_RADIUS_M,
+            MAGNETIC_FIELD_MODEL,
         }
     }
 
@@ -6244,6 +6708,38 @@ impl<'a> PCFForceModel<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u16>(PCFForceModel::VT_THIRD_BODY_MAXIMUM_ORDER, Some(0)).unwrap()}
     }
+
+    /// Field for the harmonic third body identified above. INFER_FLAGS
+    /// retains the provider's field for that body. This choice does not
+    /// enable third-body gravity or change the central body's gravity.
+    #[inline]
+    pub fn THIRD_BODY_GRAVITY_CHOICE(&self) -> pcfGravitySelection {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pcfGravitySelection>(PCFForceModel::VT_THIRD_BODY_GRAVITY_CHOICE, Some(pcfGravitySelection::INFER_FLAGS)).unwrap()}
+    }
+
+    /// Apply harmonics at or below this spacecraft distance from the centre
+    /// of that third body, metres. Above it use only the point mass. Zero
+    /// means no distance limit.
+    #[inline]
+    pub fn THIRD_BODY_HARMONIC_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PCFForceModel::VT_THIRD_BODY_HARMONIC_RADIUS_M, Some(0.0)).unwrap()}
+    }
+
+    /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+    /// field to the attitude provider. This does not enable a torque.
+    #[inline]
+    pub fn MAGNETIC_FIELD_MODEL(&self) -> pcfMagneticFieldFamily {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pcfMagneticFieldFamily>(PCFForceModel::VT_MAGNETIC_FIELD_MODEL, Some(pcfMagneticFieldFamily::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PCFForceModel<'_> {
@@ -6303,6 +6799,9 @@ impl ::flatbuffers::Verifiable for PCFForceModel<'_> {
             .visit_field::<pcfNeutralWind>("NEUTRAL_WIND", Self::VT_NEUTRAL_WIND, false)?
             .visit_field::<u16>("THIRD_BODY_MAXIMUM_DEGREE", Self::VT_THIRD_BODY_MAXIMUM_DEGREE, false)?
             .visit_field::<u16>("THIRD_BODY_MAXIMUM_ORDER", Self::VT_THIRD_BODY_MAXIMUM_ORDER, false)?
+            .visit_field::<pcfGravitySelection>("THIRD_BODY_GRAVITY_CHOICE", Self::VT_THIRD_BODY_GRAVITY_CHOICE, false)?
+            .visit_field::<f64>("THIRD_BODY_HARMONIC_RADIUS_M", Self::VT_THIRD_BODY_HARMONIC_RADIUS_M, false)?
+            .visit_field::<pcfMagneticFieldFamily>("MAGNETIC_FIELD_MODEL", Self::VT_MAGNETIC_FIELD_MODEL, false)?
             .finish();
         Ok(())
     }
@@ -6360,6 +6859,9 @@ pub struct PCFForceModelArgs<'a> {
     pub NEUTRAL_WIND: pcfNeutralWind,
     pub THIRD_BODY_MAXIMUM_DEGREE: u16,
     pub THIRD_BODY_MAXIMUM_ORDER: u16,
+    pub THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection,
+    pub THIRD_BODY_HARMONIC_RADIUS_M: f64,
+    pub MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily,
 }
 
 impl<'a> Default for PCFForceModelArgs<'a> {
@@ -6417,6 +6919,9 @@ impl<'a> Default for PCFForceModelArgs<'a> {
             NEUTRAL_WIND: pcfNeutralWind::NONE,
             THIRD_BODY_MAXIMUM_DEGREE: 0,
             THIRD_BODY_MAXIMUM_ORDER: 0,
+            THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection::INFER_FLAGS,
+            THIRD_BODY_HARMONIC_RADIUS_M: 0.0,
+            MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily::UNSPECIFIED,
         }
     }
 }
@@ -6683,6 +7188,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFForceModelBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_THIRD_BODY_GRAVITY_CHOICE(&mut self, THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection) {
+        self.fbb_.push_slot::<pcfGravitySelection>(PCFForceModel::VT_THIRD_BODY_GRAVITY_CHOICE, THIRD_BODY_GRAVITY_CHOICE, pcfGravitySelection::INFER_FLAGS);
+    }
+
+    #[inline]
+    pub fn add_THIRD_BODY_HARMONIC_RADIUS_M(&mut self, THIRD_BODY_HARMONIC_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(PCFForceModel::VT_THIRD_BODY_HARMONIC_RADIUS_M, THIRD_BODY_HARMONIC_RADIUS_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAGNETIC_FIELD_MODEL(&mut self, MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily) {
+        self.fbb_.push_slot::<pcfMagneticFieldFamily>(PCFForceModel::VT_MAGNETIC_FIELD_MODEL, MAGNETIC_FIELD_MODEL, pcfMagneticFieldFamily::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PCFForceModelBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PCFForceModelBuilder {
@@ -6753,6 +7273,9 @@ impl ::core::fmt::Debug for PCFForceModel<'_> {
         ds.field("NEUTRAL_WIND", &self.NEUTRAL_WIND());
         ds.field("THIRD_BODY_MAXIMUM_DEGREE", &self.THIRD_BODY_MAXIMUM_DEGREE());
         ds.field("THIRD_BODY_MAXIMUM_ORDER", &self.THIRD_BODY_MAXIMUM_ORDER());
+        ds.field("THIRD_BODY_GRAVITY_CHOICE", &self.THIRD_BODY_GRAVITY_CHOICE());
+        ds.field("THIRD_BODY_HARMONIC_RADIUS_M", &self.THIRD_BODY_HARMONIC_RADIUS_M());
+        ds.field("MAGNETIC_FIELD_MODEL", &self.MAGNETIC_FIELD_MODEL());
         ds.finish()
     }
 }
@@ -6811,6 +7334,9 @@ pub struct PCFForceModelT {
     pub NEUTRAL_WIND: pcfNeutralWind,
     pub THIRD_BODY_MAXIMUM_DEGREE: u16,
     pub THIRD_BODY_MAXIMUM_ORDER: u16,
+    pub THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection,
+    pub THIRD_BODY_HARMONIC_RADIUS_M: f64,
+    pub MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily,
 }
 
 impl Default for PCFForceModelT {
@@ -6867,6 +7393,9 @@ impl Default for PCFForceModelT {
             NEUTRAL_WIND: pcfNeutralWind::NONE,
             THIRD_BODY_MAXIMUM_DEGREE: 0,
             THIRD_BODY_MAXIMUM_ORDER: 0,
+            THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection::INFER_FLAGS,
+            THIRD_BODY_HARMONIC_RADIUS_M: 0.0,
+            MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily::UNSPECIFIED,
         }
     }
 }
@@ -6936,6 +7465,9 @@ impl PCFForceModelT {
         let NEUTRAL_WIND = self.NEUTRAL_WIND;
         let THIRD_BODY_MAXIMUM_DEGREE = self.THIRD_BODY_MAXIMUM_DEGREE;
         let THIRD_BODY_MAXIMUM_ORDER = self.THIRD_BODY_MAXIMUM_ORDER;
+        let THIRD_BODY_GRAVITY_CHOICE = self.THIRD_BODY_GRAVITY_CHOICE;
+        let THIRD_BODY_HARMONIC_RADIUS_M = self.THIRD_BODY_HARMONIC_RADIUS_M;
+        let MAGNETIC_FIELD_MODEL = self.MAGNETIC_FIELD_MODEL;
         PCFForceModel::create(_fbb, &PCFForceModelArgs{
             GRAVITY_CHOICE,
             ENABLE_POINT_MASS,
@@ -6988,6 +7520,9 @@ impl PCFForceModelT {
             NEUTRAL_WIND,
             THIRD_BODY_MAXIMUM_DEGREE,
             THIRD_BODY_MAXIMUM_ORDER,
+            THIRD_BODY_GRAVITY_CHOICE,
+            THIRD_BODY_HARMONIC_RADIUS_M,
+            MAGNETIC_FIELD_MODEL,
         })
     }
 }

@@ -1,5 +1,5 @@
-// Hash: 373d1f199e4c3a1fe20c7a494d85d4c58896aa2ba47ef2f3819a5aea8cbe1bab
-// Version: 1.166.0
+// Hash: 55baeeeed3678384156e004268dffa1e09bc51e0ecf311713f92e04db6afc978
+// Version: 1.166.1
 // -----------------------------------END_HEADER
 /// How a panel is oriented over time. Append new values only; never reorder or
 /// reuse existing values.
@@ -60,6 +60,37 @@ table PNLPanel {
 
   /// Material name, for traceability back to a materials table.
   MATERIAL_NAME: string;
+
+  /// Pressure center relative to the spacecraft center of mass, XYZ in
+  /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+  /// means the triangle centroid if the vertices are supplied, otherwise
+  /// unknown. A zero moment arm must be stated explicitly.
+  PRESSURE_CENTER_M: [double];
+
+  /// One triangle of the physical surface mesh. Nine finite values, XYZ
+  /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+  /// Winding follows the right-hand rule about the outward normal. If
+  /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+  /// for a plate described only by its area, normal and pressure center.
+  TRIANGLE_VERTICES_M: [double];
+
+  /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+  /// Positive lift points away from the outward normal in the plane normal
+  /// to the relative velocity. Zero means no lift. Default zero.
+  LIFT_COEFFICIENT: double = 0;
+}
+
+/// Parameters for estimating an exterior panel model from a source mesh.
+/// Counts are dimensionless. A producer records the settings it used so
+/// the result can be reproduced independently of the display geometry.
+table PNLMeshGeneration {
+  /// Number of exterior sampling rays. Positive, default 4096.
+  RAY_COUNT: uint = 4096;
+  /// Target number of representative surface patches. Positive, default
+  /// 64. There may be fewer when too few distinct surfaces are visible.
+  CLUSTER_COUNT: uint = 64;
+  /// Maximum number of cluster refinement passes. Positive, default 8.
+  ITERATIONS: uint = 8;
 }
 
 /// Panelled (box-wing) Spacecraft Macro Model — the surface geometry and
@@ -100,6 +131,20 @@ table PNL {
 
   /// Provenance of the geometry and the optical coefficients.
   SOURCE: string;
+
+  /// XYZ location of the spacecraft center of mass relative to the source
+  /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+  /// numbers when known. Absent on input asks a mesh processor to estimate
+  /// the center, which must then be identified as an estimate below.
+  SOURCE_CENTER_OF_MASS_M: [double];
+
+  /// True for a geometrically estimated source center. Default false.
+  /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+  CENTER_OF_MASS_ESTIMATED: bool = false;
+
+  /// Optional exterior sampling controls. Absent for an explicit list of
+  /// surfaces or a direct, unsimplified triangle import.
+  MESH_GENERATION: PNLMeshGeneration;
 }
 
 root_type PNL;

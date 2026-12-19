@@ -316,8 +316,128 @@ func (rcv *PNLPanel) MaterialName() []byte {
 }
 
 /// Material name, for traceability back to a materials table.
+/// Pressure center relative to the spacecraft center of mass, XYZ in
+/// BODY_FRAME, metres. Exactly three finite values when present. Absent
+/// means the triangle centroid if the vertices are supplied, otherwise
+/// unknown. A zero moment arm must be stated explicitly.
+func (rcv *PNLPanel) PRESSURE_CENTER_M(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) PressureCenterM(j int) float64 {
+	return rcv.PRESSURE_CENTER_M(j)
+}
+
+func (rcv *PNLPanel) PRESSURE_CENTER_MLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) PressureCenterMLength() int {
+	return rcv.PRESSURE_CENTER_MLength()
+}
+
+/// Pressure center relative to the spacecraft center of mass, XYZ in
+/// BODY_FRAME, metres. Exactly three finite values when present. Absent
+/// means the triangle centroid if the vertices are supplied, otherwise
+/// unknown. A zero moment arm must be stated explicitly.
+func (rcv *PNLPanel) MutatePRESSURE_CENTER_M(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *PNLPanel) MutatePressureCenterM(j int, n float64) bool {
+	return rcv.MutatePRESSURE_CENTER_M(j, n)
+}
+
+/// One triangle of the physical surface mesh. Nine finite values, XYZ
+/// per vertex, in BODY_FRAME relative to the center of mass, metres.
+/// Winding follows the right-hand rule about the outward normal. If
+/// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+/// for a plate described only by its area, normal and pressure center.
+func (rcv *PNLPanel) TRIANGLE_VERTICES_M(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) TriangleVerticesM(j int) float64 {
+	return rcv.TRIANGLE_VERTICES_M(j)
+}
+
+func (rcv *PNLPanel) TRIANGLE_VERTICES_MLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) TriangleVerticesMLength() int {
+	return rcv.TRIANGLE_VERTICES_MLength()
+}
+
+/// One triangle of the physical surface mesh. Nine finite values, XYZ
+/// per vertex, in BODY_FRAME relative to the center of mass, metres.
+/// Winding follows the right-hand rule about the outward normal. If
+/// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+/// for a plate described only by its area, normal and pressure center.
+func (rcv *PNLPanel) MutateTRIANGLE_VERTICES_M(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *PNLPanel) MutateTriangleVerticesM(j int, n float64) bool {
+	return rcv.MutateTRIANGLE_VERTICES_M(j, n)
+}
+
+/// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+/// Positive lift points away from the outward normal in the plane normal
+/// to the relative velocity. Zero means no lift. Default zero.
+func (rcv *PNLPanel) LIFT_COEFFICIENT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *PNLPanel) LiftCoefficient() float64 {
+	return rcv.LIFT_COEFFICIENT()
+}
+
+/// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+/// Positive lift points away from the outward normal in the plane normal
+/// to the relative velocity. Zero means no lift. Default zero.
+func (rcv *PNLPanel) MutateLIFT_COEFFICIENT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *PNLPanel) MutateLiftCoefficient(n float64) bool {
+	return rcv.MutateLIFT_COEFFICIENT(n)
+}
+
 func PNLPanelStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(16)
 }
 func PNLPanelAddPANEL_ID(builder *flatbuffers.Builder, PANEL_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PANEL_ID), 0)
@@ -396,6 +516,36 @@ func PNLPanelAddMATERIAL_NAME(builder *flatbuffers.Builder, MATERIAL_NAME flatbu
 }
 func PNLPanelAddMaterialName(builder *flatbuffers.Builder, MATERIAL_NAME flatbuffers.UOffsetT) {
 	PNLPanelAddMATERIAL_NAME(builder, MATERIAL_NAME)
+}
+func PNLPanelAddPRESSURE_CENTER_M(builder *flatbuffers.Builder, PRESSURE_CENTER_M flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(PRESSURE_CENTER_M), 0)
+}
+func PNLPanelAddPressureCenterM(builder *flatbuffers.Builder, PRESSURE_CENTER_M flatbuffers.UOffsetT) {
+	PNLPanelAddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_M)
+}
+func PNLPanelStartPRESSURE_CENTER_MVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func PNLPanelStartPressureCenterMVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PNLPanelStartPRESSURE_CENTER_MVector(builder, numElems)
+}
+func PNLPanelAddTRIANGLE_VERTICES_M(builder *flatbuffers.Builder, TRIANGLE_VERTICES_M flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(TRIANGLE_VERTICES_M), 0)
+}
+func PNLPanelAddTriangleVerticesM(builder *flatbuffers.Builder, TRIANGLE_VERTICES_M flatbuffers.UOffsetT) {
+	PNLPanelAddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M)
+}
+func PNLPanelStartTRIANGLE_VERTICES_MVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func PNLPanelStartTriangleVerticesMVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PNLPanelStartTRIANGLE_VERTICES_MVector(builder, numElems)
+}
+func PNLPanelAddLIFT_COEFFICIENT(builder *flatbuffers.Builder, LIFT_COEFFICIENT float64) {
+	builder.PrependFloat64Slot(15, LIFT_COEFFICIENT, 0.0)
+}
+func PNLPanelAddLiftCoefficient(builder *flatbuffers.Builder, LIFT_COEFFICIENT float64) {
+	PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT)
 }
 func PNLPanelEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

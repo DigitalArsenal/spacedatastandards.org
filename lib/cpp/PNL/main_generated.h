@@ -16,6 +16,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct PNLPanel;
 struct PNLPanelBuilder;
 
+struct PNLMeshGeneration;
+struct PNLMeshGenerationBuilder;
+
 struct PNL;
 struct PNLBuilder;
 
@@ -90,7 +93,10 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EMISSIVITY = 22,
     VT_INSTANTANEOUS_RERADIATION = 24,
     VT_DRAG_COEFFICIENT = 26,
-    VT_MATERIAL_NAME = 28
+    VT_MATERIAL_NAME = 28,
+    VT_PRESSURE_CENTER_M = 30,
+    VT_TRIANGLE_VERTICES_M = 32,
+    VT_LIFT_COEFFICIENT = 34
   };
   /// Stable panel identifier within the model.
   const ::flatbuffers::String *PANEL_ID() const {
@@ -143,6 +149,27 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *MATERIAL_NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_MATERIAL_NAME);
   }
+  /// Pressure center relative to the spacecraft center of mass, XYZ in
+  /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+  /// means the triangle centroid if the vertices are supplied, otherwise
+  /// unknown. A zero moment arm must be stated explicitly.
+  const ::flatbuffers::Vector<double> *PRESSURE_CENTER_M() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_PRESSURE_CENTER_M);
+  }
+  /// One triangle of the physical surface mesh. Nine finite values, XYZ
+  /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+  /// Winding follows the right-hand rule about the outward normal. If
+  /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+  /// for a plate described only by its area, normal and pressure center.
+  const ::flatbuffers::Vector<double> *TRIANGLE_VERTICES_M() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_TRIANGLE_VERTICES_M);
+  }
+  /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+  /// Positive lift points away from the outward normal in the plane normal
+  /// to the relative velocity. Zero means no lift. Default zero.
+  double LIFT_COEFFICIENT() const {
+    return GetField<double>(VT_LIFT_COEFFICIENT, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -161,6 +188,11 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
            VerifyOffset(verifier, VT_MATERIAL_NAME) &&
            verifier.VerifyString(MATERIAL_NAME()) &&
+           VerifyOffset(verifier, VT_PRESSURE_CENTER_M) &&
+           verifier.VerifyVector(PRESSURE_CENTER_M()) &&
+           VerifyOffset(verifier, VT_TRIANGLE_VERTICES_M) &&
+           verifier.VerifyVector(TRIANGLE_VERTICES_M()) &&
+           VerifyField<double>(verifier, VT_LIFT_COEFFICIENT, 8) &&
            verifier.EndTable();
   }
 };
@@ -208,6 +240,15 @@ struct PNLPanelBuilder {
   void add_MATERIAL_NAME(::flatbuffers::Offset<::flatbuffers::String> MATERIAL_NAME) {
     fbb_.AddOffset(PNLPanel::VT_MATERIAL_NAME, MATERIAL_NAME);
   }
+  void add_PRESSURE_CENTER_M(::flatbuffers::Offset<::flatbuffers::Vector<double>> PRESSURE_CENTER_M) {
+    fbb_.AddOffset(PNLPanel::VT_PRESSURE_CENTER_M, PRESSURE_CENTER_M);
+  }
+  void add_TRIANGLE_VERTICES_M(::flatbuffers::Offset<::flatbuffers::Vector<double>> TRIANGLE_VERTICES_M) {
+    fbb_.AddOffset(PNLPanel::VT_TRIANGLE_VERTICES_M, TRIANGLE_VERTICES_M);
+  }
+  void add_LIFT_COEFFICIENT(double LIFT_COEFFICIENT) {
+    fbb_.AddElement<double>(PNLPanel::VT_LIFT_COEFFICIENT, LIFT_COEFFICIENT, 0.0);
+  }
   explicit PNLPanelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -233,8 +274,12 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanel(
     double EMISSIVITY = 0.0,
     bool INSTANTANEOUS_RERADIATION = true,
     double DRAG_COEFFICIENT = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> MATERIAL_NAME = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> MATERIAL_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> PRESSURE_CENTER_M = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> TRIANGLE_VERTICES_M = 0,
+    double LIFT_COEFFICIENT = 0.0) {
   PNLPanelBuilder builder_(_fbb);
+  builder_.add_LIFT_COEFFICIENT(LIFT_COEFFICIENT);
   builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
   builder_.add_EMISSIVITY(EMISSIVITY);
   builder_.add_ABSORPTIVITY(ABSORPTIVITY);
@@ -244,6 +289,8 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanel(
   builder_.add_NORMAL_Y(NORMAL_Y);
   builder_.add_NORMAL_X(NORMAL_X);
   builder_.add_AREA_M2(AREA_M2);
+  builder_.add_TRIANGLE_VERTICES_M(TRIANGLE_VERTICES_M);
+  builder_.add_PRESSURE_CENTER_M(PRESSURE_CENTER_M);
   builder_.add_MATERIAL_NAME(MATERIAL_NAME);
   builder_.add_PANEL_ID(PANEL_ID);
   builder_.add_INSTANTANEOUS_RERADIATION(INSTANTANEOUS_RERADIATION);
@@ -265,9 +312,14 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanelDirect(
     double EMISSIVITY = 0.0,
     bool INSTANTANEOUS_RERADIATION = true,
     double DRAG_COEFFICIENT = 0.0,
-    const char *MATERIAL_NAME = nullptr) {
+    const char *MATERIAL_NAME = nullptr,
+    const std::vector<double> *PRESSURE_CENTER_M = nullptr,
+    const std::vector<double> *TRIANGLE_VERTICES_M = nullptr,
+    double LIFT_COEFFICIENT = 0.0) {
   auto PANEL_ID__ = PANEL_ID ? _fbb.CreateString(PANEL_ID) : 0;
   auto MATERIAL_NAME__ = MATERIAL_NAME ? _fbb.CreateString(MATERIAL_NAME) : 0;
+  auto PRESSURE_CENTER_M__ = PRESSURE_CENTER_M ? _fbb.CreateVector<double>(*PRESSURE_CENTER_M) : 0;
+  auto TRIANGLE_VERTICES_M__ = TRIANGLE_VERTICES_M ? _fbb.CreateVector<double>(*TRIANGLE_VERTICES_M) : 0;
   return CreatePNLPanel(
       _fbb,
       PANEL_ID__,
@@ -282,7 +334,79 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanelDirect(
       EMISSIVITY,
       INSTANTANEOUS_RERADIATION,
       DRAG_COEFFICIENT,
-      MATERIAL_NAME__);
+      MATERIAL_NAME__,
+      PRESSURE_CENTER_M__,
+      TRIANGLE_VERTICES_M__,
+      LIFT_COEFFICIENT);
+}
+
+/// Parameters for estimating an exterior panel model from a source mesh.
+/// Counts are dimensionless. A producer records the settings it used so
+/// the result can be reproduced independently of the display geometry.
+struct PNLMeshGeneration FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PNLMeshGenerationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RAY_COUNT = 4,
+    VT_CLUSTER_COUNT = 6,
+    VT_ITERATIONS = 8
+  };
+  /// Number of exterior sampling rays. Positive, default 4096.
+  uint32_t RAY_COUNT() const {
+    return GetField<uint32_t>(VT_RAY_COUNT, 4096);
+  }
+  /// Target number of representative surface patches. Positive, default
+  /// 64. There may be fewer when too few distinct surfaces are visible.
+  uint32_t CLUSTER_COUNT() const {
+    return GetField<uint32_t>(VT_CLUSTER_COUNT, 64);
+  }
+  /// Maximum number of cluster refinement passes. Positive, default 8.
+  uint32_t ITERATIONS() const {
+    return GetField<uint32_t>(VT_ITERATIONS, 8);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_RAY_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_CLUSTER_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_ITERATIONS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct PNLMeshGenerationBuilder {
+  typedef PNLMeshGeneration Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RAY_COUNT(uint32_t RAY_COUNT) {
+    fbb_.AddElement<uint32_t>(PNLMeshGeneration::VT_RAY_COUNT, RAY_COUNT, 4096);
+  }
+  void add_CLUSTER_COUNT(uint32_t CLUSTER_COUNT) {
+    fbb_.AddElement<uint32_t>(PNLMeshGeneration::VT_CLUSTER_COUNT, CLUSTER_COUNT, 64);
+  }
+  void add_ITERATIONS(uint32_t ITERATIONS) {
+    fbb_.AddElement<uint32_t>(PNLMeshGeneration::VT_ITERATIONS, ITERATIONS, 8);
+  }
+  explicit PNLMeshGenerationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PNLMeshGeneration> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PNLMeshGeneration>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PNLMeshGeneration> CreatePNLMeshGeneration(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t RAY_COUNT = 4096,
+    uint32_t CLUSTER_COUNT = 64,
+    uint32_t ITERATIONS = 8) {
+  PNLMeshGenerationBuilder builder_(_fbb);
+  builder_.add_ITERATIONS(ITERATIONS);
+  builder_.add_CLUSTER_COUNT(CLUSTER_COUNT);
+  builder_.add_RAY_COUNT(RAY_COUNT);
+  return builder_.Finish();
 }
 
 /// Panelled (box-wing) Spacecraft Macro Model — the surface geometry and
@@ -305,7 +429,10 @@ struct PNL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EPOCH = 14,
     VT_PANELS = 16,
     VT_REFERENCE_AREA_M2 = 18,
-    VT_SOURCE = 20
+    VT_SOURCE = 20,
+    VT_SOURCE_CENTER_OF_MASS_M = 22,
+    VT_CENTER_OF_MASS_ESTIMATED = 24,
+    VT_MESH_GENERATION = 26
   };
   /// Object this macro model describes.
   const ::flatbuffers::String *OBJECT_ID() const {
@@ -345,6 +472,23 @@ struct PNL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SOURCE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE);
   }
+  /// XYZ location of the spacecraft center of mass relative to the source
+  /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+  /// numbers when known. Absent on input asks a mesh processor to estimate
+  /// the center, which must then be identified as an estimate below.
+  const ::flatbuffers::Vector<double> *SOURCE_CENTER_OF_MASS_M() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_SOURCE_CENTER_OF_MASS_M);
+  }
+  /// True for a geometrically estimated source center. Default false.
+  /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+  bool CENTER_OF_MASS_ESTIMATED() const {
+    return GetField<uint8_t>(VT_CENTER_OF_MASS_ESTIMATED, 0) != 0;
+  }
+  /// Optional exterior sampling controls. Absent for an explicit list of
+  /// surfaces or a direct, unsimplified triangle import.
+  const PNLMeshGeneration *MESH_GENERATION() const {
+    return GetPointer<const PNLMeshGeneration *>(VT_MESH_GENERATION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -364,6 +508,11 @@ struct PNL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_REFERENCE_AREA_M2, 8) &&
            VerifyOffset(verifier, VT_SOURCE) &&
            verifier.VerifyString(SOURCE()) &&
+           VerifyOffset(verifier, VT_SOURCE_CENTER_OF_MASS_M) &&
+           verifier.VerifyVector(SOURCE_CENTER_OF_MASS_M()) &&
+           VerifyField<uint8_t>(verifier, VT_CENTER_OF_MASS_ESTIMATED, 1) &&
+           VerifyOffset(verifier, VT_MESH_GENERATION) &&
+           verifier.VerifyTable(MESH_GENERATION()) &&
            verifier.EndTable();
   }
 };
@@ -399,6 +548,15 @@ struct PNLBuilder {
   void add_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SOURCE) {
     fbb_.AddOffset(PNL::VT_SOURCE, SOURCE);
   }
+  void add_SOURCE_CENTER_OF_MASS_M(::flatbuffers::Offset<::flatbuffers::Vector<double>> SOURCE_CENTER_OF_MASS_M) {
+    fbb_.AddOffset(PNL::VT_SOURCE_CENTER_OF_MASS_M, SOURCE_CENTER_OF_MASS_M);
+  }
+  void add_CENTER_OF_MASS_ESTIMATED(bool CENTER_OF_MASS_ESTIMATED) {
+    fbb_.AddElement<uint8_t>(PNL::VT_CENTER_OF_MASS_ESTIMATED, static_cast<uint8_t>(CENTER_OF_MASS_ESTIMATED), 0);
+  }
+  void add_MESH_GENERATION(::flatbuffers::Offset<PNLMeshGeneration> MESH_GENERATION) {
+    fbb_.AddOffset(PNL::VT_MESH_GENERATION, MESH_GENERATION);
+  }
   explicit PNLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -421,10 +579,15 @@ inline ::flatbuffers::Offset<PNL> CreatePNL(
     ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PNLPanel>>> PANELS = 0,
     double REFERENCE_AREA_M2 = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> SOURCE_CENTER_OF_MASS_M = 0,
+    bool CENTER_OF_MASS_ESTIMATED = false,
+    ::flatbuffers::Offset<PNLMeshGeneration> MESH_GENERATION = 0) {
   PNLBuilder builder_(_fbb);
   builder_.add_REFERENCE_AREA_M2(REFERENCE_AREA_M2);
   builder_.add_TOTAL_MASS_KG(TOTAL_MASS_KG);
+  builder_.add_MESH_GENERATION(MESH_GENERATION);
+  builder_.add_SOURCE_CENTER_OF_MASS_M(SOURCE_CENTER_OF_MASS_M);
   builder_.add_SOURCE(SOURCE);
   builder_.add_PANELS(PANELS);
   builder_.add_EPOCH(EPOCH);
@@ -432,6 +595,7 @@ inline ::flatbuffers::Offset<PNL> CreatePNL(
   builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
   builder_.add_OBJECT_NAME(OBJECT_NAME);
   builder_.add_OBJECT_ID(OBJECT_ID);
+  builder_.add_CENTER_OF_MASS_ESTIMATED(CENTER_OF_MASS_ESTIMATED);
   return builder_.Finish();
 }
 
@@ -445,13 +609,17 @@ inline ::flatbuffers::Offset<PNL> CreatePNLDirect(
     const char *EPOCH = nullptr,
     const std::vector<::flatbuffers::Offset<PNLPanel>> *PANELS = nullptr,
     double REFERENCE_AREA_M2 = 0.0,
-    const char *SOURCE = nullptr) {
+    const char *SOURCE = nullptr,
+    const std::vector<double> *SOURCE_CENTER_OF_MASS_M = nullptr,
+    bool CENTER_OF_MASS_ESTIMATED = false,
+    ::flatbuffers::Offset<PNLMeshGeneration> MESH_GENERATION = 0) {
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto BODY_FRAME__ = BODY_FRAME ? _fbb.CreateString(BODY_FRAME) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
   auto PANELS__ = PANELS ? _fbb.CreateVector<::flatbuffers::Offset<PNLPanel>>(*PANELS) : 0;
   auto SOURCE__ = SOURCE ? _fbb.CreateString(SOURCE) : 0;
+  auto SOURCE_CENTER_OF_MASS_M__ = SOURCE_CENTER_OF_MASS_M ? _fbb.CreateVector<double>(*SOURCE_CENTER_OF_MASS_M) : 0;
   return CreatePNL(
       _fbb,
       OBJECT_ID__,
@@ -462,7 +630,10 @@ inline ::flatbuffers::Offset<PNL> CreatePNLDirect(
       EPOCH__,
       PANELS__,
       REFERENCE_AREA_M2,
-      SOURCE__);
+      SOURCE__,
+      SOURCE_CENTER_OF_MASS_M__,
+      CENTER_OF_MASS_ESTIMATED,
+      MESH_GENERATION);
 }
 
 inline const PNL *GetPNL(const void *buf) {

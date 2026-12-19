@@ -1241,8 +1241,84 @@ func (rcv *PCFForceModel) MutateThirdBodyMaximumOrder(n uint16) bool {
 	return rcv.MutateTHIRD_BODY_MAXIMUM_ORDER(n)
 }
 
+/// Field for the harmonic third body identified above. INFER_FLAGS
+/// retains the provider's field for that body. This choice does not
+/// enable third-body gravity or change the central body's gravity.
+func (rcv *PCFForceModel) THIRD_BODY_GRAVITY_CHOICE() pcfGravitySelection {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return pcfGravitySelection(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *PCFForceModel) ThirdBodyGravityChoice() pcfGravitySelection {
+	return rcv.THIRD_BODY_GRAVITY_CHOICE()
+}
+
+/// Field for the harmonic third body identified above. INFER_FLAGS
+/// retains the provider's field for that body. This choice does not
+/// enable third-body gravity or change the central body's gravity.
+func (rcv *PCFForceModel) MutateTHIRD_BODY_GRAVITY_CHOICE(n pcfGravitySelection) bool {
+	return rcv._tab.MutateByteSlot(106, byte(n))
+}
+
+func (rcv *PCFForceModel) MutateThirdBodyGravityChoice(n pcfGravitySelection) bool {
+	return rcv.MutateTHIRD_BODY_GRAVITY_CHOICE(n)
+}
+
+/// Apply harmonics at or below this spacecraft distance from the centre
+/// of that third body, metres. Above it use only the point mass. Zero
+/// means no distance limit.
+func (rcv *PCFForceModel) THIRD_BODY_HARMONIC_RADIUS_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *PCFForceModel) ThirdBodyHarmonicRadiusM() float64 {
+	return rcv.THIRD_BODY_HARMONIC_RADIUS_M()
+}
+
+/// Apply harmonics at or below this spacecraft distance from the centre
+/// of that third body, metres. Above it use only the point mass. Zero
+/// means no distance limit.
+func (rcv *PCFForceModel) MutateTHIRD_BODY_HARMONIC_RADIUS_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(108, n)
+}
+
+func (rcv *PCFForceModel) MutateThirdBodyHarmonicRadiusM(n float64) bool {
+	return rcv.MutateTHIRD_BODY_HARMONIC_RADIUS_M(n)
+}
+
+/// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+/// field to the attitude provider. This does not enable a torque.
+func (rcv *PCFForceModel) MAGNETIC_FIELD_MODEL() pcfMagneticFieldFamily {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return pcfMagneticFieldFamily(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *PCFForceModel) MagneticFieldModel() pcfMagneticFieldFamily {
+	return rcv.MAGNETIC_FIELD_MODEL()
+}
+
+/// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+/// field to the attitude provider. This does not enable a torque.
+func (rcv *PCFForceModel) MutateMAGNETIC_FIELD_MODEL(n pcfMagneticFieldFamily) bool {
+	return rcv._tab.MutateByteSlot(110, byte(n))
+}
+
+func (rcv *PCFForceModel) MutateMagneticFieldModel(n pcfMagneticFieldFamily) bool {
+	return rcv.MutateMAGNETIC_FIELD_MODEL(n)
+}
+
 func PCFForceModelStart(builder *flatbuffers.Builder) {
-	builder.StartObject(51)
+	builder.StartObject(54)
 }
 func PCFForceModelAddGRAVITY_CHOICE(builder *flatbuffers.Builder, GRAVITY_CHOICE pcfGravitySelection) {
 	builder.PrependByteSlot(0, byte(GRAVITY_CHOICE), 0)
@@ -1555,6 +1631,24 @@ func PCFForceModelAddTHIRD_BODY_MAXIMUM_ORDER(builder *flatbuffers.Builder, THIR
 }
 func PCFForceModelAddThirdBodyMaximumOrder(builder *flatbuffers.Builder, THIRD_BODY_MAXIMUM_ORDER uint16) {
 	PCFForceModelAddTHIRD_BODY_MAXIMUM_ORDER(builder, THIRD_BODY_MAXIMUM_ORDER)
+}
+func PCFForceModelAddTHIRD_BODY_GRAVITY_CHOICE(builder *flatbuffers.Builder, THIRD_BODY_GRAVITY_CHOICE pcfGravitySelection) {
+	builder.PrependByteSlot(51, byte(THIRD_BODY_GRAVITY_CHOICE), 0)
+}
+func PCFForceModelAddThirdBodyGravityChoice(builder *flatbuffers.Builder, THIRD_BODY_GRAVITY_CHOICE pcfGravitySelection) {
+	PCFForceModelAddTHIRD_BODY_GRAVITY_CHOICE(builder, THIRD_BODY_GRAVITY_CHOICE)
+}
+func PCFForceModelAddTHIRD_BODY_HARMONIC_RADIUS_M(builder *flatbuffers.Builder, THIRD_BODY_HARMONIC_RADIUS_M float64) {
+	builder.PrependFloat64Slot(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0)
+}
+func PCFForceModelAddThirdBodyHarmonicRadiusM(builder *flatbuffers.Builder, THIRD_BODY_HARMONIC_RADIUS_M float64) {
+	PCFForceModelAddTHIRD_BODY_HARMONIC_RADIUS_M(builder, THIRD_BODY_HARMONIC_RADIUS_M)
+}
+func PCFForceModelAddMAGNETIC_FIELD_MODEL(builder *flatbuffers.Builder, MAGNETIC_FIELD_MODEL pcfMagneticFieldFamily) {
+	builder.PrependByteSlot(53, byte(MAGNETIC_FIELD_MODEL), 0)
+}
+func PCFForceModelAddMagneticFieldModel(builder *flatbuffers.Builder, MAGNETIC_FIELD_MODEL pcfMagneticFieldFamily) {
+	PCFForceModelAddMAGNETIC_FIELD_MODEL(builder, MAGNETIC_FIELD_MODEL)
 }
 func PCFForceModelEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -149,6 +149,48 @@ class PNL : Table() {
         }
     val sourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun sourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * XYZ location of the spacecraft center of mass relative to the source
+     * mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+     * numbers when known. Absent on input asks a mesh processor to estimate
+     * the center, which must then be identified as an estimate below.
+     */
+    fun sourceCenterOfMassM(j: Int) : Double {
+        val o = __offset(22)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val sourceCenterOfMassMLength : Int
+        get() {
+            val o = __offset(22); return if (o != 0) __vector_len(o) else 0
+        }
+    val sourceCenterOfMassMAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 8)
+    fun sourceCenterOfMassMInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 8)
+    /**
+     * True for a geometrically estimated source center. Default false.
+     * Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+     */
+    val centerOfMassEstimated : Boolean
+        get() {
+            val o = __offset(24)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Optional exterior sampling controls. Absent for an explicit list of
+     * surfaces or a direct, unsimplified triangle import.
+     */
+    val meshGeneration : PNLMeshGeneration? get() = meshGeneration(PNLMeshGeneration())
+    fun meshGeneration(obj: PNLMeshGeneration) : PNLMeshGeneration? {
+        val o = __offset(26)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPNL(_bb: ByteBuffer): PNL = getRootAsPNL(_bb, PNL())
@@ -157,10 +199,12 @@ class PNL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PNLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PNL")
-        fun createPNL(builder: FlatBufferBuilder, objectIdOffset: Int, objectNameOffset: Int, noradCatId: UInt, bodyFrameOffset: Int, totalMassKg: Double, epochOffset: Int, panelsOffset: Int, referenceAreaM2: Double, sourceOffset: Int) : Int {
-            builder.startTable(9)
+        fun createPNL(builder: FlatBufferBuilder, objectIdOffset: Int, objectNameOffset: Int, noradCatId: UInt, bodyFrameOffset: Int, totalMassKg: Double, epochOffset: Int, panelsOffset: Int, referenceAreaM2: Double, sourceOffset: Int, sourceCenterOfMassMOffset: Int, centerOfMassEstimated: Boolean, meshGenerationOffset: Int) : Int {
+            builder.startTable(12)
             addREFERENCEAREAM2(builder, referenceAreaM2)
             addTOTALMASSKG(builder, totalMassKg)
+            addMESHGENERATION(builder, meshGenerationOffset)
+            addSOURCECENTEROFMASSM(builder, sourceCenterOfMassMOffset)
             addSOURCE(builder, sourceOffset)
             addPANELS(builder, panelsOffset)
             addEPOCH(builder, epochOffset)
@@ -168,9 +212,10 @@ class PNL : Table() {
             addNORADCATID(builder, noradCatId)
             addOBJECTNAME(builder, objectNameOffset)
             addOBJECTID(builder, objectIdOffset)
+            addCENTEROFMASSESTIMATED(builder, centerOfMassEstimated)
             return endPNL(builder)
         }
-        fun startPNL(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startPNL(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(0, objectId, 0)
         fun addOBJECTNAME(builder: FlatBufferBuilder, objectName: Int) = builder.addOffset(1, objectName, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(2, noradCatId.toInt(), 0)
@@ -188,6 +233,17 @@ class PNL : Table() {
         fun startPanelsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addREFERENCEAREAM2(builder: FlatBufferBuilder, referenceAreaM2: Double) = builder.addDouble(7, referenceAreaM2, 0.0)
         fun addSOURCE(builder: FlatBufferBuilder, source: Int) = builder.addOffset(8, source, 0)
+        fun addSOURCECENTEROFMASSM(builder: FlatBufferBuilder, sourceCenterOfMassM: Int) = builder.addOffset(9, sourceCenterOfMassM, 0)
+        fun createSourceCenterOfMassMVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSourceCenterOfMassMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCENTEROFMASSESTIMATED(builder: FlatBufferBuilder, centerOfMassEstimated: Boolean) = builder.addBoolean(10, centerOfMassEstimated, false)
+        fun addMESHGENERATION(builder: FlatBufferBuilder, meshGeneration: Int) = builder.addOffset(11, meshGeneration, 0)
         fun endPNL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

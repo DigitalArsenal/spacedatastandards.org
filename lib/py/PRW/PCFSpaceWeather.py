@@ -76,8 +76,22 @@ class PCFSpaceWeather(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 3.0
 
+    # Additional solar and storm indices held constant for a design study.
+    # F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+    # to constant inputs. Absent for weather supplied as daily records.
+    # PCFSpaceWeather
+    def SOLAR_INDICES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PCFSolarIndices import PCFSolarIndices
+            obj = PCFSolarIndices()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PCFSpaceWeatherStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(6)
 
 def Start(builder):
     PCFSpaceWeatherStart(builder)
@@ -112,12 +126,19 @@ def PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX):
 def AddKP_INDEX(builder, KP_INDEX):
     PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX)
 
+def PCFSpaceWeatherAddSOLAR_INDICES(builder, SOLAR_INDICES):
+    builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(SOLAR_INDICES), 0)
+
+def AddSOLAR_INDICES(builder, SOLAR_INDICES):
+    PCFSpaceWeatherAddSOLAR_INDICES(builder, SOLAR_INDICES)
+
 def PCFSpaceWeatherEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PCFSpaceWeatherEnd(builder)
 
+import PCFSolarIndices
 import TIMInstant
 try:
     from typing import Optional
@@ -134,12 +155,14 @@ class PCFSpaceWeatherT(object):
         F107_AVERAGE = 150.0,
         AP_INDEX = 15.0,
         KP_INDEX = 3.0,
+        SOLAR_INDICES = None,
     ):
         self.EPOCH = EPOCH  # type: Optional[TIMInstant.TIMInstantT]
         self.F107 = F107  # type: float
         self.F107_AVERAGE = F107_AVERAGE  # type: float
         self.AP_INDEX = AP_INDEX  # type: float
         self.KP_INDEX = KP_INDEX  # type: float
+        self.SOLAR_INDICES = SOLAR_INDICES  # type: Optional[PCFSolarIndices.PCFSolarIndicesT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -168,11 +191,15 @@ class PCFSpaceWeatherT(object):
         self.F107_AVERAGE = PCFSpaceWeather.F107_AVERAGE()
         self.AP_INDEX = PCFSpaceWeather.AP_INDEX()
         self.KP_INDEX = PCFSpaceWeather.KP_INDEX()
+        if PCFSpaceWeather.SOLAR_INDICES() is not None:
+            self.SOLAR_INDICES = PCFSolarIndices.PCFSolarIndicesT.InitFromObj(PCFSpaceWeather.SOLAR_INDICES())
 
     # PCFSpaceWeatherT
     def Pack(self, builder):
         if self.EPOCH is not None:
             EPOCH = self.EPOCH.Pack(builder)
+        if self.SOLAR_INDICES is not None:
+            SOLAR_INDICES = self.SOLAR_INDICES.Pack(builder)
         PCFSpaceWeatherStart(builder)
         if self.EPOCH is not None:
             PCFSpaceWeatherAddEPOCH(builder, EPOCH)
@@ -180,5 +207,7 @@ class PCFSpaceWeatherT(object):
         PCFSpaceWeatherAddF107_AVERAGE(builder, self.F107_AVERAGE)
         PCFSpaceWeatherAddAP_INDEX(builder, self.AP_INDEX)
         PCFSpaceWeatherAddKP_INDEX(builder, self.KP_INDEX)
+        if self.SOLAR_INDICES is not None:
+            PCFSpaceWeatherAddSOLAR_INDICES(builder, SOLAR_INDICES)
         PCFSpaceWeather = PCFSpaceWeatherEnd(builder)
         return PCFSpaceWeather

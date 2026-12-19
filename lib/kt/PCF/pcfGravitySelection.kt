@@ -24,5 +24,11 @@ class pcfGravitySelection private constructor() {
          * its PDS label.
          */
         const val MRO120F: UByte = 8u
+        /**
+         * GRAIL fields for the Moon, in lunar principal axes. The selected
+         * field uses its own coefficients, GM and reference radius ($SHC).
+         */
+        const val GRGM1200B: UByte = 9u
+        const val GL1500E: UByte = 10u
     }
 }

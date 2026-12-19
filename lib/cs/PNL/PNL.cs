@@ -78,6 +78,24 @@ public struct PNL : IFlatbufferObject
   public ArraySegment<byte>? GetSOURCEBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetSOURCEArray() { return __p.__vector_as_array<byte>(20); }
+  /// XYZ location of the spacecraft center of mass relative to the source
+  /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+  /// numbers when known. Absent on input asks a mesh processor to estimate
+  /// the center, which must then be identified as an estimate below.
+  public double SOURCE_CENTER_OF_MASS_M(int j) { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int SOURCE_CENTER_OF_MASS_MLength { get { int o = __p.__offset(22); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetSOURCE_CENTER_OF_MASS_MBytes() { return __p.__vector_as_span<double>(22, 8); }
+#else
+  public ArraySegment<byte>? GetSOURCE_CENTER_OF_MASS_MBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public double[] GetSOURCE_CENTER_OF_MASS_MArray() { return __p.__vector_as_array<double>(22); }
+  /// True for a geometrically estimated source center. Default false.
+  /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+  public bool CENTER_OF_MASS_ESTIMATED { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Optional exterior sampling controls. Absent for an explicit list of
+  /// surfaces or a direct, unsimplified triangle import.
+  public PNLMeshGeneration? MESH_GENERATION { get { int o = __p.__offset(26); return o != 0 ? (PNLMeshGeneration?)(new PNLMeshGeneration()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<PNL> CreatePNL(FlatBufferBuilder builder,
       StringOffset OBJECT_IDOffset = default(StringOffset),
@@ -88,10 +106,15 @@ public struct PNL : IFlatbufferObject
       StringOffset EPOCHOffset = default(StringOffset),
       VectorOffset PANELSOffset = default(VectorOffset),
       double REFERENCE_AREA_M2 = 0.0,
-      StringOffset SOURCEOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset SOURCEOffset = default(StringOffset),
+      VectorOffset SOURCE_CENTER_OF_MASS_MOffset = default(VectorOffset),
+      bool CENTER_OF_MASS_ESTIMATED = false,
+      Offset<PNLMeshGeneration> MESH_GENERATIONOffset = default(Offset<PNLMeshGeneration>)) {
+    builder.StartTable(12);
     PNL.AddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2);
     PNL.AddTOTAL_MASS_KG(builder, TOTAL_MASS_KG);
+    PNL.AddMESH_GENERATION(builder, MESH_GENERATIONOffset);
+    PNL.AddSOURCE_CENTER_OF_MASS_M(builder, SOURCE_CENTER_OF_MASS_MOffset);
     PNL.AddSOURCE(builder, SOURCEOffset);
     PNL.AddPANELS(builder, PANELSOffset);
     PNL.AddEPOCH(builder, EPOCHOffset);
@@ -99,10 +122,11 @@ public struct PNL : IFlatbufferObject
     PNL.AddNORAD_CAT_ID(builder, NORAD_CAT_ID);
     PNL.AddOBJECT_NAME(builder, OBJECT_NAMEOffset);
     PNL.AddOBJECT_ID(builder, OBJECT_IDOffset);
+    PNL.AddCENTER_OF_MASS_ESTIMATED(builder, CENTER_OF_MASS_ESTIMATED);
     return PNL.EndPNL(builder);
   }
 
-  public static void StartPNL(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartPNL(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(0, OBJECT_IDOffset.Value, 0); }
   public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(1, OBJECT_NAMEOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -117,6 +141,14 @@ public struct PNL : IFlatbufferObject
   public static void StartPANELSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddREFERENCE_AREA_M2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.AddDouble(7, REFERENCE_AREA_M2, 0.0); }
   public static void AddSOURCE(FlatBufferBuilder builder, StringOffset SOURCEOffset) { builder.AddOffset(8, SOURCEOffset.Value, 0); }
+  public static void AddSOURCE_CENTER_OF_MASS_M(FlatBufferBuilder builder, VectorOffset SOURCE_CENTER_OF_MASS_MOffset) { builder.AddOffset(9, SOURCE_CENTER_OF_MASS_MOffset.Value, 0); }
+  public static VectorOffset CreateSOURCE_CENTER_OF_MASS_MVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_CENTER_OF_MASS_MVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_CENTER_OF_MASS_MVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_CENTER_OF_MASS_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSOURCE_CENTER_OF_MASS_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddCENTER_OF_MASS_ESTIMATED(FlatBufferBuilder builder, bool CENTER_OF_MASS_ESTIMATED) { builder.AddBool(10, CENTER_OF_MASS_ESTIMATED, false); }
+  public static void AddMESH_GENERATION(FlatBufferBuilder builder, Offset<PNLMeshGeneration> MESH_GENERATIONOffset) { builder.AddOffset(11, MESH_GENERATIONOffset.Value, 0); }
   public static Offset<PNL> EndPNL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // OBJECT_ID
@@ -140,6 +172,10 @@ public struct PNL : IFlatbufferObject
     for (var _j = 0; _j < this.PANELSLength; ++_j) {_o.PANELS.Add(this.PANELS(_j).HasValue ? this.PANELS(_j).Value.UnPack() : null);}
     _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2;
     _o.SOURCE = this.SOURCE;
+    _o.SOURCE_CENTER_OF_MASS_M = new List<double>();
+    for (var _j = 0; _j < this.SOURCE_CENTER_OF_MASS_MLength; ++_j) {_o.SOURCE_CENTER_OF_MASS_M.Add(this.SOURCE_CENTER_OF_MASS_M(_j));}
+    _o.CENTER_OF_MASS_ESTIMATED = this.CENTER_OF_MASS_ESTIMATED;
+    _o.MESH_GENERATION = this.MESH_GENERATION.HasValue ? this.MESH_GENERATION.Value.UnPack() : null;
   }
   public static Offset<PNL> Pack(FlatBufferBuilder builder, PNLT _o) {
     if (_o == null) return default(Offset<PNL>);
@@ -154,6 +190,12 @@ public struct PNL : IFlatbufferObject
       _PANELS = CreatePANELSVector(builder, __PANELS);
     }
     var _SOURCE = _o.SOURCE == null ? default(StringOffset) : builder.CreateString(_o.SOURCE);
+    var _SOURCE_CENTER_OF_MASS_M = default(VectorOffset);
+    if (_o.SOURCE_CENTER_OF_MASS_M != null) {
+      var __SOURCE_CENTER_OF_MASS_M = _o.SOURCE_CENTER_OF_MASS_M.ToArray();
+      _SOURCE_CENTER_OF_MASS_M = CreateSOURCE_CENTER_OF_MASS_MVector(builder, __SOURCE_CENTER_OF_MASS_M);
+    }
+    var _MESH_GENERATION = _o.MESH_GENERATION == null ? default(Offset<PNLMeshGeneration>) : PNLMeshGeneration.Pack(builder, _o.MESH_GENERATION);
     return CreatePNL(
       builder,
       _OBJECT_ID,
@@ -164,7 +206,10 @@ public struct PNL : IFlatbufferObject
       _EPOCH,
       _PANELS,
       _o.REFERENCE_AREA_M2,
-      _SOURCE);
+      _SOURCE,
+      _SOURCE_CENTER_OF_MASS_M,
+      _o.CENTER_OF_MASS_ESTIMATED,
+      _MESH_GENERATION);
   }
 }
 
@@ -179,6 +224,9 @@ public class PNLT
   public List<PNLPanelT> PANELS { get; set; }
   public double REFERENCE_AREA_M2 { get; set; }
   public string SOURCE { get; set; }
+  public List<double> SOURCE_CENTER_OF_MASS_M { get; set; }
+  public bool CENTER_OF_MASS_ESTIMATED { get; set; }
+  public PNLMeshGenerationT MESH_GENERATION { get; set; }
 
   public PNLT() {
     this.OBJECT_ID = null;
@@ -190,6 +238,9 @@ public class PNLT
     this.PANELS = null;
     this.REFERENCE_AREA_M2 = 0.0;
     this.SOURCE = null;
+    this.SOURCE_CENTER_OF_MASS_M = null;
+    this.CENTER_OF_MASS_ESTIMATED = false;
+    this.MESH_GENERATION = null;
   }
   public static PNLT DeserializeFromBinary(byte[] fbBuffer) {
     return PNL.GetRootAsPNL(new ByteBuffer(fbBuffer)).UnPack();
@@ -216,6 +267,9 @@ static public class PNLVerify
       && verifier.VerifyVectorOfTables(tablePos, 16 /*PANELS*/, PNLPanelVerify.Verify, false)
       && verifier.VerifyField(tablePos, 18 /*REFERENCE_AREA_M2*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 20 /*SOURCE*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 22 /*SOURCE_CENTER_OF_MASS_M*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 24 /*CENTER_OF_MASS_ESTIMATED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 26 /*MESH_GENERATION*/, PNLMeshGenerationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

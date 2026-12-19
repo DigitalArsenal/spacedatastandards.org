@@ -146,8 +146,31 @@ func (rcv *PCFSpaceWeather) MutateKpIndex(n float64) bool {
 	return rcv.MutateKP_INDEX(n)
 }
 
+/// Additional solar and storm indices held constant for a design study.
+/// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+/// to constant inputs. Absent for weather supplied as daily records.
+func (rcv *PCFSpaceWeather) SOLAR_INDICES(obj *PCFSolarIndices) *PCFSolarIndices {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PCFSolarIndices)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PCFSpaceWeather) SolarIndices(obj *PCFSolarIndices) *PCFSolarIndices {
+	return rcv.SOLAR_INDICES(obj)
+}
+
+/// Additional solar and storm indices held constant for a design study.
+/// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+/// to constant inputs. Absent for weather supplied as daily records.
 func PCFSpaceWeatherStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(6)
 }
 func PCFSpaceWeatherAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EPOCH), 0)
@@ -175,6 +198,12 @@ func PCFSpaceWeatherAddKP_INDEX(builder *flatbuffers.Builder, KP_INDEX float64) 
 }
 func PCFSpaceWeatherAddKpIndex(builder *flatbuffers.Builder, KP_INDEX float64) {
 	PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX)
+}
+func PCFSpaceWeatherAddSOLAR_INDICES(builder *flatbuffers.Builder, SOLAR_INDICES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(5, flatbuffers.UOffsetT(SOLAR_INDICES), 0)
+}
+func PCFSpaceWeatherAddSolarIndices(builder *flatbuffers.Builder, SOLAR_INDICES flatbuffers.UOffsetT) {
+	PCFSpaceWeatherAddSOLAR_INDICES(builder, SOLAR_INDICES)
 }
 func PCFSpaceWeatherEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

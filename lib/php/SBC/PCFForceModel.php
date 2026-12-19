@@ -592,22 +592,57 @@ class PCFForceModel extends Table
         return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
     }
 
+    /// Field for the harmonic third body identified above. INFER_FLAGS
+    /// retains the provider's field for that body. This choice does not
+    /// enable third-body gravity or change the central body's gravity.
+    /**
+     * @return byte
+     */
+    public function getTHIRD_BODY_GRAVITY_CHOICE()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \pcfGravitySelection::INFER_FLAGS;
+    }
+
+    /// Apply harmonics at or below this spacecraft distance from the centre
+    /// of that third body, metres. Above it use only the point mass. Zero
+    /// means no distance limit.
+    /**
+     * @return double
+     */
+    public function getTHIRD_BODY_HARMONIC_RADIUS_M()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+    /// field to the attitude provider. This does not enable a torque.
+    /**
+     * @return byte
+     */
+    public function getMAGNETIC_FIELD_MODEL()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \pcfMagneticFieldFamily::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPCFForceModel(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(51);
+        $builder->StartObject(54);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PCFForceModel
      */
-    public static function createPCFForceModel(FlatBufferBuilder $builder, $GRAVITY_CHOICE, $ENABLE_POINT_MASS, $GRAVITATIONAL_PARAMETER, $ENABLE_J2, $ENABLE_J3, $ENABLE_J4, $ENABLE_HIGHER_ZONALS, $MAXIMUM_DEGREE, $HAS_MAXIMUM_DEGREE, $MAXIMUM_ORDER, $HAS_MAXIMUM_ORDER, $ENABLE_THIRD_BODY, $THIRD_BODY_IDS, $ENABLE_SRP, $ENABLE_DRAG, $INITIAL_MASS_KG, $AREA_M2, $REFLECTIVITY_COEFFICIENT, $DRAG_COEFFICIENT, $ATMOSPHERE_MODEL, $WEATHER, $EPHEMERIS_SOURCE, $SOLID_TIDES, $RELATIVITY, $IN_TRACK_ACCELERATION_M_S2, $HAS_IN_TRACK_ACCELERATION_M_S2, $DRAG_AREA_OVER_MASS_RATE_M2_KG_S, $HAS_DRAG_AREA_OVER_MASS_RATE_M2_KG_S, $MAXIMUM_TESSERAL_DEGREE, $HAS_MAXIMUM_TESSERAL_DEGREE, $RADIATION_PRESSURE_MODEL, $GNSS_BLOCK, $ECOM2, $EARTH_RADIATION, $EARTH_RADIATION_RESOLUTION_DEG, $EARTH_RADIATION_AREA_OVER_MASS_M2_KG, $HAS_EARTH_RADIATION_AREA_OVER_MASS_M2_KG, $OCEAN_TIDES, $OCEAN_TIDE_MAXIMUM_DEGREE, $OCEAN_TIDE_MAXIMUM_ORDER, $CENTRAL_BODY_NAIF_ID, $EPHEMERIS_KIND, $SHADOW_MODEL, $WEATHER_SOURCE, $WEATHER_EXTENSION, $DENSITY_CORRECTION, $DENSITY_CORRECTION_RELAXATION_HOURS, $HAS_DENSITY_CORRECTION_RELAXATION_HOURS, $NEUTRAL_WIND, $THIRD_BODY_MAXIMUM_DEGREE, $THIRD_BODY_MAXIMUM_ORDER)
+    public static function createPCFForceModel(FlatBufferBuilder $builder, $GRAVITY_CHOICE, $ENABLE_POINT_MASS, $GRAVITATIONAL_PARAMETER, $ENABLE_J2, $ENABLE_J3, $ENABLE_J4, $ENABLE_HIGHER_ZONALS, $MAXIMUM_DEGREE, $HAS_MAXIMUM_DEGREE, $MAXIMUM_ORDER, $HAS_MAXIMUM_ORDER, $ENABLE_THIRD_BODY, $THIRD_BODY_IDS, $ENABLE_SRP, $ENABLE_DRAG, $INITIAL_MASS_KG, $AREA_M2, $REFLECTIVITY_COEFFICIENT, $DRAG_COEFFICIENT, $ATMOSPHERE_MODEL, $WEATHER, $EPHEMERIS_SOURCE, $SOLID_TIDES, $RELATIVITY, $IN_TRACK_ACCELERATION_M_S2, $HAS_IN_TRACK_ACCELERATION_M_S2, $DRAG_AREA_OVER_MASS_RATE_M2_KG_S, $HAS_DRAG_AREA_OVER_MASS_RATE_M2_KG_S, $MAXIMUM_TESSERAL_DEGREE, $HAS_MAXIMUM_TESSERAL_DEGREE, $RADIATION_PRESSURE_MODEL, $GNSS_BLOCK, $ECOM2, $EARTH_RADIATION, $EARTH_RADIATION_RESOLUTION_DEG, $EARTH_RADIATION_AREA_OVER_MASS_M2_KG, $HAS_EARTH_RADIATION_AREA_OVER_MASS_M2_KG, $OCEAN_TIDES, $OCEAN_TIDE_MAXIMUM_DEGREE, $OCEAN_TIDE_MAXIMUM_ORDER, $CENTRAL_BODY_NAIF_ID, $EPHEMERIS_KIND, $SHADOW_MODEL, $WEATHER_SOURCE, $WEATHER_EXTENSION, $DENSITY_CORRECTION, $DENSITY_CORRECTION_RELAXATION_HOURS, $HAS_DENSITY_CORRECTION_RELAXATION_HOURS, $NEUTRAL_WIND, $THIRD_BODY_MAXIMUM_DEGREE, $THIRD_BODY_MAXIMUM_ORDER, $THIRD_BODY_GRAVITY_CHOICE, $THIRD_BODY_HARMONIC_RADIUS_M, $MAGNETIC_FIELD_MODEL)
     {
-        $builder->startObject(51);
+        $builder->startObject(54);
         self::addGRAVITY_CHOICE($builder, $GRAVITY_CHOICE);
         self::addENABLE_POINT_MASS($builder, $ENABLE_POINT_MASS);
         self::addGRAVITATIONAL_PARAMETER($builder, $GRAVITATIONAL_PARAMETER);
@@ -659,6 +694,9 @@ class PCFForceModel extends Table
         self::addNEUTRAL_WIND($builder, $NEUTRAL_WIND);
         self::addTHIRD_BODY_MAXIMUM_DEGREE($builder, $THIRD_BODY_MAXIMUM_DEGREE);
         self::addTHIRD_BODY_MAXIMUM_ORDER($builder, $THIRD_BODY_MAXIMUM_ORDER);
+        self::addTHIRD_BODY_GRAVITY_CHOICE($builder, $THIRD_BODY_GRAVITY_CHOICE);
+        self::addTHIRD_BODY_HARMONIC_RADIUS_M($builder, $THIRD_BODY_HARMONIC_RADIUS_M);
+        self::addMAGNETIC_FIELD_MODEL($builder, $MAGNETIC_FIELD_MODEL);
         $o = $builder->endObject();
         $builder->required($o, 46);  // EPHEMERIS_SOURCE
         return $o;
@@ -1196,6 +1234,36 @@ class PCFForceModel extends Table
     public static function addTHIRD_BODY_MAXIMUM_ORDER(FlatBufferBuilder $builder, $THIRD_BODY_MAXIMUM_ORDER)
     {
         $builder->addUshortX(50, $THIRD_BODY_MAXIMUM_ORDER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addTHIRD_BODY_GRAVITY_CHOICE(FlatBufferBuilder $builder, $THIRD_BODY_GRAVITY_CHOICE)
+    {
+        $builder->addByteX(51, $THIRD_BODY_GRAVITY_CHOICE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTHIRD_BODY_HARMONIC_RADIUS_M(FlatBufferBuilder $builder, $THIRD_BODY_HARMONIC_RADIUS_M)
+    {
+        $builder->addDoubleX(52, $THIRD_BODY_HARMONIC_RADIUS_M, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addMAGNETIC_FIELD_MODEL(FlatBufferBuilder $builder, $MAGNETIC_FIELD_MODEL)
+    {
+        $builder->addByteX(53, $MAGNETIC_FIELD_MODEL, 0);
     }
 
     /**

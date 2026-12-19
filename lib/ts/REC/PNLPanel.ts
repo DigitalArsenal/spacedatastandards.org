@@ -137,8 +137,61 @@ MATERIAL_NAME(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Pressure center relative to the spacecraft center of mass, XYZ in
+ * BODY_FRAME, metres. Exactly three finite values when present. Absent
+ * means the triangle centroid if the vertices are supplied, otherwise
+ * unknown. A zero moment arm must be stated explicitly.
+ */
+PRESSURE_CENTER_M(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+pressureCenterMLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+pressureCenterMArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * One triangle of the physical surface mesh. Nine finite values, XYZ
+ * per vertex, in BODY_FRAME relative to the center of mass, metres.
+ * Winding follows the right-hand rule about the outward normal. If
+ * supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+ * for a plate described only by its area, normal and pressure center.
+ */
+TRIANGLE_VERTICES_M(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+triangleVerticesMLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+triangleVerticesMArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Signed aerodynamic lift coefficient, dimensionless, per projected area.
+ * Positive lift points away from the outward normal in the plane normal
+ * to the relative velocity. Zero means no lift. Default zero.
+ */
+LIFT_COEFFICIENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startPNLPanel(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(16);
 }
 
 static addPanelId(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset) {
@@ -193,12 +246,58 @@ static addMaterialName(builder:flatbuffers.Builder, MATERIAL_NAMEOffset:flatbuff
   builder.addFieldOffset(12, MATERIAL_NAMEOffset, 0);
 }
 
+static addPressureCenterM(builder:flatbuffers.Builder, PRESSURE_CENTER_MOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, PRESSURE_CENTER_MOffset, 0);
+}
+
+static createPressureCenterMVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createPressureCenterMVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createPressureCenterMVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPressureCenterMVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addTriangleVerticesM(builder:flatbuffers.Builder, TRIANGLE_VERTICES_MOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, TRIANGLE_VERTICES_MOffset, 0);
+}
+
+static createTriangleVerticesMVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createTriangleVerticesMVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createTriangleVerticesMVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTriangleVerticesMVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addLiftCoefficient(builder:flatbuffers.Builder, LIFT_COEFFICIENT:number) {
+  builder.addFieldFloat64(15, LIFT_COEFFICIENT, 0.0);
+}
+
 static endPNLPanel(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset, AREA_M2:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, TRACKING_MODE:pnlTrackingMode, SPECULAR_REFLECTIVITY:number, DIFFUSE_REFLECTIVITY:number, ABSORPTIVITY:number, EMISSIVITY:number, INSTANTANEOUS_RERADIATION:boolean, DRAG_COEFFICIENT:number, MATERIAL_NAMEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset, AREA_M2:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, TRACKING_MODE:pnlTrackingMode, SPECULAR_REFLECTIVITY:number, DIFFUSE_REFLECTIVITY:number, ABSORPTIVITY:number, EMISSIVITY:number, INSTANTANEOUS_RERADIATION:boolean, DRAG_COEFFICIENT:number, MATERIAL_NAMEOffset:flatbuffers.Offset, PRESSURE_CENTER_MOffset:flatbuffers.Offset, TRIANGLE_VERTICES_MOffset:flatbuffers.Offset, LIFT_COEFFICIENT:number):flatbuffers.Offset {
   PNLPanel.startPNLPanel(builder);
   PNLPanel.addPanelId(builder, PANEL_IDOffset);
   PNLPanel.addAreaM2(builder, AREA_M2);
@@ -213,6 +312,9 @@ static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Of
   PNLPanel.addInstantaneousReradiation(builder, INSTANTANEOUS_RERADIATION);
   PNLPanel.addDragCoefficient(builder, DRAG_COEFFICIENT);
   PNLPanel.addMaterialName(builder, MATERIAL_NAMEOffset);
+  PNLPanel.addPressureCenterM(builder, PRESSURE_CENTER_MOffset);
+  PNLPanel.addTriangleVerticesM(builder, TRIANGLE_VERTICES_MOffset);
+  PNLPanel.addLiftCoefficient(builder, LIFT_COEFFICIENT);
   return PNLPanel.endPNLPanel(builder);
 }
 
@@ -230,7 +332,10 @@ unpack(): PNLPanelT {
     this.EMISSIVITY(),
     this.INSTANTANEOUS_RERADIATION(),
     this.DRAG_COEFFICIENT(),
-    this.MATERIAL_NAME()
+    this.MATERIAL_NAME(),
+    this.bb!.createScalarList<number>(this.PRESSURE_CENTER_M.bind(this), this.pressureCenterMLength()),
+    this.bb!.createScalarList<number>(this.TRIANGLE_VERTICES_M.bind(this), this.triangleVerticesMLength()),
+    this.LIFT_COEFFICIENT()
   );
 }
 
@@ -249,6 +354,9 @@ unpackTo(_o: PNLPanelT): void {
   _o.INSTANTANEOUS_RERADIATION = this.INSTANTANEOUS_RERADIATION();
   _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT();
   _o.MATERIAL_NAME = this.MATERIAL_NAME();
+  _o.PRESSURE_CENTER_M = this.bb!.createScalarList<number>(this.PRESSURE_CENTER_M.bind(this), this.pressureCenterMLength());
+  _o.TRIANGLE_VERTICES_M = this.bb!.createScalarList<number>(this.TRIANGLE_VERTICES_M.bind(this), this.triangleVerticesMLength());
+  _o.LIFT_COEFFICIENT = this.LIFT_COEFFICIENT();
 }
 }
 
@@ -266,13 +374,18 @@ constructor(
   public EMISSIVITY: number = 0.0,
   public INSTANTANEOUS_RERADIATION: boolean = true,
   public DRAG_COEFFICIENT: number = 0.0,
-  public MATERIAL_NAME: string|Uint8Array|null = null
+  public MATERIAL_NAME: string|Uint8Array|null = null,
+  public PRESSURE_CENTER_M: (number)[] = [],
+  public TRIANGLE_VERTICES_M: (number)[] = [],
+  public LIFT_COEFFICIENT: number = 0.0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PANEL_ID = (this.PANEL_ID !== null ? builder.createString(this.PANEL_ID!) : 0);
   const MATERIAL_NAME = (this.MATERIAL_NAME !== null ? builder.createString(this.MATERIAL_NAME!) : 0);
+  const PRESSURE_CENTER_M = PNLPanel.createPressureCenterMVector(builder, this.PRESSURE_CENTER_M);
+  const TRIANGLE_VERTICES_M = PNLPanel.createTriangleVerticesMVector(builder, this.TRIANGLE_VERTICES_M);
 
   return PNLPanel.createPNLPanel(builder,
     PANEL_ID,
@@ -287,7 +400,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.EMISSIVITY,
     this.INSTANTANEOUS_RERADIATION,
     this.DRAG_COEFFICIENT,
-    MATERIAL_NAME
+    MATERIAL_NAME,
+    PRESSURE_CENTER_M,
+    TRIANGLE_VERTICES_M,
+    this.LIFT_COEFFICIENT
   );
 }
 }

@@ -7,6 +7,9 @@
  * spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
  * Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
  * under nominal yaw steering, with the mass INITIAL_MASS_KG.
+ * FLAT_PANELS resolves radiation pressure on the individual surfaces
+ * of a $PNL model using their areas, normals and optical coefficients.
+ * It requires the panel model and its orientation at the evaluation time.
  */
 @Suppress("unused")
 class pcfRadiationPressureFamily private constructor() {
@@ -14,5 +17,6 @@ class pcfRadiationPressureFamily private constructor() {
         const val CANNONBALL: UByte = 0u
         const val GNSS_BOX_WING: UByte = 1u
         const val NONE: UByte = 2u
+        const val FLAT_PANELS: UByte = 3u
     }
 }

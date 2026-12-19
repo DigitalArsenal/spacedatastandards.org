@@ -105,10 +105,28 @@ class PNLPanel {
   ///  Material name, for traceability back to a materials table.
   String? get MATERIAL_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
   String? get materialName => MATERIAL_NAME;
+  ///  Pressure center relative to the spacecraft center of mass, XYZ in
+  ///  BODY_FRAME, metres. Exactly three finite values when present. Absent
+  ///  means the triangle centroid if the vertices are supplied, otherwise
+  ///  unknown. A zero moment arm must be stated explicitly.
+  List<double>? get PRESSURE_CENTER_M => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 30);
+  List<double>? get pressureCenterM => PRESSURE_CENTER_M;
+  ///  One triangle of the physical surface mesh. Nine finite values, XYZ
+  ///  per vertex, in BODY_FRAME relative to the center of mass, metres.
+  ///  Winding follows the right-hand rule about the outward normal. If
+  ///  supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+  ///  for a plate described only by its area, normal and pressure center.
+  List<double>? get TRIANGLE_VERTICES_M => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 32);
+  List<double>? get triangleVerticesM => TRIANGLE_VERTICES_M;
+  ///  Signed aerodynamic lift coefficient, dimensionless, per projected area.
+  ///  Positive lift points away from the outward normal in the plane normal
+  ///  to the relative velocity. Zero means no lift. Default zero.
+  double get LIFT_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get liftCoefficient => LIFT_COEFFICIENT;
 
   @override
   String toString() {
-    return 'PNLPanel{panelId: ${panelId}, areaM2: ${areaM2}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, trackingMode: ${trackingMode}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, instantaneousReradiation: ${instantaneousReradiation}, dragCoefficient: ${dragCoefficient}, materialName: ${materialName}}';
+    return 'PNLPanel{panelId: ${panelId}, areaM2: ${areaM2}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, trackingMode: ${trackingMode}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, instantaneousReradiation: ${instantaneousReradiation}, dragCoefficient: ${dragCoefficient}, materialName: ${materialName}, pressureCenterM: ${pressureCenterM}, triangleVerticesM: ${triangleVerticesM}, liftCoefficient: ${liftCoefficient}}';
   }
 }
 
@@ -126,7 +144,7 @@ class PNLPanelBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(16);
   }
 
   int addPanelIdOffset(int? offset) {
@@ -181,6 +199,18 @@ class PNLPanelBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addPressureCenterMOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addTriangleVerticesMOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addLiftCoefficient(double? LIFT_COEFFICIENT) {
+    fbBuilder.addFloat64(15, LIFT_COEFFICIENT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -201,6 +231,9 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
   final bool? _INSTANTANEOUS_RERADIATION;
   final double? _DRAG_COEFFICIENT;
   final String? _MATERIAL_NAME;
+  final List<double>? _PRESSURE_CENTER_M;
+  final List<double>? _TRIANGLE_VERTICES_M;
+  final double? _LIFT_COEFFICIENT;
 
   PNLPanelObjectBuilder({
     String? PANEL_ID,
@@ -227,6 +260,12 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
     double? dragCoefficient,
     String? MATERIAL_NAME,
     String? materialName,
+    List<double>? PRESSURE_CENTER_M,
+    List<double>? pressureCenterM,
+    List<double>? TRIANGLE_VERTICES_M,
+    List<double>? triangleVerticesM,
+    double? LIFT_COEFFICIENT,
+    double? liftCoefficient,
   })
       : _PANEL_ID = panelId ?? PANEL_ID,
         _AREA_M2 = areaM2 ?? AREA_M2,
@@ -240,7 +279,10 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
         _EMISSIVITY = EMISSIVITY,
         _INSTANTANEOUS_RERADIATION = instantaneousReradiation ?? INSTANTANEOUS_RERADIATION,
         _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
-        _MATERIAL_NAME = materialName ?? MATERIAL_NAME;
+        _MATERIAL_NAME = materialName ?? MATERIAL_NAME,
+        _PRESSURE_CENTER_M = pressureCenterM ?? PRESSURE_CENTER_M,
+        _TRIANGLE_VERTICES_M = triangleVerticesM ?? TRIANGLE_VERTICES_M,
+        _LIFT_COEFFICIENT = liftCoefficient ?? LIFT_COEFFICIENT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -249,7 +291,11 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PANEL_ID!);
     final int? MATERIAL_NAMEOffset = _MATERIAL_NAME == null ? null
         : fbBuilder.writeString(_MATERIAL_NAME!);
-    fbBuilder.startTable(13);
+    final int? PRESSURE_CENTER_MOffset = _PRESSURE_CENTER_M == null ? null
+        : fbBuilder.writeListFloat64(_PRESSURE_CENTER_M!);
+    final int? TRIANGLE_VERTICES_MOffset = _TRIANGLE_VERTICES_M == null ? null
+        : fbBuilder.writeListFloat64(_TRIANGLE_VERTICES_M!);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, PANEL_IDOffset);
     fbBuilder.addFloat64(1, _AREA_M2);
     fbBuilder.addFloat64(2, _NORMAL_X);
@@ -263,6 +309,109 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(10, _INSTANTANEOUS_RERADIATION);
     fbBuilder.addFloat64(11, _DRAG_COEFFICIENT);
     fbBuilder.addOffset(12, MATERIAL_NAMEOffset);
+    fbBuilder.addOffset(13, PRESSURE_CENTER_MOffset);
+    fbBuilder.addOffset(14, TRIANGLE_VERTICES_MOffset);
+    fbBuilder.addFloat64(15, _LIFT_COEFFICIENT);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Parameters for estimating an exterior panel model from a source mesh.
+///  Counts are dimensionless. A producer records the settings it used so
+///  the result can be reproduced independently of the display geometry.
+class PNLMeshGeneration {
+  PNLMeshGeneration._(this._bc, this._bcOffset);
+  factory PNLMeshGeneration(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PNLMeshGeneration> reader = _PNLMeshGenerationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Number of exterior sampling rays. Positive, default 4096.
+  int get RAY_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 4096);
+  int get rayCount => RAY_COUNT;
+  ///  Target number of representative surface patches. Positive, default
+  ///  64. There may be fewer when too few distinct surfaces are visible.
+  int get CLUSTER_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 64);
+  int get clusterCount => CLUSTER_COUNT;
+  ///  Maximum number of cluster refinement passes. Positive, default 8.
+  int get ITERATIONS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 8);
+
+  @override
+  String toString() {
+    return 'PNLMeshGeneration{rayCount: ${rayCount}, clusterCount: ${clusterCount}, ITERATIONS: ${ITERATIONS}}';
+  }
+}
+
+class _PNLMeshGenerationReader extends fb.TableReader<PNLMeshGeneration> {
+  const _PNLMeshGenerationReader();
+
+  @override
+  PNLMeshGeneration createObject(fb.BufferContext bc, int offset) =>
+    PNLMeshGeneration._(bc, offset);
+}
+
+class PNLMeshGenerationBuilder {
+  PNLMeshGenerationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addRayCount(int? RAY_COUNT) {
+    fbBuilder.addUint32(0, RAY_COUNT);
+    return fbBuilder.offset;
+  }
+  int addClusterCount(int? CLUSTER_COUNT) {
+    fbBuilder.addUint32(1, CLUSTER_COUNT);
+    return fbBuilder.offset;
+  }
+  int addIterations(int? ITERATIONS) {
+    fbBuilder.addUint32(2, ITERATIONS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PNLMeshGenerationObjectBuilder extends fb.ObjectBuilder {
+  final int? _RAY_COUNT;
+  final int? _CLUSTER_COUNT;
+  final int? _ITERATIONS;
+
+  PNLMeshGenerationObjectBuilder({
+    int? RAY_COUNT,
+    int? rayCount,
+    int? CLUSTER_COUNT,
+    int? clusterCount,
+    int? ITERATIONS,
+  })
+      : _RAY_COUNT = rayCount ?? RAY_COUNT,
+        _CLUSTER_COUNT = clusterCount ?? CLUSTER_COUNT,
+        _ITERATIONS = ITERATIONS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(3);
+    fbBuilder.addUint32(0, _RAY_COUNT);
+    fbBuilder.addUint32(1, _CLUSTER_COUNT);
+    fbBuilder.addUint32(2, _ITERATIONS);
     return fbBuilder.endTable();
   }
 
@@ -321,10 +470,24 @@ class PNL {
   double get referenceAreaM2 => REFERENCE_AREA_M2;
   ///  Provenance of the geometry and the optical coefficients.
   String? get SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  ///  XYZ location of the spacecraft center of mass relative to the source
+  ///  mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+  ///  numbers when known. Absent on input asks a mesh processor to estimate
+  ///  the center, which must then be identified as an estimate below.
+  List<double>? get SOURCE_CENTER_OF_MASS_M => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 22);
+  List<double>? get sourceCenterOfMassM => SOURCE_CENTER_OF_MASS_M;
+  ///  True for a geometrically estimated source center. Default false.
+  ///  Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+  bool get CENTER_OF_MASS_ESTIMATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
+  bool get centerOfMassEstimated => CENTER_OF_MASS_ESTIMATED;
+  ///  Optional exterior sampling controls. Absent for an explicit list of
+  ///  surfaces or a direct, unsimplified triangle import.
+  PNLMeshGeneration? get MESH_GENERATION => PNLMeshGeneration.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  PNLMeshGeneration? get meshGeneration => MESH_GENERATION;
 
   @override
   String toString() {
-    return 'PNL{objectId: ${objectId}, objectName: ${objectName}, noradCatId: ${noradCatId}, bodyFrame: ${bodyFrame}, totalMassKg: ${totalMassKg}, EPOCH: ${EPOCH}, PANELS: ${PANELS}, referenceAreaM2: ${referenceAreaM2}, SOURCE: ${SOURCE}}';
+    return 'PNL{objectId: ${objectId}, objectName: ${objectName}, noradCatId: ${noradCatId}, bodyFrame: ${bodyFrame}, totalMassKg: ${totalMassKg}, EPOCH: ${EPOCH}, PANELS: ${PANELS}, referenceAreaM2: ${referenceAreaM2}, SOURCE: ${SOURCE}, sourceCenterOfMassM: ${sourceCenterOfMassM}, centerOfMassEstimated: ${centerOfMassEstimated}, meshGeneration: ${meshGeneration}}';
   }
 }
 
@@ -342,7 +505,7 @@ class PNLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(12);
   }
 
   int addObjectIdOffset(int? offset) {
@@ -381,6 +544,18 @@ class PNLBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addSourceCenterOfMassMOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addCenterOfMassEstimated(bool? CENTER_OF_MASS_ESTIMATED) {
+    fbBuilder.addBool(10, CENTER_OF_MASS_ESTIMATED);
+    return fbBuilder.offset;
+  }
+  int addMeshGenerationOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -397,6 +572,9 @@ class PNLObjectBuilder extends fb.ObjectBuilder {
   final List<PNLPanelObjectBuilder>? _PANELS;
   final double? _REFERENCE_AREA_M2;
   final String? _SOURCE;
+  final List<double>? _SOURCE_CENTER_OF_MASS_M;
+  final bool? _CENTER_OF_MASS_ESTIMATED;
+  final PNLMeshGenerationObjectBuilder? _MESH_GENERATION;
 
   PNLObjectBuilder({
     String? OBJECT_ID,
@@ -414,6 +592,12 @@ class PNLObjectBuilder extends fb.ObjectBuilder {
     double? REFERENCE_AREA_M2,
     double? referenceAreaM2,
     String? SOURCE,
+    List<double>? SOURCE_CENTER_OF_MASS_M,
+    List<double>? sourceCenterOfMassM,
+    bool? CENTER_OF_MASS_ESTIMATED,
+    bool? centerOfMassEstimated,
+    PNLMeshGenerationObjectBuilder? MESH_GENERATION,
+    PNLMeshGenerationObjectBuilder? meshGeneration,
   })
       : _OBJECT_ID = objectId ?? OBJECT_ID,
         _OBJECT_NAME = objectName ?? OBJECT_NAME,
@@ -423,7 +607,10 @@ class PNLObjectBuilder extends fb.ObjectBuilder {
         _EPOCH = EPOCH,
         _PANELS = PANELS,
         _REFERENCE_AREA_M2 = referenceAreaM2 ?? REFERENCE_AREA_M2,
-        _SOURCE = SOURCE;
+        _SOURCE = SOURCE,
+        _SOURCE_CENTER_OF_MASS_M = sourceCenterOfMassM ?? SOURCE_CENTER_OF_MASS_M,
+        _CENTER_OF_MASS_ESTIMATED = centerOfMassEstimated ?? CENTER_OF_MASS_ESTIMATED,
+        _MESH_GENERATION = meshGeneration ?? MESH_GENERATION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -440,7 +627,10 @@ class PNLObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PANELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? SOURCEOffset = _SOURCE == null ? null
         : fbBuilder.writeString(_SOURCE!);
-    fbBuilder.startTable(9);
+    final int? SOURCE_CENTER_OF_MASS_MOffset = _SOURCE_CENTER_OF_MASS_M == null ? null
+        : fbBuilder.writeListFloat64(_SOURCE_CENTER_OF_MASS_M!);
+    final int? MESH_GENERATIONOffset = _MESH_GENERATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, OBJECT_IDOffset);
     fbBuilder.addOffset(1, OBJECT_NAMEOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -450,6 +640,9 @@ class PNLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, PANELSOffset);
     fbBuilder.addFloat64(7, _REFERENCE_AREA_M2);
     fbBuilder.addOffset(8, SOURCEOffset);
+    fbBuilder.addOffset(9, SOURCE_CENTER_OF_MASS_MOffset);
+    fbBuilder.addBool(10, _CENTER_OF_MASS_ESTIMATED);
+    fbBuilder.addOffset(11, MESH_GENERATIONOffset);
     return fbBuilder.endTable();
   }
 

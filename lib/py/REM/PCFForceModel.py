@@ -503,8 +503,37 @@ class PCFForceModel(object):
             return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
         return 0
 
+    # Field for the harmonic third body identified above. INFER_FLAGS
+    # retains the provider's field for that body. This choice does not
+    # enable third-body gravity or change the central body's gravity.
+    # PCFForceModel
+    def THIRD_BODY_GRAVITY_CHOICE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Apply harmonics at or below this spacecraft distance from the centre
+    # of that third body, metres. Above it use only the point mass. Zero
+    # means no distance limit.
+    # PCFForceModel
+    def THIRD_BODY_HARMONIC_RADIUS_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Central-body field used for magnetic torques. UNSPECIFIED leaves the
+    # field to the attitude provider. This does not enable a torque.
+    # PCFForceModel
+    def MAGNETIC_FIELD_MODEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
 def PCFForceModelStart(builder):
-    builder.StartObject(51)
+    builder.StartObject(54)
 
 def Start(builder):
     PCFForceModelStart(builder)
@@ -831,6 +860,24 @@ def PCFForceModelAddTHIRD_BODY_MAXIMUM_ORDER(builder, THIRD_BODY_MAXIMUM_ORDER):
 def AddTHIRD_BODY_MAXIMUM_ORDER(builder, THIRD_BODY_MAXIMUM_ORDER):
     PCFForceModelAddTHIRD_BODY_MAXIMUM_ORDER(builder, THIRD_BODY_MAXIMUM_ORDER)
 
+def PCFForceModelAddTHIRD_BODY_GRAVITY_CHOICE(builder, THIRD_BODY_GRAVITY_CHOICE):
+    builder.PrependUint8Slot(51, THIRD_BODY_GRAVITY_CHOICE, 0)
+
+def AddTHIRD_BODY_GRAVITY_CHOICE(builder, THIRD_BODY_GRAVITY_CHOICE):
+    PCFForceModelAddTHIRD_BODY_GRAVITY_CHOICE(builder, THIRD_BODY_GRAVITY_CHOICE)
+
+def PCFForceModelAddTHIRD_BODY_HARMONIC_RADIUS_M(builder, THIRD_BODY_HARMONIC_RADIUS_M):
+    builder.PrependFloat64Slot(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0)
+
+def AddTHIRD_BODY_HARMONIC_RADIUS_M(builder, THIRD_BODY_HARMONIC_RADIUS_M):
+    PCFForceModelAddTHIRD_BODY_HARMONIC_RADIUS_M(builder, THIRD_BODY_HARMONIC_RADIUS_M)
+
+def PCFForceModelAddMAGNETIC_FIELD_MODEL(builder, MAGNETIC_FIELD_MODEL):
+    builder.PrependUint8Slot(53, MAGNETIC_FIELD_MODEL, 0)
+
+def AddMAGNETIC_FIELD_MODEL(builder, MAGNETIC_FIELD_MODEL):
+    PCFForceModelAddMAGNETIC_FIELD_MODEL(builder, MAGNETIC_FIELD_MODEL)
+
 def PCFForceModelEnd(builder):
     return builder.EndObject()
 
@@ -900,6 +947,9 @@ class PCFForceModelT(object):
         NEUTRAL_WIND = 0,
         THIRD_BODY_MAXIMUM_DEGREE = 0,
         THIRD_BODY_MAXIMUM_ORDER = 0,
+        THIRD_BODY_GRAVITY_CHOICE = 0,
+        THIRD_BODY_HARMONIC_RADIUS_M = 0.0,
+        MAGNETIC_FIELD_MODEL = 0,
     ):
         self.GRAVITY_CHOICE = GRAVITY_CHOICE  # type: int
         self.ENABLE_POINT_MASS = ENABLE_POINT_MASS  # type: bool
@@ -952,6 +1002,9 @@ class PCFForceModelT(object):
         self.NEUTRAL_WIND = NEUTRAL_WIND  # type: int
         self.THIRD_BODY_MAXIMUM_DEGREE = THIRD_BODY_MAXIMUM_DEGREE  # type: int
         self.THIRD_BODY_MAXIMUM_ORDER = THIRD_BODY_MAXIMUM_ORDER  # type: int
+        self.THIRD_BODY_GRAVITY_CHOICE = THIRD_BODY_GRAVITY_CHOICE  # type: int
+        self.THIRD_BODY_HARMONIC_RADIUS_M = THIRD_BODY_HARMONIC_RADIUS_M  # type: float
+        self.MAGNETIC_FIELD_MODEL = MAGNETIC_FIELD_MODEL  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1033,6 +1086,9 @@ class PCFForceModelT(object):
         self.NEUTRAL_WIND = PCFForceModel.NEUTRAL_WIND()
         self.THIRD_BODY_MAXIMUM_DEGREE = PCFForceModel.THIRD_BODY_MAXIMUM_DEGREE()
         self.THIRD_BODY_MAXIMUM_ORDER = PCFForceModel.THIRD_BODY_MAXIMUM_ORDER()
+        self.THIRD_BODY_GRAVITY_CHOICE = PCFForceModel.THIRD_BODY_GRAVITY_CHOICE()
+        self.THIRD_BODY_HARMONIC_RADIUS_M = PCFForceModel.THIRD_BODY_HARMONIC_RADIUS_M()
+        self.MAGNETIC_FIELD_MODEL = PCFForceModel.MAGNETIC_FIELD_MODEL()
 
     # PCFForceModelT
     def Pack(self, builder):
@@ -1106,5 +1162,8 @@ class PCFForceModelT(object):
         PCFForceModelAddNEUTRAL_WIND(builder, self.NEUTRAL_WIND)
         PCFForceModelAddTHIRD_BODY_MAXIMUM_DEGREE(builder, self.THIRD_BODY_MAXIMUM_DEGREE)
         PCFForceModelAddTHIRD_BODY_MAXIMUM_ORDER(builder, self.THIRD_BODY_MAXIMUM_ORDER)
+        PCFForceModelAddTHIRD_BODY_GRAVITY_CHOICE(builder, self.THIRD_BODY_GRAVITY_CHOICE)
+        PCFForceModelAddTHIRD_BODY_HARMONIC_RADIUS_M(builder, self.THIRD_BODY_HARMONIC_RADIUS_M)
+        PCFForceModelAddMAGNETIC_FIELD_MODEL(builder, self.MAGNETIC_FIELD_MODEL)
         PCFForceModel = PCFForceModelEnd(builder)
         return PCFForceModel

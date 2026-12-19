@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PNLMeshGeneration, PNLMeshGenerationT } from './PNLMeshGeneration.js';
 import { PNLPanel, PNLPanelT } from './PNLPanel.js';
 
 
@@ -129,8 +130,47 @@ SOURCE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * XYZ location of the spacecraft center of mass relative to the source
+ * mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+ * numbers when known. Absent on input asks a mesh processor to estimate
+ * the center, which must then be identified as an estimate below.
+ */
+SOURCE_CENTER_OF_MASS_M(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+sourceCenterOfMassMLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+sourceCenterOfMassMArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * True for a geometrically estimated source center. Default false.
+ * Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+ */
+CENTER_OF_MASS_ESTIMATED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Optional exterior sampling controls. Absent for an explicit list of
+ * surfaces or a direct, unsimplified triangle import.
+ */
+MESH_GENERATION(obj?:PNLMeshGeneration):PNLMeshGeneration|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? (obj || new PNLMeshGeneration()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startPNL(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(12);
 }
 
 static addObjectId(builder:flatbuffers.Builder, OBJECT_IDOffset:flatbuffers.Offset) {
@@ -181,6 +221,35 @@ static addSource(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset) {
   builder.addFieldOffset(8, SOURCEOffset, 0);
 }
 
+static addSourceCenterOfMassM(builder:flatbuffers.Builder, SOURCE_CENTER_OF_MASS_MOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, SOURCE_CENTER_OF_MASS_MOffset, 0);
+}
+
+static createSourceCenterOfMassMVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createSourceCenterOfMassMVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createSourceCenterOfMassMVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSourceCenterOfMassMVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addCenterOfMassEstimated(builder:flatbuffers.Builder, CENTER_OF_MASS_ESTIMATED:boolean) {
+  builder.addFieldInt8(10, +CENTER_OF_MASS_ESTIMATED, +false);
+}
+
+static addMeshGeneration(builder:flatbuffers.Builder, MESH_GENERATIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, MESH_GENERATIONOffset, 0);
+}
+
 static endPNL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // OBJECT_ID
@@ -195,19 +264,6 @@ static finishSizePrefixedPNLBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PNL', true);
 }
 
-static createPNL(builder:flatbuffers.Builder, OBJECT_IDOffset:flatbuffers.Offset, OBJECT_NAMEOffset:flatbuffers.Offset, NORAD_CAT_ID:number, BODY_FRAMEOffset:flatbuffers.Offset, TOTAL_MASS_KG:number, EPOCHOffset:flatbuffers.Offset, PANELSOffset:flatbuffers.Offset, REFERENCE_AREA_M2:number, SOURCEOffset:flatbuffers.Offset):flatbuffers.Offset {
-  PNL.startPNL(builder);
-  PNL.addObjectId(builder, OBJECT_IDOffset);
-  PNL.addObjectName(builder, OBJECT_NAMEOffset);
-  PNL.addNoradCatId(builder, NORAD_CAT_ID);
-  PNL.addBodyFrame(builder, BODY_FRAMEOffset);
-  PNL.addTotalMassKg(builder, TOTAL_MASS_KG);
-  PNL.addEpoch(builder, EPOCHOffset);
-  PNL.addPanels(builder, PANELSOffset);
-  PNL.addReferenceAreaM2(builder, REFERENCE_AREA_M2);
-  PNL.addSource(builder, SOURCEOffset);
-  return PNL.endPNL(builder);
-}
 
 unpack(): PNLT {
   return new PNLT(
@@ -219,7 +275,10 @@ unpack(): PNLT {
     this.EPOCH(),
     this.bb!.createObjList<PNLPanel, PNLPanelT>(this.PANELS.bind(this), this.panelsLength()),
     this.REFERENCE_AREA_M2(),
-    this.SOURCE()
+    this.SOURCE(),
+    this.bb!.createScalarList<number>(this.SOURCE_CENTER_OF_MASS_M.bind(this), this.sourceCenterOfMassMLength()),
+    this.CENTER_OF_MASS_ESTIMATED(),
+    (this.MESH_GENERATION() !== null ? this.MESH_GENERATION()!.unpack() : null)
   );
 }
 
@@ -234,6 +293,9 @@ unpackTo(_o: PNLT): void {
   _o.PANELS = this.bb!.createObjList<PNLPanel, PNLPanelT>(this.PANELS.bind(this), this.panelsLength());
   _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2();
   _o.SOURCE = this.SOURCE();
+  _o.SOURCE_CENTER_OF_MASS_M = this.bb!.createScalarList<number>(this.SOURCE_CENTER_OF_MASS_M.bind(this), this.sourceCenterOfMassMLength());
+  _o.CENTER_OF_MASS_ESTIMATED = this.CENTER_OF_MASS_ESTIMATED();
+  _o.MESH_GENERATION = (this.MESH_GENERATION() !== null ? this.MESH_GENERATION()!.unpack() : null);
 }
 }
 
@@ -247,7 +309,10 @@ constructor(
   public EPOCH: string|Uint8Array|null = null,
   public PANELS: (PNLPanelT)[] = [],
   public REFERENCE_AREA_M2: number = 0.0,
-  public SOURCE: string|Uint8Array|null = null
+  public SOURCE: string|Uint8Array|null = null,
+  public SOURCE_CENTER_OF_MASS_M: (number)[] = [],
+  public CENTER_OF_MASS_ESTIMATED: boolean = false,
+  public MESH_GENERATION: PNLMeshGenerationT|null = null
 ){}
 
 
@@ -258,17 +323,23 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
   const PANELS = PNL.createPanelsVector(builder, builder.createObjectOffsetList(this.PANELS));
   const SOURCE = (this.SOURCE !== null ? builder.createString(this.SOURCE!) : 0);
+  const SOURCE_CENTER_OF_MASS_M = PNL.createSourceCenterOfMassMVector(builder, this.SOURCE_CENTER_OF_MASS_M);
+  const MESH_GENERATION = (this.MESH_GENERATION !== null ? this.MESH_GENERATION!.pack(builder) : 0);
 
-  return PNL.createPNL(builder,
-    OBJECT_ID,
-    OBJECT_NAME,
-    this.NORAD_CAT_ID,
-    BODY_FRAME,
-    this.TOTAL_MASS_KG,
-    EPOCH,
-    PANELS,
-    this.REFERENCE_AREA_M2,
-    SOURCE
-  );
+  PNL.startPNL(builder);
+  PNL.addObjectId(builder, OBJECT_ID);
+  PNL.addObjectName(builder, OBJECT_NAME);
+  PNL.addNoradCatId(builder, this.NORAD_CAT_ID);
+  PNL.addBodyFrame(builder, BODY_FRAME);
+  PNL.addTotalMassKg(builder, this.TOTAL_MASS_KG);
+  PNL.addEpoch(builder, EPOCH);
+  PNL.addPanels(builder, PANELS);
+  PNL.addReferenceAreaM2(builder, this.REFERENCE_AREA_M2);
+  PNL.addSource(builder, SOURCE);
+  PNL.addSourceCenterOfMassM(builder, SOURCE_CENTER_OF_MASS_M);
+  PNL.addCenterOfMassEstimated(builder, this.CENTER_OF_MASS_ESTIMATED);
+  PNL.addMeshGeneration(builder, MESH_GENERATION);
+
+  return PNL.endPNL(builder);
 }
 }

@@ -13,6 +13,7 @@ import { pcfEarthRadiationModel } from './pcfEarthRadiationModel.js';
 import { pcfEphemerisKind } from './pcfEphemerisKind.js';
 import { pcfGnssSpacecraftBlock } from './pcfGnssSpacecraftBlock.js';
 import { pcfGravitySelection } from './pcfGravitySelection.js';
+import { pcfMagneticFieldFamily } from './pcfMagneticFieldFamily.js';
 import { pcfNeutralWind } from './pcfNeutralWind.js';
 import { pcfOceanTideModel } from './pcfOceanTideModel.js';
 import { pcfRadiationPressureFamily } from './pcfRadiationPressureFamily.js';
@@ -501,8 +502,37 @@ THIRD_BODY_MAXIMUM_ORDER():number {
   return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Field for the harmonic third body identified above. INFER_FLAGS
+ * retains the provider's field for that body. This choice does not
+ * enable third-body gravity or change the central body's gravity.
+ */
+THIRD_BODY_GRAVITY_CHOICE():pcfGravitySelection {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : pcfGravitySelection.INFER_FLAGS;
+}
+
+/**
+ * Apply harmonics at or below this spacecraft distance from the centre
+ * of that third body, metres. Above it use only the point mass. Zero
+ * means no distance limit.
+ */
+THIRD_BODY_HARMONIC_RADIUS_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Central-body field used for magnetic torques. UNSPECIFIED leaves the
+ * field to the attitude provider. This does not enable a torque.
+ */
+MAGNETIC_FIELD_MODEL():pcfMagneticFieldFamily {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : pcfMagneticFieldFamily.UNSPECIFIED;
+}
+
 static startPCFForceModel(builder:flatbuffers.Builder) {
-  builder.startObject(51);
+  builder.startObject(54);
 }
 
 static addGravityChoice(builder:flatbuffers.Builder, GRAVITY_CHOICE:pcfGravitySelection) {
@@ -726,6 +756,18 @@ static addThirdBodyMaximumOrder(builder:flatbuffers.Builder, THIRD_BODY_MAXIMUM_
   builder.addFieldInt16(50, THIRD_BODY_MAXIMUM_ORDER, 0);
 }
 
+static addThirdBodyGravityChoice(builder:flatbuffers.Builder, THIRD_BODY_GRAVITY_CHOICE:pcfGravitySelection) {
+  builder.addFieldInt8(51, THIRD_BODY_GRAVITY_CHOICE, pcfGravitySelection.INFER_FLAGS);
+}
+
+static addThirdBodyHarmonicRadiusM(builder:flatbuffers.Builder, THIRD_BODY_HARMONIC_RADIUS_M:number) {
+  builder.addFieldFloat64(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0);
+}
+
+static addMagneticFieldModel(builder:flatbuffers.Builder, MAGNETIC_FIELD_MODEL:pcfMagneticFieldFamily) {
+  builder.addFieldInt8(53, MAGNETIC_FIELD_MODEL, pcfMagneticFieldFamily.UNSPECIFIED);
+}
+
 static endPCFForceModel(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 46) // EPHEMERIS_SOURCE
@@ -785,7 +827,10 @@ unpack(): PCFForceModelT {
     this.HAS_DENSITY_CORRECTION_RELAXATION_HOURS(),
     this.NEUTRAL_WIND(),
     this.THIRD_BODY_MAXIMUM_DEGREE(),
-    this.THIRD_BODY_MAXIMUM_ORDER()
+    this.THIRD_BODY_MAXIMUM_ORDER(),
+    this.THIRD_BODY_GRAVITY_CHOICE(),
+    this.THIRD_BODY_HARMONIC_RADIUS_M(),
+    this.MAGNETIC_FIELD_MODEL()
   );
 }
 
@@ -842,6 +887,9 @@ unpackTo(_o: PCFForceModelT): void {
   _o.NEUTRAL_WIND = this.NEUTRAL_WIND();
   _o.THIRD_BODY_MAXIMUM_DEGREE = this.THIRD_BODY_MAXIMUM_DEGREE();
   _o.THIRD_BODY_MAXIMUM_ORDER = this.THIRD_BODY_MAXIMUM_ORDER();
+  _o.THIRD_BODY_GRAVITY_CHOICE = this.THIRD_BODY_GRAVITY_CHOICE();
+  _o.THIRD_BODY_HARMONIC_RADIUS_M = this.THIRD_BODY_HARMONIC_RADIUS_M();
+  _o.MAGNETIC_FIELD_MODEL = this.MAGNETIC_FIELD_MODEL();
 }
 }
 
@@ -897,7 +945,10 @@ constructor(
   public HAS_DENSITY_CORRECTION_RELAXATION_HOURS: boolean = false,
   public NEUTRAL_WIND: pcfNeutralWind = pcfNeutralWind.NONE,
   public THIRD_BODY_MAXIMUM_DEGREE: number = 0,
-  public THIRD_BODY_MAXIMUM_ORDER: number = 0
+  public THIRD_BODY_MAXIMUM_ORDER: number = 0,
+  public THIRD_BODY_GRAVITY_CHOICE: pcfGravitySelection = pcfGravitySelection.INFER_FLAGS,
+  public THIRD_BODY_HARMONIC_RADIUS_M: number = 0.0,
+  public MAGNETIC_FIELD_MODEL: pcfMagneticFieldFamily = pcfMagneticFieldFamily.UNSPECIFIED
 ){}
 
 
@@ -959,6 +1010,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PCFForceModel.addNeutralWind(builder, this.NEUTRAL_WIND);
   PCFForceModel.addThirdBodyMaximumDegree(builder, this.THIRD_BODY_MAXIMUM_DEGREE);
   PCFForceModel.addThirdBodyMaximumOrder(builder, this.THIRD_BODY_MAXIMUM_ORDER);
+  PCFForceModel.addThirdBodyGravityChoice(builder, this.THIRD_BODY_GRAVITY_CHOICE);
+  PCFForceModel.addThirdBodyHarmonicRadiusM(builder, this.THIRD_BODY_HARMONIC_RADIUS_M);
+  PCFForceModel.addMagneticFieldModel(builder, this.MAGNETIC_FIELD_MODEL);
 
   return PCFForceModel.endPCFForceModel(builder);
 }

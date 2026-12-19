@@ -60,6 +60,35 @@ public struct PNLPanel : IFlatbufferObject
   public ArraySegment<byte>? GetMATERIAL_NAMEBytes() { return __p.__vector_as_arraysegment(28); }
 #endif
   public byte[] GetMATERIAL_NAMEArray() { return __p.__vector_as_array<byte>(28); }
+  /// Pressure center relative to the spacecraft center of mass, XYZ in
+  /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+  /// means the triangle centroid if the vertices are supplied, otherwise
+  /// unknown. A zero moment arm must be stated explicitly.
+  public double PRESSURE_CENTER_M(int j) { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int PRESSURE_CENTER_MLength { get { int o = __p.__offset(30); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetPRESSURE_CENTER_MBytes() { return __p.__vector_as_span<double>(30, 8); }
+#else
+  public ArraySegment<byte>? GetPRESSURE_CENTER_MBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public double[] GetPRESSURE_CENTER_MArray() { return __p.__vector_as_array<double>(30); }
+  /// One triangle of the physical surface mesh. Nine finite values, XYZ
+  /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+  /// Winding follows the right-hand rule about the outward normal. If
+  /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+  /// for a plate described only by its area, normal and pressure center.
+  public double TRIANGLE_VERTICES_M(int j) { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int TRIANGLE_VERTICES_MLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetTRIANGLE_VERTICES_MBytes() { return __p.__vector_as_span<double>(32, 8); }
+#else
+  public ArraySegment<byte>? GetTRIANGLE_VERTICES_MBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public double[] GetTRIANGLE_VERTICES_MArray() { return __p.__vector_as_array<double>(32); }
+  /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+  /// Positive lift points away from the outward normal in the plane normal
+  /// to the relative velocity. Zero means no lift. Default zero.
+  public double LIFT_COEFFICIENT { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<PNLPanel> CreatePNLPanel(FlatBufferBuilder builder,
       StringOffset PANEL_IDOffset = default(StringOffset),
@@ -74,8 +103,12 @@ public struct PNLPanel : IFlatbufferObject
       double EMISSIVITY = 0.0,
       bool INSTANTANEOUS_RERADIATION = true,
       double DRAG_COEFFICIENT = 0.0,
-      StringOffset MATERIAL_NAMEOffset = default(StringOffset)) {
-    builder.StartTable(13);
+      StringOffset MATERIAL_NAMEOffset = default(StringOffset),
+      VectorOffset PRESSURE_CENTER_MOffset = default(VectorOffset),
+      VectorOffset TRIANGLE_VERTICES_MOffset = default(VectorOffset),
+      double LIFT_COEFFICIENT = 0.0) {
+    builder.StartTable(16);
+    PNLPanel.AddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT);
     PNLPanel.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
     PNLPanel.AddEMISSIVITY(builder, EMISSIVITY);
     PNLPanel.AddABSORPTIVITY(builder, ABSORPTIVITY);
@@ -85,6 +118,8 @@ public struct PNLPanel : IFlatbufferObject
     PNLPanel.AddNORMAL_Y(builder, NORMAL_Y);
     PNLPanel.AddNORMAL_X(builder, NORMAL_X);
     PNLPanel.AddAREA_M2(builder, AREA_M2);
+    PNLPanel.AddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_MOffset);
+    PNLPanel.AddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_MOffset);
     PNLPanel.AddMATERIAL_NAME(builder, MATERIAL_NAMEOffset);
     PNLPanel.AddPANEL_ID(builder, PANEL_IDOffset);
     PNLPanel.AddINSTANTANEOUS_RERADIATION(builder, INSTANTANEOUS_RERADIATION);
@@ -92,7 +127,7 @@ public struct PNLPanel : IFlatbufferObject
     return PNLPanel.EndPNLPanel(builder);
   }
 
-  public static void StartPNLPanel(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartPNLPanel(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddPANEL_ID(FlatBufferBuilder builder, StringOffset PANEL_IDOffset) { builder.AddOffset(0, PANEL_IDOffset.Value, 0); }
   public static void AddAREA_M2(FlatBufferBuilder builder, double AREA_M2) { builder.AddDouble(1, AREA_M2, 0.0); }
   public static void AddNORMAL_X(FlatBufferBuilder builder, double NORMAL_X) { builder.AddDouble(2, NORMAL_X, 0.0); }
@@ -106,6 +141,19 @@ public struct PNLPanel : IFlatbufferObject
   public static void AddINSTANTANEOUS_RERADIATION(FlatBufferBuilder builder, bool INSTANTANEOUS_RERADIATION) { builder.AddBool(10, INSTANTANEOUS_RERADIATION, true); }
   public static void AddDRAG_COEFFICIENT(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.AddDouble(11, DRAG_COEFFICIENT, 0.0); }
   public static void AddMATERIAL_NAME(FlatBufferBuilder builder, StringOffset MATERIAL_NAMEOffset) { builder.AddOffset(12, MATERIAL_NAMEOffset.Value, 0); }
+  public static void AddPRESSURE_CENTER_M(FlatBufferBuilder builder, VectorOffset PRESSURE_CENTER_MOffset) { builder.AddOffset(13, PRESSURE_CENTER_MOffset.Value, 0); }
+  public static VectorOffset CreatePRESSURE_CENTER_MVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreatePRESSURE_CENTER_MVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePRESSURE_CENTER_MVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePRESSURE_CENTER_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPRESSURE_CENTER_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddTRIANGLE_VERTICES_M(FlatBufferBuilder builder, VectorOffset TRIANGLE_VERTICES_MOffset) { builder.AddOffset(14, TRIANGLE_VERTICES_MOffset.Value, 0); }
+  public static VectorOffset CreateTRIANGLE_VERTICES_MVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateTRIANGLE_VERTICES_MVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRIANGLE_VERTICES_MVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRIANGLE_VERTICES_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTRIANGLE_VERTICES_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddLIFT_COEFFICIENT(FlatBufferBuilder builder, double LIFT_COEFFICIENT) { builder.AddDouble(15, LIFT_COEFFICIENT, 0.0); }
   public static Offset<PNLPanel> EndPNLPanel(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PNLPanel>(o);
@@ -129,11 +177,26 @@ public struct PNLPanel : IFlatbufferObject
     _o.INSTANTANEOUS_RERADIATION = this.INSTANTANEOUS_RERADIATION;
     _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT;
     _o.MATERIAL_NAME = this.MATERIAL_NAME;
+    _o.PRESSURE_CENTER_M = new List<double>();
+    for (var _j = 0; _j < this.PRESSURE_CENTER_MLength; ++_j) {_o.PRESSURE_CENTER_M.Add(this.PRESSURE_CENTER_M(_j));}
+    _o.TRIANGLE_VERTICES_M = new List<double>();
+    for (var _j = 0; _j < this.TRIANGLE_VERTICES_MLength; ++_j) {_o.TRIANGLE_VERTICES_M.Add(this.TRIANGLE_VERTICES_M(_j));}
+    _o.LIFT_COEFFICIENT = this.LIFT_COEFFICIENT;
   }
   public static Offset<PNLPanel> Pack(FlatBufferBuilder builder, PNLPanelT _o) {
     if (_o == null) return default(Offset<PNLPanel>);
     var _PANEL_ID = _o.PANEL_ID == null ? default(StringOffset) : builder.CreateString(_o.PANEL_ID);
     var _MATERIAL_NAME = _o.MATERIAL_NAME == null ? default(StringOffset) : builder.CreateString(_o.MATERIAL_NAME);
+    var _PRESSURE_CENTER_M = default(VectorOffset);
+    if (_o.PRESSURE_CENTER_M != null) {
+      var __PRESSURE_CENTER_M = _o.PRESSURE_CENTER_M.ToArray();
+      _PRESSURE_CENTER_M = CreatePRESSURE_CENTER_MVector(builder, __PRESSURE_CENTER_M);
+    }
+    var _TRIANGLE_VERTICES_M = default(VectorOffset);
+    if (_o.TRIANGLE_VERTICES_M != null) {
+      var __TRIANGLE_VERTICES_M = _o.TRIANGLE_VERTICES_M.ToArray();
+      _TRIANGLE_VERTICES_M = CreateTRIANGLE_VERTICES_MVector(builder, __TRIANGLE_VERTICES_M);
+    }
     return CreatePNLPanel(
       builder,
       _PANEL_ID,
@@ -148,7 +211,10 @@ public struct PNLPanel : IFlatbufferObject
       _o.EMISSIVITY,
       _o.INSTANTANEOUS_RERADIATION,
       _o.DRAG_COEFFICIENT,
-      _MATERIAL_NAME);
+      _MATERIAL_NAME,
+      _PRESSURE_CENTER_M,
+      _TRIANGLE_VERTICES_M,
+      _o.LIFT_COEFFICIENT);
   }
 }
 
@@ -167,6 +233,9 @@ public class PNLPanelT
   public bool INSTANTANEOUS_RERADIATION { get; set; }
   public double DRAG_COEFFICIENT { get; set; }
   public string MATERIAL_NAME { get; set; }
+  public List<double> PRESSURE_CENTER_M { get; set; }
+  public List<double> TRIANGLE_VERTICES_M { get; set; }
+  public double LIFT_COEFFICIENT { get; set; }
 
   public PNLPanelT() {
     this.PANEL_ID = null;
@@ -182,6 +251,9 @@ public class PNLPanelT
     this.INSTANTANEOUS_RERADIATION = true;
     this.DRAG_COEFFICIENT = 0.0;
     this.MATERIAL_NAME = null;
+    this.PRESSURE_CENTER_M = null;
+    this.TRIANGLE_VERTICES_M = null;
+    this.LIFT_COEFFICIENT = 0.0;
   }
 }
 
@@ -204,6 +276,9 @@ static public class PNLPanelVerify
       && verifier.VerifyField(tablePos, 24 /*INSTANTANEOUS_RERADIATION*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 26 /*DRAG_COEFFICIENT*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 28 /*MATERIAL_NAME*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 30 /*PRESSURE_CENTER_M*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 32 /*TRIANGLE_VERTICES_M*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 34 /*LIFT_COEFFICIENT*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

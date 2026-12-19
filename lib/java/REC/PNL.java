@@ -88,6 +88,29 @@ public final class PNL extends com.google.flatbuffers.Table {
   public String SOURCE() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SOURCEAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * XYZ location of the spacecraft center of mass relative to the source
+   * mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+   * numbers when known. Absent on input asks a mesh processor to estimate
+   * the center, which must then be identified as an estimate below.
+   */
+  public double SOURCE_CENTER_OF_MASS_M(int j) { int o = __offset(22); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int SOURCE_CENTER_OF_MASS_MLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector sourceCenterOfMassMVector() { return sourceCenterOfMassMVector(new DoubleVector()); }
+  public DoubleVector sourceCenterOfMassMVector(DoubleVector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SOURCE_CENTER_OF_MASS_MAsByteBuffer() { return __vector_as_bytebuffer(22, 8); }
+  public ByteBuffer SOURCE_CENTER_OF_MASS_MInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 8); }
+  /**
+   * True for a geometrically estimated source center. Default false.
+   * Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+   */
+  public boolean CENTER_OF_MASS_ESTIMATED() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Optional exterior sampling controls. Absent for an explicit list of
+   * surfaces or a direct, unsimplified triangle import.
+   */
+  public PNLMeshGeneration MESH_GENERATION() { return MESH_GENERATION(new PNLMeshGeneration()); }
+  public PNLMeshGeneration MESH_GENERATION(PNLMeshGeneration obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createPNL(FlatBufferBuilder builder,
       int OBJECT_IDOffset,
@@ -98,10 +121,15 @@ public final class PNL extends com.google.flatbuffers.Table {
       int EPOCHOffset,
       int PANELSOffset,
       double REFERENCE_AREA_M2,
-      int SOURCEOffset) {
-    builder.startTable(9);
+      int SOURCEOffset,
+      int SOURCE_CENTER_OF_MASS_MOffset,
+      boolean CENTER_OF_MASS_ESTIMATED,
+      int MESH_GENERATIONOffset) {
+    builder.startTable(12);
     PNL.addReferenceAreaM2(builder, REFERENCE_AREA_M2);
     PNL.addTotalMassKg(builder, TOTAL_MASS_KG);
+    PNL.addMeshGeneration(builder, MESH_GENERATIONOffset);
+    PNL.addSourceCenterOfMassM(builder, SOURCE_CENTER_OF_MASS_MOffset);
     PNL.addSource(builder, SOURCEOffset);
     PNL.addPanels(builder, PANELSOffset);
     PNL.addEpoch(builder, EPOCHOffset);
@@ -109,10 +137,11 @@ public final class PNL extends com.google.flatbuffers.Table {
     PNL.addNoradCatId(builder, NORAD_CAT_ID);
     PNL.addObjectName(builder, OBJECT_NAMEOffset);
     PNL.addObjectId(builder, OBJECT_IDOffset);
+    PNL.addCenterOfMassEstimated(builder, CENTER_OF_MASS_ESTIMATED);
     return PNL.endPNL(builder);
   }
 
-  public static void startPNL(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startPNL(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(0, OBJECT_IDOffset, 0); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(1, OBJECT_NAMEOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -124,6 +153,11 @@ public final class PNL extends com.google.flatbuffers.Table {
   public static void startPanelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addReferenceAreaM2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.addDouble(7, REFERENCE_AREA_M2, 0.0); }
   public static void addSource(FlatBufferBuilder builder, int SOURCEOffset) { builder.addOffset(8, SOURCEOffset, 0); }
+  public static void addSourceCenterOfMassM(FlatBufferBuilder builder, int SOURCE_CENTER_OF_MASS_MOffset) { builder.addOffset(9, SOURCE_CENTER_OF_MASS_MOffset, 0); }
+  public static int createSourceCenterOfMassMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startSourceCenterOfMassMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCenterOfMassEstimated(FlatBufferBuilder builder, boolean CENTER_OF_MASS_ESTIMATED) { builder.addBoolean(10, CENTER_OF_MASS_ESTIMATED, false); }
+  public static void addMeshGeneration(FlatBufferBuilder builder, int MESH_GENERATIONOffset) { builder.addOffset(11, MESH_GENERATIONOffset, 0); }
   public static int endPNL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // OBJECT_ID

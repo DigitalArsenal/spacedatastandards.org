@@ -24,8 +24,14 @@ public final class pcfGravitySelection {
    * its PDS label.
    */
   public static final int MRO120F = 8;
+  /**
+   * GRAIL fields for the Moon, in lunar principal axes. The selected
+   * field uses its own coefficients, GM and reference radius ($SHC).
+   */
+  public static final int GRGM1200B = 9;
+  public static final int GL1500E = 10;
 
-  public static final String[] names = { "INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F", };
+  public static final String[] names = { "INFER_FLAGS", "POINT_MASS", "J2_ONLY", "J2_TO_J4", "SPHERICAL_HARMONICS", "EGM2008", "EGM96", "GRGM660PRIM", "MRO120F", "GRGM1200B", "GL1500E", };
 
   public static String name(int e) { return names[e]; }
 }

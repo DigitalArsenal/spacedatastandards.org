@@ -18,6 +18,8 @@ enum pnlTrackingMode:
 
 class PNLPanel
 
+class PNLMeshGeneration
+
 class PNL
 
 /// One flat panel of a macro model.
@@ -66,13 +68,35 @@ class PNLPanel : flatbuffers.handle
     /// Material name, for traceability back to a materials table.
     def MATERIAL_NAME() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// Pressure center relative to the spacecraft center of mass, XYZ in
+    /// BODY_FRAME, metres. Exactly three finite values when present. Absent
+    /// means the triangle centroid if the vertices are supplied, otherwise
+    /// unknown. A zero moment arm must be stated explicitly.
+    def PRESSURE_CENTER_M(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 30) + i * 8)
+    def PRESSURE_CENTER_M_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
+    /// One triangle of the physical surface mesh. Nine finite values, XYZ
+    /// per vertex, in BODY_FRAME relative to the center of mass, metres.
+    /// Winding follows the right-hand rule about the outward normal. If
+    /// supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+    /// for a plate described only by its area, normal and pressure center.
+    def TRIANGLE_VERTICES_M(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 32) + i * 8)
+    def TRIANGLE_VERTICES_M_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
+    /// Signed aerodynamic lift coefficient, dimensionless, per projected area.
+    /// Positive lift points away from the outward normal in the plane normal
+    /// to the relative velocity. Zero means no lift. Default zero.
+    def LIFT_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
 
 def GetRootAsPNLPanel(buf:string): return PNLPanel { buf, flatbuffers.indirect(buf, 0) }
 
 struct PNLPanelBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(16)
         return this
     def add_PANEL_ID(PANEL_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PANEL_ID)
@@ -112,6 +136,63 @@ struct PNLPanelBuilder:
         return this
     def add_MATERIAL_NAME(MATERIAL_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, MATERIAL_NAME)
+        return this
+    def add_PRESSURE_CENTER_M(PRESSURE_CENTER_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, PRESSURE_CENTER_M)
+        return this
+    def add_TRIANGLE_VERTICES_M(TRIANGLE_VERTICES_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, TRIANGLE_VERTICES_M)
+        return this
+    def add_LIFT_COEFFICIENT(LIFT_COEFFICIENT:float):
+        b_.PrependFloat64Slot(15, LIFT_COEFFICIENT, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def PNLPanelStartPRESSURECENTERMVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def PNLPanelCreatePRESSURECENTERMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def PNLPanelStartTRIANGLEVERTICESMVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def PNLPanelCreateTRIANGLEVERTICESMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// Parameters for estimating an exterior panel model from a source mesh.
+/// Counts are dimensionless. A producer records the settings it used so
+/// the result can be reproduced independently of the display geometry.
+class PNLMeshGeneration : flatbuffers.handle
+    /// Number of exterior sampling rays. Positive, default 4096.
+    def RAY_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 4096)
+    /// Target number of representative surface patches. Positive, default
+    /// 64. There may be fewer when too few distinct surfaces are visible.
+    def CLUSTER_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 64)
+    /// Maximum number of cluster refinement passes. Positive, default 8.
+    def ITERATIONS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 8)
+
+def GetRootAsPNLMeshGeneration(buf:string): return PNLMeshGeneration { buf, flatbuffers.indirect(buf, 0) }
+
+struct PNLMeshGenerationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_RAY_COUNT(RAY_COUNT:int):
+        b_.PrependUint32Slot(0, RAY_COUNT, 4096)
+        return this
+    def add_CLUSTER_COUNT(CLUSTER_COUNT:int):
+        b_.PrependUint32Slot(1, CLUSTER_COUNT, 64)
+        return this
+    def add_ITERATIONS(ITERATIONS:int):
+        b_.PrependUint32Slot(2, ITERATIONS, 8)
         return this
     def end():
         return b_.EndObject()
@@ -157,13 +238,30 @@ class PNL : flatbuffers.handle
     /// Provenance of the geometry and the optical coefficients.
     def SOURCE() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// XYZ location of the spacecraft center of mass relative to the source
+    /// mesh origin, along BODY_FRAME axes, metres. Exactly three finite
+    /// numbers when known. Absent on input asks a mesh processor to estimate
+    /// the center, which must then be identified as an estimate below.
+    def SOURCE_CENTER_OF_MASS_M(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 22) + i * 8)
+    def SOURCE_CENTER_OF_MASS_M_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 22)
+    /// True for a geometrically estimated source center. Default false.
+    /// Meaningful only when SOURCE_CENTER_OF_MASS_M is present.
+    def CENTER_OF_MASS_ESTIMATED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// Optional exterior sampling controls. Absent for an explicit list of
+    /// surfaces or a direct, unsimplified triangle import.
+    def MESH_GENERATION() -> PNLMeshGeneration?:
+        let o = flatbuffers.field_table(buf_, pos_, 26)
+        return if o: PNLMeshGeneration { buf_, o } else: nil
 
 def GetRootAsPNL(buf:string): return PNL { buf, flatbuffers.indirect(buf, 0) }
 
 struct PNLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(12)
         return this
     def add_OBJECT_ID(OBJECT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_ID)
@@ -192,6 +290,15 @@ struct PNLBuilder:
     def add_SOURCE(SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, SOURCE)
         return this
+    def add_SOURCE_CENTER_OF_MASS_M(SOURCE_CENTER_OF_MASS_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SOURCE_CENTER_OF_MASS_M)
+        return this
+    def add_CENTER_OF_MASS_ESTIMATED(CENTER_OF_MASS_ESTIMATED:bool):
+        b_.PrependBoolSlot(10, CENTER_OF_MASS_ESTIMATED, 0)
+        return this
+    def add_MESH_GENERATION(MESH_GENERATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, MESH_GENERATION)
+        return this
     def end():
         return b_.EndObject()
 
@@ -200,4 +307,11 @@ def PNLStartPANELSVector(b_:flatbuffers.builder, n_:int):
 def PNLCreatePANELSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PNLStartSOURCECENTEROFMASSMVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def PNLCreateSOURCECENTEROFMASSMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)

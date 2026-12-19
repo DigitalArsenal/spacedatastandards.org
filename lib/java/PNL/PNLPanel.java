@@ -84,6 +84,37 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
   public String MATERIAL_NAME() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer MATERIAL_NAMEAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer MATERIAL_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Pressure center relative to the spacecraft center of mass, XYZ in
+   * BODY_FRAME, metres. Exactly three finite values when present. Absent
+   * means the triangle centroid if the vertices are supplied, otherwise
+   * unknown. A zero moment arm must be stated explicitly.
+   */
+  public double PRESSURE_CENTER_M(int j) { int o = __offset(30); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int PRESSURE_CENTER_MLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector pressureCenterMVector() { return pressureCenterMVector(new DoubleVector()); }
+  public DoubleVector pressureCenterMVector(DoubleVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer PRESSURE_CENTER_MAsByteBuffer() { return __vector_as_bytebuffer(30, 8); }
+  public ByteBuffer PRESSURE_CENTER_MInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 8); }
+  /**
+   * One triangle of the physical surface mesh. Nine finite values, XYZ
+   * per vertex, in BODY_FRAME relative to the center of mass, metres.
+   * Winding follows the right-hand rule about the outward normal. If
+   * supplied, geometry must agree with AREA_M2 and NORMAL_X/Y/Z. Absent
+   * for a plate described only by its area, normal and pressure center.
+   */
+  public double TRIANGLE_VERTICES_M(int j) { int o = __offset(32); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int TRIANGLE_VERTICES_MLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector triangleVerticesMVector() { return triangleVerticesMVector(new DoubleVector()); }
+  public DoubleVector triangleVerticesMVector(DoubleVector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer TRIANGLE_VERTICES_MAsByteBuffer() { return __vector_as_bytebuffer(32, 8); }
+  public ByteBuffer TRIANGLE_VERTICES_MInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 8); }
+  /**
+   * Signed aerodynamic lift coefficient, dimensionless, per projected area.
+   * Positive lift points away from the outward normal in the plane normal
+   * to the relative velocity. Zero means no lift. Default zero.
+   */
+  public double LIFT_COEFFICIENT() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createPNLPanel(FlatBufferBuilder builder,
       int PANEL_IDOffset,
@@ -98,8 +129,12 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
       double EMISSIVITY,
       boolean INSTANTANEOUS_RERADIATION,
       double DRAG_COEFFICIENT,
-      int MATERIAL_NAMEOffset) {
-    builder.startTable(13);
+      int MATERIAL_NAMEOffset,
+      int PRESSURE_CENTER_MOffset,
+      int TRIANGLE_VERTICES_MOffset,
+      double LIFT_COEFFICIENT) {
+    builder.startTable(16);
+    PNLPanel.addLiftCoefficient(builder, LIFT_COEFFICIENT);
     PNLPanel.addDragCoefficient(builder, DRAG_COEFFICIENT);
     PNLPanel.addEmissivity(builder, EMISSIVITY);
     PNLPanel.addAbsorptivity(builder, ABSORPTIVITY);
@@ -109,6 +144,8 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
     PNLPanel.addNormalY(builder, NORMAL_Y);
     PNLPanel.addNormalX(builder, NORMAL_X);
     PNLPanel.addAreaM2(builder, AREA_M2);
+    PNLPanel.addTriangleVerticesM(builder, TRIANGLE_VERTICES_MOffset);
+    PNLPanel.addPressureCenterM(builder, PRESSURE_CENTER_MOffset);
     PNLPanel.addMaterialName(builder, MATERIAL_NAMEOffset);
     PNLPanel.addPanelId(builder, PANEL_IDOffset);
     PNLPanel.addInstantaneousReradiation(builder, INSTANTANEOUS_RERADIATION);
@@ -116,7 +153,7 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
     return PNLPanel.endPNLPanel(builder);
   }
 
-  public static void startPNLPanel(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startPNLPanel(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addPanelId(FlatBufferBuilder builder, int PANEL_IDOffset) { builder.addOffset(0, PANEL_IDOffset, 0); }
   public static void addAreaM2(FlatBufferBuilder builder, double AREA_M2) { builder.addDouble(1, AREA_M2, 0.0); }
   public static void addNormalX(FlatBufferBuilder builder, double NORMAL_X) { builder.addDouble(2, NORMAL_X, 0.0); }
@@ -130,6 +167,13 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
   public static void addInstantaneousReradiation(FlatBufferBuilder builder, boolean INSTANTANEOUS_RERADIATION) { builder.addBoolean(10, INSTANTANEOUS_RERADIATION, true); }
   public static void addDragCoefficient(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.addDouble(11, DRAG_COEFFICIENT, 0.0); }
   public static void addMaterialName(FlatBufferBuilder builder, int MATERIAL_NAMEOffset) { builder.addOffset(12, MATERIAL_NAMEOffset, 0); }
+  public static void addPressureCenterM(FlatBufferBuilder builder, int PRESSURE_CENTER_MOffset) { builder.addOffset(13, PRESSURE_CENTER_MOffset, 0); }
+  public static int createPressureCenterMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startPressureCenterMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addTriangleVerticesM(FlatBufferBuilder builder, int TRIANGLE_VERTICES_MOffset) { builder.addOffset(14, TRIANGLE_VERTICES_MOffset, 0); }
+  public static int createTriangleVerticesMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startTriangleVerticesMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addLiftCoefficient(FlatBufferBuilder builder, double LIFT_COEFFICIENT) { builder.addDouble(15, LIFT_COEFFICIENT, 0.0); }
   public static int endPNLPanel(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -288,6 +288,20 @@ enum pcfGravitySelection:
     /// doi:10.1029/2020GL090568), the Mars field, in the Mars-fixed frame of
     /// its PDS label.
     pcfGravitySelection_MRO120F = 8
+    /// GRAIL fields for the Moon, in lunar principal axes. The selected
+    /// field uses its own coefficients, GM and reference radius ($SHC).
+    pcfGravitySelection_GRGM1200B = 9
+    pcfGravitySelection_GL1500E = 10
+
+/// Main magnetic field of the central body for a coupled attitude model.
+/// IGRF and WMM refer to Earth. A provider must state its epoch coverage.
+enum pcfMagneticFieldFamily:
+    pcfMagneticFieldFamily_UNSPECIFIED = 0
+    pcfMagneticFieldFamily_DIPOLE = 1
+    pcfMagneticFieldFamily_IGRF13 = 2
+    pcfMagneticFieldFamily_IGRF14 = 3
+    pcfMagneticFieldFamily_WMM2020 = 4
+    pcfMagneticFieldFamily_WMM2025 = 5
 
 enum pcfAtmosphereFamily:
     pcfAtmosphereFamily_UNSPECIFIED = 0
@@ -344,10 +358,14 @@ enum pcfRelativityTerms:
 /// spacecraft block in GNSS_BLOCK (Rodriguez-Solano, Hugentobler and
 /// Steigenberger 2012, Adv. Space Res. 49, doi:10.1016/j.asr.2012.01.016)
 /// under nominal yaw steering, with the mass INITIAL_MASS_KG.
+/// FLAT_PANELS resolves radiation pressure on the individual surfaces
+/// of a $PNL model using their areas, normals and optical coefficients.
+/// It requires the panel model and its orientation at the evaluation time.
 enum pcfRadiationPressureFamily:
     pcfRadiationPressureFamily_CANNONBALL = 0
     pcfRadiationPressureFamily_GNSS_BOX_WING = 1
     pcfRadiationPressureFamily_NONE = 2
+    pcfRadiationPressureFamily_FLAT_PANELS = 3
 
 /// Earth radiation pressure: the sunlight the Earth reflects (albedo) and the
 /// infrared it emits, pushing on an isotropic (cannonball) spacecraft. KNOCKE
@@ -395,6 +413,8 @@ class PCFEventDefinition
 class PCFOutput
 
 class PCFSpaceWeather
+
+class PCFSolarIndices
 
 class PCFEcom2
 
@@ -787,13 +807,19 @@ class PCFSpaceWeather : flatbuffers.handle
     /// acceleration). Default 3.
     def KP_INDEX() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 3.0)
+    /// Additional solar and storm indices held constant for a design study.
+    /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
+    /// to constant inputs. Absent for weather supplied as daily records.
+    def SOLAR_INDICES() -> PCFSolarIndices?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: PCFSolarIndices { buf_, o } else: nil
 
 def GetRootAsPCFSpaceWeather(buf:string): return PCFSpaceWeather { buf, flatbuffers.indirect(buf, 0) }
 
 struct PCFSpaceWeatherBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(6)
         return this
     def add_EPOCH(EPOCH:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EPOCH)
@@ -809,6 +835,60 @@ struct PCFSpaceWeatherBuilder:
         return this
     def add_KP_INDEX(KP_INDEX:float):
         b_.PrependFloat64Slot(4, KP_INDEX, 3.0)
+        return this
+    def add_SOLAR_INDICES(SOLAR_INDICES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, SOLAR_INDICES)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Constant study inputs in SFU and their centered 81-day averages. These
+/// apply to a complete, constant design case. Each index defaults to zero.
+/// Omit SOLAR_INDICES when those inputs are unavailable.
+class PCFSolarIndices : flatbuffers.handle
+    def S10() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    def S10_CENTRED_81() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def M10() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    def M10_CENTRED_81() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def Y10() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    def Y10_CENTRED_81() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Dst-derived exospheric temperature correction, kelvin.
+    def DTC_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+
+def GetRootAsPCFSolarIndices(buf:string): return PCFSolarIndices { buf, flatbuffers.indirect(buf, 0) }
+
+struct PCFSolarIndicesBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_S10(S10:float):
+        b_.PrependFloat64Slot(0, S10, 0.0)
+        return this
+    def add_S10_CENTRED_81(S10_CENTRED_81:float):
+        b_.PrependFloat64Slot(1, S10_CENTRED_81, 0.0)
+        return this
+    def add_M10(M10:float):
+        b_.PrependFloat64Slot(2, M10, 0.0)
+        return this
+    def add_M10_CENTRED_81(M10_CENTRED_81:float):
+        b_.PrependFloat64Slot(3, M10_CENTRED_81, 0.0)
+        return this
+    def add_Y10(Y10:float):
+        b_.PrependFloat64Slot(4, Y10, 0.0)
+        return this
+    def add_Y10_CENTRED_81(Y10_CENTRED_81:float):
+        b_.PrependFloat64Slot(5, Y10_CENTRED_81, 0.0)
+        return this
+    def add_DTC_K(DTC_K:float):
+        b_.PrependFloat64Slot(6, DTC_K, 0.0)
         return this
     def end():
         return b_.EndObject()
@@ -1147,13 +1227,27 @@ class PCFForceModel : flatbuffers.handle
     /// Highest order of that field; dimensionless. Default 0.
     def THIRD_BODY_MAXIMUM_ORDER() -> int:
         return flatbuffers.field_uint16(buf_, pos_, 104, 0)
+    /// Field for the harmonic third body identified above. INFER_FLAGS
+    /// retains the provider's field for that body. This choice does not
+    /// enable third-body gravity or change the central body's gravity.
+    def THIRD_BODY_GRAVITY_CHOICE() -> pcfGravitySelection:
+        return pcfGravitySelection(flatbuffers.field_uint8(buf_, pos_, 106, 0))
+    /// Apply harmonics at or below this spacecraft distance from the centre
+    /// of that third body, metres. Above it use only the point mass. Zero
+    /// means no distance limit.
+    def THIRD_BODY_HARMONIC_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 108, 0.0)
+    /// Central-body field used for magnetic torques. UNSPECIFIED leaves the
+    /// field to the attitude provider. This does not enable a torque.
+    def MAGNETIC_FIELD_MODEL() -> pcfMagneticFieldFamily:
+        return pcfMagneticFieldFamily(flatbuffers.field_uint8(buf_, pos_, 110, 0))
 
 def GetRootAsPCFForceModel(buf:string): return PCFForceModel { buf, flatbuffers.indirect(buf, 0) }
 
 struct PCFForceModelBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(51)
+        b_.StartObject(54)
         return this
     def add_GRAVITY_CHOICE(GRAVITY_CHOICE:pcfGravitySelection):
         b_.PrependUint8Slot(0, GRAVITY_CHOICE, 0)
@@ -1307,6 +1401,15 @@ struct PCFForceModelBuilder:
         return this
     def add_THIRD_BODY_MAXIMUM_ORDER(THIRD_BODY_MAXIMUM_ORDER:int):
         b_.PrependUint16Slot(50, THIRD_BODY_MAXIMUM_ORDER, 0)
+        return this
+    def add_THIRD_BODY_GRAVITY_CHOICE(THIRD_BODY_GRAVITY_CHOICE:pcfGravitySelection):
+        b_.PrependUint8Slot(51, THIRD_BODY_GRAVITY_CHOICE, 0)
+        return this
+    def add_THIRD_BODY_HARMONIC_RADIUS_M(THIRD_BODY_HARMONIC_RADIUS_M:float):
+        b_.PrependFloat64Slot(52, THIRD_BODY_HARMONIC_RADIUS_M, 0.0)
+        return this
+    def add_MAGNETIC_FIELD_MODEL(MAGNETIC_FIELD_MODEL:pcfMagneticFieldFamily):
+        b_.PrependUint8Slot(53, MAGNETIC_FIELD_MODEL, 0)
         return this
     def end():
         return b_.EndObject()
