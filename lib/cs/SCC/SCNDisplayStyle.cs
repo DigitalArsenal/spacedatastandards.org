@@ -51,7 +51,11 @@ public struct SCNDisplayStyle : IFlatbufferObject
 #endif
   public byte[] GetPATH_COLORArray() { return __p.__vector_as_array<byte>(16); }
   public double PATH_WIDTH { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+  /// replaces it when set. NaN when unset.
   public double PATH_AHEAD_MIN { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+  /// replaces it when set. NaN when unset.
   public double PATH_BEHIND_MIN { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public scnToggle SHOW_LABEL { get { int o = __p.__offset(24); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
   public string LABEL_COLOR { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
@@ -217,6 +221,16 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public ArraySegment<byte>? GetSENSOR_DETECTED_DOT_COLORBytes() { return __p.__vector_as_arraysegment(120); }
 #endif
   public byte[] GetSENSOR_DETECTED_DOT_COLORArray() { return __p.__vector_as_array<byte>(120); }
+  /// Orbit path window ahead of the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+  /// NaN or 0 when unset.
+  public double PATH_AHEAD_REV { get { int o = __p.__offset(122); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Orbit path window behind the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+  /// NaN or 0 when unset.
+  public double PATH_BEHIND_REV { get { int o = __p.__offset(124); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SCNDisplayStyle> CreateSCNDisplayStyle(FlatBufferBuilder builder,
       StringOffset DOT_COLOROffset = default(StringOffset),
@@ -277,8 +291,12 @@ public struct SCNDisplayStyle : IFlatbufferObject
       double SENSOR_RESOLUTION = Double.NaN,
       double SENSOR_LOBE_CUTOFF_DB = Double.NaN,
       double SENSOR_DETECTED_DOT_SIZE = Double.NaN,
-      StringOffset SENSOR_DETECTED_DOT_COLOROffset = default(StringOffset)) {
-    builder.StartTable(59);
+      StringOffset SENSOR_DETECTED_DOT_COLOROffset = default(StringOffset),
+      double PATH_AHEAD_REV = Double.NaN,
+      double PATH_BEHIND_REV = Double.NaN) {
+    builder.StartTable(61);
+    SCNDisplayStyle.AddPATH_BEHIND_REV(builder, PATH_BEHIND_REV);
+    SCNDisplayStyle.AddPATH_AHEAD_REV(builder, PATH_AHEAD_REV);
     SCNDisplayStyle.AddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE);
     SCNDisplayStyle.AddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB);
     SCNDisplayStyle.AddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION);
@@ -341,7 +359,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     return SCNDisplayStyle.EndSCNDisplayStyle(builder);
   }
 
-  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(59); }
+  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(61); }
   public static void AddDOT_COLOR(FlatBufferBuilder builder, StringOffset DOT_COLOROffset) { builder.AddOffset(0, DOT_COLOROffset.Value, 0); }
   public static void AddDOT_SIZE(FlatBufferBuilder builder, double DOT_SIZE) { builder.AddDouble(1, DOT_SIZE, Double.NaN); }
   public static void AddOUTLINE_COLOR(FlatBufferBuilder builder, StringOffset OUTLINE_COLOROffset) { builder.AddOffset(2, OUTLINE_COLOROffset.Value, 0); }
@@ -401,6 +419,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public static void AddSENSOR_LOBE_CUTOFF_DB(FlatBufferBuilder builder, double SENSOR_LOBE_CUTOFF_DB) { builder.AddDouble(56, SENSOR_LOBE_CUTOFF_DB, Double.NaN); }
   public static void AddSENSOR_DETECTED_DOT_SIZE(FlatBufferBuilder builder, double SENSOR_DETECTED_DOT_SIZE) { builder.AddDouble(57, SENSOR_DETECTED_DOT_SIZE, Double.NaN); }
   public static void AddSENSOR_DETECTED_DOT_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_DETECTED_DOT_COLOROffset) { builder.AddOffset(58, SENSOR_DETECTED_DOT_COLOROffset.Value, 0); }
+  public static void AddPATH_AHEAD_REV(FlatBufferBuilder builder, double PATH_AHEAD_REV) { builder.AddDouble(59, PATH_AHEAD_REV, Double.NaN); }
+  public static void AddPATH_BEHIND_REV(FlatBufferBuilder builder, double PATH_BEHIND_REV) { builder.AddDouble(60, PATH_BEHIND_REV, Double.NaN); }
   public static Offset<SCNDisplayStyle> EndSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNDisplayStyle>(o);
@@ -470,6 +490,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
     _o.SENSOR_LOBE_CUTOFF_DB = this.SENSOR_LOBE_CUTOFF_DB;
     _o.SENSOR_DETECTED_DOT_SIZE = this.SENSOR_DETECTED_DOT_SIZE;
     _o.SENSOR_DETECTED_DOT_COLOR = this.SENSOR_DETECTED_DOT_COLOR;
+    _o.PATH_AHEAD_REV = this.PATH_AHEAD_REV;
+    _o.PATH_BEHIND_REV = this.PATH_BEHIND_REV;
   }
   public static Offset<SCNDisplayStyle> Pack(FlatBufferBuilder builder, SCNDisplayStyleT _o) {
     if (_o == null) return default(Offset<SCNDisplayStyle>);
@@ -552,7 +574,9 @@ public struct SCNDisplayStyle : IFlatbufferObject
       _o.SENSOR_RESOLUTION,
       _o.SENSOR_LOBE_CUTOFF_DB,
       _o.SENSOR_DETECTED_DOT_SIZE,
-      _SENSOR_DETECTED_DOT_COLOR);
+      _SENSOR_DETECTED_DOT_COLOR,
+      _o.PATH_AHEAD_REV,
+      _o.PATH_BEHIND_REV);
   }
 }
 
@@ -617,6 +641,8 @@ public class SCNDisplayStyleT
   public double SENSOR_LOBE_CUTOFF_DB { get; set; }
   public double SENSOR_DETECTED_DOT_SIZE { get; set; }
   public string SENSOR_DETECTED_DOT_COLOR { get; set; }
+  public double PATH_AHEAD_REV { get; set; }
+  public double PATH_BEHIND_REV { get; set; }
 
   public SCNDisplayStyleT() {
     this.DOT_COLOR = null;
@@ -678,6 +704,8 @@ public class SCNDisplayStyleT
     this.SENSOR_LOBE_CUTOFF_DB = Double.NaN;
     this.SENSOR_DETECTED_DOT_SIZE = Double.NaN;
     this.SENSOR_DETECTED_DOT_COLOR = null;
+    this.PATH_AHEAD_REV = Double.NaN;
+    this.PATH_BEHIND_REV = Double.NaN;
   }
 }
 
@@ -746,6 +774,8 @@ static public class SCNDisplayStyleVerify
       && verifier.VerifyField(tablePos, 116 /*SENSOR_LOBE_CUTOFF_DB*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 118 /*SENSOR_DETECTED_DOT_SIZE*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 120 /*SENSOR_DETECTED_DOT_COLOR*/, false)
+      && verifier.VerifyField(tablePos, 122 /*PATH_AHEAD_REV*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 124 /*PATH_BEHIND_REV*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

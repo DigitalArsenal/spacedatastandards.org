@@ -256,8 +256,12 @@ class SCNDisplayStyle {
   String? get pathColor => PATH_COLOR;
   double get PATH_WIDTH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
   double get pathWidth => PATH_WIDTH;
+  ///  Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+  ///  replaces it when set. NaN when unset.
   double get PATH_AHEAD_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
   double get pathAheadMin => PATH_AHEAD_MIN;
+  ///  Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+  ///  replaces it when set. NaN when unset.
   double get PATH_BEHIND_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
   double get pathBehindMin => PATH_BEHIND_MIN;
   scnToggle get SHOW_LABEL => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 24, 0));
@@ -383,10 +387,22 @@ class SCNDisplayStyle {
   ///  Color token (#rrggbb) of catalog dots detected inside this sensor cone.
   String? get SENSOR_DETECTED_DOT_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 120);
   String? get sensorDetectedDotColor => SENSOR_DETECTED_DOT_COLOR;
+  ///  Orbit path window ahead of the current time, in revolutions of the
+  ///  object's own orbital period. A group or folder applies it to each member
+  ///  with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+  ///  NaN or 0 when unset.
+  double get PATH_AHEAD_REV => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 122, double.nan);
+  double get pathAheadRev => PATH_AHEAD_REV;
+  ///  Orbit path window behind the current time, in revolutions of the
+  ///  object's own orbital period. A group or folder applies it to each member
+  ///  with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+  ///  NaN or 0 when unset.
+  double get PATH_BEHIND_REV => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 124, double.nan);
+  double get pathBehindRev => PATH_BEHIND_REV;
 
   @override
   String toString() {
-    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, pathLimit: ${pathLimit}, modelScale: ${modelScale}, attitudeLaw: ${attitudeLaw}, attitudeAxis: ${attitudeAxis}, attitudeTarget: ${attitudeTarget}, attitudeSlewRate: ${attitudeSlewRate}, sensorColor: ${sensorColor}, sensorOpacity: ${sensorOpacity}, sensorVisibleColor: ${sensorVisibleColor}, sensorOccludedColor: ${sensorOccludedColor}, sensorIntersectionColor: ${sensorIntersectionColor}, sensorDisplay: ${sensorDisplay}, sensorSurface: ${sensorSurface}, sensorStripeColor: ${sensorStripeColor}, sensorIntersection: ${sensorIntersection}, sensorVolume: ${sensorVolume}, sensorEndCap: ${sensorEndCap}, sensorViewshed: ${sensorViewshed}, sensorOverlay: ${sensorOverlay}, sensorStopAtOcclusion: ${sensorStopAtOcclusion}, sensorOnTerrain: ${sensorOnTerrain}, sensorResolution: ${sensorResolution}, sensorLobeCutoffDb: ${sensorLobeCutoffDb}, sensorDetectedDotSize: ${sensorDetectedDotSize}, sensorDetectedDotColor: ${sensorDetectedDotColor}}';
+    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, pathLimit: ${pathLimit}, modelScale: ${modelScale}, attitudeLaw: ${attitudeLaw}, attitudeAxis: ${attitudeAxis}, attitudeTarget: ${attitudeTarget}, attitudeSlewRate: ${attitudeSlewRate}, sensorColor: ${sensorColor}, sensorOpacity: ${sensorOpacity}, sensorVisibleColor: ${sensorVisibleColor}, sensorOccludedColor: ${sensorOccludedColor}, sensorIntersectionColor: ${sensorIntersectionColor}, sensorDisplay: ${sensorDisplay}, sensorSurface: ${sensorSurface}, sensorStripeColor: ${sensorStripeColor}, sensorIntersection: ${sensorIntersection}, sensorVolume: ${sensorVolume}, sensorEndCap: ${sensorEndCap}, sensorViewshed: ${sensorViewshed}, sensorOverlay: ${sensorOverlay}, sensorStopAtOcclusion: ${sensorStopAtOcclusion}, sensorOnTerrain: ${sensorOnTerrain}, sensorResolution: ${sensorResolution}, sensorLobeCutoffDb: ${sensorLobeCutoffDb}, sensorDetectedDotSize: ${sensorDetectedDotSize}, sensorDetectedDotColor: ${sensorDetectedDotColor}, pathAheadRev: ${pathAheadRev}, pathBehindRev: ${pathBehindRev}}';
   }
 }
 
@@ -404,7 +420,7 @@ class SCNDisplayStyleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(59);
+    fbBuilder.startTable(61);
   }
 
   int addDotColorOffset(int? offset) {
@@ -643,6 +659,14 @@ class SCNDisplayStyleBuilder {
     fbBuilder.addOffset(58, offset);
     return fbBuilder.offset;
   }
+  int addPathAheadRev(double? PATH_AHEAD_REV) {
+    fbBuilder.addFloat64(59, PATH_AHEAD_REV);
+    return fbBuilder.offset;
+  }
+  int addPathBehindRev(double? PATH_BEHIND_REV) {
+    fbBuilder.addFloat64(60, PATH_BEHIND_REV);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -709,6 +733,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
   final double? _SENSOR_LOBE_CUTOFF_DB;
   final double? _SENSOR_DETECTED_DOT_SIZE;
   final String? _SENSOR_DETECTED_DOT_COLOR;
+  final double? _PATH_AHEAD_REV;
+  final double? _PATH_BEHIND_REV;
 
   SCNDisplayStyleObjectBuilder({
     String? DOT_COLOR,
@@ -829,6 +855,10 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     double? sensorDetectedDotSize,
     String? SENSOR_DETECTED_DOT_COLOR,
     String? sensorDetectedDotColor,
+    double? PATH_AHEAD_REV,
+    double? pathAheadRev,
+    double? PATH_BEHIND_REV,
+    double? pathBehindRev,
   })
       : _DOT_COLOR = dotColor ?? DOT_COLOR,
         _DOT_SIZE = dotSize ?? DOT_SIZE,
@@ -888,7 +918,9 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         _SENSOR_RESOLUTION = sensorResolution ?? SENSOR_RESOLUTION,
         _SENSOR_LOBE_CUTOFF_DB = sensorLobeCutoffDb ?? SENSOR_LOBE_CUTOFF_DB,
         _SENSOR_DETECTED_DOT_SIZE = sensorDetectedDotSize ?? SENSOR_DETECTED_DOT_SIZE,
-        _SENSOR_DETECTED_DOT_COLOR = sensorDetectedDotColor ?? SENSOR_DETECTED_DOT_COLOR;
+        _SENSOR_DETECTED_DOT_COLOR = sensorDetectedDotColor ?? SENSOR_DETECTED_DOT_COLOR,
+        _PATH_AHEAD_REV = pathAheadRev ?? PATH_AHEAD_REV,
+        _PATH_BEHIND_REV = pathBehindRev ?? PATH_BEHIND_REV;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -931,7 +963,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SENSOR_OVERLAY!);
     final int? SENSOR_DETECTED_DOT_COLOROffset = _SENSOR_DETECTED_DOT_COLOR == null ? null
         : fbBuilder.writeString(_SENSOR_DETECTED_DOT_COLOR!);
-    fbBuilder.startTable(59);
+    fbBuilder.startTable(61);
     fbBuilder.addOffset(0, DOT_COLOROffset);
     fbBuilder.addFloat64(1, _DOT_SIZE);
     fbBuilder.addOffset(2, OUTLINE_COLOROffset);
@@ -991,6 +1023,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(56, _SENSOR_LOBE_CUTOFF_DB);
     fbBuilder.addFloat64(57, _SENSOR_DETECTED_DOT_SIZE);
     fbBuilder.addOffset(58, SENSOR_DETECTED_DOT_COLOROffset);
+    fbBuilder.addFloat64(59, _PATH_AHEAD_REV);
+    fbBuilder.addFloat64(60, _PATH_BEHIND_REV);
     return fbBuilder.endTable();
   }
 

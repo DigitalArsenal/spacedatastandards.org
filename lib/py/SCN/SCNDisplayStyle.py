@@ -87,6 +87,8 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+    # replaces it when set. NaN when unset.
     # SCNDisplayStyle
     def PATH_AHEAD_MIN(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
@@ -94,6 +96,8 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+    # replaces it when set. NaN when unset.
     # SCNDisplayStyle
     def PATH_BEHIND_MIN(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
@@ -469,8 +473,30 @@ class SCNDisplayStyle(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Orbit path window ahead of the current time, in revolutions of the
+    # object's own orbital period. A group or folder applies it to each member
+    # with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+    # NaN or 0 when unset.
+    # SCNDisplayStyle
+    def PATH_AHEAD_REV(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Orbit path window behind the current time, in revolutions of the
+    # object's own orbital period. A group or folder applies it to each member
+    # with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+    # NaN or 0 when unset.
+    # SCNDisplayStyle
+    def PATH_BEHIND_REV(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(124))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(59)
+    builder.StartObject(61)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -829,6 +855,18 @@ def SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COL
 def AddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR):
     SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
 
+def SCNDisplayStyleAddPATH_AHEAD_REV(builder, PATH_AHEAD_REV):
+    builder.PrependFloat64Slot(59, PATH_AHEAD_REV, float('nan'))
+
+def AddPATH_AHEAD_REV(builder, PATH_AHEAD_REV):
+    SCNDisplayStyleAddPATH_AHEAD_REV(builder, PATH_AHEAD_REV)
+
+def SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV):
+    builder.PrependFloat64Slot(60, PATH_BEHIND_REV, float('nan'))
+
+def AddPATH_BEHIND_REV(builder, PATH_BEHIND_REV):
+    SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -900,6 +938,8 @@ class SCNDisplayStyleT(object):
         SENSOR_LOBE_CUTOFF_DB = float('nan'),
         SENSOR_DETECTED_DOT_SIZE = float('nan'),
         SENSOR_DETECTED_DOT_COLOR = None,
+        PATH_AHEAD_REV = float('nan'),
+        PATH_BEHIND_REV = float('nan'),
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -960,6 +1000,8 @@ class SCNDisplayStyleT(object):
         self.SENSOR_LOBE_CUTOFF_DB = SENSOR_LOBE_CUTOFF_DB  # type: float
         self.SENSOR_DETECTED_DOT_SIZE = SENSOR_DETECTED_DOT_SIZE  # type: float
         self.SENSOR_DETECTED_DOT_COLOR = SENSOR_DETECTED_DOT_COLOR  # type: Optional[str]
+        self.PATH_AHEAD_REV = PATH_AHEAD_REV  # type: float
+        self.PATH_BEHIND_REV = PATH_BEHIND_REV  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1041,6 +1083,8 @@ class SCNDisplayStyleT(object):
         self.SENSOR_LOBE_CUTOFF_DB = SCNDisplayStyle.SENSOR_LOBE_CUTOFF_DB()
         self.SENSOR_DETECTED_DOT_SIZE = SCNDisplayStyle.SENSOR_DETECTED_DOT_SIZE()
         self.SENSOR_DETECTED_DOT_COLOR = SCNDisplayStyle.SENSOR_DETECTED_DOT_COLOR()
+        self.PATH_AHEAD_REV = SCNDisplayStyle.PATH_AHEAD_REV()
+        self.PATH_BEHIND_REV = SCNDisplayStyle.PATH_BEHIND_REV()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -1161,5 +1205,7 @@ class SCNDisplayStyleT(object):
         SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder, self.SENSOR_DETECTED_DOT_SIZE)
         if self.SENSOR_DETECTED_DOT_COLOR is not None:
             SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
+        SCNDisplayStyleAddPATH_AHEAD_REV(builder, self.PATH_AHEAD_REV)
+        SCNDisplayStyleAddPATH_BEHIND_REV(builder, self.PATH_BEHIND_REV)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle

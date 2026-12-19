@@ -466,3 +466,16 @@ not marked `(deprecated)` because that would remove their accessors.
 `scripts/e2e/lam-hazard-polygons.mjs` checks the IDL against the last
 release, copies placements through JS, C++ and Go, and reads records across
 1.345.0 and 1.346.0.
+
+### A path window is stated in minutes or in revolutions ($SCN, 1.347.0)
+
+`SCNDisplayStyle` states an orbit path window in one of two units, and the
+field name says which. `PATH_AHEAD_MIN` and `PATH_BEHIND_MIN` hold minutes.
+`PATH_AHEAD_REV` and `PATH_BEHIND_REV` hold revolutions of the object's own
+orbital period. A group or folder applies revolutions to each member with that
+member's own period. When a revolutions field is set, it replaces the minutes
+field in the same direction. Minutes stay for an object that does not orbit,
+and for records written before 1.347.0. Readers treat NaN and 0 as unset.
+`scripts/e2e/scn-path-revolutions.mjs` checks the IDL against the last
+release, copies the windows through JS, C++ and Go, and reads records across
+1.346.0 and 1.347.0.

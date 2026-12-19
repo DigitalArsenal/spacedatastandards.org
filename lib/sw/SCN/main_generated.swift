@@ -170,6 +170,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let SENSOR_LOBE_CUTOFF_DB: VOffset = 116
     static let SENSOR_DETECTED_DOT_SIZE: VOffset = 118
     static let SENSOR_DETECTED_DOT_COLOR: VOffset = 120
+    static let PATH_AHEAD_REV: VOffset = 122
+    static let PATH_BEHIND_REV: VOffset = 124
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -184,7 +186,11 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var PATH_COLOR: String? { let o = _accessor.offset(VT.PATH_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
   public var PATH_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PATH_COLOR) }
   public var PATH_WIDTH: Double { let o = _accessor.offset(VT.PATH_WIDTH); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+  ///  replaces it when set. NaN when unset.
   public var PATH_AHEAD_MIN: Double { let o = _accessor.offset(VT.PATH_AHEAD_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+  ///  replaces it when set. NaN when unset.
   public var PATH_BEHIND_MIN: Double { let o = _accessor.offset(VT.PATH_BEHIND_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var SHOW_LABEL: scnToggle { let o = _accessor.offset(VT.SHOW_LABEL); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
   public var LABEL_COLOR: String? { let o = _accessor.offset(VT.LABEL_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -275,7 +281,17 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  Color token (#rrggbb) of catalog dots detected inside this sensor cone.
   public var SENSOR_DETECTED_DOT_COLOR: String? { let o = _accessor.offset(VT.SENSOR_DETECTED_DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
   public var SENSOR_DETECTED_DOT_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_DETECTED_DOT_COLOR) }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 59) }
+  ///  Orbit path window ahead of the current time, in revolutions of the
+  ///  object's own orbital period. A group or folder applies it to each member
+  ///  with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+  ///  NaN or 0 when unset.
+  public var PATH_AHEAD_REV: Double { let o = _accessor.offset(VT.PATH_AHEAD_REV); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit path window behind the current time, in revolutions of the
+  ///  object's own orbital period. A group or folder applies it to each member
+  ///  with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+  ///  NaN or 0 when unset.
+  public var PATH_BEHIND_REV: Double { let o = _accessor.offset(VT.PATH_BEHIND_REV); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 61) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -335,6 +351,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(SENSOR_LOBE_CUTOFF_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_LOBE_CUTOFF_DB, def: .nan, at: VT.SENSOR_LOBE_CUTOFF_DB) }
   public static func add(SENSOR_DETECTED_DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_DETECTED_DOT_SIZE, def: .nan, at: VT.SENSOR_DETECTED_DOT_SIZE) }
   public static func add(SENSOR_DETECTED_DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_DETECTED_DOT_COLOR, at: VT.SENSOR_DETECTED_DOT_COLOR) }
+  public static func add(PATH_AHEAD_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_AHEAD_REV, def: .nan, at: VT.PATH_AHEAD_REV) }
+  public static func add(PATH_BEHIND_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_BEHIND_REV, def: .nan, at: VT.PATH_BEHIND_REV) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -396,7 +414,9 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SENSOR_RESOLUTION: Double = .nan,
     SENSOR_LOBE_CUTOFF_DB: Double = .nan,
     SENSOR_DETECTED_DOT_SIZE: Double = .nan,
-    SENSOR_DETECTED_DOT_COLOROffset SENSOR_DETECTED_DOT_COLOR: Offset = Offset()
+    SENSOR_DETECTED_DOT_COLOROffset SENSOR_DETECTED_DOT_COLOR: Offset = Offset(),
+    PATH_AHEAD_REV: Double = .nan,
+    PATH_BEHIND_REV: Double = .nan
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -458,6 +478,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(SENSOR_LOBE_CUTOFF_DB: SENSOR_LOBE_CUTOFF_DB, &fbb)
     SCNDisplayStyle.add(SENSOR_DETECTED_DOT_SIZE: SENSOR_DETECTED_DOT_SIZE, &fbb)
     SCNDisplayStyle.add(SENSOR_DETECTED_DOT_COLOR: SENSOR_DETECTED_DOT_COLOR, &fbb)
+    SCNDisplayStyle.add(PATH_AHEAD_REV: PATH_AHEAD_REV, &fbb)
+    SCNDisplayStyle.add(PATH_BEHIND_REV: PATH_BEHIND_REV, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -522,6 +544,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.SENSOR_LOBE_CUTOFF_DB, fieldName: "SENSOR_LOBE_CUTOFF_DB", required: false, type: Double.self)
     try _v.visit(field: VT.SENSOR_DETECTED_DOT_SIZE, fieldName: "SENSOR_DETECTED_DOT_SIZE", required: false, type: Double.self)
     try _v.visit(field: VT.SENSOR_DETECTED_DOT_COLOR, fieldName: "SENSOR_DETECTED_DOT_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PATH_AHEAD_REV, fieldName: "PATH_AHEAD_REV", required: false, type: Double.self)
+    try _v.visit(field: VT.PATH_BEHIND_REV, fieldName: "PATH_BEHIND_REV", required: false, type: Double.self)
     _v.finish()
   }
 }

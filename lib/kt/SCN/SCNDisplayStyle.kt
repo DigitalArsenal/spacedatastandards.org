@@ -95,11 +95,19 @@ class SCNDisplayStyle : Table() {
             val o = __offset(18)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+     * replaces it when set. NaN when unset.
+     */
     val pathAheadMin : Double
         get() {
             val o = __offset(20)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+     * replaces it when set. NaN when unset.
+     */
     val pathBehindMin : Double
         get() {
             val o = __offset(22)
@@ -515,6 +523,28 @@ class SCNDisplayStyle : Table() {
         }
     val sensorDetectedDotColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(120, 1)
     fun sensorDetectedDotColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 120, 1)
+    /**
+     * Orbit path window ahead of the current time, in revolutions of the
+     * object's own orbital period. A group or folder applies it to each member
+     * with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+     * NaN or 0 when unset.
+     */
+    val pathAheadRev : Double
+        get() {
+            val o = __offset(122)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Orbit path window behind the current time, in revolutions of the
+     * object's own orbital period. A group or folder applies it to each member
+     * with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+     * NaN or 0 when unset.
+     */
+    val pathBehindRev : Double
+        get() {
+            val o = __offset(124)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNDisplayStyle(_bb: ByteBuffer): SCNDisplayStyle = getRootAsSCNDisplayStyle(_bb, SCNDisplayStyle())
@@ -522,8 +552,10 @@ class SCNDisplayStyle : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, pathLimit: Double, modelScale: Double, attitudeLawOffset: Int, attitudeAxisOffset: Int, attitudeTargetOffset: Int, attitudeSlewRate: Double, sensorColorOffset: Int, sensorOpacity: Double, sensorVisibleColorOffset: Int, sensorOccludedColorOffset: Int, sensorIntersectionColorOffset: Int, sensorDisplayOffset: Int, sensorSurfaceOffset: Int, sensorStripeColorOffset: Int, sensorIntersection: Byte, sensorVolume: Byte, sensorEndCap: Byte, sensorViewshed: Byte, sensorOverlayOffset: Int, sensorStopAtOcclusion: Byte, sensorOnTerrain: Byte, sensorResolution: Double, sensorLobeCutoffDb: Double, sensorDetectedDotSize: Double, sensorDetectedDotColorOffset: Int) : Int {
-            builder.startTable(59)
+        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, pathLimit: Double, modelScale: Double, attitudeLawOffset: Int, attitudeAxisOffset: Int, attitudeTargetOffset: Int, attitudeSlewRate: Double, sensorColorOffset: Int, sensorOpacity: Double, sensorVisibleColorOffset: Int, sensorOccludedColorOffset: Int, sensorIntersectionColorOffset: Int, sensorDisplayOffset: Int, sensorSurfaceOffset: Int, sensorStripeColorOffset: Int, sensorIntersection: Byte, sensorVolume: Byte, sensorEndCap: Byte, sensorViewshed: Byte, sensorOverlayOffset: Int, sensorStopAtOcclusion: Byte, sensorOnTerrain: Byte, sensorResolution: Double, sensorLobeCutoffDb: Double, sensorDetectedDotSize: Double, sensorDetectedDotColorOffset: Int, pathAheadRev: Double, pathBehindRev: Double) : Int {
+            builder.startTable(61)
+            addPATHBEHINDREV(builder, pathBehindRev)
+            addPATHAHEADREV(builder, pathAheadRev)
             addSENSORDETECTEDDOTSIZE(builder, sensorDetectedDotSize)
             addSENSORLOBECUTOFFDB(builder, sensorLobeCutoffDb)
             addSENSORRESOLUTION(builder, sensorResolution)
@@ -585,7 +617,7 @@ class SCNDisplayStyle : Table() {
             addSHOWPATH(builder, showPath)
             return endSCNDisplayStyle(builder)
         }
-        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(59)
+        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(61)
         fun addDOTCOLOR(builder: FlatBufferBuilder, dotColor: Int) = builder.addOffset(0, dotColor, 0)
         fun addDOTSIZE(builder: FlatBufferBuilder, dotSize: Double) = builder.addDouble(1, dotSize, Double.NaN)
         fun addOUTLINECOLOR(builder: FlatBufferBuilder, outlineColor: Int) = builder.addOffset(2, outlineColor, 0)
@@ -645,6 +677,8 @@ class SCNDisplayStyle : Table() {
         fun addSENSORLOBECUTOFFDB(builder: FlatBufferBuilder, sensorLobeCutoffDb: Double) = builder.addDouble(56, sensorLobeCutoffDb, Double.NaN)
         fun addSENSORDETECTEDDOTSIZE(builder: FlatBufferBuilder, sensorDetectedDotSize: Double) = builder.addDouble(57, sensorDetectedDotSize, Double.NaN)
         fun addSENSORDETECTEDDOTCOLOR(builder: FlatBufferBuilder, sensorDetectedDotColor: Int) = builder.addOffset(58, sensorDetectedDotColor, 0)
+        fun addPATHAHEADREV(builder: FlatBufferBuilder, pathAheadRev: Double) = builder.addDouble(59, pathAheadRev, Double.NaN)
+        fun addPATHBEHINDREV(builder: FlatBufferBuilder, pathBehindRev: Double) = builder.addDouble(60, pathBehindRev, Double.NaN)
         fun endSCNDisplayStyle(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

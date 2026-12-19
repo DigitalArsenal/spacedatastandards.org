@@ -3256,10 +3256,12 @@
                 "type" : "number"
               },
         "PATH_AHEAD_MIN" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV\nreplaces it when set. NaN when unset."
               },
         "PATH_BEHIND_MIN" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Orbit path window behind the current time, in minutes. PATH_BEHIND_REV\nreplaces it when set. NaN when unset."
               },
         "SHOW_LABEL" : {
                 "$ref" : "#/definitions/scnToggle"
@@ -3432,6 +3434,14 @@
         "SENSOR_DETECTED_DOT_COLOR" : {
                 "type" : "string",
                 "description" : "Color token (#rrggbb) of catalog dots detected inside this sensor cone."
+              },
+        "PATH_AHEAD_REV" : {
+                "type" : "number",
+                "description" : "Orbit path window ahead of the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_AHEAD_MIN.\nNaN or 0 when unset."
+              },
+        "PATH_BEHIND_REV" : {
+                "type" : "number",
+                "description" : "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset."
               }
       },
       "additionalProperties" : false

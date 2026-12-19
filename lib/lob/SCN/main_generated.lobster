@@ -110,8 +110,12 @@ class SCNDisplayStyle : flatbuffers.handle
         return flatbuffers.field_string(buf_, pos_, 16)
     def PATH_WIDTH() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+    /// replaces it when set. NaN when unset.
     def PATH_AHEAD_MIN() -> float:
         return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+    /// replaces it when set. NaN when unset.
     def PATH_BEHIND_MIN() -> float:
         return flatbuffers.field_float64(buf_, pos_, 22, nan)
     def SHOW_LABEL() -> scnToggle:
@@ -237,13 +241,25 @@ class SCNDisplayStyle : flatbuffers.handle
     /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
     def SENSOR_DETECTED_DOT_COLOR() -> string:
         return flatbuffers.field_string(buf_, pos_, 120)
+    /// Orbit path window ahead of the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+    /// NaN or 0 when unset.
+    def PATH_AHEAD_REV() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 122, nan)
+    /// Orbit path window behind the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+    /// NaN or 0 when unset.
+    def PATH_BEHIND_REV() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 124, nan)
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(59)
+        b_.StartObject(61)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -421,6 +437,12 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_SENSOR_DETECTED_DOT_COLOR(SENSOR_DETECTED_DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(58, SENSOR_DETECTED_DOT_COLOR)
+        return this
+    def add_PATH_AHEAD_REV(PATH_AHEAD_REV:float):
+        b_.PrependFloat64Slot(59, PATH_AHEAD_REV, nan)
+        return this
+    def add_PATH_BEHIND_REV(PATH_BEHIND_REV:float):
+        b_.PrependFloat64Slot(60, PATH_BEHIND_REV, nan)
         return this
     def end():
         return b_.EndObject()
