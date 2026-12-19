@@ -119,6 +119,57 @@ public enum gncGateStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  An assignment on one spacecraft. These are simulation events and loads,
+///  independent of the vehicle's attitude controller and commanded burns.
+public enum gncBindingRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case onStart = 1
+  case onStep = 2
+  case onComplete = 3
+  case externalForce = 4
+  case externalTorque = 5
+  case externalForceAndTorque = 6
+
+  public static var max: gncBindingRole { return .externalForceAndTorque }
+  public static var min: gncBindingRole { return .unspecified }
+}
+
+
+///  The language of the function supplied by the corresponding $FIL.
+public enum gncBindingLanguage: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case python3 = 1
+
+  public static var max: gncBindingLanguage { return .python3 }
+  public static var min: gncBindingLanguage { return .unspecified }
+}
+
+
+///  Simulation lifecycle at the invocation boundary. Intermediate evaluations
+///  of the equations of motion take place inside ADVANCE.
+public enum gncBindingPhase: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  Invoke ON_START once on the initial state before evaluating loads.
+  case initialState = 1
+  ///  Integrate and invoke ON_STEP after each eligible accepted step.
+  case advance = 2
+  ///  Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+  case runComplete = 3
+
+  public static var max: gncBindingPhase { return .runComplete }
+  public static var min: gncBindingPhase { return .unspecified }
+}
+
+
 ///  One priority transition rule in the onboard mission executive.
 public struct GNCModeRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -321,6 +372,363 @@ public struct GNCModeTransition: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+public struct GNCBinding: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GNC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GNCBinding.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BINDING_ID: VOffset = 4
+    static let ROLE: VOffset = 6
+    static let ENABLED: VOffset = 8
+    static let LANGUAGE: VOffset = 10
+    static let SOURCE_PATH: VOffset = 12
+    static let FUNCTION_NAME: VOffset = 14
+    static let SAMPLE_EVERY_STEPS: VOffset = 16
+  }
+
+  ///  Stable, nonempty identifier unique within the spacecraft.
+  public var BINDING_ID: String? { let o = _accessor.offset(VT.BINDING_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BINDING_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BINDING_ID) }
+  public var ROLE: gncBindingRole { let o = _accessor.offset(VT.ROLE); return o == 0 ? .unspecified : gncBindingRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public var ENABLED: Bool { let o = _accessor.offset(VT.ENABLED); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var LANGUAGE: gncBindingLanguage { let o = _accessor.offset(VT.LANGUAGE); return o == 0 ? .unspecified : gncBindingLanguage(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Logical PATH of the supplied $FIL containing the source. No host
+  ///  filesystem access or permission to execute is implied by this reference.
+  public var SOURCE_PATH: String? { let o = _accessor.offset(VT.SOURCE_PATH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_PATHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_PATH) }
+  ///  The named function in that source. Multiple assignments may share a file.
+  public var FUNCTION_NAME: String? { let o = _accessor.offset(VT.FUNCTION_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FUNCTION_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FUNCTION_NAME) }
+  ///  Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+  ///  at every completed step. A positive N samples loads at step 0 and every
+  ///  Nth accepted step, holding each result until the next sample. ON_STEP
+  ///  runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+  public var SAMPLE_EVERY_STEPS: UInt32 { let o = _accessor.offset(VT.SAMPLE_EVERY_STEPS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startGNCBinding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(BINDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_ID, at: VT.BINDING_ID) }
+  public static func add(ROLE: gncBindingRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
+  public static func add(ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENABLED, def: true,
+   at: VT.ENABLED) }
+  public static func add(LANGUAGE: gncBindingLanguage, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LANGUAGE.rawValue, def: 0, at: VT.LANGUAGE) }
+  public static func add(SOURCE_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_PATH, at: VT.SOURCE_PATH) }
+  public static func add(FUNCTION_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUNCTION_NAME, at: VT.FUNCTION_NAME) }
+  public static func add(SAMPLE_EVERY_STEPS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLE_EVERY_STEPS, def: 0, at: VT.SAMPLE_EVERY_STEPS) }
+  public static func endGNCBinding(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGNCBinding(
+    _ fbb: inout FlatBufferBuilder,
+    BINDING_IDOffset BINDING_ID: Offset = Offset(),
+    ROLE: gncBindingRole = .unspecified,
+    ENABLED: Bool = true,
+    LANGUAGE: gncBindingLanguage = .unspecified,
+    SOURCE_PATHOffset SOURCE_PATH: Offset = Offset(),
+    FUNCTION_NAMEOffset FUNCTION_NAME: Offset = Offset(),
+    SAMPLE_EVERY_STEPS: UInt32 = 0
+  ) -> Offset {
+    let __start = GNCBinding.startGNCBinding(&fbb)
+    GNCBinding.add(BINDING_ID: BINDING_ID, &fbb)
+    GNCBinding.add(ROLE: ROLE, &fbb)
+    GNCBinding.add(ENABLED: ENABLED, &fbb)
+    GNCBinding.add(LANGUAGE: LANGUAGE, &fbb)
+    GNCBinding.add(SOURCE_PATH: SOURCE_PATH, &fbb)
+    GNCBinding.add(FUNCTION_NAME: FUNCTION_NAME, &fbb)
+    GNCBinding.add(SAMPLE_EVERY_STEPS: SAMPLE_EVERY_STEPS, &fbb)
+    return GNCBinding.endGNCBinding(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BINDING_ID, fieldName: "BINDING_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: gncBindingRole.self)
+    try _v.visit(field: VT.ENABLED, fieldName: "ENABLED", required: false, type: Bool.self)
+    try _v.visit(field: VT.LANGUAGE, fieldName: "LANGUAGE", required: false, type: gncBindingLanguage.self)
+    try _v.visit(field: VT.SOURCE_PATH, fieldName: "SOURCE_PATH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FUNCTION_NAME, fieldName: "FUNCTION_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SAMPLE_EVERY_STEPS, fieldName: "SAMPLE_EVERY_STEPS", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
+///  Latest external contribution at the accepted state. For a discrete
+///  assignment, carry the held result and its original sample step forward.
+public struct GNCBindingLoad: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GNC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GNCBindingLoad.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BINDING_ID: VOffset = 4
+    static let SAMPLE_STEP: VOffset = 6
+    static let FORCE_ECI_N: VOffset = 8
+    static let TORQUE_BODY_NM: VOffset = 10
+  }
+
+  public var BINDING_ID: String? { let o = _accessor.offset(VT.BINDING_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BINDING_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BINDING_ID) }
+  public var SAMPLE_STEP: UInt64 { let o = _accessor.offset(VT.SAMPLE_STEP); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Exactly three finite XYZ components in the propagated inertial frame,
+  ///  newtons. Absent for a torque-only assignment.
+  public var FORCE_ECI_N: FlatbufferVector<Double> { return _accessor.vector(at: VT.FORCE_ECI_N, byteSize: 8) }
+  public func withUnsafePointerToForceEciN<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.FORCE_ECI_N, body: body) }
+  ///  Exactly three finite XYZ components in the spacecraft body frame,
+  ///  newton metres. Absent for a force-only assignment.
+  public var TORQUE_BODY_NM: FlatbufferVector<Double> { return _accessor.vector(at: VT.TORQUE_BODY_NM, byteSize: 8) }
+  public func withUnsafePointerToTorqueBodyNm<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.TORQUE_BODY_NM, body: body) }
+  public static func startGNCBindingLoad(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(BINDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_ID, at: VT.BINDING_ID) }
+  public static func add(SAMPLE_STEP: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLE_STEP, def: 0, at: VT.SAMPLE_STEP) }
+  public static func addVectorOf(FORCE_ECI_N: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FORCE_ECI_N, at: VT.FORCE_ECI_N) }
+  public static func addVectorOf(TORQUE_BODY_NM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TORQUE_BODY_NM, at: VT.TORQUE_BODY_NM) }
+  public static func endGNCBindingLoad(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGNCBindingLoad(
+    _ fbb: inout FlatBufferBuilder,
+    BINDING_IDOffset BINDING_ID: Offset = Offset(),
+    SAMPLE_STEP: UInt64 = 0,
+    FORCE_ECI_NVectorOffset FORCE_ECI_N: Offset = Offset(),
+    TORQUE_BODY_NMVectorOffset TORQUE_BODY_NM: Offset = Offset()
+  ) -> Offset {
+    let __start = GNCBindingLoad.startGNCBindingLoad(&fbb)
+    GNCBindingLoad.add(BINDING_ID: BINDING_ID, &fbb)
+    GNCBindingLoad.add(SAMPLE_STEP: SAMPLE_STEP, &fbb)
+    GNCBindingLoad.addVectorOf(FORCE_ECI_N: FORCE_ECI_N, &fbb)
+    GNCBindingLoad.addVectorOf(TORQUE_BODY_NM: TORQUE_BODY_NM, &fbb)
+    return GNCBindingLoad.endGNCBindingLoad(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BINDING_ID, fieldName: "BINDING_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SAMPLE_STEP, fieldName: "SAMPLE_STEP", required: false, type: UInt64.self)
+    try _v.visit(field: VT.FORCE_ECI_N, fieldName: "FORCE_ECI_N", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.TORQUE_BODY_NM, fieldName: "TORQUE_BODY_NM", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    _v.finish()
+  }
+}
+
+///  One emitted message. Attribution is retained even when hidden on display.
+public struct GNCBindingLog: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GNC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GNCBindingLog.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BINDING_ID: VOffset = 4
+    static let ELAPSED_S: VOffset = 6
+    static let MESSAGE: VOffset = 8
+    static let SHOW_BINDING: VOffset = 10
+    static let SHOW_TIME: VOffset = 12
+  }
+
+  public var BINDING_ID: String? { let o = _accessor.offset(VT.BINDING_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BINDING_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BINDING_ID) }
+  public var ELAPSED_S: Double { let o = _accessor.offset(VT.ELAPSED_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MESSAGE: String? { let o = _accessor.offset(VT.MESSAGE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MESSAGESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MESSAGE) }
+  public var SHOW_BINDING: Bool { let o = _accessor.offset(VT.SHOW_BINDING); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var SHOW_TIME: Bool { let o = _accessor.offset(VT.SHOW_TIME); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startGNCBindingLog(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(BINDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_ID, at: VT.BINDING_ID) }
+  public static func add(ELAPSED_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELAPSED_S, def: 0.0, at: VT.ELAPSED_S) }
+  public static func add(MESSAGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE, at: VT.MESSAGE) }
+  public static func add(SHOW_BINDING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_BINDING, def: true,
+   at: VT.SHOW_BINDING) }
+  public static func add(SHOW_TIME: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_TIME, def: true,
+   at: VT.SHOW_TIME) }
+  public static func endGNCBindingLog(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGNCBindingLog(
+    _ fbb: inout FlatBufferBuilder,
+    BINDING_IDOffset BINDING_ID: Offset = Offset(),
+    ELAPSED_S: Double = 0.0,
+    MESSAGEOffset MESSAGE: Offset = Offset(),
+    SHOW_BINDING: Bool = true,
+    SHOW_TIME: Bool = true
+  ) -> Offset {
+    let __start = GNCBindingLog.startGNCBindingLog(&fbb)
+    GNCBindingLog.add(BINDING_ID: BINDING_ID, &fbb)
+    GNCBindingLog.add(ELAPSED_S: ELAPSED_S, &fbb)
+    GNCBindingLog.add(MESSAGE: MESSAGE, &fbb)
+    GNCBindingLog.add(SHOW_BINDING: SHOW_BINDING, &fbb)
+    GNCBindingLog.add(SHOW_TIME: SHOW_TIME, &fbb)
+    return GNCBindingLog.endGNCBindingLog(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BINDING_ID, fieldName: "BINDING_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ELAPSED_S, fieldName: "ELAPSED_S", required: false, type: Double.self)
+    try _v.visit(field: VT.MESSAGE, fieldName: "MESSAGE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SHOW_BINDING, fieldName: "SHOW_BINDING", required: false, type: Bool.self)
+    try _v.visit(field: VT.SHOW_TIME, fieldName: "SHOW_TIME", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  A generated figure. Opening it is a presentation preference.
+public struct GNCBindingPlot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GNC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GNCBindingPlot.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BINDING_ID: VOffset = 4
+    static let FILE_PATH: VOffset = 6
+    static let OPEN_ON_SAVE: VOffset = 8
+  }
+
+  public var BINDING_ID: String? { let o = _accessor.offset(VT.BINDING_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BINDING_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BINDING_ID) }
+  ///  Logical PATH of the output $FIL carrying the image bytes.
+  public var FILE_PATH: String? { let o = _accessor.offset(VT.FILE_PATH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FILE_PATHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILE_PATH) }
+  public var OPEN_ON_SAVE: Bool { let o = _accessor.offset(VT.OPEN_ON_SAVE); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startGNCBindingPlot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(BINDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_ID, at: VT.BINDING_ID) }
+  public static func add(FILE_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILE_PATH, at: VT.FILE_PATH) }
+  public static func add(OPEN_ON_SAVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPEN_ON_SAVE, def: true,
+   at: VT.OPEN_ON_SAVE) }
+  public static func endGNCBindingPlot(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGNCBindingPlot(
+    _ fbb: inout FlatBufferBuilder,
+    BINDING_IDOffset BINDING_ID: Offset = Offset(),
+    FILE_PATHOffset FILE_PATH: Offset = Offset(),
+    OPEN_ON_SAVE: Bool = true
+  ) -> Offset {
+    let __start = GNCBindingPlot.startGNCBindingPlot(&fbb)
+    GNCBindingPlot.add(BINDING_ID: BINDING_ID, &fbb)
+    GNCBindingPlot.add(FILE_PATH: FILE_PATH, &fbb)
+    GNCBindingPlot.add(OPEN_ON_SAVE: OPEN_ON_SAVE, &fbb)
+    return GNCBindingPlot.endGNCBindingPlot(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BINDING_ID, fieldName: "BINDING_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FILE_PATH, fieldName: "FILE_PATH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPEN_ON_SAVE, fieldName: "OPEN_ON_SAVE", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+///  (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+///  objects do not cross this boundary. Named scalar, vector and matrix histories
+///  are $PCE samples shared by the bindings of this spacecraft in this run.
+public struct GNCBindingContext: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GNC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GNCBindingContext.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RUN_ID: VOffset = 4
+    static let PHASE: VOffset = 6
+    static let STEP_S: VOffset = 8
+    static let DURATION_S: VOffset = 10
+    static let STEP_INDEX: VOffset = 12
+    static let BINDINGS: VOffset = 14
+    static let LOADS: VOffset = 16
+    static let LOG_ENTRIES: VOffset = 18
+    static let PLOTS: VOffset = 20
+  }
+
+  ///  Required on execution records. A saved CONFIG may omit run identity.
+  public var RUN_ID: String? { let o = _accessor.offset(VT.RUN_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RUN_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RUN_ID) }
+  public var PHASE: gncBindingPhase { let o = _accessor.offset(VT.PHASE); return o == 0 ? .unspecified : gncBindingPhase(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Configured integration interval in seconds, positive even for a
+  ///  zero-duration invocation at the initial or final state.
+  public var STEP_S: Double { let o = _accessor.offset(VT.STEP_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Configured total simulation duration in seconds.
+  public var DURATION_S: Double { let o = _accessor.offset(VT.DURATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of accepted integration steps since the initial state.
+  public var STEP_INDEX: UInt64 { let o = _accessor.offset(VT.STEP_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Ordered assignments. Disabled entries retain their settings.
+  public var BINDINGS: FlatbufferVector<GNCBinding> { return _accessor.vector(at: VT.BINDINGS, byteSize: 4) }
+  public var LOADS: FlatbufferVector<GNCBindingLoad> { return _accessor.vector(at: VT.LOADS, byteSize: 4) }
+  ///  Output events in emission order for this invocation. Only accepted
+  ///  states produce records, log entries or figures.
+  public var LOG_ENTRIES: FlatbufferVector<GNCBindingLog> { return _accessor.vector(at: VT.LOG_ENTRIES, byteSize: 4) }
+  public var PLOTS: FlatbufferVector<GNCBindingPlot> { return _accessor.vector(at: VT.PLOTS, byteSize: 4) }
+  public static func startGNCBindingContext(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(RUN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RUN_ID, at: VT.RUN_ID) }
+  public static func add(PHASE: gncBindingPhase, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE.rawValue, def: 0, at: VT.PHASE) }
+  public static func add(STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_S, def: 0.0, at: VT.STEP_S) }
+  public static func add(DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_S, def: 0.0, at: VT.DURATION_S) }
+  public static func add(STEP_INDEX: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_INDEX, def: 0, at: VT.STEP_INDEX) }
+  public static func addVectorOf(BINDINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDINGS, at: VT.BINDINGS) }
+  public static func addVectorOf(LOADS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOADS, at: VT.LOADS) }
+  public static func addVectorOf(LOG_ENTRIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOG_ENTRIES, at: VT.LOG_ENTRIES) }
+  public static func addVectorOf(PLOTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLOTS, at: VT.PLOTS) }
+  public static func endGNCBindingContext(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGNCBindingContext(
+    _ fbb: inout FlatBufferBuilder,
+    RUN_IDOffset RUN_ID: Offset = Offset(),
+    PHASE: gncBindingPhase = .unspecified,
+    STEP_S: Double = 0.0,
+    DURATION_S: Double = 0.0,
+    STEP_INDEX: UInt64 = 0,
+    BINDINGSVectorOffset BINDINGS: Offset = Offset(),
+    LOADSVectorOffset LOADS: Offset = Offset(),
+    LOG_ENTRIESVectorOffset LOG_ENTRIES: Offset = Offset(),
+    PLOTSVectorOffset PLOTS: Offset = Offset()
+  ) -> Offset {
+    let __start = GNCBindingContext.startGNCBindingContext(&fbb)
+    GNCBindingContext.add(RUN_ID: RUN_ID, &fbb)
+    GNCBindingContext.add(PHASE: PHASE, &fbb)
+    GNCBindingContext.add(STEP_S: STEP_S, &fbb)
+    GNCBindingContext.add(DURATION_S: DURATION_S, &fbb)
+    GNCBindingContext.add(STEP_INDEX: STEP_INDEX, &fbb)
+    GNCBindingContext.addVectorOf(BINDINGS: BINDINGS, &fbb)
+    GNCBindingContext.addVectorOf(LOADS: LOADS, &fbb)
+    GNCBindingContext.addVectorOf(LOG_ENTRIES: LOG_ENTRIES, &fbb)
+    GNCBindingContext.addVectorOf(PLOTS: PLOTS, &fbb)
+    return GNCBindingContext.endGNCBindingContext(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RUN_ID, fieldName: "RUN_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PHASE, fieldName: "PHASE", required: false, type: gncBindingPhase.self)
+    try _v.visit(field: VT.STEP_S, fieldName: "STEP_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DURATION_S, fieldName: "DURATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.STEP_INDEX, fieldName: "STEP_INDEX", required: false, type: UInt64.self)
+    try _v.visit(field: VT.BINDINGS, fieldName: "BINDINGS", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCBinding>, GNCBinding>>.self)
+    try _v.visit(field: VT.LOADS, fieldName: "LOADS", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCBindingLoad>, GNCBindingLoad>>.self)
+    try _v.visit(field: VT.LOG_ENTRIES, fieldName: "LOG_ENTRIES", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCBindingLog>, GNCBindingLog>>.self)
+    try _v.visit(field: VT.PLOTS, fieldName: "PLOTS", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCBindingPlot>, GNCBindingPlot>>.self)
+    _v.finish()
+  }
+}
+
 ///  Closed-Loop GNC Boundary record.
 public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -364,6 +772,7 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TRANSITIONS: VOffset = 58
     static let SAFETY_EVIDENCE: VOffset = 60
     static let CHECKPOINT_BYTES: VOffset = 62
+    static let BINDING_CONTEXT: VOffset = 64
   }
 
   public var INVOCATION_ID: String? { let o = _accessor.offset(VT.INVOCATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -405,7 +814,9 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SAFETY_EVIDENCE: FlatbufferVector<GNCSafetyEvidence> { return _accessor.vector(at: VT.SAFETY_EVIDENCE, byteSize: 4) }
   public var CHECKPOINT_BYTES: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CHECKPOINT_BYTES, byteSize: 1) }
   public func withUnsafePointerToCheckpointBytes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CHECKPOINT_BYTES, body: body) }
-  public static func startGNC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Optional external simulation bindings. Absent when none are configured.
+  public var BINDING_CONTEXT: GNCBindingContext? { let o = _accessor.offset(VT.BINDING_CONTEXT); return o == 0 ? nil : GNCBindingContext(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startGNC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(INVOCATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVOCATION_ID, at: VT.INVOCATION_ID) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(STACK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STACK_ID, at: VT.STACK_ID) }
@@ -438,6 +849,7 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(TRANSITIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSITIONS, at: VT.TRANSITIONS) }
   public static func addVectorOf(SAFETY_EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SAFETY_EVIDENCE, at: VT.SAFETY_EVIDENCE) }
   public static func addVectorOf(CHECKPOINT_BYTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHECKPOINT_BYTES, at: VT.CHECKPOINT_BYTES) }
+  public static func add(BINDING_CONTEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_CONTEXT, at: VT.BINDING_CONTEXT) }
   public static func endGNC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGNC(
     _ fbb: inout FlatBufferBuilder,
@@ -470,7 +882,8 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MODE_RULESVectorOffset MODE_RULES: Offset = Offset(),
     TRANSITIONSVectorOffset TRANSITIONS: Offset = Offset(),
     SAFETY_EVIDENCEVectorOffset SAFETY_EVIDENCE: Offset = Offset(),
-    CHECKPOINT_BYTESVectorOffset CHECKPOINT_BYTES: Offset = Offset()
+    CHECKPOINT_BYTESVectorOffset CHECKPOINT_BYTES: Offset = Offset(),
+    BINDING_CONTEXTOffset BINDING_CONTEXT: Offset = Offset()
   ) -> Offset {
     let __start = GNC.startGNC(&fbb)
     GNC.add(INVOCATION_ID: INVOCATION_ID, &fbb)
@@ -503,6 +916,7 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GNC.addVectorOf(TRANSITIONS: TRANSITIONS, &fbb)
     GNC.addVectorOf(SAFETY_EVIDENCE: SAFETY_EVIDENCE, &fbb)
     GNC.addVectorOf(CHECKPOINT_BYTES: CHECKPOINT_BYTES, &fbb)
+    GNC.add(BINDING_CONTEXT: BINDING_CONTEXT, &fbb)
     return GNC.endGNC(&fbb, start: __start)
   }
 
@@ -538,6 +952,7 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TRANSITIONS, fieldName: "TRANSITIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCModeTransition>, GNCModeTransition>>.self)
     try _v.visit(field: VT.SAFETY_EVIDENCE, fieldName: "SAFETY_EVIDENCE", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCSafetyEvidence>, GNCSafetyEvidence>>.self)
     try _v.visit(field: VT.CHECKPOINT_BYTES, fieldName: "CHECKPOINT_BYTES", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.BINDING_CONTEXT, fieldName: "BINDING_CONTEXT", required: false, type: ForwardOffset<GNCBindingContext>.self)
     _v.finish()
   }
 }

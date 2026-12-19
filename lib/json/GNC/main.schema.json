@@ -25,6 +25,18 @@
       "type" : "string",
       "enum": ["PASS", "BLOCKED_ATTITUDE_ALIGN", "BLOCKED_FUEL_BUDGET", "OVERRIDDEN_KEEP_OUT", "ABORT_SAFE_HOLD", "ABORT_PASSIVE_RETREAT"]
     },
+    "gncBindingRole" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ON_START", "ON_STEP", "ON_COMPLETE", "EXTERNAL_FORCE", "EXTERNAL_TORQUE", "EXTERNAL_FORCE_AND_TORQUE"]
+    },
+    "gncBindingLanguage" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PYTHON_3"]
+    },
+    "gncBindingPhase" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "INITIAL_STATE", "ADVANCE", "RUN_COMPLETE"]
+    },
     "GNCModeRule" : {
       "type" : "object",
       "description" : "One priority transition rule in the onboard mission executive.",
@@ -93,6 +105,137 @@
               },
         "REASON" : {
                 "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCBinding" : {
+      "type" : "object",
+      "properties" : {
+        "BINDING_ID" : {
+                "type" : "string",
+                "description" : "Stable, nonempty identifier unique within the spacecraft."
+              },
+        "ROLE" : {
+                "$ref" : "#/definitions/gncBindingRole"
+              },
+        "ENABLED" : {
+                "type" : "boolean"
+              },
+        "LANGUAGE" : {
+                "$ref" : "#/definitions/gncBindingLanguage"
+              },
+        "SOURCE_PATH" : {
+                "type" : "string",
+                "description" : "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference."
+              },
+        "FUNCTION_NAME" : {
+                "type" : "string",
+                "description" : "The named function in that source. Multiple assignments may share a file."
+              },
+        "SAMPLE_EVERY_STEPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCBindingLoad" : {
+      "type" : "object",
+      "description" : "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+      "properties" : {
+        "BINDING_ID" : {
+                "type" : "string"
+              },
+        "SAMPLE_STEP" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "FORCE_ECI_N" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment."
+              },
+        "TORQUE_BODY_NM" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCBindingLog" : {
+      "type" : "object",
+      "description" : "One emitted message. Attribution is retained even when hidden on display.",
+      "properties" : {
+        "BINDING_ID" : {
+                "type" : "string"
+              },
+        "ELAPSED_S" : {
+                "type" : "number"
+              },
+        "MESSAGE" : {
+                "type" : "string"
+              },
+        "SHOW_BINDING" : {
+                "type" : "boolean"
+              },
+        "SHOW_TIME" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCBindingPlot" : {
+      "type" : "object",
+      "description" : "A generated figure. Opening it is a presentation preference.",
+      "properties" : {
+        "BINDING_ID" : {
+                "type" : "string"
+              },
+        "FILE_PATH" : {
+                "type" : "string",
+                "description" : "Logical PATH of the output $FIL carrying the image bytes."
+              },
+        "OPEN_ON_SAVE" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCBindingContext" : {
+      "type" : "object",
+      "description" : "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+      "properties" : {
+        "RUN_ID" : {
+                "type" : "string",
+                "description" : "Required on execution records. A saved CONFIG may omit run identity."
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/gncBindingPhase"
+              },
+        "STEP_S" : {
+                "type" : "number",
+                "description" : "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "Configured total simulation duration in seconds."
+              },
+        "STEP_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of accepted integration steps since the initial state."
+              },
+        "BINDINGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCBinding"},
+                "description" : "Ordered assignments. Disabled entries retain their settings."
+              },
+        "LOADS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCBindingLoad"}
+              },
+        "LOG_ENTRIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCBindingLog"},
+                "description" : "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures."
+              },
+        "PLOTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCBindingPlot"}
               }
       },
       "additionalProperties" : false
@@ -190,6 +333,10 @@
               },
         "CHECKPOINT_BYTES" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "BINDING_CONTEXT" : {
+                "$ref" : "#/definitions/GNCBindingContext",
+                "description" : "Optional external simulation bindings. Absent when none are configured."
               }
       },
       "additionalProperties" : false

@@ -335,22 +335,30 @@ class GNC extends Table
         return $this->__vector_as_bytes(62);
     }
 
+    /// Optional external simulation bindings. Absent when none are configured.
+    public function getBINDING_CONTEXT()
+    {
+        $obj = new GNCBindingContext();
+        $o = $this->__offset(64);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGNC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GNC
      */
-    public static function createGNC(FlatBufferBuilder $builder, $INVOCATION_ID, $OBJECT_ID, $STACK_ID, $PROFILE_ID, $ENVELOPE_KIND, $ATTITUDE_LAW, $POINTING_REF, $GATE_STATUS, $ACTIVE_MODE, $INVOCATION_TIME_NS, $DT_S, $THRUST_ALIGN_TOL_RAD, $POINTING_ERROR_RAD, $FUEL_RESERVE_MIN_KG, $KEEP_OUT_RADIUS_M, $BURN_REQUESTED, $BURN_APPLIED, $CMD_ACCEL_ECI_X_M_S2, $CMD_ACCEL_ECI_Y_M_S2, $CMD_ACCEL_ECI_Z_M_S2, $CMD_TORQUE_BODY_X_NM, $CMD_TORQUE_BODY_Y_NM, $CMD_TORQUE_BODY_Z_NM, $STATE_HASH_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $MODE_RULES, $TRANSITIONS, $SAFETY_EVIDENCE, $CHECKPOINT_BYTES)
+    public static function createGNC(FlatBufferBuilder $builder, $INVOCATION_ID, $OBJECT_ID, $STACK_ID, $PROFILE_ID, $ENVELOPE_KIND, $ATTITUDE_LAW, $POINTING_REF, $GATE_STATUS, $ACTIVE_MODE, $INVOCATION_TIME_NS, $DT_S, $THRUST_ALIGN_TOL_RAD, $POINTING_ERROR_RAD, $FUEL_RESERVE_MIN_KG, $KEEP_OUT_RADIUS_M, $BURN_REQUESTED, $BURN_APPLIED, $CMD_ACCEL_ECI_X_M_S2, $CMD_ACCEL_ECI_Y_M_S2, $CMD_ACCEL_ECI_Z_M_S2, $CMD_TORQUE_BODY_X_NM, $CMD_TORQUE_BODY_Y_NM, $CMD_TORQUE_BODY_Z_NM, $STATE_HASH_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $MODE_RULES, $TRANSITIONS, $SAFETY_EVIDENCE, $CHECKPOINT_BYTES, $BINDING_CONTEXT)
     {
-        $builder->startObject(30);
+        $builder->startObject(31);
         self::addINVOCATION_ID($builder, $INVOCATION_ID);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addSTACK_ID($builder, $STACK_ID);
@@ -381,6 +389,7 @@ class GNC extends Table
         self::addTRANSITIONS($builder, $TRANSITIONS);
         self::addSAFETY_EVIDENCE($builder, $SAFETY_EVIDENCE);
         self::addCHECKPOINT_BYTES($builder, $CHECKPOINT_BYTES);
+        self::addBINDING_CONTEXT($builder, $BINDING_CONTEXT);
         $o = $builder->endObject();
         return $o;
     }
@@ -779,6 +788,16 @@ class GNC extends Table
     public static function startCHECKPOINT_BYTESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBINDING_CONTEXT(FlatBufferBuilder $builder, $BINDING_CONTEXT)
+    {
+        $builder->addOffsetX(30, $BINDING_CONTEXT, 0);
     }
 
     /**

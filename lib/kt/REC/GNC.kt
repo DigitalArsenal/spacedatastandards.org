@@ -260,6 +260,18 @@ class GNC : Table() {
         }
     val checkpointBytesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
     fun checkpointBytesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * Optional external simulation bindings. Absent when none are configured.
+     */
+    val bindingContext : GNCBindingContext? get() = bindingContext(GNCBindingContext())
+    fun bindingContext(obj: GNCBindingContext) : GNCBindingContext? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGNC(_bb: ByteBuffer): GNC = getRootAsGNC(_bb, GNC())
@@ -268,8 +280,8 @@ class GNC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GNCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GNC")
-        fun createGNC(builder: FlatBufferBuilder, invocationIdOffset: Int, objectIdOffset: Int, stackIdOffset: Int, profileIdOffset: Int, envelopeKind: Byte, attitudeLaw: Byte, pointingRef: Byte, gateStatus: Byte, activeModeOffset: Int, invocationTimeNs: Long, dtS: Double, thrustAlignTolRad: Double, pointingErrorRad: Double, fuelReserveMinKg: Double, keepOutRadiusM: Double, burnRequested: Boolean, burnApplied: Boolean, cmdAccelEciXMS2: Double, cmdAccelEciYMS2: Double, cmdAccelEciZMS2: Double, cmdTorqueBodyXNm: Double, cmdTorqueBodyYNm: Double, cmdTorqueBodyZNm: Double, stateHashSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, modeRulesOffset: Int, transitionsOffset: Int, safetyEvidenceOffset: Int, checkpointBytesOffset: Int) : Int {
-            builder.startTable(30)
+        fun createGNC(builder: FlatBufferBuilder, invocationIdOffset: Int, objectIdOffset: Int, stackIdOffset: Int, profileIdOffset: Int, envelopeKind: Byte, attitudeLaw: Byte, pointingRef: Byte, gateStatus: Byte, activeModeOffset: Int, invocationTimeNs: Long, dtS: Double, thrustAlignTolRad: Double, pointingErrorRad: Double, fuelReserveMinKg: Double, keepOutRadiusM: Double, burnRequested: Boolean, burnApplied: Boolean, cmdAccelEciXMS2: Double, cmdAccelEciYMS2: Double, cmdAccelEciZMS2: Double, cmdTorqueBodyXNm: Double, cmdTorqueBodyYNm: Double, cmdTorqueBodyZNm: Double, stateHashSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, modeRulesOffset: Int, transitionsOffset: Int, safetyEvidenceOffset: Int, checkpointBytesOffset: Int, bindingContextOffset: Int) : Int {
+            builder.startTable(31)
             addCMDTORQUEBODYZNM(builder, cmdTorqueBodyZNm)
             addCMDTORQUEBODYYNM(builder, cmdTorqueBodyYNm)
             addCMDTORQUEBODYXNM(builder, cmdTorqueBodyXNm)
@@ -282,6 +294,7 @@ class GNC : Table() {
             addTHRUSTALIGNTOLRAD(builder, thrustAlignTolRad)
             addDTS(builder, dtS)
             addINVOCATIONTIMENS(builder, invocationTimeNs)
+            addBINDINGCONTEXT(builder, bindingContextOffset)
             addCHECKPOINTBYTES(builder, checkpointBytesOffset)
             addSAFETYEVIDENCE(builder, safetyEvidenceOffset)
             addTRANSITIONS(builder, transitionsOffset)
@@ -302,7 +315,7 @@ class GNC : Table() {
             addENVELOPEKIND(builder, envelopeKind)
             return endGNC(builder)
         }
-        fun startGNC(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startGNC(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addINVOCATIONID(builder: FlatBufferBuilder, invocationId: Int) = builder.addOffset(0, invocationId, 0)
         fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(1, objectId, 0)
         fun addSTACKID(builder: FlatBufferBuilder, stackId: Int) = builder.addOffset(2, stackId, 0)
@@ -366,6 +379,7 @@ class GNC : Table() {
             return builder.endVector()
         }
         fun startCheckpointBytesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addBINDINGCONTEXT(builder: FlatBufferBuilder, bindingContext: Int) = builder.addOffset(30, bindingContext, 0)
         fun endGNC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -8,10 +8,10 @@
 // the buffer it started from. The enum sweeps send every value of the shared
 // integrator algorithm, the theory and the event enums through the same three
 // runtimes, and a negative control proves the comparison notices a dropped field.
-// The same run covers the GNSS navigation message ($GNM), the GNSS observation
-// ($GNO) and the native-container descriptor ($NCD) of the release that follows.
-// Default: candidate (lib/ and dist/ of this tree). --published VERSION: the
-// immutable npm archive and Go module of that release.
+// The same run covers GNC binding contexts, physical panels, GNSS navigation
+// and observation messages, and the native-container descriptor.
+// Default uses lib/ and dist/ of this tree. Run --published VERSION from the
+// matching release checkout to check npm, the Go module and published C++.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -43,7 +43,10 @@ try {
     goRoot = mod.Dir;
   }
   const version = JSON.parse(fs.readFileSync(path.join(artifact, 'package.json'))).version.split('+')[0];
-  if (published) assert.equal(version, published);
+  if (published) {
+    assert.equal(version, published);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'))).version.split('+')[0], published, 'check out the matching release');
+  }
   assert.match(version, /^1\.\d+\.\d+$/);
 
   const fb = await import(pathToFileURL(path.join(root, 'node_modules/flatbuffers/js/flatbuffers.js')));
@@ -67,6 +70,36 @@ try {
 
   // Each case: a root, the table whose closure is populated, and how to build the JS value.
   const cases = [
+    {
+      name: 'GNC', code: 'GNC', start: 'GNC', sweeps: null,
+      build: (model, M, visited) => {
+        const record = populate(model, M, 'GNC', visited);
+        const context = record.BINDING_CONTEXT;
+        Object.assign(context, { PHASE: M.gncBindingPhase.ADVANCE, STEP_S: 0.5, DURATION_S: 10, STEP_INDEX: 9n });
+        const [load, finish] = context.BINDINGS;
+        Object.assign(load, { ROLE: M.gncBindingRole.EXTERNAL_FORCE_AND_TORQUE, ENABLED: true, SAMPLE_EVERY_STEPS: 4 });
+        Object.assign(finish, { ROLE: M.gncBindingRole.ON_COMPLETE, SOURCE_PATH: load.SOURCE_PATH, SAMPLE_EVERY_STEPS: 0 });
+        // A step-8 sample is still held at step 9. File and message attribution
+        // must survive independently of the field controlling their display.
+        context.LOADS = [Object.assign(context.LOADS[0], {
+          BINDING_ID: load.BINDING_ID, SAMPLE_STEP: 8n, FORCE_ECI_N: [1, -2, 3], TORQUE_BODY_NM: [-0.5, 0.25, 0],
+        })];
+        for (const entry of context.LOG_ENTRIES) Object.assign(entry, { BINDING_ID: load.BINDING_ID, ELAPSED_S: 4 });
+        for (const plot of context.PLOTS) plot.BINDING_ID = load.BINDING_ID;
+        return record;
+      },
+      enums: [
+        ['gncBindingPhase', (M, v) => Object.assign(new M.GNCT(), { BINDING_CONTEXT: Object.assign(new M.GNCBindingContextT(), { PHASE: v }) })],
+        ...[['gncBindingRole', 'ROLE'], ['gncBindingLanguage', 'LANGUAGE']].map(([name, field]) => [name, (M, v) => Object.assign(new M.GNCT(), {
+          BINDING_CONTEXT: Object.assign(new M.GNCBindingContextT(), { BINDINGS: [Object.assign(new M.GNCBindingT(), { [field]: v })] }),
+        })]),
+      ],
+      tails: {
+        gncBindingPhase: ['UNSPECIFIED=0', 'INITIAL_STATE=1', 'ADVANCE=2', 'RUN_COMPLETE=3'],
+        gncBindingLanguage: ['UNSPECIFIED=0', 'PYTHON_3=1'],
+        gncBindingRole: ['UNSPECIFIED=0', 'ON_START=1', 'ON_STEP=2', 'ON_COMPLETE=3', 'EXTERNAL_FORCE=4', 'EXTERNAL_TORQUE=5', 'EXTERNAL_FORCE_AND_TORQUE=6'],
+      },
+    },
     { name: 'PNL', code: 'PNL', start: 'PNL', sweeps: null, build: (model, M, visited) => {
       const modelValue = populate(model, M, 'PNL', visited);
       modelValue.SOURCE_CENTER_OF_MASS_M = [0.2, -1, 0.125];
@@ -190,7 +223,19 @@ try {
       fs.writeFileSync(path.join(dir, `${name}.js.fb`), b.asUint8Array());
     }
 
-    run('tar', ['-xzf', path.join(artifact, `dist/${c.code}/${c.code}.cpp.tar.gz`), '-C', path.join(dir, 'cpp')]);
+    // npm deliberately excludes C++ archives. Check the distribution site
+    // against the release checkout before unpacking any downloaded headers.
+    const cppPath = `dist/${c.code}/${c.code}.cpp.tar.gz`;
+    const cppArchive = path.join(artifact, cppPath);
+    if (published) {
+      const response = await fetch(`https://spacedatastandards.org/${cppPath}`, { signal: AbortSignal.timeout(30000) });
+      assert.ok(response.ok, `${cppPath}: HTTP ${response.status}`);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      assert.ok(bytes.equals(fs.readFileSync(path.join(root, cppPath))), `${cppPath} differs from the release checkout`);
+      fs.mkdirSync(path.dirname(cppArchive), { recursive: true });
+      fs.writeFileSync(cppArchive, bytes);
+    }
+    run('tar', ['-xzf', cppArchive, '-C', path.join(dir, 'cpp')]);
     fs.writeFileSync(path.join(dir, 'copy.cpp'), cppProgram(model, c, reachable));
     run(process.env.CXX || 'c++', ['-std=c++17', '-O0', '-I', include, '-I', path.join(dir, 'cpp'), 'copy.cpp', '-o', 'copy'], dir);
     run(path.join(dir, 'copy'), jobs.flatMap(([name]) => [`${name}.js.fb`, `${name}.cpp.fb`]), dir);

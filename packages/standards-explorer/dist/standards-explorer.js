@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.349.0+1797687800825",
+  version: "1.350.0+1797690196479",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -13849,7 +13849,255 @@ file_identifier "$GLX";`,
       ]
     },
     GNC: {
-      IDL: '// Hash: 5c5b08d3ae12037f5ca374f5507c9e140579a914c7db5529a4ab507140850f1c\n// Version: 1.326.0\n// -----------------------------------END_HEADER\n// Closed-Loop Guidance, Navigation and Control Boundary (GNC)\n//\n// Stateful spacecraft flight-software invocation boundary, onboard priority\n// mission executive (triggers & safety gates), attitude/orbit control law\n// telemetry, and opaque deterministic restart checkpoint snapshot.\n// All filterable scalar, string, and enum fields precede vector and nested\n// table fields so FlatSQL projects every query column.\n\n/// Envelope kind. Append new values only.\nenum gncEnvelopeKind : byte {\n  UNSPECIFIED = 0,\n  CONFIG = 1,\n  STEP_INPUT = 2,\n  STEP_OUTPUT = 3,\n  CHECKPOINT = 4\n}\n\n/// Built-in ADCS attitude control law selector. Append new values only.\nenum gncAttitudeLaw : byte {\n  ZERO_TORQUE = 0,\n  QUATERNION_PD = 1,\n  REACTION_WHEEL_PD = 2,\n  REACTION_WHEEL_PID = 3,\n  SMALL_ANGLE_LQR = 4,\n  RIC_PD = 5,\n  RIC_PID = 6,\n  RIC_LQR = 7,\n  ECI_DETUMBLE_PD = 8,\n  RIC_DETUMBLE_PD = 9,\n  MAGNETORQUER_BDOT = 10,\n  WHEEL_DESATURATION = 11,\n  CMG_STEERING = 12,\n  DETUMBLE_THEN_SLEW = 13,\n  MRP_FEEDBACK = 14,\n  AERO_LIFT_AXIS = 15\n}\n\n/// Reference pointing target selector. Append new values only.\nenum gncPointingReference : byte {\n  INERTIAL_HOLD = 0,\n  NADIR = 1,\n  SUN = 2,\n  VELOCITY_PROGRADE = 3,\n  VELOCITY_RETROGRADE = 4,\n  TARGET_TRACK = 5,\n  RIC_AXIS = 6,\n  THRUST_ALIGN = 7\n}\n\n/// Executive trigger variable. Append new values only.\nenum gncTriggerKind : byte {\n  ABSOLUTE_TIME_S = 0,\n  MODE_ELAPSED_S = 1,\n  RANGE_M = 2,\n  FUEL_FRACTION = 3,\n  POINTING_ERROR_RAD = 4,\n  BODY_RATE_RAD_S = 5\n}\n\n/// Trigger comparison operator. Append new values only.\nenum gncCompareOp : byte {\n  LESS_THAN = 0,\n  LESS_OR_EQUAL = 1,\n  GREATER_THAN = 2,\n  GREATER_OR_EQUAL = 3\n}\n\n/// Safety gate disposition. Append new values only.\nenum gncGateStatus : byte {\n  PASS = 0,\n  BLOCKED_ATTITUDE_ALIGN = 1,\n  BLOCKED_FUEL_BUDGET = 2,\n  OVERRIDDEN_KEEP_OUT = 3,\n  ABORT_SAFE_HOLD = 4,\n  ABORT_PASSIVE_RETREAT = 5\n}\n\n/// One priority transition rule in the onboard mission executive.\ntable GNCModeRule {\n  RULE_ID: string;\n  PRIORITY: uint16 = 0;\n  FROM_MODE: string;\n  TO_MODE: string;\n  TRIGGER_KIND: gncTriggerKind = ABSOLUTE_TIME_S;\n  COMPARE_OP: gncCompareOp = LESS_OR_EQUAL;\n  THRESHOLD: double = 0.0;\n}\n\n/// One safety requirement verification entry recorded at an invocation.\ntable GNCSafetyEvidence {\n  REQUIREMENT_ID: string;\n  SATISFIED: bool = true;\n  MEASURED_VALUE: double = 0.0;\n  LIMIT_VALUE: double = 0.0;\n  DETAIL: string;\n}\n\n/// One recorded mode transition.\ntable GNCModeTransition {\n  TIME_S: double = 0.0;\n  FROM_MODE: string;\n  TO_MODE: string;\n  RULE_ID: string;\n  REASON: string;\n}\n\n/// Closed-Loop GNC Boundary record.\ntable GNC {\n  INVOCATION_ID: string;\n  OBJECT_ID: string;\n  STACK_ID: string;\n  PROFILE_ID: string;\n  ENVELOPE_KIND: gncEnvelopeKind = STEP_OUTPUT;\n  ATTITUDE_LAW: gncAttitudeLaw = ZERO_TORQUE;\n  POINTING_REF: gncPointingReference = INERTIAL_HOLD;\n  GATE_STATUS: gncGateStatus = PASS;\n  ACTIVE_MODE: string;\n  INVOCATION_TIME_NS: int64 = 0;\n  DT_S: double = 0.0;\n  THRUST_ALIGN_TOL_RAD: double = 0.0;\n  POINTING_ERROR_RAD: double = 0.0;\n  FUEL_RESERVE_MIN_KG: double = 0.0;\n  KEEP_OUT_RADIUS_M: double = 0.0;\n  BURN_REQUESTED: bool = false;\n  BURN_APPLIED: bool = false;\n  CMD_ACCEL_ECI_X_M_S2: double = 0.0;\n  CMD_ACCEL_ECI_Y_M_S2: double = 0.0;\n  CMD_ACCEL_ECI_Z_M_S2: double = 0.0;\n  CMD_TORQUE_BODY_X_NM: double = 0.0;\n  CMD_TORQUE_BODY_Y_NM: double = 0.0;\n  CMD_TORQUE_BODY_Z_NM: double = 0.0;\n  STATE_HASH_SHA256: string;\n  ERROR_CODE: string;\n  ERROR_MESSAGE: string;\n  MODE_RULES: [GNCModeRule];\n  TRANSITIONS: [GNCModeTransition];\n  SAFETY_EVIDENCE: [GNCSafetyEvidence];\n  CHECKPOINT_BYTES: [ubyte];\n}\n\nroot_type GNC;\nfile_identifier "$GNC";',
+      IDL: `// Hash: 8b993ff9aaef2bafc72d44fbe2b5fe616471cff623fbc084c0ecefe5869cd04a
+// Version: 1.326.1
+// -----------------------------------END_HEADER
+// Closed-Loop Guidance, Navigation and Control Boundary (GNC)
+//
+// Stateful spacecraft flight-software invocation boundary, onboard priority
+// mission executive (triggers & safety gates), attitude/orbit control law
+// telemetry, and opaque deterministic restart checkpoint snapshot.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum gncEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  CONFIG = 1,
+  STEP_INPUT = 2,
+  STEP_OUTPUT = 3,
+  CHECKPOINT = 4
+}
+
+/// Built-in ADCS attitude control law selector. Append new values only.
+enum gncAttitudeLaw : byte {
+  ZERO_TORQUE = 0,
+  QUATERNION_PD = 1,
+  REACTION_WHEEL_PD = 2,
+  REACTION_WHEEL_PID = 3,
+  SMALL_ANGLE_LQR = 4,
+  RIC_PD = 5,
+  RIC_PID = 6,
+  RIC_LQR = 7,
+  ECI_DETUMBLE_PD = 8,
+  RIC_DETUMBLE_PD = 9,
+  MAGNETORQUER_BDOT = 10,
+  WHEEL_DESATURATION = 11,
+  CMG_STEERING = 12,
+  DETUMBLE_THEN_SLEW = 13,
+  MRP_FEEDBACK = 14,
+  AERO_LIFT_AXIS = 15
+}
+
+/// Reference pointing target selector. Append new values only.
+enum gncPointingReference : byte {
+  INERTIAL_HOLD = 0,
+  NADIR = 1,
+  SUN = 2,
+  VELOCITY_PROGRADE = 3,
+  VELOCITY_RETROGRADE = 4,
+  TARGET_TRACK = 5,
+  RIC_AXIS = 6,
+  THRUST_ALIGN = 7
+}
+
+/// Executive trigger variable. Append new values only.
+enum gncTriggerKind : byte {
+  ABSOLUTE_TIME_S = 0,
+  MODE_ELAPSED_S = 1,
+  RANGE_M = 2,
+  FUEL_FRACTION = 3,
+  POINTING_ERROR_RAD = 4,
+  BODY_RATE_RAD_S = 5
+}
+
+/// Trigger comparison operator. Append new values only.
+enum gncCompareOp : byte {
+  LESS_THAN = 0,
+  LESS_OR_EQUAL = 1,
+  GREATER_THAN = 2,
+  GREATER_OR_EQUAL = 3
+}
+
+/// Safety gate disposition. Append new values only.
+enum gncGateStatus : byte {
+  PASS = 0,
+  BLOCKED_ATTITUDE_ALIGN = 1,
+  BLOCKED_FUEL_BUDGET = 2,
+  OVERRIDDEN_KEEP_OUT = 3,
+  ABORT_SAFE_HOLD = 4,
+  ABORT_PASSIVE_RETREAT = 5
+}
+
+/// One priority transition rule in the onboard mission executive.
+table GNCModeRule {
+  RULE_ID: string;
+  PRIORITY: uint16 = 0;
+  FROM_MODE: string;
+  TO_MODE: string;
+  TRIGGER_KIND: gncTriggerKind = ABSOLUTE_TIME_S;
+  COMPARE_OP: gncCompareOp = LESS_OR_EQUAL;
+  THRESHOLD: double = 0.0;
+}
+
+/// One safety requirement verification entry recorded at an invocation.
+table GNCSafetyEvidence {
+  REQUIREMENT_ID: string;
+  SATISFIED: bool = true;
+  MEASURED_VALUE: double = 0.0;
+  LIMIT_VALUE: double = 0.0;
+  DETAIL: string;
+}
+
+/// One recorded mode transition.
+table GNCModeTransition {
+  TIME_S: double = 0.0;
+  FROM_MODE: string;
+  TO_MODE: string;
+  RULE_ID: string;
+  REASON: string;
+}
+
+/// An assignment on one spacecraft. These are simulation events and loads,
+/// independent of the vehicle's attitude controller and commanded burns.
+enum gncBindingRole : byte {
+  UNSPECIFIED = 0,
+  ON_START = 1,
+  ON_STEP = 2,
+  ON_COMPLETE = 3,
+  EXTERNAL_FORCE = 4,
+  EXTERNAL_TORQUE = 5,
+  EXTERNAL_FORCE_AND_TORQUE = 6
+}
+
+/// The language of the function supplied by the corresponding $FIL.
+enum gncBindingLanguage : byte {
+  UNSPECIFIED = 0,
+  PYTHON_3 = 1
+}
+
+/// Simulation lifecycle at the invocation boundary. Intermediate evaluations
+/// of the equations of motion take place inside ADVANCE.
+enum gncBindingPhase : byte {
+  UNSPECIFIED = 0,
+  /// Invoke ON_START once on the initial state before evaluating loads.
+  INITIAL_STATE = 1,
+  /// Integrate and invoke ON_STEP after each eligible accepted step.
+  ADVANCE = 2,
+  /// Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+  RUN_COMPLETE = 3
+}
+
+table GNCBinding {
+  /// Stable, nonempty identifier unique within the spacecraft.
+  BINDING_ID: string;
+  ROLE: gncBindingRole = UNSPECIFIED;
+  ENABLED: bool = true;
+  LANGUAGE: gncBindingLanguage = UNSPECIFIED;
+  /// Logical PATH of the supplied $FIL containing the source. No host
+  /// filesystem access or permission to execute is implied by this reference.
+  SOURCE_PATH: string;
+  /// The named function in that source. Multiple assignments may share a file.
+  FUNCTION_NAME: string;
+  /// Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+  /// at every completed step. A positive N samples loads at step 0 and every
+  /// Nth accepted step, holding each result until the next sample. ON_STEP
+  /// runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+  SAMPLE_EVERY_STEPS: uint32 = 0;
+}
+
+/// Latest external contribution at the accepted state. For a discrete
+/// assignment, carry the held result and its original sample step forward.
+table GNCBindingLoad {
+  BINDING_ID: string;
+  SAMPLE_STEP: uint64;
+  /// Exactly three finite XYZ components in the propagated inertial frame,
+  /// newtons. Absent for a torque-only assignment.
+  FORCE_ECI_N: [double];
+  /// Exactly three finite XYZ components in the spacecraft body frame,
+  /// newton metres. Absent for a force-only assignment.
+  TORQUE_BODY_NM: [double];
+}
+
+/// One emitted message. Attribution is retained even when hidden on display.
+table GNCBindingLog {
+  BINDING_ID: string;
+  ELAPSED_S: double;
+  MESSAGE: string;
+  SHOW_BINDING: bool = true;
+  SHOW_TIME: bool = true;
+}
+
+/// A generated figure. Opening it is a presentation preference.
+table GNCBindingPlot {
+  BINDING_ID: string;
+  /// Logical PATH of the output $FIL carrying the image bytes.
+  FILE_PATH: string;
+  OPEN_ON_SAVE: bool = true;
+}
+
+/// Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+/// (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+/// objects do not cross this boundary. Named scalar, vector and matrix histories
+/// are $PCE samples shared by the bindings of this spacecraft in this run.
+table GNCBindingContext {
+  /// Required on execution records. A saved CONFIG may omit run identity.
+  RUN_ID: string;
+  PHASE: gncBindingPhase = UNSPECIFIED;
+  /// Configured integration interval in seconds, positive even for a
+  /// zero-duration invocation at the initial or final state.
+  STEP_S: double;
+  /// Configured total simulation duration in seconds.
+  DURATION_S: double;
+  /// Number of accepted integration steps since the initial state.
+  STEP_INDEX: uint64;
+  /// Ordered assignments. Disabled entries retain their settings.
+  BINDINGS: [GNCBinding];
+  LOADS: [GNCBindingLoad];
+  /// Output events in emission order for this invocation. Only accepted
+  /// states produce records, log entries or figures.
+  LOG_ENTRIES: [GNCBindingLog];
+  PLOTS: [GNCBindingPlot];
+}
+
+/// Closed-Loop GNC Boundary record.
+table GNC {
+  INVOCATION_ID: string;
+  OBJECT_ID: string;
+  STACK_ID: string;
+  PROFILE_ID: string;
+  ENVELOPE_KIND: gncEnvelopeKind = STEP_OUTPUT;
+  ATTITUDE_LAW: gncAttitudeLaw = ZERO_TORQUE;
+  POINTING_REF: gncPointingReference = INERTIAL_HOLD;
+  GATE_STATUS: gncGateStatus = PASS;
+  ACTIVE_MODE: string;
+  INVOCATION_TIME_NS: int64 = 0;
+  DT_S: double = 0.0;
+  THRUST_ALIGN_TOL_RAD: double = 0.0;
+  POINTING_ERROR_RAD: double = 0.0;
+  FUEL_RESERVE_MIN_KG: double = 0.0;
+  KEEP_OUT_RADIUS_M: double = 0.0;
+  BURN_REQUESTED: bool = false;
+  BURN_APPLIED: bool = false;
+  CMD_ACCEL_ECI_X_M_S2: double = 0.0;
+  CMD_ACCEL_ECI_Y_M_S2: double = 0.0;
+  CMD_ACCEL_ECI_Z_M_S2: double = 0.0;
+  CMD_TORQUE_BODY_X_NM: double = 0.0;
+  CMD_TORQUE_BODY_Y_NM: double = 0.0;
+  CMD_TORQUE_BODY_Z_NM: double = 0.0;
+  STATE_HASH_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  MODE_RULES: [GNCModeRule];
+  TRANSITIONS: [GNCModeTransition];
+  SAFETY_EVIDENCE: [GNCSafetyEvidence];
+  CHECKPOINT_BYTES: [ubyte];
+  /// Optional external simulation bindings. Absent when none are configured.
+  BINDING_CONTEXT: GNCBindingContext;
+}
+
+root_type GNC;
+file_identifier "$GNC";`,
       files: [
         "./dist/GNC/GNC.cpp.tar.gz",
         "./dist/GNC/GNC.cs.tar.gz",
@@ -119327,6 +119575,34 @@ Decoding applies the inverses from the last back.`
             "ABORT_PASSIVE_RETREAT"
           ]
         },
+        gncBindingRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ON_START",
+            "ON_STEP",
+            "ON_COMPLETE",
+            "EXTERNAL_FORCE",
+            "EXTERNAL_TORQUE",
+            "EXTERNAL_FORCE_AND_TORQUE"
+          ]
+        },
+        gncBindingLanguage: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PYTHON_3"
+          ]
+        },
+        gncBindingPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INITIAL_STATE",
+            "ADVANCE",
+            "RUN_COMPLETE"
+          ]
+        },
         GNCModeRule: {
           type: "object",
           description: "One priority transition rule in the onboard mission executive.",
@@ -119397,6 +119673,161 @@ Decoding applies the inverses from the last back.`
             },
             REASON: {
               type: "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBinding: {
+          type: "object",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              description: "Stable, nonempty identifier unique within the spacecraft."
+            },
+            ROLE: {
+              $ref: "#/definitions/gncBindingRole"
+            },
+            ENABLED: {
+              type: "boolean"
+            },
+            LANGUAGE: {
+              $ref: "#/definitions/gncBindingLanguage"
+            },
+            SOURCE_PATH: {
+              type: "string",
+              description: "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference."
+            },
+            FUNCTION_NAME: {
+              type: "string",
+              description: "The named function in that source. Multiple assignments may share a file."
+            },
+            SAMPLE_EVERY_STEPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero."
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLoad: {
+          type: "object",
+          description: "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            SAMPLE_STEP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3
+            },
+            FORCE_ECI_N: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment."
+            },
+            TORQUE_BODY_NM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment."
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLog: {
+          type: "object",
+          description: "One emitted message. Attribution is retained even when hidden on display.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            ELAPSED_S: {
+              type: "number"
+            },
+            MESSAGE: {
+              type: "string"
+            },
+            SHOW_BINDING: {
+              type: "boolean"
+            },
+            SHOW_TIME: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingPlot: {
+          type: "object",
+          description: "A generated figure. Opening it is a presentation preference.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            FILE_PATH: {
+              type: "string",
+              description: "Logical PATH of the output $FIL carrying the image bytes."
+            },
+            OPEN_ON_SAVE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingContext: {
+          type: "object",
+          description: "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Required on execution records. A saved CONFIG may omit run identity."
+            },
+            PHASE: {
+              $ref: "#/definitions/gncBindingPhase"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state."
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Configured total simulation duration in seconds."
+            },
+            STEP_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of accepted integration steps since the initial state."
+            },
+            BINDINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBinding"
+              },
+              description: "Ordered assignments. Disabled entries retain their settings."
+            },
+            LOADS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLoad"
+              }
+            },
+            LOG_ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLog"
+              },
+              description: "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures."
+            },
+            PLOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingPlot"
+              }
             }
           },
           additionalProperties: false
@@ -119510,6 +119941,10 @@ Decoding applies the inverses from the last back.`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            BINDING_CONTEXT: {
+              $ref: "#/definitions/GNCBindingContext",
+              description: "Optional external simulation bindings. Absent when none are configured."
             }
           },
           additionalProperties: false
@@ -222048,6 +222483,34 @@ empty = the provider's native frame.`
             "ABORT_PASSIVE_RETREAT"
           ]
         },
+        gncBindingRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ON_START",
+            "ON_STEP",
+            "ON_COMPLETE",
+            "EXTERNAL_FORCE",
+            "EXTERNAL_TORQUE",
+            "EXTERNAL_FORCE_AND_TORQUE"
+          ]
+        },
+        gncBindingLanguage: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PYTHON_3"
+          ]
+        },
+        gncBindingPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INITIAL_STATE",
+            "ADVANCE",
+            "RUN_COMPLETE"
+          ]
+        },
         gnssConstellation: {
           type: "string",
           enum: [
@@ -269000,6 +269463,161 @@ Decoding applies the inverses from the last back.`
           },
           additionalProperties: false
         },
+        GNCBinding: {
+          type: "object",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              description: "Stable, nonempty identifier unique within the spacecraft."
+            },
+            ROLE: {
+              $ref: "#/definitions/gncBindingRole"
+            },
+            ENABLED: {
+              type: "boolean"
+            },
+            LANGUAGE: {
+              $ref: "#/definitions/gncBindingLanguage"
+            },
+            SOURCE_PATH: {
+              type: "string",
+              description: "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference."
+            },
+            FUNCTION_NAME: {
+              type: "string",
+              description: "The named function in that source. Multiple assignments may share a file."
+            },
+            SAMPLE_EVERY_STEPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero."
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLoad: {
+          type: "object",
+          description: "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            SAMPLE_STEP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3
+            },
+            FORCE_ECI_N: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment."
+            },
+            TORQUE_BODY_NM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment."
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLog: {
+          type: "object",
+          description: "One emitted message. Attribution is retained even when hidden on display.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            ELAPSED_S: {
+              type: "number"
+            },
+            MESSAGE: {
+              type: "string"
+            },
+            SHOW_BINDING: {
+              type: "boolean"
+            },
+            SHOW_TIME: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingPlot: {
+          type: "object",
+          description: "A generated figure. Opening it is a presentation preference.",
+          properties: {
+            BINDING_ID: {
+              type: "string"
+            },
+            FILE_PATH: {
+              type: "string",
+              description: "Logical PATH of the output $FIL carrying the image bytes."
+            },
+            OPEN_ON_SAVE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingContext: {
+          type: "object",
+          description: "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Required on execution records. A saved CONFIG may omit run identity."
+            },
+            PHASE: {
+              $ref: "#/definitions/gncBindingPhase"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state."
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Configured total simulation duration in seconds."
+            },
+            STEP_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of accepted integration steps since the initial state."
+            },
+            BINDINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBinding"
+              },
+              description: "Ordered assignments. Disabled entries retain their settings."
+            },
+            LOADS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLoad"
+              }
+            },
+            LOG_ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLog"
+              },
+              description: "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures."
+            },
+            PLOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingPlot"
+              }
+            }
+          },
+          additionalProperties: false
+        },
         GNC: {
           type: "object",
           description: "Closed-Loop GNC Boundary record.",
@@ -269109,6 +269727,10 @@ Decoding applies the inverses from the last back.`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            BINDING_CONTEXT: {
+              $ref: "#/definitions/GNCBindingContext",
+              description: "Optional external simulation bindings. Absent when none are configured."
             }
           },
           additionalProperties: false
@@ -590644,6 +591266,88 @@ Decoding applies the inverses from the last back.`,
             }
           }
         },
+        gncBindingRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ON_START",
+            "ON_STEP",
+            "ON_COMPLETE",
+            "EXTERNAL_FORCE",
+            "EXTERNAL_TORQUE",
+            "EXTERNAL_FORCE_AND_TORQUE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            ON_START: {
+              value: 1
+            },
+            ON_STEP: {
+              value: 2
+            },
+            ON_COMPLETE: {
+              value: 3
+            },
+            EXTERNAL_FORCE: {
+              value: 4
+            },
+            EXTERNAL_TORQUE: {
+              value: 5
+            },
+            EXTERNAL_FORCE_AND_TORQUE: {
+              value: 6
+            }
+          }
+        },
+        gncBindingLanguage: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PYTHON_3"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            PYTHON_3: {
+              value: 1
+            }
+          }
+        },
+        gncBindingPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INITIAL_STATE",
+            "ADVANCE",
+            "RUN_COMPLETE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INITIAL_STATE: {
+              value: 1,
+              description: "Invoke ON_START once on the initial state before evaluating loads."
+            },
+            ADVANCE: {
+              value: 2,
+              description: "Integrate and invoke ON_STEP after each eligible accepted step."
+            },
+            RUN_COMPLETE: {
+              value: 3,
+              description: "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+            }
+          }
+        },
         GNCModeRule: {
           type: "object",
           description: "One priority transition rule in the onboard mission executive.",
@@ -590775,6 +591479,248 @@ Decoding applies the inverses from the last back.`,
             REASON: {
               type: "string",
               "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBinding: {
+          type: "object",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              description: "Stable, nonempty identifier unique within the spacecraft.",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              $ref: "#/definitions/gncBindingRole",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                ON_START: {
+                  value: 1
+                },
+                ON_STEP: {
+                  value: 2
+                },
+                ON_COMPLETE: {
+                  value: 3
+                },
+                EXTERNAL_FORCE: {
+                  value: 4
+                },
+                EXTERNAL_TORQUE: {
+                  value: 5
+                },
+                EXTERNAL_FORCE_AND_TORQUE: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ENABLED: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            LANGUAGE: {
+              $ref: "#/definitions/gncBindingLanguage",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                PYTHON_3: {
+                  value: 1
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SOURCE_PATH: {
+              type: "string",
+              description: "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference.",
+              "x-flatbuffer-type": "string"
+            },
+            FUNCTION_NAME: {
+              type: "string",
+              description: "The named function in that source. Multiple assignments may share a file.",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_EVERY_STEPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLoad: {
+          type: "object",
+          description: "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_STEP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              "x-flatbuffer-type": "uint64"
+            },
+            FORCE_ECI_N: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment.",
+              "x-flatbuffer-type": "[double]"
+            },
+            TORQUE_BODY_NM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLog: {
+          type: "object",
+          description: "One emitted message. Attribution is retained even when hidden on display.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            ELAPSED_S: {
+              type: "number",
+              "x-flatbuffer-type": "double"
+            },
+            MESSAGE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SHOW_BINDING: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            SHOW_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingPlot: {
+          type: "object",
+          description: "A generated figure. Opening it is a presentation preference.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            FILE_PATH: {
+              type: "string",
+              description: "Logical PATH of the output $FIL carrying the image bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            OPEN_ON_SAVE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingContext: {
+          type: "object",
+          description: "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Required on execution records. A saved CONFIG may omit run identity.",
+              "x-flatbuffer-type": "string"
+            },
+            PHASE: {
+              $ref: "#/definitions/gncBindingPhase",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INITIAL_STATE: {
+                  value: 1,
+                  description: "Invoke ON_START once on the initial state before evaluating loads."
+                },
+                ADVANCE: {
+                  value: 2,
+                  description: "Integrate and invoke ON_STEP after each eligible accepted step."
+                },
+                RUN_COMPLETE: {
+                  value: 3,
+                  description: "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state.",
+              "x-flatbuffer-type": "double"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Configured total simulation duration in seconds.",
+              "x-flatbuffer-type": "double"
+            },
+            STEP_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of accepted integration steps since the initial state.",
+              "x-flatbuffer-type": "uint64"
+            },
+            BINDINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBinding"
+              },
+              description: "Ordered assignments. Disabled entries retain their settings.",
+              "x-flatbuffer-type": "[GNCBinding]"
+            },
+            LOADS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLoad"
+              },
+              "x-flatbuffer-type": "[GNCBindingLoad]"
+            },
+            LOG_ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLog"
+              },
+              description: "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures.",
+              "x-flatbuffer-type": "[GNCBindingLog]"
+            },
+            PLOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingPlot"
+              },
+              "x-flatbuffer-type": "[GNCBindingPlot]"
             }
           },
           additionalProperties: false
@@ -591053,6 +591999,11 @@ Decoding applies the inverses from the last back.`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[ubyte]"
+            },
+            BINDING_CONTEXT: {
+              $ref: "#/definitions/GNCBindingContext",
+              description: "Optional external simulation bindings. Absent when none are configured.",
+              "x-flatbuffer-type": "GNCBindingContext"
             }
           },
           additionalProperties: false
@@ -854997,6 +855948,88 @@ empty = the provider's native frame.`,
             }
           }
         },
+        gncBindingRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ON_START",
+            "ON_STEP",
+            "ON_COMPLETE",
+            "EXTERNAL_FORCE",
+            "EXTERNAL_TORQUE",
+            "EXTERNAL_FORCE_AND_TORQUE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            ON_START: {
+              value: 1
+            },
+            ON_STEP: {
+              value: 2
+            },
+            ON_COMPLETE: {
+              value: 3
+            },
+            EXTERNAL_FORCE: {
+              value: 4
+            },
+            EXTERNAL_TORQUE: {
+              value: 5
+            },
+            EXTERNAL_FORCE_AND_TORQUE: {
+              value: 6
+            }
+          }
+        },
+        gncBindingLanguage: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PYTHON_3"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            PYTHON_3: {
+              value: 1
+            }
+          }
+        },
+        gncBindingPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INITIAL_STATE",
+            "ADVANCE",
+            "RUN_COMPLETE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INITIAL_STATE: {
+              value: 1,
+              description: "Invoke ON_START once on the initial state before evaluating loads."
+            },
+            ADVANCE: {
+              value: 2,
+              description: "Integrate and invoke ON_STEP after each eligible accepted step."
+            },
+            RUN_COMPLETE: {
+              value: 3,
+              description: "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+            }
+          }
+        },
         gnssConstellation: {
           type: "string",
           enum: [
@@ -943648,6 +944681,248 @@ Decoding applies the inverses from the last back.`,
           },
           additionalProperties: false
         },
+        GNCBinding: {
+          type: "object",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              description: "Stable, nonempty identifier unique within the spacecraft.",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              $ref: "#/definitions/gncBindingRole",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                ON_START: {
+                  value: 1
+                },
+                ON_STEP: {
+                  value: 2
+                },
+                ON_COMPLETE: {
+                  value: 3
+                },
+                EXTERNAL_FORCE: {
+                  value: 4
+                },
+                EXTERNAL_TORQUE: {
+                  value: 5
+                },
+                EXTERNAL_FORCE_AND_TORQUE: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ENABLED: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            LANGUAGE: {
+              $ref: "#/definitions/gncBindingLanguage",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                PYTHON_3: {
+                  value: 1
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SOURCE_PATH: {
+              type: "string",
+              description: "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference.",
+              "x-flatbuffer-type": "string"
+            },
+            FUNCTION_NAME: {
+              type: "string",
+              description: "The named function in that source. Multiple assignments may share a file.",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_EVERY_STEPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLoad: {
+          type: "object",
+          description: "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_STEP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              "x-flatbuffer-type": "uint64"
+            },
+            FORCE_ECI_N: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment.",
+              "x-flatbuffer-type": "[double]"
+            },
+            TORQUE_BODY_NM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingLog: {
+          type: "object",
+          description: "One emitted message. Attribution is retained even when hidden on display.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            ELAPSED_S: {
+              type: "number",
+              "x-flatbuffer-type": "double"
+            },
+            MESSAGE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SHOW_BINDING: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            SHOW_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingPlot: {
+          type: "object",
+          description: "A generated figure. Opening it is a presentation preference.",
+          properties: {
+            BINDING_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            FILE_PATH: {
+              type: "string",
+              description: "Logical PATH of the output $FIL carrying the image bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            OPEN_ON_SAVE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        GNCBindingContext: {
+          type: "object",
+          description: "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Required on execution records. A saved CONFIG may omit run identity.",
+              "x-flatbuffer-type": "string"
+            },
+            PHASE: {
+              $ref: "#/definitions/gncBindingPhase",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INITIAL_STATE: {
+                  value: 1,
+                  description: "Invoke ON_START once on the initial state before evaluating loads."
+                },
+                ADVANCE: {
+                  value: 2,
+                  description: "Integrate and invoke ON_STEP after each eligible accepted step."
+                },
+                RUN_COMPLETE: {
+                  value: 3,
+                  description: "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state.",
+              "x-flatbuffer-type": "double"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Configured total simulation duration in seconds.",
+              "x-flatbuffer-type": "double"
+            },
+            STEP_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of accepted integration steps since the initial state.",
+              "x-flatbuffer-type": "uint64"
+            },
+            BINDINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBinding"
+              },
+              description: "Ordered assignments. Disabled entries retain their settings.",
+              "x-flatbuffer-type": "[GNCBinding]"
+            },
+            LOADS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLoad"
+              },
+              "x-flatbuffer-type": "[GNCBindingLoad]"
+            },
+            LOG_ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingLog"
+              },
+              description: "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures.",
+              "x-flatbuffer-type": "[GNCBindingLog]"
+            },
+            PLOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GNCBindingPlot"
+              },
+              "x-flatbuffer-type": "[GNCBindingPlot]"
+            }
+          },
+          additionalProperties: false
+        },
         GNC: {
           type: "object",
           description: "Closed-Loop GNC Boundary record.",
@@ -943922,6 +945197,11 @@ Decoding applies the inverses from the last back.`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[ubyte]"
+            },
+            BINDING_CONTEXT: {
+              $ref: "#/definitions/GNCBindingContext",
+              description: "Optional external simulation bindings. Absent when none are configured.",
+              "x-flatbuffer-type": "GNCBindingContext"
             }
           },
           additionalProperties: false

@@ -282,6 +282,127 @@ class _gncGateStatusReader extends fb.Reader<gncGateStatus> {
       gncGateStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  An assignment on one spacecraft. These are simulation events and loads,
+///  independent of the vehicle's attitude controller and commanded burns.
+enum gncBindingRole {
+  UNSPECIFIED(0),
+  ON_START(1),
+  ON_STEP(2),
+  ON_COMPLETE(3),
+  EXTERNAL_FORCE(4),
+  EXTERNAL_TORQUE(5),
+  EXTERNAL_FORCE_AND_TORQUE(6);
+
+  final int value;
+  const gncBindingRole(this.value);
+
+  factory gncBindingRole.fromValue(int value) {
+    switch (value) {
+      case 0: return gncBindingRole.UNSPECIFIED;
+      case 1: return gncBindingRole.ON_START;
+      case 2: return gncBindingRole.ON_STEP;
+      case 3: return gncBindingRole.ON_COMPLETE;
+      case 4: return gncBindingRole.EXTERNAL_FORCE;
+      case 5: return gncBindingRole.EXTERNAL_TORQUE;
+      case 6: return gncBindingRole.EXTERNAL_FORCE_AND_TORQUE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gncBindingRole? _createOrNull(int? value) =>
+      value == null ? null : gncBindingRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<gncBindingRole> reader = _gncBindingRoleReader();
+}
+
+class _gncBindingRoleReader extends fb.Reader<gncBindingRole> {
+  const _gncBindingRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gncBindingRole read(fb.BufferContext bc, int offset) =>
+      gncBindingRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The language of the function supplied by the corresponding $FIL.
+enum gncBindingLanguage {
+  UNSPECIFIED(0),
+  PYTHON_3(1);
+
+  final int value;
+  const gncBindingLanguage(this.value);
+
+  factory gncBindingLanguage.fromValue(int value) {
+    switch (value) {
+      case 0: return gncBindingLanguage.UNSPECIFIED;
+      case 1: return gncBindingLanguage.PYTHON_3;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gncBindingLanguage? _createOrNull(int? value) =>
+      value == null ? null : gncBindingLanguage.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 1;
+  static const fb.Reader<gncBindingLanguage> reader = _gncBindingLanguageReader();
+}
+
+class _gncBindingLanguageReader extends fb.Reader<gncBindingLanguage> {
+  const _gncBindingLanguageReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gncBindingLanguage read(fb.BufferContext bc, int offset) =>
+      gncBindingLanguage.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Simulation lifecycle at the invocation boundary. Intermediate evaluations
+///  of the equations of motion take place inside ADVANCE.
+enum gncBindingPhase {
+  UNSPECIFIED(0),
+  INITIAL_STATE(1),
+  ADVANCE(2),
+  RUN_COMPLETE(3);
+
+  final int value;
+  const gncBindingPhase(this.value);
+
+  factory gncBindingPhase.fromValue(int value) {
+    switch (value) {
+      case 0: return gncBindingPhase.UNSPECIFIED;
+      case 1: return gncBindingPhase.INITIAL_STATE;
+      case 2: return gncBindingPhase.ADVANCE;
+      case 3: return gncBindingPhase.RUN_COMPLETE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gncBindingPhase? _createOrNull(int? value) =>
+      value == null ? null : gncBindingPhase.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<gncBindingPhase> reader = _gncBindingPhaseReader();
+}
+
+class _gncBindingPhaseReader extends fb.Reader<gncBindingPhase> {
+  const _gncBindingPhaseReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gncBindingPhase read(fb.BufferContext bc, int offset) =>
+      gncBindingPhase.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One priority transition rule in the onboard mission executive.
 class GNCModeRule {
   GNCModeRule._(this._bc, this._bcOffset);
@@ -666,6 +787,667 @@ class GNCModeTransitionObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+class GNCBinding {
+  GNCBinding._(this._bc, this._bcOffset);
+  factory GNCBinding(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GNCBinding> reader = _GNCBindingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable, nonempty identifier unique within the spacecraft.
+  String? get BINDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get bindingId => BINDING_ID;
+  gncBindingRole get ROLE => gncBindingRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  bool get ENABLED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, true);
+  gncBindingLanguage get LANGUAGE => gncBindingLanguage.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  Logical PATH of the supplied $FIL containing the source. No host
+  ///  filesystem access or permission to execute is implied by this reference.
+  String? get SOURCE_PATH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get sourcePath => SOURCE_PATH;
+  ///  The named function in that source. Multiple assignments may share a file.
+  String? get FUNCTION_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get functionName => FUNCTION_NAME;
+  ///  Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+  ///  at every completed step. A positive N samples loads at step 0 and every
+  ///  Nth accepted step, holding each result until the next sample. ON_STEP
+  ///  runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+  int get SAMPLE_EVERY_STEPS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get sampleEverySteps => SAMPLE_EVERY_STEPS;
+
+  @override
+  String toString() {
+    return 'GNCBinding{bindingId: ${bindingId}, ROLE: ${ROLE}, ENABLED: ${ENABLED}, LANGUAGE: ${LANGUAGE}, sourcePath: ${sourcePath}, functionName: ${functionName}, sampleEverySteps: ${sampleEverySteps}}';
+  }
+}
+
+class _GNCBindingReader extends fb.TableReader<GNCBinding> {
+  const _GNCBindingReader();
+
+  @override
+  GNCBinding createObject(fb.BufferContext bc, int offset) =>
+    GNCBinding._(bc, offset);
+}
+
+class GNCBindingBuilder {
+  GNCBindingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addBindingIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addRole(gncBindingRole? ROLE) {
+    fbBuilder.addInt8(1, ROLE?.value);
+    return fbBuilder.offset;
+  }
+  int addEnabled(bool? ENABLED) {
+    fbBuilder.addBool(2, ENABLED);
+    return fbBuilder.offset;
+  }
+  int addLanguage(gncBindingLanguage? LANGUAGE) {
+    fbBuilder.addInt8(3, LANGUAGE?.value);
+    return fbBuilder.offset;
+  }
+  int addSourcePathOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addFunctionNameOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addSampleEverySteps(int? SAMPLE_EVERY_STEPS) {
+    fbBuilder.addUint32(6, SAMPLE_EVERY_STEPS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GNCBindingObjectBuilder extends fb.ObjectBuilder {
+  final String? _BINDING_ID;
+  final gncBindingRole? _ROLE;
+  final bool? _ENABLED;
+  final gncBindingLanguage? _LANGUAGE;
+  final String? _SOURCE_PATH;
+  final String? _FUNCTION_NAME;
+  final int? _SAMPLE_EVERY_STEPS;
+
+  GNCBindingObjectBuilder({
+    String? BINDING_ID,
+    String? bindingId,
+    gncBindingRole? ROLE,
+    bool? ENABLED,
+    gncBindingLanguage? LANGUAGE,
+    String? SOURCE_PATH,
+    String? sourcePath,
+    String? FUNCTION_NAME,
+    String? functionName,
+    int? SAMPLE_EVERY_STEPS,
+    int? sampleEverySteps,
+  })
+      : _BINDING_ID = bindingId ?? BINDING_ID,
+        _ROLE = ROLE,
+        _ENABLED = ENABLED,
+        _LANGUAGE = LANGUAGE,
+        _SOURCE_PATH = sourcePath ?? SOURCE_PATH,
+        _FUNCTION_NAME = functionName ?? FUNCTION_NAME,
+        _SAMPLE_EVERY_STEPS = sampleEverySteps ?? SAMPLE_EVERY_STEPS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BINDING_IDOffset = _BINDING_ID == null ? null
+        : fbBuilder.writeString(_BINDING_ID!);
+    final int? SOURCE_PATHOffset = _SOURCE_PATH == null ? null
+        : fbBuilder.writeString(_SOURCE_PATH!);
+    final int? FUNCTION_NAMEOffset = _FUNCTION_NAME == null ? null
+        : fbBuilder.writeString(_FUNCTION_NAME!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, BINDING_IDOffset);
+    fbBuilder.addInt8(1, _ROLE?.value);
+    fbBuilder.addBool(2, _ENABLED);
+    fbBuilder.addInt8(3, _LANGUAGE?.value);
+    fbBuilder.addOffset(4, SOURCE_PATHOffset);
+    fbBuilder.addOffset(5, FUNCTION_NAMEOffset);
+    fbBuilder.addUint32(6, _SAMPLE_EVERY_STEPS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Latest external contribution at the accepted state. For a discrete
+///  assignment, carry the held result and its original sample step forward.
+class GNCBindingLoad {
+  GNCBindingLoad._(this._bc, this._bcOffset);
+  factory GNCBindingLoad(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GNCBindingLoad> reader = _GNCBindingLoadReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get BINDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get bindingId => BINDING_ID;
+  int get SAMPLE_STEP => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get sampleStep => SAMPLE_STEP;
+  ///  Exactly three finite XYZ components in the propagated inertial frame,
+  ///  newtons. Absent for a torque-only assignment.
+  List<double>? get FORCE_ECI_N => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get forceEciN => FORCE_ECI_N;
+  ///  Exactly three finite XYZ components in the spacecraft body frame,
+  ///  newton metres. Absent for a force-only assignment.
+  List<double>? get TORQUE_BODY_NM => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get torqueBodyNm => TORQUE_BODY_NM;
+
+  @override
+  String toString() {
+    return 'GNCBindingLoad{bindingId: ${bindingId}, sampleStep: ${sampleStep}, forceEciN: ${forceEciN}, torqueBodyNm: ${torqueBodyNm}}';
+  }
+}
+
+class _GNCBindingLoadReader extends fb.TableReader<GNCBindingLoad> {
+  const _GNCBindingLoadReader();
+
+  @override
+  GNCBindingLoad createObject(fb.BufferContext bc, int offset) =>
+    GNCBindingLoad._(bc, offset);
+}
+
+class GNCBindingLoadBuilder {
+  GNCBindingLoadBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addBindingIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSampleStep(int? SAMPLE_STEP) {
+    fbBuilder.addUint64(1, SAMPLE_STEP);
+    return fbBuilder.offset;
+  }
+  int addForceEciNOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addTorqueBodyNmOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GNCBindingLoadObjectBuilder extends fb.ObjectBuilder {
+  final String? _BINDING_ID;
+  final int? _SAMPLE_STEP;
+  final List<double>? _FORCE_ECI_N;
+  final List<double>? _TORQUE_BODY_NM;
+
+  GNCBindingLoadObjectBuilder({
+    String? BINDING_ID,
+    String? bindingId,
+    int? SAMPLE_STEP,
+    int? sampleStep,
+    List<double>? FORCE_ECI_N,
+    List<double>? forceEciN,
+    List<double>? TORQUE_BODY_NM,
+    List<double>? torqueBodyNm,
+  })
+      : _BINDING_ID = bindingId ?? BINDING_ID,
+        _SAMPLE_STEP = sampleStep ?? SAMPLE_STEP,
+        _FORCE_ECI_N = forceEciN ?? FORCE_ECI_N,
+        _TORQUE_BODY_NM = torqueBodyNm ?? TORQUE_BODY_NM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BINDING_IDOffset = _BINDING_ID == null ? null
+        : fbBuilder.writeString(_BINDING_ID!);
+    final int? FORCE_ECI_NOffset = _FORCE_ECI_N == null ? null
+        : fbBuilder.writeListFloat64(_FORCE_ECI_N!);
+    final int? TORQUE_BODY_NMOffset = _TORQUE_BODY_NM == null ? null
+        : fbBuilder.writeListFloat64(_TORQUE_BODY_NM!);
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, BINDING_IDOffset);
+    fbBuilder.addUint64(1, _SAMPLE_STEP);
+    fbBuilder.addOffset(2, FORCE_ECI_NOffset);
+    fbBuilder.addOffset(3, TORQUE_BODY_NMOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One emitted message. Attribution is retained even when hidden on display.
+class GNCBindingLog {
+  GNCBindingLog._(this._bc, this._bcOffset);
+  factory GNCBindingLog(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GNCBindingLog> reader = _GNCBindingLogReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get BINDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get bindingId => BINDING_ID;
+  double get ELAPSED_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get elapsedS => ELAPSED_S;
+  String? get MESSAGE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  bool get SHOW_BINDING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, true);
+  bool get showBinding => SHOW_BINDING;
+  bool get SHOW_TIME => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, true);
+  bool get showTime => SHOW_TIME;
+
+  @override
+  String toString() {
+    return 'GNCBindingLog{bindingId: ${bindingId}, elapsedS: ${elapsedS}, MESSAGE: ${MESSAGE}, showBinding: ${showBinding}, showTime: ${showTime}}';
+  }
+}
+
+class _GNCBindingLogReader extends fb.TableReader<GNCBindingLog> {
+  const _GNCBindingLogReader();
+
+  @override
+  GNCBindingLog createObject(fb.BufferContext bc, int offset) =>
+    GNCBindingLog._(bc, offset);
+}
+
+class GNCBindingLogBuilder {
+  GNCBindingLogBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addBindingIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addElapsedS(double? ELAPSED_S) {
+    fbBuilder.addFloat64(1, ELAPSED_S);
+    return fbBuilder.offset;
+  }
+  int addMessageOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addShowBinding(bool? SHOW_BINDING) {
+    fbBuilder.addBool(3, SHOW_BINDING);
+    return fbBuilder.offset;
+  }
+  int addShowTime(bool? SHOW_TIME) {
+    fbBuilder.addBool(4, SHOW_TIME);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GNCBindingLogObjectBuilder extends fb.ObjectBuilder {
+  final String? _BINDING_ID;
+  final double? _ELAPSED_S;
+  final String? _MESSAGE;
+  final bool? _SHOW_BINDING;
+  final bool? _SHOW_TIME;
+
+  GNCBindingLogObjectBuilder({
+    String? BINDING_ID,
+    String? bindingId,
+    double? ELAPSED_S,
+    double? elapsedS,
+    String? MESSAGE,
+    bool? SHOW_BINDING,
+    bool? showBinding,
+    bool? SHOW_TIME,
+    bool? showTime,
+  })
+      : _BINDING_ID = bindingId ?? BINDING_ID,
+        _ELAPSED_S = elapsedS ?? ELAPSED_S,
+        _MESSAGE = MESSAGE,
+        _SHOW_BINDING = showBinding ?? SHOW_BINDING,
+        _SHOW_TIME = showTime ?? SHOW_TIME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BINDING_IDOffset = _BINDING_ID == null ? null
+        : fbBuilder.writeString(_BINDING_ID!);
+    final int? MESSAGEOffset = _MESSAGE == null ? null
+        : fbBuilder.writeString(_MESSAGE!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, BINDING_IDOffset);
+    fbBuilder.addFloat64(1, _ELAPSED_S);
+    fbBuilder.addOffset(2, MESSAGEOffset);
+    fbBuilder.addBool(3, _SHOW_BINDING);
+    fbBuilder.addBool(4, _SHOW_TIME);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A generated figure. Opening it is a presentation preference.
+class GNCBindingPlot {
+  GNCBindingPlot._(this._bc, this._bcOffset);
+  factory GNCBindingPlot(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GNCBindingPlot> reader = _GNCBindingPlotReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get BINDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get bindingId => BINDING_ID;
+  ///  Logical PATH of the output $FIL carrying the image bytes.
+  String? get FILE_PATH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get filePath => FILE_PATH;
+  bool get OPEN_ON_SAVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, true);
+  bool get openOnSave => OPEN_ON_SAVE;
+
+  @override
+  String toString() {
+    return 'GNCBindingPlot{bindingId: ${bindingId}, filePath: ${filePath}, openOnSave: ${openOnSave}}';
+  }
+}
+
+class _GNCBindingPlotReader extends fb.TableReader<GNCBindingPlot> {
+  const _GNCBindingPlotReader();
+
+  @override
+  GNCBindingPlot createObject(fb.BufferContext bc, int offset) =>
+    GNCBindingPlot._(bc, offset);
+}
+
+class GNCBindingPlotBuilder {
+  GNCBindingPlotBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addBindingIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFilePathOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addOpenOnSave(bool? OPEN_ON_SAVE) {
+    fbBuilder.addBool(2, OPEN_ON_SAVE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GNCBindingPlotObjectBuilder extends fb.ObjectBuilder {
+  final String? _BINDING_ID;
+  final String? _FILE_PATH;
+  final bool? _OPEN_ON_SAVE;
+
+  GNCBindingPlotObjectBuilder({
+    String? BINDING_ID,
+    String? bindingId,
+    String? FILE_PATH,
+    String? filePath,
+    bool? OPEN_ON_SAVE,
+    bool? openOnSave,
+  })
+      : _BINDING_ID = bindingId ?? BINDING_ID,
+        _FILE_PATH = filePath ?? FILE_PATH,
+        _OPEN_ON_SAVE = openOnSave ?? OPEN_ON_SAVE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BINDING_IDOffset = _BINDING_ID == null ? null
+        : fbBuilder.writeString(_BINDING_ID!);
+    final int? FILE_PATHOffset = _FILE_PATH == null ? null
+        : fbBuilder.writeString(_FILE_PATH!);
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, BINDING_IDOffset);
+    fbBuilder.addOffset(1, FILE_PATHOffset);
+    fbBuilder.addBool(2, _OPEN_ON_SAVE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+///  (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+///  objects do not cross this boundary. Named scalar, vector and matrix histories
+///  are $PCE samples shared by the bindings of this spacecraft in this run.
+class GNCBindingContext {
+  GNCBindingContext._(this._bc, this._bcOffset);
+  factory GNCBindingContext(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GNCBindingContext> reader = _GNCBindingContextReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Required on execution records. A saved CONFIG may omit run identity.
+  String? get RUN_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get runId => RUN_ID;
+  gncBindingPhase get PHASE => gncBindingPhase.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Configured integration interval in seconds, positive even for a
+  ///  zero-duration invocation at the initial or final state.
+  double get STEP_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get stepS => STEP_S;
+  ///  Configured total simulation duration in seconds.
+  double get DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get durationS => DURATION_S;
+  ///  Number of accepted integration steps since the initial state.
+  int get STEP_INDEX => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get stepIndex => STEP_INDEX;
+  ///  Ordered assignments. Disabled entries retain their settings.
+  List<GNCBinding>? get BINDINGS => const fb.ListReader<GNCBinding>(GNCBinding.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  List<GNCBindingLoad>? get LOADS => const fb.ListReader<GNCBindingLoad>(GNCBindingLoad.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  ///  Output events in emission order for this invocation. Only accepted
+  ///  states produce records, log entries or figures.
+  List<GNCBindingLog>? get LOG_ENTRIES => const fb.ListReader<GNCBindingLog>(GNCBindingLog.reader).vTableGetNullable(_bc, _bcOffset, 18);
+  List<GNCBindingLog>? get logEntries => LOG_ENTRIES;
+  List<GNCBindingPlot>? get PLOTS => const fb.ListReader<GNCBindingPlot>(GNCBindingPlot.reader).vTableGetNullable(_bc, _bcOffset, 20);
+
+  @override
+  String toString() {
+    return 'GNCBindingContext{runId: ${runId}, PHASE: ${PHASE}, stepS: ${stepS}, durationS: ${durationS}, stepIndex: ${stepIndex}, BINDINGS: ${BINDINGS}, LOADS: ${LOADS}, logEntries: ${logEntries}, PLOTS: ${PLOTS}}';
+  }
+}
+
+class _GNCBindingContextReader extends fb.TableReader<GNCBindingContext> {
+  const _GNCBindingContextReader();
+
+  @override
+  GNCBindingContext createObject(fb.BufferContext bc, int offset) =>
+    GNCBindingContext._(bc, offset);
+}
+
+class GNCBindingContextBuilder {
+  GNCBindingContextBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addRunIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPhase(gncBindingPhase? PHASE) {
+    fbBuilder.addInt8(1, PHASE?.value);
+    return fbBuilder.offset;
+  }
+  int addStepS(double? STEP_S) {
+    fbBuilder.addFloat64(2, STEP_S);
+    return fbBuilder.offset;
+  }
+  int addDurationS(double? DURATION_S) {
+    fbBuilder.addFloat64(3, DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addStepIndex(int? STEP_INDEX) {
+    fbBuilder.addUint64(4, STEP_INDEX);
+    return fbBuilder.offset;
+  }
+  int addBindingsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addLoadsOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addLogEntriesOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addPlotsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GNCBindingContextObjectBuilder extends fb.ObjectBuilder {
+  final String? _RUN_ID;
+  final gncBindingPhase? _PHASE;
+  final double? _STEP_S;
+  final double? _DURATION_S;
+  final int? _STEP_INDEX;
+  final List<GNCBindingObjectBuilder>? _BINDINGS;
+  final List<GNCBindingLoadObjectBuilder>? _LOADS;
+  final List<GNCBindingLogObjectBuilder>? _LOG_ENTRIES;
+  final List<GNCBindingPlotObjectBuilder>? _PLOTS;
+
+  GNCBindingContextObjectBuilder({
+    String? RUN_ID,
+    String? runId,
+    gncBindingPhase? PHASE,
+    double? STEP_S,
+    double? stepS,
+    double? DURATION_S,
+    double? durationS,
+    int? STEP_INDEX,
+    int? stepIndex,
+    List<GNCBindingObjectBuilder>? BINDINGS,
+    List<GNCBindingLoadObjectBuilder>? LOADS,
+    List<GNCBindingLogObjectBuilder>? LOG_ENTRIES,
+    List<GNCBindingLogObjectBuilder>? logEntries,
+    List<GNCBindingPlotObjectBuilder>? PLOTS,
+  })
+      : _RUN_ID = runId ?? RUN_ID,
+        _PHASE = PHASE,
+        _STEP_S = stepS ?? STEP_S,
+        _DURATION_S = durationS ?? DURATION_S,
+        _STEP_INDEX = stepIndex ?? STEP_INDEX,
+        _BINDINGS = BINDINGS,
+        _LOADS = LOADS,
+        _LOG_ENTRIES = logEntries ?? LOG_ENTRIES,
+        _PLOTS = PLOTS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RUN_IDOffset = _RUN_ID == null ? null
+        : fbBuilder.writeString(_RUN_ID!);
+    final int? BINDINGSOffset = _BINDINGS == null ? null
+        : fbBuilder.writeList(_BINDINGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? LOADSOffset = _LOADS == null ? null
+        : fbBuilder.writeList(_LOADS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? LOG_ENTRIESOffset = _LOG_ENTRIES == null ? null
+        : fbBuilder.writeList(_LOG_ENTRIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PLOTSOffset = _PLOTS == null ? null
+        : fbBuilder.writeList(_PLOTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, RUN_IDOffset);
+    fbBuilder.addInt8(1, _PHASE?.value);
+    fbBuilder.addFloat64(2, _STEP_S);
+    fbBuilder.addFloat64(3, _DURATION_S);
+    fbBuilder.addUint64(4, _STEP_INDEX);
+    fbBuilder.addOffset(5, BINDINGSOffset);
+    fbBuilder.addOffset(6, LOADSOffset);
+    fbBuilder.addOffset(7, LOG_ENTRIESOffset);
+    fbBuilder.addOffset(8, PLOTSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Closed-Loop GNC Boundary record.
 class GNC {
   GNC._(this._bc, this._bcOffset);
@@ -738,10 +1520,13 @@ class GNC {
   List<GNCSafetyEvidence>? get safetyEvidence => SAFETY_EVIDENCE;
   List<int>? get CHECKPOINT_BYTES => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 62);
   List<int>? get checkpointBytes => CHECKPOINT_BYTES;
+  ///  Optional external simulation bindings. Absent when none are configured.
+  GNCBindingContext? get BINDING_CONTEXT => GNCBindingContext.reader.vTableGetNullable(_bc, _bcOffset, 64);
+  GNCBindingContext? get bindingContext => BINDING_CONTEXT;
 
   @override
   String toString() {
-    return 'GNC{invocationId: ${invocationId}, objectId: ${objectId}, stackId: ${stackId}, profileId: ${profileId}, envelopeKind: ${envelopeKind}, attitudeLaw: ${attitudeLaw}, pointingRef: ${pointingRef}, gateStatus: ${gateStatus}, activeMode: ${activeMode}, invocationTimeNs: ${invocationTimeNs}, dtS: ${dtS}, thrustAlignTolRad: ${thrustAlignTolRad}, pointingErrorRad: ${pointingErrorRad}, fuelReserveMinKg: ${fuelReserveMinKg}, keepOutRadiusM: ${keepOutRadiusM}, burnRequested: ${burnRequested}, burnApplied: ${burnApplied}, cmdAccelEciXMS2: ${cmdAccelEciXMS2}, cmdAccelEciYMS2: ${cmdAccelEciYMS2}, cmdAccelEciZMS2: ${cmdAccelEciZMS2}, cmdTorqueBodyXNm: ${cmdTorqueBodyXNm}, cmdTorqueBodyYNm: ${cmdTorqueBodyYNm}, cmdTorqueBodyZNm: ${cmdTorqueBodyZNm}, stateHashSha256: ${stateHashSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, modeRules: ${modeRules}, TRANSITIONS: ${TRANSITIONS}, safetyEvidence: ${safetyEvidence}, checkpointBytes: ${checkpointBytes}}';
+    return 'GNC{invocationId: ${invocationId}, objectId: ${objectId}, stackId: ${stackId}, profileId: ${profileId}, envelopeKind: ${envelopeKind}, attitudeLaw: ${attitudeLaw}, pointingRef: ${pointingRef}, gateStatus: ${gateStatus}, activeMode: ${activeMode}, invocationTimeNs: ${invocationTimeNs}, dtS: ${dtS}, thrustAlignTolRad: ${thrustAlignTolRad}, pointingErrorRad: ${pointingErrorRad}, fuelReserveMinKg: ${fuelReserveMinKg}, keepOutRadiusM: ${keepOutRadiusM}, burnRequested: ${burnRequested}, burnApplied: ${burnApplied}, cmdAccelEciXMS2: ${cmdAccelEciXMS2}, cmdAccelEciYMS2: ${cmdAccelEciYMS2}, cmdAccelEciZMS2: ${cmdAccelEciZMS2}, cmdTorqueBodyXNm: ${cmdTorqueBodyXNm}, cmdTorqueBodyYNm: ${cmdTorqueBodyYNm}, cmdTorqueBodyZNm: ${cmdTorqueBodyZNm}, stateHashSha256: ${stateHashSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, modeRules: ${modeRules}, TRANSITIONS: ${TRANSITIONS}, safetyEvidence: ${safetyEvidence}, checkpointBytes: ${checkpointBytes}, bindingContext: ${bindingContext}}';
   }
 }
 
@@ -759,7 +1544,7 @@ class GNCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(31);
   }
 
   int addInvocationIdOffset(int? offset) {
@@ -882,6 +1667,10 @@ class GNCBuilder {
     fbBuilder.addOffset(29, offset);
     return fbBuilder.offset;
   }
+  int addBindingContextOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -919,6 +1708,7 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
   final List<GNCModeTransitionObjectBuilder>? _TRANSITIONS;
   final List<GNCSafetyEvidenceObjectBuilder>? _SAFETY_EVIDENCE;
   final List<int>? _CHECKPOINT_BYTES;
+  final GNCBindingContextObjectBuilder? _BINDING_CONTEXT;
 
   GNCObjectBuilder({
     String? INVOCATION_ID,
@@ -980,6 +1770,8 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
     List<GNCSafetyEvidenceObjectBuilder>? safetyEvidence,
     List<int>? CHECKPOINT_BYTES,
     List<int>? checkpointBytes,
+    GNCBindingContextObjectBuilder? BINDING_CONTEXT,
+    GNCBindingContextObjectBuilder? bindingContext,
   })
       : _INVOCATION_ID = invocationId ?? INVOCATION_ID,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -1010,7 +1802,8 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
         _MODE_RULES = modeRules ?? MODE_RULES,
         _TRANSITIONS = TRANSITIONS,
         _SAFETY_EVIDENCE = safetyEvidence ?? SAFETY_EVIDENCE,
-        _CHECKPOINT_BYTES = checkpointBytes ?? CHECKPOINT_BYTES;
+        _CHECKPOINT_BYTES = checkpointBytes ?? CHECKPOINT_BYTES,
+        _BINDING_CONTEXT = bindingContext ?? BINDING_CONTEXT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1039,7 +1832,8 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_SAFETY_EVIDENCE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? CHECKPOINT_BYTESOffset = _CHECKPOINT_BYTES == null ? null
         : fbBuilder.writeListUint8(_CHECKPOINT_BYTES!);
-    fbBuilder.startTable(30);
+    final int? BINDING_CONTEXTOffset = _BINDING_CONTEXT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(31);
     fbBuilder.addOffset(0, INVOCATION_IDOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addOffset(2, STACK_IDOffset);
@@ -1070,6 +1864,7 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(27, TRANSITIONSOffset);
     fbBuilder.addOffset(28, SAFETY_EVIDENCEOffset);
     fbBuilder.addOffset(29, CHECKPOINT_BYTESOffset);
+    fbBuilder.addOffset(30, BINDING_CONTEXTOffset);
     return fbBuilder.endTable();
   }
 

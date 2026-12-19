@@ -710,6 +710,327 @@ impl<'a> ::flatbuffers::Verifiable for gncGateStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for gncGateStatus {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GNC_BINDING_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GNC_BINDING_ROLE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GNC_BINDING_ROLE: [gncBindingRole; 7] = [
+    gncBindingRole::UNSPECIFIED,
+    gncBindingRole::ON_START,
+    gncBindingRole::ON_STEP,
+    gncBindingRole::ON_COMPLETE,
+    gncBindingRole::EXTERNAL_FORCE,
+    gncBindingRole::EXTERNAL_TORQUE,
+    gncBindingRole::EXTERNAL_FORCE_AND_TORQUE,
+];
+
+/// An assignment on one spacecraft. These are simulation events and loads,
+/// independent of the vehicle's attitude controller and commanded burns.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gncBindingRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gncBindingRole {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const ON_START: Self = Self(1);
+    pub const ON_STEP: Self = Self(2);
+    pub const ON_COMPLETE: Self = Self(3);
+    pub const EXTERNAL_FORCE: Self = Self(4);
+    pub const EXTERNAL_TORQUE: Self = Self(5);
+    pub const EXTERNAL_FORCE_AND_TORQUE: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ON_START,
+        Self::ON_STEP,
+        Self::ON_COMPLETE,
+        Self::EXTERNAL_FORCE,
+        Self::EXTERNAL_TORQUE,
+        Self::EXTERNAL_FORCE_AND_TORQUE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ON_START => Some("ON_START"),
+            Self::ON_STEP => Some("ON_STEP"),
+            Self::ON_COMPLETE => Some("ON_COMPLETE"),
+            Self::EXTERNAL_FORCE => Some("EXTERNAL_FORCE"),
+            Self::EXTERNAL_TORQUE => Some("EXTERNAL_TORQUE"),
+            Self::EXTERNAL_FORCE_AND_TORQUE => Some("EXTERNAL_FORCE_AND_TORQUE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gncBindingRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gncBindingRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gncBindingRole {
+    type Output = gncBindingRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gncBindingRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gncBindingRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gncBindingRole {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GNC_BINDING_LANGUAGE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GNC_BINDING_LANGUAGE: i8 = 1;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GNC_BINDING_LANGUAGE: [gncBindingLanguage; 2] = [
+    gncBindingLanguage::UNSPECIFIED,
+    gncBindingLanguage::PYTHON_3,
+];
+
+/// The language of the function supplied by the corresponding $FIL.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gncBindingLanguage(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gncBindingLanguage {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const PYTHON_3: Self = Self(1);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 1;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PYTHON_3,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PYTHON_3 => Some("PYTHON_3"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gncBindingLanguage {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gncBindingLanguage {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gncBindingLanguage {
+    type Output = gncBindingLanguage;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gncBindingLanguage {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gncBindingLanguage {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gncBindingLanguage {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GNC_BINDING_PHASE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GNC_BINDING_PHASE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GNC_BINDING_PHASE: [gncBindingPhase; 4] = [
+    gncBindingPhase::UNSPECIFIED,
+    gncBindingPhase::INITIAL_STATE,
+    gncBindingPhase::ADVANCE,
+    gncBindingPhase::RUN_COMPLETE,
+];
+
+/// Simulation lifecycle at the invocation boundary. Intermediate evaluations
+/// of the equations of motion take place inside ADVANCE.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gncBindingPhase(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gncBindingPhase {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Invoke ON_START once on the initial state before evaluating loads.
+    pub const INITIAL_STATE: Self = Self(1);
+    /// Integrate and invoke ON_STEP after each eligible accepted step.
+    pub const ADVANCE: Self = Self(2);
+    /// Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+    pub const RUN_COMPLETE: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::INITIAL_STATE,
+        Self::ADVANCE,
+        Self::RUN_COMPLETE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::INITIAL_STATE => Some("INITIAL_STATE"),
+            Self::ADVANCE => Some("ADVANCE"),
+            Self::RUN_COMPLETE => Some("RUN_COMPLETE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gncBindingPhase {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gncBindingPhase {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gncBindingPhase {
+    type Output = gncBindingPhase;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gncBindingPhase {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gncBindingPhase {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gncBindingPhase {}
+
 pub enum GNCModeRuleOffset {}
 
 /// One priority transition rule in the onboard mission executive.
@@ -1507,6 +1828,1350 @@ impl GNCModeTransitionT {
     }
 }
 
+pub enum GNCBindingOffset {}
+
+#[derive(Copy, Clone, PartialEq)]
+pub struct GNCBinding<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GNCBinding<'a> {
+    type Inner = GNCBinding<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GNCBinding<'a> {
+    pub const VT_BINDING_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ENABLED: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LANGUAGE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SOURCE_PATH: ::flatbuffers::VOffsetT = 12;
+    pub const VT_FUNCTION_NAME: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SAMPLE_EVERY_STEPS: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GNCBinding { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GNCBindingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GNCBinding<'bldr>> {
+        let mut builder = GNCBindingBuilder::new(_fbb);
+        builder.add_SAMPLE_EVERY_STEPS(args.SAMPLE_EVERY_STEPS);
+        if let Some(x) = args.FUNCTION_NAME { builder.add_FUNCTION_NAME(x); }
+        if let Some(x) = args.SOURCE_PATH { builder.add_SOURCE_PATH(x); }
+        if let Some(x) = args.BINDING_ID { builder.add_BINDING_ID(x); }
+        builder.add_LANGUAGE(args.LANGUAGE);
+        builder.add_ENABLED(args.ENABLED);
+        builder.add_ROLE(args.ROLE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GNCBindingT {
+        let BINDING_ID = self.BINDING_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROLE = self.ROLE();
+        let ENABLED = self.ENABLED();
+        let LANGUAGE = self.LANGUAGE();
+        let SOURCE_PATH = self.SOURCE_PATH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FUNCTION_NAME = self.FUNCTION_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SAMPLE_EVERY_STEPS = self.SAMPLE_EVERY_STEPS();
+        GNCBindingT {
+            BINDING_ID,
+            ROLE,
+            ENABLED,
+            LANGUAGE,
+            SOURCE_PATH,
+            FUNCTION_NAME,
+            SAMPLE_EVERY_STEPS,
+        }
+    }
+
+    /// Stable, nonempty identifier unique within the spacecraft.
+    #[inline]
+    pub fn BINDING_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBinding::VT_BINDING_ID, None)}
+    }
+
+    #[inline]
+    pub fn ROLE(&self) -> gncBindingRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gncBindingRole>(GNCBinding::VT_ROLE, Some(gncBindingRole::UNSPECIFIED)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENABLED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GNCBinding::VT_ENABLED, Some(true)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LANGUAGE(&self) -> gncBindingLanguage {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gncBindingLanguage>(GNCBinding::VT_LANGUAGE, Some(gncBindingLanguage::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Logical PATH of the supplied $FIL containing the source. No host
+    /// filesystem access or permission to execute is implied by this reference.
+    #[inline]
+    pub fn SOURCE_PATH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBinding::VT_SOURCE_PATH, None)}
+    }
+
+    /// The named function in that source. Multiple assignments may share a file.
+    #[inline]
+    pub fn FUNCTION_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBinding::VT_FUNCTION_NAME, None)}
+    }
+
+    /// Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+    /// at every completed step. A positive N samples loads at step 0 and every
+    /// Nth accepted step, holding each result until the next sample. ON_STEP
+    /// runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+    #[inline]
+    pub fn SAMPLE_EVERY_STEPS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(GNCBinding::VT_SAMPLE_EVERY_STEPS, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GNCBinding<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BINDING_ID", Self::VT_BINDING_ID, false)?
+            .visit_field::<gncBindingRole>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<bool>("ENABLED", Self::VT_ENABLED, false)?
+            .visit_field::<gncBindingLanguage>("LANGUAGE", Self::VT_LANGUAGE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_PATH", Self::VT_SOURCE_PATH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FUNCTION_NAME", Self::VT_FUNCTION_NAME, false)?
+            .visit_field::<u32>("SAMPLE_EVERY_STEPS", Self::VT_SAMPLE_EVERY_STEPS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GNCBindingArgs<'a> {
+    pub BINDING_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROLE: gncBindingRole,
+    pub ENABLED: bool,
+    pub LANGUAGE: gncBindingLanguage,
+    pub SOURCE_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FUNCTION_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SAMPLE_EVERY_STEPS: u32,
+}
+
+impl<'a> Default for GNCBindingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GNCBindingArgs {
+            BINDING_ID: None,
+            ROLE: gncBindingRole::UNSPECIFIED,
+            ENABLED: true,
+            LANGUAGE: gncBindingLanguage::UNSPECIFIED,
+            SOURCE_PATH: None,
+            FUNCTION_NAME: None,
+            SAMPLE_EVERY_STEPS: 0,
+        }
+    }
+}
+
+pub struct GNCBindingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBindingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BINDING_ID(&mut self, BINDING_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBinding::VT_BINDING_ID, BINDING_ID);
+    }
+
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: gncBindingRole) {
+        self.fbb_.push_slot::<gncBindingRole>(GNCBinding::VT_ROLE, ROLE, gncBindingRole::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ENABLED(&mut self, ENABLED: bool) {
+        self.fbb_.push_slot::<bool>(GNCBinding::VT_ENABLED, ENABLED, true);
+    }
+
+    #[inline]
+    pub fn add_LANGUAGE(&mut self, LANGUAGE: gncBindingLanguage) {
+        self.fbb_.push_slot::<gncBindingLanguage>(GNCBinding::VT_LANGUAGE, LANGUAGE, gncBindingLanguage::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_PATH(&mut self, SOURCE_PATH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBinding::VT_SOURCE_PATH, SOURCE_PATH);
+    }
+
+    #[inline]
+    pub fn add_FUNCTION_NAME(&mut self, FUNCTION_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBinding::VT_FUNCTION_NAME, FUNCTION_NAME);
+    }
+
+    #[inline]
+    pub fn add_SAMPLE_EVERY_STEPS(&mut self, SAMPLE_EVERY_STEPS: u32) {
+        self.fbb_.push_slot::<u32>(GNCBinding::VT_SAMPLE_EVERY_STEPS, SAMPLE_EVERY_STEPS, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBindingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GNCBindingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GNCBinding<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GNCBinding<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GNCBinding");
+        ds.field("BINDING_ID", &self.BINDING_ID());
+        ds.field("ROLE", &self.ROLE());
+        ds.field("ENABLED", &self.ENABLED());
+        ds.field("LANGUAGE", &self.LANGUAGE());
+        ds.field("SOURCE_PATH", &self.SOURCE_PATH());
+        ds.field("FUNCTION_NAME", &self.FUNCTION_NAME());
+        ds.field("SAMPLE_EVERY_STEPS", &self.SAMPLE_EVERY_STEPS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GNCBindingT {
+    pub BINDING_ID: Option<alloc::string::String>,
+    pub ROLE: gncBindingRole,
+    pub ENABLED: bool,
+    pub LANGUAGE: gncBindingLanguage,
+    pub SOURCE_PATH: Option<alloc::string::String>,
+    pub FUNCTION_NAME: Option<alloc::string::String>,
+    pub SAMPLE_EVERY_STEPS: u32,
+}
+
+impl Default for GNCBindingT {
+    fn default() -> Self {
+        Self {
+            BINDING_ID: None,
+            ROLE: gncBindingRole::UNSPECIFIED,
+            ENABLED: true,
+            LANGUAGE: gncBindingLanguage::UNSPECIFIED,
+            SOURCE_PATH: None,
+            FUNCTION_NAME: None,
+            SAMPLE_EVERY_STEPS: 0,
+        }
+    }
+}
+
+impl GNCBindingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GNCBinding<'b>> {
+        let BINDING_ID = self.BINDING_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROLE = self.ROLE;
+        let ENABLED = self.ENABLED;
+        let LANGUAGE = self.LANGUAGE;
+        let SOURCE_PATH = self.SOURCE_PATH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FUNCTION_NAME = self.FUNCTION_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SAMPLE_EVERY_STEPS = self.SAMPLE_EVERY_STEPS;
+        GNCBinding::create(_fbb, &GNCBindingArgs{
+            BINDING_ID,
+            ROLE,
+            ENABLED,
+            LANGUAGE,
+            SOURCE_PATH,
+            FUNCTION_NAME,
+            SAMPLE_EVERY_STEPS,
+        })
+    }
+}
+
+pub enum GNCBindingLoadOffset {}
+
+/// Latest external contribution at the accepted state. For a discrete
+/// assignment, carry the held result and its original sample step forward.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GNCBindingLoad<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GNCBindingLoad<'a> {
+    type Inner = GNCBindingLoad<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GNCBindingLoad<'a> {
+    pub const VT_BINDING_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SAMPLE_STEP: ::flatbuffers::VOffsetT = 6;
+    pub const VT_FORCE_ECI_N: ::flatbuffers::VOffsetT = 8;
+    pub const VT_TORQUE_BODY_NM: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GNCBindingLoad { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GNCBindingLoadArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingLoad<'bldr>> {
+        let mut builder = GNCBindingLoadBuilder::new(_fbb);
+        builder.add_SAMPLE_STEP(args.SAMPLE_STEP);
+        if let Some(x) = args.TORQUE_BODY_NM { builder.add_TORQUE_BODY_NM(x); }
+        if let Some(x) = args.FORCE_ECI_N { builder.add_FORCE_ECI_N(x); }
+        if let Some(x) = args.BINDING_ID { builder.add_BINDING_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GNCBindingLoadT {
+        let BINDING_ID = self.BINDING_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SAMPLE_STEP = self.SAMPLE_STEP();
+        let FORCE_ECI_N = self.FORCE_ECI_N().map(|x| {
+            x.into_iter().collect()
+        });
+        let TORQUE_BODY_NM = self.TORQUE_BODY_NM().map(|x| {
+            x.into_iter().collect()
+        });
+        GNCBindingLoadT {
+            BINDING_ID,
+            SAMPLE_STEP,
+            FORCE_ECI_N,
+            TORQUE_BODY_NM,
+        }
+    }
+
+    #[inline]
+    pub fn BINDING_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingLoad::VT_BINDING_ID, None)}
+    }
+
+    #[inline]
+    pub fn SAMPLE_STEP(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(GNCBindingLoad::VT_SAMPLE_STEP, Some(0)).unwrap()}
+    }
+
+    /// Exactly three finite XYZ components in the propagated inertial frame,
+    /// newtons. Absent for a torque-only assignment.
+    #[inline]
+    pub fn FORCE_ECI_N(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(GNCBindingLoad::VT_FORCE_ECI_N, None)}
+    }
+
+    /// Exactly three finite XYZ components in the spacecraft body frame,
+    /// newton metres. Absent for a force-only assignment.
+    #[inline]
+    pub fn TORQUE_BODY_NM(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(GNCBindingLoad::VT_TORQUE_BODY_NM, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GNCBindingLoad<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BINDING_ID", Self::VT_BINDING_ID, false)?
+            .visit_field::<u64>("SAMPLE_STEP", Self::VT_SAMPLE_STEP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("FORCE_ECI_N", Self::VT_FORCE_ECI_N, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("TORQUE_BODY_NM", Self::VT_TORQUE_BODY_NM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GNCBindingLoadArgs<'a> {
+    pub BINDING_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SAMPLE_STEP: u64,
+    pub FORCE_ECI_N: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub TORQUE_BODY_NM: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+}
+
+impl<'a> Default for GNCBindingLoadArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GNCBindingLoadArgs {
+            BINDING_ID: None,
+            SAMPLE_STEP: 0,
+            FORCE_ECI_N: None,
+            TORQUE_BODY_NM: None,
+        }
+    }
+}
+
+pub struct GNCBindingLoadBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBindingLoadBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BINDING_ID(&mut self, BINDING_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingLoad::VT_BINDING_ID, BINDING_ID);
+    }
+
+    #[inline]
+    pub fn add_SAMPLE_STEP(&mut self, SAMPLE_STEP: u64) {
+        self.fbb_.push_slot::<u64>(GNCBindingLoad::VT_SAMPLE_STEP, SAMPLE_STEP, 0);
+    }
+
+    #[inline]
+    pub fn add_FORCE_ECI_N(&mut self, FORCE_ECI_N: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingLoad::VT_FORCE_ECI_N, FORCE_ECI_N);
+    }
+
+    #[inline]
+    pub fn add_TORQUE_BODY_NM(&mut self, TORQUE_BODY_NM: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingLoad::VT_TORQUE_BODY_NM, TORQUE_BODY_NM);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBindingLoadBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GNCBindingLoadBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GNCBindingLoad<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GNCBindingLoad<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GNCBindingLoad");
+        ds.field("BINDING_ID", &self.BINDING_ID());
+        ds.field("SAMPLE_STEP", &self.SAMPLE_STEP());
+        ds.field("FORCE_ECI_N", &self.FORCE_ECI_N());
+        ds.field("TORQUE_BODY_NM", &self.TORQUE_BODY_NM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GNCBindingLoadT {
+    pub BINDING_ID: Option<alloc::string::String>,
+    pub SAMPLE_STEP: u64,
+    pub FORCE_ECI_N: Option<alloc::vec::Vec<f64>>,
+    pub TORQUE_BODY_NM: Option<alloc::vec::Vec<f64>>,
+}
+
+impl Default for GNCBindingLoadT {
+    fn default() -> Self {
+        Self {
+            BINDING_ID: None,
+            SAMPLE_STEP: 0,
+            FORCE_ECI_N: None,
+            TORQUE_BODY_NM: None,
+        }
+    }
+}
+
+impl GNCBindingLoadT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingLoad<'b>> {
+        let BINDING_ID = self.BINDING_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SAMPLE_STEP = self.SAMPLE_STEP;
+        let FORCE_ECI_N = self.FORCE_ECI_N.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let TORQUE_BODY_NM = self.TORQUE_BODY_NM.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        GNCBindingLoad::create(_fbb, &GNCBindingLoadArgs{
+            BINDING_ID,
+            SAMPLE_STEP,
+            FORCE_ECI_N,
+            TORQUE_BODY_NM,
+        })
+    }
+}
+
+pub enum GNCBindingLogOffset {}
+
+/// One emitted message. Attribution is retained even when hidden on display.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GNCBindingLog<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GNCBindingLog<'a> {
+    type Inner = GNCBindingLog<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GNCBindingLog<'a> {
+    pub const VT_BINDING_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ELAPSED_S: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MESSAGE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SHOW_BINDING: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SHOW_TIME: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GNCBindingLog { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GNCBindingLogArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingLog<'bldr>> {
+        let mut builder = GNCBindingLogBuilder::new(_fbb);
+        builder.add_ELAPSED_S(args.ELAPSED_S);
+        if let Some(x) = args.MESSAGE { builder.add_MESSAGE(x); }
+        if let Some(x) = args.BINDING_ID { builder.add_BINDING_ID(x); }
+        builder.add_SHOW_TIME(args.SHOW_TIME);
+        builder.add_SHOW_BINDING(args.SHOW_BINDING);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GNCBindingLogT {
+        let BINDING_ID = self.BINDING_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ELAPSED_S = self.ELAPSED_S();
+        let MESSAGE = self.MESSAGE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SHOW_BINDING = self.SHOW_BINDING();
+        let SHOW_TIME = self.SHOW_TIME();
+        GNCBindingLogT {
+            BINDING_ID,
+            ELAPSED_S,
+            MESSAGE,
+            SHOW_BINDING,
+            SHOW_TIME,
+        }
+    }
+
+    #[inline]
+    pub fn BINDING_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingLog::VT_BINDING_ID, None)}
+    }
+
+    #[inline]
+    pub fn ELAPSED_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GNCBindingLog::VT_ELAPSED_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MESSAGE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingLog::VT_MESSAGE, None)}
+    }
+
+    #[inline]
+    pub fn SHOW_BINDING(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GNCBindingLog::VT_SHOW_BINDING, Some(true)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SHOW_TIME(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GNCBindingLog::VT_SHOW_TIME, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GNCBindingLog<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BINDING_ID", Self::VT_BINDING_ID, false)?
+            .visit_field::<f64>("ELAPSED_S", Self::VT_ELAPSED_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MESSAGE", Self::VT_MESSAGE, false)?
+            .visit_field::<bool>("SHOW_BINDING", Self::VT_SHOW_BINDING, false)?
+            .visit_field::<bool>("SHOW_TIME", Self::VT_SHOW_TIME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GNCBindingLogArgs<'a> {
+    pub BINDING_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ELAPSED_S: f64,
+    pub MESSAGE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SHOW_BINDING: bool,
+    pub SHOW_TIME: bool,
+}
+
+impl<'a> Default for GNCBindingLogArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GNCBindingLogArgs {
+            BINDING_ID: None,
+            ELAPSED_S: 0.0,
+            MESSAGE: None,
+            SHOW_BINDING: true,
+            SHOW_TIME: true,
+        }
+    }
+}
+
+pub struct GNCBindingLogBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBindingLogBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BINDING_ID(&mut self, BINDING_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingLog::VT_BINDING_ID, BINDING_ID);
+    }
+
+    #[inline]
+    pub fn add_ELAPSED_S(&mut self, ELAPSED_S: f64) {
+        self.fbb_.push_slot::<f64>(GNCBindingLog::VT_ELAPSED_S, ELAPSED_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MESSAGE(&mut self, MESSAGE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingLog::VT_MESSAGE, MESSAGE);
+    }
+
+    #[inline]
+    pub fn add_SHOW_BINDING(&mut self, SHOW_BINDING: bool) {
+        self.fbb_.push_slot::<bool>(GNCBindingLog::VT_SHOW_BINDING, SHOW_BINDING, true);
+    }
+
+    #[inline]
+    pub fn add_SHOW_TIME(&mut self, SHOW_TIME: bool) {
+        self.fbb_.push_slot::<bool>(GNCBindingLog::VT_SHOW_TIME, SHOW_TIME, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBindingLogBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GNCBindingLogBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GNCBindingLog<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GNCBindingLog<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GNCBindingLog");
+        ds.field("BINDING_ID", &self.BINDING_ID());
+        ds.field("ELAPSED_S", &self.ELAPSED_S());
+        ds.field("MESSAGE", &self.MESSAGE());
+        ds.field("SHOW_BINDING", &self.SHOW_BINDING());
+        ds.field("SHOW_TIME", &self.SHOW_TIME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GNCBindingLogT {
+    pub BINDING_ID: Option<alloc::string::String>,
+    pub ELAPSED_S: f64,
+    pub MESSAGE: Option<alloc::string::String>,
+    pub SHOW_BINDING: bool,
+    pub SHOW_TIME: bool,
+}
+
+impl Default for GNCBindingLogT {
+    fn default() -> Self {
+        Self {
+            BINDING_ID: None,
+            ELAPSED_S: 0.0,
+            MESSAGE: None,
+            SHOW_BINDING: true,
+            SHOW_TIME: true,
+        }
+    }
+}
+
+impl GNCBindingLogT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingLog<'b>> {
+        let BINDING_ID = self.BINDING_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ELAPSED_S = self.ELAPSED_S;
+        let MESSAGE = self.MESSAGE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SHOW_BINDING = self.SHOW_BINDING;
+        let SHOW_TIME = self.SHOW_TIME;
+        GNCBindingLog::create(_fbb, &GNCBindingLogArgs{
+            BINDING_ID,
+            ELAPSED_S,
+            MESSAGE,
+            SHOW_BINDING,
+            SHOW_TIME,
+        })
+    }
+}
+
+pub enum GNCBindingPlotOffset {}
+
+/// A generated figure. Opening it is a presentation preference.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GNCBindingPlot<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GNCBindingPlot<'a> {
+    type Inner = GNCBindingPlot<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GNCBindingPlot<'a> {
+    pub const VT_BINDING_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FILE_PATH: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OPEN_ON_SAVE: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GNCBindingPlot { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GNCBindingPlotArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingPlot<'bldr>> {
+        let mut builder = GNCBindingPlotBuilder::new(_fbb);
+        if let Some(x) = args.FILE_PATH { builder.add_FILE_PATH(x); }
+        if let Some(x) = args.BINDING_ID { builder.add_BINDING_ID(x); }
+        builder.add_OPEN_ON_SAVE(args.OPEN_ON_SAVE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GNCBindingPlotT {
+        let BINDING_ID = self.BINDING_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FILE_PATH = self.FILE_PATH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPEN_ON_SAVE = self.OPEN_ON_SAVE();
+        GNCBindingPlotT {
+            BINDING_ID,
+            FILE_PATH,
+            OPEN_ON_SAVE,
+        }
+    }
+
+    #[inline]
+    pub fn BINDING_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingPlot::VT_BINDING_ID, None)}
+    }
+
+    /// Logical PATH of the output $FIL carrying the image bytes.
+    #[inline]
+    pub fn FILE_PATH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingPlot::VT_FILE_PATH, None)}
+    }
+
+    #[inline]
+    pub fn OPEN_ON_SAVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GNCBindingPlot::VT_OPEN_ON_SAVE, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GNCBindingPlot<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BINDING_ID", Self::VT_BINDING_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILE_PATH", Self::VT_FILE_PATH, false)?
+            .visit_field::<bool>("OPEN_ON_SAVE", Self::VT_OPEN_ON_SAVE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GNCBindingPlotArgs<'a> {
+    pub BINDING_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FILE_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPEN_ON_SAVE: bool,
+}
+
+impl<'a> Default for GNCBindingPlotArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GNCBindingPlotArgs {
+            BINDING_ID: None,
+            FILE_PATH: None,
+            OPEN_ON_SAVE: true,
+        }
+    }
+}
+
+pub struct GNCBindingPlotBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBindingPlotBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BINDING_ID(&mut self, BINDING_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingPlot::VT_BINDING_ID, BINDING_ID);
+    }
+
+    #[inline]
+    pub fn add_FILE_PATH(&mut self, FILE_PATH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingPlot::VT_FILE_PATH, FILE_PATH);
+    }
+
+    #[inline]
+    pub fn add_OPEN_ON_SAVE(&mut self, OPEN_ON_SAVE: bool) {
+        self.fbb_.push_slot::<bool>(GNCBindingPlot::VT_OPEN_ON_SAVE, OPEN_ON_SAVE, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBindingPlotBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GNCBindingPlotBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GNCBindingPlot<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GNCBindingPlot<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GNCBindingPlot");
+        ds.field("BINDING_ID", &self.BINDING_ID());
+        ds.field("FILE_PATH", &self.FILE_PATH());
+        ds.field("OPEN_ON_SAVE", &self.OPEN_ON_SAVE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GNCBindingPlotT {
+    pub BINDING_ID: Option<alloc::string::String>,
+    pub FILE_PATH: Option<alloc::string::String>,
+    pub OPEN_ON_SAVE: bool,
+}
+
+impl Default for GNCBindingPlotT {
+    fn default() -> Self {
+        Self {
+            BINDING_ID: None,
+            FILE_PATH: None,
+            OPEN_ON_SAVE: true,
+        }
+    }
+}
+
+impl GNCBindingPlotT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingPlot<'b>> {
+        let BINDING_ID = self.BINDING_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FILE_PATH = self.FILE_PATH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPEN_ON_SAVE = self.OPEN_ON_SAVE;
+        GNCBindingPlot::create(_fbb, &GNCBindingPlotArgs{
+            BINDING_ID,
+            FILE_PATH,
+            OPEN_ON_SAVE,
+        })
+    }
+}
+
+pub enum GNCBindingContextOffset {}
+
+/// Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+/// (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+/// objects do not cross this boundary. Named scalar, vector and matrix histories
+/// are $PCE samples shared by the bindings of this spacecraft in this run.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GNCBindingContext<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GNCBindingContext<'a> {
+    type Inner = GNCBindingContext<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GNCBindingContext<'a> {
+    pub const VT_RUN_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PHASE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STEP_S: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_STEP_INDEX: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BINDINGS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LOADS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_LOG_ENTRIES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PLOTS: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GNCBindingContext { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GNCBindingContextArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingContext<'bldr>> {
+        let mut builder = GNCBindingContextBuilder::new(_fbb);
+        builder.add_STEP_INDEX(args.STEP_INDEX);
+        builder.add_DURATION_S(args.DURATION_S);
+        builder.add_STEP_S(args.STEP_S);
+        if let Some(x) = args.PLOTS { builder.add_PLOTS(x); }
+        if let Some(x) = args.LOG_ENTRIES { builder.add_LOG_ENTRIES(x); }
+        if let Some(x) = args.LOADS { builder.add_LOADS(x); }
+        if let Some(x) = args.BINDINGS { builder.add_BINDINGS(x); }
+        if let Some(x) = args.RUN_ID { builder.add_RUN_ID(x); }
+        builder.add_PHASE(args.PHASE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GNCBindingContextT {
+        let RUN_ID = self.RUN_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PHASE = self.PHASE();
+        let STEP_S = self.STEP_S();
+        let DURATION_S = self.DURATION_S();
+        let STEP_INDEX = self.STEP_INDEX();
+        let BINDINGS = self.BINDINGS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let LOADS = self.LOADS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let LOG_ENTRIES = self.LOG_ENTRIES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PLOTS = self.PLOTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        GNCBindingContextT {
+            RUN_ID,
+            PHASE,
+            STEP_S,
+            DURATION_S,
+            STEP_INDEX,
+            BINDINGS,
+            LOADS,
+            LOG_ENTRIES,
+            PLOTS,
+        }
+    }
+
+    /// Required on execution records. A saved CONFIG may omit run identity.
+    #[inline]
+    pub fn RUN_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNCBindingContext::VT_RUN_ID, None)}
+    }
+
+    #[inline]
+    pub fn PHASE(&self) -> gncBindingPhase {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gncBindingPhase>(GNCBindingContext::VT_PHASE, Some(gncBindingPhase::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Configured integration interval in seconds, positive even for a
+    /// zero-duration invocation at the initial or final state.
+    #[inline]
+    pub fn STEP_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GNCBindingContext::VT_STEP_S, Some(0.0)).unwrap()}
+    }
+
+    /// Configured total simulation duration in seconds.
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GNCBindingContext::VT_DURATION_S, Some(0.0)).unwrap()}
+    }
+
+    /// Number of accepted integration steps since the initial state.
+    #[inline]
+    pub fn STEP_INDEX(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(GNCBindingContext::VT_STEP_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Ordered assignments. Disabled entries retain their settings.
+    #[inline]
+    pub fn BINDINGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBinding<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBinding>>>>(GNCBindingContext::VT_BINDINGS, None)}
+    }
+
+    #[inline]
+    pub fn LOADS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLoad<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLoad>>>>(GNCBindingContext::VT_LOADS, None)}
+    }
+
+    /// Output events in emission order for this invocation. Only accepted
+    /// states produce records, log entries or figures.
+    #[inline]
+    pub fn LOG_ENTRIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLog<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLog>>>>(GNCBindingContext::VT_LOG_ENTRIES, None)}
+    }
+
+    #[inline]
+    pub fn PLOTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingPlot<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingPlot>>>>(GNCBindingContext::VT_PLOTS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GNCBindingContext<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RUN_ID", Self::VT_RUN_ID, false)?
+            .visit_field::<gncBindingPhase>("PHASE", Self::VT_PHASE, false)?
+            .visit_field::<f64>("STEP_S", Self::VT_STEP_S, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .visit_field::<u64>("STEP_INDEX", Self::VT_STEP_INDEX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCBinding>>>>("BINDINGS", Self::VT_BINDINGS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCBindingLoad>>>>("LOADS", Self::VT_LOADS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCBindingLog>>>>("LOG_ENTRIES", Self::VT_LOG_ENTRIES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCBindingPlot>>>>("PLOTS", Self::VT_PLOTS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GNCBindingContextArgs<'a> {
+    pub RUN_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PHASE: gncBindingPhase,
+    pub STEP_S: f64,
+    pub DURATION_S: f64,
+    pub STEP_INDEX: u64,
+    pub BINDINGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBinding<'a>>>>>,
+    pub LOADS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLoad<'a>>>>>,
+    pub LOG_ENTRIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingLog<'a>>>>>,
+    pub PLOTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCBindingPlot<'a>>>>>,
+}
+
+impl<'a> Default for GNCBindingContextArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GNCBindingContextArgs {
+            RUN_ID: None,
+            PHASE: gncBindingPhase::UNSPECIFIED,
+            STEP_S: 0.0,
+            DURATION_S: 0.0,
+            STEP_INDEX: 0,
+            BINDINGS: None,
+            LOADS: None,
+            LOG_ENTRIES: None,
+            PLOTS: None,
+        }
+    }
+}
+
+pub struct GNCBindingContextBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBindingContextBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_RUN_ID(&mut self, RUN_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingContext::VT_RUN_ID, RUN_ID);
+    }
+
+    #[inline]
+    pub fn add_PHASE(&mut self, PHASE: gncBindingPhase) {
+        self.fbb_.push_slot::<gncBindingPhase>(GNCBindingContext::VT_PHASE, PHASE, gncBindingPhase::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_STEP_S(&mut self, STEP_S: f64) {
+        self.fbb_.push_slot::<f64>(GNCBindingContext::VT_STEP_S, STEP_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(GNCBindingContext::VT_DURATION_S, DURATION_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_STEP_INDEX(&mut self, STEP_INDEX: u64) {
+        self.fbb_.push_slot::<u64>(GNCBindingContext::VT_STEP_INDEX, STEP_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_BINDINGS(&mut self, BINDINGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GNCBinding<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingContext::VT_BINDINGS, BINDINGS);
+    }
+
+    #[inline]
+    pub fn add_LOADS(&mut self, LOADS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GNCBindingLoad<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingContext::VT_LOADS, LOADS);
+    }
+
+    #[inline]
+    pub fn add_LOG_ENTRIES(&mut self, LOG_ENTRIES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GNCBindingLog<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingContext::VT_LOG_ENTRIES, LOG_ENTRIES);
+    }
+
+    #[inline]
+    pub fn add_PLOTS(&mut self, PLOTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GNCBindingPlot<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNCBindingContext::VT_PLOTS, PLOTS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBindingContextBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GNCBindingContextBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GNCBindingContext<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GNCBindingContext<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GNCBindingContext");
+        ds.field("RUN_ID", &self.RUN_ID());
+        ds.field("PHASE", &self.PHASE());
+        ds.field("STEP_S", &self.STEP_S());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.field("STEP_INDEX", &self.STEP_INDEX());
+        ds.field("BINDINGS", &self.BINDINGS());
+        ds.field("LOADS", &self.LOADS());
+        ds.field("LOG_ENTRIES", &self.LOG_ENTRIES());
+        ds.field("PLOTS", &self.PLOTS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GNCBindingContextT {
+    pub RUN_ID: Option<alloc::string::String>,
+    pub PHASE: gncBindingPhase,
+    pub STEP_S: f64,
+    pub DURATION_S: f64,
+    pub STEP_INDEX: u64,
+    pub BINDINGS: Option<alloc::vec::Vec<GNCBindingT>>,
+    pub LOADS: Option<alloc::vec::Vec<GNCBindingLoadT>>,
+    pub LOG_ENTRIES: Option<alloc::vec::Vec<GNCBindingLogT>>,
+    pub PLOTS: Option<alloc::vec::Vec<GNCBindingPlotT>>,
+}
+
+impl Default for GNCBindingContextT {
+    fn default() -> Self {
+        Self {
+            RUN_ID: None,
+            PHASE: gncBindingPhase::UNSPECIFIED,
+            STEP_S: 0.0,
+            DURATION_S: 0.0,
+            STEP_INDEX: 0,
+            BINDINGS: None,
+            LOADS: None,
+            LOG_ENTRIES: None,
+            PLOTS: None,
+        }
+    }
+}
+
+impl GNCBindingContextT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GNCBindingContext<'b>> {
+        let RUN_ID = self.RUN_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PHASE = self.PHASE;
+        let STEP_S = self.STEP_S;
+        let DURATION_S = self.DURATION_S;
+        let STEP_INDEX = self.STEP_INDEX;
+        let BINDINGS = self.BINDINGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let LOADS = self.LOADS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let LOG_ENTRIES = self.LOG_ENTRIES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PLOTS = self.PLOTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        GNCBindingContext::create(_fbb, &GNCBindingContextArgs{
+            RUN_ID,
+            PHASE,
+            STEP_S,
+            DURATION_S,
+            STEP_INDEX,
+            BINDINGS,
+            LOADS,
+            LOG_ENTRIES,
+            PLOTS,
+        })
+    }
+}
+
 pub enum GNCOffset {}
 
 /// Closed-Loop GNC Boundary record.
@@ -1555,6 +3220,7 @@ impl<'a> GNC<'a> {
     pub const VT_TRANSITIONS: ::flatbuffers::VOffsetT = 58;
     pub const VT_SAFETY_EVIDENCE: ::flatbuffers::VOffsetT = 60;
     pub const VT_CHECKPOINT_BYTES: ::flatbuffers::VOffsetT = 62;
+    pub const VT_BINDING_CONTEXT: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1579,6 +3245,7 @@ impl<'a> GNC<'a> {
         builder.add_THRUST_ALIGN_TOL_RAD(args.THRUST_ALIGN_TOL_RAD);
         builder.add_DT_S(args.DT_S);
         builder.add_INVOCATION_TIME_NS(args.INVOCATION_TIME_NS);
+        if let Some(x) = args.BINDING_CONTEXT { builder.add_BINDING_CONTEXT(x); }
         if let Some(x) = args.CHECKPOINT_BYTES { builder.add_CHECKPOINT_BYTES(x); }
         if let Some(x) = args.SAFETY_EVIDENCE { builder.add_SAFETY_EVIDENCE(x); }
         if let Some(x) = args.TRANSITIONS { builder.add_TRANSITIONS(x); }
@@ -1655,6 +3322,9 @@ impl<'a> GNC<'a> {
         let CHECKPOINT_BYTES = self.CHECKPOINT_BYTES().map(|x| {
             x.into_iter().collect()
         });
+        let BINDING_CONTEXT = self.BINDING_CONTEXT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         GNCT {
             INVOCATION_ID,
             OBJECT_ID,
@@ -1686,6 +3356,7 @@ impl<'a> GNC<'a> {
             TRANSITIONS,
             SAFETY_EVIDENCE,
             CHECKPOINT_BYTES,
+            BINDING_CONTEXT,
         }
     }
 
@@ -1928,6 +3599,15 @@ impl<'a> GNC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(GNC::VT_CHECKPOINT_BYTES, None)}
     }
+
+    /// Optional external simulation bindings. Absent when none are configured.
+    #[inline]
+    pub fn BINDING_CONTEXT(&self) -> Option<GNCBindingContext<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<GNCBindingContext>>(GNC::VT_BINDING_CONTEXT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GNC<'_> {
@@ -1966,6 +3646,7 @@ impl ::flatbuffers::Verifiable for GNC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCModeTransition>>>>("TRANSITIONS", Self::VT_TRANSITIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCSafetyEvidence>>>>("SAFETY_EVIDENCE", Self::VT_SAFETY_EVIDENCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CHECKPOINT_BYTES", Self::VT_CHECKPOINT_BYTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<GNCBindingContext>>("BINDING_CONTEXT", Self::VT_BINDING_CONTEXT, false)?
             .finish();
         Ok(())
     }
@@ -2002,6 +3683,7 @@ pub struct GNCArgs<'a> {
     pub TRANSITIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCModeTransition<'a>>>>>,
     pub SAFETY_EVIDENCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCSafetyEvidence<'a>>>>>,
     pub CHECKPOINT_BYTES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub BINDING_CONTEXT: Option<::flatbuffers::WIPOffset<GNCBindingContext<'a>>>,
 }
 
 impl<'a> Default for GNCArgs<'a> {
@@ -2038,6 +3720,7 @@ impl<'a> Default for GNCArgs<'a> {
             TRANSITIONS: None,
             SAFETY_EVIDENCE: None,
             CHECKPOINT_BYTES: None,
+            BINDING_CONTEXT: None,
         }
     }
 }
@@ -2199,6 +3882,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_BINDING_CONTEXT(&mut self, BINDING_CONTEXT: ::flatbuffers::WIPOffset<GNCBindingContext<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<GNCBindingContext>>(GNC::VT_BINDING_CONTEXT, BINDING_CONTEXT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GNCBuilder {
@@ -2247,6 +3935,7 @@ impl ::core::fmt::Debug for GNC<'_> {
         ds.field("TRANSITIONS", &self.TRANSITIONS());
         ds.field("SAFETY_EVIDENCE", &self.SAFETY_EVIDENCE());
         ds.field("CHECKPOINT_BYTES", &self.CHECKPOINT_BYTES());
+        ds.field("BINDING_CONTEXT", &self.BINDING_CONTEXT());
         ds.finish()
     }
 }
@@ -2284,6 +3973,7 @@ pub struct GNCT {
     pub TRANSITIONS: Option<alloc::vec::Vec<GNCModeTransitionT>>,
     pub SAFETY_EVIDENCE: Option<alloc::vec::Vec<GNCSafetyEvidenceT>>,
     pub CHECKPOINT_BYTES: Option<alloc::vec::Vec<u8>>,
+    pub BINDING_CONTEXT: Option<alloc::boxed::Box<GNCBindingContextT>>,
 }
 
 impl Default for GNCT {
@@ -2319,6 +4009,7 @@ impl Default for GNCT {
             TRANSITIONS: None,
             SAFETY_EVIDENCE: None,
             CHECKPOINT_BYTES: None,
+            BINDING_CONTEXT: None,
         }
     }
 }
@@ -2382,6 +4073,9 @@ impl GNCT {
         let CHECKPOINT_BYTES = self.CHECKPOINT_BYTES.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let BINDING_CONTEXT = self.BINDING_CONTEXT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         GNC::create(_fbb, &GNCArgs{
             INVOCATION_ID,
             OBJECT_ID,
@@ -2413,6 +4107,7 @@ impl GNCT {
             TRANSITIONS,
             SAFETY_EVIDENCE,
             CHECKPOINT_BYTES,
+            BINDING_CONTEXT,
         })
     }
 }

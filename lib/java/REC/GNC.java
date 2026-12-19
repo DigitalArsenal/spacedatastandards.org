@@ -91,6 +91,11 @@ public final class GNC extends com.google.flatbuffers.Table {
   public ByteVector checkpointBytesVector(ByteVector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer CHECKPOINT_BYTESAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
   public ByteBuffer CHECKPOINT_BYTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * Optional external simulation bindings. Absent when none are configured.
+   */
+  public GNCBindingContext BINDING_CONTEXT() { return BINDING_CONTEXT(new GNCBindingContext()); }
+  public GNCBindingContext BINDING_CONTEXT(GNCBindingContext obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createGNC(FlatBufferBuilder builder,
       int INVOCATION_IDOffset,
@@ -122,8 +127,9 @@ public final class GNC extends com.google.flatbuffers.Table {
       int MODE_RULESOffset,
       int TRANSITIONSOffset,
       int SAFETY_EVIDENCEOffset,
-      int CHECKPOINT_BYTESOffset) {
-    builder.startTable(30);
+      int CHECKPOINT_BYTESOffset,
+      int BINDING_CONTEXTOffset) {
+    builder.startTable(31);
     GNC.addCmdTorqueBodyZNm(builder, CMD_TORQUE_BODY_Z_NM);
     GNC.addCmdTorqueBodyYNm(builder, CMD_TORQUE_BODY_Y_NM);
     GNC.addCmdTorqueBodyXNm(builder, CMD_TORQUE_BODY_X_NM);
@@ -136,6 +142,7 @@ public final class GNC extends com.google.flatbuffers.Table {
     GNC.addThrustAlignTolRad(builder, THRUST_ALIGN_TOL_RAD);
     GNC.addDtS(builder, DT_S);
     GNC.addInvocationTimeNs(builder, INVOCATION_TIME_NS);
+    GNC.addBindingContext(builder, BINDING_CONTEXTOffset);
     GNC.addCheckpointBytes(builder, CHECKPOINT_BYTESOffset);
     GNC.addSafetyEvidence(builder, SAFETY_EVIDENCEOffset);
     GNC.addTransitions(builder, TRANSITIONSOffset);
@@ -157,7 +164,7 @@ public final class GNC extends com.google.flatbuffers.Table {
     return GNC.endGNC(builder);
   }
 
-  public static void startGNC(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startGNC(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addInvocationId(FlatBufferBuilder builder, int INVOCATION_IDOffset) { builder.addOffset(0, INVOCATION_IDOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addStackId(FlatBufferBuilder builder, int STACK_IDOffset) { builder.addOffset(2, STACK_IDOffset, 0); }
@@ -197,6 +204,7 @@ public final class GNC extends com.google.flatbuffers.Table {
   public static int createCheckpointBytesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createCheckpointBytesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCheckpointBytesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addBindingContext(FlatBufferBuilder builder, int BINDING_CONTEXTOffset) { builder.addOffset(30, BINDING_CONTEXTOffset, 0); }
   public static int endGNC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

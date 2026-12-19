@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { GNCBindingContext, GNCBindingContextT } from './GNCBindingContext.js';
 import { GNCModeRule, GNCModeRuleT } from './GNCModeRule.js';
 import { GNCModeTransition, GNCModeTransitionT } from './GNCModeTransition.js';
 import { GNCSafetyEvidence, GNCSafetyEvidenceT } from './GNCSafetyEvidence.js';
@@ -229,8 +230,16 @@ checkpointBytesArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Optional external simulation bindings. Absent when none are configured.
+ */
+BINDING_CONTEXT(obj?:GNCBindingContext):GNCBindingContext|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new GNCBindingContext()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startGNC(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(31);
 }
 
 static addInvocationId(builder:flatbuffers.Builder, INVOCATION_IDOffset:flatbuffers.Offset) {
@@ -401,6 +410,10 @@ static startCheckpointBytesVector(builder:flatbuffers.Builder, numElems:number) 
   builder.startVector(1, numElems, 1);
 }
 
+static addBindingContext(builder:flatbuffers.Builder, BINDING_CONTEXTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, BINDING_CONTEXTOffset, 0);
+}
+
 static endGNC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -414,40 +427,6 @@ static finishSizePrefixedGNCBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GNC', true);
 }
 
-static createGNC(builder:flatbuffers.Builder, INVOCATION_IDOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, STACK_IDOffset:flatbuffers.Offset, PROFILE_IDOffset:flatbuffers.Offset, ENVELOPE_KIND:gncEnvelopeKind, ATTITUDE_LAW:gncAttitudeLaw, POINTING_REF:gncPointingReference, GATE_STATUS:gncGateStatus, ACTIVE_MODEOffset:flatbuffers.Offset, INVOCATION_TIME_NS:bigint, DT_S:number, THRUST_ALIGN_TOL_RAD:number, POINTING_ERROR_RAD:number, FUEL_RESERVE_MIN_KG:number, KEEP_OUT_RADIUS_M:number, BURN_REQUESTED:boolean, BURN_APPLIED:boolean, CMD_ACCEL_ECI_X_M_S2:number, CMD_ACCEL_ECI_Y_M_S2:number, CMD_ACCEL_ECI_Z_M_S2:number, CMD_TORQUE_BODY_X_NM:number, CMD_TORQUE_BODY_Y_NM:number, CMD_TORQUE_BODY_Z_NM:number, STATE_HASH_SHA256Offset:flatbuffers.Offset, ERROR_CODEOffset:flatbuffers.Offset, ERROR_MESSAGEOffset:flatbuffers.Offset, MODE_RULESOffset:flatbuffers.Offset, TRANSITIONSOffset:flatbuffers.Offset, SAFETY_EVIDENCEOffset:flatbuffers.Offset, CHECKPOINT_BYTESOffset:flatbuffers.Offset):flatbuffers.Offset {
-  GNC.startGNC(builder);
-  GNC.addInvocationId(builder, INVOCATION_IDOffset);
-  GNC.addObjectId(builder, OBJECT_IDOffset);
-  GNC.addStackId(builder, STACK_IDOffset);
-  GNC.addProfileId(builder, PROFILE_IDOffset);
-  GNC.addEnvelopeKind(builder, ENVELOPE_KIND);
-  GNC.addAttitudeLaw(builder, ATTITUDE_LAW);
-  GNC.addPointingRef(builder, POINTING_REF);
-  GNC.addGateStatus(builder, GATE_STATUS);
-  GNC.addActiveMode(builder, ACTIVE_MODEOffset);
-  GNC.addInvocationTimeNs(builder, INVOCATION_TIME_NS);
-  GNC.addDtS(builder, DT_S);
-  GNC.addThrustAlignTolRad(builder, THRUST_ALIGN_TOL_RAD);
-  GNC.addPointingErrorRad(builder, POINTING_ERROR_RAD);
-  GNC.addFuelReserveMinKg(builder, FUEL_RESERVE_MIN_KG);
-  GNC.addKeepOutRadiusM(builder, KEEP_OUT_RADIUS_M);
-  GNC.addBurnRequested(builder, BURN_REQUESTED);
-  GNC.addBurnApplied(builder, BURN_APPLIED);
-  GNC.addCmdAccelEciXMS2(builder, CMD_ACCEL_ECI_X_M_S2);
-  GNC.addCmdAccelEciYMS2(builder, CMD_ACCEL_ECI_Y_M_S2);
-  GNC.addCmdAccelEciZMS2(builder, CMD_ACCEL_ECI_Z_M_S2);
-  GNC.addCmdTorqueBodyXNm(builder, CMD_TORQUE_BODY_X_NM);
-  GNC.addCmdTorqueBodyYNm(builder, CMD_TORQUE_BODY_Y_NM);
-  GNC.addCmdTorqueBodyZNm(builder, CMD_TORQUE_BODY_Z_NM);
-  GNC.addStateHashSha256(builder, STATE_HASH_SHA256Offset);
-  GNC.addErrorCode(builder, ERROR_CODEOffset);
-  GNC.addErrorMessage(builder, ERROR_MESSAGEOffset);
-  GNC.addModeRules(builder, MODE_RULESOffset);
-  GNC.addTransitions(builder, TRANSITIONSOffset);
-  GNC.addSafetyEvidence(builder, SAFETY_EVIDENCEOffset);
-  GNC.addCheckpointBytes(builder, CHECKPOINT_BYTESOffset);
-  return GNC.endGNC(builder);
-}
 
 unpack(): GNCT {
   return new GNCT(
@@ -480,7 +459,8 @@ unpack(): GNCT {
     this.bb!.createObjList<GNCModeRule, GNCModeRuleT>(this.MODE_RULES.bind(this), this.modeRulesLength()),
     this.bb!.createObjList<GNCModeTransition, GNCModeTransitionT>(this.TRANSITIONS.bind(this), this.transitionsLength()),
     this.bb!.createObjList<GNCSafetyEvidence, GNCSafetyEvidenceT>(this.SAFETY_EVIDENCE.bind(this), this.safetyEvidenceLength()),
-    this.bb!.createScalarList<number>(this.CHECKPOINT_BYTES.bind(this), this.checkpointBytesLength())
+    this.bb!.createScalarList<number>(this.CHECKPOINT_BYTES.bind(this), this.checkpointBytesLength()),
+    (this.BINDING_CONTEXT() !== null ? this.BINDING_CONTEXT()!.unpack() : null)
   );
 }
 
@@ -516,6 +496,7 @@ unpackTo(_o: GNCT): void {
   _o.TRANSITIONS = this.bb!.createObjList<GNCModeTransition, GNCModeTransitionT>(this.TRANSITIONS.bind(this), this.transitionsLength());
   _o.SAFETY_EVIDENCE = this.bb!.createObjList<GNCSafetyEvidence, GNCSafetyEvidenceT>(this.SAFETY_EVIDENCE.bind(this), this.safetyEvidenceLength());
   _o.CHECKPOINT_BYTES = this.bb!.createScalarList<number>(this.CHECKPOINT_BYTES.bind(this), this.checkpointBytesLength());
+  _o.BINDING_CONTEXT = (this.BINDING_CONTEXT() !== null ? this.BINDING_CONTEXT()!.unpack() : null);
 }
 }
 
@@ -550,7 +531,8 @@ constructor(
   public MODE_RULES: (GNCModeRuleT)[] = [],
   public TRANSITIONS: (GNCModeTransitionT)[] = [],
   public SAFETY_EVIDENCE: (GNCSafetyEvidenceT)[] = [],
-  public CHECKPOINT_BYTES: (number)[] = []
+  public CHECKPOINT_BYTES: (number)[] = [],
+  public BINDING_CONTEXT: GNCBindingContextT|null = null
 ){}
 
 
@@ -567,38 +549,41 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TRANSITIONS = GNC.createTransitionsVector(builder, builder.createObjectOffsetList(this.TRANSITIONS));
   const SAFETY_EVIDENCE = GNC.createSafetyEvidenceVector(builder, builder.createObjectOffsetList(this.SAFETY_EVIDENCE));
   const CHECKPOINT_BYTES = GNC.createCheckpointBytesVector(builder, this.CHECKPOINT_BYTES);
+  const BINDING_CONTEXT = (this.BINDING_CONTEXT !== null ? this.BINDING_CONTEXT!.pack(builder) : 0);
 
-  return GNC.createGNC(builder,
-    INVOCATION_ID,
-    OBJECT_ID,
-    STACK_ID,
-    PROFILE_ID,
-    this.ENVELOPE_KIND,
-    this.ATTITUDE_LAW,
-    this.POINTING_REF,
-    this.GATE_STATUS,
-    ACTIVE_MODE,
-    this.INVOCATION_TIME_NS,
-    this.DT_S,
-    this.THRUST_ALIGN_TOL_RAD,
-    this.POINTING_ERROR_RAD,
-    this.FUEL_RESERVE_MIN_KG,
-    this.KEEP_OUT_RADIUS_M,
-    this.BURN_REQUESTED,
-    this.BURN_APPLIED,
-    this.CMD_ACCEL_ECI_X_M_S2,
-    this.CMD_ACCEL_ECI_Y_M_S2,
-    this.CMD_ACCEL_ECI_Z_M_S2,
-    this.CMD_TORQUE_BODY_X_NM,
-    this.CMD_TORQUE_BODY_Y_NM,
-    this.CMD_TORQUE_BODY_Z_NM,
-    STATE_HASH_SHA256,
-    ERROR_CODE,
-    ERROR_MESSAGE,
-    MODE_RULES,
-    TRANSITIONS,
-    SAFETY_EVIDENCE,
-    CHECKPOINT_BYTES
-  );
+  GNC.startGNC(builder);
+  GNC.addInvocationId(builder, INVOCATION_ID);
+  GNC.addObjectId(builder, OBJECT_ID);
+  GNC.addStackId(builder, STACK_ID);
+  GNC.addProfileId(builder, PROFILE_ID);
+  GNC.addEnvelopeKind(builder, this.ENVELOPE_KIND);
+  GNC.addAttitudeLaw(builder, this.ATTITUDE_LAW);
+  GNC.addPointingRef(builder, this.POINTING_REF);
+  GNC.addGateStatus(builder, this.GATE_STATUS);
+  GNC.addActiveMode(builder, ACTIVE_MODE);
+  GNC.addInvocationTimeNs(builder, this.INVOCATION_TIME_NS);
+  GNC.addDtS(builder, this.DT_S);
+  GNC.addThrustAlignTolRad(builder, this.THRUST_ALIGN_TOL_RAD);
+  GNC.addPointingErrorRad(builder, this.POINTING_ERROR_RAD);
+  GNC.addFuelReserveMinKg(builder, this.FUEL_RESERVE_MIN_KG);
+  GNC.addKeepOutRadiusM(builder, this.KEEP_OUT_RADIUS_M);
+  GNC.addBurnRequested(builder, this.BURN_REQUESTED);
+  GNC.addBurnApplied(builder, this.BURN_APPLIED);
+  GNC.addCmdAccelEciXMS2(builder, this.CMD_ACCEL_ECI_X_M_S2);
+  GNC.addCmdAccelEciYMS2(builder, this.CMD_ACCEL_ECI_Y_M_S2);
+  GNC.addCmdAccelEciZMS2(builder, this.CMD_ACCEL_ECI_Z_M_S2);
+  GNC.addCmdTorqueBodyXNm(builder, this.CMD_TORQUE_BODY_X_NM);
+  GNC.addCmdTorqueBodyYNm(builder, this.CMD_TORQUE_BODY_Y_NM);
+  GNC.addCmdTorqueBodyZNm(builder, this.CMD_TORQUE_BODY_Z_NM);
+  GNC.addStateHashSha256(builder, STATE_HASH_SHA256);
+  GNC.addErrorCode(builder, ERROR_CODE);
+  GNC.addErrorMessage(builder, ERROR_MESSAGE);
+  GNC.addModeRules(builder, MODE_RULES);
+  GNC.addTransitions(builder, TRANSITIONS);
+  GNC.addSafetyEvidence(builder, SAFETY_EVIDENCE);
+  GNC.addCheckpointBytes(builder, CHECKPOINT_BYTES);
+  GNC.addBindingContext(builder, BINDING_CONTEXT);
+
+  return GNC.endGNC(builder);
 }
 }

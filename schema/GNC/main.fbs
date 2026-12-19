@@ -1,5 +1,5 @@
-// Hash: 5c5b08d3ae12037f5ca374f5507c9e140579a914c7db5529a4ab507140850f1c
-// Version: 1.326.0
+// Hash: 8b993ff9aaef2bafc72d44fbe2b5fe616471cff623fbc084c0ecefe5869cd04a
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Closed-Loop Guidance, Navigation and Control Boundary (GNC)
 //
@@ -107,6 +107,108 @@ table GNCModeTransition {
   REASON: string;
 }
 
+/// An assignment on one spacecraft. These are simulation events and loads,
+/// independent of the vehicle's attitude controller and commanded burns.
+enum gncBindingRole : byte {
+  UNSPECIFIED = 0,
+  ON_START = 1,
+  ON_STEP = 2,
+  ON_COMPLETE = 3,
+  EXTERNAL_FORCE = 4,
+  EXTERNAL_TORQUE = 5,
+  EXTERNAL_FORCE_AND_TORQUE = 6
+}
+
+/// The language of the function supplied by the corresponding $FIL.
+enum gncBindingLanguage : byte {
+  UNSPECIFIED = 0,
+  PYTHON_3 = 1
+}
+
+/// Simulation lifecycle at the invocation boundary. Intermediate evaluations
+/// of the equations of motion take place inside ADVANCE.
+enum gncBindingPhase : byte {
+  UNSPECIFIED = 0,
+  /// Invoke ON_START once on the initial state before evaluating loads.
+  INITIAL_STATE = 1,
+  /// Integrate and invoke ON_STEP after each eligible accepted step.
+  ADVANCE = 2,
+  /// Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+  RUN_COMPLETE = 3
+}
+
+table GNCBinding {
+  /// Stable, nonempty identifier unique within the spacecraft.
+  BINDING_ID: string;
+  ROLE: gncBindingRole = UNSPECIFIED;
+  ENABLED: bool = true;
+  LANGUAGE: gncBindingLanguage = UNSPECIFIED;
+  /// Logical PATH of the supplied $FIL containing the source. No host
+  /// filesystem access or permission to execute is implied by this reference.
+  SOURCE_PATH: string;
+  /// The named function in that source. Multiple assignments may share a file.
+  FUNCTION_NAME: string;
+  /// Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+  /// at every completed step. A positive N samples loads at step 0 and every
+  /// Nth accepted step, holding each result until the next sample. ON_STEP
+  /// runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+  SAMPLE_EVERY_STEPS: uint32 = 0;
+}
+
+/// Latest external contribution at the accepted state. For a discrete
+/// assignment, carry the held result and its original sample step forward.
+table GNCBindingLoad {
+  BINDING_ID: string;
+  SAMPLE_STEP: uint64;
+  /// Exactly three finite XYZ components in the propagated inertial frame,
+  /// newtons. Absent for a torque-only assignment.
+  FORCE_ECI_N: [double];
+  /// Exactly three finite XYZ components in the spacecraft body frame,
+  /// newton metres. Absent for a force-only assignment.
+  TORQUE_BODY_NM: [double];
+}
+
+/// One emitted message. Attribution is retained even when hidden on display.
+table GNCBindingLog {
+  BINDING_ID: string;
+  ELAPSED_S: double;
+  MESSAGE: string;
+  SHOW_BINDING: bool = true;
+  SHOW_TIME: bool = true;
+}
+
+/// A generated figure. Opening it is a presentation preference.
+table GNCBindingPlot {
+  BINDING_ID: string;
+  /// Logical PATH of the output $FIL carrying the image bytes.
+  FILE_PATH: string;
+  OPEN_ON_SAVE: bool = true;
+}
+
+/// Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+/// (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+/// objects do not cross this boundary. Named scalar, vector and matrix histories
+/// are $PCE samples shared by the bindings of this spacecraft in this run.
+table GNCBindingContext {
+  /// Required on execution records. A saved CONFIG may omit run identity.
+  RUN_ID: string;
+  PHASE: gncBindingPhase = UNSPECIFIED;
+  /// Configured integration interval in seconds, positive even for a
+  /// zero-duration invocation at the initial or final state.
+  STEP_S: double;
+  /// Configured total simulation duration in seconds.
+  DURATION_S: double;
+  /// Number of accepted integration steps since the initial state.
+  STEP_INDEX: uint64;
+  /// Ordered assignments. Disabled entries retain their settings.
+  BINDINGS: [GNCBinding];
+  LOADS: [GNCBindingLoad];
+  /// Output events in emission order for this invocation. Only accepted
+  /// states produce records, log entries or figures.
+  LOG_ENTRIES: [GNCBindingLog];
+  PLOTS: [GNCBindingPlot];
+}
+
 /// Closed-Loop GNC Boundary record.
 table GNC {
   INVOCATION_ID: string;
@@ -139,6 +241,8 @@ table GNC {
   TRANSITIONS: [GNCModeTransition];
   SAFETY_EVIDENCE: [GNCSafetyEvidence];
   CHECKPOINT_BYTES: [ubyte];
+  /// Optional external simulation bindings. Absent when none are configured.
+  BINDING_CONTEXT: GNCBindingContext;
 }
 
 root_type GNC;

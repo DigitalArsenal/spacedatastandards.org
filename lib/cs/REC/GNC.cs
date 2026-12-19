@@ -107,6 +107,8 @@ public struct GNC : IFlatbufferObject
   public ArraySegment<byte>? GetCHECKPOINT_BYTESBytes() { return __p.__vector_as_arraysegment(62); }
 #endif
   public byte[] GetCHECKPOINT_BYTESArray() { return __p.__vector_as_array<byte>(62); }
+  /// Optional external simulation bindings. Absent when none are configured.
+  public GNCBindingContext? BINDING_CONTEXT { get { int o = __p.__offset(64); return o != 0 ? (GNCBindingContext?)(new GNCBindingContext()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<GNC> CreateGNC(FlatBufferBuilder builder,
       StringOffset INVOCATION_IDOffset = default(StringOffset),
@@ -138,8 +140,9 @@ public struct GNC : IFlatbufferObject
       VectorOffset MODE_RULESOffset = default(VectorOffset),
       VectorOffset TRANSITIONSOffset = default(VectorOffset),
       VectorOffset SAFETY_EVIDENCEOffset = default(VectorOffset),
-      VectorOffset CHECKPOINT_BYTESOffset = default(VectorOffset)) {
-    builder.StartTable(30);
+      VectorOffset CHECKPOINT_BYTESOffset = default(VectorOffset),
+      Offset<GNCBindingContext> BINDING_CONTEXTOffset = default(Offset<GNCBindingContext>)) {
+    builder.StartTable(31);
     GNC.AddCMD_TORQUE_BODY_Z_NM(builder, CMD_TORQUE_BODY_Z_NM);
     GNC.AddCMD_TORQUE_BODY_Y_NM(builder, CMD_TORQUE_BODY_Y_NM);
     GNC.AddCMD_TORQUE_BODY_X_NM(builder, CMD_TORQUE_BODY_X_NM);
@@ -152,6 +155,7 @@ public struct GNC : IFlatbufferObject
     GNC.AddTHRUST_ALIGN_TOL_RAD(builder, THRUST_ALIGN_TOL_RAD);
     GNC.AddDT_S(builder, DT_S);
     GNC.AddINVOCATION_TIME_NS(builder, INVOCATION_TIME_NS);
+    GNC.AddBINDING_CONTEXT(builder, BINDING_CONTEXTOffset);
     GNC.AddCHECKPOINT_BYTES(builder, CHECKPOINT_BYTESOffset);
     GNC.AddSAFETY_EVIDENCE(builder, SAFETY_EVIDENCEOffset);
     GNC.AddTRANSITIONS(builder, TRANSITIONSOffset);
@@ -173,7 +177,7 @@ public struct GNC : IFlatbufferObject
     return GNC.EndGNC(builder);
   }
 
-  public static void StartGNC(FlatBufferBuilder builder) { builder.StartTable(30); }
+  public static void StartGNC(FlatBufferBuilder builder) { builder.StartTable(31); }
   public static void AddINVOCATION_ID(FlatBufferBuilder builder, StringOffset INVOCATION_IDOffset) { builder.AddOffset(0, INVOCATION_IDOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddSTACK_ID(FlatBufferBuilder builder, StringOffset STACK_IDOffset) { builder.AddOffset(2, STACK_IDOffset.Value, 0); }
@@ -224,6 +228,7 @@ public struct GNC : IFlatbufferObject
   public static VectorOffset CreateCHECKPOINT_BYTESVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCHECKPOINT_BYTESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCHECKPOINT_BYTESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddBINDING_CONTEXT(FlatBufferBuilder builder, Offset<GNCBindingContext> BINDING_CONTEXTOffset) { builder.AddOffset(30, BINDING_CONTEXTOffset.Value, 0); }
   public static Offset<GNC> EndGNC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GNC>(o);
@@ -270,6 +275,7 @@ public struct GNC : IFlatbufferObject
     for (var _j = 0; _j < this.SAFETY_EVIDENCELength; ++_j) {_o.SAFETY_EVIDENCE.Add(this.SAFETY_EVIDENCE(_j).HasValue ? this.SAFETY_EVIDENCE(_j).Value.UnPack() : null);}
     _o.CHECKPOINT_BYTES = new List<byte>();
     for (var _j = 0; _j < this.CHECKPOINT_BYTESLength; ++_j) {_o.CHECKPOINT_BYTES.Add(this.CHECKPOINT_BYTES(_j));}
+    _o.BINDING_CONTEXT = this.BINDING_CONTEXT.HasValue ? this.BINDING_CONTEXT.Value.UnPack() : null;
   }
   public static Offset<GNC> Pack(FlatBufferBuilder builder, GNCT _o) {
     if (_o == null) return default(Offset<GNC>);
@@ -304,6 +310,7 @@ public struct GNC : IFlatbufferObject
       var __CHECKPOINT_BYTES = _o.CHECKPOINT_BYTES.ToArray();
       _CHECKPOINT_BYTES = CreateCHECKPOINT_BYTESVector(builder, __CHECKPOINT_BYTES);
     }
+    var _BINDING_CONTEXT = _o.BINDING_CONTEXT == null ? default(Offset<GNCBindingContext>) : GNCBindingContext.Pack(builder, _o.BINDING_CONTEXT);
     return CreateGNC(
       builder,
       _INVOCATION_ID,
@@ -335,7 +342,8 @@ public struct GNC : IFlatbufferObject
       _MODE_RULES,
       _TRANSITIONS,
       _SAFETY_EVIDENCE,
-      _CHECKPOINT_BYTES);
+      _CHECKPOINT_BYTES,
+      _BINDING_CONTEXT);
   }
 }
 
@@ -371,6 +379,7 @@ public class GNCT
   public List<GNCModeTransitionT> TRANSITIONS { get; set; }
   public List<GNCSafetyEvidenceT> SAFETY_EVIDENCE { get; set; }
   public List<byte> CHECKPOINT_BYTES { get; set; }
+  public GNCBindingContextT BINDING_CONTEXT { get; set; }
 
   public GNCT() {
     this.INVOCATION_ID = null;
@@ -403,6 +412,7 @@ public class GNCT
     this.TRANSITIONS = null;
     this.SAFETY_EVIDENCE = null;
     this.CHECKPOINT_BYTES = null;
+    this.BINDING_CONTEXT = null;
   }
   public static GNCT DeserializeFromBinary(byte[] fbBuffer) {
     return GNC.GetRootAsGNC(new ByteBuffer(fbBuffer)).UnPack();
@@ -450,6 +460,7 @@ static public class GNCVerify
       && verifier.VerifyVectorOfTables(tablePos, 58 /*TRANSITIONS*/, GNCModeTransitionVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 60 /*SAFETY_EVIDENCE*/, GNCSafetyEvidenceVerify.Verify, false)
       && verifier.VerifyVectorOfData(tablePos, 62 /*CHECKPOINT_BYTES*/, 1 /*byte*/, false)
+      && verifier.VerifyTable(tablePos, 64 /*BINDING_CONTEXT*/, GNCBindingContextVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
