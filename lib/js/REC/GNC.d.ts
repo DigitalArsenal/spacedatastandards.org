@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { GNCBindingContext, GNCBindingContextT } from './GNCBindingContext.js';
 import { GNCModeRule, GNCModeRuleT } from './GNCModeRule.js';
 import { GNCModeTransition, GNCModeTransitionT } from './GNCModeTransition.js';
 import { GNCSafetyEvidence, GNCSafetyEvidenceT } from './GNCSafetyEvidence.js';
@@ -59,6 +60,10 @@ export declare class GNC implements flatbuffers.IUnpackableObject<GNCT> {
     CHECKPOINT_BYTES(index: number): number | null;
     checkpointBytesLength(): number;
     checkpointBytesArray(): Uint8Array | null;
+    /**
+     * Optional external simulation bindings. Absent when none are configured.
+     */
+    BINDING_CONTEXT(obj?: GNCBindingContext): GNCBindingContext | null;
     static startGNC(builder: flatbuffers.Builder): void;
     static addInvocationId(builder: flatbuffers.Builder, INVOCATION_IDOffset: flatbuffers.Offset): void;
     static addObjectId(builder: flatbuffers.Builder, OBJECT_IDOffset: flatbuffers.Offset): void;
@@ -98,10 +103,10 @@ export declare class GNC implements flatbuffers.IUnpackableObject<GNCT> {
     static addCheckpointBytes(builder: flatbuffers.Builder, CHECKPOINT_BYTESOffset: flatbuffers.Offset): void;
     static createCheckpointBytesVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCheckpointBytesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBindingContext(builder: flatbuffers.Builder, BINDING_CONTEXTOffset: flatbuffers.Offset): void;
     static endGNC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGNCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGNCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createGNC(builder: flatbuffers.Builder, INVOCATION_IDOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, STACK_IDOffset: flatbuffers.Offset, PROFILE_IDOffset: flatbuffers.Offset, ENVELOPE_KIND: gncEnvelopeKind, ATTITUDE_LAW: gncAttitudeLaw, POINTING_REF: gncPointingReference, GATE_STATUS: gncGateStatus, ACTIVE_MODEOffset: flatbuffers.Offset, INVOCATION_TIME_NS: bigint, DT_S: number, THRUST_ALIGN_TOL_RAD: number, POINTING_ERROR_RAD: number, FUEL_RESERVE_MIN_KG: number, KEEP_OUT_RADIUS_M: number, BURN_REQUESTED: boolean, BURN_APPLIED: boolean, CMD_ACCEL_ECI_X_M_S2: number, CMD_ACCEL_ECI_Y_M_S2: number, CMD_ACCEL_ECI_Z_M_S2: number, CMD_TORQUE_BODY_X_NM: number, CMD_TORQUE_BODY_Y_NM: number, CMD_TORQUE_BODY_Z_NM: number, STATE_HASH_SHA256Offset: flatbuffers.Offset, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, MODE_RULESOffset: flatbuffers.Offset, TRANSITIONSOffset: flatbuffers.Offset, SAFETY_EVIDENCEOffset: flatbuffers.Offset, CHECKPOINT_BYTESOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): GNCT;
     unpackTo(_o: GNCT): void;
 }
@@ -136,7 +141,8 @@ export declare class GNCT implements flatbuffers.IGeneratedObject {
     TRANSITIONS: (GNCModeTransitionT)[];
     SAFETY_EVIDENCE: (GNCSafetyEvidenceT)[];
     CHECKPOINT_BYTES: (number)[];
-    constructor(INVOCATION_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, STACK_ID?: string | Uint8Array | null, PROFILE_ID?: string | Uint8Array | null, ENVELOPE_KIND?: gncEnvelopeKind, ATTITUDE_LAW?: gncAttitudeLaw, POINTING_REF?: gncPointingReference, GATE_STATUS?: gncGateStatus, ACTIVE_MODE?: string | Uint8Array | null, INVOCATION_TIME_NS?: bigint, DT_S?: number, THRUST_ALIGN_TOL_RAD?: number, POINTING_ERROR_RAD?: number, FUEL_RESERVE_MIN_KG?: number, KEEP_OUT_RADIUS_M?: number, BURN_REQUESTED?: boolean, BURN_APPLIED?: boolean, CMD_ACCEL_ECI_X_M_S2?: number, CMD_ACCEL_ECI_Y_M_S2?: number, CMD_ACCEL_ECI_Z_M_S2?: number, CMD_TORQUE_BODY_X_NM?: number, CMD_TORQUE_BODY_Y_NM?: number, CMD_TORQUE_BODY_Z_NM?: number, STATE_HASH_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, MODE_RULES?: (GNCModeRuleT)[], TRANSITIONS?: (GNCModeTransitionT)[], SAFETY_EVIDENCE?: (GNCSafetyEvidenceT)[], CHECKPOINT_BYTES?: (number)[]);
+    BINDING_CONTEXT: GNCBindingContextT | null;
+    constructor(INVOCATION_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, STACK_ID?: string | Uint8Array | null, PROFILE_ID?: string | Uint8Array | null, ENVELOPE_KIND?: gncEnvelopeKind, ATTITUDE_LAW?: gncAttitudeLaw, POINTING_REF?: gncPointingReference, GATE_STATUS?: gncGateStatus, ACTIVE_MODE?: string | Uint8Array | null, INVOCATION_TIME_NS?: bigint, DT_S?: number, THRUST_ALIGN_TOL_RAD?: number, POINTING_ERROR_RAD?: number, FUEL_RESERVE_MIN_KG?: number, KEEP_OUT_RADIUS_M?: number, BURN_REQUESTED?: boolean, BURN_APPLIED?: boolean, CMD_ACCEL_ECI_X_M_S2?: number, CMD_ACCEL_ECI_Y_M_S2?: number, CMD_ACCEL_ECI_Z_M_S2?: number, CMD_TORQUE_BODY_X_NM?: number, CMD_TORQUE_BODY_Y_NM?: number, CMD_TORQUE_BODY_Z_NM?: number, STATE_HASH_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, MODE_RULES?: (GNCModeRuleT)[], TRANSITIONS?: (GNCModeTransitionT)[], SAFETY_EVIDENCE?: (GNCSafetyEvidenceT)[], CHECKPOINT_BYTES?: (number)[], BINDING_CONTEXT?: GNCBindingContextT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GNC.d.ts.map

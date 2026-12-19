@@ -64,11 +64,48 @@ enum gncGateStatus:
     gncGateStatus_ABORT_SAFE_HOLD = 4
     gncGateStatus_ABORT_PASSIVE_RETREAT = 5
 
+/// An assignment on one spacecraft. These are simulation events and loads,
+/// independent of the vehicle's attitude controller and commanded burns.
+enum gncBindingRole:
+    gncBindingRole_UNSPECIFIED = 0
+    gncBindingRole_ON_START = 1
+    gncBindingRole_ON_STEP = 2
+    gncBindingRole_ON_COMPLETE = 3
+    gncBindingRole_EXTERNAL_FORCE = 4
+    gncBindingRole_EXTERNAL_TORQUE = 5
+    gncBindingRole_EXTERNAL_FORCE_AND_TORQUE = 6
+
+/// The language of the function supplied by the corresponding $FIL.
+enum gncBindingLanguage:
+    gncBindingLanguage_UNSPECIFIED = 0
+    gncBindingLanguage_PYTHON_3 = 1
+
+/// Simulation lifecycle at the invocation boundary. Intermediate evaluations
+/// of the equations of motion take place inside ADVANCE.
+enum gncBindingPhase:
+    gncBindingPhase_UNSPECIFIED = 0
+    /// Invoke ON_START once on the initial state before evaluating loads.
+    gncBindingPhase_INITIAL_STATE = 1
+    /// Integrate and invoke ON_STEP after each eligible accepted step.
+    gncBindingPhase_ADVANCE = 2
+    /// Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+    gncBindingPhase_RUN_COMPLETE = 3
+
 class GNCModeRule
 
 class GNCSafetyEvidence
 
 class GNCModeTransition
+
+class GNCBinding
+
+class GNCBindingLoad
+
+class GNCBindingLog
+
+class GNCBindingPlot
+
+class GNCBindingContext
 
 class GNC
 
@@ -196,6 +233,289 @@ struct GNCModeTransitionBuilder:
     def end():
         return b_.EndObject()
 
+class GNCBinding : flatbuffers.handle
+    /// Stable, nonempty identifier unique within the spacecraft.
+    def BINDING_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def ROLE() -> gncBindingRole:
+        return gncBindingRole(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    def ENABLED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 1))
+    def LANGUAGE() -> gncBindingLanguage:
+        return gncBindingLanguage(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Logical PATH of the supplied $FIL containing the source. No host
+    /// filesystem access or permission to execute is implied by this reference.
+    def SOURCE_PATH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// The named function in that source. Multiple assignments may share a file.
+    def FUNCTION_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+    /// at every completed step. A positive N samples loads at step 0 and every
+    /// Nth accepted step, holding each result until the next sample. ON_STEP
+    /// runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+    def SAMPLE_EVERY_STEPS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+
+def GetRootAsGNCBinding(buf:string): return GNCBinding { buf, flatbuffers.indirect(buf, 0) }
+
+struct GNCBindingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_BINDING_ID(BINDING_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, BINDING_ID)
+        return this
+    def add_ROLE(ROLE:gncBindingRole):
+        b_.PrependInt8Slot(1, ROLE, 0)
+        return this
+    def add_ENABLED(ENABLED:bool):
+        b_.PrependBoolSlot(2, ENABLED, 1)
+        return this
+    def add_LANGUAGE(LANGUAGE:gncBindingLanguage):
+        b_.PrependInt8Slot(3, LANGUAGE, 0)
+        return this
+    def add_SOURCE_PATH(SOURCE_PATH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, SOURCE_PATH)
+        return this
+    def add_FUNCTION_NAME(FUNCTION_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, FUNCTION_NAME)
+        return this
+    def add_SAMPLE_EVERY_STEPS(SAMPLE_EVERY_STEPS:int):
+        b_.PrependUint32Slot(6, SAMPLE_EVERY_STEPS, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Latest external contribution at the accepted state. For a discrete
+/// assignment, carry the held result and its original sample step forward.
+class GNCBindingLoad : flatbuffers.handle
+    def BINDING_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def SAMPLE_STEP() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 6, 0)
+    /// Exactly three finite XYZ components in the propagated inertial frame,
+    /// newtons. Absent for a torque-only assignment.
+    def FORCE_ECI_N(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 8) + i * 8)
+    def FORCE_ECI_N_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    /// Exactly three finite XYZ components in the spacecraft body frame,
+    /// newton metres. Absent for a force-only assignment.
+    def TORQUE_BODY_NM(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 8)
+    def TORQUE_BODY_NM_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+
+def GetRootAsGNCBindingLoad(buf:string): return GNCBindingLoad { buf, flatbuffers.indirect(buf, 0) }
+
+struct GNCBindingLoadBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_BINDING_ID(BINDING_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, BINDING_ID)
+        return this
+    def add_SAMPLE_STEP(SAMPLE_STEP:int):
+        b_.PrependUint64Slot(1, SAMPLE_STEP, 0)
+        return this
+    def add_FORCE_ECI_N(FORCE_ECI_N:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, FORCE_ECI_N)
+        return this
+    def add_TORQUE_BODY_NM(TORQUE_BODY_NM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, TORQUE_BODY_NM)
+        return this
+    def end():
+        return b_.EndObject()
+
+def GNCBindingLoadStartFORCEECINVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def GNCBindingLoadCreateFORCEECINVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def GNCBindingLoadStartTORQUEBODYNMVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def GNCBindingLoadCreateTORQUEBODYNMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// One emitted message. Attribution is retained even when hidden on display.
+class GNCBindingLog : flatbuffers.handle
+    def BINDING_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def ELAPSED_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def MESSAGE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def SHOW_BINDING() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 1))
+    def SHOW_TIME() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 1))
+
+def GetRootAsGNCBindingLog(buf:string): return GNCBindingLog { buf, flatbuffers.indirect(buf, 0) }
+
+struct GNCBindingLogBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_BINDING_ID(BINDING_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, BINDING_ID)
+        return this
+    def add_ELAPSED_S(ELAPSED_S:float):
+        b_.PrependFloat64Slot(1, ELAPSED_S, 0.0)
+        return this
+    def add_MESSAGE(MESSAGE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, MESSAGE)
+        return this
+    def add_SHOW_BINDING(SHOW_BINDING:bool):
+        b_.PrependBoolSlot(3, SHOW_BINDING, 1)
+        return this
+    def add_SHOW_TIME(SHOW_TIME:bool):
+        b_.PrependBoolSlot(4, SHOW_TIME, 1)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// A generated figure. Opening it is a presentation preference.
+class GNCBindingPlot : flatbuffers.handle
+    def BINDING_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Logical PATH of the output $FIL carrying the image bytes.
+    def FILE_PATH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def OPEN_ON_SAVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 1))
+
+def GetRootAsGNCBindingPlot(buf:string): return GNCBindingPlot { buf, flatbuffers.indirect(buf, 0) }
+
+struct GNCBindingPlotBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_BINDING_ID(BINDING_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, BINDING_ID)
+        return this
+    def add_FILE_PATH(FILE_PATH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, FILE_PATH)
+        return this
+    def add_OPEN_ON_SAVE(OPEN_ON_SAVE:bool):
+        b_.PrependBoolSlot(2, OPEN_ON_SAVE, 1)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+/// (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+/// objects do not cross this boundary. Named scalar, vector and matrix histories
+/// are $PCE samples shared by the bindings of this spacecraft in this run.
+class GNCBindingContext : flatbuffers.handle
+    /// Required on execution records. A saved CONFIG may omit run identity.
+    def RUN_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PHASE() -> gncBindingPhase:
+        return gncBindingPhase(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Configured integration interval in seconds, positive even for a
+    /// zero-duration invocation at the initial or final state.
+    def STEP_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Configured total simulation duration in seconds.
+    def DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Number of accepted integration steps since the initial state.
+    def STEP_INDEX() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 12, 0)
+    /// Ordered assignments. Disabled entries retain their settings.
+    def BINDINGS(i:int) -> GNCBinding:
+        return GNCBinding { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def BINDINGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+    def LOADS(i:int) -> GNCBindingLoad:
+        return GNCBindingLoad { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 16) + i * 4) }
+    def LOADS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Output events in emission order for this invocation. Only accepted
+    /// states produce records, log entries or figures.
+    def LOG_ENTRIES(i:int) -> GNCBindingLog:
+        return GNCBindingLog { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 18) + i * 4) }
+    def LOG_ENTRIES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
+    def PLOTS(i:int) -> GNCBindingPlot:
+        return GNCBindingPlot { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 20) + i * 4) }
+    def PLOTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+
+def GetRootAsGNCBindingContext(buf:string): return GNCBindingContext { buf, flatbuffers.indirect(buf, 0) }
+
+struct GNCBindingContextBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_RUN_ID(RUN_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, RUN_ID)
+        return this
+    def add_PHASE(PHASE:gncBindingPhase):
+        b_.PrependInt8Slot(1, PHASE, 0)
+        return this
+    def add_STEP_S(STEP_S:float):
+        b_.PrependFloat64Slot(2, STEP_S, 0.0)
+        return this
+    def add_DURATION_S(DURATION_S:float):
+        b_.PrependFloat64Slot(3, DURATION_S, 0.0)
+        return this
+    def add_STEP_INDEX(STEP_INDEX:int):
+        b_.PrependUint64Slot(4, STEP_INDEX, 0)
+        return this
+    def add_BINDINGS(BINDINGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, BINDINGS)
+        return this
+    def add_LOADS(LOADS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, LOADS)
+        return this
+    def add_LOG_ENTRIES(LOG_ENTRIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, LOG_ENTRIES)
+        return this
+    def add_PLOTS(PLOTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, PLOTS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def GNCBindingContextStartBINDINGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GNCBindingContextCreateBINDINGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GNCBindingContextStartLOADSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GNCBindingContextCreateLOADSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GNCBindingContextStartLOGENTRIESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GNCBindingContextCreateLOGENTRIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GNCBindingContextStartPLOTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GNCBindingContextCreatePLOTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Closed-Loop GNC Boundary record.
 class GNC : flatbuffers.handle
     def INVOCATION_ID() -> string:
@@ -266,13 +586,17 @@ class GNC : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 1)
     def CHECKPOINT_BYTES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// Optional external simulation bindings. Absent when none are configured.
+    def BINDING_CONTEXT() -> GNCBindingContext?:
+        let o = flatbuffers.field_table(buf_, pos_, 64)
+        return if o: GNCBindingContext { buf_, o } else: nil
 
 def GetRootAsGNC(buf:string): return GNC { buf, flatbuffers.indirect(buf, 0) }
 
 struct GNCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(31)
         return this
     def add_INVOCATION_ID(INVOCATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INVOCATION_ID)
@@ -363,6 +687,9 @@ struct GNCBuilder:
         return this
     def add_CHECKPOINT_BYTES(CHECKPOINT_BYTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(29, CHECKPOINT_BYTES)
+        return this
+    def add_BINDING_CONTEXT(BINDING_CONTEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, BINDING_CONTEXT)
         return this
     def end():
         return b_.EndObject()

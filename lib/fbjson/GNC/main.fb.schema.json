@@ -235,6 +235,88 @@
         }
       }
     },
+    "gncBindingRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ON_START",
+        "ON_STEP",
+        "ON_COMPLETE",
+        "EXTERNAL_FORCE",
+        "EXTERNAL_TORQUE",
+        "EXTERNAL_FORCE_AND_TORQUE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "ON_START": {
+          "value": 1
+        },
+        "ON_STEP": {
+          "value": 2
+        },
+        "ON_COMPLETE": {
+          "value": 3
+        },
+        "EXTERNAL_FORCE": {
+          "value": 4
+        },
+        "EXTERNAL_TORQUE": {
+          "value": 5
+        },
+        "EXTERNAL_FORCE_AND_TORQUE": {
+          "value": 6
+        }
+      }
+    },
+    "gncBindingLanguage": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PYTHON_3"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "PYTHON_3": {
+          "value": 1
+        }
+      }
+    },
+    "gncBindingPhase": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "INITIAL_STATE",
+        "ADVANCE",
+        "RUN_COMPLETE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "INITIAL_STATE": {
+          "value": 1,
+          "description": "Invoke ON_START once on the initial state before evaluating loads."
+        },
+        "ADVANCE": {
+          "value": 2,
+          "description": "Integrate and invoke ON_STEP after each eligible accepted step."
+        },
+        "RUN_COMPLETE": {
+          "value": 3,
+          "description": "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+        }
+      }
+    },
     "GNCModeRule": {
       "type": "object",
       "description": "One priority transition rule in the onboard mission executive.",
@@ -366,6 +448,248 @@
         "REASON": {
           "type": "string",
           "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCBinding": {
+      "type": "object",
+      "properties": {
+        "BINDING_ID": {
+          "type": "string",
+          "description": "Stable, nonempty identifier unique within the spacecraft.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROLE": {
+          "$ref": "#/definitions/gncBindingRole",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ON_START": {
+              "value": 1
+            },
+            "ON_STEP": {
+              "value": 2
+            },
+            "ON_COMPLETE": {
+              "value": 3
+            },
+            "EXTERNAL_FORCE": {
+              "value": 4
+            },
+            "EXTERNAL_TORQUE": {
+              "value": 5
+            },
+            "EXTERNAL_FORCE_AND_TORQUE": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ENABLED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "LANGUAGE": {
+          "$ref": "#/definitions/gncBindingLanguage",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PYTHON_3": {
+              "value": 1
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SOURCE_PATH": {
+          "type": "string",
+          "description": "Logical PATH of the supplied $FIL containing the source. No host\nfilesystem access or permission to execute is implied by this reference.",
+          "x-flatbuffer-type": "string"
+        },
+        "FUNCTION_NAME": {
+          "type": "string",
+          "description": "The named function in that source. Multiple assignments may share a file.",
+          "x-flatbuffer-type": "string"
+        },
+        "SAMPLE_EVERY_STEPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Zero evaluates physical loads at every dynamics evaluation and ON_STEP\nat every completed step. A positive N samples loads at step 0 and every\nNth accepted step, holding each result until the next sample. ON_STEP\nruns at positive multiples of N. ON_START and ON_COMPLETE require zero.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCBindingLoad": {
+      "type": "object",
+      "description": "Latest external contribution at the accepted state. For a discrete\nassignment, carry the held result and its original sample step forward.",
+      "properties": {
+        "BINDING_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SAMPLE_STEP": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "x-flatbuffer-type": "uint64"
+        },
+        "FORCE_ECI_N": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Exactly three finite XYZ components in the propagated inertial frame,\nnewtons. Absent for a torque-only assignment.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "TORQUE_BODY_NM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Exactly three finite XYZ components in the spacecraft body frame,\nnewton metres. Absent for a force-only assignment.",
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCBindingLog": {
+      "type": "object",
+      "description": "One emitted message. Attribution is retained even when hidden on display.",
+      "properties": {
+        "BINDING_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ELAPSED_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SHOW_BINDING": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "SHOW_TIME": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCBindingPlot": {
+      "type": "object",
+      "description": "A generated figure. Opening it is a presentation preference.",
+      "properties": {
+        "BINDING_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "FILE_PATH": {
+          "type": "string",
+          "description": "Logical PATH of the output $FIL carrying the image bytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "OPEN_ON_SAVE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCBindingContext": {
+      "type": "object",
+      "description": "Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to\n(RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter\nobjects do not cross this boundary. Named scalar, vector and matrix histories\nare $PCE samples shared by the bindings of this spacecraft in this run.",
+      "properties": {
+        "RUN_ID": {
+          "type": "string",
+          "description": "Required on execution records. A saved CONFIG may omit run identity.",
+          "x-flatbuffer-type": "string"
+        },
+        "PHASE": {
+          "$ref": "#/definitions/gncBindingPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "INITIAL_STATE": {
+              "value": 1,
+              "description": "Invoke ON_START once on the initial state before evaluating loads."
+            },
+            "ADVANCE": {
+              "value": 2,
+              "description": "Integrate and invoke ON_STEP after each eligible accepted step."
+            },
+            "RUN_COMPLETE": {
+              "value": 3,
+              "description": "Invoke ON_COMPLETE once after every spacecraft has completed successfully."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "STEP_S": {
+          "type": "number",
+          "description": "Configured integration interval in seconds, positive even for a\nzero-duration invocation at the initial or final state.",
+          "x-flatbuffer-type": "double"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "description": "Configured total simulation duration in seconds.",
+          "x-flatbuffer-type": "double"
+        },
+        "STEP_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of accepted integration steps since the initial state.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "BINDINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCBinding"
+          },
+          "description": "Ordered assignments. Disabled entries retain their settings.",
+          "x-flatbuffer-type": "[GNCBinding]"
+        },
+        "LOADS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCBindingLoad"
+          },
+          "x-flatbuffer-type": "[GNCBindingLoad]"
+        },
+        "LOG_ENTRIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCBindingLog"
+          },
+          "description": "Output events in emission order for this invocation. Only accepted\nstates produce records, log entries or figures.",
+          "x-flatbuffer-type": "[GNCBindingLog]"
+        },
+        "PLOTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCBindingPlot"
+          },
+          "x-flatbuffer-type": "[GNCBindingPlot]"
         }
       },
       "additionalProperties": false
@@ -644,6 +968,11 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "BINDING_CONTEXT": {
+          "$ref": "#/definitions/GNCBindingContext",
+          "description": "Optional external simulation bindings. Absent when none are configured.",
+          "x-flatbuffer-type": "GNCBindingContext"
         }
       },
       "additionalProperties": false

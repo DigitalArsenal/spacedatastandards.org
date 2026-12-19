@@ -653,8 +653,27 @@ func (rcv *GNC) MutateCheckpointBytes(j int, n byte) bool {
 	return rcv.MutateCHECKPOINT_BYTES(j, n)
 }
 
+/// Optional external simulation bindings. Absent when none are configured.
+func (rcv *GNC) BINDING_CONTEXT(obj *GNCBindingContext) *GNCBindingContext {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(GNCBindingContext)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *GNC) BindingContext(obj *GNCBindingContext) *GNCBindingContext {
+	return rcv.BINDING_CONTEXT(obj)
+}
+
+/// Optional external simulation bindings. Absent when none are configured.
 func GNCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(31)
 }
 func GNCAddINVOCATION_ID(builder *flatbuffers.Builder, INVOCATION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(INVOCATION_ID), 0)
@@ -859,6 +878,12 @@ func GNCStartCHECKPOINT_BYTESVector(builder *flatbuffers.Builder, numElems int) 
 }
 func GNCStartCheckpointBytesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return GNCStartCHECKPOINT_BYTESVector(builder, numElems)
+}
+func GNCAddBINDING_CONTEXT(builder *flatbuffers.Builder, BINDING_CONTEXT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(BINDING_CONTEXT), 0)
+}
+func GNCAddBindingContext(builder *flatbuffers.Builder, BINDING_CONTEXT flatbuffers.UOffsetT) {
+	GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT)
 }
 func GNCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -22,6 +22,21 @@ struct GNCSafetyEvidenceBuilder;
 struct GNCModeTransition;
 struct GNCModeTransitionBuilder;
 
+struct GNCBinding;
+struct GNCBindingBuilder;
+
+struct GNCBindingLoad;
+struct GNCBindingLoadBuilder;
+
+struct GNCBindingLog;
+struct GNCBindingLogBuilder;
+
+struct GNCBindingPlot;
+struct GNCBindingPlotBuilder;
+
+struct GNCBindingContext;
+struct GNCBindingContextBuilder;
+
 struct GNC;
 struct GNCBuilder;
 
@@ -308,6 +323,125 @@ inline const char *EnumNamegncGateStatus(gncGateStatus e) {
   if (::flatbuffers::IsOutRange(e, gncGateStatus_PASS, gncGateStatus_ABORT_PASSIVE_RETREAT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesgncGateStatus()[index];
+}
+
+/// An assignment on one spacecraft. These are simulation events and loads,
+/// independent of the vehicle's attitude controller and commanded burns.
+enum gncBindingRole : int8_t {
+  gncBindingRole_UNSPECIFIED = 0,
+  gncBindingRole_ON_START = 1,
+  gncBindingRole_ON_STEP = 2,
+  gncBindingRole_ON_COMPLETE = 3,
+  gncBindingRole_EXTERNAL_FORCE = 4,
+  gncBindingRole_EXTERNAL_TORQUE = 5,
+  gncBindingRole_EXTERNAL_FORCE_AND_TORQUE = 6,
+  gncBindingRole_MIN = gncBindingRole_UNSPECIFIED,
+  gncBindingRole_MAX = gncBindingRole_EXTERNAL_FORCE_AND_TORQUE
+};
+
+inline const gncBindingRole (&EnumValuesgncBindingRole())[7] {
+  static const gncBindingRole values[] = {
+    gncBindingRole_UNSPECIFIED,
+    gncBindingRole_ON_START,
+    gncBindingRole_ON_STEP,
+    gncBindingRole_ON_COMPLETE,
+    gncBindingRole_EXTERNAL_FORCE,
+    gncBindingRole_EXTERNAL_TORQUE,
+    gncBindingRole_EXTERNAL_FORCE_AND_TORQUE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgncBindingRole() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "ON_START",
+    "ON_STEP",
+    "ON_COMPLETE",
+    "EXTERNAL_FORCE",
+    "EXTERNAL_TORQUE",
+    "EXTERNAL_FORCE_AND_TORQUE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegncBindingRole(gncBindingRole e) {
+  if (::flatbuffers::IsOutRange(e, gncBindingRole_UNSPECIFIED, gncBindingRole_EXTERNAL_FORCE_AND_TORQUE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgncBindingRole()[index];
+}
+
+/// The language of the function supplied by the corresponding $FIL.
+enum gncBindingLanguage : int8_t {
+  gncBindingLanguage_UNSPECIFIED = 0,
+  gncBindingLanguage_PYTHON_3 = 1,
+  gncBindingLanguage_MIN = gncBindingLanguage_UNSPECIFIED,
+  gncBindingLanguage_MAX = gncBindingLanguage_PYTHON_3
+};
+
+inline const gncBindingLanguage (&EnumValuesgncBindingLanguage())[2] {
+  static const gncBindingLanguage values[] = {
+    gncBindingLanguage_UNSPECIFIED,
+    gncBindingLanguage_PYTHON_3
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgncBindingLanguage() {
+  static const char * const names[3] = {
+    "UNSPECIFIED",
+    "PYTHON_3",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegncBindingLanguage(gncBindingLanguage e) {
+  if (::flatbuffers::IsOutRange(e, gncBindingLanguage_UNSPECIFIED, gncBindingLanguage_PYTHON_3)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgncBindingLanguage()[index];
+}
+
+/// Simulation lifecycle at the invocation boundary. Intermediate evaluations
+/// of the equations of motion take place inside ADVANCE.
+enum gncBindingPhase : int8_t {
+  gncBindingPhase_UNSPECIFIED = 0,
+  /// Invoke ON_START once on the initial state before evaluating loads.
+  gncBindingPhase_INITIAL_STATE = 1,
+  /// Integrate and invoke ON_STEP after each eligible accepted step.
+  gncBindingPhase_ADVANCE = 2,
+  /// Invoke ON_COMPLETE once after every spacecraft has completed successfully.
+  gncBindingPhase_RUN_COMPLETE = 3,
+  gncBindingPhase_MIN = gncBindingPhase_UNSPECIFIED,
+  gncBindingPhase_MAX = gncBindingPhase_RUN_COMPLETE
+};
+
+inline const gncBindingPhase (&EnumValuesgncBindingPhase())[4] {
+  static const gncBindingPhase values[] = {
+    gncBindingPhase_UNSPECIFIED,
+    gncBindingPhase_INITIAL_STATE,
+    gncBindingPhase_ADVANCE,
+    gncBindingPhase_RUN_COMPLETE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgncBindingPhase() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "INITIAL_STATE",
+    "ADVANCE",
+    "RUN_COMPLETE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegncBindingPhase(gncBindingPhase e) {
+  if (::flatbuffers::IsOutRange(e, gncBindingPhase_UNSPECIFIED, gncBindingPhase_RUN_COMPLETE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgncBindingPhase()[index];
 }
 
 /// One priority transition rule in the onboard mission executive.
@@ -649,6 +783,595 @@ inline ::flatbuffers::Offset<GNCModeTransition> CreateGNCModeTransitionDirect(
       REASON__);
 }
 
+struct GNCBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GNCBindingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BINDING_ID = 4,
+    VT_ROLE = 6,
+    VT_ENABLED = 8,
+    VT_LANGUAGE = 10,
+    VT_SOURCE_PATH = 12,
+    VT_FUNCTION_NAME = 14,
+    VT_SAMPLE_EVERY_STEPS = 16
+  };
+  /// Stable, nonempty identifier unique within the spacecraft.
+  const ::flatbuffers::String *BINDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BINDING_ID);
+  }
+  gncBindingRole ROLE() const {
+    return static_cast<gncBindingRole>(GetField<int8_t>(VT_ROLE, 0));
+  }
+  bool ENABLED() const {
+    return GetField<uint8_t>(VT_ENABLED, 1) != 0;
+  }
+  gncBindingLanguage LANGUAGE() const {
+    return static_cast<gncBindingLanguage>(GetField<int8_t>(VT_LANGUAGE, 0));
+  }
+  /// Logical PATH of the supplied $FIL containing the source. No host
+  /// filesystem access or permission to execute is implied by this reference.
+  const ::flatbuffers::String *SOURCE_PATH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_PATH);
+  }
+  /// The named function in that source. Multiple assignments may share a file.
+  const ::flatbuffers::String *FUNCTION_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FUNCTION_NAME);
+  }
+  /// Zero evaluates physical loads at every dynamics evaluation and ON_STEP
+  /// at every completed step. A positive N samples loads at step 0 and every
+  /// Nth accepted step, holding each result until the next sample. ON_STEP
+  /// runs at positive multiples of N. ON_START and ON_COMPLETE require zero.
+  uint32_t SAMPLE_EVERY_STEPS() const {
+    return GetField<uint32_t>(VT_SAMPLE_EVERY_STEPS, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_BINDING_ID) &&
+           verifier.VerifyString(BINDING_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ROLE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ENABLED, 1) &&
+           VerifyField<int8_t>(verifier, VT_LANGUAGE, 1) &&
+           VerifyOffset(verifier, VT_SOURCE_PATH) &&
+           verifier.VerifyString(SOURCE_PATH()) &&
+           VerifyOffset(verifier, VT_FUNCTION_NAME) &&
+           verifier.VerifyString(FUNCTION_NAME()) &&
+           VerifyField<uint32_t>(verifier, VT_SAMPLE_EVERY_STEPS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct GNCBindingBuilder {
+  typedef GNCBinding Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BINDING_ID(::flatbuffers::Offset<::flatbuffers::String> BINDING_ID) {
+    fbb_.AddOffset(GNCBinding::VT_BINDING_ID, BINDING_ID);
+  }
+  void add_ROLE(gncBindingRole ROLE) {
+    fbb_.AddElement<int8_t>(GNCBinding::VT_ROLE, static_cast<int8_t>(ROLE), 0);
+  }
+  void add_ENABLED(bool ENABLED) {
+    fbb_.AddElement<uint8_t>(GNCBinding::VT_ENABLED, static_cast<uint8_t>(ENABLED), 1);
+  }
+  void add_LANGUAGE(gncBindingLanguage LANGUAGE) {
+    fbb_.AddElement<int8_t>(GNCBinding::VT_LANGUAGE, static_cast<int8_t>(LANGUAGE), 0);
+  }
+  void add_SOURCE_PATH(::flatbuffers::Offset<::flatbuffers::String> SOURCE_PATH) {
+    fbb_.AddOffset(GNCBinding::VT_SOURCE_PATH, SOURCE_PATH);
+  }
+  void add_FUNCTION_NAME(::flatbuffers::Offset<::flatbuffers::String> FUNCTION_NAME) {
+    fbb_.AddOffset(GNCBinding::VT_FUNCTION_NAME, FUNCTION_NAME);
+  }
+  void add_SAMPLE_EVERY_STEPS(uint32_t SAMPLE_EVERY_STEPS) {
+    fbb_.AddElement<uint32_t>(GNCBinding::VT_SAMPLE_EVERY_STEPS, SAMPLE_EVERY_STEPS, 0);
+  }
+  explicit GNCBindingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GNCBinding> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GNCBinding>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GNCBinding> CreateGNCBinding(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BINDING_ID = 0,
+    gncBindingRole ROLE = gncBindingRole_UNSPECIFIED,
+    bool ENABLED = true,
+    gncBindingLanguage LANGUAGE = gncBindingLanguage_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_PATH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FUNCTION_NAME = 0,
+    uint32_t SAMPLE_EVERY_STEPS = 0) {
+  GNCBindingBuilder builder_(_fbb);
+  builder_.add_SAMPLE_EVERY_STEPS(SAMPLE_EVERY_STEPS);
+  builder_.add_FUNCTION_NAME(FUNCTION_NAME);
+  builder_.add_SOURCE_PATH(SOURCE_PATH);
+  builder_.add_BINDING_ID(BINDING_ID);
+  builder_.add_LANGUAGE(LANGUAGE);
+  builder_.add_ENABLED(ENABLED);
+  builder_.add_ROLE(ROLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GNCBinding> CreateGNCBindingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BINDING_ID = nullptr,
+    gncBindingRole ROLE = gncBindingRole_UNSPECIFIED,
+    bool ENABLED = true,
+    gncBindingLanguage LANGUAGE = gncBindingLanguage_UNSPECIFIED,
+    const char *SOURCE_PATH = nullptr,
+    const char *FUNCTION_NAME = nullptr,
+    uint32_t SAMPLE_EVERY_STEPS = 0) {
+  auto BINDING_ID__ = BINDING_ID ? _fbb.CreateString(BINDING_ID) : 0;
+  auto SOURCE_PATH__ = SOURCE_PATH ? _fbb.CreateString(SOURCE_PATH) : 0;
+  auto FUNCTION_NAME__ = FUNCTION_NAME ? _fbb.CreateString(FUNCTION_NAME) : 0;
+  return CreateGNCBinding(
+      _fbb,
+      BINDING_ID__,
+      ROLE,
+      ENABLED,
+      LANGUAGE,
+      SOURCE_PATH__,
+      FUNCTION_NAME__,
+      SAMPLE_EVERY_STEPS);
+}
+
+/// Latest external contribution at the accepted state. For a discrete
+/// assignment, carry the held result and its original sample step forward.
+struct GNCBindingLoad FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GNCBindingLoadBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BINDING_ID = 4,
+    VT_SAMPLE_STEP = 6,
+    VT_FORCE_ECI_N = 8,
+    VT_TORQUE_BODY_NM = 10
+  };
+  const ::flatbuffers::String *BINDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BINDING_ID);
+  }
+  uint64_t SAMPLE_STEP() const {
+    return GetField<uint64_t>(VT_SAMPLE_STEP, 0);
+  }
+  /// Exactly three finite XYZ components in the propagated inertial frame,
+  /// newtons. Absent for a torque-only assignment.
+  const ::flatbuffers::Vector<double> *FORCE_ECI_N() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_FORCE_ECI_N);
+  }
+  /// Exactly three finite XYZ components in the spacecraft body frame,
+  /// newton metres. Absent for a force-only assignment.
+  const ::flatbuffers::Vector<double> *TORQUE_BODY_NM() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_TORQUE_BODY_NM);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_BINDING_ID) &&
+           verifier.VerifyString(BINDING_ID()) &&
+           VerifyField<uint64_t>(verifier, VT_SAMPLE_STEP, 8) &&
+           VerifyOffset(verifier, VT_FORCE_ECI_N) &&
+           verifier.VerifyVector(FORCE_ECI_N()) &&
+           VerifyOffset(verifier, VT_TORQUE_BODY_NM) &&
+           verifier.VerifyVector(TORQUE_BODY_NM()) &&
+           verifier.EndTable();
+  }
+};
+
+struct GNCBindingLoadBuilder {
+  typedef GNCBindingLoad Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BINDING_ID(::flatbuffers::Offset<::flatbuffers::String> BINDING_ID) {
+    fbb_.AddOffset(GNCBindingLoad::VT_BINDING_ID, BINDING_ID);
+  }
+  void add_SAMPLE_STEP(uint64_t SAMPLE_STEP) {
+    fbb_.AddElement<uint64_t>(GNCBindingLoad::VT_SAMPLE_STEP, SAMPLE_STEP, 0);
+  }
+  void add_FORCE_ECI_N(::flatbuffers::Offset<::flatbuffers::Vector<double>> FORCE_ECI_N) {
+    fbb_.AddOffset(GNCBindingLoad::VT_FORCE_ECI_N, FORCE_ECI_N);
+  }
+  void add_TORQUE_BODY_NM(::flatbuffers::Offset<::flatbuffers::Vector<double>> TORQUE_BODY_NM) {
+    fbb_.AddOffset(GNCBindingLoad::VT_TORQUE_BODY_NM, TORQUE_BODY_NM);
+  }
+  explicit GNCBindingLoadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GNCBindingLoad> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GNCBindingLoad>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GNCBindingLoad> CreateGNCBindingLoad(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BINDING_ID = 0,
+    uint64_t SAMPLE_STEP = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> FORCE_ECI_N = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> TORQUE_BODY_NM = 0) {
+  GNCBindingLoadBuilder builder_(_fbb);
+  builder_.add_SAMPLE_STEP(SAMPLE_STEP);
+  builder_.add_TORQUE_BODY_NM(TORQUE_BODY_NM);
+  builder_.add_FORCE_ECI_N(FORCE_ECI_N);
+  builder_.add_BINDING_ID(BINDING_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GNCBindingLoad> CreateGNCBindingLoadDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BINDING_ID = nullptr,
+    uint64_t SAMPLE_STEP = 0,
+    const std::vector<double> *FORCE_ECI_N = nullptr,
+    const std::vector<double> *TORQUE_BODY_NM = nullptr) {
+  auto BINDING_ID__ = BINDING_ID ? _fbb.CreateString(BINDING_ID) : 0;
+  auto FORCE_ECI_N__ = FORCE_ECI_N ? _fbb.CreateVector<double>(*FORCE_ECI_N) : 0;
+  auto TORQUE_BODY_NM__ = TORQUE_BODY_NM ? _fbb.CreateVector<double>(*TORQUE_BODY_NM) : 0;
+  return CreateGNCBindingLoad(
+      _fbb,
+      BINDING_ID__,
+      SAMPLE_STEP,
+      FORCE_ECI_N__,
+      TORQUE_BODY_NM__);
+}
+
+/// One emitted message. Attribution is retained even when hidden on display.
+struct GNCBindingLog FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GNCBindingLogBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BINDING_ID = 4,
+    VT_ELAPSED_S = 6,
+    VT_MESSAGE = 8,
+    VT_SHOW_BINDING = 10,
+    VT_SHOW_TIME = 12
+  };
+  const ::flatbuffers::String *BINDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BINDING_ID);
+  }
+  double ELAPSED_S() const {
+    return GetField<double>(VT_ELAPSED_S, 0.0);
+  }
+  const ::flatbuffers::String *MESSAGE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MESSAGE);
+  }
+  bool SHOW_BINDING() const {
+    return GetField<uint8_t>(VT_SHOW_BINDING, 1) != 0;
+  }
+  bool SHOW_TIME() const {
+    return GetField<uint8_t>(VT_SHOW_TIME, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_BINDING_ID) &&
+           verifier.VerifyString(BINDING_ID()) &&
+           VerifyField<double>(verifier, VT_ELAPSED_S, 8) &&
+           VerifyOffset(verifier, VT_MESSAGE) &&
+           verifier.VerifyString(MESSAGE()) &&
+           VerifyField<uint8_t>(verifier, VT_SHOW_BINDING, 1) &&
+           VerifyField<uint8_t>(verifier, VT_SHOW_TIME, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct GNCBindingLogBuilder {
+  typedef GNCBindingLog Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BINDING_ID(::flatbuffers::Offset<::flatbuffers::String> BINDING_ID) {
+    fbb_.AddOffset(GNCBindingLog::VT_BINDING_ID, BINDING_ID);
+  }
+  void add_ELAPSED_S(double ELAPSED_S) {
+    fbb_.AddElement<double>(GNCBindingLog::VT_ELAPSED_S, ELAPSED_S, 0.0);
+  }
+  void add_MESSAGE(::flatbuffers::Offset<::flatbuffers::String> MESSAGE) {
+    fbb_.AddOffset(GNCBindingLog::VT_MESSAGE, MESSAGE);
+  }
+  void add_SHOW_BINDING(bool SHOW_BINDING) {
+    fbb_.AddElement<uint8_t>(GNCBindingLog::VT_SHOW_BINDING, static_cast<uint8_t>(SHOW_BINDING), 1);
+  }
+  void add_SHOW_TIME(bool SHOW_TIME) {
+    fbb_.AddElement<uint8_t>(GNCBindingLog::VT_SHOW_TIME, static_cast<uint8_t>(SHOW_TIME), 1);
+  }
+  explicit GNCBindingLogBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GNCBindingLog> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GNCBindingLog>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GNCBindingLog> CreateGNCBindingLog(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BINDING_ID = 0,
+    double ELAPSED_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> MESSAGE = 0,
+    bool SHOW_BINDING = true,
+    bool SHOW_TIME = true) {
+  GNCBindingLogBuilder builder_(_fbb);
+  builder_.add_ELAPSED_S(ELAPSED_S);
+  builder_.add_MESSAGE(MESSAGE);
+  builder_.add_BINDING_ID(BINDING_ID);
+  builder_.add_SHOW_TIME(SHOW_TIME);
+  builder_.add_SHOW_BINDING(SHOW_BINDING);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GNCBindingLog> CreateGNCBindingLogDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BINDING_ID = nullptr,
+    double ELAPSED_S = 0.0,
+    const char *MESSAGE = nullptr,
+    bool SHOW_BINDING = true,
+    bool SHOW_TIME = true) {
+  auto BINDING_ID__ = BINDING_ID ? _fbb.CreateString(BINDING_ID) : 0;
+  auto MESSAGE__ = MESSAGE ? _fbb.CreateString(MESSAGE) : 0;
+  return CreateGNCBindingLog(
+      _fbb,
+      BINDING_ID__,
+      ELAPSED_S,
+      MESSAGE__,
+      SHOW_BINDING,
+      SHOW_TIME);
+}
+
+/// A generated figure. Opening it is a presentation preference.
+struct GNCBindingPlot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GNCBindingPlotBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BINDING_ID = 4,
+    VT_FILE_PATH = 6,
+    VT_OPEN_ON_SAVE = 8
+  };
+  const ::flatbuffers::String *BINDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BINDING_ID);
+  }
+  /// Logical PATH of the output $FIL carrying the image bytes.
+  const ::flatbuffers::String *FILE_PATH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FILE_PATH);
+  }
+  bool OPEN_ON_SAVE() const {
+    return GetField<uint8_t>(VT_OPEN_ON_SAVE, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_BINDING_ID) &&
+           verifier.VerifyString(BINDING_ID()) &&
+           VerifyOffset(verifier, VT_FILE_PATH) &&
+           verifier.VerifyString(FILE_PATH()) &&
+           VerifyField<uint8_t>(verifier, VT_OPEN_ON_SAVE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct GNCBindingPlotBuilder {
+  typedef GNCBindingPlot Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BINDING_ID(::flatbuffers::Offset<::flatbuffers::String> BINDING_ID) {
+    fbb_.AddOffset(GNCBindingPlot::VT_BINDING_ID, BINDING_ID);
+  }
+  void add_FILE_PATH(::flatbuffers::Offset<::flatbuffers::String> FILE_PATH) {
+    fbb_.AddOffset(GNCBindingPlot::VT_FILE_PATH, FILE_PATH);
+  }
+  void add_OPEN_ON_SAVE(bool OPEN_ON_SAVE) {
+    fbb_.AddElement<uint8_t>(GNCBindingPlot::VT_OPEN_ON_SAVE, static_cast<uint8_t>(OPEN_ON_SAVE), 1);
+  }
+  explicit GNCBindingPlotBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GNCBindingPlot> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GNCBindingPlot>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GNCBindingPlot> CreateGNCBindingPlot(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BINDING_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FILE_PATH = 0,
+    bool OPEN_ON_SAVE = true) {
+  GNCBindingPlotBuilder builder_(_fbb);
+  builder_.add_FILE_PATH(FILE_PATH);
+  builder_.add_BINDING_ID(BINDING_ID);
+  builder_.add_OPEN_ON_SAVE(OPEN_ON_SAVE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GNCBindingPlot> CreateGNCBindingPlotDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BINDING_ID = nullptr,
+    const char *FILE_PATH = nullptr,
+    bool OPEN_ON_SAVE = true) {
+  auto BINDING_ID__ = BINDING_ID ? _fbb.CreateString(BINDING_ID) : 0;
+  auto FILE_PATH__ = FILE_PATH ? _fbb.CreateString(FILE_PATH) : 0;
+  return CreateGNCBindingPlot(
+      _fbb,
+      BINDING_ID__,
+      FILE_PATH__,
+      OPEN_ON_SAVE);
+}
+
+/// Bindings belong to GNC.OBJECT_ID. Private function memory is scoped to
+/// (RUN_ID, OBJECT_ID, BINDING_ID) and resets for each run. Live interpreter
+/// objects do not cross this boundary. Named scalar, vector and matrix histories
+/// are $PCE samples shared by the bindings of this spacecraft in this run.
+struct GNCBindingContext FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GNCBindingContextBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RUN_ID = 4,
+    VT_PHASE = 6,
+    VT_STEP_S = 8,
+    VT_DURATION_S = 10,
+    VT_STEP_INDEX = 12,
+    VT_BINDINGS = 14,
+    VT_LOADS = 16,
+    VT_LOG_ENTRIES = 18,
+    VT_PLOTS = 20
+  };
+  /// Required on execution records. A saved CONFIG may omit run identity.
+  const ::flatbuffers::String *RUN_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RUN_ID);
+  }
+  gncBindingPhase PHASE() const {
+    return static_cast<gncBindingPhase>(GetField<int8_t>(VT_PHASE, 0));
+  }
+  /// Configured integration interval in seconds, positive even for a
+  /// zero-duration invocation at the initial or final state.
+  double STEP_S() const {
+    return GetField<double>(VT_STEP_S, 0.0);
+  }
+  /// Configured total simulation duration in seconds.
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, 0.0);
+  }
+  /// Number of accepted integration steps since the initial state.
+  uint64_t STEP_INDEX() const {
+    return GetField<uint64_t>(VT_STEP_INDEX, 0);
+  }
+  /// Ordered assignments. Disabled entries retain their settings.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBinding>> *BINDINGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBinding>> *>(VT_BINDINGS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLoad>> *LOADS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLoad>> *>(VT_LOADS);
+  }
+  /// Output events in emission order for this invocation. Only accepted
+  /// states produce records, log entries or figures.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLog>> *LOG_ENTRIES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLog>> *>(VT_LOG_ENTRIES);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingPlot>> *PLOTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingPlot>> *>(VT_PLOTS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_RUN_ID) &&
+           verifier.VerifyString(RUN_ID()) &&
+           VerifyField<int8_t>(verifier, VT_PHASE, 1) &&
+           VerifyField<double>(verifier, VT_STEP_S, 8) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           VerifyField<uint64_t>(verifier, VT_STEP_INDEX, 8) &&
+           VerifyOffset(verifier, VT_BINDINGS) &&
+           verifier.VerifyVector(BINDINGS()) &&
+           verifier.VerifyVectorOfTables(BINDINGS()) &&
+           VerifyOffset(verifier, VT_LOADS) &&
+           verifier.VerifyVector(LOADS()) &&
+           verifier.VerifyVectorOfTables(LOADS()) &&
+           VerifyOffset(verifier, VT_LOG_ENTRIES) &&
+           verifier.VerifyVector(LOG_ENTRIES()) &&
+           verifier.VerifyVectorOfTables(LOG_ENTRIES()) &&
+           VerifyOffset(verifier, VT_PLOTS) &&
+           verifier.VerifyVector(PLOTS()) &&
+           verifier.VerifyVectorOfTables(PLOTS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct GNCBindingContextBuilder {
+  typedef GNCBindingContext Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RUN_ID(::flatbuffers::Offset<::flatbuffers::String> RUN_ID) {
+    fbb_.AddOffset(GNCBindingContext::VT_RUN_ID, RUN_ID);
+  }
+  void add_PHASE(gncBindingPhase PHASE) {
+    fbb_.AddElement<int8_t>(GNCBindingContext::VT_PHASE, static_cast<int8_t>(PHASE), 0);
+  }
+  void add_STEP_S(double STEP_S) {
+    fbb_.AddElement<double>(GNCBindingContext::VT_STEP_S, STEP_S, 0.0);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(GNCBindingContext::VT_DURATION_S, DURATION_S, 0.0);
+  }
+  void add_STEP_INDEX(uint64_t STEP_INDEX) {
+    fbb_.AddElement<uint64_t>(GNCBindingContext::VT_STEP_INDEX, STEP_INDEX, 0);
+  }
+  void add_BINDINGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBinding>>> BINDINGS) {
+    fbb_.AddOffset(GNCBindingContext::VT_BINDINGS, BINDINGS);
+  }
+  void add_LOADS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLoad>>> LOADS) {
+    fbb_.AddOffset(GNCBindingContext::VT_LOADS, LOADS);
+  }
+  void add_LOG_ENTRIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLog>>> LOG_ENTRIES) {
+    fbb_.AddOffset(GNCBindingContext::VT_LOG_ENTRIES, LOG_ENTRIES);
+  }
+  void add_PLOTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingPlot>>> PLOTS) {
+    fbb_.AddOffset(GNCBindingContext::VT_PLOTS, PLOTS);
+  }
+  explicit GNCBindingContextBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GNCBindingContext> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GNCBindingContext>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GNCBindingContext> CreateGNCBindingContext(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> RUN_ID = 0,
+    gncBindingPhase PHASE = gncBindingPhase_UNSPECIFIED,
+    double STEP_S = 0.0,
+    double DURATION_S = 0.0,
+    uint64_t STEP_INDEX = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBinding>>> BINDINGS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLoad>>> LOADS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingLog>>> LOG_ENTRIES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCBindingPlot>>> PLOTS = 0) {
+  GNCBindingContextBuilder builder_(_fbb);
+  builder_.add_STEP_INDEX(STEP_INDEX);
+  builder_.add_DURATION_S(DURATION_S);
+  builder_.add_STEP_S(STEP_S);
+  builder_.add_PLOTS(PLOTS);
+  builder_.add_LOG_ENTRIES(LOG_ENTRIES);
+  builder_.add_LOADS(LOADS);
+  builder_.add_BINDINGS(BINDINGS);
+  builder_.add_RUN_ID(RUN_ID);
+  builder_.add_PHASE(PHASE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GNCBindingContext> CreateGNCBindingContextDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *RUN_ID = nullptr,
+    gncBindingPhase PHASE = gncBindingPhase_UNSPECIFIED,
+    double STEP_S = 0.0,
+    double DURATION_S = 0.0,
+    uint64_t STEP_INDEX = 0,
+    const std::vector<::flatbuffers::Offset<GNCBinding>> *BINDINGS = nullptr,
+    const std::vector<::flatbuffers::Offset<GNCBindingLoad>> *LOADS = nullptr,
+    const std::vector<::flatbuffers::Offset<GNCBindingLog>> *LOG_ENTRIES = nullptr,
+    const std::vector<::flatbuffers::Offset<GNCBindingPlot>> *PLOTS = nullptr) {
+  auto RUN_ID__ = RUN_ID ? _fbb.CreateString(RUN_ID) : 0;
+  auto BINDINGS__ = BINDINGS ? _fbb.CreateVector<::flatbuffers::Offset<GNCBinding>>(*BINDINGS) : 0;
+  auto LOADS__ = LOADS ? _fbb.CreateVector<::flatbuffers::Offset<GNCBindingLoad>>(*LOADS) : 0;
+  auto LOG_ENTRIES__ = LOG_ENTRIES ? _fbb.CreateVector<::flatbuffers::Offset<GNCBindingLog>>(*LOG_ENTRIES) : 0;
+  auto PLOTS__ = PLOTS ? _fbb.CreateVector<::flatbuffers::Offset<GNCBindingPlot>>(*PLOTS) : 0;
+  return CreateGNCBindingContext(
+      _fbb,
+      RUN_ID__,
+      PHASE,
+      STEP_S,
+      DURATION_S,
+      STEP_INDEX,
+      BINDINGS__,
+      LOADS__,
+      LOG_ENTRIES__,
+      PLOTS__);
+}
+
 /// Closed-Loop GNC Boundary record.
 struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef GNCBuilder Builder;
@@ -682,7 +1405,8 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MODE_RULES = 56,
     VT_TRANSITIONS = 58,
     VT_SAFETY_EVIDENCE = 60,
-    VT_CHECKPOINT_BYTES = 62
+    VT_CHECKPOINT_BYTES = 62,
+    VT_BINDING_CONTEXT = 64
   };
   const ::flatbuffers::String *INVOCATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_INVOCATION_ID);
@@ -774,6 +1498,10 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *CHECKPOINT_BYTES() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CHECKPOINT_BYTES);
   }
+  /// Optional external simulation bindings. Absent when none are configured.
+  const GNCBindingContext *BINDING_CONTEXT() const {
+    return GetPointer<const GNCBindingContext *>(VT_BINDING_CONTEXT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -822,6 +1550,8 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(SAFETY_EVIDENCE()) &&
            VerifyOffset(verifier, VT_CHECKPOINT_BYTES) &&
            verifier.VerifyVector(CHECKPOINT_BYTES()) &&
+           VerifyOffset(verifier, VT_BINDING_CONTEXT) &&
+           verifier.VerifyTable(BINDING_CONTEXT()) &&
            verifier.EndTable();
   }
 };
@@ -920,6 +1650,9 @@ struct GNCBuilder {
   void add_CHECKPOINT_BYTES(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT_BYTES) {
     fbb_.AddOffset(GNC::VT_CHECKPOINT_BYTES, CHECKPOINT_BYTES);
   }
+  void add_BINDING_CONTEXT(::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT) {
+    fbb_.AddOffset(GNC::VT_BINDING_CONTEXT, BINDING_CONTEXT);
+  }
   explicit GNCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -962,7 +1695,8 @@ inline ::flatbuffers::Offset<GNC> CreateGNC(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCModeRule>>> MODE_RULES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCModeTransition>>> TRANSITIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCSafetyEvidence>>> SAFETY_EVIDENCE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT_BYTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT_BYTES = 0,
+    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0) {
   GNCBuilder builder_(_fbb);
   builder_.add_CMD_TORQUE_BODY_Z_NM(CMD_TORQUE_BODY_Z_NM);
   builder_.add_CMD_TORQUE_BODY_Y_NM(CMD_TORQUE_BODY_Y_NM);
@@ -976,6 +1710,7 @@ inline ::flatbuffers::Offset<GNC> CreateGNC(
   builder_.add_THRUST_ALIGN_TOL_RAD(THRUST_ALIGN_TOL_RAD);
   builder_.add_DT_S(DT_S);
   builder_.add_INVOCATION_TIME_NS(INVOCATION_TIME_NS);
+  builder_.add_BINDING_CONTEXT(BINDING_CONTEXT);
   builder_.add_CHECKPOINT_BYTES(CHECKPOINT_BYTES);
   builder_.add_SAFETY_EVIDENCE(SAFETY_EVIDENCE);
   builder_.add_TRANSITIONS(TRANSITIONS);
@@ -1028,7 +1763,8 @@ inline ::flatbuffers::Offset<GNC> CreateGNCDirect(
     const std::vector<::flatbuffers::Offset<GNCModeRule>> *MODE_RULES = nullptr,
     const std::vector<::flatbuffers::Offset<GNCModeTransition>> *TRANSITIONS = nullptr,
     const std::vector<::flatbuffers::Offset<GNCSafetyEvidence>> *SAFETY_EVIDENCE = nullptr,
-    const std::vector<uint8_t> *CHECKPOINT_BYTES = nullptr) {
+    const std::vector<uint8_t> *CHECKPOINT_BYTES = nullptr,
+    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0) {
   auto INVOCATION_ID__ = INVOCATION_ID ? _fbb.CreateString(INVOCATION_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto STACK_ID__ = STACK_ID ? _fbb.CreateString(STACK_ID) : 0;
@@ -1072,7 +1808,8 @@ inline ::flatbuffers::Offset<GNC> CreateGNCDirect(
       MODE_RULES__,
       TRANSITIONS__,
       SAFETY_EVIDENCE__,
-      CHECKPOINT_BYTES__);
+      CHECKPOINT_BYTES__,
+      BINDING_CONTEXT);
 }
 
 inline const GNC *GetGNC(const void *buf) {

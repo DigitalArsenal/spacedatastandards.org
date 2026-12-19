@@ -313,8 +313,20 @@ class GNC(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
         return o == 0
 
+    # Optional external simulation bindings. Absent when none are configured.
+    # GNC
+    def BINDING_CONTEXT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from GNCBindingContext import GNCBindingContext
+            obj = GNCBindingContext()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def GNCStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(31)
 
 def Start(builder):
     GNCStart(builder)
@@ -551,17 +563,24 @@ def GNCCreateCHECKPOINT_BYTESVector(builder, data):
 def CreateCHECKPOINT_BYTESVector(builder, data):
     return GNCCreateCHECKPOINT_BYTESVector(builder, data)
 
+def GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(BINDING_CONTEXT), 0)
+
+def AddBINDING_CONTEXT(builder, BINDING_CONTEXT):
+    GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT)
+
 def GNCEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return GNCEnd(builder)
 
+import GNCBindingContext
 import GNCModeRule
 import GNCModeTransition
 import GNCSafetyEvidence
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -600,6 +619,7 @@ class GNCT(object):
         TRANSITIONS = None,
         SAFETY_EVIDENCE = None,
         CHECKPOINT_BYTES = None,
+        BINDING_CONTEXT = None,
     ):
         self.INVOCATION_ID = INVOCATION_ID  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -631,6 +651,7 @@ class GNCT(object):
         self.TRANSITIONS = TRANSITIONS  # type: Optional[List[GNCModeTransition.GNCModeTransitionT]]
         self.SAFETY_EVIDENCE = SAFETY_EVIDENCE  # type: Optional[List[GNCSafetyEvidence.GNCSafetyEvidenceT]]
         self.CHECKPOINT_BYTES = CHECKPOINT_BYTES  # type: Optional[List[int]]
+        self.BINDING_CONTEXT = BINDING_CONTEXT  # type: Optional[GNCBindingContext.GNCBindingContextT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -710,6 +731,8 @@ class GNCT(object):
                     self.CHECKPOINT_BYTES.append(GNC.CHECKPOINT_BYTES(i))
             else:
                 self.CHECKPOINT_BYTES = GNC.CHECKPOINT_BYTESAsNumpy()
+        if GNC.BINDING_CONTEXT() is not None:
+            self.BINDING_CONTEXT = GNCBindingContext.GNCBindingContextT.InitFromObj(GNC.BINDING_CONTEXT())
 
     # GNCT
     def Pack(self, builder):
@@ -761,6 +784,8 @@ class GNCT(object):
                 for i in reversed(range(len(self.CHECKPOINT_BYTES))):
                     builder.PrependUint8(self.CHECKPOINT_BYTES[i])
                 CHECKPOINT_BYTES = builder.EndVector()
+        if self.BINDING_CONTEXT is not None:
+            BINDING_CONTEXT = self.BINDING_CONTEXT.Pack(builder)
         GNCStart(builder)
         if self.INVOCATION_ID is not None:
             GNCAddINVOCATION_ID(builder, INVOCATION_ID)
@@ -804,5 +829,7 @@ class GNCT(object):
             GNCAddSAFETY_EVIDENCE(builder, SAFETY_EVIDENCE)
         if self.CHECKPOINT_BYTES is not None:
             GNCAddCHECKPOINT_BYTES(builder, CHECKPOINT_BYTES)
+        if self.BINDING_CONTEXT is not None:
+            GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT)
         GNC = GNCEnd(builder)
         return GNC
