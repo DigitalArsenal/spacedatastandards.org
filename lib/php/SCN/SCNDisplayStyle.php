@@ -103,6 +103,8 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+    /// replaces it when set. NaN when unset.
     /**
      * @return double
      */
@@ -112,6 +114,8 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+    /// replaces it when set. NaN when unset.
     /**
      * @return double
      */
@@ -542,22 +546,48 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Orbit path window ahead of the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+    /// NaN or 0 when unset.
+    /**
+     * @return double
+     */
+    public function getPATH_AHEAD_REV()
+    {
+        $o = $this->__offset(122);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Orbit path window behind the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+    /// NaN or 0 when unset.
+    /**
+     * @return double
+     */
+    public function getPATH_BEHIND_REV()
+    {
+        $o = $this->__offset(124);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNDisplayStyle(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(59);
+        $builder->StartObject(61);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNDisplayStyle
      */
-    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $PATH_LIMIT, $MODEL_SCALE, $ATTITUDE_LAW, $ATTITUDE_AXIS, $ATTITUDE_TARGET, $ATTITUDE_SLEW_RATE, $SENSOR_COLOR, $SENSOR_OPACITY, $SENSOR_VISIBLE_COLOR, $SENSOR_OCCLUDED_COLOR, $SENSOR_INTERSECTION_COLOR, $SENSOR_DISPLAY, $SENSOR_SURFACE, $SENSOR_STRIPE_COLOR, $SENSOR_INTERSECTION, $SENSOR_VOLUME, $SENSOR_END_CAP, $SENSOR_VIEWSHED, $SENSOR_OVERLAY, $SENSOR_STOP_AT_OCCLUSION, $SENSOR_ON_TERRAIN, $SENSOR_RESOLUTION, $SENSOR_LOBE_CUTOFF_DB, $SENSOR_DETECTED_DOT_SIZE, $SENSOR_DETECTED_DOT_COLOR)
+    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $PATH_LIMIT, $MODEL_SCALE, $ATTITUDE_LAW, $ATTITUDE_AXIS, $ATTITUDE_TARGET, $ATTITUDE_SLEW_RATE, $SENSOR_COLOR, $SENSOR_OPACITY, $SENSOR_VISIBLE_COLOR, $SENSOR_OCCLUDED_COLOR, $SENSOR_INTERSECTION_COLOR, $SENSOR_DISPLAY, $SENSOR_SURFACE, $SENSOR_STRIPE_COLOR, $SENSOR_INTERSECTION, $SENSOR_VOLUME, $SENSOR_END_CAP, $SENSOR_VIEWSHED, $SENSOR_OVERLAY, $SENSOR_STOP_AT_OCCLUSION, $SENSOR_ON_TERRAIN, $SENSOR_RESOLUTION, $SENSOR_LOBE_CUTOFF_DB, $SENSOR_DETECTED_DOT_SIZE, $SENSOR_DETECTED_DOT_COLOR, $PATH_AHEAD_REV, $PATH_BEHIND_REV)
     {
-        $builder->startObject(59);
+        $builder->startObject(61);
         self::addDOT_COLOR($builder, $DOT_COLOR);
         self::addDOT_SIZE($builder, $DOT_SIZE);
         self::addOUTLINE_COLOR($builder, $OUTLINE_COLOR);
@@ -617,6 +647,8 @@ class SCNDisplayStyle extends Table
         self::addSENSOR_LOBE_CUTOFF_DB($builder, $SENSOR_LOBE_CUTOFF_DB);
         self::addSENSOR_DETECTED_DOT_SIZE($builder, $SENSOR_DETECTED_DOT_SIZE);
         self::addSENSOR_DETECTED_DOT_COLOR($builder, $SENSOR_DETECTED_DOT_COLOR);
+        self::addPATH_AHEAD_REV($builder, $PATH_AHEAD_REV);
+        self::addPATH_BEHIND_REV($builder, $PATH_BEHIND_REV);
         $o = $builder->endObject();
         return $o;
     }
@@ -1209,6 +1241,26 @@ class SCNDisplayStyle extends Table
     public static function addSENSOR_DETECTED_DOT_COLOR(FlatBufferBuilder $builder, $SENSOR_DETECTED_DOT_COLOR)
     {
         $builder->addOffsetX(58, $SENSOR_DETECTED_DOT_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPATH_AHEAD_REV(FlatBufferBuilder $builder, $PATH_AHEAD_REV)
+    {
+        $builder->addDoubleX(59, $PATH_AHEAD_REV, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPATH_BEHIND_REV(FlatBufferBuilder $builder, $PATH_BEHIND_REV)
+    {
+        $builder->addDoubleX(60, $PATH_BEHIND_REV, NAN);
     }
 
     /**

@@ -8522,11 +8522,13 @@
         },
         "PATH_AHEAD_MIN": {
           "type": "number",
+          "description": "Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV\nreplaces it when set. NaN when unset.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         },
         "PATH_BEHIND_MIN": {
           "type": "number",
+          "description": "Orbit path window behind the current time, in minutes. PATH_BEHIND_REV\nreplaces it when set. NaN when unset.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         },
@@ -8928,6 +8930,18 @@
           "type": "string",
           "description": "Color token (#rrggbb) of catalog dots detected inside this sensor cone.",
           "x-flatbuffer-type": "string"
+        },
+        "PATH_AHEAD_REV": {
+          "type": "number",
+          "description": "Orbit path window ahead of the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_AHEAD_MIN.\nNaN or 0 when unset.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PATH_BEHIND_REV": {
+          "type": "number",
+          "description": "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

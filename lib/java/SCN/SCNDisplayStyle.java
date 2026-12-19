@@ -45,7 +45,15 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public ByteBuffer PATH_COLORAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
   public ByteBuffer PATH_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
   public double PATH_WIDTH() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+   * replaces it when set. NaN when unset.
+   */
   public double PATH_AHEAD_MIN() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+   * replaces it when set. NaN when unset.
+   */
   public double PATH_BEHIND_MIN() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public byte SHOW_LABEL() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) : 0; }
   public String LABEL_COLOR() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
@@ -201,6 +209,20 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public String SENSOR_DETECTED_DOT_COLOR() { int o = __offset(120); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SENSOR_DETECTED_DOT_COLORAsByteBuffer() { return __vector_as_bytebuffer(120, 1); }
   public ByteBuffer SENSOR_DETECTED_DOT_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 120, 1); }
+  /**
+   * Orbit path window ahead of the current time, in revolutions of the
+   * object's own orbital period. A group or folder applies it to each member
+   * with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+   * NaN or 0 when unset.
+   */
+  public double PATH_AHEAD_REV() { int o = __offset(122); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Orbit path window behind the current time, in revolutions of the
+   * object's own orbital period. A group or folder applies it to each member
+   * with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+   * NaN or 0 when unset.
+   */
+  public double PATH_BEHIND_REV() { int o = __offset(124); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSCNDisplayStyle(FlatBufferBuilder builder,
       int DOT_COLOROffset,
@@ -261,8 +283,12 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
       double SENSOR_RESOLUTION,
       double SENSOR_LOBE_CUTOFF_DB,
       double SENSOR_DETECTED_DOT_SIZE,
-      int SENSOR_DETECTED_DOT_COLOROffset) {
-    builder.startTable(59);
+      int SENSOR_DETECTED_DOT_COLOROffset,
+      double PATH_AHEAD_REV,
+      double PATH_BEHIND_REV) {
+    builder.startTable(61);
+    SCNDisplayStyle.addPathBehindRev(builder, PATH_BEHIND_REV);
+    SCNDisplayStyle.addPathAheadRev(builder, PATH_AHEAD_REV);
     SCNDisplayStyle.addSensorDetectedDotSize(builder, SENSOR_DETECTED_DOT_SIZE);
     SCNDisplayStyle.addSensorLobeCutoffDb(builder, SENSOR_LOBE_CUTOFF_DB);
     SCNDisplayStyle.addSensorResolution(builder, SENSOR_RESOLUTION);
@@ -325,7 +351,7 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     return SCNDisplayStyle.endSCNDisplayStyle(builder);
   }
 
-  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(59); }
+  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(61); }
   public static void addDotColor(FlatBufferBuilder builder, int DOT_COLOROffset) { builder.addOffset(0, DOT_COLOROffset, 0); }
   public static void addDotSize(FlatBufferBuilder builder, double DOT_SIZE) { builder.addDouble(1, DOT_SIZE, Double.NaN); }
   public static void addOutlineColor(FlatBufferBuilder builder, int OUTLINE_COLOROffset) { builder.addOffset(2, OUTLINE_COLOROffset, 0); }
@@ -385,6 +411,8 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public static void addSensorLobeCutoffDb(FlatBufferBuilder builder, double SENSOR_LOBE_CUTOFF_DB) { builder.addDouble(56, SENSOR_LOBE_CUTOFF_DB, Double.NaN); }
   public static void addSensorDetectedDotSize(FlatBufferBuilder builder, double SENSOR_DETECTED_DOT_SIZE) { builder.addDouble(57, SENSOR_DETECTED_DOT_SIZE, Double.NaN); }
   public static void addSensorDetectedDotColor(FlatBufferBuilder builder, int SENSOR_DETECTED_DOT_COLOROffset) { builder.addOffset(58, SENSOR_DETECTED_DOT_COLOROffset, 0); }
+  public static void addPathAheadRev(FlatBufferBuilder builder, double PATH_AHEAD_REV) { builder.addDouble(59, PATH_AHEAD_REV, Double.NaN); }
+  public static void addPathBehindRev(FlatBufferBuilder builder, double PATH_BEHIND_REV) { builder.addDouble(60, PATH_BEHIND_REV, Double.NaN); }
   public static int endSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

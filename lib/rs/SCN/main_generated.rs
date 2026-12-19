@@ -638,6 +638,8 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_SENSOR_LOBE_CUTOFF_DB: ::flatbuffers::VOffsetT = 116;
     pub const VT_SENSOR_DETECTED_DOT_SIZE: ::flatbuffers::VOffsetT = 118;
     pub const VT_SENSOR_DETECTED_DOT_COLOR: ::flatbuffers::VOffsetT = 120;
+    pub const VT_PATH_AHEAD_REV: ::flatbuffers::VOffsetT = 122;
+    pub const VT_PATH_BEHIND_REV: ::flatbuffers::VOffsetT = 124;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -650,6 +652,8 @@ impl<'a> SCNDisplayStyle<'a> {
         args: &'args SCNDisplayStyleArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNDisplayStyle<'bldr>> {
         let mut builder = SCNDisplayStyleBuilder::new(_fbb);
+        builder.add_PATH_BEHIND_REV(args.PATH_BEHIND_REV);
+        builder.add_PATH_AHEAD_REV(args.PATH_AHEAD_REV);
         builder.add_SENSOR_DETECTED_DOT_SIZE(args.SENSOR_DETECTED_DOT_SIZE);
         builder.add_SENSOR_LOBE_CUTOFF_DB(args.SENSOR_LOBE_CUTOFF_DB);
         builder.add_SENSOR_RESOLUTION(args.SENSOR_RESOLUTION);
@@ -810,6 +814,8 @@ impl<'a> SCNDisplayStyle<'a> {
         let SENSOR_DETECTED_DOT_COLOR = self.SENSOR_DETECTED_DOT_COLOR().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PATH_AHEAD_REV = self.PATH_AHEAD_REV();
+        let PATH_BEHIND_REV = self.PATH_BEHIND_REV();
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -870,6 +876,8 @@ impl<'a> SCNDisplayStyle<'a> {
             SENSOR_LOBE_CUTOFF_DB,
             SENSOR_DETECTED_DOT_SIZE,
             SENSOR_DETECTED_DOT_COLOR,
+            PATH_AHEAD_REV,
+            PATH_BEHIND_REV,
         }
     }
 
@@ -937,6 +945,8 @@ impl<'a> SCNDisplayStyle<'a> {
         unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_WIDTH, Some(f64::NAN)).unwrap()}
     }
 
+    /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+    /// replaces it when set. NaN when unset.
     #[inline]
     pub fn PATH_AHEAD_MIN(&self) -> f64 {
         // Safety:
@@ -945,6 +955,8 @@ impl<'a> SCNDisplayStyle<'a> {
         unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_AHEAD_MIN, Some(f64::NAN)).unwrap()}
     }
 
+    /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+    /// replaces it when set. NaN when unset.
     #[inline]
     pub fn PATH_BEHIND_MIN(&self) -> f64 {
         // Safety:
@@ -1369,6 +1381,30 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_COLOR, None)}
     }
+
+    /// Orbit path window ahead of the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+    /// NaN or 0 when unset.
+    #[inline]
+    pub fn PATH_AHEAD_REV(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_AHEAD_REV, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Orbit path window behind the current time, in revolutions of the
+    /// object's own orbital period. A group or folder applies it to each member
+    /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+    /// NaN or 0 when unset.
+    #[inline]
+    pub fn PATH_BEHIND_REV(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_BEHIND_REV, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1436,6 +1472,8 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<f64>("SENSOR_LOBE_CUTOFF_DB", Self::VT_SENSOR_LOBE_CUTOFF_DB, false)?
             .visit_field::<f64>("SENSOR_DETECTED_DOT_SIZE", Self::VT_SENSOR_DETECTED_DOT_SIZE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_DETECTED_DOT_COLOR", Self::VT_SENSOR_DETECTED_DOT_COLOR, false)?
+            .visit_field::<f64>("PATH_AHEAD_REV", Self::VT_PATH_AHEAD_REV, false)?
+            .visit_field::<f64>("PATH_BEHIND_REV", Self::VT_PATH_BEHIND_REV, false)?
             .finish();
         Ok(())
     }
@@ -1501,6 +1539,8 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub SENSOR_LOBE_CUTOFF_DB: f64,
     pub SENSOR_DETECTED_DOT_SIZE: f64,
     pub SENSOR_DETECTED_DOT_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PATH_AHEAD_REV: f64,
+    pub PATH_BEHIND_REV: f64,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1566,6 +1606,8 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             SENSOR_LOBE_CUTOFF_DB: f64::NAN,
             SENSOR_DETECTED_DOT_SIZE: f64::NAN,
             SENSOR_DETECTED_DOT_COLOR: None,
+            PATH_AHEAD_REV: f64::NAN,
+            PATH_BEHIND_REV: f64::NAN,
         }
     }
 }
@@ -1872,6 +1914,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_PATH_AHEAD_REV(&mut self, PATH_AHEAD_REV: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_PATH_AHEAD_REV, PATH_AHEAD_REV, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PATH_BEHIND_REV(&mut self, PATH_BEHIND_REV: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_PATH_BEHIND_REV, PATH_BEHIND_REV, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -1949,6 +2001,8 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("SENSOR_LOBE_CUTOFF_DB", &self.SENSOR_LOBE_CUTOFF_DB());
         ds.field("SENSOR_DETECTED_DOT_SIZE", &self.SENSOR_DETECTED_DOT_SIZE());
         ds.field("SENSOR_DETECTED_DOT_COLOR", &self.SENSOR_DETECTED_DOT_COLOR());
+        ds.field("PATH_AHEAD_REV", &self.PATH_AHEAD_REV());
+        ds.field("PATH_BEHIND_REV", &self.PATH_BEHIND_REV());
         ds.finish()
     }
 }
@@ -2015,6 +2069,8 @@ pub struct SCNDisplayStyleT {
     pub SENSOR_LOBE_CUTOFF_DB: f64,
     pub SENSOR_DETECTED_DOT_SIZE: f64,
     pub SENSOR_DETECTED_DOT_COLOR: Option<alloc::string::String>,
+    pub PATH_AHEAD_REV: f64,
+    pub PATH_BEHIND_REV: f64,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -2079,6 +2135,8 @@ impl Default for SCNDisplayStyleT {
             SENSOR_LOBE_CUTOFF_DB: f64::NAN,
             SENSOR_DETECTED_DOT_SIZE: f64::NAN,
             SENSOR_DETECTED_DOT_COLOR: None,
+            PATH_AHEAD_REV: f64::NAN,
+            PATH_BEHIND_REV: f64::NAN,
         }
     }
 }
@@ -2185,6 +2243,8 @@ impl SCNDisplayStyleT {
         let SENSOR_DETECTED_DOT_COLOR = self.SENSOR_DETECTED_DOT_COLOR.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PATH_AHEAD_REV = self.PATH_AHEAD_REV;
+        let PATH_BEHIND_REV = self.PATH_BEHIND_REV;
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -2245,6 +2305,8 @@ impl SCNDisplayStyleT {
             SENSOR_LOBE_CUTOFF_DB,
             SENSOR_DETECTED_DOT_SIZE,
             SENSOR_DETECTED_DOT_COLOR,
+            PATH_AHEAD_REV,
+            PATH_BEHIND_REV,
         })
     }
 }

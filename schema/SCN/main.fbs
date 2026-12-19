@@ -1,5 +1,5 @@
-// Hash: 7ce1e6a8c4d6bbdfd99a08a70e44c80aadac3ead6d958c4635331ef9c669a0e4
-// Version: 1.136.14
+// Hash: aa8ace236cc62572196884bbf304cb625c942723519c8e2eb25660310dbe9f4c
+// Version: 1.136.15
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -57,7 +57,11 @@ table SCNDisplayStyle {
   PATH_RELATIVE_TO:string;
   PATH_COLOR:string;
   PATH_WIDTH:double = nan;
+  /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+  /// replaces it when set. NaN when unset.
   PATH_AHEAD_MIN:double = nan;
+  /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+  /// replaces it when set. NaN when unset.
   PATH_BEHIND_MIN:double = nan;
   SHOW_LABEL:scnToggle = UNSET;
   LABEL_COLOR:string;
@@ -133,6 +137,16 @@ table SCNDisplayStyle {
   SENSOR_DETECTED_DOT_SIZE:double = nan;
   /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
   SENSOR_DETECTED_DOT_COLOR:string;
+  /// Orbit path window ahead of the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+  /// NaN or 0 when unset.
+  PATH_AHEAD_REV:double = nan;
+  /// Orbit path window behind the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+  /// NaN or 0 when unset.
+  PATH_BEHIND_REV:double = nan;
 }
 
 /// Coordinate convention for a relative-motion RIC box.

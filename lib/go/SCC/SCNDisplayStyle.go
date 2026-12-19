@@ -173,6 +173,8 @@ func (rcv *SCNDisplayStyle) MutatePathWidth(n float64) bool {
 	return rcv.MutatePATH_WIDTH(n)
 }
 
+/// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+/// replaces it when set. NaN when unset.
 func (rcv *SCNDisplayStyle) PATH_AHEAD_MIN() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -185,6 +187,8 @@ func (rcv *SCNDisplayStyle) PathAheadMin() float64 {
 	return rcv.PATH_AHEAD_MIN()
 }
 
+/// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+/// replaces it when set. NaN when unset.
 func (rcv *SCNDisplayStyle) MutatePATH_AHEAD_MIN(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(20, n)
 }
@@ -193,6 +197,8 @@ func (rcv *SCNDisplayStyle) MutatePathAheadMin(n float64) bool {
 	return rcv.MutatePATH_AHEAD_MIN(n)
 }
 
+/// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+/// replaces it when set. NaN when unset.
 func (rcv *SCNDisplayStyle) PATH_BEHIND_MIN() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
@@ -205,6 +211,8 @@ func (rcv *SCNDisplayStyle) PathBehindMin() float64 {
 	return rcv.PATH_BEHIND_MIN()
 }
 
+/// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+/// replaces it when set. NaN when unset.
 func (rcv *SCNDisplayStyle) MutatePATH_BEHIND_MIN(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(22, n)
 }
@@ -1123,8 +1131,64 @@ func (rcv *SCNDisplayStyle) SensorDetectedDotColor() []byte {
 }
 
 /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+/// Orbit path window ahead of the current time, in revolutions of the
+/// object's own orbital period. A group or folder applies it to each member
+/// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+/// NaN or 0 when unset.
+func (rcv *SCNDisplayStyle) PATH_AHEAD_REV() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) PathAheadRev() float64 {
+	return rcv.PATH_AHEAD_REV()
+}
+
+/// Orbit path window ahead of the current time, in revolutions of the
+/// object's own orbital period. A group or folder applies it to each member
+/// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+/// NaN or 0 when unset.
+func (rcv *SCNDisplayStyle) MutatePATH_AHEAD_REV(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(122, n)
+}
+
+func (rcv *SCNDisplayStyle) MutatePathAheadRev(n float64) bool {
+	return rcv.MutatePATH_AHEAD_REV(n)
+}
+
+/// Orbit path window behind the current time, in revolutions of the
+/// object's own orbital period. A group or folder applies it to each member
+/// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+/// NaN or 0 when unset.
+func (rcv *SCNDisplayStyle) PATH_BEHIND_REV() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(124))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) PathBehindRev() float64 {
+	return rcv.PATH_BEHIND_REV()
+}
+
+/// Orbit path window behind the current time, in revolutions of the
+/// object's own orbital period. A group or folder applies it to each member
+/// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+/// NaN or 0 when unset.
+func (rcv *SCNDisplayStyle) MutatePATH_BEHIND_REV(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(124, n)
+}
+
+func (rcv *SCNDisplayStyle) MutatePathBehindRev(n float64) bool {
+	return rcv.MutatePATH_BEHIND_REV(n)
+}
+
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(59)
+	builder.StartObject(61)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -1479,6 +1543,18 @@ func SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder *flatbuffers.Builder, S
 }
 func SCNDisplayStyleAddSensorDetectedDotColor(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_COLOR flatbuffers.UOffsetT) {
 	SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
+}
+func SCNDisplayStyleAddPATH_AHEAD_REV(builder *flatbuffers.Builder, PATH_AHEAD_REV float64) {
+	builder.PrependFloat64Slot(59, PATH_AHEAD_REV, float64(math.NaN()))
+}
+func SCNDisplayStyleAddPathAheadRev(builder *flatbuffers.Builder, PATH_AHEAD_REV float64) {
+	SCNDisplayStyleAddPATH_AHEAD_REV(builder, PATH_AHEAD_REV)
+}
+func SCNDisplayStyleAddPATH_BEHIND_REV(builder *flatbuffers.Builder, PATH_BEHIND_REV float64) {
+	builder.PrependFloat64Slot(60, PATH_BEHIND_REV, float64(math.NaN()))
+}
+func SCNDisplayStyleAddPathBehindRev(builder *flatbuffers.Builder, PATH_BEHIND_REV float64) {
+	SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

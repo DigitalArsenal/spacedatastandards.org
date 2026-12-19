@@ -331,7 +331,9 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SENSOR_RESOLUTION = 114,
     VT_SENSOR_LOBE_CUTOFF_DB = 116,
     VT_SENSOR_DETECTED_DOT_SIZE = 118,
-    VT_SENSOR_DETECTED_DOT_COLOR = 120
+    VT_SENSOR_DETECTED_DOT_COLOR = 120,
+    VT_PATH_AHEAD_REV = 122,
+    VT_PATH_BEHIND_REV = 124
   };
   const ::flatbuffers::String *DOT_COLOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DOT_COLOR);
@@ -357,9 +359,13 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double PATH_WIDTH() const {
     return GetField<double>(VT_PATH_WIDTH, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Orbit path window ahead of the current time, in minutes. PATH_AHEAD_REV
+  /// replaces it when set. NaN when unset.
   double PATH_AHEAD_MIN() const {
     return GetField<double>(VT_PATH_AHEAD_MIN, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Orbit path window behind the current time, in minutes. PATH_BEHIND_REV
+  /// replaces it when set. NaN when unset.
   double PATH_BEHIND_MIN() const {
     return GetField<double>(VT_PATH_BEHIND_MIN, std::numeric_limits<double>::quiet_NaN());
   }
@@ -535,6 +541,20 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SENSOR_DETECTED_DOT_COLOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SENSOR_DETECTED_DOT_COLOR);
   }
+  /// Orbit path window ahead of the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_AHEAD_MIN.
+  /// NaN or 0 when unset.
+  double PATH_AHEAD_REV() const {
+    return GetField<double>(VT_PATH_AHEAD_REV, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Orbit path window behind the current time, in revolutions of the
+  /// object's own orbital period. A group or folder applies it to each member
+  /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
+  /// NaN or 0 when unset.
+  double PATH_BEHIND_REV() const {
+    return GetField<double>(VT_PATH_BEHIND_REV, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -616,6 +636,8 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_SENSOR_DETECTED_DOT_SIZE, 8) &&
            VerifyOffset(verifier, VT_SENSOR_DETECTED_DOT_COLOR) &&
            verifier.VerifyString(SENSOR_DETECTED_DOT_COLOR()) &&
+           VerifyField<double>(verifier, VT_PATH_AHEAD_REV, 8) &&
+           VerifyField<double>(verifier, VT_PATH_BEHIND_REV, 8) &&
            verifier.EndTable();
   }
 };
@@ -801,6 +823,12 @@ struct SCNDisplayStyleBuilder {
   void add_SENSOR_DETECTED_DOT_COLOR(::flatbuffers::Offset<::flatbuffers::String> SENSOR_DETECTED_DOT_COLOR) {
     fbb_.AddOffset(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_COLOR, SENSOR_DETECTED_DOT_COLOR);
   }
+  void add_PATH_AHEAD_REV(double PATH_AHEAD_REV) {
+    fbb_.AddElement<double>(SCNDisplayStyle::VT_PATH_AHEAD_REV, PATH_AHEAD_REV, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PATH_BEHIND_REV(double PATH_BEHIND_REV) {
+    fbb_.AddElement<double>(SCNDisplayStyle::VT_PATH_BEHIND_REV, PATH_BEHIND_REV, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SCNDisplayStyleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -872,8 +900,12 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
     double SENSOR_RESOLUTION = std::numeric_limits<double>::quiet_NaN(),
     double SENSOR_LOBE_CUTOFF_DB = std::numeric_limits<double>::quiet_NaN(),
     double SENSOR_DETECTED_DOT_SIZE = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> SENSOR_DETECTED_DOT_COLOR = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SENSOR_DETECTED_DOT_COLOR = 0,
+    double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
+    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN()) {
   SCNDisplayStyleBuilder builder_(_fbb);
+  builder_.add_PATH_BEHIND_REV(PATH_BEHIND_REV);
+  builder_.add_PATH_AHEAD_REV(PATH_AHEAD_REV);
   builder_.add_SENSOR_DETECTED_DOT_SIZE(SENSOR_DETECTED_DOT_SIZE);
   builder_.add_SENSOR_LOBE_CUTOFF_DB(SENSOR_LOBE_CUTOFF_DB);
   builder_.add_SENSOR_RESOLUTION(SENSOR_RESOLUTION);
@@ -996,7 +1028,9 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
     double SENSOR_RESOLUTION = std::numeric_limits<double>::quiet_NaN(),
     double SENSOR_LOBE_CUTOFF_DB = std::numeric_limits<double>::quiet_NaN(),
     double SENSOR_DETECTED_DOT_SIZE = std::numeric_limits<double>::quiet_NaN(),
-    const char *SENSOR_DETECTED_DOT_COLOR = nullptr) {
+    const char *SENSOR_DETECTED_DOT_COLOR = nullptr,
+    double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
+    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN()) {
   auto DOT_COLOR__ = DOT_COLOR ? _fbb.CreateString(DOT_COLOR) : 0;
   auto OUTLINE_COLOR__ = OUTLINE_COLOR ? _fbb.CreateString(OUTLINE_COLOR) : 0;
   auto PATH_RELATIVE_TO__ = PATH_RELATIVE_TO ? _fbb.CreateString(PATH_RELATIVE_TO) : 0;
@@ -1076,7 +1110,9 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
       SENSOR_RESOLUTION,
       SENSOR_LOBE_CUTOFF_DB,
       SENSOR_DETECTED_DOT_SIZE,
-      SENSOR_DETECTED_DOT_COLOR__);
+      SENSOR_DETECTED_DOT_COLOR__,
+      PATH_AHEAD_REV,
+      PATH_BEHIND_REV);
 }
 
 /// Relative-motion RIC box and RPO time-lapse settings kept with a scenario.
