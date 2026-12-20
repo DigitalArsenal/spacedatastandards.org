@@ -179,6 +179,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../MPL/main_generated.h"
 #include "../MSC/main_generated.h"
 #include "../MSL/main_generated.h"
+#include "../MSR/main_generated.h"
 #include "../MST/main_generated.h"
 #include "../MTI/main_generated.h"
 #include "../MVW/main_generated.h"
@@ -220,6 +221,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../PLD/main_generated.h"
 #include "../PLG/main_generated.h"
 #include "../PLK/main_generated.h"
+#include "../PLN/main_generated.h"
 #include "../PMM/main_generated.h"
 #include "../PNL/main_generated.h"
 #include "../PNM/main_generated.h"
@@ -2283,11 +2285,13 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_CAR = 335,
   RecordTypeExtended_SPC = 336,
   RecordTypeExtended_SUE = 337,
+  RecordTypeExtended_MSR = 338,
+  RecordTypeExtended_PLN = 339,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_SUE
+  RecordTypeExtended_MAX = RecordTypeExtended_PLN
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[83] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[85] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2371,13 +2375,15 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[83] {
     RecordTypeExtended_WSH,
     RecordTypeExtended_CAR,
     RecordTypeExtended_SPC,
-    RecordTypeExtended_SUE
+    RecordTypeExtended_SUE,
+    RecordTypeExtended_MSR,
+    RecordTypeExtended_PLN
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[339] = {
+  static const char * const names[341] = {
     "NONE",
     "",
     "",
@@ -2716,13 +2722,15 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "CAR",
     "SPC",
     "SUE",
+    "MSR",
+    "PLN",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_SUE)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_PLN)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

@@ -1,0 +1,75 @@
+// Hash: 654cccfdedd47930bc6d15548fc72e7f3a792474f36f5329df0af61b19ad014f
+// Version: 1.350.0
+// -----------------------------------END_HEADER
+// Measure Result (MSR)
+// Description
+// One value of a space task's measure of performance for one block of time, for one case of one
+// plan: the plan itself or one of its variants, undegraded or with some of its degradations
+// applied together. The measure is defined by the task (PLNTask) of a $PLN revision; that revision
+// is one of INPUTS, so a result names the definition it reports and is published without
+// rewriting the plan.
+//
+// Every value states its basis. COMPUTED values come from a module run on the records in INPUTS
+// with the stated method, propagator and steps. A reader states a figure as a forecast when the
+// block ends after the latest AVAILABLE_AT of its inputs, and as a nowcast otherwise. REASONED and
+// ASSUMED values carry no propagator or step and are never presented as computed.
+//
+// Units are those the task's MOP_KIND states. Unknown is NaN, never zero. Times are RFC 3339 UTC.
+include "../TMX/main.fbs";
+include "../XRC/main.fbs";
+
+/// Where a value comes from. Append new values only; never reorder or reuse a value.
+enum msrBasis : byte {
+  /// Not stated. A reader refuses to present an UNSPECIFIED value.
+  UNSPECIFIED = 0,
+  /// Computed by a module from the records in INPUTS with the stated method and settings.
+  COMPUTED = 1,
+  /// Argued from stated facts without a computation.
+  REASONED = 2,
+  /// Assumed by the planner.
+  ASSUMED = 3
+}
+
+/// Measure Result
+table MSR {
+  /// $PLN.ID of the plan.
+  PLAN_ID:string (required);
+  /// PLNTask.ID of the task whose measure this is.
+  TASK_ID:string (required);
+  /// PLNVariant.ID. Empty: the plan itself.
+  VARIANT_ID:string;
+  /// PLNDegradation.ID of each degradation applied together. Empty: undegraded.
+  DEGRADATION_IDS:[string];
+  /// The block of time the value covers.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// The value of the measure in the block.
+  VALUE:double = nan;
+  /// Longest interval in the block when the measure's condition did not hold, in seconds, cut at
+  /// the block's edges.
+  LONGEST_GAP_S:double = nan;
+  /// Members of the task's set that counted toward the condition at some time in the block.
+  PROVIDER_NORAD_CAT_IDS:[uint];
+  BASIS:msrBasis = UNSPECIFIED;
+  /// What computed the value: the method, and the module (reverse-DNS ID) and version that
+  /// implement it.
+  METHOD_ID:string;
+  IMPLEMENTATION_ID:string;
+  IMPLEMENTATION_VERSION:string;
+  /// Propagator family the run used for the set.
+  PROPAGATOR:tmxPropagatorKind = UNSPECIFIED;
+  /// Time step, in seconds. NaN: the method locates the times exactly instead of sampling.
+  STEP_S:double = nan;
+  /// Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.
+  /// NaN for a Point.
+  GRID_SPACING_KM:double = nan;
+  /// Every record the value was computed from, the $PLN revision among them, each with the time it
+  /// first became available to the run. The epoch the data models belongs to the referenced
+  /// record.
+  INPUTS:[XRCArtifact];
+  /// When the value was computed.
+  COMPUTED_AT:string;
+}
+
+root_type MSR;
+file_identifier "$MSR";

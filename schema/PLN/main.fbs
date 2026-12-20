@@ -1,0 +1,182 @@
+// Hash: 15cc2bd6ee77d4aa53f691f63ff9357afabee40b213b0e62cf15b38aa60dc841
+// Version: 1.350.0
+// -----------------------------------END_HEADER
+// Space Plan (PLN)
+// Description
+// One space plan in the sense of JP 3-14, Space Operations (10 April 2018, Change 1 of 26 October
+// 2020), Chapter IV: its objective and period, its phases with the minimum essential space
+// capability in each, its space tasks with their measures of performance and effectiveness, its
+// courses of action (variants) with their decision points, and the degraded cases it is assessed
+// under.
+//
+// Results are not part of the plan. Each computed, reasoned or assumed value of a task's measure
+// is an $MSR record that names PLAN_ID and TASK_ID and lists this plan's revision (its CID) among
+// its inputs, so a result is published without rewriting the plan and the measure it reports was
+// named in a revision that existed before it.
+//
+// Identity. ID is stable across revisions; a revision is identified by its CID. Task, variant and
+// degradation IDs are unique within the plan and stable across its revisions. Times are RFC 3339
+// UTC. NOTIONAL defaults to true: a writer states false only for a plan that is not an exercise.
+include "../GJN/main.fbs";
+
+/// Space capability area of a phase's minimum essential level (JP 3-14 Chapter II). Append new
+/// values only; never reorder or reuse a value.
+enum plnCapability : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Satellite communications.
+  SATCOM = 1,
+  /// Positioning, navigation and timing.
+  PNT = 2,
+  /// Intelligence, surveillance and reconnaissance.
+  ISR = 3,
+  /// Missile warning.
+  MISSILE_WARNING = 4,
+  /// Space domain awareness (space situational awareness in JP 3-14 of 2018).
+  SDA = 5,
+  /// Environmental monitoring.
+  ENVIRONMENTAL = 6
+}
+
+/// What a task's measure of performance computes, and in which units its value is stated. Append
+/// new values only; never reorder or reuse a value.
+enum plnMeasureKind : byte {
+  /// Not stated. A module refuses a task whose measure is UNSPECIFIED.
+  UNSPECIFIED = 0,
+  /// Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT
+  /// members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point
+  /// when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
+  /// The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
+  PERCENT_TIME_IN_VIEW = 1
+}
+
+/// How a degraded case changes the plan's scenario. Append new values only; never reorder or reuse
+/// a value.
+enum plnDegradationKind : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// An object or entity is lost: NORAD_CAT_ID for a catalog object, otherwise TARGET_ID.
+  REMOVE_ENTITY = 1,
+  /// A ground site is lost: TARGET_ID is its $SIT ID.
+  REMOVE_SITE = 2,
+  /// A link is lost: TARGET_ID is the link's ID in the scenario.
+  REMOVE_LINK = 3,
+  /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+  ADD_JAMMER = 4,
+  /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
+  ADD_WEATHER = 5
+}
+
+/// The minimum essential level of one capability in one phase.
+table PLNCapabilityLevel {
+  CAPABILITY:plnCapability = UNSPECIFIED;
+  /// PLNTask.ID of the task whose measure gives this capability's computed level.
+  TASK_ID:string;
+  /// Minimum essential value of that task's measure in this phase, in the units its MOP_KIND
+  /// states. NaN: the capability is essential and no threshold is stated.
+  MIN_ESSENTIAL_LEVEL:double = nan;
+}
+
+/// One phase of the plan.
+table PLNPhase {
+  /// Name as the plan gives it, such as "Phase 1".
+  NAME:string;
+  START_TIME:string;
+  STOP_TIME:string;
+  LEVELS:[PLNCapabilityLevel];
+}
+
+/// One space task with its measure of performance (MOP) and measure of effectiveness (MOE).
+table PLNTask {
+  /// Unique within the plan; $MSR.TASK_ID refers to it.
+  ID:string (required);
+  /// The objective the task supports.
+  OBJECTIVE:string;
+  /// The task as the plan states it, such as "Provide uninterrupted military satellite
+  /// communications".
+  TASK_TEXT:string;
+  /// The set the measure is taken over: these catalog objects and the members of these $EGP groups.
+  /// A group ID resolves in the scenario of the case measured (the plan's or the variant's), so one
+  /// task can measure each variant's own satellites.
+  NORAD_CAT_IDS:[uint];
+  GROUP_IDS:[string];
+  /// Where the measure is taken.
+  AREA:GJNGeometry;
+  /// The measure of performance as the planner words it.
+  MOP_TEXT:string;
+  MOP_KIND:plnMeasureKind = UNSPECIFIED;
+  /// Length of each block the measure is computed over, in seconds (86400 for each 24 hours).
+  /// Blocks are laid end to end from the plan's START_TIME.
+  MOP_BLOCK_S:double = nan;
+  /// At least this many members of the set. -1: not stated.
+  MOP_MIN_COUNT:int = -1;
+  /// Elevation mask, in degrees.
+  MOP_MASK_DEG:double = nan;
+  /// Required value of the measure in every block, in the units MOP_KIND states.
+  MOP_REQUIRED:double = nan;
+  /// The measure of effectiveness as the planner words it.
+  MOE_TEXT:string;
+}
+
+/// A decision the commander expects to make on this course of action.
+table PLNDecisionPoint {
+  /// When the decision is expected.
+  EPOCH:string;
+  /// The decision to be made.
+  DECISION:string;
+  /// The condition that calls for it.
+  TRIGGER:string;
+}
+
+/// A course of action: a branch of the plan's scenario.
+table PLNVariant {
+  /// Unique within the plan; $MSR.VARIANT_ID refers to it.
+  ID:string (required);
+  /// Name as the plan gives it, such as "COA A".
+  NAME:string;
+  /// The branch $SCN (its PARENT_CID leads back to the plan's scenario): ID and exact revision.
+  SCENARIO_ID:string;
+  SCENARIO_CID:string;
+  DECISION_POINTS:[PLNDecisionPoint];
+}
+
+/// One change that degrades the scenario. A result names the degradations applied together in
+/// $MSR.DEGRADATION_IDS, so one case serves the plan and every variant alike.
+table PLNDegradation {
+  /// Unique within the plan; $MSR.DEGRADATION_IDS refers to it.
+  ID:string (required);
+  /// Name as the plan gives it, such as "Loss of the highest WGS satellite".
+  NAME:string;
+  KIND:plnDegradationKind = UNSPECIFIED;
+  /// The entity, $SIT site or link removed.
+  TARGET_ID:string;
+  /// The catalog object removed. 0: none.
+  NORAD_CAT_ID:uint;
+  /// The record that describes what is added: its three-letter SDS code without the dollar sign,
+  /// such as "RFE" or "WXF", and its CID.
+  RECORD_STANDARD:string;
+  RECORD_CID:string;
+}
+
+/// Space Plan
+table PLN {
+  /// Stable across revisions.
+  ID:string (required);
+  NAME:string;
+  /// True unless the writer states the plan is not an exercise.
+  NOTIONAL:bool = true;
+  OBJECTIVE:string;
+  /// The period the plan covers.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// The plan's $SCN: ID and exact revision.
+  SCENARIO_ID:string;
+  SCENARIO_CID:string;
+  PHASES:[PLNPhase];
+  TASKS:[PLNTask];
+  VARIANTS:[PLNVariant];
+  DEGRADATIONS:[PLNDegradation];
+}
+
+root_type PLN;
+file_identifier "$PLN";

@@ -166,6 +166,7 @@ import MPE.main_generated
 import MPL.main_generated
 import MSC.main_generated
 import MSL.main_generated
+import MSR.main_generated
 import MST.main_generated
 import MTI.main_generated
 import MVW.main_generated
@@ -207,6 +208,7 @@ import PKB.main_generated
 import PLD.main_generated
 import PLG.main_generated
 import PLK.main_generated
+import PLN.main_generated
 import PMM.main_generated
 import PNL.main_generated
 import PNM.main_generated
@@ -1080,6 +1082,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_CAR = 335
     RecordTypeExtended_SPC = 336
     RecordTypeExtended_SUE = 337
+    RecordTypeExtended_MSR = 338
+    RecordTypeExtended_PLN = 339
 
 class Record
 

@@ -500,3 +500,19 @@ carried. `$SPC.ID` joins `$OPP.ID` and, for a bus, `$BUS.ID`; `$OPP` stays the p
 `scripts/e2e/spacecraft-hardware-records.mjs` takes real rows of the module's three sheets
 (`scripts/e2e/fixtures/spacecraft-hardware/module-sample.json`, covering every column and enum value), writes them as records,
 copies them through JS, C++ and Go byte for byte, reads them back as the same sheet cells, and reads them across 1.347.0.
+
+### Plans and measure results live in SDS ($PLN / $MSR, 1.351.0)
+
+A space plan in the sense of JP 3-14 Chapter IV is `$PLN` (wide ordinal 339): objective, period, the plan's `$SCN`, phases
+with the minimum essential level of each capability (`PLNCapabilityLevel` names the `TASK_ID` whose measure gives its
+computed level), space tasks with their measure of performance (`MOP_KIND`, `MOP_BLOCK_S`, `MOP_MIN_COUNT`, `MOP_MASK_DEG`,
+`MOP_REQUIRED`, `AREA` as `GJNGeometry`) and effectiveness, courses of action (`PLNVariant`, a branch `$SCN` with its
+decision points) and degraded cases (`PLNDegradation`, plan-level so every variant runs under the same case). `NOTIONAL`
+defaults to true. A measure's value is never in the plan: each one is a `$MSR` (338) for one block, one task and one case
+(`VARIANT_ID`, `DEGRADATION_IDS` applied together). `BASIS` says COMPUTED, REASONED or ASSUMED. A computed value states
+its method, `PROPAGATOR` (`tmxPropagatorKind`) and steps. `INPUTS` reuses `XRCArtifact`: every input, the `$PLN` revision
+among them, by standard, CID and `AVAILABLE_AT`, so a result publishes without rewriting the plan and cites the
+revision that named its measure. A plan or task keeps no JSON and no untyped parameters: an added jammer or weather
+condition is a record (`RECORD_STANDARD`, `RECORD_CID`). `scripts/e2e/plan-measure-records.mjs` checks the IDL against
+1.350.0, copies one plan and six results through JS, C++ and Go byte for byte, resolves every reference, checks the JSON
+keys, and reads a `$REC` carrying them with the 1.350.0 bindings.

@@ -125096,6 +125096,1021 @@
             },
             "$ref": "#/definitions/MSL"
         },
+        "MSR": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "tmxPhenomenologyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ORBITAL_KINETIC",
+                        "CO_ORBITAL_RPO",
+                        "DIRECT_ASCENT_ASAT",
+                        "RF_EW_GNSS",
+                        "OPTICAL_DIRECTED_ENERGY",
+                        "SPACE_ENV_RADIATION",
+                        "GROUND_CUSTODY_CYBER"
+                    ]
+                },
+                "tmxSeverityLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNAVAILABLE",
+                        "NOMINAL",
+                        "WATCH",
+                        "HIGH",
+                        "CRITICAL"
+                    ]
+                },
+                "tmxExecutionHostKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BROWSER_LOCAL",
+                        "SDN_COMPUTE_NODE"
+                    ]
+                },
+                "tmxModuleRunStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OK",
+                        "PARTIAL",
+                        "UNAVAILABLE",
+                        "NOT_PUBLIC"
+                    ]
+                },
+                "tmxBucketKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONSTELLATION",
+                        "SHELL",
+                        "PLANE",
+                        "ASSET",
+                        "GATEWAY"
+                    ]
+                },
+                "tmxPropagatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SDN_AP",
+                        "SGP4_XP",
+                        "SGP4"
+                    ]
+                },
+                "tmxCertaintyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MEASURED",
+                        "PUBLISHED",
+                        "KINEMATIC_BOUND",
+                        "STATED_WHATIF",
+                        "NOT_PUBLIC"
+                    ]
+                },
+                "xrcStepKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "API",
+                        "TOOL",
+                        "MODULE",
+                        "MODEL",
+                        "SOLVER",
+                        "DECISION"
+                    ]
+                },
+                "xrcBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "OBSERVED",
+                        "PLANNED",
+                        "DERIVED",
+                        "HYPOTHETICAL"
+                    ]
+                },
+                "xrcStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "SUCCEEDED",
+                        "FAILED",
+                        "REFUSED",
+                        "CANCELED",
+                        "SUPERSEDED"
+                    ]
+                },
+                "msrBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPUTED",
+                        "REASONED",
+                        "ASSUMED"
+                    ]
+                },
+                "TMXRequest": {
+                    "type": "object",
+                    "description": "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+                    "properties": {
+                        "REQUEST_ID": {
+                            "type": "string",
+                            "description": "Unique identifier of this matrix evaluation request."
+                        },
+                        "TARGET_SCOPE": {
+                            "type": "string",
+                            "description": "Target scope selector (e.g. constellation name, group, or \"CUSTOM\")."
+                        },
+                        "TARGET_NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Explicit NORAD catalog numbers requested for screening."
+                        },
+                        "GROUP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Entity group ($EGP) identifiers requested for screening."
+                        },
+                        "CATALOG_REVISION": {
+                            "type": "string",
+                            "description": "Catalog revision or snapshot identifier pinned for parity."
+                        },
+                        "WINDOW_START": {
+                            "type": "string",
+                            "description": "Inclusive analysis window start, RFC 3339 UTC."
+                        },
+                        "WINDOW_END": {
+                            "type": "string",
+                            "description": "Exclusive analysis window end, RFC 3339 UTC."
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Selected propagator theory."
+                        },
+                        "PROPAGATOR_ID": {
+                            "type": "string",
+                            "description": "Canonical propagator module identifier (e.g. \"propagator/sdn-ap\")."
+                        },
+                        "EXECUTION_HOST": {
+                            "$ref": "#/definitions/tmxExecutionHostKind",
+                            "description": "Target execution host kind."
+                        },
+                        "PHENOMENOLOGIES_REQUESTED": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Subset of phenomenologies to evaluate; empty requests all 7."
+                        },
+                        "THP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Threat profile identifiers ($THP.THP_ID) to include."
+                        },
+                        "THP_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Content identifiers pinning exact $THP payloads."
+                        },
+                        "SCORING_PROFILE_ID": {
+                            "type": "string",
+                            "description": "Named deterministic scoring profile identifier."
+                        },
+                        "INCLUDE_COAS": {
+                            "type": "boolean",
+                            "description": "True to synthesize and attach defensive COAs alongside matrix output."
+                        },
+                        "WHAT_IF_OVERRIDES_JSON": {
+                            "type": "string",
+                            "description": "Optional serialized parameter overrides for analyst what-if runs."
+                        }
+                    },
+                    "required": [
+                        "REQUEST_ID",
+                        "TARGET_SCOPE",
+                        "WINDOW_START",
+                        "WINDOW_END"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXBucket": {
+                    "type": "object",
+                    "description": "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this bucket within the matrix run."
+                        },
+                        "PARENT_BUCKET_ID": {
+                            "type": "string",
+                            "description": "Optional parent bucket identifier in the hierarchy."
+                        },
+                        "BUCKET_KIND": {
+                            "$ref": "#/definitions/tmxBucketKind",
+                            "description": "Granularity kind of this bucket."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable bucket label."
+                        },
+                        "ASSET_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of assets represented by this bucket."
+                        },
+                        "NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Member NORAD catalog numbers when enumerated."
+                        },
+                        "ALTITUDE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum shell altitude in km."
+                        },
+                        "ALTITUDE_MAX_KM": {
+                            "type": "number",
+                            "description": "Maximum shell altitude in km."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Representative orbital inclination in degrees."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID",
+                        "LABEL"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXPhenomenologyWeight": {
+                    "type": "object",
+                    "description": "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+                    "properties": {
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology configured by this entry."
+                        },
+                        "WEIGHT_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
+                        },
+                        "CRITICAL_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for CRITICAL tier."
+                        },
+                        "HIGH_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for HIGH tier."
+                        },
+                        "WATCH_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for WATCH tier."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TMXCompoundRule": {
+                    "type": "object",
+                    "description": "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+                    "properties": {
+                        "RULE_ID": {
+                            "type": "string",
+                            "description": "Stable rule identifier."
+                        },
+                        "PHENOMENOLOGIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
+                        },
+                        "BONUS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Additive bonus in basis points (0..2500)."
+                        },
+                        "MULTIPLIER_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
+                        }
+                    },
+                    "required": [
+                        "RULE_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXModuleRun": {
+                    "type": "object",
+                    "description": "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+                    "properties": {
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology axis produced by this module."
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "description": "Canonical module identifier (e.g. \"analysis/asat-reach\")."
+                        },
+                        "MODULE_VERSION": {
+                            "type": "string",
+                            "description": "Module semantic version string."
+                        },
+                        "WASM_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hex SHA-256 of the executed portable WASM artifact."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/tmxModuleRunStatus",
+                            "description": "Outcome status of this module invocation."
+                        },
+                        "WALL_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Measured execution wall time in milliseconds."
+                        },
+                        "REFUSAL_REASON": {
+                            "type": "string",
+                            "description": "Explicit refusal or degradation reason when STATUS is not OK."
+                        }
+                    },
+                    "required": [
+                        "MODULE_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXRecordRef": {
+                    "type": "object",
+                    "description": "Reference to a supporting underlying SDS record without duplicating its payload.",
+                    "properties": {
+                        "SCHEMA_FILE_ID": {
+                            "type": "string",
+                            "description": "Four-character SDS file identifier including \"$\", e.g. \"$CDM\", \"$ACW\", \"$RFL\", \"$RDE\", \"$THP\"."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Record identifier within the referenced SDS standard."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog number associated with the event."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Event epoch or peak timestamp, RFC 3339 UTC."
+                        },
+                        "METRIC_LABEL": {
+                            "type": "string",
+                            "description": "Primary metric label (e.g. \"MISS_DISTANCE_KM\", \"DOSE_MSV_H\", \"J_S_DB\")."
+                        },
+                        "METRIC_VALUE": {
+                            "type": "number",
+                            "description": "Primary metric numeric value."
+                        },
+                        "METRIC_UNITS": {
+                            "type": "string",
+                            "description": "Physical units string for METRIC_VALUE."
+                        }
+                    },
+                    "required": [
+                        "SCHEMA_FILE_ID",
+                        "RECORD_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXCell": {
+                    "type": "object",
+                    "description": "Single (bucket x phenomenology) cell in the threat matrix.",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+                        },
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology axis for this cell."
+                        },
+                        "SEVERITY_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Categorical severity tier for this cell."
+                        },
+                        "PHENOMENOLOGY_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Deterministic fixed-point severity score in basis points (0..10000)."
+                        },
+                        "EXPOSED_ASSET_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of unique assets exposed in this cell."
+                        },
+                        "PEAK_SIMULTANEOUS_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Peak simultaneous exposed asset count over the window."
+                        },
+                        "EARLIEST_ONSET_UTC": {
+                            "type": "string",
+                            "description": "Earliest threat onset timestamp in the window, RFC 3339 UTC."
+                        },
+                        "TOTAL_EXPOSURE_MIN": {
+                            "type": "number",
+                            "description": "Total accumulated exposure duration in minutes."
+                        },
+                        "WORST_METRIC_SUMMARY": {
+                            "type": "string",
+                            "description": "Compact human-readable worst-case metric summary."
+                        },
+                        "CERTAINTY_FLOOR": {
+                            "$ref": "#/definitions/tmxCertaintyLevel",
+                            "description": "Minimum epistemic certainty across contributing threat inputs."
+                        },
+                        "EVENT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Underlying SDS event references supporting this cell."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXCompoundEvent": {
+                    "type": "object",
+                    "description": "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+                    "properties": {
+                        "COMPOUND_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this compound overlap event."
+                        },
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Bucket identifier where the overlap occurs."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog number of the affected asset."
+                        },
+                        "SITE_ID": {
+                            "type": "string",
+                            "description": "Optional ground site or gateway identifier."
+                        },
+                        "PHENOMENOLOGIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Co-occurring phenomenologies participating in the overlap."
+                        },
+                        "MEMBER_EVENT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Member SDS event references forming this compound event."
+                        },
+                        "OVERLAP_START_UTC": {
+                            "type": "string",
+                            "description": "Inclusive overlap window start, RFC 3339 UTC."
+                        },
+                        "OVERLAP_END_UTC": {
+                            "type": "string",
+                            "description": "Exclusive overlap window end, RFC 3339 UTC."
+                        },
+                        "COMPOUND_MULTIPLIER_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Applied compound multiplier in basis points."
+                        },
+                        "COMPOUND_BONUS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Applied compound bonus in basis points."
+                        },
+                        "COMBINED_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Final deterministic combined score in basis points (0..10000)."
+                        },
+                        "SEVERITY_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Resulting categorical severity tier."
+                        }
+                    },
+                    "required": [
+                        "COMPOUND_ID",
+                        "BUCKET_ID",
+                        "OVERLAP_START_UTC",
+                        "OVERLAP_END_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXRollup": {
+                    "type": "object",
+                    "description": "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+                        },
+                        "WORST_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Worst severity tier observed across evaluated phenomenologies."
+                        },
+                        "COMPOSITE_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Final composite score in basis points (0..10000)."
+                        },
+                        "BASE_WEIGHTED_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Pre-bonus weighted average score in basis points (0..10000)."
+                        },
+                        "COMPOUND_BONUS_APPLIED_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Compound overlap bonus applied in basis points."
+                        },
+                        "EVALUATED_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Number of phenomenologies successfully evaluated for this bucket."
+                        },
+                        "TOTAL_PHENOMENOLOGIES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Total phenomenology axes configured in the matrix."
+                        },
+                        "COVERAGE_RATIO": {
+                            "type": "string",
+                            "description": "Coverage string such as \"7/7\"."
+                        },
+                        "TOP_THREAT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Highest-severity underlying SDS event references for quick drill-down."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMX": {
+                    "type": "object",
+                    "description": "Multi-Phenomenology Threat Matrix",
+                    "properties": {
+                        "RUN_ID": {
+                            "type": "string",
+                            "description": "Unique run identifier for this threat matrix assessment."
+                        },
+                        "CREATED_UTC": {
+                            "type": "string",
+                            "description": "Creation timestamp of this chunk/run, RFC 3339 UTC."
+                        },
+                        "WINDOW_START": {
+                            "type": "string",
+                            "description": "Inclusive analysis window start, RFC 3339 UTC."
+                        },
+                        "WINDOW_END": {
+                            "type": "string",
+                            "description": "Exclusive analysis window end, RFC 3339 UTC."
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Ephemeris propagator theory used for this run."
+                        },
+                        "PROPAGATOR_ID": {
+                            "type": "string",
+                            "description": "Canonical propagator module identifier."
+                        },
+                        "EXECUTION_HOST": {
+                            "$ref": "#/definitions/tmxExecutionHostKind",
+                            "description": "Execution host that computed this matrix."
+                        },
+                        "SCORING_PROFILE_ID": {
+                            "type": "string",
+                            "description": "Deterministic scoring profile identifier."
+                        },
+                        "CHUNK_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based streaming chunk index for progressive delivery."
+                        },
+                        "IS_FINAL_CHUNK": {
+                            "type": "boolean",
+                            "description": "True on the final chunk of a streamed matrix run."
+                        },
+                        "REQUEST": {
+                            "$ref": "#/definitions/TMXRequest",
+                            "description": "Originating TMXRequest configuration for reproducibility."
+                        },
+                        "PHENOMENOLOGY_WEIGHTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXPhenomenologyWeight"
+                            },
+                            "description": "Configured phenomenology weights and severity thresholds."
+                        },
+                        "COMPOUND_MULTIPLIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCompoundRule"
+                            },
+                            "description": "Configured compound overlap multiplier/bonus rules."
+                        },
+                        "TARGET_BUCKETS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXBucket"
+                            },
+                            "description": "Target aggregation buckets included in this run."
+                        },
+                        "PHENOMENOLOGIES_RUN": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXModuleRun"
+                            },
+                            "description": "Per-phenomenology module execution records."
+                        },
+                        "CELLS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCell"
+                            },
+                            "description": "Evaluated matrix cells (bucket x phenomenology)."
+                        },
+                        "COMPOUND_EVENTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCompoundEvent"
+                            },
+                            "description": "Detected multi-phenomenology compound overlap events."
+                        },
+                        "ROLLUPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRollup"
+                            },
+                            "description": "Deterministic composite rollups per bucket."
+                        }
+                    },
+                    "required": [
+                        "RUN_ID",
+                        "CREATED_UTC",
+                        "WINDOW_START",
+                        "WINDOW_END"
+                    ],
+                    "additionalProperties": false
+                },
+                "XRCArtifact": {
+                    "type": "object",
+                    "description": "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+                    "properties": {
+                        "PORT_ID": {
+                            "type": "string",
+                            "description": "Port or role on this step, such as the $PIV frame's port identifier."
+                        },
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the referenced bytes."
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the referenced bytes, when known."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public source location actually used. Omit private or signed URLs."
+                        },
+                        "AVAILABLE_AT": {
+                            "type": "string",
+                            "description": "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "How the referenced information was obtained."
+                        },
+                        "PUBLICATION_CID": {
+                            "type": "string",
+                            "description": "CID of the signed $DPM covering the publication, when known."
+                        },
+                        "PROVENANCE_CID": {
+                            "type": "string",
+                            "description": "CID of the $PVN describing the source lineage, when known."
+                        },
+                        "SOURCE_STEP_ID": {
+                            "type": "string",
+                            "description": "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "XRCStep": {
+                    "type": "object",
+                    "description": "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+                    "properties": {
+                        "STEP_ID": {
+                            "type": "string",
+                            "description": "Unique within the enclosing RUN_ID."
+                        },
+                        "PARENT_STEP_ID": {
+                            "type": "string",
+                            "description": "Calling step in this run. Empty for a top-level action."
+                        },
+                        "SUPERSEDES_STEP_ID": {
+                            "type": "string",
+                            "description": "Earlier step in this run which this attempt replaces."
+                        },
+                        "ACTOR_ID": {
+                            "type": "string",
+                            "description": "Public identifier of the actor making the call, when known."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/xrcStepKind",
+                            "description": "Which kind of operation was attempted."
+                        },
+                        "METHOD_ID": {
+                            "type": "string",
+                            "description": "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+                        },
+                        "IMPLEMENTATION_ID": {
+                            "type": "string",
+                            "description": "Module, model, solver or service identifier as resolved at execution."
+                        },
+                        "IMPLEMENTATION_VERSION": {
+                            "type": "string",
+                            "description": "Version or revision of the implementation that handled the call."
+                        },
+                        "IMPLEMENTATION_CID": {
+                            "type": "string",
+                            "description": "Published artifact CID using the publisher's codec, when available."
+                        },
+                        "IMPLEMENTATION_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the exact published artifact."
+                        },
+                        "CODE_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+                        },
+                        "TRACE_ID": {
+                            "type": "string",
+                            "description": "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "Evidence for the occurrence of the step."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/xrcStatus",
+                            "description": "Reported disposition of this attempt."
+                        },
+                        "HAS_STATUS_CODE": {
+                            "type": "boolean",
+                            "description": "True when an integer status code was reported, including zero."
+                        },
+                        "STATUS_CODE": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+                        },
+                        "FAILURE_CODE": {
+                            "type": "string",
+                            "description": "Stable public failure or refusal code. Omit private diagnostics."
+                        },
+                        "STARTED_AT": {
+                            "type": "string",
+                            "description": "Start of this attempt, RFC 3339 UTC."
+                        },
+                        "ENDED_AT": {
+                            "type": "string",
+                            "description": "End of this attempt, RFC 3339 UTC."
+                        },
+                        "DURATION_MS": {
+                            "type": "number",
+                            "description": "Measured elapsed milliseconds. -1 means unavailable."
+                        },
+                        "INPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Inputs actually supplied, or intended inputs on a planned step."
+                        },
+                        "OUTPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Results of this attempt, including any partial outputs."
+                        },
+                        "CONFIGURATION": {
+                            "$ref": "#/definitions/XRCArtifact",
+                            "description": "Configuration in effect for this step, such as a $PCF record."
+                        },
+                        "SELECTION_BASIS": {
+                            "type": "string",
+                            "description": "Concise public selection criterion or stated reason for the decision."
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Evidence available when that selection was made."
+                        }
+                    },
+                    "required": [
+                        "STEP_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "XRC": {
+                    "type": "object",
+                    "description": "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+                    "properties": {
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "SCENARIO_ID of the referring $SCN, if there is one."
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "Stable across separate attempts to perform the same task."
+                        },
+                        "RUN_ID": {
+                            "type": "string",
+                            "description": "Unique identifier for this run of TASK_ID."
+                        },
+                        "STEPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCStep"
+                            },
+                            "description": "Steps in recording order. Concurrent calls may overlap."
+                        }
+                    },
+                    "required": [
+                        "TASK_ID",
+                        "RUN_ID",
+                        "STEPS"
+                    ],
+                    "additionalProperties": false
+                },
+                "MSR": {
+                    "type": "object",
+                    "description": "Measure Result",
+                    "properties": {
+                        "PLAN_ID": {
+                            "type": "string",
+                            "description": "$PLN.ID of the plan."
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "PLNTask.ID of the task whose measure this is."
+                        },
+                        "VARIANT_ID": {
+                            "type": "string",
+                            "description": "PLNVariant.ID. Empty: the plan itself."
+                        },
+                        "DEGRADATION_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "PLNDegradation.ID of each degradation applied together. Empty: undegraded."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "The block of time the value covers."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "VALUE": {
+                            "type": "number",
+                            "description": "The value of the measure in the block."
+                        },
+                        "LONGEST_GAP_S": {
+                            "type": "number",
+                            "description": "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges."
+                        },
+                        "PROVIDER_NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Members of the task's set that counted toward the condition at some time in the block."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/msrBasis"
+                        },
+                        "METHOD_ID": {
+                            "type": "string",
+                            "description": "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+                        },
+                        "IMPLEMENTATION_ID": {
+                            "type": "string"
+                        },
+                        "IMPLEMENTATION_VERSION": {
+                            "type": "string"
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Propagator family the run used for the set."
+                        },
+                        "STEP_S": {
+                            "type": "number",
+                            "description": "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
+                        },
+                        "GRID_SPACING_KM": {
+                            "type": "number",
+                            "description": "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point."
+                        },
+                        "INPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord."
+                        },
+                        "COMPUTED_AT": {
+                            "type": "string",
+                            "description": "When the value was computed."
+                        }
+                    },
+                    "required": [
+                        "PLAN_ID",
+                        "TASK_ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/MSR"
+        },
         "MST": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -154764,6 +155779,547 @@
             },
             "$ref": "#/definitions/PLK"
         },
+        "PLN": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "GJNGeometryType": {
+                    "type": "string",
+                    "enum": [
+                        "POINT",
+                        "MULTI_POINT",
+                        "LINE_STRING",
+                        "MULTI_LINE_STRING",
+                        "POLYGON",
+                        "MULTI_POLYGON",
+                        "GEOMETRY_COLLECTION"
+                    ]
+                },
+                "plnCapability": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SATCOM",
+                        "PNT",
+                        "ISR",
+                        "MISSILE_WARNING",
+                        "SDA",
+                        "ENVIRONMENTAL"
+                    ]
+                },
+                "plnMeasureKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PERCENT_TIME_IN_VIEW"
+                    ]
+                },
+                "plnDegradationKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REMOVE_ENTITY",
+                        "REMOVE_SITE",
+                        "REMOVE_LINK",
+                        "ADD_JAMMER",
+                        "ADD_WEATHER"
+                    ]
+                },
+                "GJNPosition": {
+                    "type": "object",
+                    "description": "A single position (longitude, latitude, optional altitude)",
+                    "properties": {
+                        "LONGITUDE": {
+                            "type": "number",
+                            "description": "Longitude in decimal degrees (WGS84)"
+                        },
+                        "LATITUDE": {
+                            "type": "number",
+                            "description": "Latitude in decimal degrees (WGS84)"
+                        },
+                        "ALTITUDE": {
+                            "type": "number",
+                            "description": "Altitude in meters above WGS84 ellipsoid (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if altitude was explicitly provided (distinguishes 0 from absent)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNLinearRing": {
+                    "type": "object",
+                    "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+                    "properties": {
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Ordered positions forming the ring"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNPolygonRings": {
+                    "type": "object",
+                    "description": "A polygon represented as an array of rings (outer boundary + holes)",
+                    "properties": {
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Rings: first is outer boundary, rest are holes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNGeometry": {
+                    "type": "object",
+                    "description": "GeoJSON Geometry object",
+                    "properties": {
+                        "TYPE": {
+                            "$ref": "#/definitions/GJNGeometryType",
+                            "description": "Geometry type"
+                        },
+                        "POINT": {
+                            "$ref": "#/definitions/GJNPosition",
+                            "description": "Single position (for Point)"
+                        },
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Array of positions (for MultiPoint, LineString)"
+                        },
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Array of position arrays (for MultiLineString, Polygon rings)"
+                        },
+                        "POLYGON_RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPolygonRings"
+                            },
+                            "description": "Array of polygons each as array of rings (for MultiPolygon)"
+                        },
+                        "GEOMETRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNGeometry"
+                            },
+                            "description": "Child geometries (for GeometryCollection)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNProperty": {
+                    "type": "object",
+                    "description": "A key-value property entry for Feature properties",
+                    "properties": {
+                        "KEY": {
+                            "type": "string",
+                            "description": "Property key"
+                        },
+                        "VALUE": {
+                            "type": "string",
+                            "description": "Property value as string"
+                        },
+                        "NUM_VALUE": {
+                            "type": "number",
+                            "description": "Property value as number (use if numeric)"
+                        },
+                        "IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if NUM_VALUE should be used instead of VALUE"
+                        },
+                        "IS_BOOL": {
+                            "type": "boolean",
+                            "description": "True if this property value is a boolean"
+                        },
+                        "BOOL_VALUE": {
+                            "type": "boolean",
+                            "description": "Boolean value (use when IS_BOOL is true)"
+                        },
+                        "IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if this property value is JSON null"
+                        },
+                        "JSON_VALUE": {
+                            "type": "string",
+                            "description": "Raw JSON string for complex values (objects, arrays)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNFeature": {
+                    "type": "object",
+                    "description": "GeoJSON Feature object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Feature identifier (optional, string form)"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/GJNGeometry",
+                            "description": "Geometry of the feature"
+                        },
+                        "PROPERTIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNProperty"
+                            },
+                            "description": "Properties as key-value pairs"
+                        },
+                        "NUM_ID": {
+                            "type": "number",
+                            "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+                        },
+                        "ID_IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if the feature id is numeric rather than string"
+                        },
+                        "HAS_GEOMETRY": {
+                            "type": "boolean",
+                            "description": "True if the feature has a geometry (false means geometry was JSON null)"
+                        },
+                        "PROPERTIES_IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if properties was JSON null (vs empty object)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNBoundingBox": {
+                    "type": "object",
+                    "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+                    "properties": {
+                        "WEST": {
+                            "type": "number",
+                            "description": "Western longitude"
+                        },
+                        "SOUTH": {
+                            "type": "number",
+                            "description": "Southern latitude"
+                        },
+                        "EAST": {
+                            "type": "number",
+                            "description": "Eastern longitude"
+                        },
+                        "NORTH": {
+                            "type": "number",
+                            "description": "Northern latitude"
+                        },
+                        "MIN_ALTITUDE": {
+                            "type": "number",
+                            "description": "Minimum altitude (optional)"
+                        },
+                        "MAX_ALTITUDE": {
+                            "type": "number",
+                            "description": "Maximum altitude (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if the bbox includes altitude (6 values vs 4)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJN": {
+                    "type": "object",
+                    "description": "GeoJSON FeatureCollection",
+                    "properties": {
+                        "FEATURES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNFeature"
+                            },
+                            "description": "Features in the collection"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNCapabilityLevel": {
+                    "type": "object",
+                    "description": "The minimum essential level of one capability in one phase.",
+                    "properties": {
+                        "CAPABILITY": {
+                            "$ref": "#/definitions/plnCapability"
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "PLNTask.ID of the task whose measure gives this capability's computed level."
+                        },
+                        "MIN_ESSENTIAL_LEVEL": {
+                            "type": "number",
+                            "description": "Minimum essential value of that task's measure in this phase, in the units its MOP_KIND\nstates. NaN: the capability is essential and no threshold is stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNPhase": {
+                    "type": "object",
+                    "description": "One phase of the plan.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"Phase 1\"."
+                        },
+                        "START_TIME": {
+                            "type": "string"
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "LEVELS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNCapabilityLevel"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNTask": {
+                    "type": "object",
+                    "description": "One space task with its measure of performance (MOP) and measure of effectiveness (MOE).",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.TASK_ID refers to it."
+                        },
+                        "OBJECTIVE": {
+                            "type": "string",
+                            "description": "The objective the task supports."
+                        },
+                        "TASK_TEXT": {
+                            "type": "string",
+                            "description": "The task as the plan states it, such as \"Provide uninterrupted military satellite\ncommunications\"."
+                        },
+                        "NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "The set the measure is taken over: these catalog objects and the members of these $EGP groups.\nA group ID resolves in the scenario of the case measured (the plan's or the variant's), so one\ntask can measure each variant's own satellites."
+                        },
+                        "GROUP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "AREA": {
+                            "$ref": "#/definitions/GJNGeometry",
+                            "description": "Where the measure is taken."
+                        },
+                        "MOP_TEXT": {
+                            "type": "string",
+                            "description": "The measure of performance as the planner words it."
+                        },
+                        "MOP_KIND": {
+                            "$ref": "#/definitions/plnMeasureKind"
+                        },
+                        "MOP_BLOCK_S": {
+                            "type": "number",
+                            "description": "Length of each block the measure is computed over, in seconds (86400 for each 24 hours).\nBlocks are laid end to end from the plan's START_TIME."
+                        },
+                        "MOP_MIN_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "At least this many members of the set. -1: not stated."
+                        },
+                        "MOP_MASK_DEG": {
+                            "type": "number",
+                            "description": "Elevation mask, in degrees."
+                        },
+                        "MOP_REQUIRED": {
+                            "type": "number",
+                            "description": "Required value of the measure in every block, in the units MOP_KIND states."
+                        },
+                        "MOE_TEXT": {
+                            "type": "string",
+                            "description": "The measure of effectiveness as the planner words it."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLNDecisionPoint": {
+                    "type": "object",
+                    "description": "A decision the commander expects to make on this course of action.",
+                    "properties": {
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "When the decision is expected."
+                        },
+                        "DECISION": {
+                            "type": "string",
+                            "description": "The decision to be made."
+                        },
+                        "TRIGGER": {
+                            "type": "string",
+                            "description": "The condition that calls for it."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNVariant": {
+                    "type": "object",
+                    "description": "A course of action: a branch of the plan's scenario.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.VARIANT_ID refers to it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"COA A\"."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "The branch $SCN (its PARENT_CID leads back to the plan's scenario): ID and exact revision."
+                        },
+                        "SCENARIO_CID": {
+                            "type": "string"
+                        },
+                        "DECISION_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNDecisionPoint"
+                            }
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLNDegradation": {
+                    "type": "object",
+                    "description": "One change that degrades the scenario. A result names the degradations applied together in\n$MSR.DEGRADATION_IDS, so one case serves the plan and every variant alike.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.DEGRADATION_IDS refers to it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"Loss of the highest WGS satellite\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/plnDegradationKind"
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "The entity, $SIT site or link removed."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The catalog object removed. 0: none."
+                        },
+                        "RECORD_STANDARD": {
+                            "type": "string",
+                            "description": "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"RFE\" or \"WXF\", and its CID."
+                        },
+                        "RECORD_CID": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLN": {
+                    "type": "object",
+                    "description": "Space Plan",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable across revisions."
+                        },
+                        "NAME": {
+                            "type": "string"
+                        },
+                        "NOTIONAL": {
+                            "type": "boolean",
+                            "description": "True unless the writer states the plan is not an exercise."
+                        },
+                        "OBJECTIVE": {
+                            "type": "string"
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "The period the plan covers."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "The plan's $SCN: ID and exact revision."
+                        },
+                        "SCENARIO_CID": {
+                            "type": "string"
+                        },
+                        "PHASES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNPhase"
+                            }
+                        },
+                        "TASKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNTask"
+                            }
+                        },
+                        "VARIANTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNVariant"
+                            }
+                        },
+                        "DEGRADATIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNDegradation"
+                            }
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/PLN"
+        },
         "PMM": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -181323,6 +182879,120 @@
                         "JAMMED"
                     ]
                 },
+                "tmxPhenomenologyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ORBITAL_KINETIC",
+                        "CO_ORBITAL_RPO",
+                        "DIRECT_ASCENT_ASAT",
+                        "RF_EW_GNSS",
+                        "OPTICAL_DIRECTED_ENERGY",
+                        "SPACE_ENV_RADIATION",
+                        "GROUND_CUSTODY_CYBER"
+                    ]
+                },
+                "tmxSeverityLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNAVAILABLE",
+                        "NOMINAL",
+                        "WATCH",
+                        "HIGH",
+                        "CRITICAL"
+                    ]
+                },
+                "tmxExecutionHostKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BROWSER_LOCAL",
+                        "SDN_COMPUTE_NODE"
+                    ]
+                },
+                "tmxModuleRunStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OK",
+                        "PARTIAL",
+                        "UNAVAILABLE",
+                        "NOT_PUBLIC"
+                    ]
+                },
+                "tmxBucketKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONSTELLATION",
+                        "SHELL",
+                        "PLANE",
+                        "ASSET",
+                        "GATEWAY"
+                    ]
+                },
+                "tmxPropagatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SDN_AP",
+                        "SGP4_XP",
+                        "SGP4"
+                    ]
+                },
+                "tmxCertaintyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MEASURED",
+                        "PUBLISHED",
+                        "KINEMATIC_BOUND",
+                        "STATED_WHATIF",
+                        "NOT_PUBLIC"
+                    ]
+                },
+                "xrcStepKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "API",
+                        "TOOL",
+                        "MODULE",
+                        "MODEL",
+                        "SOLVER",
+                        "DECISION"
+                    ]
+                },
+                "xrcBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "OBSERVED",
+                        "PLANNED",
+                        "DERIVED",
+                        "HYPOTHETICAL"
+                    ]
+                },
+                "xrcStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "SUCCEEDED",
+                        "FAILED",
+                        "REFUSED",
+                        "CANCELED",
+                        "SUPERSEDED"
+                    ]
+                },
+                "msrBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "COMPUTED",
+                        "REASONED",
+                        "ASSUMED"
+                    ]
+                },
                 "mtiStandard": {
                     "type": "string",
                     "enum": [
@@ -181914,6 +183584,36 @@
                         "Educational",
                         "OpenSource",
                         "Internal"
+                    ]
+                },
+                "plnCapability": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SATCOM",
+                        "PNT",
+                        "ISR",
+                        "MISSILE_WARNING",
+                        "SDA",
+                        "ENVIRONMENTAL"
+                    ]
+                },
+                "plnMeasureKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PERCENT_TIME_IN_VIEW"
+                    ]
+                },
+                "plnDegradationKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REMOVE_ENTITY",
+                        "REMOVE_SITE",
+                        "REMOVE_LINK",
+                        "ADD_JAMMER",
+                        "ADD_WEATHER"
                     ]
                 },
                 "pmmTrustTier": {
@@ -184560,78 +186260,6 @@
                         "GPS_DISCIPLINED"
                     ]
                 },
-                "tmxPhenomenologyKind": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "ORBITAL_KINETIC",
-                        "CO_ORBITAL_RPO",
-                        "DIRECT_ASCENT_ASAT",
-                        "RF_EW_GNSS",
-                        "OPTICAL_DIRECTED_ENERGY",
-                        "SPACE_ENV_RADIATION",
-                        "GROUND_CUSTODY_CYBER"
-                    ]
-                },
-                "tmxSeverityLevel": {
-                    "type": "string",
-                    "enum": [
-                        "UNAVAILABLE",
-                        "NOMINAL",
-                        "WATCH",
-                        "HIGH",
-                        "CRITICAL"
-                    ]
-                },
-                "tmxExecutionHostKind": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "BROWSER_LOCAL",
-                        "SDN_COMPUTE_NODE"
-                    ]
-                },
-                "tmxModuleRunStatus": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "OK",
-                        "PARTIAL",
-                        "UNAVAILABLE",
-                        "NOT_PUBLIC"
-                    ]
-                },
-                "tmxBucketKind": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "CONSTELLATION",
-                        "SHELL",
-                        "PLANE",
-                        "ASSET",
-                        "GATEWAY"
-                    ]
-                },
-                "tmxPropagatorKind": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "SDN_AP",
-                        "SGP4_XP",
-                        "SGP4"
-                    ]
-                },
-                "tmxCertaintyLevel": {
-                    "type": "string",
-                    "enum": [
-                        "UNSPECIFIED",
-                        "MEASURED",
-                        "PUBLISHED",
-                        "KINEMATIC_BOUND",
-                        "STATED_WHATIF",
-                        "NOT_PUBLIC"
-                    ]
-                },
                 "trhHardwareKind": {
                     "type": "string",
                     "enum": [
@@ -185272,39 +186900,6 @@
                         "NoProduct"
                     ]
                 },
-                "xrcStepKind": {
-                    "type": "string",
-                    "enum": [
-                        "UNKNOWN",
-                        "API",
-                        "TOOL",
-                        "MODULE",
-                        "MODEL",
-                        "SOLVER",
-                        "DECISION"
-                    ]
-                },
-                "xrcBasis": {
-                    "type": "string",
-                    "enum": [
-                        "UNKNOWN",
-                        "OBSERVED",
-                        "PLANNED",
-                        "DERIVED",
-                        "HYPOTHETICAL"
-                    ]
-                },
-                "xrcStatus": {
-                    "type": "string",
-                    "enum": [
-                        "UNKNOWN",
-                        "SUCCEEDED",
-                        "FAILED",
-                        "REFUSED",
-                        "CANCELED",
-                        "SUPERSEDED"
-                    ]
-                },
                 "ComparisonOperator": {
                     "type": "string",
                     "enum": [
@@ -185796,7 +187391,9 @@
                         "WSH",
                         "CAR",
                         "SPC",
-                        "SUE"
+                        "SUE",
+                        "MSR",
+                        "PLN"
                     ]
                 },
                 "ABA": {
@@ -240620,6 +242217,901 @@
                     },
                     "additionalProperties": false
                 },
+                "TMXRequest": {
+                    "type": "object",
+                    "description": "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+                    "properties": {
+                        "REQUEST_ID": {
+                            "type": "string",
+                            "description": "Unique identifier of this matrix evaluation request."
+                        },
+                        "TARGET_SCOPE": {
+                            "type": "string",
+                            "description": "Target scope selector (e.g. constellation name, group, or \"CUSTOM\")."
+                        },
+                        "TARGET_NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Explicit NORAD catalog numbers requested for screening."
+                        },
+                        "GROUP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Entity group ($EGP) identifiers requested for screening."
+                        },
+                        "CATALOG_REVISION": {
+                            "type": "string",
+                            "description": "Catalog revision or snapshot identifier pinned for parity."
+                        },
+                        "WINDOW_START": {
+                            "type": "string",
+                            "description": "Inclusive analysis window start, RFC 3339 UTC."
+                        },
+                        "WINDOW_END": {
+                            "type": "string",
+                            "description": "Exclusive analysis window end, RFC 3339 UTC."
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Selected propagator theory."
+                        },
+                        "PROPAGATOR_ID": {
+                            "type": "string",
+                            "description": "Canonical propagator module identifier (e.g. \"propagator/sdn-ap\")."
+                        },
+                        "EXECUTION_HOST": {
+                            "$ref": "#/definitions/tmxExecutionHostKind",
+                            "description": "Target execution host kind."
+                        },
+                        "PHENOMENOLOGIES_REQUESTED": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Subset of phenomenologies to evaluate; empty requests all 7."
+                        },
+                        "THP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Threat profile identifiers ($THP.THP_ID) to include."
+                        },
+                        "THP_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Content identifiers pinning exact $THP payloads."
+                        },
+                        "SCORING_PROFILE_ID": {
+                            "type": "string",
+                            "description": "Named deterministic scoring profile identifier."
+                        },
+                        "INCLUDE_COAS": {
+                            "type": "boolean",
+                            "description": "True to synthesize and attach defensive COAs alongside matrix output."
+                        },
+                        "WHAT_IF_OVERRIDES_JSON": {
+                            "type": "string",
+                            "description": "Optional serialized parameter overrides for analyst what-if runs."
+                        }
+                    },
+                    "required": [
+                        "REQUEST_ID",
+                        "TARGET_SCOPE",
+                        "WINDOW_START",
+                        "WINDOW_END"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXBucket": {
+                    "type": "object",
+                    "description": "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this bucket within the matrix run."
+                        },
+                        "PARENT_BUCKET_ID": {
+                            "type": "string",
+                            "description": "Optional parent bucket identifier in the hierarchy."
+                        },
+                        "BUCKET_KIND": {
+                            "$ref": "#/definitions/tmxBucketKind",
+                            "description": "Granularity kind of this bucket."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable bucket label."
+                        },
+                        "ASSET_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of assets represented by this bucket."
+                        },
+                        "NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Member NORAD catalog numbers when enumerated."
+                        },
+                        "ALTITUDE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum shell altitude in km."
+                        },
+                        "ALTITUDE_MAX_KM": {
+                            "type": "number",
+                            "description": "Maximum shell altitude in km."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Representative orbital inclination in degrees."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID",
+                        "LABEL"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXPhenomenologyWeight": {
+                    "type": "object",
+                    "description": "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+                    "properties": {
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology configured by this entry."
+                        },
+                        "WEIGHT_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
+                        },
+                        "CRITICAL_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for CRITICAL tier."
+                        },
+                        "HIGH_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for HIGH tier."
+                        },
+                        "WATCH_THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Score threshold in basis points for WATCH tier."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TMXCompoundRule": {
+                    "type": "object",
+                    "description": "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+                    "properties": {
+                        "RULE_ID": {
+                            "type": "string",
+                            "description": "Stable rule identifier."
+                        },
+                        "PHENOMENOLOGIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
+                        },
+                        "BONUS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Additive bonus in basis points (0..2500)."
+                        },
+                        "MULTIPLIER_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
+                        }
+                    },
+                    "required": [
+                        "RULE_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXModuleRun": {
+                    "type": "object",
+                    "description": "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+                    "properties": {
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology axis produced by this module."
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "description": "Canonical module identifier (e.g. \"analysis/asat-reach\")."
+                        },
+                        "MODULE_VERSION": {
+                            "type": "string",
+                            "description": "Module semantic version string."
+                        },
+                        "WASM_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hex SHA-256 of the executed portable WASM artifact."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/tmxModuleRunStatus",
+                            "description": "Outcome status of this module invocation."
+                        },
+                        "WALL_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Measured execution wall time in milliseconds."
+                        },
+                        "REFUSAL_REASON": {
+                            "type": "string",
+                            "description": "Explicit refusal or degradation reason when STATUS is not OK."
+                        }
+                    },
+                    "required": [
+                        "MODULE_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXRecordRef": {
+                    "type": "object",
+                    "description": "Reference to a supporting underlying SDS record without duplicating its payload.",
+                    "properties": {
+                        "SCHEMA_FILE_ID": {
+                            "type": "string",
+                            "description": "Four-character SDS file identifier including \"$\", e.g. \"$CDM\", \"$ACW\", \"$RFL\", \"$RDE\", \"$THP\"."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Record identifier within the referenced SDS standard."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog number associated with the event."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Event epoch or peak timestamp, RFC 3339 UTC."
+                        },
+                        "METRIC_LABEL": {
+                            "type": "string",
+                            "description": "Primary metric label (e.g. \"MISS_DISTANCE_KM\", \"DOSE_MSV_H\", \"J_S_DB\")."
+                        },
+                        "METRIC_VALUE": {
+                            "type": "number",
+                            "description": "Primary metric numeric value."
+                        },
+                        "METRIC_UNITS": {
+                            "type": "string",
+                            "description": "Physical units string for METRIC_VALUE."
+                        }
+                    },
+                    "required": [
+                        "SCHEMA_FILE_ID",
+                        "RECORD_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXCell": {
+                    "type": "object",
+                    "description": "Single (bucket x phenomenology) cell in the threat matrix.",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+                        },
+                        "PHENOMENOLOGY": {
+                            "$ref": "#/definitions/tmxPhenomenologyKind",
+                            "description": "Phenomenology axis for this cell."
+                        },
+                        "SEVERITY_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Categorical severity tier for this cell."
+                        },
+                        "PHENOMENOLOGY_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Deterministic fixed-point severity score in basis points (0..10000)."
+                        },
+                        "EXPOSED_ASSET_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of unique assets exposed in this cell."
+                        },
+                        "PEAK_SIMULTANEOUS_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Peak simultaneous exposed asset count over the window."
+                        },
+                        "EARLIEST_ONSET_UTC": {
+                            "type": "string",
+                            "description": "Earliest threat onset timestamp in the window, RFC 3339 UTC."
+                        },
+                        "TOTAL_EXPOSURE_MIN": {
+                            "type": "number",
+                            "description": "Total accumulated exposure duration in minutes."
+                        },
+                        "WORST_METRIC_SUMMARY": {
+                            "type": "string",
+                            "description": "Compact human-readable worst-case metric summary."
+                        },
+                        "CERTAINTY_FLOOR": {
+                            "$ref": "#/definitions/tmxCertaintyLevel",
+                            "description": "Minimum epistemic certainty across contributing threat inputs."
+                        },
+                        "EVENT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Underlying SDS event references supporting this cell."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXCompoundEvent": {
+                    "type": "object",
+                    "description": "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+                    "properties": {
+                        "COMPOUND_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this compound overlap event."
+                        },
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Bucket identifier where the overlap occurs."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog number of the affected asset."
+                        },
+                        "SITE_ID": {
+                            "type": "string",
+                            "description": "Optional ground site or gateway identifier."
+                        },
+                        "PHENOMENOLOGIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/tmxPhenomenologyKind"
+                            },
+                            "description": "Co-occurring phenomenologies participating in the overlap."
+                        },
+                        "MEMBER_EVENT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Member SDS event references forming this compound event."
+                        },
+                        "OVERLAP_START_UTC": {
+                            "type": "string",
+                            "description": "Inclusive overlap window start, RFC 3339 UTC."
+                        },
+                        "OVERLAP_END_UTC": {
+                            "type": "string",
+                            "description": "Exclusive overlap window end, RFC 3339 UTC."
+                        },
+                        "COMPOUND_MULTIPLIER_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Applied compound multiplier in basis points."
+                        },
+                        "COMPOUND_BONUS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Applied compound bonus in basis points."
+                        },
+                        "COMBINED_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Final deterministic combined score in basis points (0..10000)."
+                        },
+                        "SEVERITY_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Resulting categorical severity tier."
+                        }
+                    },
+                    "required": [
+                        "COMPOUND_ID",
+                        "BUCKET_ID",
+                        "OVERLAP_START_UTC",
+                        "OVERLAP_END_UTC"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMXRollup": {
+                    "type": "object",
+                    "description": "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+                    "properties": {
+                        "BUCKET_ID": {
+                            "type": "string",
+                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+                        },
+                        "WORST_TIER": {
+                            "$ref": "#/definitions/tmxSeverityLevel",
+                            "description": "Worst severity tier observed across evaluated phenomenologies."
+                        },
+                        "COMPOSITE_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Final composite score in basis points (0..10000)."
+                        },
+                        "BASE_WEIGHTED_SCORE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Pre-bonus weighted average score in basis points (0..10000)."
+                        },
+                        "COMPOUND_BONUS_APPLIED_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Compound overlap bonus applied in basis points."
+                        },
+                        "EVALUATED_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Number of phenomenologies successfully evaluated for this bucket."
+                        },
+                        "TOTAL_PHENOMENOLOGIES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Total phenomenology axes configured in the matrix."
+                        },
+                        "COVERAGE_RATIO": {
+                            "type": "string",
+                            "description": "Coverage string such as \"7/7\"."
+                        },
+                        "TOP_THREAT_REFS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRecordRef"
+                            },
+                            "description": "Highest-severity underlying SDS event references for quick drill-down."
+                        }
+                    },
+                    "required": [
+                        "BUCKET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "TMX": {
+                    "type": "object",
+                    "description": "Multi-Phenomenology Threat Matrix",
+                    "properties": {
+                        "RUN_ID": {
+                            "type": "string",
+                            "description": "Unique run identifier for this threat matrix assessment."
+                        },
+                        "CREATED_UTC": {
+                            "type": "string",
+                            "description": "Creation timestamp of this chunk/run, RFC 3339 UTC."
+                        },
+                        "WINDOW_START": {
+                            "type": "string",
+                            "description": "Inclusive analysis window start, RFC 3339 UTC."
+                        },
+                        "WINDOW_END": {
+                            "type": "string",
+                            "description": "Exclusive analysis window end, RFC 3339 UTC."
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Ephemeris propagator theory used for this run."
+                        },
+                        "PROPAGATOR_ID": {
+                            "type": "string",
+                            "description": "Canonical propagator module identifier."
+                        },
+                        "EXECUTION_HOST": {
+                            "$ref": "#/definitions/tmxExecutionHostKind",
+                            "description": "Execution host that computed this matrix."
+                        },
+                        "SCORING_PROFILE_ID": {
+                            "type": "string",
+                            "description": "Deterministic scoring profile identifier."
+                        },
+                        "CHUNK_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based streaming chunk index for progressive delivery."
+                        },
+                        "IS_FINAL_CHUNK": {
+                            "type": "boolean",
+                            "description": "True on the final chunk of a streamed matrix run."
+                        },
+                        "REQUEST": {
+                            "$ref": "#/definitions/TMXRequest",
+                            "description": "Originating TMXRequest configuration for reproducibility."
+                        },
+                        "PHENOMENOLOGY_WEIGHTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXPhenomenologyWeight"
+                            },
+                            "description": "Configured phenomenology weights and severity thresholds."
+                        },
+                        "COMPOUND_MULTIPLIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCompoundRule"
+                            },
+                            "description": "Configured compound overlap multiplier/bonus rules."
+                        },
+                        "TARGET_BUCKETS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXBucket"
+                            },
+                            "description": "Target aggregation buckets included in this run."
+                        },
+                        "PHENOMENOLOGIES_RUN": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXModuleRun"
+                            },
+                            "description": "Per-phenomenology module execution records."
+                        },
+                        "CELLS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCell"
+                            },
+                            "description": "Evaluated matrix cells (bucket x phenomenology)."
+                        },
+                        "COMPOUND_EVENTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXCompoundEvent"
+                            },
+                            "description": "Detected multi-phenomenology compound overlap events."
+                        },
+                        "ROLLUPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TMXRollup"
+                            },
+                            "description": "Deterministic composite rollups per bucket."
+                        }
+                    },
+                    "required": [
+                        "RUN_ID",
+                        "CREATED_UTC",
+                        "WINDOW_START",
+                        "WINDOW_END"
+                    ],
+                    "additionalProperties": false
+                },
+                "XRCArtifact": {
+                    "type": "object",
+                    "description": "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+                    "properties": {
+                        "PORT_ID": {
+                            "type": "string",
+                            "description": "Port or role on this step, such as the $PIV frame's port identifier."
+                        },
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the referenced bytes."
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the referenced bytes, when known."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public source location actually used. Omit private or signed URLs."
+                        },
+                        "AVAILABLE_AT": {
+                            "type": "string",
+                            "description": "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "How the referenced information was obtained."
+                        },
+                        "PUBLICATION_CID": {
+                            "type": "string",
+                            "description": "CID of the signed $DPM covering the publication, when known."
+                        },
+                        "PROVENANCE_CID": {
+                            "type": "string",
+                            "description": "CID of the $PVN describing the source lineage, when known."
+                        },
+                        "SOURCE_STEP_ID": {
+                            "type": "string",
+                            "description": "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "XRCStep": {
+                    "type": "object",
+                    "description": "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+                    "properties": {
+                        "STEP_ID": {
+                            "type": "string",
+                            "description": "Unique within the enclosing RUN_ID."
+                        },
+                        "PARENT_STEP_ID": {
+                            "type": "string",
+                            "description": "Calling step in this run. Empty for a top-level action."
+                        },
+                        "SUPERSEDES_STEP_ID": {
+                            "type": "string",
+                            "description": "Earlier step in this run which this attempt replaces."
+                        },
+                        "ACTOR_ID": {
+                            "type": "string",
+                            "description": "Public identifier of the actor making the call, when known."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/xrcStepKind",
+                            "description": "Which kind of operation was attempted."
+                        },
+                        "METHOD_ID": {
+                            "type": "string",
+                            "description": "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+                        },
+                        "IMPLEMENTATION_ID": {
+                            "type": "string",
+                            "description": "Module, model, solver or service identifier as resolved at execution."
+                        },
+                        "IMPLEMENTATION_VERSION": {
+                            "type": "string",
+                            "description": "Version or revision of the implementation that handled the call."
+                        },
+                        "IMPLEMENTATION_CID": {
+                            "type": "string",
+                            "description": "Published artifact CID using the publisher's codec, when available."
+                        },
+                        "IMPLEMENTATION_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the exact published artifact."
+                        },
+                        "CODE_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+                        },
+                        "TRACE_ID": {
+                            "type": "string",
+                            "description": "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "Evidence for the occurrence of the step."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/xrcStatus",
+                            "description": "Reported disposition of this attempt."
+                        },
+                        "HAS_STATUS_CODE": {
+                            "type": "boolean",
+                            "description": "True when an integer status code was reported, including zero."
+                        },
+                        "STATUS_CODE": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+                        },
+                        "FAILURE_CODE": {
+                            "type": "string",
+                            "description": "Stable public failure or refusal code. Omit private diagnostics."
+                        },
+                        "STARTED_AT": {
+                            "type": "string",
+                            "description": "Start of this attempt, RFC 3339 UTC."
+                        },
+                        "ENDED_AT": {
+                            "type": "string",
+                            "description": "End of this attempt, RFC 3339 UTC."
+                        },
+                        "DURATION_MS": {
+                            "type": "number",
+                            "description": "Measured elapsed milliseconds. -1 means unavailable."
+                        },
+                        "INPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Inputs actually supplied, or intended inputs on a planned step."
+                        },
+                        "OUTPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Results of this attempt, including any partial outputs."
+                        },
+                        "CONFIGURATION": {
+                            "$ref": "#/definitions/XRCArtifact",
+                            "description": "Configuration in effect for this step, such as a $PCF record."
+                        },
+                        "SELECTION_BASIS": {
+                            "type": "string",
+                            "description": "Concise public selection criterion or stated reason for the decision."
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Evidence available when that selection was made."
+                        }
+                    },
+                    "required": [
+                        "STEP_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "XRC": {
+                    "type": "object",
+                    "description": "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+                    "properties": {
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "SCENARIO_ID of the referring $SCN, if there is one."
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "Stable across separate attempts to perform the same task."
+                        },
+                        "RUN_ID": {
+                            "type": "string",
+                            "description": "Unique identifier for this run of TASK_ID."
+                        },
+                        "STEPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCStep"
+                            },
+                            "description": "Steps in recording order. Concurrent calls may overlap."
+                        }
+                    },
+                    "required": [
+                        "TASK_ID",
+                        "RUN_ID",
+                        "STEPS"
+                    ],
+                    "additionalProperties": false
+                },
+                "MSR": {
+                    "type": "object",
+                    "description": "Measure Result",
+                    "properties": {
+                        "PLAN_ID": {
+                            "type": "string",
+                            "description": "$PLN.ID of the plan."
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "PLNTask.ID of the task whose measure this is."
+                        },
+                        "VARIANT_ID": {
+                            "type": "string",
+                            "description": "PLNVariant.ID. Empty: the plan itself."
+                        },
+                        "DEGRADATION_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "PLNDegradation.ID of each degradation applied together. Empty: undegraded."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "The block of time the value covers."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "VALUE": {
+                            "type": "number",
+                            "description": "The value of the measure in the block."
+                        },
+                        "LONGEST_GAP_S": {
+                            "type": "number",
+                            "description": "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges."
+                        },
+                        "PROVIDER_NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Members of the task's set that counted toward the condition at some time in the block."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/msrBasis"
+                        },
+                        "METHOD_ID": {
+                            "type": "string",
+                            "description": "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+                        },
+                        "IMPLEMENTATION_ID": {
+                            "type": "string"
+                        },
+                        "IMPLEMENTATION_VERSION": {
+                            "type": "string"
+                        },
+                        "PROPAGATOR": {
+                            "$ref": "#/definitions/tmxPropagatorKind",
+                            "description": "Propagator family the run used for the set."
+                        },
+                        "STEP_S": {
+                            "type": "number",
+                            "description": "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
+                        },
+                        "GRID_SPACING_KM": {
+                            "type": "number",
+                            "description": "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point."
+                        },
+                        "INPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord."
+                        },
+                        "COMPUTED_AT": {
+                            "type": "string",
+                            "description": "When the value was computed."
+                        }
+                    },
+                    "required": [
+                        "PLAN_ID",
+                        "TASK_ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "MTI": {
                     "type": "object",
                     "description": "Moving Target Indicator",
@@ -245502,6 +247994,267 @@
                         "LICENSE_ID",
                         "PLUGIN_ID",
                         "LICENSEE_ORG"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLNCapabilityLevel": {
+                    "type": "object",
+                    "description": "The minimum essential level of one capability in one phase.",
+                    "properties": {
+                        "CAPABILITY": {
+                            "$ref": "#/definitions/plnCapability"
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "PLNTask.ID of the task whose measure gives this capability's computed level."
+                        },
+                        "MIN_ESSENTIAL_LEVEL": {
+                            "type": "number",
+                            "description": "Minimum essential value of that task's measure in this phase, in the units its MOP_KIND\nstates. NaN: the capability is essential and no threshold is stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNPhase": {
+                    "type": "object",
+                    "description": "One phase of the plan.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"Phase 1\"."
+                        },
+                        "START_TIME": {
+                            "type": "string"
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "LEVELS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNCapabilityLevel"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNTask": {
+                    "type": "object",
+                    "description": "One space task with its measure of performance (MOP) and measure of effectiveness (MOE).",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.TASK_ID refers to it."
+                        },
+                        "OBJECTIVE": {
+                            "type": "string",
+                            "description": "The objective the task supports."
+                        },
+                        "TASK_TEXT": {
+                            "type": "string",
+                            "description": "The task as the plan states it, such as \"Provide uninterrupted military satellite\ncommunications\"."
+                        },
+                        "NORAD_CAT_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "The set the measure is taken over: these catalog objects and the members of these $EGP groups.\nA group ID resolves in the scenario of the case measured (the plan's or the variant's), so one\ntask can measure each variant's own satellites."
+                        },
+                        "GROUP_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "AREA": {
+                            "$ref": "#/definitions/GJNGeometry",
+                            "description": "Where the measure is taken."
+                        },
+                        "MOP_TEXT": {
+                            "type": "string",
+                            "description": "The measure of performance as the planner words it."
+                        },
+                        "MOP_KIND": {
+                            "$ref": "#/definitions/plnMeasureKind"
+                        },
+                        "MOP_BLOCK_S": {
+                            "type": "number",
+                            "description": "Length of each block the measure is computed over, in seconds (86400 for each 24 hours).\nBlocks are laid end to end from the plan's START_TIME."
+                        },
+                        "MOP_MIN_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "At least this many members of the set. -1: not stated."
+                        },
+                        "MOP_MASK_DEG": {
+                            "type": "number",
+                            "description": "Elevation mask, in degrees."
+                        },
+                        "MOP_REQUIRED": {
+                            "type": "number",
+                            "description": "Required value of the measure in every block, in the units MOP_KIND states."
+                        },
+                        "MOE_TEXT": {
+                            "type": "string",
+                            "description": "The measure of effectiveness as the planner words it."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLNDecisionPoint": {
+                    "type": "object",
+                    "description": "A decision the commander expects to make on this course of action.",
+                    "properties": {
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "When the decision is expected."
+                        },
+                        "DECISION": {
+                            "type": "string",
+                            "description": "The decision to be made."
+                        },
+                        "TRIGGER": {
+                            "type": "string",
+                            "description": "The condition that calls for it."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PLNVariant": {
+                    "type": "object",
+                    "description": "A course of action: a branch of the plan's scenario.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.VARIANT_ID refers to it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"COA A\"."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "The branch $SCN (its PARENT_CID leads back to the plan's scenario): ID and exact revision."
+                        },
+                        "SCENARIO_CID": {
+                            "type": "string"
+                        },
+                        "DECISION_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNDecisionPoint"
+                            }
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLNDegradation": {
+                    "type": "object",
+                    "description": "One change that degrades the scenario. A result names the degradations applied together in\n$MSR.DEGRADATION_IDS, so one case serves the plan and every variant alike.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique within the plan; $MSR.DEGRADATION_IDS refers to it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the plan gives it, such as \"Loss of the highest WGS satellite\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/plnDegradationKind"
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "The entity, $SIT site or link removed."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The catalog object removed. 0: none."
+                        },
+                        "RECORD_STANDARD": {
+                            "type": "string",
+                            "description": "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"RFE\" or \"WXF\", and its CID."
+                        },
+                        "RECORD_CID": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PLN": {
+                    "type": "object",
+                    "description": "Space Plan",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable across revisions."
+                        },
+                        "NAME": {
+                            "type": "string"
+                        },
+                        "NOTIONAL": {
+                            "type": "boolean",
+                            "description": "True unless the writer states the plan is not an exercise."
+                        },
+                        "OBJECTIVE": {
+                            "type": "string"
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "The period the plan covers."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "The plan's $SCN: ID and exact revision."
+                        },
+                        "SCENARIO_CID": {
+                            "type": "string"
+                        },
+                        "PHASES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNPhase"
+                            }
+                        },
+                        "TASKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNTask"
+                            }
+                        },
+                        "VARIANTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNVariant"
+                            }
+                        },
+                        "DEGRADATIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PLNDegradation"
+                            }
+                        }
+                    },
+                    "required": [
+                        "ID"
                     ],
                     "additionalProperties": false
                 },
@@ -266179,608 +268932,6 @@
                     ],
                     "additionalProperties": false
                 },
-                "TMXRequest": {
-                    "type": "object",
-                    "description": "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
-                    "properties": {
-                        "REQUEST_ID": {
-                            "type": "string",
-                            "description": "Unique identifier of this matrix evaluation request."
-                        },
-                        "TARGET_SCOPE": {
-                            "type": "string",
-                            "description": "Target scope selector (e.g. constellation name, group, or \"CUSTOM\")."
-                        },
-                        "TARGET_NORAD_CAT_IDS": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 4294967295
-                            },
-                            "description": "Explicit NORAD catalog numbers requested for screening."
-                        },
-                        "GROUP_IDS": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "description": "Entity group ($EGP) identifiers requested for screening."
-                        },
-                        "CATALOG_REVISION": {
-                            "type": "string",
-                            "description": "Catalog revision or snapshot identifier pinned for parity."
-                        },
-                        "WINDOW_START": {
-                            "type": "string",
-                            "description": "Inclusive analysis window start, RFC 3339 UTC."
-                        },
-                        "WINDOW_END": {
-                            "type": "string",
-                            "description": "Exclusive analysis window end, RFC 3339 UTC."
-                        },
-                        "PROPAGATOR": {
-                            "$ref": "#/definitions/tmxPropagatorKind",
-                            "description": "Selected propagator theory."
-                        },
-                        "PROPAGATOR_ID": {
-                            "type": "string",
-                            "description": "Canonical propagator module identifier (e.g. \"propagator/sdn-ap\")."
-                        },
-                        "EXECUTION_HOST": {
-                            "$ref": "#/definitions/tmxExecutionHostKind",
-                            "description": "Target execution host kind."
-                        },
-                        "PHENOMENOLOGIES_REQUESTED": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/tmxPhenomenologyKind"
-                            },
-                            "description": "Subset of phenomenologies to evaluate; empty requests all 7."
-                        },
-                        "THP_IDS": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "description": "Threat profile identifiers ($THP.THP_ID) to include."
-                        },
-                        "THP_CIDS": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "description": "Content identifiers pinning exact $THP payloads."
-                        },
-                        "SCORING_PROFILE_ID": {
-                            "type": "string",
-                            "description": "Named deterministic scoring profile identifier."
-                        },
-                        "INCLUDE_COAS": {
-                            "type": "boolean",
-                            "description": "True to synthesize and attach defensive COAs alongside matrix output."
-                        },
-                        "WHAT_IF_OVERRIDES_JSON": {
-                            "type": "string",
-                            "description": "Optional serialized parameter overrides for analyst what-if runs."
-                        }
-                    },
-                    "required": [
-                        "REQUEST_ID",
-                        "TARGET_SCOPE",
-                        "WINDOW_START",
-                        "WINDOW_END"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXBucket": {
-                    "type": "object",
-                    "description": "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
-                    "properties": {
-                        "BUCKET_ID": {
-                            "type": "string",
-                            "description": "Stable identifier of this bucket within the matrix run."
-                        },
-                        "PARENT_BUCKET_ID": {
-                            "type": "string",
-                            "description": "Optional parent bucket identifier in the hierarchy."
-                        },
-                        "BUCKET_KIND": {
-                            "$ref": "#/definitions/tmxBucketKind",
-                            "description": "Granularity kind of this bucket."
-                        },
-                        "LABEL": {
-                            "type": "string",
-                            "description": "Human-readable bucket label."
-                        },
-                        "ASSET_COUNT": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Number of assets represented by this bucket."
-                        },
-                        "NORAD_CAT_IDS": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 4294967295
-                            },
-                            "description": "Member NORAD catalog numbers when enumerated."
-                        },
-                        "ALTITUDE_MIN_KM": {
-                            "type": "number",
-                            "description": "Minimum shell altitude in km."
-                        },
-                        "ALTITUDE_MAX_KM": {
-                            "type": "number",
-                            "description": "Maximum shell altitude in km."
-                        },
-                        "INCLINATION_DEG": {
-                            "type": "number",
-                            "description": "Representative orbital inclination in degrees."
-                        }
-                    },
-                    "required": [
-                        "BUCKET_ID",
-                        "LABEL"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXPhenomenologyWeight": {
-                    "type": "object",
-                    "description": "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
-                    "properties": {
-                        "PHENOMENOLOGY": {
-                            "$ref": "#/definitions/tmxPhenomenologyKind",
-                            "description": "Phenomenology configured by this entry."
-                        },
-                        "WEIGHT_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
-                        },
-                        "CRITICAL_THRESHOLD_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Score threshold in basis points for CRITICAL tier."
-                        },
-                        "HIGH_THRESHOLD_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Score threshold in basis points for HIGH tier."
-                        },
-                        "WATCH_THRESHOLD_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Score threshold in basis points for WATCH tier."
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "TMXCompoundRule": {
-                    "type": "object",
-                    "description": "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
-                    "properties": {
-                        "RULE_ID": {
-                            "type": "string",
-                            "description": "Stable rule identifier."
-                        },
-                        "PHENOMENOLOGIES": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/tmxPhenomenologyKind"
-                            },
-                            "description": "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
-                        },
-                        "BONUS_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Additive bonus in basis points (0..2500)."
-                        },
-                        "MULTIPLIER_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
-                        }
-                    },
-                    "required": [
-                        "RULE_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXModuleRun": {
-                    "type": "object",
-                    "description": "Execution telemetry and attribution for one phenomenology analyzer in this run.",
-                    "properties": {
-                        "PHENOMENOLOGY": {
-                            "$ref": "#/definitions/tmxPhenomenologyKind",
-                            "description": "Phenomenology axis produced by this module."
-                        },
-                        "MODULE_ID": {
-                            "type": "string",
-                            "description": "Canonical module identifier (e.g. \"analysis/asat-reach\")."
-                        },
-                        "MODULE_VERSION": {
-                            "type": "string",
-                            "description": "Module semantic version string."
-                        },
-                        "WASM_SHA256": {
-                            "type": "string",
-                            "description": "Lowercase hex SHA-256 of the executed portable WASM artifact."
-                        },
-                        "STATUS": {
-                            "$ref": "#/definitions/tmxModuleRunStatus",
-                            "description": "Outcome status of this module invocation."
-                        },
-                        "WALL_TIME_MS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Measured execution wall time in milliseconds."
-                        },
-                        "REFUSAL_REASON": {
-                            "type": "string",
-                            "description": "Explicit refusal or degradation reason when STATUS is not OK."
-                        }
-                    },
-                    "required": [
-                        "MODULE_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXRecordRef": {
-                    "type": "object",
-                    "description": "Reference to a supporting underlying SDS record without duplicating its payload.",
-                    "properties": {
-                        "SCHEMA_FILE_ID": {
-                            "type": "string",
-                            "description": "Four-character SDS file identifier including \"$\", e.g. \"$CDM\", \"$ACW\", \"$RFL\", \"$RDE\", \"$THP\"."
-                        },
-                        "RECORD_ID": {
-                            "type": "string",
-                            "description": "Record identifier within the referenced SDS standard."
-                        },
-                        "NORAD_CAT_ID": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Optional NORAD catalog number associated with the event."
-                        },
-                        "EPOCH": {
-                            "type": "string",
-                            "description": "Event epoch or peak timestamp, RFC 3339 UTC."
-                        },
-                        "METRIC_LABEL": {
-                            "type": "string",
-                            "description": "Primary metric label (e.g. \"MISS_DISTANCE_KM\", \"DOSE_MSV_H\", \"J_S_DB\")."
-                        },
-                        "METRIC_VALUE": {
-                            "type": "number",
-                            "description": "Primary metric numeric value."
-                        },
-                        "METRIC_UNITS": {
-                            "type": "string",
-                            "description": "Physical units string for METRIC_VALUE."
-                        }
-                    },
-                    "required": [
-                        "SCHEMA_FILE_ID",
-                        "RECORD_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXCell": {
-                    "type": "object",
-                    "description": "Single (bucket x phenomenology) cell in the threat matrix.",
-                    "properties": {
-                        "BUCKET_ID": {
-                            "type": "string",
-                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
-                        },
-                        "PHENOMENOLOGY": {
-                            "$ref": "#/definitions/tmxPhenomenologyKind",
-                            "description": "Phenomenology axis for this cell."
-                        },
-                        "SEVERITY_TIER": {
-                            "$ref": "#/definitions/tmxSeverityLevel",
-                            "description": "Categorical severity tier for this cell."
-                        },
-                        "PHENOMENOLOGY_SCORE": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Deterministic fixed-point severity score in basis points (0..10000)."
-                        },
-                        "EXPOSED_ASSET_COUNT": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Count of unique assets exposed in this cell."
-                        },
-                        "PEAK_SIMULTANEOUS_COUNT": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Peak simultaneous exposed asset count over the window."
-                        },
-                        "EARLIEST_ONSET_UTC": {
-                            "type": "string",
-                            "description": "Earliest threat onset timestamp in the window, RFC 3339 UTC."
-                        },
-                        "TOTAL_EXPOSURE_MIN": {
-                            "type": "number",
-                            "description": "Total accumulated exposure duration in minutes."
-                        },
-                        "WORST_METRIC_SUMMARY": {
-                            "type": "string",
-                            "description": "Compact human-readable worst-case metric summary."
-                        },
-                        "CERTAINTY_FLOOR": {
-                            "$ref": "#/definitions/tmxCertaintyLevel",
-                            "description": "Minimum epistemic certainty across contributing threat inputs."
-                        },
-                        "EVENT_REFS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXRecordRef"
-                            },
-                            "description": "Underlying SDS event references supporting this cell."
-                        }
-                    },
-                    "required": [
-                        "BUCKET_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXCompoundEvent": {
-                    "type": "object",
-                    "description": "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
-                    "properties": {
-                        "COMPOUND_ID": {
-                            "type": "string",
-                            "description": "Stable identifier of this compound overlap event."
-                        },
-                        "BUCKET_ID": {
-                            "type": "string",
-                            "description": "Bucket identifier where the overlap occurs."
-                        },
-                        "NORAD_CAT_ID": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Optional NORAD catalog number of the affected asset."
-                        },
-                        "SITE_ID": {
-                            "type": "string",
-                            "description": "Optional ground site or gateway identifier."
-                        },
-                        "PHENOMENOLOGIES": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/tmxPhenomenologyKind"
-                            },
-                            "description": "Co-occurring phenomenologies participating in the overlap."
-                        },
-                        "MEMBER_EVENT_REFS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXRecordRef"
-                            },
-                            "description": "Member SDS event references forming this compound event."
-                        },
-                        "OVERLAP_START_UTC": {
-                            "type": "string",
-                            "description": "Inclusive overlap window start, RFC 3339 UTC."
-                        },
-                        "OVERLAP_END_UTC": {
-                            "type": "string",
-                            "description": "Exclusive overlap window end, RFC 3339 UTC."
-                        },
-                        "COMPOUND_MULTIPLIER_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Applied compound multiplier in basis points."
-                        },
-                        "COMPOUND_BONUS_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Applied compound bonus in basis points."
-                        },
-                        "COMBINED_SCORE": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Final deterministic combined score in basis points (0..10000)."
-                        },
-                        "SEVERITY_TIER": {
-                            "$ref": "#/definitions/tmxSeverityLevel",
-                            "description": "Resulting categorical severity tier."
-                        }
-                    },
-                    "required": [
-                        "COMPOUND_ID",
-                        "BUCKET_ID",
-                        "OVERLAP_START_UTC",
-                        "OVERLAP_END_UTC"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMXRollup": {
-                    "type": "object",
-                    "description": "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
-                    "properties": {
-                        "BUCKET_ID": {
-                            "type": "string",
-                            "description": "Target bucket identifier referencing TMXBucket.BUCKET_ID."
-                        },
-                        "WORST_TIER": {
-                            "$ref": "#/definitions/tmxSeverityLevel",
-                            "description": "Worst severity tier observed across evaluated phenomenologies."
-                        },
-                        "COMPOSITE_SCORE": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Final composite score in basis points (0..10000)."
-                        },
-                        "BASE_WEIGHTED_SCORE": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Pre-bonus weighted average score in basis points (0..10000)."
-                        },
-                        "COMPOUND_BONUS_APPLIED_BPS": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 65535,
-                            "description": "Compound overlap bonus applied in basis points."
-                        },
-                        "EVALUATED_COUNT": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 255,
-                            "description": "Number of phenomenologies successfully evaluated for this bucket."
-                        },
-                        "TOTAL_PHENOMENOLOGIES": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 255,
-                            "description": "Total phenomenology axes configured in the matrix."
-                        },
-                        "COVERAGE_RATIO": {
-                            "type": "string",
-                            "description": "Coverage string such as \"7/7\"."
-                        },
-                        "TOP_THREAT_REFS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXRecordRef"
-                            },
-                            "description": "Highest-severity underlying SDS event references for quick drill-down."
-                        }
-                    },
-                    "required": [
-                        "BUCKET_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "TMX": {
-                    "type": "object",
-                    "description": "Multi-Phenomenology Threat Matrix",
-                    "properties": {
-                        "RUN_ID": {
-                            "type": "string",
-                            "description": "Unique run identifier for this threat matrix assessment."
-                        },
-                        "CREATED_UTC": {
-                            "type": "string",
-                            "description": "Creation timestamp of this chunk/run, RFC 3339 UTC."
-                        },
-                        "WINDOW_START": {
-                            "type": "string",
-                            "description": "Inclusive analysis window start, RFC 3339 UTC."
-                        },
-                        "WINDOW_END": {
-                            "type": "string",
-                            "description": "Exclusive analysis window end, RFC 3339 UTC."
-                        },
-                        "PROPAGATOR": {
-                            "$ref": "#/definitions/tmxPropagatorKind",
-                            "description": "Ephemeris propagator theory used for this run."
-                        },
-                        "PROPAGATOR_ID": {
-                            "type": "string",
-                            "description": "Canonical propagator module identifier."
-                        },
-                        "EXECUTION_HOST": {
-                            "$ref": "#/definitions/tmxExecutionHostKind",
-                            "description": "Execution host that computed this matrix."
-                        },
-                        "SCORING_PROFILE_ID": {
-                            "type": "string",
-                            "description": "Deterministic scoring profile identifier."
-                        },
-                        "CHUNK_INDEX": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 4294967295,
-                            "description": "Zero-based streaming chunk index for progressive delivery."
-                        },
-                        "IS_FINAL_CHUNK": {
-                            "type": "boolean",
-                            "description": "True on the final chunk of a streamed matrix run."
-                        },
-                        "REQUEST": {
-                            "$ref": "#/definitions/TMXRequest",
-                            "description": "Originating TMXRequest configuration for reproducibility."
-                        },
-                        "PHENOMENOLOGY_WEIGHTS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXPhenomenologyWeight"
-                            },
-                            "description": "Configured phenomenology weights and severity thresholds."
-                        },
-                        "COMPOUND_MULTIPLIERS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXCompoundRule"
-                            },
-                            "description": "Configured compound overlap multiplier/bonus rules."
-                        },
-                        "TARGET_BUCKETS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXBucket"
-                            },
-                            "description": "Target aggregation buckets included in this run."
-                        },
-                        "PHENOMENOLOGIES_RUN": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXModuleRun"
-                            },
-                            "description": "Per-phenomenology module execution records."
-                        },
-                        "CELLS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXCell"
-                            },
-                            "description": "Evaluated matrix cells (bucket x phenomenology)."
-                        },
-                        "COMPOUND_EVENTS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXCompoundEvent"
-                            },
-                            "description": "Detected multi-phenomenology compound overlap events."
-                        },
-                        "ROLLUPS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/TMXRollup"
-                            },
-                            "description": "Deterministic composite rollups per bucket."
-                        }
-                    },
-                    "required": [
-                        "RUN_ID",
-                        "CREATED_UTC",
-                        "WINDOW_START",
-                        "WINDOW_END"
-                    ],
-                    "additionalProperties": false
-                },
                 "TNR": {
                     "type": "object",
                     "description": "Trust Node Record - Durable node membership state for an SDN trust graph.\n\nTNR records preserve isolated trust graph nodes that do not currently have\nan active trust edge. The current graph is a projection over the latest TNR\nand TRE records, where deleted records are tombstones.",
@@ -271886,209 +274037,6 @@
                             "$ref": "#/definitions/XMTCausalFreeze"
                         }
                     },
-                    "additionalProperties": false
-                },
-                "XRCArtifact": {
-                    "type": "object",
-                    "description": "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
-                    "properties": {
-                        "PORT_ID": {
-                            "type": "string",
-                            "description": "Port or role on this step, such as the $PIV frame's port identifier."
-                        },
-                        "STANDARD": {
-                            "type": "string",
-                            "description": "Three-letter SDS code without the dollar sign."
-                        },
-                        "CID": {
-                            "type": "string",
-                            "description": "CIDv1 raw SHA-256 of the referenced bytes."
-                        },
-                        "MEDIA_TYPE": {
-                            "type": "string",
-                            "description": "Media type of the referenced bytes, when known."
-                        },
-                        "SHA256": {
-                            "type": "string",
-                            "description": "Lowercase hexadecimal SHA-256 of the same bytes as CID."
-                        },
-                        "SOURCE_URL": {
-                            "type": "string",
-                            "description": "Public source location actually used. Omit private or signed URLs."
-                        },
-                        "AVAILABLE_AT": {
-                            "type": "string",
-                            "description": "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
-                        },
-                        "BASIS": {
-                            "$ref": "#/definitions/xrcBasis",
-                            "description": "How the referenced information was obtained."
-                        },
-                        "PUBLICATION_CID": {
-                            "type": "string",
-                            "description": "CID of the signed $DPM covering the publication, when known."
-                        },
-                        "PROVENANCE_CID": {
-                            "type": "string",
-                            "description": "CID of the $PVN describing the source lineage, when known."
-                        },
-                        "SOURCE_STEP_ID": {
-                            "type": "string",
-                            "description": "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "XRCStep": {
-                    "type": "object",
-                    "description": "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
-                    "properties": {
-                        "STEP_ID": {
-                            "type": "string",
-                            "description": "Unique within the enclosing RUN_ID."
-                        },
-                        "PARENT_STEP_ID": {
-                            "type": "string",
-                            "description": "Calling step in this run. Empty for a top-level action."
-                        },
-                        "SUPERSEDES_STEP_ID": {
-                            "type": "string",
-                            "description": "Earlier step in this run which this attempt replaces."
-                        },
-                        "ACTOR_ID": {
-                            "type": "string",
-                            "description": "Public identifier of the actor making the call, when known."
-                        },
-                        "KIND": {
-                            "$ref": "#/definitions/xrcStepKind",
-                            "description": "Which kind of operation was attempted."
-                        },
-                        "METHOD_ID": {
-                            "type": "string",
-                            "description": "Actual operation identifier, such as $PIVRequest.METHOD_ID."
-                        },
-                        "IMPLEMENTATION_ID": {
-                            "type": "string",
-                            "description": "Module, model, solver or service identifier as resolved at execution."
-                        },
-                        "IMPLEMENTATION_VERSION": {
-                            "type": "string",
-                            "description": "Version or revision of the implementation that handled the call."
-                        },
-                        "IMPLEMENTATION_CID": {
-                            "type": "string",
-                            "description": "Published artifact CID using the publisher's codec, when available."
-                        },
-                        "IMPLEMENTATION_SHA256": {
-                            "type": "string",
-                            "description": "Lowercase hexadecimal SHA-256 of the exact published artifact."
-                        },
-                        "CODE_SHA256": {
-                            "type": "string",
-                            "description": "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
-                        },
-                        "TRACE_ID": {
-                            "type": "string",
-                            "description": "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
-                        },
-                        "BASIS": {
-                            "$ref": "#/definitions/xrcBasis",
-                            "description": "Evidence for the occurrence of the step."
-                        },
-                        "STATUS": {
-                            "$ref": "#/definitions/xrcStatus",
-                            "description": "Reported disposition of this attempt."
-                        },
-                        "HAS_STATUS_CODE": {
-                            "type": "boolean",
-                            "description": "True when an integer status code was reported, including zero."
-                        },
-                        "STATUS_CODE": {
-                            "type": "integer",
-                            "minimum": -2147483648,
-                            "maximum": 2147483647,
-                            "description": "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
-                        },
-                        "FAILURE_CODE": {
-                            "type": "string",
-                            "description": "Stable public failure or refusal code. Omit private diagnostics."
-                        },
-                        "STARTED_AT": {
-                            "type": "string",
-                            "description": "Start of this attempt, RFC 3339 UTC."
-                        },
-                        "ENDED_AT": {
-                            "type": "string",
-                            "description": "End of this attempt, RFC 3339 UTC."
-                        },
-                        "DURATION_MS": {
-                            "type": "number",
-                            "description": "Measured elapsed milliseconds. -1 means unavailable."
-                        },
-                        "INPUTS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/XRCArtifact"
-                            },
-                            "description": "Inputs actually supplied, or intended inputs on a planned step."
-                        },
-                        "OUTPUTS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/XRCArtifact"
-                            },
-                            "description": "Results of this attempt, including any partial outputs."
-                        },
-                        "CONFIGURATION": {
-                            "$ref": "#/definitions/XRCArtifact",
-                            "description": "Configuration in effect for this step, such as a $PCF record."
-                        },
-                        "SELECTION_BASIS": {
-                            "type": "string",
-                            "description": "Concise public selection criterion or stated reason for the decision."
-                        },
-                        "EVIDENCE": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/XRCArtifact"
-                            },
-                            "description": "Evidence available when that selection was made."
-                        }
-                    },
-                    "required": [
-                        "STEP_ID"
-                    ],
-                    "additionalProperties": false
-                },
-                "XRC": {
-                    "type": "object",
-                    "description": "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
-                    "properties": {
-                        "SCENARIO_ID": {
-                            "type": "string",
-                            "description": "SCENARIO_ID of the referring $SCN, if there is one."
-                        },
-                        "TASK_ID": {
-                            "type": "string",
-                            "description": "Stable across separate attempts to perform the same task."
-                        },
-                        "RUN_ID": {
-                            "type": "string",
-                            "description": "Unique identifier for this run of TASK_ID."
-                        },
-                        "STEPS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/XRCStep"
-                            },
-                            "description": "Steps in recording order. Concurrent calls may overlap."
-                        }
-                    },
-                    "required": [
-                        "TASK_ID",
-                        "RUN_ID",
-                        "STEPS"
-                    ],
                     "additionalProperties": false
                 },
                 "IntegerDataEncoding": {
