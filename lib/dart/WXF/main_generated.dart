@@ -185,7 +185,20 @@ enum wxfVariable {
   CloudBaseHeight(53),
   CloudCeilingHeight(54),
   FloodDepth(55),
-  WaterSurfaceElevation(56);
+  WaterSurfaceElevation(56),
+  WindGust10m(57),
+  ConvectiveAvailablePotentialEnergy(58),
+  SignificantWaveHeight(59),
+  MeanWaveDirection(60),
+  MeanWavePeriod(61),
+  SnowDepth(62),
+  SnowCoverFraction(63),
+  SnowWaterEquivalent(64),
+  PM2p5MassConcentration(65),
+  PM10MassConcentration(66),
+  OzoneSurfaceConcentration(67),
+  NitrogenDioxideSurfaceConcentration(68),
+  AirQualityIndex(69);
 
   final int value;
   const wxfVariable(this.value);
@@ -249,6 +262,19 @@ enum wxfVariable {
       case 54: return wxfVariable.CloudCeilingHeight;
       case 55: return wxfVariable.FloodDepth;
       case 56: return wxfVariable.WaterSurfaceElevation;
+      case 57: return wxfVariable.WindGust10m;
+      case 58: return wxfVariable.ConvectiveAvailablePotentialEnergy;
+      case 59: return wxfVariable.SignificantWaveHeight;
+      case 60: return wxfVariable.MeanWaveDirection;
+      case 61: return wxfVariable.MeanWavePeriod;
+      case 62: return wxfVariable.SnowDepth;
+      case 63: return wxfVariable.SnowCoverFraction;
+      case 64: return wxfVariable.SnowWaterEquivalent;
+      case 65: return wxfVariable.PM2p5MassConcentration;
+      case 66: return wxfVariable.PM10MassConcentration;
+      case 67: return wxfVariable.OzoneSurfaceConcentration;
+      case 68: return wxfVariable.NitrogenDioxideSurfaceConcentration;
+      case 69: return wxfVariable.AirQualityIndex;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -257,7 +283,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 56;
+  static const int maxValue = 69;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 

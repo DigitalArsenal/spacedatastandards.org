@@ -73595,7 +73595,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {
@@ -119117,7 +119130,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {
@@ -181175,7 +181201,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {
@@ -342390,7 +342429,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {
@@ -349421,7 +349473,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {
@@ -363368,7 +363433,20 @@
                         "CloudBaseHeight",
                         "CloudCeilingHeight",
                         "FloodDepth",
-                        "WaterSurfaceElevation"
+                        "WaterSurfaceElevation",
+                        "WindGust10m",
+                        "ConvectiveAvailablePotentialEnergy",
+                        "SignificantWaveHeight",
+                        "MeanWaveDirection",
+                        "MeanWavePeriod",
+                        "SnowDepth",
+                        "SnowCoverFraction",
+                        "SnowWaterEquivalent",
+                        "PM2p5MassConcentration",
+                        "PM10MassConcentration",
+                        "OzoneSurfaceConcentration",
+                        "NitrogenDioxideSurfaceConcentration",
+                        "AirQualityIndex"
                     ]
                 },
                 "wxfLevelKind": {

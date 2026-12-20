@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.351.0+1797742675474",
+  version: "1.352.0+1797743589089",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -39356,8 +39356,8 @@ file_identifier "$WSH";`,
       ]
     },
     WXF: {
-      IDL: `// Hash: fa7161fe6e7b0da07844fc429c3a53bc1af3c9621ef5709ceafb7eaafb0d221a
-// Version: 1.208.11
+      IDL: `// Hash: c985790f933dd8b498d9b538561663d1f8e3bc3e1eb2ba672bae03b74e1cfed3
+// Version: 1.208.12
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -39590,7 +39590,65 @@ enum wxfVariable : byte {
   FloodDepth,
   /// Flood water surface elevation above datum / mean sea level, metres
   /// (units "m").
-  WaterSurfaceElevation
+  WaterSurfaceElevation,
+  /// Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND
+  /// HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0,
+  /// category 2, number 22) at the surface; a producer carrying it keeps
+  /// LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.
+  WindGust10m,
+  /// Convective available potential energy, J/kg (units "J kg-1"; GRIB2
+  /// CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a
+  /// surface-based parcel; any other parcel (mixed layer, most unstable, a
+  /// layer such as "180-0 mb above ground") is named in VARIABLE_NAME.
+  ConvectiveAvailablePotentialEnergy,
+  /// Significant height of combined wind waves and swell, metres (units
+  /// "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND
+  /// Surface. Missing over land.
+  SignificantWaveHeight,
+  /// Mean direction of combined wind waves and swell, the direction the
+  /// waves come from, degrees clockwise from true north (units "degree";
+  /// GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND
+  /// Surface. Missing over land.
+  MeanWaveDirection,
+  /// Mean period of combined wind waves and swell, seconds (units "s";
+  /// GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND
+  /// Surface. VARIABLE_NAME names the spectral definition when the producer
+  /// states one. Missing over land.
+  MeanWavePeriod,
+  /// Depth of the snow on the ground, metres of snow (units "m"; GRIB2
+  /// SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface.
+  /// Never derived from SnowWaterEquivalent without the producer's density.
+  SnowDepth,
+  /// Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND
+  /// Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in
+  /// percent; the producer divides by 100.
+  SnowCoverFraction,
+  /// Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2",
+  /// numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD
+  /// (discipline 0, category 1, number 13) or SDWE (discipline 0, category
+  /// 1, number 60).
+  SnowWaterEquivalent,
+  /// Mass concentration of particulate matter of aerodynamic diameter up to
+  /// 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at
+  /// LEVEL_KIND Surface.
+  PM2p5MassConcentration,
+  /// Mass concentration of particulate matter of aerodynamic diameter up to
+  /// 10 um in air, micrograms per cubic metre (units "ug m-3"), at
+  /// LEVEL_KIND Surface.
+  PM10MassConcentration,
+  /// Mass concentration of ozone in air, micrograms per cubic metre (units
+  /// "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this
+  /// value and is never converted to it without temperature and pressure.
+  OzoneSurfaceConcentration,
+  /// Mass concentration of nitrogen dioxide in air, micrograms per cubic
+  /// metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is
+  /// not this value and is never converted to it without temperature and
+  /// pressure.
+  NitrogenDioxideSurfaceConcentration,
+  /// Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface.
+  /// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
+  /// different schemes are never compared or converted.
+  AirQualityIndex
 }
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
@@ -116191,7 +116249,20 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -161832,7 +161903,20 @@ matching short name never shows that two records describe one object.`
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -224025,7 +224109,20 @@ empty = the provider's native frame.`
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -385510,7 +385607,20 @@ verbatim what that source states about itself.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -392594,7 +392704,20 @@ no provider, dataset, or site.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -406558,7 +406681,20 @@ balance service's own rate.`
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ]
         },
         wxfLevelKind: {
@@ -585705,7 +585841,20 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -585937,6 +586086,58 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -586805,6 +587006,58 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -691199,7 +691452,20 @@ matching short name never shows that two records describe one object.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -691431,6 +691697,58 @@ matching short name never shows that two records describe one object.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -699002,6 +699320,58 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -859825,7 +860195,20 @@ empty = the provider's native frame.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -860057,6 +860440,58 @@ empty = the provider's native frame.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -947593,6 +948028,58 @@ header, e.g. "1.324.2".`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1181064,7 +1181551,20 @@ verbatim what that source states about itself.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1181296,6 +1181796,58 @@ verbatim what that source states about itself.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -1189235,6 +1189787,58 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1194966,7 +1195570,20 @@ no provider, dataset, or site.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1195198,6 +1195815,58 @@ no provider, dataset, or site.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -1195999,6 +1196668,58 @@ no provider, dataset, or site.`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1221981,7 +1222702,20 @@ balance service's own rate.`,
             "CloudBaseHeight",
             "CloudCeilingHeight",
             "FloodDepth",
-            "WaterSurfaceElevation"
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1222213,6 +1222947,58 @@ balance service's own rate.`,
             WaterSurfaceElevation: {
               value: 56,
               description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
             }
           }
         },
@@ -1222868,6 +1223654,58 @@ balance service's own rate.`,
                 WaterSurfaceElevation: {
                   value: 56,
                   description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
                 }
               },
               "x-flatbuffer-default": "Unspecified"

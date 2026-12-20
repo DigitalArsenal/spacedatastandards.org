@@ -282,8 +282,92 @@ public final class wxfVariable {
    * (units "m").
    */
   public static final byte WaterSurfaceElevation = 56;
+  /**
+   * Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND
+   * HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0,
+   * category 2, number 22) at the surface; a producer carrying it keeps
+   * LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.
+   */
+  public static final byte WindGust10m = 57;
+  /**
+   * Convective available potential energy, J/kg (units "J kg-1"; GRIB2
+   * CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a
+   * surface-based parcel; any other parcel (mixed layer, most unstable, a
+   * layer such as "180-0 mb above ground") is named in VARIABLE_NAME.
+   */
+  public static final byte ConvectiveAvailablePotentialEnergy = 58;
+  /**
+   * Significant height of combined wind waves and swell, metres (units
+   * "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND
+   * Surface. Missing over land.
+   */
+  public static final byte SignificantWaveHeight = 59;
+  /**
+   * Mean direction of combined wind waves and swell, the direction the
+   * waves come from, degrees clockwise from true north (units "degree";
+   * GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND
+   * Surface. Missing over land.
+   */
+  public static final byte MeanWaveDirection = 60;
+  /**
+   * Mean period of combined wind waves and swell, seconds (units "s";
+   * GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND
+   * Surface. VARIABLE_NAME names the spectral definition when the producer
+   * states one. Missing over land.
+   */
+  public static final byte MeanWavePeriod = 61;
+  /**
+   * Depth of the snow on the ground, metres of snow (units "m"; GRIB2
+   * SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface.
+   * Never derived from SnowWaterEquivalent without the producer's density.
+   */
+  public static final byte SnowDepth = 62;
+  /**
+   * Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND
+   * Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in
+   * percent; the producer divides by 100.
+   */
+  public static final byte SnowCoverFraction = 63;
+  /**
+   * Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2",
+   * numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD
+   * (discipline 0, category 1, number 13) or SDWE (discipline 0, category
+   * 1, number 60).
+   */
+  public static final byte SnowWaterEquivalent = 64;
+  /**
+   * Mass concentration of particulate matter of aerodynamic diameter up to
+   * 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at
+   * LEVEL_KIND Surface.
+   */
+  public static final byte PM2p5MassConcentration = 65;
+  /**
+   * Mass concentration of particulate matter of aerodynamic diameter up to
+   * 10 um in air, micrograms per cubic metre (units "ug m-3"), at
+   * LEVEL_KIND Surface.
+   */
+  public static final byte PM10MassConcentration = 66;
+  /**
+   * Mass concentration of ozone in air, micrograms per cubic metre (units
+   * "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this
+   * value and is never converted to it without temperature and pressure.
+   */
+  public static final byte OzoneSurfaceConcentration = 67;
+  /**
+   * Mass concentration of nitrogen dioxide in air, micrograms per cubic
+   * metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is
+   * not this value and is never converted to it without temperature and
+   * pressure.
+   */
+  public static final byte NitrogenDioxideSurfaceConcentration = 68;
+  /**
+   * Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface.
+   * VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
+   * different schemes are never compared or converted.
+   */
+  public static final byte AirQualityIndex = 69;
 
-  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", };
+  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", };
 
   public static String name(int e) { return names[e]; }
 }
