@@ -1,0 +1,91 @@
+// Hash: 4f3ff9e3a80f78fee05a24a306f6e51bb55f54f1e4464b4ea52fac276fd4b2c1
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Maneuver Life Cost (MLC)
+// Description
+// What a maneuver plan ($MPL) costs a spacecraft: the propellant it uses and leaves, the lifetime
+// before and after, and a power line, as a list of figures. The figures are unlike quantities, so
+// each one states its kind, value, unit, basis, method and the records it was computed from; none is
+// read without them. The request inputs (what the spacecraft has before the plan) are stated on the
+// record so a result can be recomputed from it and its INPUTS.
+//
+// Unknown is NaN, never zero. Times are RFC 3339 UTC. A figure whose BASIS is not COMPUTED carries
+// no method.
+include "../MSR/main.fbs";
+include "../XRC/main.fbs";
+
+/// What a figure is, and its canonical unit. Append new values only; never reorder or reuse a value.
+enum mlcFigureKind : byte {
+  UNSPECIFIED = 0,
+  /// Total delta-V of the plan, m/s.
+  DELTA_V_M_S = 1,
+  /// Propellant the plan uses, kg.
+  PROPELLANT_KG = 2,
+  /// Propellant remaining after the plan, kg.
+  PROPELLANT_REMAINING_AFTER_KG = 3,
+  /// Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it.
+  PERCENT_OF_REMAINING_PROPELLANT = 4,
+  /// Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life.
+  LIFETIME_BEFORE_S = 5,
+  /// Lifetime after the plan, s.
+  LIFETIME_AFTER_S = 6,
+  /// LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened).
+  LIFETIME_CHANGE_S = 7,
+  /// The change in lifetime as a percent of the design life.
+  PERCENT_OF_DESIGN_LIFE = 8,
+  /// Lowest battery energy over the plan's period, Wh.
+  MIN_BATTERY_WH = 9,
+  /// Lowest battery state of charge over the plan's period, percent (0 to 100).
+  MIN_STATE_OF_CHARGE_PERCENT = 10,
+  /// Load that could not be served over the plan's period, Wh.
+  UNMET_LOAD_WH = 11
+}
+
+/// One figure.
+table MLCFigure {
+  KIND:mlcFigureKind = UNSPECIFIED;
+  VALUE:double = nan;
+  /// The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".
+  UNIT:string;
+  BASIS:msrBasis = UNSPECIFIED;
+  /// What computed the value: the method, and the module (reverse-DNS ID) and version that
+  /// implement it.
+  METHOD_ID:string;
+  IMPLEMENTATION_ID:string;
+  IMPLEMENTATION_VERSION:string;
+  /// Every record the figure was computed from, each with the time it became available to the run.
+  INPUTS:[XRCArtifact];
+}
+
+/// Maneuver Life Cost
+table MLC {
+  /// $MPL.ID of the maneuver plan.
+  MPL_ID:string (required);
+  /// Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none).
+  OBJECT_ID:string;
+  NORAD_CAT_ID:uint;
+  /// $PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise.
+  PLAN_ID:string;
+  TASK_ID:string;
+  /// Period the power line covers.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// Request: propellant remaining before the plan, kg.
+  PROPELLANT_REMAINING_BEFORE_KG:double = nan;
+  /// Request: design life and what remains of it, s.
+  DESIGN_LIFE_S:double = nan;
+  REMAINING_DESIGN_LIFE_S:double = nan;
+  /// Request: station-keeping delta-V rate, m/s per year.
+  STATION_KEEPING_DELTA_V_M_S_PER_YEAR:double = nan;
+  /// Request: drag area, m^2, and drag coefficient, for the decay lifetime.
+  DRAG_AREA_M2:double = nan;
+  DRAG_COEFFICIENT:double = nan;
+  /// Request: $PPS.ID of the power schedule behind the power line. Empty: no power line.
+  PPS_ID:string;
+  FIGURES:[MLCFigure];
+  /// When the figures were computed.
+  COMPUTED_AT:string;
+}
+
+root_type MLC;
+file_identifier "$MLC";

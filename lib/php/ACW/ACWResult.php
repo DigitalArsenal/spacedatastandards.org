@@ -142,22 +142,43 @@ class ACWResult extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+    /// weather was applied.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWEATHER($j)
+    {
+        $o = $this->__offset(20);
+        $obj = new ACWWeatherSource();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWEATHERLength()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACWResult(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACWResult
      */
-    public static function createACWResult(FlatBufferBuilder $builder, $STATUS, $ERROR_MESSAGE, $WINDOWS, $TRACE_ID, $EVALUATION_MODE, $CONSTRAINT_LABELS, $TRACKS, $OBSERVATION_COUNT)
+    public static function createACWResult(FlatBufferBuilder $builder, $STATUS, $ERROR_MESSAGE, $WINDOWS, $TRACE_ID, $EVALUATION_MODE, $CONSTRAINT_LABELS, $TRACKS, $OBSERVATION_COUNT, $WEATHER)
     {
-        $builder->startObject(8);
+        $builder->startObject(9);
         self::addSTATUS($builder, $STATUS);
         self::addERROR_MESSAGE($builder, $ERROR_MESSAGE);
         self::addWINDOWS($builder, $WINDOWS);
@@ -166,6 +187,7 @@ class ACWResult extends Table
         self::addCONSTRAINT_LABELS($builder, $CONSTRAINT_LABELS);
         self::addTRACKS($builder, $TRACKS);
         self::addOBSERVATION_COUNT($builder, $OBSERVATION_COUNT);
+        self::addWEATHER($builder, $WEATHER);
         $o = $builder->endObject();
         return $o;
     }
@@ -320,6 +342,40 @@ class ACWResult extends Table
     public static function addOBSERVATION_COUNT(FlatBufferBuilder $builder, $OBSERVATION_COUNT)
     {
         $builder->addUintX(7, $OBSERVATION_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWEATHER(FlatBufferBuilder $builder, $WEATHER)
+    {
+        $builder->addOffsetX(8, $WEATHER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWEATHERVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWEATHERVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

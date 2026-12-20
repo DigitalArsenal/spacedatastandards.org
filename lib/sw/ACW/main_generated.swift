@@ -168,6 +168,43 @@ public enum acwSensorPhenomenology: UInt8, FlatbuffersVectorInitializable, Enum,
 }
 
 
+///  Whether an optical sensor can use an access window, given the weather and the sun and viewing
+///  geometry. Append new values only; never reorder or reuse a value.
+public enum acwUsability: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not evaluated, or the weather product needed was not available. Never read as usable.
+  case unknown = 0
+  case usable = 1
+  case notUsable = 2
+
+  public static var max: acwUsability { return .notUsable }
+  public static var min: acwUsability { return .unknown }
+}
+
+
+///  Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+///  each. Append new values only; never reorder or reuse a value.
+public enum acwUnusableReason: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+  case cloud = 1
+  ///  The sun is below the task's minimum elevation at the target.
+  case sunElevation = 2
+  ///  The off-nadir angle exceeds the sensor's or the task's maximum.
+  case offNadir = 3
+  ///  The target is outside the sensor's field of regard.
+  case fieldOfRegard = 4
+
+  public static var max: acwUnusableReason { return .fieldOfRegard }
+  public static var min: acwUnusableReason { return .unspecified }
+}
+
+
 ///  Target Cartesian state sample in an Earth-fixed frame.
 public struct ACWStateSample: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1459,6 +1496,9 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let EDGES_REFINED: VOffset = 28
     static let START_OCCULTING_BODY_ID: VOffset = 30
     static let END_OCCULTING_BODY_ID: VOffset = 32
+    static let CLOUD_FRACTION: VOffset = 34
+    static let USABLE: VOffset = 36
+    static let UNUSABLE_REASONS: VOffset = 38
   }
 
   public var STATION_ID: String? { let o = _accessor.offset(VT.STATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -1497,7 +1537,14 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var START_OCCULTING_BODY_ID: Int32 { let o = _accessor.offset(VT.START_OCCULTING_BODY_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  Same, for the closing edge.
   public var END_OCCULTING_BODY_ID: Int32 { let o = _accessor.offset(VT.END_OCCULTING_BODY_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startACWAccessWindow(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  ///  product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  public var CLOUD_FRACTION: Double { let o = _accessor.offset(VT.CLOUD_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  public var USABLE: acwUsability { let o = _accessor.offset(VT.USABLE); return o == 0 ? .unknown : acwUsability(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  public var UNUSABLE_REASONS: FlatbufferVector<acwUnusableReason> { return _accessor.vector(at: VT.UNUSABLE_REASONS, byteSize: 1) }
+  public static func startACWAccessWindow(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
   public static func add(STATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATION_ID, at: VT.STATION_ID) }
   public static func add(START_JULIAN_DATE_TT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_JULIAN_DATE_TT, def: 0.0, at: VT.START_JULIAN_DATE_TT) }
   public static func add(END_JULIAN_DATE_TT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_JULIAN_DATE_TT, def: 0.0, at: VT.END_JULIAN_DATE_TT) }
@@ -1514,6 +1561,9 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
    at: VT.EDGES_REFINED) }
   public static func add(START_OCCULTING_BODY_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_OCCULTING_BODY_ID, def: 0, at: VT.START_OCCULTING_BODY_ID) }
   public static func add(END_OCCULTING_BODY_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_OCCULTING_BODY_ID, def: 0, at: VT.END_OCCULTING_BODY_ID) }
+  public static func add(CLOUD_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOUD_FRACTION, def: .nan, at: VT.CLOUD_FRACTION) }
+  public static func add(USABLE: acwUsability, _ fbb: inout FlatBufferBuilder) { fbb.add(element: USABLE.rawValue, def: 0, at: VT.USABLE) }
+  public static func addVectorOf(UNUSABLE_REASONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNUSABLE_REASONS, at: VT.UNUSABLE_REASONS) }
   public static func endACWAccessWindow(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACWAccessWindow(
     _ fbb: inout FlatBufferBuilder,
@@ -1531,7 +1581,10 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     MAX_RANGE_M: Double = 0.0,
     EDGES_REFINED: Bool = false,
     START_OCCULTING_BODY_ID: Int32 = 0,
-    END_OCCULTING_BODY_ID: Int32 = 0
+    END_OCCULTING_BODY_ID: Int32 = 0,
+    CLOUD_FRACTION: Double = .nan,
+    USABLE: acwUsability = .unknown,
+    UNUSABLE_REASONSVectorOffset UNUSABLE_REASONS: Offset = Offset()
   ) -> Offset {
     let __start = ACWAccessWindow.startACWAccessWindow(&fbb)
     ACWAccessWindow.add(STATION_ID: STATION_ID, &fbb)
@@ -1549,6 +1602,9 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     ACWAccessWindow.add(EDGES_REFINED: EDGES_REFINED, &fbb)
     ACWAccessWindow.add(START_OCCULTING_BODY_ID: START_OCCULTING_BODY_ID, &fbb)
     ACWAccessWindow.add(END_OCCULTING_BODY_ID: END_OCCULTING_BODY_ID, &fbb)
+    ACWAccessWindow.add(CLOUD_FRACTION: CLOUD_FRACTION, &fbb)
+    ACWAccessWindow.add(USABLE: USABLE, &fbb)
+    ACWAccessWindow.addVectorOf(UNUSABLE_REASONS: UNUSABLE_REASONS, &fbb)
     return ACWAccessWindow.endACWAccessWindow(&fbb, start: __start)
   }
 
@@ -1569,6 +1625,96 @@ public struct ACWAccessWindow: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.EDGES_REFINED, fieldName: "EDGES_REFINED", required: false, type: Bool.self)
     try _v.visit(field: VT.START_OCCULTING_BODY_ID, fieldName: "START_OCCULTING_BODY_ID", required: false, type: Int32.self)
     try _v.visit(field: VT.END_OCCULTING_BODY_ID, fieldName: "END_OCCULTING_BODY_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.CLOUD_FRACTION, fieldName: "CLOUD_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.USABLE, fieldName: "USABLE", required: false, type: acwUsability.self)
+    try _v.visit(field: VT.UNUSABLE_REASONS, fieldName: "UNUSABLE_REASONS", required: false, type: ForwardOffset<Vector<acwUnusableReason, acwUnusableReason>>.self)
+    _v.finish()
+  }
+}
+
+///  The weather product a verdict used, stated from its $WXF record.
+public struct ACWWeatherSource: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACW" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACWWeatherSource.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WXF_CID: VOffset = 4
+    static let MODEL_ID: VOffset = 6
+    static let VARIABLE: VOffset = 8
+    static let VALID_TIME_MS: VOffset = 10
+    static let INIT_TIME_MS: VOffset = 12
+    static let LEAD_HOURS: VOffset = 14
+    static let MODEL_CLASS: VOffset = 16
+    static let CLOUD_THRESHOLD: VOffset = 18
+  }
+
+  ///  CIDv1 of the $WXF record bytes the verdict read.
+  public var WXF_CID: String? { let o = _accessor.offset(VT.WXF_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WXF_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WXF_CID) }
+  ///  $WXF.MODEL_ID.
+  public var MODEL_ID: String? { let o = _accessor.offset(VT.MODEL_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODEL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODEL_ID) }
+  ///  $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+  public var VARIABLE: wxfVariable { let o = _accessor.offset(VT.VARIABLE); return o == 0 ? .unspecified : wxfVariable(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+  public var VALID_TIME_MS: UInt64 { let o = _accessor.offset(VT.VALID_TIME_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public var INIT_TIME_MS: UInt64 { let o = _accessor.offset(VT.INIT_TIME_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public var LEAD_HOURS: Float32 { let o = _accessor.offset(VT.LEAD_HOURS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+  ///  or a nowcast from this and the window's time.
+  public var MODEL_CLASS: wxfModelClass { let o = _accessor.offset(VT.MODEL_CLASS); return o == 0 ? .unspecified : wxfModelClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+  public var CLOUD_THRESHOLD: Double { let o = _accessor.offset(VT.CLOUD_THRESHOLD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startACWWeatherSource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(WXF_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WXF_CID, at: VT.WXF_CID) }
+  public static func add(MODEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_ID, at: VT.MODEL_ID) }
+  public static func add(VARIABLE: wxfVariable, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VARIABLE.rawValue, def: 0, at: VT.VARIABLE) }
+  public static func add(VALID_TIME_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALID_TIME_MS, def: 0, at: VT.VALID_TIME_MS) }
+  public static func add(INIT_TIME_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INIT_TIME_MS, def: 0, at: VT.INIT_TIME_MS) }
+  public static func add(LEAD_HOURS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_HOURS, def: .nan, at: VT.LEAD_HOURS) }
+  public static func add(MODEL_CLASS: wxfModelClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_CLASS.rawValue, def: 0, at: VT.MODEL_CLASS) }
+  public static func add(CLOUD_THRESHOLD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOUD_THRESHOLD, def: .nan, at: VT.CLOUD_THRESHOLD) }
+  public static func endACWWeatherSource(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACWWeatherSource(
+    _ fbb: inout FlatBufferBuilder,
+    WXF_CIDOffset WXF_CID: Offset = Offset(),
+    MODEL_IDOffset MODEL_ID: Offset = Offset(),
+    VARIABLE: wxfVariable = .unspecified,
+    VALID_TIME_MS: UInt64 = 0,
+    INIT_TIME_MS: UInt64 = 0,
+    LEAD_HOURS: Float32 = .nan,
+    MODEL_CLASS: wxfModelClass = .unspecified,
+    CLOUD_THRESHOLD: Double = .nan
+  ) -> Offset {
+    let __start = ACWWeatherSource.startACWWeatherSource(&fbb)
+    ACWWeatherSource.add(WXF_CID: WXF_CID, &fbb)
+    ACWWeatherSource.add(MODEL_ID: MODEL_ID, &fbb)
+    ACWWeatherSource.add(VARIABLE: VARIABLE, &fbb)
+    ACWWeatherSource.add(VALID_TIME_MS: VALID_TIME_MS, &fbb)
+    ACWWeatherSource.add(INIT_TIME_MS: INIT_TIME_MS, &fbb)
+    ACWWeatherSource.add(LEAD_HOURS: LEAD_HOURS, &fbb)
+    ACWWeatherSource.add(MODEL_CLASS: MODEL_CLASS, &fbb)
+    ACWWeatherSource.add(CLOUD_THRESHOLD: CLOUD_THRESHOLD, &fbb)
+    return ACWWeatherSource.endACWWeatherSource(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WXF_CID, fieldName: "WXF_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MODEL_ID, fieldName: "MODEL_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VARIABLE, fieldName: "VARIABLE", required: false, type: wxfVariable.self)
+    try _v.visit(field: VT.VALID_TIME_MS, fieldName: "VALID_TIME_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.INIT_TIME_MS, fieldName: "INIT_TIME_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.LEAD_HOURS, fieldName: "LEAD_HOURS", required: false, type: Float32.self)
+    try _v.visit(field: VT.MODEL_CLASS, fieldName: "MODEL_CLASS", required: false, type: wxfModelClass.self)
+    try _v.visit(field: VT.CLOUD_THRESHOLD, fieldName: "CLOUD_THRESHOLD", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -1594,6 +1740,7 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let CONSTRAINT_LABELS: VOffset = 14
     static let TRACKS: VOffset = 16
     static let OBSERVATION_COUNT: VOffset = 18
+    static let WEATHER: VOffset = 20
   }
 
   public var STATUS: acwResultStatus { let o = _accessor.offset(VT.STATUS); return o == 0 ? .ok : acwResultStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .ok }
@@ -1611,7 +1758,10 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var TRACKS: FlatbufferVector<ACWTrack> { return _accessor.vector(at: VT.TRACKS, byteSize: 4) }
   ///  Observations emitted, including false alarms.
   public var OBSERVATION_COUNT: UInt32 { let o = _accessor.offset(VT.OBSERVATION_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startACWResult(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  ///  weather was applied.
+  public var WEATHER: FlatbufferVector<ACWWeatherSource> { return _accessor.vector(at: VT.WEATHER, byteSize: 4) }
+  public static func startACWResult(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(STATUS: acwResultStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATUS.rawValue, def: 0, at: VT.STATUS) }
   public static func add(ERROR_MESSAGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ERROR_MESSAGE, at: VT.ERROR_MESSAGE) }
   public static func addVectorOf(WINDOWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOWS, at: VT.WINDOWS) }
@@ -1620,6 +1770,7 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func addVectorOf(CONSTRAINT_LABELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONSTRAINT_LABELS, at: VT.CONSTRAINT_LABELS) }
   public static func addVectorOf(TRACKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRACKS, at: VT.TRACKS) }
   public static func add(OBSERVATION_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVATION_COUNT, def: 0, at: VT.OBSERVATION_COUNT) }
+  public static func addVectorOf(WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEATHER, at: VT.WEATHER) }
   public static func endACWResult(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACWResult(
     _ fbb: inout FlatBufferBuilder,
@@ -1630,7 +1781,8 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     EVALUATION_MODE: acwEvaluationMode = .discrete,
     CONSTRAINT_LABELSVectorOffset CONSTRAINT_LABELS: Offset = Offset(),
     TRACKSVectorOffset TRACKS: Offset = Offset(),
-    OBSERVATION_COUNT: UInt32 = 0
+    OBSERVATION_COUNT: UInt32 = 0,
+    WEATHERVectorOffset WEATHER: Offset = Offset()
   ) -> Offset {
     let __start = ACWResult.startACWResult(&fbb)
     ACWResult.add(STATUS: STATUS, &fbb)
@@ -1641,6 +1793,7 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     ACWResult.addVectorOf(CONSTRAINT_LABELS: CONSTRAINT_LABELS, &fbb)
     ACWResult.addVectorOf(TRACKS: TRACKS, &fbb)
     ACWResult.add(OBSERVATION_COUNT: OBSERVATION_COUNT, &fbb)
+    ACWResult.addVectorOf(WEATHER: WEATHER, &fbb)
     return ACWResult.endACWResult(&fbb, start: __start)
   }
 
@@ -1654,6 +1807,7 @@ public struct ACWResult: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.CONSTRAINT_LABELS, fieldName: "CONSTRAINT_LABELS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.TRACKS, fieldName: "TRACKS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACWTrack>, ACWTrack>>.self)
     try _v.visit(field: VT.OBSERVATION_COUNT, fieldName: "OBSERVATION_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.WEATHER, fieldName: "WEATHER", required: false, type: ForwardOffset<Vector<ForwardOffset<ACWWeatherSource>, ACWWeatherSource>>.self)
     _v.finish()
   }
 }

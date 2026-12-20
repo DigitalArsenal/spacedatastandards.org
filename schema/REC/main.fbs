@@ -1,5 +1,5 @@
-// Hash: b7681e3e1639d4e4dcfbb787948ccb1586dceb4b9468b56029cf94d51cf159cd
-// Version: 1.44.112
+// Hash: 300b9f5f2ac1acedd5e1e0a560dacab65708442da22a312699665167f41344a2
+// Version: 1.44.113
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -159,6 +159,7 @@ include "../MDS/main.fbs";
 include "../MEM/main.fbs";
 include "../MET/main.fbs";
 include "../MFE/main.fbs";
+include "../MLC/main.fbs";
 include "../MLS/main.fbs";
 include "../MNF/main.fbs";
 include "../MNV/main.fbs";
@@ -514,7 +515,8 @@ enum RecordTypeExtended : ushort {
   SPC = 336,
   SUE = 337,
   MSR = 338,
-  PLN = 339
+  PLN = 339,
+  MLC = 340
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

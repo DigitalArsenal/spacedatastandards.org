@@ -96,5 +96,6 @@ export enum RecordTypeExtended {
   SPC = 336,
   SUE = 337,
   MSR = 338,
-  PLN = 339
+  PLN = 339,
+  MLC = 340
 }

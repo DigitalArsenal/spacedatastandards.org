@@ -124,6 +124,30 @@ public final class MSR extends com.google.flatbuffers.Table {
   public int PROVIDERSLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
   public MSRProvider.Vector providersVector() { return providersVector(new MSRProvider.Vector()); }
   public MSRProvider.Vector providersVector(MSRProvider.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+   */
+  public byte WEATHER_SOURCE() { int o = __offset(42); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+   * is compared against ("" is the plan itself; absent: not a comparison row).
+   */
+  public String BASELINE_VARIANT_ID() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BASELINE_VARIANT_IDAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer BASELINE_VARIANT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+   */
+  public double VALUE_DELTA() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+   */
+  public double LONGEST_GAP_DELTA_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+   * LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+   */
+  public long RANK() { int o = __offset(50); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createMSR(FlatBufferBuilder builder,
       int PLAN_IDOffset,
@@ -143,12 +167,21 @@ public final class MSR extends com.google.flatbuffers.Table {
       double GRID_SPACING_KM,
       int INPUTSOffset,
       int COMPUTED_ATOffset,
-      int PROVIDERSOffset) {
-    builder.startTable(19);
+      int PROVIDERSOffset,
+      byte WEATHER_SOURCE,
+      int BASELINE_VARIANT_IDOffset,
+      double VALUE_DELTA,
+      double LONGEST_GAP_DELTA_S,
+      long RANK) {
+    builder.startTable(24);
+    MSR.addLongestGapDeltaS(builder, LONGEST_GAP_DELTA_S);
+    MSR.addValueDelta(builder, VALUE_DELTA);
     MSR.addGridSpacingKm(builder, GRID_SPACING_KM);
     MSR.addStepS(builder, STEP_S);
     MSR.addLongestGapS(builder, LONGEST_GAP_S);
     MSR.addValue(builder, VALUE);
+    MSR.addRank(builder, RANK);
+    MSR.addBaselineVariantId(builder, BASELINE_VARIANT_IDOffset);
     MSR.addProviders(builder, PROVIDERSOffset);
     MSR.addComputedAt(builder, COMPUTED_ATOffset);
     MSR.addInputs(builder, INPUTSOffset);
@@ -161,12 +194,13 @@ public final class MSR extends com.google.flatbuffers.Table {
     MSR.addVariantId(builder, VARIANT_IDOffset);
     MSR.addTaskId(builder, TASK_IDOffset);
     MSR.addPlanId(builder, PLAN_IDOffset);
+    MSR.addWeatherSource(builder, WEATHER_SOURCE);
     MSR.addPropagator(builder, PROPAGATOR);
     MSR.addBasis(builder, BASIS);
     return MSR.endMSR(builder);
   }
 
-  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(19); }
+  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addPlanId(FlatBufferBuilder builder, int PLAN_IDOffset) { builder.addOffset(0, PLAN_IDOffset, 0); }
   public static void addTaskId(FlatBufferBuilder builder, int TASK_IDOffset) { builder.addOffset(1, TASK_IDOffset, 0); }
   public static void addVariantId(FlatBufferBuilder builder, int VARIANT_IDOffset) { builder.addOffset(2, VARIANT_IDOffset, 0); }
@@ -191,6 +225,11 @@ public final class MSR extends com.google.flatbuffers.Table {
   public static void addProviders(FlatBufferBuilder builder, int PROVIDERSOffset) { builder.addOffset(18, PROVIDERSOffset, 0); }
   public static int createProvidersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startProvidersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWeatherSource(FlatBufferBuilder builder, byte WEATHER_SOURCE) { builder.addByte(19, WEATHER_SOURCE, 0); }
+  public static void addBaselineVariantId(FlatBufferBuilder builder, int BASELINE_VARIANT_IDOffset) { builder.addOffset(20, BASELINE_VARIANT_IDOffset, 0); }
+  public static void addValueDelta(FlatBufferBuilder builder, double VALUE_DELTA) { builder.addDouble(21, VALUE_DELTA, Double.NaN); }
+  public static void addLongestGapDeltaS(FlatBufferBuilder builder, double LONGEST_GAP_DELTA_S) { builder.addDouble(22, LONGEST_GAP_DELTA_S, Double.NaN); }
+  public static void addRank(FlatBufferBuilder builder, long RANK) { builder.addInt(23, (int) RANK, (int) 0L); }
   public static int endMSR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PLAN_ID

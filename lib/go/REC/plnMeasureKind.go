@@ -10,22 +10,37 @@ type plnMeasureKind int8
 
 const (
 	/// Not stated. A module refuses a task whose measure is UNSPECIFIED.
-	plnMeasureKindUNSPECIFIED          plnMeasureKind = 0
+	plnMeasureKindUNSPECIFIED                plnMeasureKind = 0
 	/// Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT
 	/// members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point
 	/// when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
 	/// The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
-	plnMeasureKindPERCENT_TIME_IN_VIEW plnMeasureKind = 1
+	plnMeasureKindPERCENT_TIME_IN_VIEW       plnMeasureKind = 1
+	/// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+	/// access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+	/// fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+	/// MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+	/// MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+	/// interval in the block with no usable access.
+	plnMeasureKindPERCENT_USABLE_ACCESS_TIME plnMeasureKind = 2
+	/// Percent (0 to 100) of each block during which the communication path from AREA through at
+	/// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+	/// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+	plnMeasureKindPERCENT_PATH_AVAILABILITY  plnMeasureKind = 3
 )
 
 var EnumNamesplnMeasureKind = map[plnMeasureKind]string{
-	plnMeasureKindUNSPECIFIED:          "UNSPECIFIED",
-	plnMeasureKindPERCENT_TIME_IN_VIEW: "PERCENT_TIME_IN_VIEW",
+	plnMeasureKindUNSPECIFIED:                "UNSPECIFIED",
+	plnMeasureKindPERCENT_TIME_IN_VIEW:       "PERCENT_TIME_IN_VIEW",
+	plnMeasureKindPERCENT_USABLE_ACCESS_TIME: "PERCENT_USABLE_ACCESS_TIME",
+	plnMeasureKindPERCENT_PATH_AVAILABILITY:  "PERCENT_PATH_AVAILABILITY",
 }
 
 var EnumValuesplnMeasureKind = map[string]plnMeasureKind{
-	"UNSPECIFIED":          plnMeasureKindUNSPECIFIED,
-	"PERCENT_TIME_IN_VIEW": plnMeasureKindPERCENT_TIME_IN_VIEW,
+	"UNSPECIFIED":                plnMeasureKindUNSPECIFIED,
+	"PERCENT_TIME_IN_VIEW":       plnMeasureKindPERCENT_TIME_IN_VIEW,
+	"PERCENT_USABLE_ACCESS_TIME": plnMeasureKindPERCENT_USABLE_ACCESS_TIME,
+	"PERCENT_PATH_AVAILABILITY":  plnMeasureKindPERCENT_PATH_AVAILABILITY,
 }
 
 func (v plnMeasureKind) String() string {

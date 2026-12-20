@@ -3,6 +3,7 @@ import flatbuffers
 import EOP.main_generated
 import MEM.main_generated
 import PVN.main_generated
+import WXF.main_generated
 
 enum acwOperationCode:
     acwOperationCode_UNKNOWN = 0
@@ -100,6 +101,27 @@ enum acwSensorPhenomenology:
     /// Satellite laser ranging: two-way range.
     acwSensorPhenomenology_LASER_RANGING = 4
 
+/// Whether an optical sensor can use an access window, given the weather and the sun and viewing
+/// geometry. Append new values only; never reorder or reuse a value.
+enum acwUsability:
+    /// Not evaluated, or the weather product needed was not available. Never read as usable.
+    acwUsability_UNKNOWN = 0
+    acwUsability_USABLE = 1
+    acwUsability_NOT_USABLE = 2
+
+/// Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+/// each. Append new values only; never reorder or reuse a value.
+enum acwUnusableReason:
+    acwUnusableReason_UNSPECIFIED = 0
+    /// The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+    acwUnusableReason_CLOUD = 1
+    /// The sun is below the task's minimum elevation at the target.
+    acwUnusableReason_SUN_ELEVATION = 2
+    /// The off-nadir angle exceeds the sensor's or the task's maximum.
+    acwUnusableReason_OFF_NADIR = 3
+    /// The target is outside the sensor's field of regard.
+    acwUnusableReason_FIELD_OF_REGARD = 4
+
 class ACWStateSample
 
 class ACWOrientationSample
@@ -133,6 +155,8 @@ class ACWTrack
 class ACWRequest
 
 class ACWAccessWindow
+
+class ACWWeatherSource
 
 class ACWResult
 
@@ -1253,13 +1277,25 @@ class ACWAccessWindow : flatbuffers.handle
     /// Same, for the closing edge.
     def END_OCCULTING_BODY_ID() -> int:
         return flatbuffers.field_int32(buf_, pos_, 32, 0)
+    /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+    /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+    def CLOUD_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+    def USABLE() -> acwUsability:
+        return acwUsability(flatbuffers.field_int8(buf_, pos_, 36, 0))
+    /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+    def UNUSABLE_REASONS(i:int) -> acwUnusableReason:
+        return acwUnusableReason(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 38) + i * 1))
+    def UNUSABLE_REASONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
 
 def GetRootAsACWAccessWindow(buf:string): return ACWAccessWindow { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACWAccessWindowBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(15)
+        b_.StartObject(18)
         return this
     def add_STATION_ID(STATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, STATION_ID)
@@ -1306,6 +1342,82 @@ struct ACWAccessWindowBuilder:
     def add_END_OCCULTING_BODY_ID(END_OCCULTING_BODY_ID:int):
         b_.PrependInt32Slot(14, END_OCCULTING_BODY_ID, 0)
         return this
+    def add_CLOUD_FRACTION(CLOUD_FRACTION:float):
+        b_.PrependFloat64Slot(15, CLOUD_FRACTION, nan)
+        return this
+    def add_USABLE(USABLE:acwUsability):
+        b_.PrependInt8Slot(16, USABLE, 0)
+        return this
+    def add_UNUSABLE_REASONS(UNUSABLE_REASONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, UNUSABLE_REASONS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ACWAccessWindowStartUNUSABLEREASONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ACWAccessWindowCreateUNUSABLEREASONSVector(b_:flatbuffers.builder, v_:[acwUnusableReason]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+/// The weather product a verdict used, stated from its $WXF record.
+class ACWWeatherSource : flatbuffers.handle
+    /// CIDv1 of the $WXF record bytes the verdict read.
+    def WXF_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// $WXF.MODEL_ID.
+    def MODEL_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+    def VARIABLE() -> wxfVariable:
+        return wxfVariable(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+    def VALID_TIME_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 10, 0)
+    def INIT_TIME_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 12, 0)
+    def LEAD_HOURS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    /// $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+    /// or a nowcast from this and the window's time.
+    def MODEL_CLASS() -> wxfModelClass:
+        return wxfModelClass(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+    def CLOUD_THRESHOLD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+
+def GetRootAsACWWeatherSource(buf:string): return ACWWeatherSource { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACWWeatherSourceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_WXF_CID(WXF_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, WXF_CID)
+        return this
+    def add_MODEL_ID(MODEL_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, MODEL_ID)
+        return this
+    def add_VARIABLE(VARIABLE:wxfVariable):
+        b_.PrependInt8Slot(2, VARIABLE, 0)
+        return this
+    def add_VALID_TIME_MS(VALID_TIME_MS:int):
+        b_.PrependUint64Slot(3, VALID_TIME_MS, 0)
+        return this
+    def add_INIT_TIME_MS(INIT_TIME_MS:int):
+        b_.PrependUint64Slot(4, INIT_TIME_MS, 0)
+        return this
+    def add_LEAD_HOURS(LEAD_HOURS:float):
+        b_.PrependFloat32Slot(5, LEAD_HOURS, nan)
+        return this
+    def add_MODEL_CLASS(MODEL_CLASS:wxfModelClass):
+        b_.PrependInt8Slot(6, MODEL_CLASS, 0)
+        return this
+    def add_CLOUD_THRESHOLD(CLOUD_THRESHOLD:float):
+        b_.PrependFloat64Slot(7, CLOUD_THRESHOLD, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1338,13 +1450,19 @@ class ACWResult : flatbuffers.handle
     /// Observations emitted, including false alarms.
     def OBSERVATION_COUNT() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+    /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+    /// weather was applied.
+    def WEATHER(i:int) -> ACWWeatherSource:
+        return ACWWeatherSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 20) + i * 4) }
+    def WEATHER_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
 
 def GetRootAsACWResult(buf:string): return ACWResult { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACWResultBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(9)
         return this
     def add_STATUS(STATUS:acwResultStatus):
         b_.PrependInt8Slot(0, STATUS, 0)
@@ -1370,6 +1488,9 @@ struct ACWResultBuilder:
     def add_OBSERVATION_COUNT(OBSERVATION_COUNT:int):
         b_.PrependUint32Slot(7, OBSERVATION_COUNT, 0)
         return this
+    def add_WEATHER(WEATHER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, WEATHER)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1390,6 +1511,13 @@ def ACWResultCreateCONSTRAINTLABELSVector(b_:flatbuffers.builder, v_:[flatbuffer
 def ACWResultStartTRACKSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def ACWResultCreateTRACKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACWResultStartWEATHERVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACWResultCreateWEATHERVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

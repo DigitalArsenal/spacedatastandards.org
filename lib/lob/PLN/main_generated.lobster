@@ -30,6 +30,17 @@ enum plnMeasureKind:
     /// when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
     /// The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
     plnMeasureKind_PERCENT_TIME_IN_VIEW = 1
+    /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+    /// access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+    /// fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+    /// MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+    /// MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+    /// interval in the block with no usable access.
+    plnMeasureKind_PERCENT_USABLE_ACCESS_TIME = 2
+    /// Percent (0 to 100) of each block during which the communication path from AREA through at
+    /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+    /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+    plnMeasureKind_PERCENT_PATH_AVAILABILITY = 3
 
 /// How a degraded case changes the plan's scenario. Append new values only; never reorder or reuse
 /// a value.
@@ -183,13 +194,27 @@ class PLNTask : flatbuffers.handle
     /// The measure of effectiveness as the planner words it.
     def MOE_TEXT() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+    /// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+    /// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+    def MOP_MAX_CLOUD_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Smallest link margin, in dB, for the path to close.
+    def MOP_MIN_LINK_MARGIN_DB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+    def MOP_MIN_SUN_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// Largest off-nadir angle, in degrees, for an optical access to be usable.
+    def MOP_MAX_OFF_NADIR_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
 
 def GetRootAsPLNTask(buf:string): return PLNTask { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNTaskBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(17)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -229,6 +254,18 @@ struct PLNTaskBuilder:
         return this
     def add_MOE_TEXT(MOE_TEXT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, MOE_TEXT)
+        return this
+    def add_MOP_MAX_CLOUD_FRACTION(MOP_MAX_CLOUD_FRACTION:float):
+        b_.PrependFloat64Slot(13, MOP_MAX_CLOUD_FRACTION, nan)
+        return this
+    def add_MOP_MIN_LINK_MARGIN_DB(MOP_MIN_LINK_MARGIN_DB:float):
+        b_.PrependFloat64Slot(14, MOP_MIN_LINK_MARGIN_DB, nan)
+        return this
+    def add_MOP_MIN_SUN_ELEVATION_DEG(MOP_MIN_SUN_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(15, MOP_MIN_SUN_ELEVATION_DEG, nan)
+        return this
+    def add_MOP_MAX_OFF_NADIR_DEG(MOP_MAX_OFF_NADIR_DEG:float):
+        b_.PrependFloat64Slot(16, MOP_MAX_OFF_NADIR_DEG, nan)
         return this
     def end():
         return b_.EndObject()

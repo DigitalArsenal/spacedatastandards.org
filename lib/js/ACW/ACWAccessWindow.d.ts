@@ -1,4 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
+import { acwUnusableReason } from './acwUnusableReason.js';
+import { acwUsability } from './acwUsability.js';
 /**
  * One computed access interval.
  */
@@ -68,6 +70,21 @@ export declare class ACWAccessWindow implements flatbuffers.IUnpackableObject<AC
      * Same, for the closing edge.
      */
     END_OCCULTING_BODY_ID(): number;
+    /**
+     * Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+     * product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+     */
+    CLOUD_FRACTION(): number;
+    /**
+     * The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+     */
+    USABLE(): acwUsability;
+    /**
+     * Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+     */
+    UNUSABLE_REASONS(index: number): acwUnusableReason | null;
+    unusableReasonsLength(): number;
+    unusableReasonsArray(): Int8Array | null;
     static startACWAccessWindow(builder: flatbuffers.Builder): void;
     static addStationId(builder: flatbuffers.Builder, STATION_IDOffset: flatbuffers.Offset): void;
     static addStartJulianDateTt(builder: flatbuffers.Builder, START_JULIAN_DATE_TT: number): void;
@@ -84,8 +101,13 @@ export declare class ACWAccessWindow implements flatbuffers.IUnpackableObject<AC
     static addEdgesRefined(builder: flatbuffers.Builder, EDGES_REFINED: boolean): void;
     static addStartOccultingBodyId(builder: flatbuffers.Builder, START_OCCULTING_BODY_ID: number): void;
     static addEndOccultingBodyId(builder: flatbuffers.Builder, END_OCCULTING_BODY_ID: number): void;
+    static addCloudFraction(builder: flatbuffers.Builder, CLOUD_FRACTION: number): void;
+    static addUsable(builder: flatbuffers.Builder, USABLE: acwUsability): void;
+    static addUnusableReasons(builder: flatbuffers.Builder, UNUSABLE_REASONSOffset: flatbuffers.Offset): void;
+    static createUnusableReasonsVector(builder: flatbuffers.Builder, data: acwUnusableReason[]): flatbuffers.Offset;
+    static startUnusableReasonsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endACWAccessWindow(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createACWAccessWindow(builder: flatbuffers.Builder, STATION_IDOffset: flatbuffers.Offset, START_JULIAN_DATE_TT: number, END_JULIAN_DATE_TT: number, MAX_ELEVATION_RAD: number, SAMPLE_COUNT: number, OBSERVER_IDOffset: flatbuffers.Offset, START_LIMITING_CONSTRAINT_INDEX: number, END_LIMITING_CONSTRAINT_INDEX: number, START_LIMITING_CONSTRAINT_LABELOffset: flatbuffers.Offset, END_LIMITING_CONSTRAINT_LABELOffset: flatbuffers.Offset, MIN_RANGE_M: number, MAX_RANGE_M: number, EDGES_REFINED: boolean, START_OCCULTING_BODY_ID: number, END_OCCULTING_BODY_ID: number): flatbuffers.Offset;
+    static createACWAccessWindow(builder: flatbuffers.Builder, STATION_IDOffset: flatbuffers.Offset, START_JULIAN_DATE_TT: number, END_JULIAN_DATE_TT: number, MAX_ELEVATION_RAD: number, SAMPLE_COUNT: number, OBSERVER_IDOffset: flatbuffers.Offset, START_LIMITING_CONSTRAINT_INDEX: number, END_LIMITING_CONSTRAINT_INDEX: number, START_LIMITING_CONSTRAINT_LABELOffset: flatbuffers.Offset, END_LIMITING_CONSTRAINT_LABELOffset: flatbuffers.Offset, MIN_RANGE_M: number, MAX_RANGE_M: number, EDGES_REFINED: boolean, START_OCCULTING_BODY_ID: number, END_OCCULTING_BODY_ID: number, CLOUD_FRACTION: number, USABLE: acwUsability, UNUSABLE_REASONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ACWAccessWindowT;
     unpackTo(_o: ACWAccessWindowT): void;
 }
@@ -105,7 +127,10 @@ export declare class ACWAccessWindowT implements flatbuffers.IGeneratedObject {
     EDGES_REFINED: boolean;
     START_OCCULTING_BODY_ID: number;
     END_OCCULTING_BODY_ID: number;
-    constructor(STATION_ID?: string | Uint8Array | null, START_JULIAN_DATE_TT?: number, END_JULIAN_DATE_TT?: number, MAX_ELEVATION_RAD?: number, SAMPLE_COUNT?: number, OBSERVER_ID?: string | Uint8Array | null, START_LIMITING_CONSTRAINT_INDEX?: number, END_LIMITING_CONSTRAINT_INDEX?: number, START_LIMITING_CONSTRAINT_LABEL?: string | Uint8Array | null, END_LIMITING_CONSTRAINT_LABEL?: string | Uint8Array | null, MIN_RANGE_M?: number, MAX_RANGE_M?: number, EDGES_REFINED?: boolean, START_OCCULTING_BODY_ID?: number, END_OCCULTING_BODY_ID?: number);
+    CLOUD_FRACTION: number;
+    USABLE: acwUsability;
+    UNUSABLE_REASONS: (acwUnusableReason)[];
+    constructor(STATION_ID?: string | Uint8Array | null, START_JULIAN_DATE_TT?: number, END_JULIAN_DATE_TT?: number, MAX_ELEVATION_RAD?: number, SAMPLE_COUNT?: number, OBSERVER_ID?: string | Uint8Array | null, START_LIMITING_CONSTRAINT_INDEX?: number, END_LIMITING_CONSTRAINT_INDEX?: number, START_LIMITING_CONSTRAINT_LABEL?: string | Uint8Array | null, END_LIMITING_CONSTRAINT_LABEL?: string | Uint8Array | null, MIN_RANGE_M?: number, MAX_RANGE_M?: number, EDGES_REFINED?: boolean, START_OCCULTING_BODY_ID?: number, END_OCCULTING_BODY_ID?: number, CLOUD_FRACTION?: number, USABLE?: acwUsability, UNUSABLE_REASONS?: (acwUnusableReason)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ACWAccessWindow.d.ts.map

@@ -91,6 +91,24 @@ public final class ACWAccessWindow extends com.google.flatbuffers.Table {
    * Same, for the closing edge.
    */
   public int END_OCCULTING_BODY_ID() { int o = __offset(32); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+   * product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+   */
+  public double CLOUD_FRACTION() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+   */
+  public byte USABLE() { int o = __offset(36); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+   */
+  public byte UNUSABLE_REASONS(int j) { int o = __offset(38); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int UNUSABLE_REASONSLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector unusableReasonsVector() { return unusableReasonsVector(new ByteVector()); }
+  public ByteVector unusableReasonsVector(ByteVector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer UNUSABLE_REASONSAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer UNUSABLE_REASONSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
 
   public static int createACWAccessWindow(FlatBufferBuilder builder,
       int STATION_IDOffset,
@@ -107,13 +125,18 @@ public final class ACWAccessWindow extends com.google.flatbuffers.Table {
       double MAX_RANGE_M,
       boolean EDGES_REFINED,
       int START_OCCULTING_BODY_ID,
-      int END_OCCULTING_BODY_ID) {
-    builder.startTable(15);
+      int END_OCCULTING_BODY_ID,
+      double CLOUD_FRACTION,
+      byte USABLE,
+      int UNUSABLE_REASONSOffset) {
+    builder.startTable(18);
+    ACWAccessWindow.addCloudFraction(builder, CLOUD_FRACTION);
     ACWAccessWindow.addMaxRangeM(builder, MAX_RANGE_M);
     ACWAccessWindow.addMinRangeM(builder, MIN_RANGE_M);
     ACWAccessWindow.addMaxElevationRad(builder, MAX_ELEVATION_RAD);
     ACWAccessWindow.addEndJulianDateTt(builder, END_JULIAN_DATE_TT);
     ACWAccessWindow.addStartJulianDateTt(builder, START_JULIAN_DATE_TT);
+    ACWAccessWindow.addUnusableReasons(builder, UNUSABLE_REASONSOffset);
     ACWAccessWindow.addEndOccultingBodyId(builder, END_OCCULTING_BODY_ID);
     ACWAccessWindow.addStartOccultingBodyId(builder, START_OCCULTING_BODY_ID);
     ACWAccessWindow.addEndLimitingConstraintLabel(builder, END_LIMITING_CONSTRAINT_LABELOffset);
@@ -123,11 +146,12 @@ public final class ACWAccessWindow extends com.google.flatbuffers.Table {
     ACWAccessWindow.addObserverId(builder, OBSERVER_IDOffset);
     ACWAccessWindow.addSampleCount(builder, SAMPLE_COUNT);
     ACWAccessWindow.addStationId(builder, STATION_IDOffset);
+    ACWAccessWindow.addUsable(builder, USABLE);
     ACWAccessWindow.addEdgesRefined(builder, EDGES_REFINED);
     return ACWAccessWindow.endACWAccessWindow(builder);
   }
 
-  public static void startACWAccessWindow(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startACWAccessWindow(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addStationId(FlatBufferBuilder builder, int STATION_IDOffset) { builder.addOffset(0, STATION_IDOffset, 0); }
   public static void addStartJulianDateTt(FlatBufferBuilder builder, double START_JULIAN_DATE_TT) { builder.addDouble(1, START_JULIAN_DATE_TT, 0.0); }
   public static void addEndJulianDateTt(FlatBufferBuilder builder, double END_JULIAN_DATE_TT) { builder.addDouble(2, END_JULIAN_DATE_TT, 0.0); }
@@ -143,6 +167,12 @@ public final class ACWAccessWindow extends com.google.flatbuffers.Table {
   public static void addEdgesRefined(FlatBufferBuilder builder, boolean EDGES_REFINED) { builder.addBoolean(12, EDGES_REFINED, false); }
   public static void addStartOccultingBodyId(FlatBufferBuilder builder, int START_OCCULTING_BODY_ID) { builder.addInt(13, START_OCCULTING_BODY_ID, 0); }
   public static void addEndOccultingBodyId(FlatBufferBuilder builder, int END_OCCULTING_BODY_ID) { builder.addInt(14, END_OCCULTING_BODY_ID, 0); }
+  public static void addCloudFraction(FlatBufferBuilder builder, double CLOUD_FRACTION) { builder.addDouble(15, CLOUD_FRACTION, Double.NaN); }
+  public static void addUsable(FlatBufferBuilder builder, byte USABLE) { builder.addByte(16, USABLE, 0); }
+  public static void addUnusableReasons(FlatBufferBuilder builder, int UNUSABLE_REASONSOffset) { builder.addOffset(17, UNUSABLE_REASONSOffset, 0); }
+  public static int createUnusableReasonsVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createUnusableReasonsVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startUnusableReasonsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endACWAccessWindow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -151,8 +151,53 @@ class ACWAccessWindow(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
+    # Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+    # product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+    # ACWAccessWindow
+    def CLOUD_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+    # ACWAccessWindow
+    def USABLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+    # ACWAccessWindow
+    def UNUSABLE_REASONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ACWAccessWindow
+    def UNUSABLE_REASONSAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # ACWAccessWindow
+    def UNUSABLE_REASONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACWAccessWindow
+    def UNUSABLE_REASONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
 def ACWAccessWindowStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(18)
 
 def Start(builder):
     ACWAccessWindowStart(builder)
@@ -247,12 +292,50 @@ def ACWAccessWindowAddEND_OCCULTING_BODY_ID(builder, END_OCCULTING_BODY_ID):
 def AddEND_OCCULTING_BODY_ID(builder, END_OCCULTING_BODY_ID):
     ACWAccessWindowAddEND_OCCULTING_BODY_ID(builder, END_OCCULTING_BODY_ID)
 
+def ACWAccessWindowAddCLOUD_FRACTION(builder, CLOUD_FRACTION):
+    builder.PrependFloat64Slot(15, CLOUD_FRACTION, float('nan'))
+
+def AddCLOUD_FRACTION(builder, CLOUD_FRACTION):
+    ACWAccessWindowAddCLOUD_FRACTION(builder, CLOUD_FRACTION)
+
+def ACWAccessWindowAddUSABLE(builder, USABLE):
+    builder.PrependInt8Slot(16, USABLE, 0)
+
+def AddUSABLE(builder, USABLE):
+    ACWAccessWindowAddUSABLE(builder, USABLE)
+
+def ACWAccessWindowAddUNUSABLE_REASONS(builder, UNUSABLE_REASONS):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(UNUSABLE_REASONS), 0)
+
+def AddUNUSABLE_REASONS(builder, UNUSABLE_REASONS):
+    ACWAccessWindowAddUNUSABLE_REASONS(builder, UNUSABLE_REASONS)
+
+def ACWAccessWindowStartUNUSABLE_REASONSVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartUNUSABLE_REASONSVector(builder, numElems):
+    return ACWAccessWindowStartUNUSABLE_REASONSVector(builder, numElems)
+
+def ACWAccessWindowCreateUNUSABLE_REASONSVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateUNUSABLE_REASONSVector(builder, data):
+    return ACWAccessWindowCreateUNUSABLE_REASONSVector(builder, data)
+
 def ACWAccessWindowEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ACWAccessWindowEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class ACWAccessWindowT(object):
 
@@ -274,6 +357,9 @@ class ACWAccessWindowT(object):
         EDGES_REFINED = False,
         START_OCCULTING_BODY_ID = 0,
         END_OCCULTING_BODY_ID = 0,
+        CLOUD_FRACTION = float('nan'),
+        USABLE = 0,
+        UNUSABLE_REASONS = None,
     ):
         self.STATION_ID = STATION_ID  # type: Optional[str]
         self.START_JULIAN_DATE_TT = START_JULIAN_DATE_TT  # type: float
@@ -290,6 +376,9 @@ class ACWAccessWindowT(object):
         self.EDGES_REFINED = EDGES_REFINED  # type: bool
         self.START_OCCULTING_BODY_ID = START_OCCULTING_BODY_ID  # type: int
         self.END_OCCULTING_BODY_ID = END_OCCULTING_BODY_ID  # type: int
+        self.CLOUD_FRACTION = CLOUD_FRACTION  # type: float
+        self.USABLE = USABLE  # type: int
+        self.UNUSABLE_REASONS = UNUSABLE_REASONS  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -327,6 +416,15 @@ class ACWAccessWindowT(object):
         self.EDGES_REFINED = ACWAccessWindow.EDGES_REFINED()
         self.START_OCCULTING_BODY_ID = ACWAccessWindow.START_OCCULTING_BODY_ID()
         self.END_OCCULTING_BODY_ID = ACWAccessWindow.END_OCCULTING_BODY_ID()
+        self.CLOUD_FRACTION = ACWAccessWindow.CLOUD_FRACTION()
+        self.USABLE = ACWAccessWindow.USABLE()
+        if not ACWAccessWindow.UNUSABLE_REASONSIsNone():
+            if np is None:
+                self.UNUSABLE_REASONS = []
+                for i in range(ACWAccessWindow.UNUSABLE_REASONSLength()):
+                    self.UNUSABLE_REASONS.append(ACWAccessWindow.UNUSABLE_REASONS(i))
+            else:
+                self.UNUSABLE_REASONS = ACWAccessWindow.UNUSABLE_REASONSAsNumpy()
 
     # ACWAccessWindowT
     def Pack(self, builder):
@@ -338,6 +436,14 @@ class ACWAccessWindowT(object):
             START_LIMITING_CONSTRAINT_LABEL = builder.CreateString(self.START_LIMITING_CONSTRAINT_LABEL)
         if self.END_LIMITING_CONSTRAINT_LABEL is not None:
             END_LIMITING_CONSTRAINT_LABEL = builder.CreateString(self.END_LIMITING_CONSTRAINT_LABEL)
+        if self.UNUSABLE_REASONS is not None:
+            if np is not None and type(self.UNUSABLE_REASONS) is np.ndarray:
+                UNUSABLE_REASONS = builder.CreateNumpyVector(self.UNUSABLE_REASONS)
+            else:
+                ACWAccessWindowStartUNUSABLE_REASONSVector(builder, len(self.UNUSABLE_REASONS))
+                for i in reversed(range(len(self.UNUSABLE_REASONS))):
+                    builder.PrependByte(self.UNUSABLE_REASONS[i])
+                UNUSABLE_REASONS = builder.EndVector()
         ACWAccessWindowStart(builder)
         if self.STATION_ID is not None:
             ACWAccessWindowAddSTATION_ID(builder, STATION_ID)
@@ -358,5 +464,9 @@ class ACWAccessWindowT(object):
         ACWAccessWindowAddEDGES_REFINED(builder, self.EDGES_REFINED)
         ACWAccessWindowAddSTART_OCCULTING_BODY_ID(builder, self.START_OCCULTING_BODY_ID)
         ACWAccessWindowAddEND_OCCULTING_BODY_ID(builder, self.END_OCCULTING_BODY_ID)
+        ACWAccessWindowAddCLOUD_FRACTION(builder, self.CLOUD_FRACTION)
+        ACWAccessWindowAddUSABLE(builder, self.USABLE)
+        if self.UNUSABLE_REASONS is not None:
+            ACWAccessWindowAddUNUSABLE_REASONS(builder, UNUSABLE_REASONS)
         ACWAccessWindow = ACWAccessWindowEnd(builder)
         return ACWAccessWindow

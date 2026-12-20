@@ -181,22 +181,63 @@ class ACWAccessWindow extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
+    /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+    /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+    /**
+     * @return double
+     */
+    public function getCLOUD_FRACTION()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+    /**
+     * @return sbyte
+     */
+    public function getUSABLE()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \acwUsability::UNKNOWN;
+    }
+
+    /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getUNUSABLE_REASONS($j)
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \acwUnusableReason::UNSPECIFIED;
+    }
+
+    /**
+     * @return int
+     */
+    public function getUNUSABLE_REASONSLength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACWAccessWindow(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(18);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACWAccessWindow
      */
-    public static function createACWAccessWindow(FlatBufferBuilder $builder, $STATION_ID, $START_JULIAN_DATE_TT, $END_JULIAN_DATE_TT, $MAX_ELEVATION_RAD, $SAMPLE_COUNT, $OBSERVER_ID, $START_LIMITING_CONSTRAINT_INDEX, $END_LIMITING_CONSTRAINT_INDEX, $START_LIMITING_CONSTRAINT_LABEL, $END_LIMITING_CONSTRAINT_LABEL, $MIN_RANGE_M, $MAX_RANGE_M, $EDGES_REFINED, $START_OCCULTING_BODY_ID, $END_OCCULTING_BODY_ID)
+    public static function createACWAccessWindow(FlatBufferBuilder $builder, $STATION_ID, $START_JULIAN_DATE_TT, $END_JULIAN_DATE_TT, $MAX_ELEVATION_RAD, $SAMPLE_COUNT, $OBSERVER_ID, $START_LIMITING_CONSTRAINT_INDEX, $END_LIMITING_CONSTRAINT_INDEX, $START_LIMITING_CONSTRAINT_LABEL, $END_LIMITING_CONSTRAINT_LABEL, $MIN_RANGE_M, $MAX_RANGE_M, $EDGES_REFINED, $START_OCCULTING_BODY_ID, $END_OCCULTING_BODY_ID, $CLOUD_FRACTION, $USABLE, $UNUSABLE_REASONS)
     {
-        $builder->startObject(15);
+        $builder->startObject(18);
         self::addSTATION_ID($builder, $STATION_ID);
         self::addSTART_JULIAN_DATE_TT($builder, $START_JULIAN_DATE_TT);
         self::addEND_JULIAN_DATE_TT($builder, $END_JULIAN_DATE_TT);
@@ -212,6 +253,9 @@ class ACWAccessWindow extends Table
         self::addEDGES_REFINED($builder, $EDGES_REFINED);
         self::addSTART_OCCULTING_BODY_ID($builder, $START_OCCULTING_BODY_ID);
         self::addEND_OCCULTING_BODY_ID($builder, $END_OCCULTING_BODY_ID);
+        self::addCLOUD_FRACTION($builder, $CLOUD_FRACTION);
+        self::addUSABLE($builder, $USABLE);
+        self::addUNUSABLE_REASONS($builder, $UNUSABLE_REASONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -364,6 +408,60 @@ class ACWAccessWindow extends Table
     public static function addEND_OCCULTING_BODY_ID(FlatBufferBuilder $builder, $END_OCCULTING_BODY_ID)
     {
         $builder->addIntX(14, $END_OCCULTING_BODY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCLOUD_FRACTION(FlatBufferBuilder $builder, $CLOUD_FRACTION)
+    {
+        $builder->addDoubleX(15, $CLOUD_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addUSABLE(FlatBufferBuilder $builder, $USABLE)
+    {
+        $builder->addSbyteX(16, $USABLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addUNUSABLE_REASONS(FlatBufferBuilder $builder, $UNUSABLE_REASONS)
+    {
+        $builder->addOffsetX(17, $UNUSABLE_REASONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createUNUSABLE_REASONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startUNUSABLE_REASONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

@@ -158,8 +158,42 @@ MOE_TEXT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+ * applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+ * Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+ */
+MOP_MAX_CLOUD_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Smallest link margin, in dB, for the path to close.
+ */
+MOP_MIN_LINK_MARGIN_DB():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+ */
+MOP_MIN_SUN_ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Largest off-nadir angle, in degrees, for an optical access to be usable.
+ */
+MOP_MAX_OFF_NADIR_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startPLNTask(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(17);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -243,6 +277,22 @@ static addMoeText(builder:flatbuffers.Builder, MOE_TEXTOffset:flatbuffers.Offset
   builder.addFieldOffset(12, MOE_TEXTOffset, 0);
 }
 
+static addMopMaxCloudFraction(builder:flatbuffers.Builder, MOP_MAX_CLOUD_FRACTION:number) {
+  builder.addFieldFloat64(13, MOP_MAX_CLOUD_FRACTION, NaN);
+}
+
+static addMopMinLinkMarginDb(builder:flatbuffers.Builder, MOP_MIN_LINK_MARGIN_DB:number) {
+  builder.addFieldFloat64(14, MOP_MIN_LINK_MARGIN_DB, NaN);
+}
+
+static addMopMinSunElevationDeg(builder:flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG:number) {
+  builder.addFieldFloat64(15, MOP_MIN_SUN_ELEVATION_DEG, NaN);
+}
+
+static addMopMaxOffNadirDeg(builder:flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG:number) {
+  builder.addFieldFloat64(16, MOP_MAX_OFF_NADIR_DEG, NaN);
+}
+
 static endPLNTask(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -264,7 +314,11 @@ unpack(): PLNTaskT {
     this.MOP_MIN_COUNT(),
     this.MOP_MASK_DEG(),
     this.MOP_REQUIRED(),
-    this.MOE_TEXT()
+    this.MOE_TEXT(),
+    this.MOP_MAX_CLOUD_FRACTION(),
+    this.MOP_MIN_LINK_MARGIN_DB(),
+    this.MOP_MIN_SUN_ELEVATION_DEG(),
+    this.MOP_MAX_OFF_NADIR_DEG()
   );
 }
 
@@ -283,6 +337,10 @@ unpackTo(_o: PLNTaskT): void {
   _o.MOP_MASK_DEG = this.MOP_MASK_DEG();
   _o.MOP_REQUIRED = this.MOP_REQUIRED();
   _o.MOE_TEXT = this.MOE_TEXT();
+  _o.MOP_MAX_CLOUD_FRACTION = this.MOP_MAX_CLOUD_FRACTION();
+  _o.MOP_MIN_LINK_MARGIN_DB = this.MOP_MIN_LINK_MARGIN_DB();
+  _o.MOP_MIN_SUN_ELEVATION_DEG = this.MOP_MIN_SUN_ELEVATION_DEG();
+  _o.MOP_MAX_OFF_NADIR_DEG = this.MOP_MAX_OFF_NADIR_DEG();
 }
 }
 
@@ -300,7 +358,11 @@ constructor(
   public MOP_MIN_COUNT: number = -1,
   public MOP_MASK_DEG: number = NaN,
   public MOP_REQUIRED: number = NaN,
-  public MOE_TEXT: string|Uint8Array|null = null
+  public MOE_TEXT: string|Uint8Array|null = null,
+  public MOP_MAX_CLOUD_FRACTION: number = NaN,
+  public MOP_MIN_LINK_MARGIN_DB: number = NaN,
+  public MOP_MIN_SUN_ELEVATION_DEG: number = NaN,
+  public MOP_MAX_OFF_NADIR_DEG: number = NaN
 ){}
 
 
@@ -328,6 +390,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PLNTask.addMopMaskDeg(builder, this.MOP_MASK_DEG);
   PLNTask.addMopRequired(builder, this.MOP_REQUIRED);
   PLNTask.addMoeText(builder, MOE_TEXT);
+  PLNTask.addMopMaxCloudFraction(builder, this.MOP_MAX_CLOUD_FRACTION);
+  PLNTask.addMopMinLinkMarginDb(builder, this.MOP_MIN_LINK_MARGIN_DB);
+  PLNTask.addMopMinSunElevationDeg(builder, this.MOP_MIN_SUN_ELEVATION_DEG);
+  PLNTask.addMopMaxOffNadirDeg(builder, this.MOP_MAX_OFF_NADIR_DEG);
 
   return PLNTask.endPLNTask(builder);
 }

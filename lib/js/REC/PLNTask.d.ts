@@ -69,6 +69,24 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
      */
     MOE_TEXT(): string | null;
     MOE_TEXT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+     * applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+     * Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+     */
+    MOP_MAX_CLOUD_FRACTION(): number;
+    /**
+     * Smallest link margin, in dB, for the path to close.
+     */
+    MOP_MIN_LINK_MARGIN_DB(): number;
+    /**
+     * Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+     */
+    MOP_MIN_SUN_ELEVATION_DEG(): number;
+    /**
+     * Largest off-nadir angle, in degrees, for an optical access to be usable.
+     */
+    MOP_MAX_OFF_NADIR_DEG(): number;
     static startPLNTask(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addObjective(builder: flatbuffers.Builder, OBJECTIVEOffset: flatbuffers.Offset): void;
@@ -91,6 +109,10 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
     static addMopMaskDeg(builder: flatbuffers.Builder, MOP_MASK_DEG: number): void;
     static addMopRequired(builder: flatbuffers.Builder, MOP_REQUIRED: number): void;
     static addMoeText(builder: flatbuffers.Builder, MOE_TEXTOffset: flatbuffers.Offset): void;
+    static addMopMaxCloudFraction(builder: flatbuffers.Builder, MOP_MAX_CLOUD_FRACTION: number): void;
+    static addMopMinLinkMarginDb(builder: flatbuffers.Builder, MOP_MIN_LINK_MARGIN_DB: number): void;
+    static addMopMinSunElevationDeg(builder: flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG: number): void;
+    static addMopMaxOffNadirDeg(builder: flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG: number): void;
     static endPLNTask(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PLNTaskT;
     unpackTo(_o: PLNTaskT): void;
@@ -109,7 +131,11 @@ export declare class PLNTaskT implements flatbuffers.IGeneratedObject {
     MOP_MASK_DEG: number;
     MOP_REQUIRED: number;
     MOE_TEXT: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null);
+    MOP_MAX_CLOUD_FRACTION: number;
+    MOP_MIN_LINK_MARGIN_DB: number;
+    MOP_MIN_SUN_ELEVATION_DEG: number;
+    MOP_MAX_OFF_NADIR_DEG: number;
+    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null, MOP_MAX_CLOUD_FRACTION?: number, MOP_MIN_LINK_MARGIN_DB?: number, MOP_MIN_SUN_ELEVATION_DEG?: number, MOP_MAX_OFF_NADIR_DEG?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PLNTask.d.ts.map

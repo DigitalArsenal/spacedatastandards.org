@@ -181,6 +181,40 @@ class PLNTask : Table() {
         }
     val moeTextAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun moeTextInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+     * applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+     * Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+     */
+    val mopMaxCloudFraction : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Smallest link margin, in dB, for the path to close.
+     */
+    val mopMinLinkMarginDb : Double
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+     */
+    val mopMinSunElevationDeg : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Largest off-nadir angle, in degrees, for an optical access to be usable.
+     */
+    val mopMaxOffNadirDeg : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLNTask(_bb: ByteBuffer): PLNTask = getRootAsPLNTask(_bb, PLNTask())
@@ -188,8 +222,12 @@ class PLNTask : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPLNTask(builder: FlatBufferBuilder, idOffset: Int, objectiveOffset: Int, taskTextOffset: Int, noradCatIdsOffset: Int, groupIdsOffset: Int, areaOffset: Int, mopTextOffset: Int, mopKind: Byte, mopBlockS: Double, mopMinCount: Int, mopMaskDeg: Double, mopRequired: Double, moeTextOffset: Int) : Int {
-            builder.startTable(13)
+        fun createPLNTask(builder: FlatBufferBuilder, idOffset: Int, objectiveOffset: Int, taskTextOffset: Int, noradCatIdsOffset: Int, groupIdsOffset: Int, areaOffset: Int, mopTextOffset: Int, mopKind: Byte, mopBlockS: Double, mopMinCount: Int, mopMaskDeg: Double, mopRequired: Double, moeTextOffset: Int, mopMaxCloudFraction: Double, mopMinLinkMarginDb: Double, mopMinSunElevationDeg: Double, mopMaxOffNadirDeg: Double) : Int {
+            builder.startTable(17)
+            addMOPMAXOFFNADIRDEG(builder, mopMaxOffNadirDeg)
+            addMOPMINSUNELEVATIONDEG(builder, mopMinSunElevationDeg)
+            addMOPMINLINKMARGINDB(builder, mopMinLinkMarginDb)
+            addMOPMAXCLOUDFRACTION(builder, mopMaxCloudFraction)
             addMOPREQUIRED(builder, mopRequired)
             addMOPMASKDEG(builder, mopMaskDeg)
             addMOPBLOCKS(builder, mopBlockS)
@@ -205,7 +243,7 @@ class PLNTask : Table() {
             addMOPKIND(builder, mopKind)
             return endPLNTask(builder)
         }
-        fun startPLNTask(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startPLNTask(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addOBJECTIVE(builder: FlatBufferBuilder, objective: Int) = builder.addOffset(1, objective, 0)
         fun addTASKTEXT(builder: FlatBufferBuilder, taskText: Int) = builder.addOffset(2, taskText, 0)
@@ -236,6 +274,10 @@ class PLNTask : Table() {
         fun addMOPMASKDEG(builder: FlatBufferBuilder, mopMaskDeg: Double) = builder.addDouble(10, mopMaskDeg, Double.NaN)
         fun addMOPREQUIRED(builder: FlatBufferBuilder, mopRequired: Double) = builder.addDouble(11, mopRequired, Double.NaN)
         fun addMOETEXT(builder: FlatBufferBuilder, moeText: Int) = builder.addOffset(12, moeText, 0)
+        fun addMOPMAXCLOUDFRACTION(builder: FlatBufferBuilder, mopMaxCloudFraction: Double) = builder.addDouble(13, mopMaxCloudFraction, Double.NaN)
+        fun addMOPMINLINKMARGINDB(builder: FlatBufferBuilder, mopMinLinkMarginDb: Double) = builder.addDouble(14, mopMinLinkMarginDb, Double.NaN)
+        fun addMOPMINSUNELEVATIONDEG(builder: FlatBufferBuilder, mopMinSunElevationDeg: Double) = builder.addDouble(15, mopMinSunElevationDeg, Double.NaN)
+        fun addMOPMAXOFFNADIRDEG(builder: FlatBufferBuilder, mopMaxOffNadirDeg: Double) = builder.addDouble(16, mopMaxOffNadirDeg, Double.NaN)
         fun endPLNTask(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

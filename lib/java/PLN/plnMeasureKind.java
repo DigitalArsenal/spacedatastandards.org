@@ -18,8 +18,23 @@ public final class plnMeasureKind {
    * The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
    */
   public static final byte PERCENT_TIME_IN_VIEW = 1;
+  /**
+   * Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+   * access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+   * fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+   * MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+   * MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+   * interval in the block with no usable access.
+   */
+  public static final byte PERCENT_USABLE_ACCESS_TIME = 2;
+  /**
+   * Percent (0 to 100) of each block during which the communication path from AREA through at
+   * least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+   * margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+   */
+  public static final byte PERCENT_PATH_AVAILABILITY = 3;
 
-  public static final String[] names = { "UNSPECIFIED", "PERCENT_TIME_IN_VIEW", };
+  public static final String[] names = { "UNSPECIFIED", "PERCENT_TIME_IN_VIEW", "PERCENT_USABLE_ACCESS_TIME", "PERCENT_PATH_AVAILABILITY", };
 
   public static String name(int e) { return names[e]; }
 }

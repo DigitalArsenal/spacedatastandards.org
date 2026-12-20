@@ -313,8 +313,100 @@ func (rcv *PLNTask) MoeText() []byte {
 }
 
 /// The measure of effectiveness as the planner words it.
+/// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+/// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+/// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+func (rcv *PLNTask) MOP_MAX_CLOUD_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopMaxCloudFraction() float64 {
+	return rcv.MOP_MAX_CLOUD_FRACTION()
+}
+
+/// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+/// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+/// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+func (rcv *PLNTask) MutateMOP_MAX_CLOUD_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *PLNTask) MutateMopMaxCloudFraction(n float64) bool {
+	return rcv.MutateMOP_MAX_CLOUD_FRACTION(n)
+}
+
+/// Smallest link margin, in dB, for the path to close.
+func (rcv *PLNTask) MOP_MIN_LINK_MARGIN_DB() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopMinLinkMarginDb() float64 {
+	return rcv.MOP_MIN_LINK_MARGIN_DB()
+}
+
+/// Smallest link margin, in dB, for the path to close.
+func (rcv *PLNTask) MutateMOP_MIN_LINK_MARGIN_DB(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *PLNTask) MutateMopMinLinkMarginDb(n float64) bool {
+	return rcv.MutateMOP_MIN_LINK_MARGIN_DB(n)
+}
+
+/// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+func (rcv *PLNTask) MOP_MIN_SUN_ELEVATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopMinSunElevationDeg() float64 {
+	return rcv.MOP_MIN_SUN_ELEVATION_DEG()
+}
+
+/// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+func (rcv *PLNTask) MutateMOP_MIN_SUN_ELEVATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *PLNTask) MutateMopMinSunElevationDeg(n float64) bool {
+	return rcv.MutateMOP_MIN_SUN_ELEVATION_DEG(n)
+}
+
+/// Largest off-nadir angle, in degrees, for an optical access to be usable.
+func (rcv *PLNTask) MOP_MAX_OFF_NADIR_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopMaxOffNadirDeg() float64 {
+	return rcv.MOP_MAX_OFF_NADIR_DEG()
+}
+
+/// Largest off-nadir angle, in degrees, for an optical access to be usable.
+func (rcv *PLNTask) MutateMOP_MAX_OFF_NADIR_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *PLNTask) MutateMopMaxOffNadirDeg(n float64) bool {
+	return rcv.MutateMOP_MAX_OFF_NADIR_DEG(n)
+}
+
 func PLNTaskStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(17)
 }
 func PLNTaskAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -405,6 +497,30 @@ func PLNTaskAddMOE_TEXT(builder *flatbuffers.Builder, MOE_TEXT flatbuffers.UOffs
 }
 func PLNTaskAddMoeText(builder *flatbuffers.Builder, MOE_TEXT flatbuffers.UOffsetT) {
 	PLNTaskAddMOE_TEXT(builder, MOE_TEXT)
+}
+func PLNTaskAddMOP_MAX_CLOUD_FRACTION(builder *flatbuffers.Builder, MOP_MAX_CLOUD_FRACTION float64) {
+	builder.PrependFloat64Slot(13, MOP_MAX_CLOUD_FRACTION, float64(math.NaN()))
+}
+func PLNTaskAddMopMaxCloudFraction(builder *flatbuffers.Builder, MOP_MAX_CLOUD_FRACTION float64) {
+	PLNTaskAddMOP_MAX_CLOUD_FRACTION(builder, MOP_MAX_CLOUD_FRACTION)
+}
+func PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder *flatbuffers.Builder, MOP_MIN_LINK_MARGIN_DB float64) {
+	builder.PrependFloat64Slot(14, MOP_MIN_LINK_MARGIN_DB, float64(math.NaN()))
+}
+func PLNTaskAddMopMinLinkMarginDb(builder *flatbuffers.Builder, MOP_MIN_LINK_MARGIN_DB float64) {
+	PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder, MOP_MIN_LINK_MARGIN_DB)
+}
+func PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder *flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG float64) {
+	builder.PrependFloat64Slot(15, MOP_MIN_SUN_ELEVATION_DEG, float64(math.NaN()))
+}
+func PLNTaskAddMopMinSunElevationDeg(builder *flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG float64) {
+	PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG)
+}
+func PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder *flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG float64) {
+	builder.PrependFloat64Slot(16, MOP_MAX_OFF_NADIR_DEG, float64(math.NaN()))
+}
+func PLNTaskAddMopMaxOffNadirDeg(builder *flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG float64) {
+	PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG)
 }
 func PLNTaskEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

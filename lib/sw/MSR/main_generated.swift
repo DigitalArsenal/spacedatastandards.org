@@ -27,6 +27,26 @@ public enum msrBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Which weather the value used. Append new values only; never reorder or reuse a value.
+public enum msrWeatherSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED.
+  case unspecified = 0
+  ///  No weather applied: the measure does not depend on it.
+  case none_ = 1
+  ///  Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS.
+  case wxfField = 2
+  ///  The ITU-R statistical model of the site and the percentage of time, not an observed or
+  ///  forecast field.
+  case ituStatistical = 3
+
+  public static var max: msrWeatherSource { return .ituStatistical }
+  public static var min: msrWeatherSource { return .unspecified }
+}
+
+
 ///  One member of the task's set that counted toward the condition in the block.
 public struct MSRProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -112,6 +132,11 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let INPUTS: VOffset = 36
     static let COMPUTED_AT: VOffset = 38
     static let PROVIDERS: VOffset = 40
+    static let WEATHER_SOURCE: VOffset = 42
+    static let BASELINE_VARIANT_ID: VOffset = 44
+    static let VALUE_DELTA: VOffset = 46
+    static let LONGEST_GAP_DELTA_S: VOffset = 48
+    static let RANK: VOffset = 50
   }
 
   ///  $PLN.ID of the plan.
@@ -162,7 +187,20 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
   ///  each its share of the met time.
   public var PROVIDERS: FlatbufferVector<MSRProvider> { return _accessor.vector(at: VT.PROVIDERS, byteSize: 4) }
-  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
+  ///  Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+  public var WEATHER_SOURCE: msrWeatherSource { let o = _accessor.offset(VT.WEATHER_SOURCE); return o == 0 ? .unspecified : msrWeatherSource(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+  ///  is compared against ("" is the plan itself; absent: not a comparison row).
+  public var BASELINE_VARIANT_ID: String? { let o = _accessor.offset(VT.BASELINE_VARIANT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BASELINE_VARIANT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BASELINE_VARIANT_ID) }
+  ///  This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+  public var VALUE_DELTA: Double { let o = _accessor.offset(VT.VALUE_DELTA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+  public var LONGEST_GAP_DELTA_S: Double { let o = _accessor.offset(VT.LONGEST_GAP_DELTA_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  1 is best among the variants compared for this task and block: higher VALUE, then shorter
+  ///  LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+  public var RANK: UInt32 { let o = _accessor.offset(VT.RANK); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
   public static func add(VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT_ID, at: VT.VARIANT_ID) }
@@ -181,6 +219,11 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
   public static func add(COMPUTED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPUTED_AT, at: VT.COMPUTED_AT) }
   public static func addVectorOf(PROVIDERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDERS, at: VT.PROVIDERS) }
+  public static func add(WEATHER_SOURCE: msrWeatherSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEATHER_SOURCE.rawValue, def: 0, at: VT.WEATHER_SOURCE) }
+  public static func add(BASELINE_VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BASELINE_VARIANT_ID, at: VT.BASELINE_VARIANT_ID) }
+  public static func add(VALUE_DELTA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUE_DELTA, def: .nan, at: VT.VALUE_DELTA) }
+  public static func add(LONGEST_GAP_DELTA_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGEST_GAP_DELTA_S, def: .nan, at: VT.LONGEST_GAP_DELTA_S) }
+  public static func add(RANK: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RANK, def: 0, at: VT.RANK) }
   public static func endMSR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createMSR(
     _ fbb: inout FlatBufferBuilder,
@@ -201,7 +244,12 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GRID_SPACING_KM: Double = .nan,
     INPUTSVectorOffset INPUTS: Offset = Offset(),
     COMPUTED_ATOffset COMPUTED_AT: Offset = Offset(),
-    PROVIDERSVectorOffset PROVIDERS: Offset = Offset()
+    PROVIDERSVectorOffset PROVIDERS: Offset = Offset(),
+    WEATHER_SOURCE: msrWeatherSource = .unspecified,
+    BASELINE_VARIANT_IDOffset BASELINE_VARIANT_ID: Offset = Offset(),
+    VALUE_DELTA: Double = .nan,
+    LONGEST_GAP_DELTA_S: Double = .nan,
+    RANK: UInt32 = 0
   ) -> Offset {
     let __start = MSR.startMSR(&fbb)
     MSR.add(PLAN_ID: PLAN_ID, &fbb)
@@ -222,6 +270,11 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.addVectorOf(INPUTS: INPUTS, &fbb)
     MSR.add(COMPUTED_AT: COMPUTED_AT, &fbb)
     MSR.addVectorOf(PROVIDERS: PROVIDERS, &fbb)
+    MSR.add(WEATHER_SOURCE: WEATHER_SOURCE, &fbb)
+    MSR.add(BASELINE_VARIANT_ID: BASELINE_VARIANT_ID, &fbb)
+    MSR.add(VALUE_DELTA: VALUE_DELTA, &fbb)
+    MSR.add(LONGEST_GAP_DELTA_S: LONGEST_GAP_DELTA_S, &fbb)
+    MSR.add(RANK: RANK, &fbb)
     return MSR.endMSR(&fbb, start: __start)
   }
 
@@ -245,6 +298,11 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XRCArtifact>, XRCArtifact>>.self)
     try _v.visit(field: VT.COMPUTED_AT, fieldName: "COMPUTED_AT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVIDERS, fieldName: "PROVIDERS", required: false, type: ForwardOffset<Vector<ForwardOffset<MSRProvider>, MSRProvider>>.self)
+    try _v.visit(field: VT.WEATHER_SOURCE, fieldName: "WEATHER_SOURCE", required: false, type: msrWeatherSource.self)
+    try _v.visit(field: VT.BASELINE_VARIANT_ID, fieldName: "BASELINE_VARIANT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VALUE_DELTA, fieldName: "VALUE_DELTA", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGEST_GAP_DELTA_S, fieldName: "LONGEST_GAP_DELTA_S", required: false, type: Double.self)
+    try _v.visit(field: VT.RANK, fieldName: "RANK", required: false, type: UInt32.self)
     _v.finish()
   }
 }

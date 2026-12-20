@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { acwUnusableReason } from './acwUnusableReason.js';
+import { acwUsability } from './acwUsability.js';
 
 
 /**
@@ -151,8 +153,43 @@ END_OCCULTING_BODY_ID():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+ * product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+ */
+CLOUD_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+ */
+USABLE():acwUsability {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : acwUsability.UNKNOWN;
+}
+
+/**
+ * Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+ */
+UNUSABLE_REASONS(index: number):acwUnusableReason|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+unusableReasonsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+unusableReasonsArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startACWAccessWindow(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(18);
 }
 
 static addStationId(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset) {
@@ -215,12 +252,36 @@ static addEndOccultingBodyId(builder:flatbuffers.Builder, END_OCCULTING_BODY_ID:
   builder.addFieldInt32(14, END_OCCULTING_BODY_ID, 0);
 }
 
+static addCloudFraction(builder:flatbuffers.Builder, CLOUD_FRACTION:number) {
+  builder.addFieldFloat64(15, CLOUD_FRACTION, NaN);
+}
+
+static addUsable(builder:flatbuffers.Builder, USABLE:acwUsability) {
+  builder.addFieldInt8(16, USABLE, acwUsability.UNKNOWN);
+}
+
+static addUnusableReasons(builder:flatbuffers.Builder, UNUSABLE_REASONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, UNUSABLE_REASONSOffset, 0);
+}
+
+static createUnusableReasonsVector(builder:flatbuffers.Builder, data:acwUnusableReason[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startUnusableReasonsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endACWAccessWindow(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createACWAccessWindow(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset, START_JULIAN_DATE_TT:number, END_JULIAN_DATE_TT:number, MAX_ELEVATION_RAD:number, SAMPLE_COUNT:number, OBSERVER_IDOffset:flatbuffers.Offset, START_LIMITING_CONSTRAINT_INDEX:number, END_LIMITING_CONSTRAINT_INDEX:number, START_LIMITING_CONSTRAINT_LABELOffset:flatbuffers.Offset, END_LIMITING_CONSTRAINT_LABELOffset:flatbuffers.Offset, MIN_RANGE_M:number, MAX_RANGE_M:number, EDGES_REFINED:boolean, START_OCCULTING_BODY_ID:number, END_OCCULTING_BODY_ID:number):flatbuffers.Offset {
+static createACWAccessWindow(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset, START_JULIAN_DATE_TT:number, END_JULIAN_DATE_TT:number, MAX_ELEVATION_RAD:number, SAMPLE_COUNT:number, OBSERVER_IDOffset:flatbuffers.Offset, START_LIMITING_CONSTRAINT_INDEX:number, END_LIMITING_CONSTRAINT_INDEX:number, START_LIMITING_CONSTRAINT_LABELOffset:flatbuffers.Offset, END_LIMITING_CONSTRAINT_LABELOffset:flatbuffers.Offset, MIN_RANGE_M:number, MAX_RANGE_M:number, EDGES_REFINED:boolean, START_OCCULTING_BODY_ID:number, END_OCCULTING_BODY_ID:number, CLOUD_FRACTION:number, USABLE:acwUsability, UNUSABLE_REASONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   ACWAccessWindow.startACWAccessWindow(builder);
   ACWAccessWindow.addStationId(builder, STATION_IDOffset);
   ACWAccessWindow.addStartJulianDateTt(builder, START_JULIAN_DATE_TT);
@@ -237,6 +298,9 @@ static createACWAccessWindow(builder:flatbuffers.Builder, STATION_IDOffset:flatb
   ACWAccessWindow.addEdgesRefined(builder, EDGES_REFINED);
   ACWAccessWindow.addStartOccultingBodyId(builder, START_OCCULTING_BODY_ID);
   ACWAccessWindow.addEndOccultingBodyId(builder, END_OCCULTING_BODY_ID);
+  ACWAccessWindow.addCloudFraction(builder, CLOUD_FRACTION);
+  ACWAccessWindow.addUsable(builder, USABLE);
+  ACWAccessWindow.addUnusableReasons(builder, UNUSABLE_REASONSOffset);
   return ACWAccessWindow.endACWAccessWindow(builder);
 }
 
@@ -256,7 +320,10 @@ unpack(): ACWAccessWindowT {
     this.MAX_RANGE_M(),
     this.EDGES_REFINED(),
     this.START_OCCULTING_BODY_ID(),
-    this.END_OCCULTING_BODY_ID()
+    this.END_OCCULTING_BODY_ID(),
+    this.CLOUD_FRACTION(),
+    this.USABLE(),
+    this.bb!.createScalarList<acwUnusableReason>(this.UNUSABLE_REASONS.bind(this), this.unusableReasonsLength())
   );
 }
 
@@ -277,6 +344,9 @@ unpackTo(_o: ACWAccessWindowT): void {
   _o.EDGES_REFINED = this.EDGES_REFINED();
   _o.START_OCCULTING_BODY_ID = this.START_OCCULTING_BODY_ID();
   _o.END_OCCULTING_BODY_ID = this.END_OCCULTING_BODY_ID();
+  _o.CLOUD_FRACTION = this.CLOUD_FRACTION();
+  _o.USABLE = this.USABLE();
+  _o.UNUSABLE_REASONS = this.bb!.createScalarList<acwUnusableReason>(this.UNUSABLE_REASONS.bind(this), this.unusableReasonsLength());
 }
 }
 
@@ -296,7 +366,10 @@ constructor(
   public MAX_RANGE_M: number = 0.0,
   public EDGES_REFINED: boolean = false,
   public START_OCCULTING_BODY_ID: number = 0,
-  public END_OCCULTING_BODY_ID: number = 0
+  public END_OCCULTING_BODY_ID: number = 0,
+  public CLOUD_FRACTION: number = NaN,
+  public USABLE: acwUsability = acwUsability.UNKNOWN,
+  public UNUSABLE_REASONS: (acwUnusableReason)[] = []
 ){}
 
 
@@ -305,6 +378,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OBSERVER_ID = (this.OBSERVER_ID !== null ? builder.createString(this.OBSERVER_ID!) : 0);
   const START_LIMITING_CONSTRAINT_LABEL = (this.START_LIMITING_CONSTRAINT_LABEL !== null ? builder.createString(this.START_LIMITING_CONSTRAINT_LABEL!) : 0);
   const END_LIMITING_CONSTRAINT_LABEL = (this.END_LIMITING_CONSTRAINT_LABEL !== null ? builder.createString(this.END_LIMITING_CONSTRAINT_LABEL!) : 0);
+  const UNUSABLE_REASONS = ACWAccessWindow.createUnusableReasonsVector(builder, this.UNUSABLE_REASONS);
 
   return ACWAccessWindow.createACWAccessWindow(builder,
     STATION_ID,
@@ -321,7 +395,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.MAX_RANGE_M,
     this.EDGES_REFINED,
     this.START_OCCULTING_BODY_ID,
-    this.END_OCCULTING_BODY_ID
+    this.END_OCCULTING_BODY_ID,
+    this.CLOUD_FRACTION,
+    this.USABLE,
+    UNUSABLE_REASONS
   );
 }
 }

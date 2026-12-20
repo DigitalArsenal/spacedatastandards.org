@@ -41,6 +41,42 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "IAU_2000A", "IAU_2000B", "IAU_2006"]
     },
+    "wxfModelClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "MachineLearnedGlobalEnsemble", "NumericalGlobalEnsemble", "NumericalGlobalDeterministic", "NumericalRegional", "Reanalysis", "Analysis", "Other", "EmpiricalClimatology"]
+    },
+    "wxfMemberKind" : {
+      "type" : "string",
+      "enum": ["Member", "Control", "Deterministic", "Mean", "Median", "StandardDeviation", "Minimum", "Maximum", "Percentile", "ProbabilityAboveThreshold", "ProbabilityBelowThreshold", "Unspecified"]
+    },
+    "wxfVariable" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", "ApparentTemperature2m"]
+    },
+    "wxfLevelKind" : {
+      "type" : "string",
+      "enum": ["Surface", "HeightAboveGround", "PressureLevel", "MeanSeaLevel", "EntireAtmosphere", "TopOfAtmosphere", "Tropopause", "HeightAboveEllipsoid", "CloudTop", "HeightAboveMeanSeaLevel", "RadarElevationAngle"]
+    },
+    "wxfTemporalKind" : {
+      "type" : "string",
+      "enum": ["Instantaneous", "Accumulated", "Averaged", "Maximum", "Minimum"]
+    },
+    "wxfGridKind" : {
+      "type" : "string",
+      "enum": ["RegularLatLon"]
+    },
+    "wxfValuesEncoding" : {
+      "type" : "string",
+      "enum": ["InlineFloat32", "ContentAddressedChunk", "InlineQuantizedUint16", "InlineQuantizedUint8", "InlineEncodedChunk"]
+    },
+    "wxfLicenseClass" : {
+      "type" : "string",
+      "enum": ["RealTimeExperimental", "Historical", "OpenAttribution"]
+    },
+    "wxfTimeBasis" : {
+      "type" : "string",
+      "enum": ["Initialization", "ValidTimeOnly"]
+    },
     "acwOperationCode" : {
       "type" : "string",
       "enum": ["UNKNOWN", "COMPUTE_ACCESS_WINDOWS", "SIMULATE_OBSERVATIONS"]
@@ -72,6 +108,14 @@
     "acwSensorPhenomenology" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "RADAR", "OPTICAL", "PASSIVE_RF", "LASER_RANGING"]
+    },
+    "acwUsability" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "USABLE", "NOT_USABLE"]
+    },
+    "acwUnusableReason" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CLOUD", "SUN_ELEVATION", "OFF_NADIR", "FIELD_OF_REGARD"]
     },
     "MEMErrorModel" : {
       "type" : "object",
@@ -417,6 +461,257 @@
                 "description" : "Where this Earth-orientation row comes from and the terms it travels under."
               }
       },
+      "additionalProperties" : false
+    },
+    "WXFGrid" : {
+      "type" : "object",
+      "description" : "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/wxfGridKind",
+                "description" : "Grid geometry."
+              },
+        "LAT0" : {
+                "type" : "number",
+                "description" : "Latitude of the first row's cell centre, degrees north."
+              },
+        "LON0" : {
+                "type" : "number",
+                "description" : "Longitude of the first column's cell centre, degrees east."
+              },
+        "DLAT" : {
+                "type" : "number",
+                "description" : "Latitude step between rows, degrees (signed)."
+              },
+        "DLON" : {
+                "type" : "number",
+                "description" : "Longitude step between columns, degrees (signed)."
+              },
+        "NLAT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of rows (latitudes)."
+              },
+        "NLON" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of columns (longitudes)."
+              },
+        "PERIODIC_LON" : {
+                "type" : "boolean",
+                "description" : "Whether the last column wraps to the first (global grid)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WXF" : {
+      "type" : "object",
+      "description" : "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+      "properties" : {
+        "FIELD_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead)."
+              },
+        "MODEL_CLASS" : {
+                "$ref" : "#/definitions/wxfModelClass",
+                "description" : "Class of the producing model."
+              },
+        "MODEL_ID" : {
+                "type" : "string",
+                "description" : "Producer-defined model identifier."
+              },
+        "MODEL_VERSION" : {
+                "type" : "string",
+                "description" : "Producer-defined model version."
+              },
+        "INIT_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization."
+              },
+        "LEAD_HOURS" : {
+                "type" : "number",
+                "description" : "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization."
+              },
+        "VALID_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization)."
+              },
+        "HORIZON_HOURS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly."
+              },
+        "MEMBER_KIND" : {
+                "$ref" : "#/definitions/wxfMemberKind",
+                "description" : "Ensemble realisation or statistic the field represents."
+              },
+        "MEMBER_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Zero-based member index when MEMBER_KIND is Member."
+              },
+        "ENSEMBLE_SIZE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of members in the ensemble the run produced."
+              },
+        "PERCENTILE" : {
+                "type" : "number",
+                "description" : "Percentile rank in [0, 100] when MEMBER_KIND is Percentile."
+              },
+        "THRESHOLD_VALUE" : {
+                "type" : "number",
+                "description" : "Threshold in UNITS when MEMBER_KIND is a probability kind."
+              },
+        "VARIABLE" : {
+                "$ref" : "#/definitions/wxfVariable",
+                "description" : "Variable carried by the field."
+              },
+        "VARIABLE_NAME" : {
+                "type" : "string",
+                "description" : "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified)."
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Units of every cell value, UCUM or CF style (e.g. \"K\", \"m s-1\", \"Pa\",\n\"1\")."
+              },
+        "LEVEL_KIND" : {
+                "$ref" : "#/definitions/wxfLevelKind",
+                "description" : "Vertical coordinate kind."
+              },
+        "LEVEL_VALUE" : {
+                "type" : "number",
+                "description" : "Vertical coordinate value in the unit fixed by LEVEL_KIND."
+              },
+        "TEMPORAL_KIND" : {
+                "$ref" : "#/definitions/wxfTemporalKind",
+                "description" : "Temporal character of each cell value."
+              },
+        "ACCUMULATION_HOURS" : {
+                "type" : "number",
+                "description" : "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous."
+              },
+        "GRID" : {
+                "$ref" : "#/definitions/WXFGrid",
+                "description" : "Grid geometry of this record's samples (of this tile when tiled)."
+              },
+        "TILE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Zero-based tile index within FIELD_ID; 0 for an untiled field."
+              },
+        "TILE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of tiles FIELD_ID was split into; 1 for an untiled field."
+              },
+        "VALUES_ENCODING" : {
+                "$ref" : "#/definitions/wxfValuesEncoding",
+                "description" : "Where the samples live."
+              },
+        "VALUES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576."
+              },
+        "CHUNK_CID" : {
+                "type" : "string",
+                "description" : "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk."
+              },
+        "CHUNK_DTYPE" : {
+                "type" : "string",
+                "description" : "Element type of the chunk (e.g. \"float32\", \"float16\"; \"uint16\" or \"uint8\"\nfor InlineEncodedChunk)."
+              },
+        "CHUNK_CODECS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Codec chain applied to the chunk, outermost last (e.g. \"bytes\",\n\"zstd\"). For InlineEncodedChunk, applied in order to the codes in the\norder of VALUES (little-endian elements):\n\"delta\"   each element less the one before it, the first kept,\nwrapping in the element type;\n\"zigzag\"  each element read as signed in its type and mapped to\nunsigned, n >= 0 to 2n and n < 0 to -2n - 1;\n\"shuffle\" the elements' bytes grouped by significance, every\nelement's least significant byte first.\nDecoding applies the inverses from the last back."
+              },
+        "CHUNK_BYTE_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Encoded chunk length in bytes."
+              },
+        "VALUE_MIN" : {
+                "type" : "number",
+                "description" : "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk."
+              },
+        "VALUE_MAX" : {
+                "type" : "number",
+                "description" : "Maximum sample over the field (after decoding)."
+              },
+        "MISSING_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of cells with a missing value."
+              },
+        "ORIGIN_ID" : {
+                "type" : "string",
+                "description" : "Upstream publisher the field was retrieved from, as a host name or\nstable identifier."
+              },
+        "DATASET_ID" : {
+                "type" : "string",
+                "description" : "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name)."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Upstream URL or object path the field was retrieved from."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix milliseconds UTC when the field was retrieved from the origin."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/wxfLicenseClass",
+                "description" : "Licence class applicable at RETRIEVED_AT."
+              },
+        "LICENSE_URL" : {
+                "type" : "string",
+                "description" : "URL of the licence or terms the field is offered under."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Citation the upstream publisher asks for."
+              },
+        "PRODUCER_PEER_ID" : {
+                "type" : "string",
+                "description" : "Peer identifier of the node that ingested and published this record."
+              },
+        "TIME_BASIS" : {
+                "$ref" : "#/definitions/wxfTimeBasis",
+                "description" : "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records."
+              },
+        "QUANTIZED_U16" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535},
+                "description" : "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES."
+              },
+        "QUANTIZED_U8" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk."
+              },
+        "SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Scale applied to a quantized code, in UNITS per code step."
+              },
+        "ADD_OFFSET" : {
+                "type" : "number",
+                "description" : "Offset added after scaling a quantized code, in UNITS."
+              },
+        "SENSOR_ID" : {
+                "type" : "string",
+                "description" : "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output."
+              },
+        "CHANNEL_WAVELENGTH_UM" : {
+                "type" : "number",
+                "description" : "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel."
+              },
+        "PLATFORM_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated."
+              },
+        "PLATFORM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated."
+              },
+        "PLATFORM_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated."
+              },
+        "SCAN_END_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+              }
+      },
+      "required" : ["FIELD_ID", "GRID"],
       "additionalProperties" : false
     },
     "ACWStateSample" : {
@@ -994,6 +1289,55 @@
         "END_OCCULTING_BODY_ID" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Same, for the closing edge."
+              },
+        "CLOUD_FRACTION" : {
+                "type" : "number",
+                "description" : "Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather\nproduct named in ACWResult.WEATHER. NaN: not evaluated, never zero."
+              },
+        "USABLE" : {
+                "$ref" : "#/definitions/acwUsability",
+                "description" : "The verdict for an optical sensor. UNKNOWN unless the request asked for it."
+              },
+        "UNUSABLE_REASONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/acwUnusableReason"},
+                "description" : "Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACWWeatherSource" : {
+      "type" : "object",
+      "description" : "The weather product a verdict used, stated from its $WXF record.",
+      "properties" : {
+        "WXF_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the $WXF record bytes the verdict read."
+              },
+        "MODEL_ID" : {
+                "type" : "string",
+                "description" : "$WXF.MODEL_ID."
+              },
+        "VARIABLE" : {
+                "$ref" : "#/definitions/wxfVariable",
+                "description" : "$WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover)."
+              },
+        "VALID_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "$WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis)."
+              },
+        "INIT_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "LEAD_HOURS" : {
+                "type" : "number"
+              },
+        "MODEL_CLASS" : {
+                "$ref" : "#/definitions/wxfModelClass",
+                "description" : "$WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast\nor a nowcast from this and the window's time."
+              },
+        "CLOUD_THRESHOLD" : {
+                "type" : "number",
+                "description" : "Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied."
               }
       },
       "additionalProperties" : false
@@ -1030,6 +1374,10 @@
         "OBSERVATION_COUNT" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Observations emitted, including false alarms."
+              },
+        "WEATHER" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACWWeatherSource"},
+                "description" : "The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no\nweather was applied."
               }
       },
       "additionalProperties" : false

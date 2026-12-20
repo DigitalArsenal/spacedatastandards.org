@@ -15,6 +15,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 
 #include "../EOP/main_generated.h"
 #include "../MEM/main_generated.h"
+#include "../WXF/main_generated.h"
 
 struct ACWStateSample;
 struct ACWStateSampleBuilder;
@@ -66,6 +67,9 @@ struct ACWRequestBuilder;
 
 struct ACWAccessWindow;
 struct ACWAccessWindowBuilder;
+
+struct ACWWeatherSource;
+struct ACWWeatherSourceBuilder;
 
 struct ACWResult;
 struct ACWResultBuilder;
@@ -411,6 +415,87 @@ inline const char *EnumNameacwSensorPhenomenology(acwSensorPhenomenology e) {
   if (::flatbuffers::IsOutRange(e, acwSensorPhenomenology_UNSPECIFIED, acwSensorPhenomenology_LASER_RANGING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesacwSensorPhenomenology()[index];
+}
+
+/// Whether an optical sensor can use an access window, given the weather and the sun and viewing
+/// geometry. Append new values only; never reorder or reuse a value.
+enum acwUsability : int8_t {
+  /// Not evaluated, or the weather product needed was not available. Never read as usable.
+  acwUsability_UNKNOWN = 0,
+  acwUsability_USABLE = 1,
+  acwUsability_NOT_USABLE = 2,
+  acwUsability_MIN = acwUsability_UNKNOWN,
+  acwUsability_MAX = acwUsability_NOT_USABLE
+};
+
+inline const acwUsability (&EnumValuesacwUsability())[3] {
+  static const acwUsability values[] = {
+    acwUsability_UNKNOWN,
+    acwUsability_USABLE,
+    acwUsability_NOT_USABLE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacwUsability() {
+  static const char * const names[4] = {
+    "UNKNOWN",
+    "USABLE",
+    "NOT_USABLE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacwUsability(acwUsability e) {
+  if (::flatbuffers::IsOutRange(e, acwUsability_UNKNOWN, acwUsability_NOT_USABLE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacwUsability()[index];
+}
+
+/// Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+/// each. Append new values only; never reorder or reuse a value.
+enum acwUnusableReason : int8_t {
+  acwUnusableReason_UNSPECIFIED = 0,
+  /// The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+  acwUnusableReason_CLOUD = 1,
+  /// The sun is below the task's minimum elevation at the target.
+  acwUnusableReason_SUN_ELEVATION = 2,
+  /// The off-nadir angle exceeds the sensor's or the task's maximum.
+  acwUnusableReason_OFF_NADIR = 3,
+  /// The target is outside the sensor's field of regard.
+  acwUnusableReason_FIELD_OF_REGARD = 4,
+  acwUnusableReason_MIN = acwUnusableReason_UNSPECIFIED,
+  acwUnusableReason_MAX = acwUnusableReason_FIELD_OF_REGARD
+};
+
+inline const acwUnusableReason (&EnumValuesacwUnusableReason())[5] {
+  static const acwUnusableReason values[] = {
+    acwUnusableReason_UNSPECIFIED,
+    acwUnusableReason_CLOUD,
+    acwUnusableReason_SUN_ELEVATION,
+    acwUnusableReason_OFF_NADIR,
+    acwUnusableReason_FIELD_OF_REGARD
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacwUnusableReason() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "CLOUD",
+    "SUN_ELEVATION",
+    "OFF_NADIR",
+    "FIELD_OF_REGARD",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacwUnusableReason(acwUnusableReason e) {
+  if (::flatbuffers::IsOutRange(e, acwUnusableReason_UNSPECIFIED, acwUnusableReason_FIELD_OF_REGARD)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacwUnusableReason()[index];
 }
 
 /// Target Cartesian state sample in an Earth-fixed frame.
@@ -2501,7 +2586,10 @@ struct ACWAccessWindow FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MAX_RANGE_M = 26,
     VT_EDGES_REFINED = 28,
     VT_START_OCCULTING_BODY_ID = 30,
-    VT_END_OCCULTING_BODY_ID = 32
+    VT_END_OCCULTING_BODY_ID = 32,
+    VT_CLOUD_FRACTION = 34,
+    VT_USABLE = 36,
+    VT_UNUSABLE_REASONS = 38
   };
   const ::flatbuffers::String *STATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_STATION_ID);
@@ -2565,6 +2653,19 @@ struct ACWAccessWindow FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t END_OCCULTING_BODY_ID() const {
     return GetField<int32_t>(VT_END_OCCULTING_BODY_ID, 0);
   }
+  /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  double CLOUD_FRACTION() const {
+    return GetField<double>(VT_CLOUD_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  acwUsability USABLE() const {
+    return static_cast<acwUsability>(GetField<int8_t>(VT_USABLE, 0));
+  }
+  /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  const ::flatbuffers::Vector<int8_t> *UNUSABLE_REASONS() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_UNUSABLE_REASONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2587,6 +2688,10 @@ struct ACWAccessWindow FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_EDGES_REFINED, 1) &&
            VerifyField<int32_t>(verifier, VT_START_OCCULTING_BODY_ID, 4) &&
            VerifyField<int32_t>(verifier, VT_END_OCCULTING_BODY_ID, 4) &&
+           VerifyField<double>(verifier, VT_CLOUD_FRACTION, 8) &&
+           VerifyField<int8_t>(verifier, VT_USABLE, 1) &&
+           VerifyOffset(verifier, VT_UNUSABLE_REASONS) &&
+           verifier.VerifyVector(UNUSABLE_REASONS()) &&
            verifier.EndTable();
   }
 };
@@ -2640,6 +2745,15 @@ struct ACWAccessWindowBuilder {
   void add_END_OCCULTING_BODY_ID(int32_t END_OCCULTING_BODY_ID) {
     fbb_.AddElement<int32_t>(ACWAccessWindow::VT_END_OCCULTING_BODY_ID, END_OCCULTING_BODY_ID, 0);
   }
+  void add_CLOUD_FRACTION(double CLOUD_FRACTION) {
+    fbb_.AddElement<double>(ACWAccessWindow::VT_CLOUD_FRACTION, CLOUD_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_USABLE(acwUsability USABLE) {
+    fbb_.AddElement<int8_t>(ACWAccessWindow::VT_USABLE, static_cast<int8_t>(USABLE), 0);
+  }
+  void add_UNUSABLE_REASONS(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> UNUSABLE_REASONS) {
+    fbb_.AddOffset(ACWAccessWindow::VT_UNUSABLE_REASONS, UNUSABLE_REASONS);
+  }
   explicit ACWAccessWindowBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2667,13 +2781,18 @@ inline ::flatbuffers::Offset<ACWAccessWindow> CreateACWAccessWindow(
     double MAX_RANGE_M = 0.0,
     bool EDGES_REFINED = false,
     int32_t START_OCCULTING_BODY_ID = 0,
-    int32_t END_OCCULTING_BODY_ID = 0) {
+    int32_t END_OCCULTING_BODY_ID = 0,
+    double CLOUD_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    acwUsability USABLE = acwUsability_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> UNUSABLE_REASONS = 0) {
   ACWAccessWindowBuilder builder_(_fbb);
+  builder_.add_CLOUD_FRACTION(CLOUD_FRACTION);
   builder_.add_MAX_RANGE_M(MAX_RANGE_M);
   builder_.add_MIN_RANGE_M(MIN_RANGE_M);
   builder_.add_MAX_ELEVATION_RAD(MAX_ELEVATION_RAD);
   builder_.add_END_JULIAN_DATE_TT(END_JULIAN_DATE_TT);
   builder_.add_START_JULIAN_DATE_TT(START_JULIAN_DATE_TT);
+  builder_.add_UNUSABLE_REASONS(UNUSABLE_REASONS);
   builder_.add_END_OCCULTING_BODY_ID(END_OCCULTING_BODY_ID);
   builder_.add_START_OCCULTING_BODY_ID(START_OCCULTING_BODY_ID);
   builder_.add_END_LIMITING_CONSTRAINT_LABEL(END_LIMITING_CONSTRAINT_LABEL);
@@ -2683,6 +2802,7 @@ inline ::flatbuffers::Offset<ACWAccessWindow> CreateACWAccessWindow(
   builder_.add_OBSERVER_ID(OBSERVER_ID);
   builder_.add_SAMPLE_COUNT(SAMPLE_COUNT);
   builder_.add_STATION_ID(STATION_ID);
+  builder_.add_USABLE(USABLE);
   builder_.add_EDGES_REFINED(EDGES_REFINED);
   return builder_.Finish();
 }
@@ -2703,11 +2823,15 @@ inline ::flatbuffers::Offset<ACWAccessWindow> CreateACWAccessWindowDirect(
     double MAX_RANGE_M = 0.0,
     bool EDGES_REFINED = false,
     int32_t START_OCCULTING_BODY_ID = 0,
-    int32_t END_OCCULTING_BODY_ID = 0) {
+    int32_t END_OCCULTING_BODY_ID = 0,
+    double CLOUD_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    acwUsability USABLE = acwUsability_UNKNOWN,
+    const std::vector<int8_t> *UNUSABLE_REASONS = nullptr) {
   auto STATION_ID__ = STATION_ID ? _fbb.CreateString(STATION_ID) : 0;
   auto OBSERVER_ID__ = OBSERVER_ID ? _fbb.CreateString(OBSERVER_ID) : 0;
   auto START_LIMITING_CONSTRAINT_LABEL__ = START_LIMITING_CONSTRAINT_LABEL ? _fbb.CreateString(START_LIMITING_CONSTRAINT_LABEL) : 0;
   auto END_LIMITING_CONSTRAINT_LABEL__ = END_LIMITING_CONSTRAINT_LABEL ? _fbb.CreateString(END_LIMITING_CONSTRAINT_LABEL) : 0;
+  auto UNUSABLE_REASONS__ = UNUSABLE_REASONS ? _fbb.CreateVector<int8_t>(*UNUSABLE_REASONS) : 0;
   return CreateACWAccessWindow(
       _fbb,
       STATION_ID__,
@@ -2724,7 +2848,156 @@ inline ::flatbuffers::Offset<ACWAccessWindow> CreateACWAccessWindowDirect(
       MAX_RANGE_M,
       EDGES_REFINED,
       START_OCCULTING_BODY_ID,
-      END_OCCULTING_BODY_ID);
+      END_OCCULTING_BODY_ID,
+      CLOUD_FRACTION,
+      USABLE,
+      UNUSABLE_REASONS__);
+}
+
+/// The weather product a verdict used, stated from its $WXF record.
+struct ACWWeatherSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACWWeatherSourceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WXF_CID = 4,
+    VT_MODEL_ID = 6,
+    VT_VARIABLE = 8,
+    VT_VALID_TIME_MS = 10,
+    VT_INIT_TIME_MS = 12,
+    VT_LEAD_HOURS = 14,
+    VT_MODEL_CLASS = 16,
+    VT_CLOUD_THRESHOLD = 18
+  };
+  /// CIDv1 of the $WXF record bytes the verdict read.
+  const ::flatbuffers::String *WXF_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WXF_CID);
+  }
+  /// $WXF.MODEL_ID.
+  const ::flatbuffers::String *MODEL_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODEL_ID);
+  }
+  /// $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+  wxfVariable VARIABLE() const {
+    return static_cast<wxfVariable>(GetField<int8_t>(VT_VARIABLE, 0));
+  }
+  /// $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+  uint64_t VALID_TIME_MS() const {
+    return GetField<uint64_t>(VT_VALID_TIME_MS, 0);
+  }
+  uint64_t INIT_TIME_MS() const {
+    return GetField<uint64_t>(VT_INIT_TIME_MS, 0);
+  }
+  float LEAD_HOURS() const {
+    return GetField<float>(VT_LEAD_HOURS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+  /// or a nowcast from this and the window's time.
+  wxfModelClass MODEL_CLASS() const {
+    return static_cast<wxfModelClass>(GetField<int8_t>(VT_MODEL_CLASS, 0));
+  }
+  /// Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+  double CLOUD_THRESHOLD() const {
+    return GetField<double>(VT_CLOUD_THRESHOLD, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_WXF_CID) &&
+           verifier.VerifyString(WXF_CID()) &&
+           VerifyOffset(verifier, VT_MODEL_ID) &&
+           verifier.VerifyString(MODEL_ID()) &&
+           VerifyField<int8_t>(verifier, VT_VARIABLE, 1) &&
+           VerifyField<uint64_t>(verifier, VT_VALID_TIME_MS, 8) &&
+           VerifyField<uint64_t>(verifier, VT_INIT_TIME_MS, 8) &&
+           VerifyField<float>(verifier, VT_LEAD_HOURS, 4) &&
+           VerifyField<int8_t>(verifier, VT_MODEL_CLASS, 1) &&
+           VerifyField<double>(verifier, VT_CLOUD_THRESHOLD, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACWWeatherSourceBuilder {
+  typedef ACWWeatherSource Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WXF_CID(::flatbuffers::Offset<::flatbuffers::String> WXF_CID) {
+    fbb_.AddOffset(ACWWeatherSource::VT_WXF_CID, WXF_CID);
+  }
+  void add_MODEL_ID(::flatbuffers::Offset<::flatbuffers::String> MODEL_ID) {
+    fbb_.AddOffset(ACWWeatherSource::VT_MODEL_ID, MODEL_ID);
+  }
+  void add_VARIABLE(wxfVariable VARIABLE) {
+    fbb_.AddElement<int8_t>(ACWWeatherSource::VT_VARIABLE, static_cast<int8_t>(VARIABLE), 0);
+  }
+  void add_VALID_TIME_MS(uint64_t VALID_TIME_MS) {
+    fbb_.AddElement<uint64_t>(ACWWeatherSource::VT_VALID_TIME_MS, VALID_TIME_MS, 0);
+  }
+  void add_INIT_TIME_MS(uint64_t INIT_TIME_MS) {
+    fbb_.AddElement<uint64_t>(ACWWeatherSource::VT_INIT_TIME_MS, INIT_TIME_MS, 0);
+  }
+  void add_LEAD_HOURS(float LEAD_HOURS) {
+    fbb_.AddElement<float>(ACWWeatherSource::VT_LEAD_HOURS, LEAD_HOURS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MODEL_CLASS(wxfModelClass MODEL_CLASS) {
+    fbb_.AddElement<int8_t>(ACWWeatherSource::VT_MODEL_CLASS, static_cast<int8_t>(MODEL_CLASS), 0);
+  }
+  void add_CLOUD_THRESHOLD(double CLOUD_THRESHOLD) {
+    fbb_.AddElement<double>(ACWWeatherSource::VT_CLOUD_THRESHOLD, CLOUD_THRESHOLD, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ACWWeatherSourceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACWWeatherSource> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACWWeatherSource>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACWWeatherSource> CreateACWWeatherSource(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> WXF_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MODEL_ID = 0,
+    wxfVariable VARIABLE = wxfVariable_Unspecified,
+    uint64_t VALID_TIME_MS = 0,
+    uint64_t INIT_TIME_MS = 0,
+    float LEAD_HOURS = std::numeric_limits<float>::quiet_NaN(),
+    wxfModelClass MODEL_CLASS = wxfModelClass_Unspecified,
+    double CLOUD_THRESHOLD = std::numeric_limits<double>::quiet_NaN()) {
+  ACWWeatherSourceBuilder builder_(_fbb);
+  builder_.add_CLOUD_THRESHOLD(CLOUD_THRESHOLD);
+  builder_.add_INIT_TIME_MS(INIT_TIME_MS);
+  builder_.add_VALID_TIME_MS(VALID_TIME_MS);
+  builder_.add_LEAD_HOURS(LEAD_HOURS);
+  builder_.add_MODEL_ID(MODEL_ID);
+  builder_.add_WXF_CID(WXF_CID);
+  builder_.add_MODEL_CLASS(MODEL_CLASS);
+  builder_.add_VARIABLE(VARIABLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACWWeatherSource> CreateACWWeatherSourceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *WXF_CID = nullptr,
+    const char *MODEL_ID = nullptr,
+    wxfVariable VARIABLE = wxfVariable_Unspecified,
+    uint64_t VALID_TIME_MS = 0,
+    uint64_t INIT_TIME_MS = 0,
+    float LEAD_HOURS = std::numeric_limits<float>::quiet_NaN(),
+    wxfModelClass MODEL_CLASS = wxfModelClass_Unspecified,
+    double CLOUD_THRESHOLD = std::numeric_limits<double>::quiet_NaN()) {
+  auto WXF_CID__ = WXF_CID ? _fbb.CreateString(WXF_CID) : 0;
+  auto MODEL_ID__ = MODEL_ID ? _fbb.CreateString(MODEL_ID) : 0;
+  return CreateACWWeatherSource(
+      _fbb,
+      WXF_CID__,
+      MODEL_ID__,
+      VARIABLE,
+      VALID_TIME_MS,
+      INIT_TIME_MS,
+      LEAD_HOURS,
+      MODEL_CLASS,
+      CLOUD_THRESHOLD);
 }
 
 /// Result for one access-window compute request.
@@ -2738,7 +3011,8 @@ struct ACWResult FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EVALUATION_MODE = 12,
     VT_CONSTRAINT_LABELS = 14,
     VT_TRACKS = 16,
-    VT_OBSERVATION_COUNT = 18
+    VT_OBSERVATION_COUNT = 18,
+    VT_WEATHER = 20
   };
   acwResultStatus STATUS() const {
     return static_cast<acwResultStatus>(GetField<int8_t>(VT_STATUS, 0));
@@ -2769,6 +3043,11 @@ struct ACWResult FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t OBSERVATION_COUNT() const {
     return GetField<uint32_t>(VT_OBSERVATION_COUNT, 0);
   }
+  /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  /// weather was applied.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ACWWeatherSource>> *WEATHER() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACWWeatherSource>> *>(VT_WEATHER);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2788,6 +3067,9 @@ struct ACWResult FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(TRACKS()) &&
            verifier.VerifyVectorOfTables(TRACKS()) &&
            VerifyField<uint32_t>(verifier, VT_OBSERVATION_COUNT, 4) &&
+           VerifyOffset(verifier, VT_WEATHER) &&
+           verifier.VerifyVector(WEATHER()) &&
+           verifier.VerifyVectorOfTables(WEATHER()) &&
            verifier.EndTable();
   }
 };
@@ -2820,6 +3102,9 @@ struct ACWResultBuilder {
   void add_OBSERVATION_COUNT(uint32_t OBSERVATION_COUNT) {
     fbb_.AddElement<uint32_t>(ACWResult::VT_OBSERVATION_COUNT, OBSERVATION_COUNT, 0);
   }
+  void add_WEATHER(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACWWeatherSource>>> WEATHER) {
+    fbb_.AddOffset(ACWResult::VT_WEATHER, WEATHER);
+  }
   explicit ACWResultBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2840,8 +3125,10 @@ inline ::flatbuffers::Offset<ACWResult> CreateACWResult(
     acwEvaluationMode EVALUATION_MODE = acwEvaluationMode_DISCRETE,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CONSTRAINT_LABELS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACWTrack>>> TRACKS = 0,
-    uint32_t OBSERVATION_COUNT = 0) {
+    uint32_t OBSERVATION_COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACWWeatherSource>>> WEATHER = 0) {
   ACWResultBuilder builder_(_fbb);
+  builder_.add_WEATHER(WEATHER);
   builder_.add_OBSERVATION_COUNT(OBSERVATION_COUNT);
   builder_.add_TRACKS(TRACKS);
   builder_.add_CONSTRAINT_LABELS(CONSTRAINT_LABELS);
@@ -2862,12 +3149,14 @@ inline ::flatbuffers::Offset<ACWResult> CreateACWResultDirect(
     acwEvaluationMode EVALUATION_MODE = acwEvaluationMode_DISCRETE,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *CONSTRAINT_LABELS = nullptr,
     const std::vector<::flatbuffers::Offset<ACWTrack>> *TRACKS = nullptr,
-    uint32_t OBSERVATION_COUNT = 0) {
+    uint32_t OBSERVATION_COUNT = 0,
+    const std::vector<::flatbuffers::Offset<ACWWeatherSource>> *WEATHER = nullptr) {
   auto ERROR_MESSAGE__ = ERROR_MESSAGE ? _fbb.CreateString(ERROR_MESSAGE) : 0;
   auto WINDOWS__ = WINDOWS ? _fbb.CreateVector<::flatbuffers::Offset<ACWAccessWindow>>(*WINDOWS) : 0;
   auto TRACE_ID__ = TRACE_ID ? _fbb.CreateString(TRACE_ID) : 0;
   auto CONSTRAINT_LABELS__ = CONSTRAINT_LABELS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*CONSTRAINT_LABELS) : 0;
   auto TRACKS__ = TRACKS ? _fbb.CreateVector<::flatbuffers::Offset<ACWTrack>>(*TRACKS) : 0;
+  auto WEATHER__ = WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<ACWWeatherSource>>(*WEATHER) : 0;
   return CreateACWResult(
       _fbb,
       STATUS,
@@ -2877,7 +3166,8 @@ inline ::flatbuffers::Offset<ACWResult> CreateACWResultDirect(
       EVALUATION_MODE,
       CONSTRAINT_LABELS__,
       TRACKS__,
-      OBSERVATION_COUNT);
+      OBSERVATION_COUNT,
+      WEATHER__);
 }
 
 /// Access-window analysis envelope.

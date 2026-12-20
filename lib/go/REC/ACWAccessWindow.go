@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// One computed access interval.
@@ -344,8 +345,94 @@ func (rcv *ACWAccessWindow) MutateEndOccultingBodyId(n int32) bool {
 	return rcv.MutateEND_OCCULTING_BODY_ID(n)
 }
 
+/// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+/// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+func (rcv *ACWAccessWindow) CLOUD_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ACWAccessWindow) CloudFraction() float64 {
+	return rcv.CLOUD_FRACTION()
+}
+
+/// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+/// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+func (rcv *ACWAccessWindow) MutateCLOUD_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *ACWAccessWindow) MutateCloudFraction(n float64) bool {
+	return rcv.MutateCLOUD_FRACTION(n)
+}
+
+/// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+func (rcv *ACWAccessWindow) USABLE() acwUsability {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return acwUsability(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ACWAccessWindow) Usable() acwUsability {
+	return rcv.USABLE()
+}
+
+/// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+func (rcv *ACWAccessWindow) MutateUSABLE(n acwUsability) bool {
+	return rcv._tab.MutateInt8Slot(36, int8(n))
+}
+
+func (rcv *ACWAccessWindow) MutateUsable(n acwUsability) bool {
+	return rcv.MutateUSABLE(n)
+}
+
+/// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+func (rcv *ACWAccessWindow) UNUSABLE_REASONS(j int) acwUnusableReason {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return acwUnusableReason(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *ACWAccessWindow) UnusableReasons(j int) acwUnusableReason {
+	return rcv.UNUSABLE_REASONS(j)
+}
+
+func (rcv *ACWAccessWindow) UNUSABLE_REASONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACWAccessWindow) UnusableReasonsLength() int {
+	return rcv.UNUSABLE_REASONSLength()
+}
+
+/// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+func (rcv *ACWAccessWindow) MutateUNUSABLE_REASONS(j int, n acwUnusableReason) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *ACWAccessWindow) MutateUnusableReasons(j int, n acwUnusableReason) bool {
+	return rcv.MutateUNUSABLE_REASONS(j, n)
+}
+
 func ACWAccessWindowStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(18)
 }
 func ACWAccessWindowAddSTATION_ID(builder *flatbuffers.Builder, STATION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(STATION_ID), 0)
@@ -436,6 +523,30 @@ func ACWAccessWindowAddEND_OCCULTING_BODY_ID(builder *flatbuffers.Builder, END_O
 }
 func ACWAccessWindowAddEndOccultingBodyId(builder *flatbuffers.Builder, END_OCCULTING_BODY_ID int32) {
 	ACWAccessWindowAddEND_OCCULTING_BODY_ID(builder, END_OCCULTING_BODY_ID)
+}
+func ACWAccessWindowAddCLOUD_FRACTION(builder *flatbuffers.Builder, CLOUD_FRACTION float64) {
+	builder.PrependFloat64Slot(15, CLOUD_FRACTION, float64(math.NaN()))
+}
+func ACWAccessWindowAddCloudFraction(builder *flatbuffers.Builder, CLOUD_FRACTION float64) {
+	ACWAccessWindowAddCLOUD_FRACTION(builder, CLOUD_FRACTION)
+}
+func ACWAccessWindowAddUSABLE(builder *flatbuffers.Builder, USABLE acwUsability) {
+	builder.PrependInt8Slot(16, int8(USABLE), 0)
+}
+func ACWAccessWindowAddUsable(builder *flatbuffers.Builder, USABLE acwUsability) {
+	ACWAccessWindowAddUSABLE(builder, USABLE)
+}
+func ACWAccessWindowAddUNUSABLE_REASONS(builder *flatbuffers.Builder, UNUSABLE_REASONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(UNUSABLE_REASONS), 0)
+}
+func ACWAccessWindowAddUnusableReasons(builder *flatbuffers.Builder, UNUSABLE_REASONS flatbuffers.UOffsetT) {
+	ACWAccessWindowAddUNUSABLE_REASONS(builder, UNUSABLE_REASONS)
+}
+func ACWAccessWindowStartUNUSABLE_REASONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ACWAccessWindowStartUnusableReasonsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACWAccessWindowStartUNUSABLE_REASONSVector(builder, numElems)
 }
 func ACWAccessWindowEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

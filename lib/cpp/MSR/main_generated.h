@@ -63,6 +63,48 @@ inline const char *EnumNamemsrBasis(msrBasis e) {
   return EnumNamesmsrBasis()[index];
 }
 
+/// Which weather the value used. Append new values only; never reorder or reuse a value.
+enum msrWeatherSource : int8_t {
+  /// Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED.
+  msrWeatherSource_UNSPECIFIED = 0,
+  /// No weather applied: the measure does not depend on it.
+  msrWeatherSource_NONE = 1,
+  /// Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS.
+  msrWeatherSource_WXF_FIELD = 2,
+  /// The ITU-R statistical model of the site and the percentage of time, not an observed or
+  /// forecast field.
+  msrWeatherSource_ITU_STATISTICAL = 3,
+  msrWeatherSource_MIN = msrWeatherSource_UNSPECIFIED,
+  msrWeatherSource_MAX = msrWeatherSource_ITU_STATISTICAL
+};
+
+inline const msrWeatherSource (&EnumValuesmsrWeatherSource())[4] {
+  static const msrWeatherSource values[] = {
+    msrWeatherSource_UNSPECIFIED,
+    msrWeatherSource_NONE,
+    msrWeatherSource_WXF_FIELD,
+    msrWeatherSource_ITU_STATISTICAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmsrWeatherSource() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NONE",
+    "WXF_FIELD",
+    "ITU_STATISTICAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemsrWeatherSource(msrWeatherSource e) {
+  if (::flatbuffers::IsOutRange(e, msrWeatherSource_UNSPECIFIED, msrWeatherSource_ITU_STATISTICAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmsrWeatherSource()[index];
+}
+
 /// One member of the task's set that counted toward the condition in the block.
 struct MSRProvider FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRProviderBuilder Builder;
@@ -167,7 +209,12 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_GRID_SPACING_KM = 34,
     VT_INPUTS = 36,
     VT_COMPUTED_AT = 38,
-    VT_PROVIDERS = 40
+    VT_PROVIDERS = 40,
+    VT_WEATHER_SOURCE = 42,
+    VT_BASELINE_VARIANT_ID = 44,
+    VT_VALUE_DELTA = 46,
+    VT_LONGEST_GAP_DELTA_S = 48,
+    VT_RANK = 50
   };
   /// $PLN.ID of the plan.
   const ::flatbuffers::String *PLAN_ID() const {
@@ -244,6 +291,28 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>> *PROVIDERS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>> *>(VT_PROVIDERS);
   }
+  /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+  msrWeatherSource WEATHER_SOURCE() const {
+    return static_cast<msrWeatherSource>(GetField<int8_t>(VT_WEATHER_SOURCE, 0));
+  }
+  /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+  /// is compared against ("" is the plan itself; absent: not a comparison row).
+  const ::flatbuffers::String *BASELINE_VARIANT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BASELINE_VARIANT_ID);
+  }
+  /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+  double VALUE_DELTA() const {
+    return GetField<double>(VT_VALUE_DELTA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+  double LONGEST_GAP_DELTA_S() const {
+    return GetField<double>(VT_LONGEST_GAP_DELTA_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+  /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+  uint32_t RANK() const {
+    return GetField<uint32_t>(VT_RANK, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -280,6 +349,12 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_PROVIDERS) &&
            verifier.VerifyVector(PROVIDERS()) &&
            verifier.VerifyVectorOfTables(PROVIDERS()) &&
+           VerifyField<int8_t>(verifier, VT_WEATHER_SOURCE, 1) &&
+           VerifyOffset(verifier, VT_BASELINE_VARIANT_ID) &&
+           verifier.VerifyString(BASELINE_VARIANT_ID()) &&
+           VerifyField<double>(verifier, VT_VALUE_DELTA, 8) &&
+           VerifyField<double>(verifier, VT_LONGEST_GAP_DELTA_S, 8) &&
+           VerifyField<uint32_t>(verifier, VT_RANK, 4) &&
            verifier.EndTable();
   }
 };
@@ -342,6 +417,21 @@ struct MSRBuilder {
   void add_PROVIDERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>>> PROVIDERS) {
     fbb_.AddOffset(MSR::VT_PROVIDERS, PROVIDERS);
   }
+  void add_WEATHER_SOURCE(msrWeatherSource WEATHER_SOURCE) {
+    fbb_.AddElement<int8_t>(MSR::VT_WEATHER_SOURCE, static_cast<int8_t>(WEATHER_SOURCE), 0);
+  }
+  void add_BASELINE_VARIANT_ID(::flatbuffers::Offset<::flatbuffers::String> BASELINE_VARIANT_ID) {
+    fbb_.AddOffset(MSR::VT_BASELINE_VARIANT_ID, BASELINE_VARIANT_ID);
+  }
+  void add_VALUE_DELTA(double VALUE_DELTA) {
+    fbb_.AddElement<double>(MSR::VT_VALUE_DELTA, VALUE_DELTA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LONGEST_GAP_DELTA_S(double LONGEST_GAP_DELTA_S) {
+    fbb_.AddElement<double>(MSR::VT_LONGEST_GAP_DELTA_S, LONGEST_GAP_DELTA_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RANK(uint32_t RANK) {
+    fbb_.AddElement<uint32_t>(MSR::VT_RANK, RANK, 0);
+  }
   explicit MSRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -374,12 +464,21 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     double GRID_SPACING_KM = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XRCArtifact>>> INPUTS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> COMPUTED_AT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>>> PROVIDERS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>>> PROVIDERS = 0,
+    msrWeatherSource WEATHER_SOURCE = msrWeatherSource_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> BASELINE_VARIANT_ID = 0,
+    double VALUE_DELTA = std::numeric_limits<double>::quiet_NaN(),
+    double LONGEST_GAP_DELTA_S = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t RANK = 0) {
   MSRBuilder builder_(_fbb);
+  builder_.add_LONGEST_GAP_DELTA_S(LONGEST_GAP_DELTA_S);
+  builder_.add_VALUE_DELTA(VALUE_DELTA);
   builder_.add_GRID_SPACING_KM(GRID_SPACING_KM);
   builder_.add_STEP_S(STEP_S);
   builder_.add_LONGEST_GAP_S(LONGEST_GAP_S);
   builder_.add_VALUE(VALUE);
+  builder_.add_RANK(RANK);
+  builder_.add_BASELINE_VARIANT_ID(BASELINE_VARIANT_ID);
   builder_.add_PROVIDERS(PROVIDERS);
   builder_.add_COMPUTED_AT(COMPUTED_AT);
   builder_.add_INPUTS(INPUTS);
@@ -392,6 +491,7 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
   builder_.add_VARIANT_ID(VARIANT_ID);
   builder_.add_TASK_ID(TASK_ID);
   builder_.add_PLAN_ID(PLAN_ID);
+  builder_.add_WEATHER_SOURCE(WEATHER_SOURCE);
   builder_.add_PROPAGATOR(PROPAGATOR);
   builder_.add_BASIS(BASIS);
   return builder_.Finish();
@@ -416,7 +516,12 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     double GRID_SPACING_KM = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<XRCArtifact>> *INPUTS = nullptr,
     const char *COMPUTED_AT = nullptr,
-    const std::vector<::flatbuffers::Offset<MSRProvider>> *PROVIDERS = nullptr) {
+    const std::vector<::flatbuffers::Offset<MSRProvider>> *PROVIDERS = nullptr,
+    msrWeatherSource WEATHER_SOURCE = msrWeatherSource_UNSPECIFIED,
+    const char *BASELINE_VARIANT_ID = nullptr,
+    double VALUE_DELTA = std::numeric_limits<double>::quiet_NaN(),
+    double LONGEST_GAP_DELTA_S = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t RANK = 0) {
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
   auto VARIANT_ID__ = VARIANT_ID ? _fbb.CreateString(VARIANT_ID) : 0;
@@ -429,6 +534,7 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
   auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XRCArtifact>>(*INPUTS) : 0;
   auto COMPUTED_AT__ = COMPUTED_AT ? _fbb.CreateString(COMPUTED_AT) : 0;
   auto PROVIDERS__ = PROVIDERS ? _fbb.CreateVector<::flatbuffers::Offset<MSRProvider>>(*PROVIDERS) : 0;
+  auto BASELINE_VARIANT_ID__ = BASELINE_VARIANT_ID ? _fbb.CreateString(BASELINE_VARIANT_ID) : 0;
   return CreateMSR(
       _fbb,
       PLAN_ID__,
@@ -448,7 +554,12 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       GRID_SPACING_KM,
       INPUTS__,
       COMPUTED_AT__,
-      PROVIDERS__);
+      PROVIDERS__,
+      WEATHER_SOURCE,
+      BASELINE_VARIANT_ID__,
+      VALUE_DELTA,
+      LONGEST_GAP_DELTA_S,
+      RANK);
 }
 
 inline const MSR *GetMSR(const void *buf) {
