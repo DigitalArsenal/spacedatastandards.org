@@ -66,6 +66,7 @@ import '../CRD/main_generated.dart';
 import '../CRM/main_generated.dart';
 import '../CSM/main_generated.dart';
 import '../CSO/main_generated.dart';
+import '../CTE/main_generated.dart';
 import '../CTR/main_generated.dart';
 import '../CVG/main_generated.dart';
 import '../CVP/main_generated.dart';
@@ -283,6 +284,7 @@ import '../SNW/main_generated.dart';
 import '../SOI/main_generated.dart';
 import '../SON/main_generated.dart';
 import '../SPC/main_generated.dart';
+import '../SPE/main_generated.dart';
 import '../SPP/main_generated.dart';
 import '../SPW/main_generated.dart';
 import '../SRG/main_generated.dart';
@@ -292,6 +294,7 @@ import '../SRO/main_generated.dart';
 import '../SRT/main_generated.dart';
 import '../SSF/main_generated.dart';
 import '../SSG/main_generated.dart';
+import '../SSR/main_generated.dart';
 import '../SSY/main_generated.dart';
 import '../STD/main_generated.dart';
 import '../STF/main_generated.dart';
@@ -315,6 +318,7 @@ import '../THM/main_generated.dart';
 import '../THP/main_generated.dart';
 import '../TIM/main_generated.dart';
 import '../TKG/main_generated.dart';
+import '../TLN/main_generated.dart';
 import '../TME/main_generated.dart';
 import '../TMF/main_generated.dart';
 import '../TMS/main_generated.dart';
@@ -995,7 +999,11 @@ enum RecordTypeExtended {
   SUE(337),
   MSR(338),
   PLN(339),
-  MLC(340);
+  MLC(340),
+  CTE(341),
+  SPE(342),
+  SSR(343),
+  TLN(344);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1088,6 +1096,10 @@ enum RecordTypeExtended {
       case 338: return RecordTypeExtended.MSR;
       case 339: return RecordTypeExtended.PLN;
       case 340: return RecordTypeExtended.MLC;
+      case 341: return RecordTypeExtended.CTE;
+      case 342: return RecordTypeExtended.SPE;
+      case 343: return RecordTypeExtended.SSR;
+      case 344: return RecordTypeExtended.TLN;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1096,7 +1108,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 340;
+  static const int maxValue = 344;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

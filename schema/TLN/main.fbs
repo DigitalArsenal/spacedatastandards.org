@@ -1,0 +1,48 @@
+// Hash: 143b34ef9217d0c731b3926b4ae3cf42f566177bee277834123a6335858af5f1
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Tasking List (TLN)
+// Description
+// A tasking list for a plan ($PLN), in the sense of JP 3-14, Space Operations (10 April 2018,
+// Change 1 of 26 October 2020): which unit or asset is tasked to which of the plan's tasks, and
+// when. It references the plan and its tasks by id and the measured results by CID; it never copies
+// a computed figure.
+//
+// NOTIONAL defaults to true: a writer states false only for a list that is not an exercise.
+// Times are RFC 3339 UTC. Identity: ID is stable across revisions; a revision is identified by its
+// CID.
+include "../XRC/main.fbs";
+
+/// One tasking line.
+table TLNLine {
+  /// PLNTask.ID of the plan's task the line serves.
+  TASK_ID:string (required);
+  /// The unit or asset tasked, by the ID the plan or scenario uses, and its NORAD catalog number
+  /// (0: none).
+  UNIT_OR_ASSET_ID:string;
+  NORAD_CAT_ID:uint;
+  START_TIME:string;
+  STOP_TIME:string;
+  /// The $MSR records that show the tasking meets the task (STANDARD "MSR", the CID of the
+  /// record). A reader refuses a reference whose STANDARD is not MSR.
+  RESULT_REFS:[XRCArtifact];
+  NOTE:string;
+}
+
+/// Tasking List
+table TLN {
+  /// Stable across revisions.
+  ID:string (required);
+  TITLE:string;
+  /// $PLN.ID the list is for, and the CID of the plan revision it was written against.
+  PLAN_ID:string (required);
+  PLAN_CID:string;
+  /// An exercise or planning case unless stated false.
+  NOTIONAL:bool = true;
+  /// When the list was prepared.
+  PREPARED_AT:string;
+  LINES:[TLNLine];
+}
+
+root_type TLN;
+file_identifier "$TLN";
