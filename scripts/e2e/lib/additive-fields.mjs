@@ -76,7 +76,7 @@ export async function checkAdditive(o) {
   const toBin = (schema, json) => flatc.generateBinary(schema, typeof json === 'string' ? json : JSON.stringify(json));
   const toJson = (schema, bin) => JSON.parse(flatc.generateJSON(schema, { path: `/${code}.bin`, data: bin }, { strictJson: true }).replace(NAN, '$1"NaN"'));
 
-  const known = new Set([...strip(now).matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:/gm)].map((m) => m[1]));
+  const known = new Set(Object.values(nowIn.files).flatMap((t) => [...strip(t).matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:/gm)].map((m) => m[1])));
   let keys = 0;
   const walk = (v) => {
     if (Array.isArray(v)) return v.forEach(walk);
