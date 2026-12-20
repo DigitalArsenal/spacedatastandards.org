@@ -16,6 +16,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../TMX/main_generated.h"
 #include "../XRC/main_generated.h"
 
+struct MSRProvider;
+struct MSRProviderBuilder;
+
 struct MSR;
 struct MSRBuilder;
 
@@ -60,6 +63,89 @@ inline const char *EnumNamemsrBasis(msrBasis e) {
   return EnumNamesmsrBasis()[index];
 }
 
+/// One member of the task's set that counted toward the condition in the block.
+struct MSRProvider FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSRProviderBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ID = 4,
+    VT_NORAD_CAT_ID = 6,
+    VT_SHARE = 8
+  };
+  /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+  /// NORAD number, or of a cataloged one.
+  const ::flatbuffers::String *ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ID);
+  }
+  /// NORAD catalog number. 0: the member has none.
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+  /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+  double SHARE() const {
+    return GetField<double>(VT_SHARE, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_ID) &&
+           verifier.VerifyString(ID()) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           VerifyField<double>(verifier, VT_SHARE, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSRProviderBuilder {
+  typedef MSRProvider Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ID(::flatbuffers::Offset<::flatbuffers::String> ID) {
+    fbb_.AddOffset(MSRProvider::VT_ID, ID);
+  }
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(MSRProvider::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  void add_SHARE(double SHARE) {
+    fbb_.AddElement<double>(MSRProvider::VT_SHARE, SHARE, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MSRProviderBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSRProvider> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSRProvider>(end);
+    fbb_.Required(o, MSRProvider::VT_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSRProvider> CreateMSRProvider(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ID = 0,
+    uint32_t NORAD_CAT_ID = 0,
+    double SHARE = std::numeric_limits<double>::quiet_NaN()) {
+  MSRProviderBuilder builder_(_fbb);
+  builder_.add_SHARE(SHARE);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_ID(ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSRProvider> CreateMSRProviderDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ID = nullptr,
+    uint32_t NORAD_CAT_ID = 0,
+    double SHARE = std::numeric_limits<double>::quiet_NaN()) {
+  auto ID__ = ID ? _fbb.CreateString(ID) : 0;
+  return CreateMSRProvider(
+      _fbb,
+      ID__,
+      NORAD_CAT_ID,
+      SHARE);
+}
+
 /// Measure Result
 struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRBuilder Builder;
@@ -72,7 +158,6 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_STOP_TIME = 14,
     VT_VALUE = 16,
     VT_LONGEST_GAP_S = 18,
-    VT_PROVIDER_NORAD_CAT_IDS = 20,
     VT_BASIS = 22,
     VT_METHOD_ID = 24,
     VT_IMPLEMENTATION_ID = 26,
@@ -81,7 +166,8 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_STEP_S = 32,
     VT_GRID_SPACING_KM = 34,
     VT_INPUTS = 36,
-    VT_COMPUTED_AT = 38
+    VT_COMPUTED_AT = 38,
+    VT_PROVIDERS = 40
   };
   /// $PLN.ID of the plan.
   const ::flatbuffers::String *PLAN_ID() const {
@@ -114,10 +200,6 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// the block's edges.
   double LONGEST_GAP_S() const {
     return GetField<double>(VT_LONGEST_GAP_S, std::numeric_limits<double>::quiet_NaN());
-  }
-  /// Members of the task's set that counted toward the condition at some time in the block.
-  const ::flatbuffers::Vector<uint32_t> *PROVIDER_NORAD_CAT_IDS() const {
-    return GetPointer<const ::flatbuffers::Vector<uint32_t> *>(VT_PROVIDER_NORAD_CAT_IDS);
   }
   msrBasis BASIS() const {
     return static_cast<msrBasis>(GetField<int8_t>(VT_BASIS, 0));
@@ -156,6 +238,12 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *COMPUTED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_COMPUTED_AT);
   }
+  /// Members of the task's set that counted toward the condition at some time in the block, listed by
+  /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  /// each its share of the met time.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>> *PROVIDERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>> *>(VT_PROVIDERS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -174,8 +262,6 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(STOP_TIME()) &&
            VerifyField<double>(verifier, VT_VALUE, 8) &&
            VerifyField<double>(verifier, VT_LONGEST_GAP_S, 8) &&
-           VerifyOffset(verifier, VT_PROVIDER_NORAD_CAT_IDS) &&
-           verifier.VerifyVector(PROVIDER_NORAD_CAT_IDS()) &&
            VerifyField<int8_t>(verifier, VT_BASIS, 1) &&
            VerifyOffset(verifier, VT_METHOD_ID) &&
            verifier.VerifyString(METHOD_ID()) &&
@@ -191,6 +277,9 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(INPUTS()) &&
            VerifyOffset(verifier, VT_COMPUTED_AT) &&
            verifier.VerifyString(COMPUTED_AT()) &&
+           VerifyOffset(verifier, VT_PROVIDERS) &&
+           verifier.VerifyVector(PROVIDERS()) &&
+           verifier.VerifyVectorOfTables(PROVIDERS()) &&
            verifier.EndTable();
   }
 };
@@ -223,9 +312,6 @@ struct MSRBuilder {
   void add_LONGEST_GAP_S(double LONGEST_GAP_S) {
     fbb_.AddElement<double>(MSR::VT_LONGEST_GAP_S, LONGEST_GAP_S, std::numeric_limits<double>::quiet_NaN());
   }
-  void add_PROVIDER_NORAD_CAT_IDS(::flatbuffers::Offset<::flatbuffers::Vector<uint32_t>> PROVIDER_NORAD_CAT_IDS) {
-    fbb_.AddOffset(MSR::VT_PROVIDER_NORAD_CAT_IDS, PROVIDER_NORAD_CAT_IDS);
-  }
   void add_BASIS(msrBasis BASIS) {
     fbb_.AddElement<int8_t>(MSR::VT_BASIS, static_cast<int8_t>(BASIS), 0);
   }
@@ -253,6 +339,9 @@ struct MSRBuilder {
   void add_COMPUTED_AT(::flatbuffers::Offset<::flatbuffers::String> COMPUTED_AT) {
     fbb_.AddOffset(MSR::VT_COMPUTED_AT, COMPUTED_AT);
   }
+  void add_PROVIDERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>>> PROVIDERS) {
+    fbb_.AddOffset(MSR::VT_PROVIDERS, PROVIDERS);
+  }
   explicit MSRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -276,7 +365,6 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     ::flatbuffers::Offset<::flatbuffers::String> STOP_TIME = 0,
     double VALUE = std::numeric_limits<double>::quiet_NaN(),
     double LONGEST_GAP_S = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint32_t>> PROVIDER_NORAD_CAT_IDS = 0,
     msrBasis BASIS = msrBasis_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::String> METHOD_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> IMPLEMENTATION_ID = 0,
@@ -285,18 +373,19 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     double STEP_S = std::numeric_limits<double>::quiet_NaN(),
     double GRID_SPACING_KM = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XRCArtifact>>> INPUTS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> COMPUTED_AT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> COMPUTED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRProvider>>> PROVIDERS = 0) {
   MSRBuilder builder_(_fbb);
   builder_.add_GRID_SPACING_KM(GRID_SPACING_KM);
   builder_.add_STEP_S(STEP_S);
   builder_.add_LONGEST_GAP_S(LONGEST_GAP_S);
   builder_.add_VALUE(VALUE);
+  builder_.add_PROVIDERS(PROVIDERS);
   builder_.add_COMPUTED_AT(COMPUTED_AT);
   builder_.add_INPUTS(INPUTS);
   builder_.add_IMPLEMENTATION_VERSION(IMPLEMENTATION_VERSION);
   builder_.add_IMPLEMENTATION_ID(IMPLEMENTATION_ID);
   builder_.add_METHOD_ID(METHOD_ID);
-  builder_.add_PROVIDER_NORAD_CAT_IDS(PROVIDER_NORAD_CAT_IDS);
   builder_.add_STOP_TIME(STOP_TIME);
   builder_.add_START_TIME(START_TIME);
   builder_.add_DEGRADATION_IDS(DEGRADATION_IDS);
@@ -318,7 +407,6 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     const char *STOP_TIME = nullptr,
     double VALUE = std::numeric_limits<double>::quiet_NaN(),
     double LONGEST_GAP_S = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<uint32_t> *PROVIDER_NORAD_CAT_IDS = nullptr,
     msrBasis BASIS = msrBasis_UNSPECIFIED,
     const char *METHOD_ID = nullptr,
     const char *IMPLEMENTATION_ID = nullptr,
@@ -327,19 +415,20 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     double STEP_S = std::numeric_limits<double>::quiet_NaN(),
     double GRID_SPACING_KM = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<XRCArtifact>> *INPUTS = nullptr,
-    const char *COMPUTED_AT = nullptr) {
+    const char *COMPUTED_AT = nullptr,
+    const std::vector<::flatbuffers::Offset<MSRProvider>> *PROVIDERS = nullptr) {
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
   auto VARIANT_ID__ = VARIANT_ID ? _fbb.CreateString(VARIANT_ID) : 0;
   auto DEGRADATION_IDS__ = DEGRADATION_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*DEGRADATION_IDS) : 0;
   auto START_TIME__ = START_TIME ? _fbb.CreateString(START_TIME) : 0;
   auto STOP_TIME__ = STOP_TIME ? _fbb.CreateString(STOP_TIME) : 0;
-  auto PROVIDER_NORAD_CAT_IDS__ = PROVIDER_NORAD_CAT_IDS ? _fbb.CreateVector<uint32_t>(*PROVIDER_NORAD_CAT_IDS) : 0;
   auto METHOD_ID__ = METHOD_ID ? _fbb.CreateString(METHOD_ID) : 0;
   auto IMPLEMENTATION_ID__ = IMPLEMENTATION_ID ? _fbb.CreateString(IMPLEMENTATION_ID) : 0;
   auto IMPLEMENTATION_VERSION__ = IMPLEMENTATION_VERSION ? _fbb.CreateString(IMPLEMENTATION_VERSION) : 0;
   auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XRCArtifact>>(*INPUTS) : 0;
   auto COMPUTED_AT__ = COMPUTED_AT ? _fbb.CreateString(COMPUTED_AT) : 0;
+  auto PROVIDERS__ = PROVIDERS ? _fbb.CreateVector<::flatbuffers::Offset<MSRProvider>>(*PROVIDERS) : 0;
   return CreateMSR(
       _fbb,
       PLAN_ID__,
@@ -350,7 +439,6 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       STOP_TIME__,
       VALUE,
       LONGEST_GAP_S,
-      PROVIDER_NORAD_CAT_IDS__,
       BASIS,
       METHOD_ID__,
       IMPLEMENTATION_ID__,
@@ -359,7 +447,8 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       STEP_S,
       GRID_SPACING_KM,
       INPUTS__,
-      COMPUTED_AT__);
+      COMPUTED_AT__,
+      PROVIDERS__);
 }
 
 inline const MSR *GetMSR(const void *buf) {

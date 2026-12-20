@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One E2E for the planning records $PLN (space plan) and $MSR (measure result), DigitalArsenal/spacedatanetwork-stack#3195
 // for the planning mode (#3194, JP 3-14 Chapter IV):
-//   a. the IDL against the 1.350.0 release (40ce5bb62c3): nothing existing changed, $REC only appended its two wide
+//   a. the IDL against the 1.350.0 release (40ce5bb62c3), 1.353.0 for $MSR PROVIDERS: nothing existing changed, $REC only appended its two wide
 //      ordinals (MSR 338, PLN 339); the new schemas follow the naming rules (code-prefixed tables, UPPER_SNAKE fields,
 //      enums starting UNSPECIFIED = 0, no MIN/MAX, no enum shadowing a field, unknown doubles NaN) and reuse
 //      GJNGeometry (AREA), tmxPropagatorKind (PROPAGATOR) and XRCArtifact (INPUTS) instead of copies of them;
@@ -13,6 +13,10 @@
 //   c. flatc JSON: every key is the IDL's UPPER_SNAKE field name, and JSON -> binary gives back the same records;
 //   d. across releases: the 1.350.0 bindings read a $REC carrying the new wide records beside a released record;
 //   e. fbjson defines every field.
+// 1.350.1 (DigitalArsenal/spacedatanetwork-stack#3222): $MSR names its providers with PROVIDERS, a list of MSRProvider
+// (ID, NORAD_CAT_ID, SHARE); PROVIDER_NORAD_CAT_IDS is deprecated in place. Part a checks that change against 1.353.0 (the
+// last release before it) and part d reads the new bytes with the 1.353.0 $MSR bindings; the plan and the other
+// standards are checked as before.
 // The plan and results are wire-test values for a notional setting, not computed figures; the NORAD numbers are in
 // the 80000s, which no cataloged object uses.
 import assert from 'node:assert/strict';
@@ -28,6 +32,7 @@ import { closure, cppCopySource, goCopySource, kindOf, parseIdl, populate } from
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const schemaRoot = path.join(root, 'schema');
 const RELEASE = '40ce5bb62c3'; // 1.350.0, the last release before these standards
+const PRIOR = '802c1a6395c'; // 1.353.0, the last release before $MSR PROVIDERS
 const WIDE = { MSR: 338, PLN: 339 };
 const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'] };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-plan-measure-e2e-'));
@@ -52,23 +57,42 @@ try {
   // ---- a. The IDL.
   const before = path.join(tmp, 'before');
   fs.mkdirSync(before);
-  run('sh', ['-c', `git -C "${root}" archive ${RELEASE} schema lib/js/BUS lib/js/REC | tar -x -C "${before}"`]);
+  run('sh', ['-c', `git -C "${root}" archive ${RELEASE} lib/js/BUS lib/js/REC | tar -x -C "${before}"`]);
+  const prior = path.join(tmp, 'prior');
+  fs.mkdirSync(prior);
+  run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/MSR | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
-  const release = fs.readdirSync(path.join(before, 'schema'));
+  const added = ['MSR', 'PLN'];
+  const dirs = fs.readdirSync(schemaRoot).sort();
+  assert.deepEqual(dirs, fs.readdirSync(path.join(prior, 'schema')).sort(), 'no standard added or removed since 1.353.0');
   let unchanged = 0;
-  for (const dir of release.filter((d) => d !== 'REC')) {
-    assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(before, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
+  for (const dir of dirs.filter((d) => d !== 'MSR')) {
+    assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
-  const added = fs.readdirSync(schemaRoot).filter((d) => !release.includes(d)).sort();
-  assert.deepEqual(added, ['MSR', 'PLN'], 'exactly two new standards');
-  const recNow = parseIdl(schemaRoot, 'REC'), recWas = parseIdl(path.join(before, 'schema'), 'REC');
-  assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
+  const recNow = parseIdl(schemaRoot, 'REC');
   const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
-  assert.deepEqual(wide(recNow).slice(0, wide(recWas).length), wide(recWas), 'wide ordinals: the released ones are untouched');
-  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['MSR=338', 'PLN=339'], 'wide ordinals: the two appended, last');
+  assert.ok(wide(recNow).includes('MSR=338') && wide(recNow).includes('PLN=339'), 'wide ordinals: MSR 338 and PLN 339');
   const ordinals = JSON.parse(fs.readFileSync(path.join(schemaRoot, 'REC/RECORDTYPE_ORDINALS.json'), 'utf8')).extended_ordinals;
   for (const [code, n] of Object.entries(WIDE)) assert.equal(ordinals[code], n, `the ordinal contract records ${code}`);
+
+  // The $MSR change against 1.353.0: only append and deprecate in place.
+  const declaredOf = (file, table) => {
+    const body = fs.readFileSync(file, 'utf8').replace(/\/\/[^\n]*/g, '').match(new RegExp(`\\btable\\s+${table}\\s*\\{([^}]*)\\}`))?.[1];
+    assert.ok(body, `${file} declares ${table}`);
+    return body.split(';').map((f) => f.trim()).filter(Boolean).map((f) => {
+      const m = f.match(/^(\w+)\s*:\s*(\[?\w+\]?)\s*(?:=\s*([^()]+?))?\s*(?:\(([^)]*)\))?$/s);
+      assert.ok(m, `cannot parse ${table} field "${f}"`);
+      return { name: m[1], type: m[2], def: m[3] ?? null, attrs: m[4] ?? '' };
+    });
+  };
+  const msrWas = declaredOf(path.join(prior, 'schema/MSR/main.fbs'), 'MSR'), msrNow = declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSR');
+  assert.deepEqual(msrNow, [...msrWas.map((f) => (f.name === 'PROVIDER_NORAD_CAT_IDS' ? { ...f, attrs: 'deprecated' } : f)), { name: 'PROVIDERS', type: '[MSRProvider]', def: null, attrs: '' }],
+    '$MSR: every slot unchanged, PROVIDER_NORAD_CAT_IDS deprecated in place, PROVIDERS appended last');
+  assert.deepEqual(msrNow.find((f) => f.name === 'PROVIDER_NORAD_CAT_IDS'), { name: 'PROVIDER_NORAD_CAT_IDS', type: '[uint]', def: null, attrs: 'deprecated' }, 'the retired slot keeps its type');
+  assert.deepEqual(declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSRProvider'), [
+    { name: 'ID', type: 'string', def: null, attrs: 'required' }, { name: 'NORAD_CAT_ID', type: 'uint', def: null, attrs: '' }, { name: 'SHARE', type: 'double', def: 'nan', attrs: '' },
+  ], 'MSRProvider: ID (required), NORAD_CAT_ID, SHARE (unknown is NaN)');
 
   const models = {};
   for (const code of added) {
@@ -204,13 +228,17 @@ try {
   const computed = { BASIS: R.msrBasis.COMPUTED, METHOD_ID: 'percent_time_in_view', IMPLEMENTATION_ID: 'org.sdn.analysis.access', IMPLEMENTATION_VERSION: '0.0.0-e2e',
     PROPAGATOR: R.tmxPropagatorKind.SGP4, STEP_S: 30, INPUTS: inputs, COMPUTED_AT: '2026-12-20T05:01:00Z' };
   const result = (o) => T(R.MSRT, { PLAN_ID: 'tide-watch', TASK_ID: 'satcom-wgs', ...o });
+  const provider = (ID, NORAD_CAT_ID, SHARE) => T(R.MSRProviderT, { ID, NORAD_CAT_ID, SHARE });
   const block = (n) => ({ START_TIME: hours(24 * (n - 1)), STOP_TIME: hours(24 * n) });
   const results = [
-    ['r1', result({ ...block(1), ...computed, VALUE: 100, LONGEST_GAP_S: 0, PROVIDER_NORAD_CAT_IDS: [81001, 81002, 81003] })],
-    ['r2', result({ ...block(2), ...computed, VALUE: 100, LONGEST_GAP_S: 0, PROVIDER_NORAD_CAT_IDS: [81001, 81003] })],
-    ['r3', result({ ...block(3), ...computed, VALUE: 97.5, LONGEST_GAP_S: 2160, PROVIDER_NORAD_CAT_IDS: [81001, 81003] })],
-    ['r4', result({ ...block(1), ...computed, DEGRADATION_IDS: ['loss-wgs-high'], VALUE: 81.25, LONGEST_GAP_S: 16200, PROVIDER_NORAD_CAT_IDS: [81001, 81002] })],
+    ['r1', result({ ...block(1), ...computed, VALUE: 100, LONGEST_GAP_S: 0, PROVIDERS: [provider('wgs-81003', 81003, 0.5), provider('wgs-81001', 81001, 0.375), provider('wgs-81002', 81002, 0.125)] })],
+    ['r2', result({ ...block(2), ...computed, VALUE: 100, LONGEST_GAP_S: 0, PROVIDERS: [provider('wgs-81003', 81003, 0.625), provider('wgs-81001', 81001, 0.5)] })],
+    ['r3', result({ ...block(3), ...computed, VALUE: 97.5, LONGEST_GAP_S: 2160, PROVIDERS: [provider('wgs-81003', 81003, 0.75), provider('wgs-81001', 81001, 0.25)] })],
+    ['r4', result({ ...block(1), ...computed, DEGRADATION_IDS: ['loss-wgs-high'], VALUE: 81.25, LONGEST_GAP_S: 16200, PROVIDERS: [provider('wgs-81001', 81001, 0.75), provider('wgs-81002', 81002, 0.25)] })],
     ['r5', result({ ...block(1), TASK_ID: 'pnt-gps', VARIANT_ID: 'coa-a', BASIS: R.msrBasis.REASONED, VALUE: 100, INPUTS: [inputs[0]], COMPUTED_AT: '2026-12-20T05:02:00Z' })],
+    // Owned satellites of a new Walker have no NORAD number: they are named by the ID the run used.
+    ['r7', result({ ...block(1), ...computed, VARIANT_ID: 'coa-a', VALUE: 100, LONGEST_GAP_S: 0,
+      PROVIDERS: [provider('walker-03', 0, 0.5), provider('walker-07', 0, 0.3125), provider('wgs-81003', 81003, 0.1875)] })],
     ['r6', result({ ...block(2), VARIANT_ID: 'coa-b', DEGRADATION_IDS: ['loss-wgs-high'], BASIS: R.msrBasis.ASSUMED, VALUE: 90, INPUTS: [inputs[0]] })],
   ];
   const plnBack = wire('PLN', [['plan', plan], ['populated', populatedOf('PLN')]]);
@@ -240,7 +268,24 @@ try {
     if (r.BASIS !== R.msrBasis.COMPUTED) assert.ok(r.PROPAGATOR === R.tmxPropagatorKind.UNSPECIFIED && Number.isNaN(r.STEP_S), `${name}: a value that is not computed states no propagator or step`);
     bases.add(r.BASIS);
   }
-  assert.deepEqual([...bases].sort(), [R.msrBasis.COMPUTED, R.msrBasis.REASONED, R.msrBasis.ASSUMED].sort(), 'the six results cover every basis');
+  // Providers: each has an ID, a share in [0, 1], listed highest share first; the Walker members have no NORAD number and still read by ID.
+  let providers = 0;
+  for (const [name, o] of results) {
+    const list = msrBack[name].go.PROVIDERS;
+    assert.equal(list.length, o.PROVIDERS.length, `${name}: providers survive C++ and Go`);
+    list.forEach((x, i) => {
+      assert.ok(x.ID.length > 0 && x.SHARE >= 0 && x.SHARE <= 1, `${name}: provider ${x.ID} has an ID and a share in [0, 1]`);
+      if (i) assert.ok(list[i - 1].SHARE >= x.SHARE, `${name}: providers are listed by share, highest first`);
+      providers += 1;
+    });
+  }
+  const walker = msrBack.r7.go.PROVIDERS;
+  assert.deepEqual(walker.map((x) => [x.ID, x.NORAD_CAT_ID, x.SHARE]), [['walker-03', 0, 0.5], ['walker-07', 0, 0.3125], ['wgs-81003', 81003, 0.1875]], 'owned providers read by ID and share; 0 is no NORAD number');
+  const noShare = decode('MSR', encode('MSR', T(R.MSRT, { PLAN_ID: 'p', TASK_ID: 't', PROVIDERS: [T(R.MSRProviderT, { ID: 'x' })] }))).PROVIDERS[0];
+  assert.ok(Number.isNaN(noShare.SHARE), 'a provider that states no share reads NaN, never zero');
+  assert.equal(decode('MSR', encode('MSR', T(R.MSRT, { PLAN_ID: 'p', TASK_ID: 't', PROVIDERS: [provider('x', 0, 0)] }))).PROVIDERS[0].SHARE, 0, 'a share of zero is data');
+  assert.equal(R.MSR.prototype.PROVIDER_NORAD_CAT_IDS, undefined, 'the deprecated slot has no accessor');
+  assert.deepEqual([...bases].sort(), [R.msrBasis.COMPUTED, R.msrBasis.REASONED, R.msrBasis.ASSUMED].sort(), 'the results cover every basis');
   assert.deepEqual(new Set(results.map(([n]) => msrBack[n].go.VARIANT_ID ?? '')), new Set(['', 'coa-a', 'coa-b']), 'the plan itself and both variants are measured');
   // Unset reads as stated in the IDL: a plan is notional, a value unknown, a basis unstated.
   const b = new fb.Builder(64);
@@ -304,10 +349,18 @@ try {
   const viaOld = read(Old, 'REC', wrote(New, 'REC', rec));
   assert.deepStrictEqual(plain(viaOld.RECORDS.map((r) => [r.standard, r.value_type, r.EXTENDED_TYPE])),
     [['BUS', Old.REC.RecordType.BUS, 0], ['PLN', 0, 339], ...results.map(() => ['MSR', 0, 338])], '1.350.0 reads each record\'s standard and ordinal');
-  assert.deepStrictEqual(plain(viaOld.RECORDS[0].value), plain(bus), '1.350.0 reads the released record beside them');
+  assert.deepStrictEqual([viaOld.RECORDS[0].value.ID, viaOld.RECORDS[0].value.NAME], [bus.ID, bus.NAME], '1.350.0 reads the released record beside them (it predates later $BUS fields)');
   assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[1].EXTENDED_VALUE), planBytes), 0, '1.350.0 carries the $PLN bytes unchanged');
   assert.deepStrictEqual(decode('PLN', Buffer.from(viaOld.RECORDS[1].EXTENDED_VALUE)), plan, 'and this release reads them back as the same plan');
   results.forEach(([n], i) => assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[2 + i].EXTENDED_VALUE), msrBack[n].js), 0, `1.350.0 carries ${n} unchanged`));
+
+  // The 1.353.0 $MSR bindings read the new bytes: every value is intact, and they see no providers (they never knew PROVIDERS).
+  const PriorMSR = await import(pathToFileURL(path.join(prior, 'lib/js/MSR/main.js')));
+  for (const [n, o] of results) {
+    const old = PriorMSR.MSR.getRootAsMSR(new fb.ByteBuffer(new Uint8Array(msrBack[n].js))).unpack();
+    assert.deepStrictEqual([old.PLAN_ID, old.TASK_ID, old.VALUE, old.BASIS, old.INPUTS.length], [o.PLAN_ID, o.TASK_ID, o.VALUE, o.BASIS, o.INPUTS.length], `1.353.0 reads ${n}'s value and inputs`);
+    assert.equal(old.PROVIDER_NORAD_CAT_IDS.length, 0, `1.353.0 sees no NORAD list in ${n}`);
+  }
 
   // ---- e. fbjson.
   for (const code of added) {
@@ -316,8 +369,8 @@ try {
   }
 
   const versions = added.map((c) => `$${c} ${fs.readFileSync(path.join(schemaRoot, c, 'main.fbs'), 'utf8').match(/^\/\/ Version: (\S+)$/m)[1]}`).join(', ');
-  console.log(`PASS: ${versions} added (wide ordinals MSR 338, PLN 339), ${unchanged} released standards byte-identical, $REC appended only; `
-    + 'a notional plan (3 phases x 2 levels, 2 tasks, 2 variants, 1 degraded case, 1 decision point) and 6 results (computed, reasoned, assumed; '
+  console.log(`PASS: ${versions} added (wide ordinals MSR 338, PLN 339), ${unchanged} standards byte-identical to 1.353.0, $MSR appended and deprecated in place only, ${providers} providers with ids and shares (owned ones without a NORAD number); `
+    + 'a notional plan (3 phases x 2 levels, 2 tasks, 2 variants, 1 degraded case, 1 decision point) and 7 results (computed, reasoned, assumed; '
     + 'plan, both variants, degraded) plus fully populated $PLN and $MSR are byte-equal JS -> C++ -> Go -> JS, every reference resolves and every '
     + `result cites the plan's CID; unset reads notional, NaN, UNSPECIFIED; dropped DEGRADATION_IDS (C++) and MOP_MASK_DEG (Go) caught; ${keys} JSON keys `
     + 'are IDL field names and JSON -> binary round-trips; 1.350.0 bindings read a $REC carrying the new wide records; fbjson defines every field');

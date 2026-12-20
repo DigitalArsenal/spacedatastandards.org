@@ -112,6 +112,205 @@ impl<'a> ::flatbuffers::Verifiable for msrBasis {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for msrBasis {}
 
+pub enum MSRProviderOffset {}
+
+/// One member of the task's set that counted toward the condition in the block.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSRProvider<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSRProvider<'a> {
+    type Inner = MSRProvider<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSRProvider<'a> {
+    pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SHARE: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSRProvider { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSRProviderArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSRProvider<'bldr>> {
+        let mut builder = MSRProviderBuilder::new(_fbb);
+        builder.add_SHARE(args.SHARE);
+        builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSRProviderT {
+        let ID = {
+            let x = self.ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let NORAD_CAT_ID = self.NORAD_CAT_ID();
+        let SHARE = self.SHARE();
+        MSRProviderT {
+            ID,
+            NORAD_CAT_ID,
+            SHARE,
+        }
+    }
+
+    /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+    /// NORAD number, or of a cataloged one.
+    #[inline]
+    pub fn ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSRProvider::VT_ID, None).unwrap()}
+    }
+
+    /// NORAD catalog number. 0: the member has none.
+    #[inline]
+    pub fn NORAD_CAT_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MSRProvider::VT_NORAD_CAT_ID, Some(0)).unwrap()}
+    }
+
+    /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+    /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+    #[inline]
+    pub fn SHARE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSRProvider::VT_SHARE, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSRProvider<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ID", Self::VT_ID, true)?
+            .visit_field::<u32>("NORAD_CAT_ID", Self::VT_NORAD_CAT_ID, false)?
+            .visit_field::<f64>("SHARE", Self::VT_SHARE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSRProviderArgs<'a> {
+    pub ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NORAD_CAT_ID: u32,
+    pub SHARE: f64,
+}
+
+impl<'a> Default for MSRProviderArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSRProviderArgs {
+            ID: None, // required field
+            NORAD_CAT_ID: 0,
+            SHARE: f64::NAN,
+        }
+    }
+}
+
+pub struct MSRProviderBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRProviderBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ID(&mut self, ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSRProvider::VT_ID, ID);
+    }
+
+    #[inline]
+    pub fn add_NORAD_CAT_ID(&mut self, NORAD_CAT_ID: u32) {
+        self.fbb_.push_slot::<u32>(MSRProvider::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_SHARE(&mut self, SHARE: f64) {
+        self.fbb_.push_slot::<f64>(MSRProvider::VT_SHARE, SHARE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRProviderBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSRProviderBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSRProvider<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, MSRProvider::VT_ID,"ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSRProvider<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSRProvider");
+        ds.field("ID", &self.ID());
+        ds.field("NORAD_CAT_ID", &self.NORAD_CAT_ID());
+        ds.field("SHARE", &self.SHARE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSRProviderT {
+    pub ID: alloc::string::String,
+    pub NORAD_CAT_ID: u32,
+    pub SHARE: f64,
+}
+
+impl Default for MSRProviderT {
+    fn default() -> Self {
+        Self {
+            ID: alloc::string::ToString::to_string(""),
+            NORAD_CAT_ID: 0,
+            SHARE: f64::NAN,
+        }
+    }
+}
+
+impl MSRProviderT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSRProvider<'b>> {
+        let ID = Some({
+            let x = &self.ID;
+            _fbb.create_string(x)
+        });
+        let NORAD_CAT_ID = self.NORAD_CAT_ID;
+        let SHARE = self.SHARE;
+        MSRProvider::create(_fbb, &MSRProviderArgs{
+            ID,
+            NORAD_CAT_ID,
+            SHARE,
+        })
+    }
+}
+
 pub enum MSROffset {}
 
 /// Measure Result
@@ -138,7 +337,6 @@ impl<'a> MSR<'a> {
     pub const VT_STOP_TIME: ::flatbuffers::VOffsetT = 14;
     pub const VT_VALUE: ::flatbuffers::VOffsetT = 16;
     pub const VT_LONGEST_GAP_S: ::flatbuffers::VOffsetT = 18;
-    pub const VT_PROVIDER_NORAD_CAT_IDS: ::flatbuffers::VOffsetT = 20;
     pub const VT_BASIS: ::flatbuffers::VOffsetT = 22;
     pub const VT_METHOD_ID: ::flatbuffers::VOffsetT = 24;
     pub const VT_IMPLEMENTATION_ID: ::flatbuffers::VOffsetT = 26;
@@ -148,6 +346,7 @@ impl<'a> MSR<'a> {
     pub const VT_GRID_SPACING_KM: ::flatbuffers::VOffsetT = 34;
     pub const VT_INPUTS: ::flatbuffers::VOffsetT = 36;
     pub const VT_COMPUTED_AT: ::flatbuffers::VOffsetT = 38;
+    pub const VT_PROVIDERS: ::flatbuffers::VOffsetT = 40;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -164,12 +363,12 @@ impl<'a> MSR<'a> {
         builder.add_STEP_S(args.STEP_S);
         builder.add_LONGEST_GAP_S(args.LONGEST_GAP_S);
         builder.add_VALUE(args.VALUE);
+        if let Some(x) = args.PROVIDERS { builder.add_PROVIDERS(x); }
         if let Some(x) = args.COMPUTED_AT { builder.add_COMPUTED_AT(x); }
         if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
         if let Some(x) = args.IMPLEMENTATION_VERSION { builder.add_IMPLEMENTATION_VERSION(x); }
         if let Some(x) = args.IMPLEMENTATION_ID { builder.add_IMPLEMENTATION_ID(x); }
         if let Some(x) = args.METHOD_ID { builder.add_METHOD_ID(x); }
-        if let Some(x) = args.PROVIDER_NORAD_CAT_IDS { builder.add_PROVIDER_NORAD_CAT_IDS(x); }
         if let Some(x) = args.STOP_TIME { builder.add_STOP_TIME(x); }
         if let Some(x) = args.START_TIME { builder.add_START_TIME(x); }
         if let Some(x) = args.DEGRADATION_IDS { builder.add_DEGRADATION_IDS(x); }
@@ -204,9 +403,6 @@ impl<'a> MSR<'a> {
         });
         let VALUE = self.VALUE();
         let LONGEST_GAP_S = self.LONGEST_GAP_S();
-        let PROVIDER_NORAD_CAT_IDS = self.PROVIDER_NORAD_CAT_IDS().map(|x| {
-            x.into_iter().collect()
-        });
         let BASIS = self.BASIS();
         let METHOD_ID = self.METHOD_ID().map(|x| {
             alloc::string::ToString::to_string(x)
@@ -226,6 +422,9 @@ impl<'a> MSR<'a> {
         let COMPUTED_AT = self.COMPUTED_AT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PROVIDERS = self.PROVIDERS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         MSRT {
             PLAN_ID,
             TASK_ID,
@@ -235,7 +434,6 @@ impl<'a> MSR<'a> {
             STOP_TIME,
             VALUE,
             LONGEST_GAP_S,
-            PROVIDER_NORAD_CAT_IDS,
             BASIS,
             METHOD_ID,
             IMPLEMENTATION_ID,
@@ -245,6 +443,7 @@ impl<'a> MSR<'a> {
             GRID_SPACING_KM,
             INPUTS,
             COMPUTED_AT,
+            PROVIDERS,
         }
     }
 
@@ -318,15 +517,6 @@ impl<'a> MSR<'a> {
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(MSR::VT_LONGEST_GAP_S, Some(f64::NAN)).unwrap()}
-    }
-
-    /// Members of the task's set that counted toward the condition at some time in the block.
-    #[inline]
-    pub fn PROVIDER_NORAD_CAT_IDS(&self) -> Option<::flatbuffers::Vector<'a, u32>> {
-        // Safety:
-        // Created from valid Table for this object
-        // which contains a valid value in this slot
-        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u32>>>(MSR::VT_PROVIDER_NORAD_CAT_IDS, None)}
     }
 
     #[inline]
@@ -410,6 +600,17 @@ impl<'a> MSR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSR::VT_COMPUTED_AT, None)}
     }
+
+    /// Members of the task's set that counted toward the condition at some time in the block, listed by
+    /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+    /// each its share of the met time.
+    #[inline]
+    pub fn PROVIDERS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRProvider<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRProvider>>>>(MSR::VT_PROVIDERS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSR<'_> {
@@ -426,7 +627,6 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STOP_TIME", Self::VT_STOP_TIME, false)?
             .visit_field::<f64>("VALUE", Self::VT_VALUE, false)?
             .visit_field::<f64>("LONGEST_GAP_S", Self::VT_LONGEST_GAP_S, false)?
-            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u32>>>("PROVIDER_NORAD_CAT_IDS", Self::VT_PROVIDER_NORAD_CAT_IDS, false)?
             .visit_field::<msrBasis>("BASIS", Self::VT_BASIS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("METHOD_ID", Self::VT_METHOD_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMPLEMENTATION_ID", Self::VT_IMPLEMENTATION_ID, false)?
@@ -436,6 +636,7 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<f64>("GRID_SPACING_KM", Self::VT_GRID_SPACING_KM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XRCArtifact>>>>("INPUTS", Self::VT_INPUTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COMPUTED_AT", Self::VT_COMPUTED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSRProvider>>>>("PROVIDERS", Self::VT_PROVIDERS, false)?
             .finish();
         Ok(())
     }
@@ -450,7 +651,6 @@ pub struct MSRArgs<'a> {
     pub STOP_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub VALUE: f64,
     pub LONGEST_GAP_S: f64,
-    pub PROVIDER_NORAD_CAT_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u32>>>,
     pub BASIS: msrBasis,
     pub METHOD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub IMPLEMENTATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
@@ -460,6 +660,7 @@ pub struct MSRArgs<'a> {
     pub GRID_SPACING_KM: f64,
     pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XRCArtifact<'a>>>>>,
     pub COMPUTED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVIDERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRProvider<'a>>>>>,
 }
 
 impl<'a> Default for MSRArgs<'a> {
@@ -474,7 +675,6 @@ impl<'a> Default for MSRArgs<'a> {
             STOP_TIME: None,
             VALUE: f64::NAN,
             LONGEST_GAP_S: f64::NAN,
-            PROVIDER_NORAD_CAT_IDS: None,
             BASIS: msrBasis::UNSPECIFIED,
             METHOD_ID: None,
             IMPLEMENTATION_ID: None,
@@ -484,6 +684,7 @@ impl<'a> Default for MSRArgs<'a> {
             GRID_SPACING_KM: f64::NAN,
             INPUTS: None,
             COMPUTED_AT: None,
+            PROVIDERS: None,
         }
     }
 }
@@ -535,11 +736,6 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
-    pub fn add_PROVIDER_NORAD_CAT_IDS(&mut self, PROVIDER_NORAD_CAT_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u32>>) {
-        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_PROVIDER_NORAD_CAT_IDS, PROVIDER_NORAD_CAT_IDS);
-    }
-
-    #[inline]
     pub fn add_BASIS(&mut self, BASIS: msrBasis) {
         self.fbb_.push_slot::<msrBasis>(MSR::VT_BASIS, BASIS, msrBasis::UNSPECIFIED);
     }
@@ -585,6 +781,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PROVIDERS(&mut self, PROVIDERS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MSRProvider<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_PROVIDERS, PROVIDERS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSRBuilder {
@@ -613,7 +814,6 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("STOP_TIME", &self.STOP_TIME());
         ds.field("VALUE", &self.VALUE());
         ds.field("LONGEST_GAP_S", &self.LONGEST_GAP_S());
-        ds.field("PROVIDER_NORAD_CAT_IDS", &self.PROVIDER_NORAD_CAT_IDS());
         ds.field("BASIS", &self.BASIS());
         ds.field("METHOD_ID", &self.METHOD_ID());
         ds.field("IMPLEMENTATION_ID", &self.IMPLEMENTATION_ID());
@@ -623,6 +823,7 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("GRID_SPACING_KM", &self.GRID_SPACING_KM());
         ds.field("INPUTS", &self.INPUTS());
         ds.field("COMPUTED_AT", &self.COMPUTED_AT());
+        ds.field("PROVIDERS", &self.PROVIDERS());
         ds.finish()
     }
 }
@@ -638,7 +839,6 @@ pub struct MSRT {
     pub STOP_TIME: Option<alloc::string::String>,
     pub VALUE: f64,
     pub LONGEST_GAP_S: f64,
-    pub PROVIDER_NORAD_CAT_IDS: Option<alloc::vec::Vec<u32>>,
     pub BASIS: msrBasis,
     pub METHOD_ID: Option<alloc::string::String>,
     pub IMPLEMENTATION_ID: Option<alloc::string::String>,
@@ -648,6 +848,7 @@ pub struct MSRT {
     pub GRID_SPACING_KM: f64,
     pub INPUTS: Option<alloc::vec::Vec<XRCArtifactT>>,
     pub COMPUTED_AT: Option<alloc::string::String>,
+    pub PROVIDERS: Option<alloc::vec::Vec<MSRProviderT>>,
 }
 
 impl Default for MSRT {
@@ -661,7 +862,6 @@ impl Default for MSRT {
             STOP_TIME: None,
             VALUE: f64::NAN,
             LONGEST_GAP_S: f64::NAN,
-            PROVIDER_NORAD_CAT_IDS: None,
             BASIS: msrBasis::UNSPECIFIED,
             METHOD_ID: None,
             IMPLEMENTATION_ID: None,
@@ -671,6 +871,7 @@ impl Default for MSRT {
             GRID_SPACING_KM: f64::NAN,
             INPUTS: None,
             COMPUTED_AT: None,
+            PROVIDERS: None,
         }
     }
 }
@@ -702,9 +903,6 @@ impl MSRT {
         });
         let VALUE = self.VALUE;
         let LONGEST_GAP_S = self.LONGEST_GAP_S;
-        let PROVIDER_NORAD_CAT_IDS = self.PROVIDER_NORAD_CAT_IDS.as_ref().map(|x|{
-            _fbb.create_vector(x)
-        });
         let BASIS = self.BASIS;
         let METHOD_ID = self.METHOD_ID.as_ref().map(|x|{
             _fbb.create_string(x)
@@ -724,6 +922,9 @@ impl MSRT {
         let COMPUTED_AT = self.COMPUTED_AT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PROVIDERS = self.PROVIDERS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         MSR::create(_fbb, &MSRArgs{
             PLAN_ID,
             TASK_ID,
@@ -733,7 +934,6 @@ impl MSRT {
             STOP_TIME,
             VALUE,
             LONGEST_GAP_S,
-            PROVIDER_NORAD_CAT_IDS,
             BASIS,
             METHOD_ID,
             IMPLEMENTATION_ID,
@@ -743,6 +943,7 @@ impl MSRT {
             GRID_SPACING_KM,
             INPUTS,
             COMPUTED_AT,
+            PROVIDERS,
         })
     }
 }

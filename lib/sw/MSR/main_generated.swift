@@ -27,6 +27,60 @@ public enum msrBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  One member of the task's set that counted toward the condition in the block.
+public struct MSRProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSRProvider.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ID: VOffset = 4
+    static let NORAD_CAT_ID: VOffset = 6
+    static let SHARE: VOffset = 8
+  }
+
+  ///  The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+  ///  NORAD number, or of a cataloged one.
+  public var ID: String! { let o = _accessor.offset(VT.ID); return _accessor.string(at: o) }
+  public var IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ID) }
+  ///  NORAD catalog number. 0: the member has none.
+  public var NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+  ///  task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+  public var SHARE: Double { let o = _accessor.offset(VT.SHARE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMSRProvider(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
+  public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
+  public static func add(SHARE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHARE, def: .nan, at: VT.SHARE) }
+  public static func endMSRProvider(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createMSRProvider(
+    _ fbb: inout FlatBufferBuilder,
+    IDOffset ID: Offset,
+    NORAD_CAT_ID: UInt32 = 0,
+    SHARE: Double = .nan
+  ) -> Offset {
+    let __start = MSRProvider.startMSRProvider(&fbb)
+    MSRProvider.add(ID: ID, &fbb)
+    MSRProvider.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
+    MSRProvider.add(SHARE: SHARE, &fbb)
+    return MSRProvider.endMSRProvider(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ID, fieldName: "ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NORAD_CAT_ID, fieldName: "NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SHARE, fieldName: "SHARE", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Measure Result
 public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -48,7 +102,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let STOP_TIME: VOffset = 14
     static let VALUE: VOffset = 16
     static let LONGEST_GAP_S: VOffset = 18
-    static let PROVIDER_NORAD_CAT_IDS: VOffset = 20
     static let BASIS: VOffset = 22
     static let METHOD_ID: VOffset = 24
     static let IMPLEMENTATION_ID: VOffset = 26
@@ -58,6 +111,7 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let GRID_SPACING_KM: VOffset = 34
     static let INPUTS: VOffset = 36
     static let COMPUTED_AT: VOffset = 38
+    static let PROVIDERS: VOffset = 40
   }
 
   ///  $PLN.ID of the plan.
@@ -81,9 +135,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Longest interval in the block when the measure's condition did not hold, in seconds, cut at
   ///  the block's edges.
   public var LONGEST_GAP_S: Double { let o = _accessor.offset(VT.LONGEST_GAP_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Members of the task's set that counted toward the condition at some time in the block.
-  public var PROVIDER_NORAD_CAT_IDS: FlatbufferVector<UInt32> { return _accessor.vector(at: VT.PROVIDER_NORAD_CAT_IDS, byteSize: 4) }
-  public func withUnsafePointerToProviderNoradCatIds<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PROVIDER_NORAD_CAT_IDS, body: body) }
   public var BASIS: msrBasis { let o = _accessor.offset(VT.BASIS); return o == 0 ? .unspecified : msrBasis(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  What computed the value: the method, and the module (reverse-DNS ID) and version that
   ///  implement it.
@@ -107,7 +158,11 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  When the value was computed.
   public var COMPUTED_AT: String? { let o = _accessor.offset(VT.COMPUTED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var COMPUTED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COMPUTED_AT) }
-  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
+  ///  Members of the task's set that counted toward the condition at some time in the block, listed by
+  ///  SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  ///  each its share of the met time.
+  public var PROVIDERS: FlatbufferVector<MSRProvider> { return _accessor.vector(at: VT.PROVIDERS, byteSize: 4) }
+  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
   public static func add(VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT_ID, at: VT.VARIANT_ID) }
@@ -116,7 +171,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(STOP_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STOP_TIME, at: VT.STOP_TIME) }
   public static func add(VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUE, def: .nan, at: VT.VALUE) }
   public static func add(LONGEST_GAP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGEST_GAP_S, def: .nan, at: VT.LONGEST_GAP_S) }
-  public static func addVectorOf(PROVIDER_NORAD_CAT_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_NORAD_CAT_IDS, at: VT.PROVIDER_NORAD_CAT_IDS) }
   public static func add(BASIS: msrBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS.rawValue, def: 0, at: VT.BASIS) }
   public static func add(METHOD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METHOD_ID, at: VT.METHOD_ID) }
   public static func add(IMPLEMENTATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMPLEMENTATION_ID, at: VT.IMPLEMENTATION_ID) }
@@ -126,6 +180,7 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(GRID_SPACING_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_SPACING_KM, def: .nan, at: VT.GRID_SPACING_KM) }
   public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
   public static func add(COMPUTED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPUTED_AT, at: VT.COMPUTED_AT) }
+  public static func addVectorOf(PROVIDERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDERS, at: VT.PROVIDERS) }
   public static func endMSR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createMSR(
     _ fbb: inout FlatBufferBuilder,
@@ -137,7 +192,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STOP_TIMEOffset STOP_TIME: Offset = Offset(),
     VALUE: Double = .nan,
     LONGEST_GAP_S: Double = .nan,
-    PROVIDER_NORAD_CAT_IDSVectorOffset PROVIDER_NORAD_CAT_IDS: Offset = Offset(),
     BASIS: msrBasis = .unspecified,
     METHOD_IDOffset METHOD_ID: Offset = Offset(),
     IMPLEMENTATION_IDOffset IMPLEMENTATION_ID: Offset = Offset(),
@@ -146,7 +200,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STEP_S: Double = .nan,
     GRID_SPACING_KM: Double = .nan,
     INPUTSVectorOffset INPUTS: Offset = Offset(),
-    COMPUTED_ATOffset COMPUTED_AT: Offset = Offset()
+    COMPUTED_ATOffset COMPUTED_AT: Offset = Offset(),
+    PROVIDERSVectorOffset PROVIDERS: Offset = Offset()
   ) -> Offset {
     let __start = MSR.startMSR(&fbb)
     MSR.add(PLAN_ID: PLAN_ID, &fbb)
@@ -157,7 +212,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.add(STOP_TIME: STOP_TIME, &fbb)
     MSR.add(VALUE: VALUE, &fbb)
     MSR.add(LONGEST_GAP_S: LONGEST_GAP_S, &fbb)
-    MSR.addVectorOf(PROVIDER_NORAD_CAT_IDS: PROVIDER_NORAD_CAT_IDS, &fbb)
     MSR.add(BASIS: BASIS, &fbb)
     MSR.add(METHOD_ID: METHOD_ID, &fbb)
     MSR.add(IMPLEMENTATION_ID: IMPLEMENTATION_ID, &fbb)
@@ -167,6 +221,7 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.add(GRID_SPACING_KM: GRID_SPACING_KM, &fbb)
     MSR.addVectorOf(INPUTS: INPUTS, &fbb)
     MSR.add(COMPUTED_AT: COMPUTED_AT, &fbb)
+    MSR.addVectorOf(PROVIDERS: PROVIDERS, &fbb)
     return MSR.endMSR(&fbb, start: __start)
   }
 
@@ -180,7 +235,6 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.STOP_TIME, fieldName: "STOP_TIME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.VALUE, fieldName: "VALUE", required: false, type: Double.self)
     try _v.visit(field: VT.LONGEST_GAP_S, fieldName: "LONGEST_GAP_S", required: false, type: Double.self)
-    try _v.visit(field: VT.PROVIDER_NORAD_CAT_IDS, fieldName: "PROVIDER_NORAD_CAT_IDS", required: false, type: ForwardOffset<Vector<UInt32, UInt32>>.self)
     try _v.visit(field: VT.BASIS, fieldName: "BASIS", required: false, type: msrBasis.self)
     try _v.visit(field: VT.METHOD_ID, fieldName: "METHOD_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.IMPLEMENTATION_ID, fieldName: "IMPLEMENTATION_ID", required: false, type: ForwardOffset<String>.self)
@@ -190,6 +244,7 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.GRID_SPACING_KM, fieldName: "GRID_SPACING_KM", required: false, type: Double.self)
     try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XRCArtifact>, XRCArtifact>>.self)
     try _v.visit(field: VT.COMPUTED_AT, fieldName: "COMPUTED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVIDERS, fieldName: "PROVIDERS", required: false, type: ForwardOffset<Vector<ForwardOffset<MSRProvider>, MSRProvider>>.self)
     _v.finish()
   }
 }

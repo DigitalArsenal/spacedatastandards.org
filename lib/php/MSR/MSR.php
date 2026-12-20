@@ -116,26 +116,6 @@ class MSR extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Members of the task's set that counted toward the condition at some time in the block.
-    /**
-     * @param int offset
-     * @return uint
-     */
-    public function getPROVIDER_NORAD_CAT_IDS($j)
-    {
-        $o = $this->__offset(20);
-        return $o != 0 ? $this->bb->getUint($this->__vector($o) + $j * 4) : 0;
-    }
-
-    /**
-     * @return int
-     */
-    public function getPROVIDER_NORAD_CAT_IDSLength()
-    {
-        $o = $this->__offset(20);
-        return $o != 0 ? $this->__vector_len($o) : 0;
-    }
-
     /**
      * @return sbyte
      */
@@ -225,22 +205,44 @@ class MSR extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Members of the task's set that counted toward the condition at some time in the block, listed by
+    /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+    /// each its share of the met time.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPROVIDERS($j)
+    {
+        $o = $this->__offset(40);
+        $obj = new MSRProvider();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPROVIDERSLength()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(18);
+        $builder->StartObject(19);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSR
      */
-    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $PROVIDER_NORAD_CAT_IDS, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT)
+    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS)
     {
-        $builder->startObject(18);
+        $builder->startObject(19);
         self::addPLAN_ID($builder, $PLAN_ID);
         self::addTASK_ID($builder, $TASK_ID);
         self::addVARIANT_ID($builder, $VARIANT_ID);
@@ -249,7 +251,6 @@ class MSR extends Table
         self::addSTOP_TIME($builder, $STOP_TIME);
         self::addVALUE($builder, $VALUE);
         self::addLONGEST_GAP_S($builder, $LONGEST_GAP_S);
-        self::addPROVIDER_NORAD_CAT_IDS($builder, $PROVIDER_NORAD_CAT_IDS);
         self::addBASIS($builder, $BASIS);
         self::addMETHOD_ID($builder, $METHOD_ID);
         self::addIMPLEMENTATION_ID($builder, $IMPLEMENTATION_ID);
@@ -259,6 +260,7 @@ class MSR extends Table
         self::addGRID_SPACING_KM($builder, $GRID_SPACING_KM);
         self::addINPUTS($builder, $INPUTS);
         self::addCOMPUTED_AT($builder, $COMPUTED_AT);
+        self::addPROVIDERS($builder, $PROVIDERS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PLAN_ID
         $builder->required($o, 6);  // TASK_ID
@@ -367,40 +369,6 @@ class MSR extends Table
     public static function addLONGEST_GAP_S(FlatBufferBuilder $builder, $LONGEST_GAP_S)
     {
         $builder->addDoubleX(7, $LONGEST_GAP_S, NAN);
-    }
-
-    /**
-     * @param FlatBufferBuilder $builder
-     * @param VectorOffset
-     * @return void
-     */
-    public static function addPROVIDER_NORAD_CAT_IDS(FlatBufferBuilder $builder, $PROVIDER_NORAD_CAT_IDS)
-    {
-        $builder->addOffsetX(8, $PROVIDER_NORAD_CAT_IDS, 0);
-    }
-
-    /**
-     * @param FlatBufferBuilder $builder
-     * @param array offset array
-     * @return int vector offset
-     */
-    public static function createPROVIDER_NORAD_CAT_IDSVector(FlatBufferBuilder $builder, array $data)
-    {
-        $builder->startVector(4, count($data), 4);
-        for ($i = count($data) - 1; $i >= 0; $i--) {
-            $builder->putUint($data[$i]);
-        }
-        return $builder->endVector();
-    }
-
-    /**
-     * @param FlatBufferBuilder $builder
-     * @param int $numElems
-     * @return void
-     */
-    public static function startPROVIDER_NORAD_CAT_IDSVector(FlatBufferBuilder $builder, $numElems)
-    {
-        $builder->startVector(4, $numElems, 4);
     }
 
     /**
@@ -515,6 +483,40 @@ class MSR extends Table
     public static function addCOMPUTED_AT(FlatBufferBuilder $builder, $COMPUTED_AT)
     {
         $builder->addOffsetX(17, $COMPUTED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVIDERS(FlatBufferBuilder $builder, $PROVIDERS)
+    {
+        $builder->addOffsetX(18, $PROVIDERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPROVIDERSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPROVIDERSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

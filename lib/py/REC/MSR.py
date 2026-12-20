@@ -106,34 +106,6 @@ class MSR(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Members of the task's set that counted toward the condition at some time in the block.
-    # MSR
-    def PROVIDER_NORAD_CAT_IDS(self, j):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
-        if o != 0:
-            a = self._tab.Vector(o)
-            return self._tab.Get(flatbuffers.number_types.Uint32Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
-        return 0
-
-    # MSR
-    def PROVIDER_NORAD_CAT_IDSAsNumpy(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
-        if o != 0:
-            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint32Flags, o)
-        return 0
-
-    # MSR
-    def PROVIDER_NORAD_CAT_IDSLength(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
-        if o != 0:
-            return self._tab.VectorLen(o)
-        return 0
-
-    # MSR
-    def PROVIDER_NORAD_CAT_IDSIsNone(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
-        return o == 0
-
     # MSR
     def BASIS(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
@@ -225,8 +197,36 @@ class MSR(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Members of the task's set that counted toward the condition at some time in the block, listed by
+    # SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+    # each its share of the met time.
+    # MSR
+    def PROVIDERS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MSRProvider import MSRProvider
+            obj = MSRProvider()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # MSR
+    def PROVIDERSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # MSR
+    def PROVIDERSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        return o == 0
+
 def MSRStart(builder):
-    builder.StartObject(18)
+    builder.StartObject(19)
 
 def Start(builder):
     MSRStart(builder)
@@ -290,28 +290,6 @@ def MSRAddLONGEST_GAP_S(builder, LONGEST_GAP_S):
 
 def AddLONGEST_GAP_S(builder, LONGEST_GAP_S):
     MSRAddLONGEST_GAP_S(builder, LONGEST_GAP_S)
-
-def MSRAddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDS):
-    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDER_NORAD_CAT_IDS), 0)
-
-def AddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDS):
-    MSRAddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDS)
-
-def MSRStartPROVIDER_NORAD_CAT_IDSVector(builder, numElems):
-    return builder.StartVector(4, numElems, 4)
-
-def StartPROVIDER_NORAD_CAT_IDSVector(builder, numElems):
-    return MSRStartPROVIDER_NORAD_CAT_IDSVector(builder, numElems)
-
-def MSRCreatePROVIDER_NORAD_CAT_IDSVector(builder, data):
-    data = list(data)
-    builder.StartVector(4, len(data), 4)
-    for item in reversed(data):
-        builder.PrependUint32(item)
-    return builder.EndVector()
-
-def CreatePROVIDER_NORAD_CAT_IDSVector(builder, data):
-    return MSRCreatePROVIDER_NORAD_CAT_IDSVector(builder, data)
 
 def MSRAddBASIS(builder, BASIS):
     builder.PrependInt8Slot(9, BASIS, 0)
@@ -379,12 +357,31 @@ def MSRAddCOMPUTED_AT(builder, COMPUTED_AT):
 def AddCOMPUTED_AT(builder, COMPUTED_AT):
     MSRAddCOMPUTED_AT(builder, COMPUTED_AT)
 
+def MSRAddPROVIDERS(builder, PROVIDERS):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDERS), 0)
+
+def AddPROVIDERS(builder, PROVIDERS):
+    MSRAddPROVIDERS(builder, PROVIDERS)
+
+def MSRStartPROVIDERSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPROVIDERSVector(builder, numElems):
+    return MSRStartPROVIDERSVector(builder, numElems)
+
+def MSRCreatePROVIDERSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePROVIDERSVector(builder, data):
+    return MSRCreatePROVIDERSVector(builder, data)
+
 def MSREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MSREnd(builder)
 
+import MSRProvider
 import XRCArtifact
 try:
     from typing import List
@@ -404,7 +401,6 @@ class MSRT(object):
         STOP_TIME = None,
         VALUE = float('nan'),
         LONGEST_GAP_S = float('nan'),
-        PROVIDER_NORAD_CAT_IDS = None,
         BASIS = 0,
         METHOD_ID = None,
         IMPLEMENTATION_ID = None,
@@ -414,6 +410,7 @@ class MSRT(object):
         GRID_SPACING_KM = float('nan'),
         INPUTS = None,
         COMPUTED_AT = None,
+        PROVIDERS = None,
     ):
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
         self.TASK_ID = TASK_ID  # type: Optional[str]
@@ -423,7 +420,6 @@ class MSRT(object):
         self.STOP_TIME = STOP_TIME  # type: Optional[str]
         self.VALUE = VALUE  # type: float
         self.LONGEST_GAP_S = LONGEST_GAP_S  # type: float
-        self.PROVIDER_NORAD_CAT_IDS = PROVIDER_NORAD_CAT_IDS  # type: Optional[List[int]]
         self.BASIS = BASIS  # type: int
         self.METHOD_ID = METHOD_ID  # type: Optional[str]
         self.IMPLEMENTATION_ID = IMPLEMENTATION_ID  # type: Optional[str]
@@ -433,6 +429,7 @@ class MSRT(object):
         self.GRID_SPACING_KM = GRID_SPACING_KM  # type: float
         self.INPUTS = INPUTS  # type: Optional[List[XRCArtifact.XRCArtifactT]]
         self.COMPUTED_AT = COMPUTED_AT  # type: Optional[str]
+        self.PROVIDERS = PROVIDERS  # type: Optional[List[MSRProvider.MSRProviderT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -466,13 +463,6 @@ class MSRT(object):
         self.STOP_TIME = MSR.STOP_TIME()
         self.VALUE = MSR.VALUE()
         self.LONGEST_GAP_S = MSR.LONGEST_GAP_S()
-        if not MSR.PROVIDER_NORAD_CAT_IDSIsNone():
-            if np is None:
-                self.PROVIDER_NORAD_CAT_IDS = []
-                for i in range(MSR.PROVIDER_NORAD_CAT_IDSLength()):
-                    self.PROVIDER_NORAD_CAT_IDS.append(MSR.PROVIDER_NORAD_CAT_IDS(i))
-            else:
-                self.PROVIDER_NORAD_CAT_IDS = MSR.PROVIDER_NORAD_CAT_IDSAsNumpy()
         self.BASIS = MSR.BASIS()
         self.METHOD_ID = MSR.METHOD_ID()
         self.IMPLEMENTATION_ID = MSR.IMPLEMENTATION_ID()
@@ -489,6 +479,14 @@ class MSRT(object):
                     xRCArtifact_ = XRCArtifact.XRCArtifactT.InitFromObj(MSR.INPUTS(i))
                     self.INPUTS.append(xRCArtifact_)
         self.COMPUTED_AT = MSR.COMPUTED_AT()
+        if not MSR.PROVIDERSIsNone():
+            self.PROVIDERS = []
+            for i in range(MSR.PROVIDERSLength()):
+                if MSR.PROVIDERS(i) is None:
+                    self.PROVIDERS.append(None)
+                else:
+                    mSRProvider_ = MSRProvider.MSRProviderT.InitFromObj(MSR.PROVIDERS(i))
+                    self.PROVIDERS.append(mSRProvider_)
 
     # MSRT
     def Pack(self, builder):
@@ -510,14 +508,6 @@ class MSRT(object):
             START_TIME = builder.CreateString(self.START_TIME)
         if self.STOP_TIME is not None:
             STOP_TIME = builder.CreateString(self.STOP_TIME)
-        if self.PROVIDER_NORAD_CAT_IDS is not None:
-            if np is not None and type(self.PROVIDER_NORAD_CAT_IDS) is np.ndarray:
-                PROVIDER_NORAD_CAT_IDS = builder.CreateNumpyVector(self.PROVIDER_NORAD_CAT_IDS)
-            else:
-                MSRStartPROVIDER_NORAD_CAT_IDSVector(builder, len(self.PROVIDER_NORAD_CAT_IDS))
-                for i in reversed(range(len(self.PROVIDER_NORAD_CAT_IDS))):
-                    builder.PrependUint32(self.PROVIDER_NORAD_CAT_IDS[i])
-                PROVIDER_NORAD_CAT_IDS = builder.EndVector()
         if self.METHOD_ID is not None:
             METHOD_ID = builder.CreateString(self.METHOD_ID)
         if self.IMPLEMENTATION_ID is not None:
@@ -534,6 +524,14 @@ class MSRT(object):
             INPUTS = builder.EndVector()
         if self.COMPUTED_AT is not None:
             COMPUTED_AT = builder.CreateString(self.COMPUTED_AT)
+        if self.PROVIDERS is not None:
+            PROVIDERSlist = []
+            for i in range(len(self.PROVIDERS)):
+                PROVIDERSlist.append(self.PROVIDERS[i].Pack(builder))
+            MSRStartPROVIDERSVector(builder, len(self.PROVIDERS))
+            for i in reversed(range(len(self.PROVIDERS))):
+                builder.PrependUOffsetTRelative(PROVIDERSlist[i])
+            PROVIDERS = builder.EndVector()
         MSRStart(builder)
         if self.PLAN_ID is not None:
             MSRAddPLAN_ID(builder, PLAN_ID)
@@ -549,8 +547,6 @@ class MSRT(object):
             MSRAddSTOP_TIME(builder, STOP_TIME)
         MSRAddVALUE(builder, self.VALUE)
         MSRAddLONGEST_GAP_S(builder, self.LONGEST_GAP_S)
-        if self.PROVIDER_NORAD_CAT_IDS is not None:
-            MSRAddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDS)
         MSRAddBASIS(builder, self.BASIS)
         if self.METHOD_ID is not None:
             MSRAddMETHOD_ID(builder, METHOD_ID)
@@ -565,5 +561,7 @@ class MSRT(object):
             MSRAddINPUTS(builder, INPUTS)
         if self.COMPUTED_AT is not None:
             MSRAddCOMPUTED_AT(builder, COMPUTED_AT)
+        if self.PROVIDERS is not None:
+            MSRAddPROVIDERS(builder, PROVIDERS)
         MSR = MSREnd(builder)
         return MSR

@@ -66,15 +66,6 @@ public struct MSR : IFlatbufferObject
   /// Longest interval in the block when the measure's condition did not hold, in seconds, cut at
   /// the block's edges.
   public double LONGEST_GAP_S { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Members of the task's set that counted toward the condition at some time in the block.
-  public uint PROVIDER_NORAD_CAT_IDS(int j) { int o = __p.__offset(20); return o != 0 ? __p.bb.GetUint(__p.__vector(o) + j * 4) : (uint)0; }
-  public int PROVIDER_NORAD_CAT_IDSLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
-#if ENABLE_SPAN_T
-  public Span<uint> GetPROVIDER_NORAD_CAT_IDSBytes() { return __p.__vector_as_span<uint>(20, 4); }
-#else
-  public ArraySegment<byte>? GetPROVIDER_NORAD_CAT_IDSBytes() { return __p.__vector_as_arraysegment(20); }
-#endif
-  public uint[] GetPROVIDER_NORAD_CAT_IDSArray() { return __p.__vector_as_array<uint>(20); }
   public msrBasis BASIS { get { int o = __p.__offset(22); return o != 0 ? (msrBasis)__p.bb.GetSbyte(o + __p.bb_pos) : msrBasis.UNSPECIFIED; } }
   /// What computed the value: the method, and the module (reverse-DNS ID) and version that
   /// implement it.
@@ -119,6 +110,11 @@ public struct MSR : IFlatbufferObject
   public ArraySegment<byte>? GetCOMPUTED_ATBytes() { return __p.__vector_as_arraysegment(38); }
 #endif
   public byte[] GetCOMPUTED_ATArray() { return __p.__vector_as_array<byte>(38); }
+  /// Members of the task's set that counted toward the condition at some time in the block, listed by
+  /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  /// each its share of the met time.
+  public MSRProvider? PROVIDERS(int j) { int o = __p.__offset(40); return o != 0 ? (MSRProvider?)(new MSRProvider()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PROVIDERSLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<MSR> CreateMSR(FlatBufferBuilder builder,
       StringOffset PLAN_IDOffset = default(StringOffset),
@@ -129,7 +125,6 @@ public struct MSR : IFlatbufferObject
       StringOffset STOP_TIMEOffset = default(StringOffset),
       double VALUE = Double.NaN,
       double LONGEST_GAP_S = Double.NaN,
-      VectorOffset PROVIDER_NORAD_CAT_IDSOffset = default(VectorOffset),
       msrBasis BASIS = msrBasis.UNSPECIFIED,
       StringOffset METHOD_IDOffset = default(StringOffset),
       StringOffset IMPLEMENTATION_IDOffset = default(StringOffset),
@@ -138,18 +133,19 @@ public struct MSR : IFlatbufferObject
       double STEP_S = Double.NaN,
       double GRID_SPACING_KM = Double.NaN,
       VectorOffset INPUTSOffset = default(VectorOffset),
-      StringOffset COMPUTED_ATOffset = default(StringOffset)) {
-    builder.StartTable(18);
+      StringOffset COMPUTED_ATOffset = default(StringOffset),
+      VectorOffset PROVIDERSOffset = default(VectorOffset)) {
+    builder.StartTable(19);
     MSR.AddGRID_SPACING_KM(builder, GRID_SPACING_KM);
     MSR.AddSTEP_S(builder, STEP_S);
     MSR.AddLONGEST_GAP_S(builder, LONGEST_GAP_S);
     MSR.AddVALUE(builder, VALUE);
+    MSR.AddPROVIDERS(builder, PROVIDERSOffset);
     MSR.AddCOMPUTED_AT(builder, COMPUTED_ATOffset);
     MSR.AddINPUTS(builder, INPUTSOffset);
     MSR.AddIMPLEMENTATION_VERSION(builder, IMPLEMENTATION_VERSIONOffset);
     MSR.AddIMPLEMENTATION_ID(builder, IMPLEMENTATION_IDOffset);
     MSR.AddMETHOD_ID(builder, METHOD_IDOffset);
-    MSR.AddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDSOffset);
     MSR.AddSTOP_TIME(builder, STOP_TIMEOffset);
     MSR.AddSTART_TIME(builder, START_TIMEOffset);
     MSR.AddDEGRADATION_IDS(builder, DEGRADATION_IDSOffset);
@@ -161,7 +157,7 @@ public struct MSR : IFlatbufferObject
     return MSR.EndMSR(builder);
   }
 
-  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(18); }
+  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(19); }
   public static void AddPLAN_ID(FlatBufferBuilder builder, StringOffset PLAN_IDOffset) { builder.AddOffset(0, PLAN_IDOffset.Value, 0); }
   public static void AddTASK_ID(FlatBufferBuilder builder, StringOffset TASK_IDOffset) { builder.AddOffset(1, TASK_IDOffset.Value, 0); }
   public static void AddVARIANT_ID(FlatBufferBuilder builder, StringOffset VARIANT_IDOffset) { builder.AddOffset(2, VARIANT_IDOffset.Value, 0); }
@@ -175,12 +171,6 @@ public struct MSR : IFlatbufferObject
   public static void AddSTOP_TIME(FlatBufferBuilder builder, StringOffset STOP_TIMEOffset) { builder.AddOffset(5, STOP_TIMEOffset.Value, 0); }
   public static void AddVALUE(FlatBufferBuilder builder, double VALUE) { builder.AddDouble(6, VALUE, Double.NaN); }
   public static void AddLONGEST_GAP_S(FlatBufferBuilder builder, double LONGEST_GAP_S) { builder.AddDouble(7, LONGEST_GAP_S, Double.NaN); }
-  public static void AddPROVIDER_NORAD_CAT_IDS(FlatBufferBuilder builder, VectorOffset PROVIDER_NORAD_CAT_IDSOffset) { builder.AddOffset(8, PROVIDER_NORAD_CAT_IDSOffset.Value, 0); }
-  public static VectorOffset CreatePROVIDER_NORAD_CAT_IDSVector(FlatBufferBuilder builder, uint[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddUint(data[i]); return builder.EndVector(); }
-  public static VectorOffset CreatePROVIDER_NORAD_CAT_IDSVectorBlock(FlatBufferBuilder builder, uint[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
-  public static VectorOffset CreatePROVIDER_NORAD_CAT_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<uint> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
-  public static VectorOffset CreatePROVIDER_NORAD_CAT_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<uint>(dataPtr, sizeInBytes); return builder.EndVector(); }
-  public static void StartPROVIDER_NORAD_CAT_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddBASIS(FlatBufferBuilder builder, msrBasis BASIS) { builder.AddSbyte(9, (sbyte)BASIS, 0); }
   public static void AddMETHOD_ID(FlatBufferBuilder builder, StringOffset METHOD_IDOffset) { builder.AddOffset(10, METHOD_IDOffset.Value, 0); }
   public static void AddIMPLEMENTATION_ID(FlatBufferBuilder builder, StringOffset IMPLEMENTATION_IDOffset) { builder.AddOffset(11, IMPLEMENTATION_IDOffset.Value, 0); }
@@ -195,6 +185,12 @@ public struct MSR : IFlatbufferObject
   public static VectorOffset CreateINPUTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XRCArtifact>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartINPUTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddCOMPUTED_AT(FlatBufferBuilder builder, StringOffset COMPUTED_ATOffset) { builder.AddOffset(17, COMPUTED_ATOffset.Value, 0); }
+  public static void AddPROVIDERS(FlatBufferBuilder builder, VectorOffset PROVIDERSOffset) { builder.AddOffset(18, PROVIDERSOffset.Value, 0); }
+  public static VectorOffset CreatePROVIDERSVector(FlatBufferBuilder builder, Offset<MSRProvider>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePROVIDERSVectorBlock(FlatBufferBuilder builder, Offset<MSRProvider>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePROVIDERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MSRProvider>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePROVIDERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MSRProvider>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPROVIDERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<MSR> EndMSR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PLAN_ID
@@ -218,8 +214,6 @@ public struct MSR : IFlatbufferObject
     _o.STOP_TIME = this.STOP_TIME;
     _o.VALUE = this.VALUE;
     _o.LONGEST_GAP_S = this.LONGEST_GAP_S;
-    _o.PROVIDER_NORAD_CAT_IDS = new List<uint>();
-    for (var _j = 0; _j < this.PROVIDER_NORAD_CAT_IDSLength; ++_j) {_o.PROVIDER_NORAD_CAT_IDS.Add(this.PROVIDER_NORAD_CAT_IDS(_j));}
     _o.BASIS = this.BASIS;
     _o.METHOD_ID = this.METHOD_ID;
     _o.IMPLEMENTATION_ID = this.IMPLEMENTATION_ID;
@@ -230,6 +224,8 @@ public struct MSR : IFlatbufferObject
     _o.INPUTS = new List<XRCArtifactT>();
     for (var _j = 0; _j < this.INPUTSLength; ++_j) {_o.INPUTS.Add(this.INPUTS(_j).HasValue ? this.INPUTS(_j).Value.UnPack() : null);}
     _o.COMPUTED_AT = this.COMPUTED_AT;
+    _o.PROVIDERS = new List<MSRProviderT>();
+    for (var _j = 0; _j < this.PROVIDERSLength; ++_j) {_o.PROVIDERS.Add(this.PROVIDERS(_j).HasValue ? this.PROVIDERS(_j).Value.UnPack() : null);}
   }
   public static Offset<MSR> Pack(FlatBufferBuilder builder, MSRT _o) {
     if (_o == null) return default(Offset<MSR>);
@@ -244,11 +240,6 @@ public struct MSR : IFlatbufferObject
     }
     var _START_TIME = _o.START_TIME == null ? default(StringOffset) : builder.CreateString(_o.START_TIME);
     var _STOP_TIME = _o.STOP_TIME == null ? default(StringOffset) : builder.CreateString(_o.STOP_TIME);
-    var _PROVIDER_NORAD_CAT_IDS = default(VectorOffset);
-    if (_o.PROVIDER_NORAD_CAT_IDS != null) {
-      var __PROVIDER_NORAD_CAT_IDS = _o.PROVIDER_NORAD_CAT_IDS.ToArray();
-      _PROVIDER_NORAD_CAT_IDS = CreatePROVIDER_NORAD_CAT_IDSVector(builder, __PROVIDER_NORAD_CAT_IDS);
-    }
     var _METHOD_ID = _o.METHOD_ID == null ? default(StringOffset) : builder.CreateString(_o.METHOD_ID);
     var _IMPLEMENTATION_ID = _o.IMPLEMENTATION_ID == null ? default(StringOffset) : builder.CreateString(_o.IMPLEMENTATION_ID);
     var _IMPLEMENTATION_VERSION = _o.IMPLEMENTATION_VERSION == null ? default(StringOffset) : builder.CreateString(_o.IMPLEMENTATION_VERSION);
@@ -259,6 +250,12 @@ public struct MSR : IFlatbufferObject
       _INPUTS = CreateINPUTSVector(builder, __INPUTS);
     }
     var _COMPUTED_AT = _o.COMPUTED_AT == null ? default(StringOffset) : builder.CreateString(_o.COMPUTED_AT);
+    var _PROVIDERS = default(VectorOffset);
+    if (_o.PROVIDERS != null) {
+      var __PROVIDERS = new Offset<MSRProvider>[_o.PROVIDERS.Count];
+      for (var _j = 0; _j < __PROVIDERS.Length; ++_j) { __PROVIDERS[_j] = MSRProvider.Pack(builder, _o.PROVIDERS[_j]); }
+      _PROVIDERS = CreatePROVIDERSVector(builder, __PROVIDERS);
+    }
     return CreateMSR(
       builder,
       _PLAN_ID,
@@ -269,7 +266,6 @@ public struct MSR : IFlatbufferObject
       _STOP_TIME,
       _o.VALUE,
       _o.LONGEST_GAP_S,
-      _PROVIDER_NORAD_CAT_IDS,
       _o.BASIS,
       _METHOD_ID,
       _IMPLEMENTATION_ID,
@@ -278,7 +274,8 @@ public struct MSR : IFlatbufferObject
       _o.STEP_S,
       _o.GRID_SPACING_KM,
       _INPUTS,
-      _COMPUTED_AT);
+      _COMPUTED_AT,
+      _PROVIDERS);
   }
 }
 
@@ -292,7 +289,6 @@ public class MSRT
   public string STOP_TIME { get; set; }
   public double VALUE { get; set; }
   public double LONGEST_GAP_S { get; set; }
-  public List<uint> PROVIDER_NORAD_CAT_IDS { get; set; }
   public msrBasis BASIS { get; set; }
   public string METHOD_ID { get; set; }
   public string IMPLEMENTATION_ID { get; set; }
@@ -302,6 +298,7 @@ public class MSRT
   public double GRID_SPACING_KM { get; set; }
   public List<XRCArtifactT> INPUTS { get; set; }
   public string COMPUTED_AT { get; set; }
+  public List<MSRProviderT> PROVIDERS { get; set; }
 
   public MSRT() {
     this.PLAN_ID = null;
@@ -312,7 +309,6 @@ public class MSRT
     this.STOP_TIME = null;
     this.VALUE = Double.NaN;
     this.LONGEST_GAP_S = Double.NaN;
-    this.PROVIDER_NORAD_CAT_IDS = null;
     this.BASIS = msrBasis.UNSPECIFIED;
     this.METHOD_ID = null;
     this.IMPLEMENTATION_ID = null;
@@ -322,6 +318,7 @@ public class MSRT
     this.GRID_SPACING_KM = Double.NaN;
     this.INPUTS = null;
     this.COMPUTED_AT = null;
+    this.PROVIDERS = null;
   }
   public static MSRT DeserializeFromBinary(byte[] fbBuffer) {
     return MSR.GetRootAsMSR(new ByteBuffer(fbBuffer)).UnPack();
@@ -347,7 +344,6 @@ static public class MSRVerify
       && verifier.VerifyString(tablePos, 14 /*STOP_TIME*/, false)
       && verifier.VerifyField(tablePos, 16 /*VALUE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*LONGEST_GAP_S*/, 8 /*double*/, 8, false)
-      && verifier.VerifyVectorOfData(tablePos, 20 /*PROVIDER_NORAD_CAT_IDS*/, 4 /*uint*/, false)
       && verifier.VerifyField(tablePos, 22 /*BASIS*/, 1 /*msrBasis*/, 1, false)
       && verifier.VerifyString(tablePos, 24 /*METHOD_ID*/, false)
       && verifier.VerifyString(tablePos, 26 /*IMPLEMENTATION_ID*/, false)
@@ -357,6 +353,7 @@ static public class MSRVerify
       && verifier.VerifyField(tablePos, 34 /*GRID_SPACING_KM*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 36 /*INPUTS*/, XRCArtifactVerify.Verify, false)
       && verifier.VerifyString(tablePos, 38 /*COMPUTED_AT*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 40 /*PROVIDERS*/, MSRProviderVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

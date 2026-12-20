@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.353.0+1797746204853",
+  version: "1.354.0+1797748471124",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -19972,8 +19972,8 @@ file_identifier "$MPL";`,
       ]
     },
     MSR: {
-      IDL: `// Hash: 654cccfdedd47930bc6d15548fc72e7f3a792474f36f5329df0af61b19ad014f
-// Version: 1.350.0
+      IDL: `// Hash: 3c7bc44cdc2b4b9f584948c2ded1b56af6d7a3e64c20dc316734087934fd26c8
+// Version: 1.350.1
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -20004,6 +20004,18 @@ enum msrBasis : byte {
   ASSUMED = 3
 }
 
+/// One member of the task's set that counted toward the condition in the block.
+table MSRProvider {
+  /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+  /// NORAD number, or of a cataloged one.
+  ID:string (required);
+  /// NORAD catalog number. 0: the member has none.
+  NORAD_CAT_ID:uint;
+  /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+  /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+  SHARE:double = nan;
+}
+
 /// Measure Result
 table MSR {
   /// $PLN.ID of the plan.
@@ -20022,8 +20034,8 @@ table MSR {
   /// Longest interval in the block when the measure's condition did not hold, in seconds, cut at
   /// the block's edges.
   LONGEST_GAP_S:double = nan;
-  /// Members of the task's set that counted toward the condition at some time in the block.
-  PROVIDER_NORAD_CAT_IDS:[uint];
+  /// Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.
+  PROVIDER_NORAD_CAT_IDS:[uint] (deprecated);
   BASIS:msrBasis = UNSPECIFIED;
   /// What computed the value: the method, and the module (reverse-DNS ID) and version that
   /// implement it.
@@ -20043,6 +20055,10 @@ table MSR {
   INPUTS:[XRCArtifact];
   /// When the value was computed.
   COMPUTED_AT:string;
+  /// Members of the task's set that counted toward the condition at some time in the block, listed by
+  /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  /// each its share of the met time.
+  PROVIDERS:[MSRProvider];
 }
 
 root_type MSR;
@@ -170185,6 +170201,30 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none."
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -170230,7 +170270,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 4294967295
               },
-              description: "Members of the task's set that counted toward the condition at some time in the block."
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
             },
             BASIS: {
               $ref: "#/definitions/msrBasis"
@@ -170267,6 +170308,13 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             COMPUTED_AT: {
               type: "string",
               description: "When the value was computed."
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
             }
           },
           required: [
@@ -287760,6 +287808,30 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none."
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -287805,7 +287877,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 4294967295
               },
-              description: "Members of the task's set that counted toward the condition at some time in the block."
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
             },
             BASIS: {
               $ref: "#/definitions/msrBasis"
@@ -287842,6 +287915,13 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             COMPUTED_AT: {
               type: "string",
               description: "When the value was computed."
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
             }
           },
           required: [
@@ -709880,6 +709960,35 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -709937,7 +710046,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 4294967295
               },
-              description: "Members of the task's set that counted toward the condition at some time in the block.",
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.",
               "x-flatbuffer-type": "[uint]"
             },
             BASIS: {
@@ -710026,6 +710136,14 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               type: "string",
               description: "When the value was computed.",
               "x-flatbuffer-type": "string"
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
+              "x-flatbuffer-type": "[MSRProvider]"
             }
           },
           required: [
@@ -977612,6 +977730,35 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -977669,7 +977816,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 4294967295
               },
-              description: "Members of the task's set that counted toward the condition at some time in the block.",
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.",
               "x-flatbuffer-type": "[uint]"
             },
             BASIS: {
@@ -977758,6 +977906,14 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               type: "string",
               description: "When the value was computed.",
               "x-flatbuffer-type": "string"
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
+              "x-flatbuffer-type": "[MSRProvider]"
             }
           },
           required: [

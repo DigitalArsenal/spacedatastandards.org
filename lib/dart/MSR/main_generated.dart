@@ -47,6 +47,105 @@ class _msrBasisReader extends fb.Reader<msrBasis> {
       msrBasis.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  One member of the task's set that counted toward the condition in the block.
+class MSRProvider {
+  MSRProvider._(this._bc, this._bcOffset);
+  factory MSRProvider(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSRProvider> reader = _MSRProviderReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+  ///  NORAD number, or of a cataloged one.
+  String? get ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  NORAD catalog number. 0: the member has none.
+  int get NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get noradCatId => NORAD_CAT_ID;
+  ///  Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+  ///  task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+  double get SHARE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+
+  @override
+  String toString() {
+    return 'MSRProvider{ID: ${ID}, noradCatId: ${noradCatId}, SHARE: ${SHARE}}';
+  }
+}
+
+class _MSRProviderReader extends fb.TableReader<MSRProvider> {
+  const _MSRProviderReader();
+
+  @override
+  MSRProvider createObject(fb.BufferContext bc, int offset) =>
+    MSRProvider._(bc, offset);
+}
+
+class MSRProviderBuilder {
+  MSRProviderBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addNoradCatId(int? NORAD_CAT_ID) {
+    fbBuilder.addUint32(1, NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addShare(double? SHARE) {
+    fbBuilder.addFloat64(2, SHARE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSRProviderObjectBuilder extends fb.ObjectBuilder {
+  final String? _ID;
+  final int? _NORAD_CAT_ID;
+  final double? _SHARE;
+
+  MSRProviderObjectBuilder({
+    String? ID,
+    int? NORAD_CAT_ID,
+    int? noradCatId,
+    double? SHARE,
+  })
+      : _ID = ID,
+        _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
+        _SHARE = SHARE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? IDOffset = _ID == null ? null
+        : fbBuilder.writeString(_ID!);
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, IDOffset);
+    fbBuilder.addUint32(1, _NORAD_CAT_ID);
+    fbBuilder.addFloat64(2, _SHARE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Measure Result
 class MSR {
   MSR._(this._bc, this._bcOffset);
@@ -83,9 +182,6 @@ class MSR {
   ///  the block's edges.
   double get LONGEST_GAP_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
   double get longestGapS => LONGEST_GAP_S;
-  ///  Members of the task's set that counted toward the condition at some time in the block.
-  List<int>? get PROVIDER_NORAD_CAT_IDS => const fb.ListReader<int>(fb.Uint32Reader()).vTableGetNullable(_bc, _bcOffset, 20);
-  List<int>? get providerNoradCatIds => PROVIDER_NORAD_CAT_IDS;
   msrBasis get BASIS => msrBasis.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 22, 0));
   ///  What computed the value: the method, and the module (reverse-DNS ID) and version that
   ///  implement it.
@@ -111,10 +207,14 @@ class MSR {
   ///  When the value was computed.
   String? get COMPUTED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
   String? get computedAt => COMPUTED_AT;
+  ///  Members of the task's set that counted toward the condition at some time in the block, listed by
+  ///  SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  ///  each its share of the met time.
+  List<MSRProvider>? get PROVIDERS => const fb.ListReader<MSRProvider>(MSRProvider.reader).vTableGetNullable(_bc, _bcOffset, 40);
 
   @override
   String toString() {
-    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, providerNoradCatIds: ${providerNoradCatIds}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}}';
+    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}}';
   }
 }
 
@@ -132,7 +232,7 @@ class MSRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(19);
   }
 
   int addPlanIdOffset(int? offset) {
@@ -165,10 +265,6 @@ class MSRBuilder {
   }
   int addLongestGapS(double? LONGEST_GAP_S) {
     fbBuilder.addFloat64(7, LONGEST_GAP_S);
-    return fbBuilder.offset;
-  }
-  int addProviderNoradCatIdsOffset(int? offset) {
-    fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
   int addBasis(msrBasis? BASIS) {
@@ -207,6 +303,10 @@ class MSRBuilder {
     fbBuilder.addOffset(17, offset);
     return fbBuilder.offset;
   }
+  int addProvidersOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -222,7 +322,6 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final String? _STOP_TIME;
   final double? _VALUE;
   final double? _LONGEST_GAP_S;
-  final List<int>? _PROVIDER_NORAD_CAT_IDS;
   final msrBasis? _BASIS;
   final String? _METHOD_ID;
   final String? _IMPLEMENTATION_ID;
@@ -232,6 +331,7 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final double? _GRID_SPACING_KM;
   final List<XRCArtifactObjectBuilder>? _INPUTS;
   final String? _COMPUTED_AT;
+  final List<MSRProviderObjectBuilder>? _PROVIDERS;
 
   MSRObjectBuilder({
     String? PLAN_ID,
@@ -249,8 +349,6 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     double? VALUE,
     double? LONGEST_GAP_S,
     double? longestGapS,
-    List<int>? PROVIDER_NORAD_CAT_IDS,
-    List<int>? providerNoradCatIds,
     msrBasis? BASIS,
     String? METHOD_ID,
     String? methodId,
@@ -266,6 +364,7 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     List<XRCArtifactObjectBuilder>? INPUTS,
     String? COMPUTED_AT,
     String? computedAt,
+    List<MSRProviderObjectBuilder>? PROVIDERS,
   })
       : _PLAN_ID = planId ?? PLAN_ID,
         _TASK_ID = taskId ?? TASK_ID,
@@ -275,7 +374,6 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _STOP_TIME = stopTime ?? STOP_TIME,
         _VALUE = VALUE,
         _LONGEST_GAP_S = longestGapS ?? LONGEST_GAP_S,
-        _PROVIDER_NORAD_CAT_IDS = providerNoradCatIds ?? PROVIDER_NORAD_CAT_IDS,
         _BASIS = BASIS,
         _METHOD_ID = methodId ?? METHOD_ID,
         _IMPLEMENTATION_ID = implementationId ?? IMPLEMENTATION_ID,
@@ -284,7 +382,8 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _STEP_S = stepS ?? STEP_S,
         _GRID_SPACING_KM = gridSpacingKm ?? GRID_SPACING_KM,
         _INPUTS = INPUTS,
-        _COMPUTED_AT = computedAt ?? COMPUTED_AT;
+        _COMPUTED_AT = computedAt ?? COMPUTED_AT,
+        _PROVIDERS = PROVIDERS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -301,8 +400,6 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_START_TIME!);
     final int? STOP_TIMEOffset = _STOP_TIME == null ? null
         : fbBuilder.writeString(_STOP_TIME!);
-    final int? PROVIDER_NORAD_CAT_IDSOffset = _PROVIDER_NORAD_CAT_IDS == null ? null
-        : fbBuilder.writeListUint32(_PROVIDER_NORAD_CAT_IDS!);
     final int? METHOD_IDOffset = _METHOD_ID == null ? null
         : fbBuilder.writeString(_METHOD_ID!);
     final int? IMPLEMENTATION_IDOffset = _IMPLEMENTATION_ID == null ? null
@@ -313,7 +410,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? COMPUTED_ATOffset = _COMPUTED_AT == null ? null
         : fbBuilder.writeString(_COMPUTED_AT!);
-    fbBuilder.startTable(18);
+    final int? PROVIDERSOffset = _PROVIDERS == null ? null
+        : fbBuilder.writeList(_PROVIDERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(19);
     fbBuilder.addOffset(0, PLAN_IDOffset);
     fbBuilder.addOffset(1, TASK_IDOffset);
     fbBuilder.addOffset(2, VARIANT_IDOffset);
@@ -322,7 +421,6 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, STOP_TIMEOffset);
     fbBuilder.addFloat64(6, _VALUE);
     fbBuilder.addFloat64(7, _LONGEST_GAP_S);
-    fbBuilder.addOffset(8, PROVIDER_NORAD_CAT_IDSOffset);
     fbBuilder.addInt8(9, _BASIS?.value);
     fbBuilder.addOffset(10, METHOD_IDOffset);
     fbBuilder.addOffset(11, IMPLEMENTATION_IDOffset);
@@ -332,6 +430,7 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(15, _GRID_SPACING_KM);
     fbBuilder.addOffset(16, INPUTSOffset);
     fbBuilder.addOffset(17, COMPUTED_ATOffset);
+    fbBuilder.addOffset(18, PROVIDERSOffset);
     return fbBuilder.endTable();
   }
 

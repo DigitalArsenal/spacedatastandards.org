@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { msrBasis } from './msrBasis.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
@@ -49,12 +50,6 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
      * the block's edges.
      */
     LONGEST_GAP_S(): number;
-    /**
-     * Members of the task's set that counted toward the condition at some time in the block.
-     */
-    PROVIDER_NORAD_CAT_IDS(index: number): number | null;
-    providerNoradCatIdsLength(): number;
-    providerNoradCatIdsArray(): Uint32Array | null;
     BASIS(): msrBasis;
     /**
      * What computed the value: the method, and the module (reverse-DNS ID) and version that
@@ -91,6 +86,13 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
      */
     COMPUTED_AT(): string | null;
     COMPUTED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Members of the task's set that counted toward the condition at some time in the block, listed by
+     * SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+     * each its share of the met time.
+     */
+    PROVIDERS(index: number, obj?: MSRProvider): MSRProvider | null;
+    providersLength(): number;
     static startMSR(builder: flatbuffers.Builder): void;
     static addPlanId(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset): void;
     static addTaskId(builder: flatbuffers.Builder, TASK_IDOffset: flatbuffers.Offset): void;
@@ -102,13 +104,6 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
     static addStopTime(builder: flatbuffers.Builder, STOP_TIMEOffset: flatbuffers.Offset): void;
     static addValue(builder: flatbuffers.Builder, VALUE: number): void;
     static addLongestGapS(builder: flatbuffers.Builder, LONGEST_GAP_S: number): void;
-    static addProviderNoradCatIds(builder: flatbuffers.Builder, PROVIDER_NORAD_CAT_IDSOffset: flatbuffers.Offset): void;
-    static createProviderNoradCatIdsVector(builder: flatbuffers.Builder, data: number[] | Uint32Array): flatbuffers.Offset;
-    /**
-     * @deprecated This Uint8Array overload will be removed in the future.
-     */
-    static createProviderNoradCatIdsVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
-    static startProviderNoradCatIdsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addBasis(builder: flatbuffers.Builder, BASIS: msrBasis): void;
     static addMethodId(builder: flatbuffers.Builder, METHOD_IDOffset: flatbuffers.Offset): void;
     static addImplementationId(builder: flatbuffers.Builder, IMPLEMENTATION_IDOffset: flatbuffers.Offset): void;
@@ -120,10 +115,13 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
     static createInputsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startInputsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addComputedAt(builder: flatbuffers.Builder, COMPUTED_ATOffset: flatbuffers.Offset): void;
+    static addProviders(builder: flatbuffers.Builder, PROVIDERSOffset: flatbuffers.Offset): void;
+    static createProvidersVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startProvidersVector(builder: flatbuffers.Builder, numElems: number): void;
     static endMSR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, PROVIDER_NORAD_CAT_IDSOffset: flatbuffers.Offset, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset, PROVIDERSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): MSRT;
     unpackTo(_o: MSRT): void;
 }
@@ -136,7 +134,6 @@ export declare class MSRT implements flatbuffers.IGeneratedObject {
     STOP_TIME: string | Uint8Array | null;
     VALUE: number;
     LONGEST_GAP_S: number;
-    PROVIDER_NORAD_CAT_IDS: (number)[];
     BASIS: msrBasis;
     METHOD_ID: string | Uint8Array | null;
     IMPLEMENTATION_ID: string | Uint8Array | null;
@@ -146,7 +143,8 @@ export declare class MSRT implements flatbuffers.IGeneratedObject {
     GRID_SPACING_KM: number;
     INPUTS: (XRCArtifactT)[];
     COMPUTED_AT: string | Uint8Array | null;
-    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, PROVIDER_NORAD_CAT_IDS?: (number)[], BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null);
+    PROVIDERS: (MSRProviderT)[];
+    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null, PROVIDERS?: (MSRProviderT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MSR.d.ts.map

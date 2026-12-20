@@ -14,7 +14,42 @@ enum msrBasis:
     /// Assumed by the planner.
     msrBasis_ASSUMED = 3
 
+class MSRProvider
+
 class MSR
+
+/// One member of the task's set that counted toward the condition in the block.
+class MSRProvider : flatbuffers.handle
+    /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+    /// NORAD number, or of a cataloged one.
+    def ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// NORAD catalog number. 0: the member has none.
+    def NORAD_CAT_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+    /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+    def SHARE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+
+def GetRootAsMSRProvider(buf:string): return MSRProvider { buf, flatbuffers.indirect(buf, 0) }
+
+struct MSRProviderBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_ID(ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ID)
+        return this
+    def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
+        b_.PrependUint32Slot(1, NORAD_CAT_ID, 0)
+        return this
+    def add_SHARE(SHARE:float):
+        b_.PrependFloat64Slot(2, SHARE, nan)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Measure Result
 class MSR : flatbuffers.handle
@@ -44,11 +79,6 @@ class MSR : flatbuffers.handle
     /// the block's edges.
     def LONGEST_GAP_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, nan)
-    /// Members of the task's set that counted toward the condition at some time in the block.
-    def PROVIDER_NORAD_CAT_IDS(i:int) -> int:
-        return read_uint32_le(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
-    def PROVIDER_NORAD_CAT_IDS_length() -> int:
-        return flatbuffers.field_vector_len(buf_, pos_, 20)
     def BASIS() -> msrBasis:
         return msrBasis(flatbuffers.field_int8(buf_, pos_, 22, 0))
     /// What computed the value: the method, and the module (reverse-DNS ID) and version that
@@ -79,13 +109,20 @@ class MSR : flatbuffers.handle
     /// When the value was computed.
     def COMPUTED_AT() -> string:
         return flatbuffers.field_string(buf_, pos_, 38)
+    /// Members of the task's set that counted toward the condition at some time in the block, listed by
+    /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+    /// each its share of the met time.
+    def PROVIDERS(i:int) -> MSRProvider:
+        return MSRProvider { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 40) + i * 4) }
+    def PROVIDERS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
 
 def GetRootAsMSR(buf:string): return MSR { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(18)
+        b_.StartObject(19)
         return this
     def add_PLAN_ID(PLAN_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PLAN_ID)
@@ -110,9 +147,6 @@ struct MSRBuilder:
         return this
     def add_LONGEST_GAP_S(LONGEST_GAP_S:float):
         b_.PrependFloat64Slot(7, LONGEST_GAP_S, nan)
-        return this
-    def add_PROVIDER_NORAD_CAT_IDS(PROVIDER_NORAD_CAT_IDS:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(8, PROVIDER_NORAD_CAT_IDS)
         return this
     def add_BASIS(BASIS:msrBasis):
         b_.PrependInt8Slot(9, BASIS, 0)
@@ -141,6 +175,9 @@ struct MSRBuilder:
     def add_COMPUTED_AT(COMPUTED_AT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(17, COMPUTED_AT)
         return this
+    def add_PROVIDERS(PROVIDERS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, PROVIDERS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -151,16 +188,16 @@ def MSRCreateDEGRADATIONIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
-def MSRStartPROVIDERNORADCATIDSVector(b_:flatbuffers.builder, n_:int):
-    b_.StartVector(4, n_, 4)
-def MSRCreatePROVIDERNORADCATIDSVector(b_:flatbuffers.builder, v_:[int]):
-    b_.StartVector(4, v_.length, 4)
-    reverse(v_) e_: b_.PrependUint32(e_)
-    return b_.EndVector(v_.length)
-
 def MSRStartINPUTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def MSRCreateINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def MSRStartPROVIDERSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def MSRCreatePROVIDERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

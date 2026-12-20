@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { msrBasis } from './msrBasis.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
@@ -113,24 +114,6 @@ LONGEST_GAP_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
-/**
- * Members of the task's set that counted toward the condition at some time in the block.
- */
-PROVIDER_NORAD_CAT_IDS(index: number):number|null {
-  const offset = this.bb!.__offset(this.bb_pos, 20);
-  return offset ? this.bb!.readUint32(this.bb!.__vector(this.bb_pos + offset) + index * 4) : 0;
-}
-
-providerNoradCatIdsLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 20);
-  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
-}
-
-providerNoradCatIdsArray():Uint32Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 20);
-  return offset ? new Uint32Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
-}
-
 BASIS():msrBasis {
   const offset = this.bb!.__offset(this.bb_pos, 22);
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : msrBasis.UNSPECIFIED;
@@ -211,8 +194,23 @@ COMPUTED_AT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Members of the task's set that counted toward the condition at some time in the block, listed by
+ * SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+ * each its share of the met time.
+ */
+PROVIDERS(index: number, obj?:MSRProvider):MSRProvider|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? (obj || new MSRProvider()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+providersLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startMSR(builder:flatbuffers.Builder) {
-  builder.startObject(18);
+  builder.startObject(19);
 }
 
 static addPlanId(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset) {
@@ -257,27 +255,6 @@ static addValue(builder:flatbuffers.Builder, VALUE:number) {
 
 static addLongestGapS(builder:flatbuffers.Builder, LONGEST_GAP_S:number) {
   builder.addFieldFloat64(7, LONGEST_GAP_S, NaN);
-}
-
-static addProviderNoradCatIds(builder:flatbuffers.Builder, PROVIDER_NORAD_CAT_IDSOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(8, PROVIDER_NORAD_CAT_IDSOffset, 0);
-}
-
-static createProviderNoradCatIdsVector(builder:flatbuffers.Builder, data:number[]|Uint32Array):flatbuffers.Offset;
-/**
- * @deprecated This Uint8Array overload will be removed in the future.
- */
-static createProviderNoradCatIdsVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
-static createProviderNoradCatIdsVector(builder:flatbuffers.Builder, data:number[]|Uint32Array|Uint8Array):flatbuffers.Offset {
-  builder.startVector(4, data.length, 4);
-  for (let i = data.length - 1; i >= 0; i--) {
-    builder.addInt32(data[i]!);
-  }
-  return builder.endVector();
-}
-
-static startProviderNoradCatIdsVector(builder:flatbuffers.Builder, numElems:number) {
-  builder.startVector(4, numElems, 4);
 }
 
 static addBasis(builder:flatbuffers.Builder, BASIS:msrBasis) {
@@ -328,6 +305,22 @@ static addComputedAt(builder:flatbuffers.Builder, COMPUTED_ATOffset:flatbuffers.
   builder.addFieldOffset(17, COMPUTED_ATOffset, 0);
 }
 
+static addProviders(builder:flatbuffers.Builder, PROVIDERSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, PROVIDERSOffset, 0);
+}
+
+static createProvidersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startProvidersVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endMSR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PLAN_ID
@@ -343,7 +336,7 @@ static finishSizePrefixedMSRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSR', true);
 }
 
-static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, PROVIDER_NORAD_CAT_IDSOffset:flatbuffers.Offset, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset):flatbuffers.Offset {
   MSR.startMSR(builder);
   MSR.addPlanId(builder, PLAN_IDOffset);
   MSR.addTaskId(builder, TASK_IDOffset);
@@ -353,7 +346,6 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addStopTime(builder, STOP_TIMEOffset);
   MSR.addValue(builder, VALUE);
   MSR.addLongestGapS(builder, LONGEST_GAP_S);
-  MSR.addProviderNoradCatIds(builder, PROVIDER_NORAD_CAT_IDSOffset);
   MSR.addBasis(builder, BASIS);
   MSR.addMethodId(builder, METHOD_IDOffset);
   MSR.addImplementationId(builder, IMPLEMENTATION_IDOffset);
@@ -363,6 +355,7 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addGridSpacingKm(builder, GRID_SPACING_KM);
   MSR.addInputs(builder, INPUTSOffset);
   MSR.addComputedAt(builder, COMPUTED_ATOffset);
+  MSR.addProviders(builder, PROVIDERSOffset);
   return MSR.endMSR(builder);
 }
 
@@ -376,7 +369,6 @@ unpack(): MSRT {
     this.STOP_TIME(),
     this.VALUE(),
     this.LONGEST_GAP_S(),
-    this.bb!.createScalarList<number>(this.PROVIDER_NORAD_CAT_IDS.bind(this), this.providerNoradCatIdsLength()),
     this.BASIS(),
     this.METHOD_ID(),
     this.IMPLEMENTATION_ID(),
@@ -385,7 +377,8 @@ unpack(): MSRT {
     this.STEP_S(),
     this.GRID_SPACING_KM(),
     this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength()),
-    this.COMPUTED_AT()
+    this.COMPUTED_AT(),
+    this.bb!.createObjList<MSRProvider, MSRProviderT>(this.PROVIDERS.bind(this), this.providersLength())
   );
 }
 
@@ -399,7 +392,6 @@ unpackTo(_o: MSRT): void {
   _o.STOP_TIME = this.STOP_TIME();
   _o.VALUE = this.VALUE();
   _o.LONGEST_GAP_S = this.LONGEST_GAP_S();
-  _o.PROVIDER_NORAD_CAT_IDS = this.bb!.createScalarList<number>(this.PROVIDER_NORAD_CAT_IDS.bind(this), this.providerNoradCatIdsLength());
   _o.BASIS = this.BASIS();
   _o.METHOD_ID = this.METHOD_ID();
   _o.IMPLEMENTATION_ID = this.IMPLEMENTATION_ID();
@@ -409,6 +401,7 @@ unpackTo(_o: MSRT): void {
   _o.GRID_SPACING_KM = this.GRID_SPACING_KM();
   _o.INPUTS = this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength());
   _o.COMPUTED_AT = this.COMPUTED_AT();
+  _o.PROVIDERS = this.bb!.createObjList<MSRProvider, MSRProviderT>(this.PROVIDERS.bind(this), this.providersLength());
 }
 }
 
@@ -422,7 +415,6 @@ constructor(
   public STOP_TIME: string|Uint8Array|null = null,
   public VALUE: number = NaN,
   public LONGEST_GAP_S: number = NaN,
-  public PROVIDER_NORAD_CAT_IDS: (number)[] = [],
   public BASIS: msrBasis = msrBasis.UNSPECIFIED,
   public METHOD_ID: string|Uint8Array|null = null,
   public IMPLEMENTATION_ID: string|Uint8Array|null = null,
@@ -431,7 +423,8 @@ constructor(
   public STEP_S: number = NaN,
   public GRID_SPACING_KM: number = NaN,
   public INPUTS: (XRCArtifactT)[] = [],
-  public COMPUTED_AT: string|Uint8Array|null = null
+  public COMPUTED_AT: string|Uint8Array|null = null,
+  public PROVIDERS: (MSRProviderT)[] = []
 ){}
 
 
@@ -442,12 +435,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DEGRADATION_IDS = MSR.createDegradationIdsVector(builder, builder.createObjectOffsetList(this.DEGRADATION_IDS));
   const START_TIME = (this.START_TIME !== null ? builder.createString(this.START_TIME!) : 0);
   const STOP_TIME = (this.STOP_TIME !== null ? builder.createString(this.STOP_TIME!) : 0);
-  const PROVIDER_NORAD_CAT_IDS = MSR.createProviderNoradCatIdsVector(builder, this.PROVIDER_NORAD_CAT_IDS);
   const METHOD_ID = (this.METHOD_ID !== null ? builder.createString(this.METHOD_ID!) : 0);
   const IMPLEMENTATION_ID = (this.IMPLEMENTATION_ID !== null ? builder.createString(this.IMPLEMENTATION_ID!) : 0);
   const IMPLEMENTATION_VERSION = (this.IMPLEMENTATION_VERSION !== null ? builder.createString(this.IMPLEMENTATION_VERSION!) : 0);
   const INPUTS = MSR.createInputsVector(builder, builder.createObjectOffsetList(this.INPUTS));
   const COMPUTED_AT = (this.COMPUTED_AT !== null ? builder.createString(this.COMPUTED_AT!) : 0);
+  const PROVIDERS = MSR.createProvidersVector(builder, builder.createObjectOffsetList(this.PROVIDERS));
 
   return MSR.createMSR(builder,
     PLAN_ID,
@@ -458,7 +451,6 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     STOP_TIME,
     this.VALUE,
     this.LONGEST_GAP_S,
-    PROVIDER_NORAD_CAT_IDS,
     this.BASIS,
     METHOD_ID,
     IMPLEMENTATION_ID,
@@ -467,7 +459,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.STEP_S,
     this.GRID_SPACING_KM,
     INPUTS,
-    COMPUTED_AT
+    COMPUTED_AT,
+    PROVIDERS
   );
 }
 }

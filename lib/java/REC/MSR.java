@@ -71,15 +71,6 @@ public final class MSR extends com.google.flatbuffers.Table {
    * the block's edges.
    */
   public double LONGEST_GAP_S() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
-  /**
-   * Members of the task's set that counted toward the condition at some time in the block.
-   */
-  public long PROVIDER_NORAD_CAT_IDS(int j) { int o = __offset(20); return o != 0 ? (long)bb.getInt(__vector(o) + j * 4) & 0xFFFFFFFFL : 0; }
-  public int PROVIDER_NORAD_CAT_IDSLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
-  public IntVector providerNoradCatIdsVector() { return providerNoradCatIdsVector(new IntVector()); }
-  public IntVector providerNoradCatIdsVector(IntVector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer PROVIDER_NORAD_CAT_IDSAsByteBuffer() { return __vector_as_bytebuffer(20, 4); }
-  public ByteBuffer PROVIDER_NORAD_CAT_IDSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 4); }
   public byte BASIS() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
    * What computed the value: the method, and the module (reverse-DNS ID) and version that
@@ -123,6 +114,16 @@ public final class MSR extends com.google.flatbuffers.Table {
   public String COMPUTED_AT() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer COMPUTED_ATAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
   public ByteBuffer COMPUTED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  /**
+   * Members of the task's set that counted toward the condition at some time in the block, listed by
+   * SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+   * each its share of the met time.
+   */
+  public MSRProvider PROVIDERS(int j) { return PROVIDERS(new MSRProvider(), j); }
+  public MSRProvider PROVIDERS(MSRProvider obj, int j) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PROVIDERSLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public MSRProvider.Vector providersVector() { return providersVector(new MSRProvider.Vector()); }
+  public MSRProvider.Vector providersVector(MSRProvider.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createMSR(FlatBufferBuilder builder,
       int PLAN_IDOffset,
@@ -133,7 +134,6 @@ public final class MSR extends com.google.flatbuffers.Table {
       int STOP_TIMEOffset,
       double VALUE,
       double LONGEST_GAP_S,
-      int PROVIDER_NORAD_CAT_IDSOffset,
       byte BASIS,
       int METHOD_IDOffset,
       int IMPLEMENTATION_IDOffset,
@@ -142,18 +142,19 @@ public final class MSR extends com.google.flatbuffers.Table {
       double STEP_S,
       double GRID_SPACING_KM,
       int INPUTSOffset,
-      int COMPUTED_ATOffset) {
-    builder.startTable(18);
+      int COMPUTED_ATOffset,
+      int PROVIDERSOffset) {
+    builder.startTable(19);
     MSR.addGridSpacingKm(builder, GRID_SPACING_KM);
     MSR.addStepS(builder, STEP_S);
     MSR.addLongestGapS(builder, LONGEST_GAP_S);
     MSR.addValue(builder, VALUE);
+    MSR.addProviders(builder, PROVIDERSOffset);
     MSR.addComputedAt(builder, COMPUTED_ATOffset);
     MSR.addInputs(builder, INPUTSOffset);
     MSR.addImplementationVersion(builder, IMPLEMENTATION_VERSIONOffset);
     MSR.addImplementationId(builder, IMPLEMENTATION_IDOffset);
     MSR.addMethodId(builder, METHOD_IDOffset);
-    MSR.addProviderNoradCatIds(builder, PROVIDER_NORAD_CAT_IDSOffset);
     MSR.addStopTime(builder, STOP_TIMEOffset);
     MSR.addStartTime(builder, START_TIMEOffset);
     MSR.addDegradationIds(builder, DEGRADATION_IDSOffset);
@@ -165,7 +166,7 @@ public final class MSR extends com.google.flatbuffers.Table {
     return MSR.endMSR(builder);
   }
 
-  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(18); }
+  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addPlanId(FlatBufferBuilder builder, int PLAN_IDOffset) { builder.addOffset(0, PLAN_IDOffset, 0); }
   public static void addTaskId(FlatBufferBuilder builder, int TASK_IDOffset) { builder.addOffset(1, TASK_IDOffset, 0); }
   public static void addVariantId(FlatBufferBuilder builder, int VARIANT_IDOffset) { builder.addOffset(2, VARIANT_IDOffset, 0); }
@@ -176,9 +177,6 @@ public final class MSR extends com.google.flatbuffers.Table {
   public static void addStopTime(FlatBufferBuilder builder, int STOP_TIMEOffset) { builder.addOffset(5, STOP_TIMEOffset, 0); }
   public static void addValue(FlatBufferBuilder builder, double VALUE) { builder.addDouble(6, VALUE, Double.NaN); }
   public static void addLongestGapS(FlatBufferBuilder builder, double LONGEST_GAP_S) { builder.addDouble(7, LONGEST_GAP_S, Double.NaN); }
-  public static void addProviderNoradCatIds(FlatBufferBuilder builder, int PROVIDER_NORAD_CAT_IDSOffset) { builder.addOffset(8, PROVIDER_NORAD_CAT_IDSOffset, 0); }
-  public static int createProviderNoradCatIdsVector(FlatBufferBuilder builder, long[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addInt((int) data[i]); return builder.endVector(); }
-  public static void startProviderNoradCatIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addBasis(FlatBufferBuilder builder, byte BASIS) { builder.addByte(9, BASIS, 0); }
   public static void addMethodId(FlatBufferBuilder builder, int METHOD_IDOffset) { builder.addOffset(10, METHOD_IDOffset, 0); }
   public static void addImplementationId(FlatBufferBuilder builder, int IMPLEMENTATION_IDOffset) { builder.addOffset(11, IMPLEMENTATION_IDOffset, 0); }
@@ -190,6 +188,9 @@ public final class MSR extends com.google.flatbuffers.Table {
   public static int createInputsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startInputsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addComputedAt(FlatBufferBuilder builder, int COMPUTED_ATOffset) { builder.addOffset(17, COMPUTED_ATOffset, 0); }
+  public static void addProviders(FlatBufferBuilder builder, int PROVIDERSOffset) { builder.addOffset(18, PROVIDERSOffset, 0); }
+  public static int createProvidersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startProvidersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endMSR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PLAN_ID
