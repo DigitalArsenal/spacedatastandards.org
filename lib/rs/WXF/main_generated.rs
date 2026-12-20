@@ -304,11 +304,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfMemberKind {}
 pub const ENUM_MIN_WXF_VARIABLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_VARIABLE: i8 = 56;
+pub const ENUM_MAX_WXF_VARIABLE: i8 = 69;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 57] = [
+pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 70] = [
     wxfVariable::Unspecified,
     wxfVariable::Temperature2m,
     wxfVariable::DewpointTemperature2m,
@@ -366,6 +366,19 @@ pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 57] = [
     wxfVariable::CloudCeilingHeight,
     wxfVariable::FloodDepth,
     wxfVariable::WaterSurfaceElevation,
+    wxfVariable::WindGust10m,
+    wxfVariable::ConvectiveAvailablePotentialEnergy,
+    wxfVariable::SignificantWaveHeight,
+    wxfVariable::MeanWaveDirection,
+    wxfVariable::MeanWavePeriod,
+    wxfVariable::SnowDepth,
+    wxfVariable::SnowCoverFraction,
+    wxfVariable::SnowWaterEquivalent,
+    wxfVariable::PM2p5MassConcentration,
+    wxfVariable::PM10MassConcentration,
+    wxfVariable::OzoneSurfaceConcentration,
+    wxfVariable::NitrogenDioxideSurfaceConcentration,
+    wxfVariable::AirQualityIndex,
 ];
 
 /// Meteorological variable carried by the field. Append new values only;
@@ -537,9 +550,67 @@ impl wxfVariable {
     /// Flood water surface elevation above datum / mean sea level, metres
     /// (units "m").
     pub const WaterSurfaceElevation: Self = Self(56);
+    /// Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND
+    /// HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0,
+    /// category 2, number 22) at the surface; a producer carrying it keeps
+    /// LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.
+    pub const WindGust10m: Self = Self(57);
+    /// Convective available potential energy, J/kg (units "J kg-1"; GRIB2
+    /// CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a
+    /// surface-based parcel; any other parcel (mixed layer, most unstable, a
+    /// layer such as "180-0 mb above ground") is named in VARIABLE_NAME.
+    pub const ConvectiveAvailablePotentialEnergy: Self = Self(58);
+    /// Significant height of combined wind waves and swell, metres (units
+    /// "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND
+    /// Surface. Missing over land.
+    pub const SignificantWaveHeight: Self = Self(59);
+    /// Mean direction of combined wind waves and swell, the direction the
+    /// waves come from, degrees clockwise from true north (units "degree";
+    /// GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND
+    /// Surface. Missing over land.
+    pub const MeanWaveDirection: Self = Self(60);
+    /// Mean period of combined wind waves and swell, seconds (units "s";
+    /// GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND
+    /// Surface. VARIABLE_NAME names the spectral definition when the producer
+    /// states one. Missing over land.
+    pub const MeanWavePeriod: Self = Self(61);
+    /// Depth of the snow on the ground, metres of snow (units "m"; GRIB2
+    /// SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface.
+    /// Never derived from SnowWaterEquivalent without the producer's density.
+    pub const SnowDepth: Self = Self(62);
+    /// Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND
+    /// Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in
+    /// percent; the producer divides by 100.
+    pub const SnowCoverFraction: Self = Self(63);
+    /// Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2",
+    /// numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD
+    /// (discipline 0, category 1, number 13) or SDWE (discipline 0, category
+    /// 1, number 60).
+    pub const SnowWaterEquivalent: Self = Self(64);
+    /// Mass concentration of particulate matter of aerodynamic diameter up to
+    /// 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at
+    /// LEVEL_KIND Surface.
+    pub const PM2p5MassConcentration: Self = Self(65);
+    /// Mass concentration of particulate matter of aerodynamic diameter up to
+    /// 10 um in air, micrograms per cubic metre (units "ug m-3"), at
+    /// LEVEL_KIND Surface.
+    pub const PM10MassConcentration: Self = Self(66);
+    /// Mass concentration of ozone in air, micrograms per cubic metre (units
+    /// "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this
+    /// value and is never converted to it without temperature and pressure.
+    pub const OzoneSurfaceConcentration: Self = Self(67);
+    /// Mass concentration of nitrogen dioxide in air, micrograms per cubic
+    /// metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is
+    /// not this value and is never converted to it without temperature and
+    /// pressure.
+    pub const NitrogenDioxideSurfaceConcentration: Self = Self(68);
+    /// Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface.
+    /// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
+    /// different schemes are never compared or converted.
+    pub const AirQualityIndex: Self = Self(69);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 56;
+    pub const ENUM_MAX: i8 = 69;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Temperature2m,
@@ -598,6 +669,19 @@ impl wxfVariable {
         Self::CloudCeilingHeight,
         Self::FloodDepth,
         Self::WaterSurfaceElevation,
+        Self::WindGust10m,
+        Self::ConvectiveAvailablePotentialEnergy,
+        Self::SignificantWaveHeight,
+        Self::MeanWaveDirection,
+        Self::MeanWavePeriod,
+        Self::SnowDepth,
+        Self::SnowCoverFraction,
+        Self::SnowWaterEquivalent,
+        Self::PM2p5MassConcentration,
+        Self::PM10MassConcentration,
+        Self::OzoneSurfaceConcentration,
+        Self::NitrogenDioxideSurfaceConcentration,
+        Self::AirQualityIndex,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -660,6 +744,19 @@ impl wxfVariable {
             Self::CloudCeilingHeight => Some("CloudCeilingHeight"),
             Self::FloodDepth => Some("FloodDepth"),
             Self::WaterSurfaceElevation => Some("WaterSurfaceElevation"),
+            Self::WindGust10m => Some("WindGust10m"),
+            Self::ConvectiveAvailablePotentialEnergy => Some("ConvectiveAvailablePotentialEnergy"),
+            Self::SignificantWaveHeight => Some("SignificantWaveHeight"),
+            Self::MeanWaveDirection => Some("MeanWaveDirection"),
+            Self::MeanWavePeriod => Some("MeanWavePeriod"),
+            Self::SnowDepth => Some("SnowDepth"),
+            Self::SnowCoverFraction => Some("SnowCoverFraction"),
+            Self::SnowWaterEquivalent => Some("SnowWaterEquivalent"),
+            Self::PM2p5MassConcentration => Some("PM2p5MassConcentration"),
+            Self::PM10MassConcentration => Some("PM10MassConcentration"),
+            Self::OzoneSurfaceConcentration => Some("OzoneSurfaceConcentration"),
+            Self::NitrogenDioxideSurfaceConcentration => Some("NitrogenDioxideSurfaceConcentration"),
+            Self::AirQualityIndex => Some("AirQualityIndex"),
             _ => None,
         }
     }

@@ -230,6 +230,64 @@ enum wxfVariable:
     /// Flood water surface elevation above datum / mean sea level, metres
     /// (units "m").
     wxfVariable_WaterSurfaceElevation = 56
+    /// Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND
+    /// HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0,
+    /// category 2, number 22) at the surface; a producer carrying it keeps
+    /// LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.
+    wxfVariable_WindGust10m = 57
+    /// Convective available potential energy, J/kg (units "J kg-1"; GRIB2
+    /// CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a
+    /// surface-based parcel; any other parcel (mixed layer, most unstable, a
+    /// layer such as "180-0 mb above ground") is named in VARIABLE_NAME.
+    wxfVariable_ConvectiveAvailablePotentialEnergy = 58
+    /// Significant height of combined wind waves and swell, metres (units
+    /// "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND
+    /// Surface. Missing over land.
+    wxfVariable_SignificantWaveHeight = 59
+    /// Mean direction of combined wind waves and swell, the direction the
+    /// waves come from, degrees clockwise from true north (units "degree";
+    /// GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND
+    /// Surface. Missing over land.
+    wxfVariable_MeanWaveDirection = 60
+    /// Mean period of combined wind waves and swell, seconds (units "s";
+    /// GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND
+    /// Surface. VARIABLE_NAME names the spectral definition when the producer
+    /// states one. Missing over land.
+    wxfVariable_MeanWavePeriod = 61
+    /// Depth of the snow on the ground, metres of snow (units "m"; GRIB2
+    /// SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface.
+    /// Never derived from SnowWaterEquivalent without the producer's density.
+    wxfVariable_SnowDepth = 62
+    /// Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND
+    /// Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in
+    /// percent; the producer divides by 100.
+    wxfVariable_SnowCoverFraction = 63
+    /// Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2",
+    /// numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD
+    /// (discipline 0, category 1, number 13) or SDWE (discipline 0, category
+    /// 1, number 60).
+    wxfVariable_SnowWaterEquivalent = 64
+    /// Mass concentration of particulate matter of aerodynamic diameter up to
+    /// 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at
+    /// LEVEL_KIND Surface.
+    wxfVariable_PM2p5MassConcentration = 65
+    /// Mass concentration of particulate matter of aerodynamic diameter up to
+    /// 10 um in air, micrograms per cubic metre (units "ug m-3"), at
+    /// LEVEL_KIND Surface.
+    wxfVariable_PM10MassConcentration = 66
+    /// Mass concentration of ozone in air, micrograms per cubic metre (units
+    /// "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this
+    /// value and is never converted to it without temperature and pressure.
+    wxfVariable_OzoneSurfaceConcentration = 67
+    /// Mass concentration of nitrogen dioxide in air, micrograms per cubic
+    /// metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is
+    /// not this value and is never converted to it without temperature and
+    /// pressure.
+    wxfVariable_NitrogenDioxideSurfaceConcentration = 68
+    /// Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface.
+    /// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
+    /// different schemes are never compared or converted.
+    wxfVariable_AirQualityIndex = 69
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
 /// reuse existing values.
