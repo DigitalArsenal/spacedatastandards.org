@@ -144,6 +144,45 @@ public final class ION extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+   * NaN: not stated, never zero.
+   */
+  public double S4_FREQUENCY_HZ() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+   * START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+   * other rays are other records. NaN: not stated.
+   */
+  public double RAY_ELEVATION_DEG() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+   */
+  public double RAY_AZIMUTH_DEG() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+   * latitude, degrees. NaN: not stated.
+   */
+  public double IPP_LATITUDE_DEG() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Its geodetic longitude, degrees east. NaN: not stated.
+   */
+  public double IPP_LONGITUDE_DEG() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+   */
+  public double IPP_HEIGHT_KM() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Which system sent the signal
+   */
+  public byte SIGNAL_SYSTEM() { int o = __offset(64); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+   * ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+   */
+  public String SIGNAL_CODE() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNAL_CODEAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer SIGNAL_CODEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
 
   public static int createION(FlatBufferBuilder builder,
       int IDOffset,
@@ -169,8 +208,22 @@ public final class ION extends com.google.flatbuffers.Table {
       int DATA_POINTSOffset,
       int DENSITY_PROFILESOffset,
       int QUALITY,
-      int NOTESOffset) {
-    builder.startTable(24);
+      int NOTESOffset,
+      double S4_FREQUENCY_HZ,
+      double RAY_ELEVATION_DEG,
+      double RAY_AZIMUTH_DEG,
+      double IPP_LATITUDE_DEG,
+      double IPP_LONGITUDE_DEG,
+      double IPP_HEIGHT_KM,
+      byte SIGNAL_SYSTEM,
+      int SIGNAL_CODEOffset) {
+    builder.startTable(32);
+    ION.addIppHeightKm(builder, IPP_HEIGHT_KM);
+    ION.addIppLongitudeDeg(builder, IPP_LONGITUDE_DEG);
+    ION.addIppLatitudeDeg(builder, IPP_LATITUDE_DEG);
+    ION.addRayAzimuthDeg(builder, RAY_AZIMUTH_DEG);
+    ION.addRayElevationDeg(builder, RAY_ELEVATION_DEG);
+    ION.addS4FrequencyHz(builder, S4_FREQUENCY_HZ);
     ION.addS4(builder, S4);
     ION.addStec(builder, STEC);
     ION.addVtec(builder, VTEC);
@@ -185,6 +238,7 @@ public final class ION extends com.google.flatbuffers.Table {
     ION.addAltitude(builder, ALTITUDE);
     ION.addLongitude(builder, LONGITUDE);
     ION.addLatitude(builder, LATITUDE);
+    ION.addSignalCode(builder, SIGNAL_CODEOffset);
     ION.addNotes(builder, NOTESOffset);
     ION.addDensityProfiles(builder, DENSITY_PROFILESOffset);
     ION.addDataPoints(builder, DATA_POINTSOffset);
@@ -193,12 +247,13 @@ public final class ION extends com.google.flatbuffers.Table {
     ION.addStationName(builder, STATION_NAMEOffset);
     ION.addStationId(builder, STATION_IDOffset);
     ION.addId(builder, IDOffset);
+    ION.addSignalSystem(builder, SIGNAL_SYSTEM);
     ION.addQuality(builder, QUALITY);
     ION.addSource(builder, SOURCE);
     return ION.endION(builder);
   }
 
-  public static void startION(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startION(FlatBufferBuilder builder) { builder.startTable(32); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSource(FlatBufferBuilder builder, byte SOURCE) { builder.addByte(1, SOURCE, 0); }
   public static void addStationId(FlatBufferBuilder builder, int STATION_IDOffset) { builder.addOffset(2, STATION_IDOffset, 0); }
@@ -227,6 +282,14 @@ public final class ION extends com.google.flatbuffers.Table {
   public static void startDensityProfilesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addQuality(FlatBufferBuilder builder, int QUALITY) { builder.addByte(22, (byte) QUALITY, (byte) 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(23, NOTESOffset, 0); }
+  public static void addS4FrequencyHz(FlatBufferBuilder builder, double S4_FREQUENCY_HZ) { builder.addDouble(24, S4_FREQUENCY_HZ, Double.NaN); }
+  public static void addRayElevationDeg(FlatBufferBuilder builder, double RAY_ELEVATION_DEG) { builder.addDouble(25, RAY_ELEVATION_DEG, Double.NaN); }
+  public static void addRayAzimuthDeg(FlatBufferBuilder builder, double RAY_AZIMUTH_DEG) { builder.addDouble(26, RAY_AZIMUTH_DEG, Double.NaN); }
+  public static void addIppLatitudeDeg(FlatBufferBuilder builder, double IPP_LATITUDE_DEG) { builder.addDouble(27, IPP_LATITUDE_DEG, Double.NaN); }
+  public static void addIppLongitudeDeg(FlatBufferBuilder builder, double IPP_LONGITUDE_DEG) { builder.addDouble(28, IPP_LONGITUDE_DEG, Double.NaN); }
+  public static void addIppHeightKm(FlatBufferBuilder builder, double IPP_HEIGHT_KM) { builder.addDouble(29, IPP_HEIGHT_KM, Double.NaN); }
+  public static void addSignalSystem(FlatBufferBuilder builder, byte SIGNAL_SYSTEM) { builder.addByte(30, SIGNAL_SYSTEM, 0); }
+  public static void addSignalCode(FlatBufferBuilder builder, int SIGNAL_CODEOffset) { builder.addOffset(31, SIGNAL_CODEOffset, 0); }
   public static int endION(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

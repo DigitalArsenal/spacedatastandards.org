@@ -1,5 +1,5 @@
-// Hash: 15599be9c71b7a17b2b48a0c293cd22307479aa48b36ee4614ad42456d391f6a
-// Version: 1.2.1
+// Hash: f0c4c462f94f74d5dabf85d2742330a756fa9f15c1ee3c65124e9c8f54514e5b
+// Version: 1.2.2
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -94,7 +94,10 @@ table SITCitation {
   /// vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
   /// "description", "class:<QID>", "status" (a registry's status column),
   /// "units" (a tracker's unit statuses), "register:<id>" (a row of the
-  /// provider's reviewed register). Never free text.
+  /// provider's reviewed register), "map:<file>" (a gridded map, by the file
+  /// name its source publishes, read at the site as the source prescribes),
+  /// "series:<id>" (a measured series at the site, by the source's id). Never
+  /// free text.
   SOURCE_FIELD: string;
   /// When the record was read, RFC 3339 UTC
   RETRIEVED_AT: string;
@@ -184,7 +187,12 @@ enum sitQuantityKind : byte {
   /// Number of reactor or generating units (UNITS empty)
   REACTOR_UNITS,
   /// Height above mean sea level, m
-  ELEVATION
+  ELEVATION,
+  /// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+  /// attenuation), mm/h
+  RAIN_RATE_0_01_PERCENT,
+  /// Mean annual rain height above mean sea level (ITU-R P.839), km
+  RAIN_HEIGHT
 }
 
 /// One stated quantity of a site.
@@ -284,7 +292,7 @@ table SIT {
   EXTERNAL_REFERENCES: [SITReference];
   /// Operators, owners and regulators
   PARTIES: [SITParty];
-  /// Stated quantities (capacity, power, units, elevation)
+  /// Stated quantities (capacity, power, units, elevation, rain climate)
   QUANTITIES: [SITQuantity];
   /// The record's provider and producer, and the terms of the content the
   /// record reproduces (each citation carries its own source's terms)

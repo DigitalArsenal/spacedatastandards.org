@@ -232,6 +232,138 @@ impl<'a> ::flatbuffers::Verifiable for ionoSource {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ionoSource {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IONO_SIGNAL_SYSTEM: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IONO_SIGNAL_SYSTEM: i8 = 9;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IONO_SIGNAL_SYSTEM: [ionoSignalSystem; 10] = [
+    ionoSignalSystem::UNSPECIFIED,
+    ionoSignalSystem::GPS,
+    ionoSignalSystem::GLONASS,
+    ionoSignalSystem::GALILEO,
+    ionoSignalSystem::BEIDOU,
+    ionoSignalSystem::QZSS,
+    ionoSignalSystem::IRNSS,
+    ionoSignalSystem::SBAS,
+    ionoSignalSystem::BEACON,
+    ionoSignalSystem::SATCOM,
+];
+
+/// Which system sent the signal S4 and STEC were measured on. Append new values only; never
+/// reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ionoSignalSystem(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ionoSignalSystem {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const GPS: Self = Self(1);
+    pub const GLONASS: Self = Self(2);
+    pub const GALILEO: Self = Self(3);
+    pub const BEIDOU: Self = Self(4);
+    pub const QZSS: Self = Self(5);
+    pub const IRNSS: Self = Self(6);
+    pub const SBAS: Self = Self(7);
+    /// A beacon transmitter carried for ionospheric measurement
+    pub const BEACON: Self = Self(8);
+    /// A communications satellite's carrier
+    pub const SATCOM: Self = Self(9);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GPS,
+        Self::GLONASS,
+        Self::GALILEO,
+        Self::BEIDOU,
+        Self::QZSS,
+        Self::IRNSS,
+        Self::SBAS,
+        Self::BEACON,
+        Self::SATCOM,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GPS => Some("GPS"),
+            Self::GLONASS => Some("GLONASS"),
+            Self::GALILEO => Some("GALILEO"),
+            Self::BEIDOU => Some("BEIDOU"),
+            Self::QZSS => Some("QZSS"),
+            Self::IRNSS => Some("IRNSS"),
+            Self::SBAS => Some("SBAS"),
+            Self::BEACON => Some("BEACON"),
+            Self::SATCOM => Some("SATCOM"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ionoSignalSystem {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ionoSignalSystem {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ionoSignalSystem {
+    type Output = ionoSignalSystem;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ionoSignalSystem {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ionoSignalSystem {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ionoSignalSystem {}
+
 pub enum ionoDataPointOffset {}
 
 /// Ionospheric Observation Data Point
@@ -800,6 +932,14 @@ impl<'a> ION<'a> {
     pub const VT_DENSITY_PROFILES: ::flatbuffers::VOffsetT = 46;
     pub const VT_QUALITY: ::flatbuffers::VOffsetT = 48;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 50;
+    pub const VT_S4_FREQUENCY_HZ: ::flatbuffers::VOffsetT = 52;
+    pub const VT_RAY_ELEVATION_DEG: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RAY_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 56;
+    pub const VT_IPP_LATITUDE_DEG: ::flatbuffers::VOffsetT = 58;
+    pub const VT_IPP_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 60;
+    pub const VT_IPP_HEIGHT_KM: ::flatbuffers::VOffsetT = 62;
+    pub const VT_SIGNAL_SYSTEM: ::flatbuffers::VOffsetT = 64;
+    pub const VT_SIGNAL_CODE: ::flatbuffers::VOffsetT = 66;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -812,6 +952,12 @@ impl<'a> ION<'a> {
         args: &'args IONArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ION<'bldr>> {
         let mut builder = IONBuilder::new(_fbb);
+        builder.add_IPP_HEIGHT_KM(args.IPP_HEIGHT_KM);
+        builder.add_IPP_LONGITUDE_DEG(args.IPP_LONGITUDE_DEG);
+        builder.add_IPP_LATITUDE_DEG(args.IPP_LATITUDE_DEG);
+        builder.add_RAY_AZIMUTH_DEG(args.RAY_AZIMUTH_DEG);
+        builder.add_RAY_ELEVATION_DEG(args.RAY_ELEVATION_DEG);
+        builder.add_S4_FREQUENCY_HZ(args.S4_FREQUENCY_HZ);
         builder.add_S4(args.S4);
         builder.add_STEC(args.STEC);
         builder.add_VTEC(args.VTEC);
@@ -826,6 +972,7 @@ impl<'a> ION<'a> {
         builder.add_ALTITUDE(args.ALTITUDE);
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
+        if let Some(x) = args.SIGNAL_CODE { builder.add_SIGNAL_CODE(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.DENSITY_PROFILES { builder.add_DENSITY_PROFILES(x); }
         if let Some(x) = args.DATA_POINTS { builder.add_DATA_POINTS(x); }
@@ -834,6 +981,7 @@ impl<'a> ION<'a> {
         if let Some(x) = args.STATION_NAME { builder.add_STATION_NAME(x); }
         if let Some(x) = args.STATION_ID { builder.add_STATION_ID(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_SIGNAL_SYSTEM(args.SIGNAL_SYSTEM);
         builder.add_QUALITY(args.QUALITY);
         builder.add_SOURCE(args.SOURCE);
         builder.finish()
@@ -880,6 +1028,16 @@ impl<'a> ION<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let S4_FREQUENCY_HZ = self.S4_FREQUENCY_HZ();
+        let RAY_ELEVATION_DEG = self.RAY_ELEVATION_DEG();
+        let RAY_AZIMUTH_DEG = self.RAY_AZIMUTH_DEG();
+        let IPP_LATITUDE_DEG = self.IPP_LATITUDE_DEG();
+        let IPP_LONGITUDE_DEG = self.IPP_LONGITUDE_DEG();
+        let IPP_HEIGHT_KM = self.IPP_HEIGHT_KM();
+        let SIGNAL_SYSTEM = self.SIGNAL_SYSTEM();
+        let SIGNAL_CODE = self.SIGNAL_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         IONT {
             ID,
             SOURCE,
@@ -905,6 +1063,14 @@ impl<'a> ION<'a> {
             DENSITY_PROFILES,
             QUALITY,
             NOTES,
+            S4_FREQUENCY_HZ,
+            RAY_ELEVATION_DEG,
+            RAY_AZIMUTH_DEG,
+            IPP_LATITUDE_DEG,
+            IPP_LONGITUDE_DEG,
+            IPP_HEIGHT_KM,
+            SIGNAL_SYSTEM,
+            SIGNAL_CODE,
         }
     }
 
@@ -1123,6 +1289,83 @@ impl<'a> ION<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ION::VT_NOTES, None)}
     }
+
+    /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+    /// NaN: not stated, never zero.
+    #[inline]
+    pub fn S4_FREQUENCY_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_S4_FREQUENCY_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+    /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+    /// other rays are other records. NaN: not stated.
+    #[inline]
+    pub fn RAY_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_RAY_ELEVATION_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+    #[inline]
+    pub fn RAY_AZIMUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_RAY_AZIMUTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+    /// latitude, degrees. NaN: not stated.
+    #[inline]
+    pub fn IPP_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_IPP_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Its geodetic longitude, degrees east. NaN: not stated.
+    #[inline]
+    pub fn IPP_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_IPP_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+    #[inline]
+    pub fn IPP_HEIGHT_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ION::VT_IPP_HEIGHT_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Which system sent the signal
+    #[inline]
+    pub fn SIGNAL_SYSTEM(&self) -> ionoSignalSystem {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ionoSignalSystem>(ION::VT_SIGNAL_SYSTEM, Some(ionoSignalSystem::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+    /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+    #[inline]
+    pub fn SIGNAL_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ION::VT_SIGNAL_CODE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ION<'_> {
@@ -1155,6 +1398,14 @@ impl ::flatbuffers::Verifiable for ION<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ionoDensityProfile>>>>("DENSITY_PROFILES", Self::VT_DENSITY_PROFILES, false)?
             .visit_field::<u8>("QUALITY", Self::VT_QUALITY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<f64>("S4_FREQUENCY_HZ", Self::VT_S4_FREQUENCY_HZ, false)?
+            .visit_field::<f64>("RAY_ELEVATION_DEG", Self::VT_RAY_ELEVATION_DEG, false)?
+            .visit_field::<f64>("RAY_AZIMUTH_DEG", Self::VT_RAY_AZIMUTH_DEG, false)?
+            .visit_field::<f64>("IPP_LATITUDE_DEG", Self::VT_IPP_LATITUDE_DEG, false)?
+            .visit_field::<f64>("IPP_LONGITUDE_DEG", Self::VT_IPP_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("IPP_HEIGHT_KM", Self::VT_IPP_HEIGHT_KM, false)?
+            .visit_field::<ionoSignalSystem>("SIGNAL_SYSTEM", Self::VT_SIGNAL_SYSTEM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNAL_CODE", Self::VT_SIGNAL_CODE, false)?
             .finish();
         Ok(())
     }
@@ -1185,6 +1436,14 @@ pub struct IONArgs<'a> {
     pub DENSITY_PROFILES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ionoDensityProfile<'a>>>>>,
     pub QUALITY: u8,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub S4_FREQUENCY_HZ: f64,
+    pub RAY_ELEVATION_DEG: f64,
+    pub RAY_AZIMUTH_DEG: f64,
+    pub IPP_LATITUDE_DEG: f64,
+    pub IPP_LONGITUDE_DEG: f64,
+    pub IPP_HEIGHT_KM: f64,
+    pub SIGNAL_SYSTEM: ionoSignalSystem,
+    pub SIGNAL_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for IONArgs<'a> {
@@ -1215,6 +1474,14 @@ impl<'a> Default for IONArgs<'a> {
             DENSITY_PROFILES: None,
             QUALITY: 0,
             NOTES: None,
+            S4_FREQUENCY_HZ: f64::NAN,
+            RAY_ELEVATION_DEG: f64::NAN,
+            RAY_AZIMUTH_DEG: f64::NAN,
+            IPP_LATITUDE_DEG: f64::NAN,
+            IPP_LONGITUDE_DEG: f64::NAN,
+            IPP_HEIGHT_KM: f64::NAN,
+            SIGNAL_SYSTEM: ionoSignalSystem::UNSPECIFIED,
+            SIGNAL_CODE: None,
         }
     }
 }
@@ -1346,6 +1613,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> IONBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_S4_FREQUENCY_HZ(&mut self, S4_FREQUENCY_HZ: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_S4_FREQUENCY_HZ, S4_FREQUENCY_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RAY_ELEVATION_DEG(&mut self, RAY_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_RAY_ELEVATION_DEG, RAY_ELEVATION_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RAY_AZIMUTH_DEG(&mut self, RAY_AZIMUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_RAY_AZIMUTH_DEG, RAY_AZIMUTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IPP_LATITUDE_DEG(&mut self, IPP_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_IPP_LATITUDE_DEG, IPP_LATITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IPP_LONGITUDE_DEG(&mut self, IPP_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_IPP_LONGITUDE_DEG, IPP_LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IPP_HEIGHT_KM(&mut self, IPP_HEIGHT_KM: f64) {
+        self.fbb_.push_slot::<f64>(ION::VT_IPP_HEIGHT_KM, IPP_HEIGHT_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGNAL_SYSTEM(&mut self, SIGNAL_SYSTEM: ionoSignalSystem) {
+        self.fbb_.push_slot::<ionoSignalSystem>(ION::VT_SIGNAL_SYSTEM, SIGNAL_SYSTEM, ionoSignalSystem::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SIGNAL_CODE(&mut self, SIGNAL_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ION::VT_SIGNAL_CODE, SIGNAL_CODE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> IONBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         IONBuilder {
@@ -1388,6 +1695,14 @@ impl ::core::fmt::Debug for ION<'_> {
         ds.field("DENSITY_PROFILES", &self.DENSITY_PROFILES());
         ds.field("QUALITY", &self.QUALITY());
         ds.field("NOTES", &self.NOTES());
+        ds.field("S4_FREQUENCY_HZ", &self.S4_FREQUENCY_HZ());
+        ds.field("RAY_ELEVATION_DEG", &self.RAY_ELEVATION_DEG());
+        ds.field("RAY_AZIMUTH_DEG", &self.RAY_AZIMUTH_DEG());
+        ds.field("IPP_LATITUDE_DEG", &self.IPP_LATITUDE_DEG());
+        ds.field("IPP_LONGITUDE_DEG", &self.IPP_LONGITUDE_DEG());
+        ds.field("IPP_HEIGHT_KM", &self.IPP_HEIGHT_KM());
+        ds.field("SIGNAL_SYSTEM", &self.SIGNAL_SYSTEM());
+        ds.field("SIGNAL_CODE", &self.SIGNAL_CODE());
         ds.finish()
     }
 }
@@ -1419,6 +1734,14 @@ pub struct IONT {
     pub DENSITY_PROFILES: Option<alloc::vec::Vec<ionoDensityProfileT>>,
     pub QUALITY: u8,
     pub NOTES: Option<alloc::string::String>,
+    pub S4_FREQUENCY_HZ: f64,
+    pub RAY_ELEVATION_DEG: f64,
+    pub RAY_AZIMUTH_DEG: f64,
+    pub IPP_LATITUDE_DEG: f64,
+    pub IPP_LONGITUDE_DEG: f64,
+    pub IPP_HEIGHT_KM: f64,
+    pub SIGNAL_SYSTEM: ionoSignalSystem,
+    pub SIGNAL_CODE: Option<alloc::string::String>,
 }
 
 impl Default for IONT {
@@ -1448,6 +1771,14 @@ impl Default for IONT {
             DENSITY_PROFILES: None,
             QUALITY: 0,
             NOTES: None,
+            S4_FREQUENCY_HZ: f64::NAN,
+            RAY_ELEVATION_DEG: f64::NAN,
+            RAY_AZIMUTH_DEG: f64::NAN,
+            IPP_LATITUDE_DEG: f64::NAN,
+            IPP_LONGITUDE_DEG: f64::NAN,
+            IPP_HEIGHT_KM: f64::NAN,
+            SIGNAL_SYSTEM: ionoSignalSystem::UNSPECIFIED,
+            SIGNAL_CODE: None,
         }
     }
 }
@@ -1497,6 +1828,16 @@ impl IONT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let S4_FREQUENCY_HZ = self.S4_FREQUENCY_HZ;
+        let RAY_ELEVATION_DEG = self.RAY_ELEVATION_DEG;
+        let RAY_AZIMUTH_DEG = self.RAY_AZIMUTH_DEG;
+        let IPP_LATITUDE_DEG = self.IPP_LATITUDE_DEG;
+        let IPP_LONGITUDE_DEG = self.IPP_LONGITUDE_DEG;
+        let IPP_HEIGHT_KM = self.IPP_HEIGHT_KM;
+        let SIGNAL_SYSTEM = self.SIGNAL_SYSTEM;
+        let SIGNAL_CODE = self.SIGNAL_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         ION::create(_fbb, &IONArgs{
             ID,
             SOURCE,
@@ -1522,6 +1863,14 @@ impl IONT {
             DENSITY_PROFILES,
             QUALITY,
             NOTES,
+            S4_FREQUENCY_HZ,
+            RAY_ELEVATION_DEG,
+            RAY_AZIMUTH_DEG,
+            IPP_LATITUDE_DEG,
+            IPP_LONGITUDE_DEG,
+            IPP_HEIGHT_KM,
+            SIGNAL_SYSTEM,
+            SIGNAL_CODE,
         })
     }
 }

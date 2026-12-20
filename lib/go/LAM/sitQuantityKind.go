@@ -9,31 +9,40 @@ type sitQuantityKind int8
 
 const (
 	/// Not stated
-	sitQuantityKindUNSPECIFIED         sitQuantityKind = 0
+	sitQuantityKindUNSPECIFIED            sitQuantityKind = 0
 	/// Electrical generating capacity, MW
-	sitQuantityKindELECTRICAL_CAPACITY sitQuantityKind = 1
+	sitQuantityKindELECTRICAL_CAPACITY    sitQuantityKind = 1
 	/// Thermal power, MW
-	sitQuantityKindTHERMAL_POWER       sitQuantityKind = 2
+	sitQuantityKindTHERMAL_POWER          sitQuantityKind = 2
 	/// Number of reactor or generating units (UNITS empty)
-	sitQuantityKindREACTOR_UNITS       sitQuantityKind = 3
+	sitQuantityKindREACTOR_UNITS          sitQuantityKind = 3
 	/// Height above mean sea level, m
-	sitQuantityKindELEVATION           sitQuantityKind = 4
+	sitQuantityKindELEVATION              sitQuantityKind = 4
+	/// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+	/// attenuation), mm/h
+	sitQuantityKindRAIN_RATE_0_01_PERCENT sitQuantityKind = 5
+	/// Mean annual rain height above mean sea level (ITU-R P.839), km
+	sitQuantityKindRAIN_HEIGHT            sitQuantityKind = 6
 )
 
 var EnumNamessitQuantityKind = map[sitQuantityKind]string{
-	sitQuantityKindUNSPECIFIED:         "UNSPECIFIED",
-	sitQuantityKindELECTRICAL_CAPACITY: "ELECTRICAL_CAPACITY",
-	sitQuantityKindTHERMAL_POWER:       "THERMAL_POWER",
-	sitQuantityKindREACTOR_UNITS:       "REACTOR_UNITS",
-	sitQuantityKindELEVATION:           "ELEVATION",
+	sitQuantityKindUNSPECIFIED:            "UNSPECIFIED",
+	sitQuantityKindELECTRICAL_CAPACITY:    "ELECTRICAL_CAPACITY",
+	sitQuantityKindTHERMAL_POWER:          "THERMAL_POWER",
+	sitQuantityKindREACTOR_UNITS:          "REACTOR_UNITS",
+	sitQuantityKindELEVATION:              "ELEVATION",
+	sitQuantityKindRAIN_RATE_0_01_PERCENT: "RAIN_RATE_0_01_PERCENT",
+	sitQuantityKindRAIN_HEIGHT:            "RAIN_HEIGHT",
 }
 
 var EnumValuessitQuantityKind = map[string]sitQuantityKind{
-	"UNSPECIFIED":         sitQuantityKindUNSPECIFIED,
-	"ELECTRICAL_CAPACITY": sitQuantityKindELECTRICAL_CAPACITY,
-	"THERMAL_POWER":       sitQuantityKindTHERMAL_POWER,
-	"REACTOR_UNITS":       sitQuantityKindREACTOR_UNITS,
-	"ELEVATION":           sitQuantityKindELEVATION,
+	"UNSPECIFIED":            sitQuantityKindUNSPECIFIED,
+	"ELECTRICAL_CAPACITY":    sitQuantityKindELECTRICAL_CAPACITY,
+	"THERMAL_POWER":          sitQuantityKindTHERMAL_POWER,
+	"REACTOR_UNITS":          sitQuantityKindREACTOR_UNITS,
+	"ELEVATION":              sitQuantityKindELEVATION,
+	"RAIN_RATE_0_01_PERCENT": sitQuantityKindRAIN_RATE_0_01_PERCENT,
+	"RAIN_HEIGHT":            sitQuantityKindRAIN_HEIGHT,
 }
 
 func (v sitQuantityKind) String() string {

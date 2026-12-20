@@ -5,7 +5,11 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../LKS/main_generated.dart';
 import '../MSR/main_generated.dart';
+import '../RFB/main_generated.dart';
+import '../RFL/main_generated.dart';
+import '../TIM/main_generated.dart';
 import '../TMX/main_generated.dart';
 import '../XRC/main_generated.dart';
 
@@ -46,6 +50,43 @@ class _cteLegalReviewReader extends fb.Reader<cteLegalReview> {
   @override
   cteLegalReview read(fb.BufferContext bc, int offset) =>
       cteLegalReview.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+enum cteEffectReversibility {
+  UNSPECIFIED(0),
+  REVERSIBLE(1),
+  IRREVERSIBLE(2);
+
+  final int value;
+  const cteEffectReversibility(this.value);
+
+  factory cteEffectReversibility.fromValue(int value) {
+    switch (value) {
+      case 0: return cteEffectReversibility.UNSPECIFIED;
+      case 1: return cteEffectReversibility.REVERSIBLE;
+      case 2: return cteEffectReversibility.IRREVERSIBLE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static cteEffectReversibility? _createOrNull(int? value) =>
+      value == null ? null : cteEffectReversibility.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<cteEffectReversibility> reader = _cteEffectReversibilityReader();
+}
+
+class _cteEffectReversibilityReader extends fb.Reader<cteEffectReversibility> {
+  const _cteEffectReversibilityReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  cteEffectReversibility read(fb.BufferContext bc, int offset) =>
+      cteEffectReversibility.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  What the entry may cost others.
@@ -226,10 +267,13 @@ class CTE {
   ///  When the entry was prepared.
   String? get PREPARED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
   String? get preparedAt => PREPARED_AT;
+  ///  Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  cteEffectReversibility get DESIRED_EFFECT_REVERSIBILITY => cteEffectReversibility.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
+  cteEffectReversibility get desiredEffectReversibility => DESIRED_EFFECT_REVERSIBILITY;
 
   @override
   String toString() {
-    return 'CTE{ID: ${ID}, planId: ${planId}, planCid: ${planCid}, taskId: ${taskId}, NOTIONAL: ${NOTIONAL}, OBJECTIVE: ${OBJECTIVE}, desiredEffectText: ${desiredEffectText}, windowRefs: ${windowRefs}, moeText: ${moeText}, CONSEQUENCES: ${CONSEQUENCES}, legalReview: ${legalReview}, legalReviewer: ${legalReviewer}, legalReviewedAt: ${legalReviewedAt}, legalNote: ${legalNote}, preparedAt: ${preparedAt}}';
+    return 'CTE{ID: ${ID}, planId: ${planId}, planCid: ${planCid}, taskId: ${taskId}, NOTIONAL: ${NOTIONAL}, OBJECTIVE: ${OBJECTIVE}, desiredEffectText: ${desiredEffectText}, windowRefs: ${windowRefs}, moeText: ${moeText}, CONSEQUENCES: ${CONSEQUENCES}, legalReview: ${legalReview}, legalReviewer: ${legalReviewer}, legalReviewedAt: ${legalReviewedAt}, legalNote: ${legalNote}, preparedAt: ${preparedAt}, desiredEffectReversibility: ${desiredEffectReversibility}}';
   }
 }
 
@@ -247,7 +291,7 @@ class CTEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(16);
   }
 
   int addIdOffset(int? offset) {
@@ -310,6 +354,10 @@ class CTEBuilder {
     fbBuilder.addOffset(14, offset);
     return fbBuilder.offset;
   }
+  int addDesiredEffectReversibility(cteEffectReversibility? DESIRED_EFFECT_REVERSIBILITY) {
+    fbBuilder.addInt8(15, DESIRED_EFFECT_REVERSIBILITY?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -332,6 +380,7 @@ class CTEObjectBuilder extends fb.ObjectBuilder {
   final String? _LEGAL_REVIEWED_AT;
   final String? _LEGAL_NOTE;
   final String? _PREPARED_AT;
+  final cteEffectReversibility? _DESIRED_EFFECT_REVERSIBILITY;
 
   CTEObjectBuilder({
     String? ID,
@@ -360,6 +409,8 @@ class CTEObjectBuilder extends fb.ObjectBuilder {
     String? legalNote,
     String? PREPARED_AT,
     String? preparedAt,
+    cteEffectReversibility? DESIRED_EFFECT_REVERSIBILITY,
+    cteEffectReversibility? desiredEffectReversibility,
   })
       : _ID = ID,
         _PLAN_ID = planId ?? PLAN_ID,
@@ -375,7 +426,8 @@ class CTEObjectBuilder extends fb.ObjectBuilder {
         _LEGAL_REVIEWER = legalReviewer ?? LEGAL_REVIEWER,
         _LEGAL_REVIEWED_AT = legalReviewedAt ?? LEGAL_REVIEWED_AT,
         _LEGAL_NOTE = legalNote ?? LEGAL_NOTE,
-        _PREPARED_AT = preparedAt ?? PREPARED_AT;
+        _PREPARED_AT = preparedAt ?? PREPARED_AT,
+        _DESIRED_EFFECT_REVERSIBILITY = desiredEffectReversibility ?? DESIRED_EFFECT_REVERSIBILITY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -405,7 +457,7 @@ class CTEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_LEGAL_NOTE!);
     final int? PREPARED_ATOffset = _PREPARED_AT == null ? null
         : fbBuilder.writeString(_PREPARED_AT!);
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, PLAN_IDOffset);
     fbBuilder.addOffset(2, PLAN_CIDOffset);
@@ -421,6 +473,7 @@ class CTEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(12, LEGAL_REVIEWED_ATOffset);
     fbBuilder.addOffset(13, LEGAL_NOTEOffset);
     fbBuilder.addOffset(14, PREPARED_ATOffset);
+    fbBuilder.addInt8(15, _DESIRED_EFFECT_REVERSIBILITY?.value);
     return fbBuilder.endTable();
   }
 

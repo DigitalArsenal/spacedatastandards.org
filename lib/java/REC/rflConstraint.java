@@ -49,8 +49,20 @@ public final class rflConstraint {
    * verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
    */
   public static final byte OTHER = 27;
+  /**
+   * Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+   * the term as ionospheric uses this value; SCINTILLATION stays the
+   * tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+   */
+  public static final byte IONOSPHERIC_SCINTILLATION = 28;
+  /**
+   * Ionospheric absorption: D-region absorption during a solar X-ray flare
+   * (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+   * from solar protons (NOAA S scale).
+   */
+  public static final byte IONOSPHERIC_ABSORPTION = 29;
 
-  public static final String[] names = { "UNSPECIFIED", "ELEVATION_MASK", "TERRAIN_BLOCKAGE", "OBSTACLE_BLOCKAGE", "MATERIAL_PENETRATION", "RANGE_LIMIT", "BEAM_EDGE", "SLEW_RATE", "ANTENNA_KEYHOLE", "TRANSMIT_POWER_LIMIT", "REGULATORY_POWER_LIMIT", "GASEOUS_ABSORPTION", "RAIN_ATTENUATION", "CLOUD_FOG_ATTENUATION", "SCINTILLATION", "POLARIZATION_MISMATCH", "POINTING_ERROR", "RECEIVER_SENSITIVITY", "NOISE_TEMPERATURE", "INTERFERENCE", "SUN_OUTAGE", "BANDWIDTH_LIMIT", "MODULATION_THRESHOLD", "CODING_THRESHOLD", "SCHEDULE_CONFLICT", "CHANNEL_CAPACITY_LIMIT", "EMITTER_UNAVAILABLE", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "ELEVATION_MASK", "TERRAIN_BLOCKAGE", "OBSTACLE_BLOCKAGE", "MATERIAL_PENETRATION", "RANGE_LIMIT", "BEAM_EDGE", "SLEW_RATE", "ANTENNA_KEYHOLE", "TRANSMIT_POWER_LIMIT", "REGULATORY_POWER_LIMIT", "GASEOUS_ABSORPTION", "RAIN_ATTENUATION", "CLOUD_FOG_ATTENUATION", "SCINTILLATION", "POLARIZATION_MISMATCH", "POINTING_ERROR", "RECEIVER_SENSITIVITY", "NOISE_TEMPERATURE", "INTERFERENCE", "SUN_OUTAGE", "BANDWIDTH_LIMIT", "MODULATION_THRESHOLD", "CODING_THRESHOLD", "SCHEDULE_CONFLICT", "CHANNEL_CAPACITY_LIMIT", "EMITTER_UNAVAILABLE", "OTHER", "IONOSPHERIC_SCINTILLATION", "IONOSPHERIC_ABSORPTION", };
 
   public static String name(int e) { return names[e]; }
 }

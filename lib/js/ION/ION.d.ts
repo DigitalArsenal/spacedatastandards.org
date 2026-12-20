@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ionoDataPoint, ionoDataPointT } from './ionoDataPoint.js';
 import { ionoDensityProfile, ionoDensityProfileT } from './ionoDensityProfile.js';
+import { ionoSignalSystem } from './ionoSignalSystem.js';
 import { ionoSource } from './ionoSource.js';
 /**
  * Ionospheric Observation
@@ -116,6 +117,44 @@ export declare class ION implements flatbuffers.IUnpackableObject<IONT> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+     * NaN: not stated, never zero.
+     */
+    S4_FREQUENCY_HZ(): number;
+    /**
+     * The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+     * START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+     * other rays are other records. NaN: not stated.
+     */
+    RAY_ELEVATION_DEG(): number;
+    /**
+     * Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+     */
+    RAY_AZIMUTH_DEG(): number;
+    /**
+     * Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+     * latitude, degrees. NaN: not stated.
+     */
+    IPP_LATITUDE_DEG(): number;
+    /**
+     * Its geodetic longitude, degrees east. NaN: not stated.
+     */
+    IPP_LONGITUDE_DEG(): number;
+    /**
+     * Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+     */
+    IPP_HEIGHT_KM(): number;
+    /**
+     * Which system sent the signal
+     */
+    SIGNAL_SYSTEM(): ionoSignalSystem;
+    /**
+     * The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+     * ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+     */
+    SIGNAL_CODE(): string | null;
+    SIGNAL_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startION(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSource(builder: flatbuffers.Builder, SOURCE: ionoSource): void;
@@ -145,10 +184,18 @@ export declare class ION implements flatbuffers.IUnpackableObject<IONT> {
     static startDensityProfilesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addQuality(builder: flatbuffers.Builder, QUALITY: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addS4FrequencyHz(builder: flatbuffers.Builder, S4_FREQUENCY_HZ: number): void;
+    static addRayElevationDeg(builder: flatbuffers.Builder, RAY_ELEVATION_DEG: number): void;
+    static addRayAzimuthDeg(builder: flatbuffers.Builder, RAY_AZIMUTH_DEG: number): void;
+    static addIppLatitudeDeg(builder: flatbuffers.Builder, IPP_LATITUDE_DEG: number): void;
+    static addIppLongitudeDeg(builder: flatbuffers.Builder, IPP_LONGITUDE_DEG: number): void;
+    static addIppHeightKm(builder: flatbuffers.Builder, IPP_HEIGHT_KM: number): void;
+    static addSignalSystem(builder: flatbuffers.Builder, SIGNAL_SYSTEM: ionoSignalSystem): void;
+    static addSignalCode(builder: flatbuffers.Builder, SIGNAL_CODEOffset: flatbuffers.Offset): void;
     static endION(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishIONBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedIONBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createION(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SOURCE: ionoSource, STATION_IDOffset: flatbuffers.Offset, STATION_NAMEOffset: flatbuffers.Offset, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, FOF2: number, FOF1: number, FOE: number, FOES: number, HMF2: number, HMF1: number, HME: number, NMF2: number, VTEC: number, STEC: number, S4: number, DATA_POINTSOffset: flatbuffers.Offset, DENSITY_PROFILESOffset: flatbuffers.Offset, QUALITY: number, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createION(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SOURCE: ionoSource, STATION_IDOffset: flatbuffers.Offset, STATION_NAMEOffset: flatbuffers.Offset, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, FOF2: number, FOF1: number, FOE: number, FOES: number, HMF2: number, HMF1: number, HME: number, NMF2: number, VTEC: number, STEC: number, S4: number, DATA_POINTSOffset: flatbuffers.Offset, DENSITY_PROFILESOffset: flatbuffers.Offset, QUALITY: number, NOTESOffset: flatbuffers.Offset, S4_FREQUENCY_HZ: number, RAY_ELEVATION_DEG: number, RAY_AZIMUTH_DEG: number, IPP_LATITUDE_DEG: number, IPP_LONGITUDE_DEG: number, IPP_HEIGHT_KM: number, SIGNAL_SYSTEM: ionoSignalSystem, SIGNAL_CODEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): IONT;
     unpackTo(_o: IONT): void;
 }
@@ -177,7 +224,15 @@ export declare class IONT implements flatbuffers.IGeneratedObject {
     DENSITY_PROFILES: (ionoDensityProfileT)[];
     QUALITY: number;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, SOURCE?: ionoSource, STATION_ID?: string | Uint8Array | null, STATION_NAME?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, FOF2?: number, FOF1?: number, FOE?: number, FOES?: number, HMF2?: number, HMF1?: number, HME?: number, NMF2?: number, VTEC?: number, STEC?: number, S4?: number, DATA_POINTS?: (ionoDataPointT)[], DENSITY_PROFILES?: (ionoDensityProfileT)[], QUALITY?: number, NOTES?: string | Uint8Array | null);
+    S4_FREQUENCY_HZ: number;
+    RAY_ELEVATION_DEG: number;
+    RAY_AZIMUTH_DEG: number;
+    IPP_LATITUDE_DEG: number;
+    IPP_LONGITUDE_DEG: number;
+    IPP_HEIGHT_KM: number;
+    SIGNAL_SYSTEM: ionoSignalSystem;
+    SIGNAL_CODE: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, SOURCE?: ionoSource, STATION_ID?: string | Uint8Array | null, STATION_NAME?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, FOF2?: number, FOF1?: number, FOE?: number, FOES?: number, HMF2?: number, HMF1?: number, HME?: number, NMF2?: number, VTEC?: number, STEC?: number, S4?: number, DATA_POINTS?: (ionoDataPointT)[], DENSITY_PROFILES?: (ionoDensityProfileT)[], QUALITY?: number, NOTES?: string | Uint8Array | null, S4_FREQUENCY_HZ?: number, RAY_ELEVATION_DEG?: number, RAY_AZIMUTH_DEG?: number, IPP_LATITUDE_DEG?: number, IPP_LONGITUDE_DEG?: number, IPP_HEIGHT_KM?: number, SIGNAL_SYSTEM?: ionoSignalSystem, SIGNAL_CODE?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ION.d.ts.map

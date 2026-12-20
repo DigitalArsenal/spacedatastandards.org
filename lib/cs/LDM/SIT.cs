@@ -223,7 +223,7 @@ public struct SIT : IFlatbufferObject
   /// Operators, owners and regulators
   public SITParty? PARTIES(int j) { int o = __p.__offset(70); return o != 0 ? (SITParty?)(new SITParty()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int PARTIESLength { get { int o = __p.__offset(70); return o != 0 ? __p.__vector_len(o) : 0; } }
-  /// Stated quantities (capacity, power, units, elevation)
+  /// Stated quantities (capacity, power, units, elevation, rain climate)
   public SITQuantity? QUANTITIES(int j) { int o = __p.__offset(72); return o != 0 ? (SITQuantity?)(new SITQuantity()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int QUANTITIESLength { get { int o = __p.__offset(72); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// The record's provider and producer, and the terms of the content the

@@ -389,11 +389,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rflBudgetTerm {}
 pub const ENUM_MIN_RFL_CONSTRAINT: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RFL_CONSTRAINT: i8 = 27;
+pub const ENUM_MAX_RFL_CONSTRAINT: i8 = 29;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RFL_CONSTRAINT: [rflConstraint; 28] = [
+pub const ENUM_VALUES_RFL_CONSTRAINT: [rflConstraint; 30] = [
     rflConstraint::UNSPECIFIED,
     rflConstraint::ELEVATION_MASK,
     rflConstraint::TERRAIN_BLOCKAGE,
@@ -422,6 +422,8 @@ pub const ENUM_VALUES_RFL_CONSTRAINT: [rflConstraint; 28] = [
     rflConstraint::CHANNEL_CAPACITY_LIMIT,
     rflConstraint::EMITTER_UNAVAILABLE,
     rflConstraint::OTHER,
+    rflConstraint::IONOSPHERIC_SCINTILLATION,
+    rflConstraint::IONOSPHERIC_ABSORPTION,
 ];
 
 /// The single condition that bound the link at a sample epoch — the answer to
@@ -468,9 +470,17 @@ impl rflConstraint {
     /// The producer states a binding condition this enum cannot express. The
     /// verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
     pub const OTHER: Self = Self(27);
+    /// Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+    /// the term as ionospheric uses this value; SCINTILLATION stays the
+    /// tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+    pub const IONOSPHERIC_SCINTILLATION: Self = Self(28);
+    /// Ionospheric absorption: D-region absorption during a solar X-ray flare
+    /// (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+    /// from solar protons (NOAA S scale).
+    pub const IONOSPHERIC_ABSORPTION: Self = Self(29);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 27;
+    pub const ENUM_MAX: i8 = 29;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ELEVATION_MASK,
@@ -500,6 +510,8 @@ impl rflConstraint {
         Self::CHANNEL_CAPACITY_LIMIT,
         Self::EMITTER_UNAVAILABLE,
         Self::OTHER,
+        Self::IONOSPHERIC_SCINTILLATION,
+        Self::IONOSPHERIC_ABSORPTION,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -533,6 +545,8 @@ impl rflConstraint {
             Self::CHANNEL_CAPACITY_LIMIT => Some("CHANNEL_CAPACITY_LIMIT"),
             Self::EMITTER_UNAVAILABLE => Some("EMITTER_UNAVAILABLE"),
             Self::OTHER => Some("OTHER"),
+            Self::IONOSPHERIC_SCINTILLATION => Some("IONOSPHERIC_SCINTILLATION"),
+            Self::IONOSPHERIC_ABSORPTION => Some("IONOSPHERIC_ABSORPTION"),
             _ => None,
         }
     }

@@ -98,6 +98,10 @@ public final class CTE extends com.google.flatbuffers.Table {
   public String PREPARED_AT() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer PREPARED_ATAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
   public ByteBuffer PREPARED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+   */
+  public byte DESIRED_EFFECT_REVERSIBILITY() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createCTE(FlatBufferBuilder builder,
       int IDOffset,
@@ -114,8 +118,9 @@ public final class CTE extends com.google.flatbuffers.Table {
       int LEGAL_REVIEWEROffset,
       int LEGAL_REVIEWED_ATOffset,
       int LEGAL_NOTEOffset,
-      int PREPARED_ATOffset) {
-    builder.startTable(15);
+      int PREPARED_ATOffset,
+      byte DESIRED_EFFECT_REVERSIBILITY) {
+    builder.startTable(16);
     CTE.addPreparedAt(builder, PREPARED_ATOffset);
     CTE.addLegalNote(builder, LEGAL_NOTEOffset);
     CTE.addLegalReviewedAt(builder, LEGAL_REVIEWED_ATOffset);
@@ -129,12 +134,13 @@ public final class CTE extends com.google.flatbuffers.Table {
     CTE.addPlanCid(builder, PLAN_CIDOffset);
     CTE.addPlanId(builder, PLAN_IDOffset);
     CTE.addId(builder, IDOffset);
+    CTE.addDesiredEffectReversibility(builder, DESIRED_EFFECT_REVERSIBILITY);
     CTE.addLegalReview(builder, LEGAL_REVIEW);
     CTE.addNotional(builder, NOTIONAL);
     return CTE.endCTE(builder);
   }
 
-  public static void startCTE(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startCTE(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addPlanId(FlatBufferBuilder builder, int PLAN_IDOffset) { builder.addOffset(1, PLAN_IDOffset, 0); }
   public static void addPlanCid(FlatBufferBuilder builder, int PLAN_CIDOffset) { builder.addOffset(2, PLAN_CIDOffset, 0); }
@@ -152,6 +158,7 @@ public final class CTE extends com.google.flatbuffers.Table {
   public static void addLegalReviewedAt(FlatBufferBuilder builder, int LEGAL_REVIEWED_ATOffset) { builder.addOffset(12, LEGAL_REVIEWED_ATOffset, 0); }
   public static void addLegalNote(FlatBufferBuilder builder, int LEGAL_NOTEOffset) { builder.addOffset(13, LEGAL_NOTEOffset, 0); }
   public static void addPreparedAt(FlatBufferBuilder builder, int PREPARED_ATOffset) { builder.addOffset(14, PREPARED_ATOffset, 0); }
+  public static void addDesiredEffectReversibility(FlatBufferBuilder builder, byte DESIRED_EFFECT_REVERSIBILITY) { builder.addByte(15, DESIRED_EFFECT_REVERSIBILITY, 0); }
   public static int endCTE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

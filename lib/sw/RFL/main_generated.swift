@@ -144,8 +144,16 @@ public enum rflConstraint: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   ///  The producer states a binding condition this enum cannot express. The
   ///  verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
   case other = 27
+  ///  Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+  ///  the term as ionospheric uses this value; SCINTILLATION stays the
+  ///  tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+  case ionosphericScintillation = 28
+  ///  Ionospheric absorption: D-region absorption during a solar X-ray flare
+  ///  (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+  ///  from solar protons (NOAA S scale).
+  case ionosphericAbsorption = 29
 
-  public static var max: rflConstraint { return .other }
+  public static var max: rflConstraint { return .ionosphericAbsorption }
   public static var min: rflConstraint { return .unspecified }
 }
 

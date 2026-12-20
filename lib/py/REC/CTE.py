@@ -166,8 +166,16 @@ class CTE(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+    # CTE
+    def DESIRED_EFFECT_REVERSIBILITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def CTEStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(16)
 
 def Start(builder):
     CTEStart(builder)
@@ -274,6 +282,12 @@ def CTEAddPREPARED_AT(builder, PREPARED_AT):
 def AddPREPARED_AT(builder, PREPARED_AT):
     CTEAddPREPARED_AT(builder, PREPARED_AT)
 
+def CTEAddDESIRED_EFFECT_REVERSIBILITY(builder, DESIRED_EFFECT_REVERSIBILITY):
+    builder.PrependInt8Slot(15, DESIRED_EFFECT_REVERSIBILITY, 0)
+
+def AddDESIRED_EFFECT_REVERSIBILITY(builder, DESIRED_EFFECT_REVERSIBILITY):
+    CTEAddDESIRED_EFFECT_REVERSIBILITY(builder, DESIRED_EFFECT_REVERSIBILITY)
+
 def CTEEnd(builder):
     return builder.EndObject()
 
@@ -307,6 +321,7 @@ class CTET(object):
         LEGAL_REVIEWED_AT = None,
         LEGAL_NOTE = None,
         PREPARED_AT = None,
+        DESIRED_EFFECT_REVERSIBILITY = 0,
     ):
         self.ID = ID  # type: Optional[str]
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
@@ -323,6 +338,7 @@ class CTET(object):
         self.LEGAL_REVIEWED_AT = LEGAL_REVIEWED_AT  # type: Optional[str]
         self.LEGAL_NOTE = LEGAL_NOTE  # type: Optional[str]
         self.PREPARED_AT = PREPARED_AT  # type: Optional[str]
+        self.DESIRED_EFFECT_REVERSIBILITY = DESIRED_EFFECT_REVERSIBILITY  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -368,6 +384,7 @@ class CTET(object):
         self.LEGAL_REVIEWED_AT = CTE.LEGAL_REVIEWED_AT()
         self.LEGAL_NOTE = CTE.LEGAL_NOTE()
         self.PREPARED_AT = CTE.PREPARED_AT()
+        self.DESIRED_EFFECT_REVERSIBILITY = CTE.DESIRED_EFFECT_REVERSIBILITY()
 
     # CTET
     def Pack(self, builder):
@@ -432,5 +449,6 @@ class CTET(object):
             CTEAddLEGAL_NOTE(builder, LEGAL_NOTE)
         if self.PREPARED_AT is not None:
             CTEAddPREPARED_AT(builder, PREPARED_AT)
+        CTEAddDESIRED_EFFECT_REVERSIBILITY(builder, self.DESIRED_EFFECT_REVERSIBILITY)
         CTE = CTEEnd(builder)
         return CTE

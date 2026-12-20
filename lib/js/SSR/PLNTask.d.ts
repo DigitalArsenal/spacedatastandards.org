@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { GJNGeometry, GJNGeometryT } from './GJNGeometry.js';
 import { plnMeasureKind } from './plnMeasureKind.js';
+import { plnSide } from './plnSide.js';
 /**
  * One space task with its measure of performance (MOP) and measure of effectiveness (MOE).
  */
@@ -92,6 +93,17 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
      * no unit) for the fix to count. NaN: not stated, not applied.
      */
     MOP_MAX_PDOP(): number;
+    /**
+     * Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+     * tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+     * NEUTRAL set apart from the plan's own capability, never as it.
+     */
+    SET_SIDE(): plnSide;
+    /**
+     * Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+     * GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+     */
+    MOP_GAP_THRESHOLD_S(): number;
     static startPLNTask(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addObjective(builder: flatbuffers.Builder, OBJECTIVEOffset: flatbuffers.Offset): void;
@@ -119,6 +131,8 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
     static addMopMinSunElevationDeg(builder: flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG: number): void;
     static addMopMaxOffNadirDeg(builder: flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG: number): void;
     static addMopMaxPdop(builder: flatbuffers.Builder, MOP_MAX_PDOP: number): void;
+    static addSetSide(builder: flatbuffers.Builder, SET_SIDE: plnSide): void;
+    static addMopGapThresholdS(builder: flatbuffers.Builder, MOP_GAP_THRESHOLD_S: number): void;
     static endPLNTask(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PLNTaskT;
     unpackTo(_o: PLNTaskT): void;
@@ -142,7 +156,9 @@ export declare class PLNTaskT implements flatbuffers.IGeneratedObject {
     MOP_MIN_SUN_ELEVATION_DEG: number;
     MOP_MAX_OFF_NADIR_DEG: number;
     MOP_MAX_PDOP: number;
-    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null, MOP_MAX_CLOUD_FRACTION?: number, MOP_MIN_LINK_MARGIN_DB?: number, MOP_MIN_SUN_ELEVATION_DEG?: number, MOP_MAX_OFF_NADIR_DEG?: number, MOP_MAX_PDOP?: number);
+    SET_SIDE: plnSide;
+    MOP_GAP_THRESHOLD_S: number;
+    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null, MOP_MAX_CLOUD_FRACTION?: number, MOP_MIN_LINK_MARGIN_DB?: number, MOP_MIN_SUN_ELEVATION_DEG?: number, MOP_MAX_OFF_NADIR_DEG?: number, MOP_MAX_PDOP?: number, SET_SIDE?: plnSide, MOP_GAP_THRESHOLD_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PLNTask.d.ts.map

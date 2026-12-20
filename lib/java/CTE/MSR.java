@@ -179,6 +179,44 @@ public final class MSR extends com.google.flatbuffers.Table {
    * Sampled points in the part the row covers. -1: not stated.
    */
   public int POINT_COUNT() { int o = __offset(74); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * Which space weather the value used, each source once, in value order; [NONE] when no
+   * space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+   * of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+   * stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+   */
+  public byte SPACE_WEATHER_SOURCES(int j) { int o = __offset(76); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int SPACE_WEATHER_SOURCESLength() { int o = __offset(76); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector spaceWeatherSourcesVector() { return spaceWeatherSourcesVector(new ByteVector()); }
+  public ByteVector spaceWeatherSourcesVector(ByteVector obj) { int o = __offset(76); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SPACE_WEATHER_SOURCESAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer SPACE_WEATHER_SOURCESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * For a link or path measure, what cost the block its time: one entry per condition that bound a
+   * step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+   * LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+   * did not hold. Absent or empty: not stated, or no such time in the block.
+   */
+  public MSROutageCause OUTAGE_CAUSES(int j) { return OUTAGE_CAUSES(new MSROutageCause(), j); }
+  public MSROutageCause OUTAGE_CAUSES(MSROutageCause obj, int j) { int o = __offset(78); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int OUTAGE_CAUSESLength() { int o = __offset(78); return o != 0 ? __vector_len(o) : 0; }
+  public MSROutageCause.Vector outageCausesVector() { return outageCausesVector(new MSROutageCause.Vector()); }
+  public MSROutageCause.Vector outageCausesVector(MSROutageCause.Vector obj) { int o = __offset(78); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Every interval of the block when the measure's condition did not hold, from the sweep that
+   * gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+   * DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+   */
+  public MSRGap GAPS(int j) { return GAPS(new MSRGap(), j); }
+  public MSRGap GAPS(MSRGap obj, int j) { int o = __offset(80); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int GAPSLength() { int o = __offset(80); return o != 0 ? __vector_len(o) : 0; }
+  public MSRGap.Vector gapsVector() { return gapsVector(new MSRGap.Vector()); }
+  public MSRGap.Vector gapsVector(MSRGap.Vector obj) { int o = __offset(80); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+   * states no threshold.
+   */
+  public int GAP_COUNT_OVER_THRESHOLD() { int o = __offset(82); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
 
   public static int createMSR(FlatBufferBuilder builder,
       int PLAN_IDOffset,
@@ -215,8 +253,12 @@ public final class MSR extends com.google.flatbuffers.Table {
       double VDOP_MEAN,
       double NO_FIX_S,
       byte AREA_PART,
-      int POINT_COUNT) {
-    builder.startTable(36);
+      int POINT_COUNT,
+      int SPACE_WEATHER_SOURCESOffset,
+      int OUTAGE_CAUSESOffset,
+      int GAPSOffset,
+      int GAP_COUNT_OVER_THRESHOLD) {
+    builder.startTable(40);
     MSR.addNoFixS(builder, NO_FIX_S);
     MSR.addVdopMean(builder, VDOP_MEAN);
     MSR.addHdopMean(builder, HDOP_MEAN);
@@ -232,6 +274,10 @@ public final class MSR extends com.google.flatbuffers.Table {
     MSR.addStepS(builder, STEP_S);
     MSR.addLongestGapS(builder, LONGEST_GAP_S);
     MSR.addValue(builder, VALUE);
+    MSR.addGapCountOverThreshold(builder, GAP_COUNT_OVER_THRESHOLD);
+    MSR.addGaps(builder, GAPSOffset);
+    MSR.addOutageCauses(builder, OUTAGE_CAUSESOffset);
+    MSR.addSpaceWeatherSources(builder, SPACE_WEATHER_SOURCESOffset);
     MSR.addPointCount(builder, POINT_COUNT);
     MSR.addMinInView(builder, MIN_IN_VIEW);
     MSR.addRank(builder, RANK);
@@ -255,7 +301,7 @@ public final class MSR extends com.google.flatbuffers.Table {
     return MSR.endMSR(builder);
   }
 
-  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(40); }
   public static void addPlanId(FlatBufferBuilder builder, int PLAN_IDOffset) { builder.addOffset(0, PLAN_IDOffset, 0); }
   public static void addTaskId(FlatBufferBuilder builder, int TASK_IDOffset) { builder.addOffset(1, TASK_IDOffset, 0); }
   public static void addVariantId(FlatBufferBuilder builder, int VARIANT_IDOffset) { builder.addOffset(2, VARIANT_IDOffset, 0); }
@@ -297,6 +343,17 @@ public final class MSR extends com.google.flatbuffers.Table {
   public static void addNoFixS(FlatBufferBuilder builder, double NO_FIX_S) { builder.addDouble(33, NO_FIX_S, Double.NaN); }
   public static void addAreaPart(FlatBufferBuilder builder, byte AREA_PART) { builder.addByte(34, AREA_PART, 0); }
   public static void addPointCount(FlatBufferBuilder builder, int POINT_COUNT) { builder.addInt(35, POINT_COUNT, -1); }
+  public static void addSpaceWeatherSources(FlatBufferBuilder builder, int SPACE_WEATHER_SOURCESOffset) { builder.addOffset(36, SPACE_WEATHER_SOURCESOffset, 0); }
+  public static int createSpaceWeatherSourcesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createSpaceWeatherSourcesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startSpaceWeatherSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addOutageCauses(FlatBufferBuilder builder, int OUTAGE_CAUSESOffset) { builder.addOffset(37, OUTAGE_CAUSESOffset, 0); }
+  public static int createOutageCausesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startOutageCausesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addGaps(FlatBufferBuilder builder, int GAPSOffset) { builder.addOffset(38, GAPSOffset, 0); }
+  public static int createGapsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startGapsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addGapCountOverThreshold(FlatBufferBuilder builder, int GAP_COUNT_OVER_THRESHOLD) { builder.addInt(39, GAP_COUNT_OVER_THRESHOLD, -1); }
   public static int endMSR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PLAN_ID

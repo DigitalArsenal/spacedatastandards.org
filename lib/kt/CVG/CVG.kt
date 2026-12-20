@@ -58,7 +58,10 @@ class CVG : Table() {
     val nameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(6, 1)
     fun nameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 6, 1)
     /**
-     * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+     * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+     * "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+     * spaced on a local east-north plane, each cell's centre stated in
+     * CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
      */
     val gridScheme : String?
         get() {
@@ -80,7 +83,8 @@ class CVG : Table() {
             return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
         }
     /**
-     * Grid cell indexes (H3 cell ids); all metric arrays align to this order
+     * Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+     * Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
      */
     fun cellIndexes(j: Int) : ULong {
         val o = __offset(12)
@@ -313,6 +317,187 @@ class CVG : Table() {
         }
     val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
     fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+     * vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+     * UNSPECIFIED: the record carries no metric field.
+     */
+    val metric : Byte
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+     * A metric field without a unit MUST be refused.
+     */
+    val metricUnits : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val metricUnitsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun metricUnitsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * The metric at each cell, in the grid's cell order. NaN: not evaluated
+     * at that cell, never zero; 0 dB is a real value.
+     */
+    fun metricValues(j: Int) : Double {
+        val o = __offset(48)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val metricValuesLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    val metricValuesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 8)
+    fun metricValuesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 8)
+    /**
+     * Columns of an ENU_RASTER: column x runs east from the west edge.
+     * 0 for an indexed scheme.
+     */
+    val gridWidth : UInt
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+     * at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+     */
+    val gridHeight : UInt
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+     * the grid's cell order.
+     */
+    fun cellLongitudeDeg(j: Int) : Double {
+        val o = __offset(54)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val cellLongitudeDegLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
+    val cellLongitudeDegAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 8)
+    fun cellLongitudeDegInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 8)
+    /**
+     * Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+     * length as CELL_LONGITUDE_DEG.
+     */
+    fun cellLatitudeDeg(j: Int) : Double {
+        val o = __offset(56)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val cellLatitudeDegLength : Int
+        get() {
+            val o = __offset(56); return if (o != 0) __vector_len(o) else 0
+        }
+    val cellLatitudeDegAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 8)
+    fun cellLatitudeDegInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 8)
+    /**
+     * Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+     * (with TERRAIN, a receiving antenna's height above the ground). Absent
+     * when the samples lie on the reference surface.
+     */
+    fun cellAltitudeM(j: Int) : Double {
+        val o = __offset(58)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val cellAltitudeMLength : Int
+        get() {
+            val o = __offset(58); return if (o != 0) __vector_len(o) else 0
+        }
+    val cellAltitudeMAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 8)
+    fun cellAltitudeMInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 8)
+    /**
+     * The surface the cell altitudes are referenced to, as `$CVP` states it.
+     */
+    val altitudeReference : Byte
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * The constant altitude, metres, when ALTITUDE_REFERENCE is
+     * FIXED_ALTITUDE. NaN: not stated.
+     */
+    val fixedAltitudeM : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Emitters behind the field, each with its role (for J/S: the jammer
+     * INTERFERER, the wanted signal WANTED).
+     */
+    fun contributingEmitters(j: Int) : CVPEmitterRef? = contributingEmitters(CVPEmitterRef(), j)
+    fun contributingEmitters(obj: CVPEmitterRef, j: Int) : CVPEmitterRef? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val contributingEmittersLength : Int
+        get() {
+            val o = __offset(64); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Receivers the field is evaluated for (for J/S: the victim receiver).
+     */
+    fun receivers(j: Int) : CVPReceiverRef? = receivers(CVPReceiverRef(), j)
+    fun receivers(obj: CVPReceiverRef, j: Int) : CVPReceiverRef? {
+        val o = __offset(66)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val receiversLength : Int
+        get() {
+            val o = __offset(66); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * How the field was computed: method, module, terrain dataset, and each
+     * model with its parameters and units (for J/S, the wanted signal's
+     * received power in dBW is a RECEIVED_POWER model binding naming its
+     * source). A metric field without PROVENANCE MUST be refused.
+     */
+    val provenance : CVPProvenance? get() = provenance(CVPProvenance())
+    fun provenance(obj: CVPProvenance) : CVPProvenance? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCVG(_bb: ByteBuffer): CVG = getRootAsCVG(_bb, CVG())
@@ -321,12 +506,23 @@ class CVG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CVGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CVG")
-        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int) : Int {
-            builder.startTable(20)
+        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int, metric: Byte, metricUnitsOffset: Int, metricValuesOffset: Int, gridWidth: UInt, gridHeight: UInt, cellLongitudeDegOffset: Int, cellLatitudeDegOffset: Int, cellAltitudeMOffset: Int, altitudeReference: Byte, fixedAltitudeM: Double, contributingEmittersOffset: Int, receiversOffset: Int, provenanceOffset: Int) : Int {
+            builder.startTable(33)
+            addFIXEDALTITUDEM(builder, fixedAltitudeM)
             addCOMPUTEDAT(builder, computedAt)
             addSTEPSIZE(builder, stepSize)
             addWINDOWSTOP(builder, windowStop)
             addWINDOWSTART(builder, windowStart)
+            addPROVENANCE(builder, provenanceOffset)
+            addRECEIVERS(builder, receiversOffset)
+            addCONTRIBUTINGEMITTERS(builder, contributingEmittersOffset)
+            addCELLALTITUDEM(builder, cellAltitudeMOffset)
+            addCELLLATITUDEDEG(builder, cellLatitudeDegOffset)
+            addCELLLONGITUDEDEG(builder, cellLongitudeDegOffset)
+            addGRIDHEIGHT(builder, gridHeight)
+            addGRIDWIDTH(builder, gridWidth)
+            addMETRICVALUES(builder, metricValuesOffset)
+            addMETRICUNITS(builder, metricUnitsOffset)
             addSIGNATURE(builder, signatureOffset)
             addCOVERAGEFRACTION(builder, coverageFractionOffset)
             addGAPMAXS(builder, gapMaxSOffset)
@@ -342,10 +538,12 @@ class CVG : Table() {
             addGRIDSCHEME(builder, gridSchemeOffset)
             addNAME(builder, nameOffset)
             addCOVERAGEID(builder, coverageIdOffset)
+            addALTITUDEREFERENCE(builder, altitudeReference)
+            addMETRIC(builder, metric)
             addGRIDRESOLUTION(builder, gridResolution)
             return endCVG(builder)
         }
-        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addCOVERAGEID(builder: FlatBufferBuilder, coverageId: Int) = builder.addOffset(0, coverageId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addGRIDSCHEME(builder: FlatBufferBuilder, gridScheme: Int) = builder.addOffset(2, gridScheme, 0)
@@ -465,6 +663,67 @@ class CVG : Table() {
             return builder.endVector()
         }
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addMETRIC(builder: FlatBufferBuilder, metric: Byte) = builder.addByte(20, metric, 0)
+        fun addMETRICUNITS(builder: FlatBufferBuilder, metricUnits: Int) = builder.addOffset(21, metricUnits, 0)
+        fun addMETRICVALUES(builder: FlatBufferBuilder, metricValues: Int) = builder.addOffset(22, metricValues, 0)
+        fun createMetricValuesVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMetricValuesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addGRIDWIDTH(builder: FlatBufferBuilder, gridWidth: UInt) = builder.addInt(23, gridWidth.toInt(), 0)
+        fun addGRIDHEIGHT(builder: FlatBufferBuilder, gridHeight: UInt) = builder.addInt(24, gridHeight.toInt(), 0)
+        fun addCELLLONGITUDEDEG(builder: FlatBufferBuilder, cellLongitudeDeg: Int) = builder.addOffset(25, cellLongitudeDeg, 0)
+        fun createCellLongitudeDegVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCellLongitudeDegVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCELLLATITUDEDEG(builder: FlatBufferBuilder, cellLatitudeDeg: Int) = builder.addOffset(26, cellLatitudeDeg, 0)
+        fun createCellLatitudeDegVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCellLatitudeDegVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCELLALTITUDEM(builder: FlatBufferBuilder, cellAltitudeM: Int) = builder.addOffset(27, cellAltitudeM, 0)
+        fun createCellAltitudeMVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCellAltitudeMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addALTITUDEREFERENCE(builder: FlatBufferBuilder, altitudeReference: Byte) = builder.addByte(28, altitudeReference, 0)
+        fun addFIXEDALTITUDEM(builder: FlatBufferBuilder, fixedAltitudeM: Double) = builder.addDouble(29, fixedAltitudeM, Double.NaN)
+        fun addCONTRIBUTINGEMITTERS(builder: FlatBufferBuilder, contributingEmitters: Int) = builder.addOffset(30, contributingEmitters, 0)
+        fun createContributingEmittersVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startContributingEmittersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRECEIVERS(builder: FlatBufferBuilder, receivers: Int) = builder.addOffset(31, receivers, 0)
+        fun createReceiversVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startReceiversVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(32, provenance, 0)
         fun endCVG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

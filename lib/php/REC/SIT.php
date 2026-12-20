@@ -370,7 +370,7 @@ class SIT extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
-    /// Stated quantities (capacity, power, units, elevation)
+    /// Stated quantities (capacity, power, units, elevation, rain climate)
     /**
      * @returnVectorOffset
      */

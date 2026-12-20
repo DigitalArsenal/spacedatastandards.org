@@ -55,7 +55,10 @@ class CVG extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+    /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+    /// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+    /// spaced on a local east-north plane, each cell's centre stated in
+    /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
     public function getGRID_SCHEME()
     {
         $o = $this->__offset(8);
@@ -72,7 +75,8 @@ class CVG extends Table
         return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
     }
 
-    /// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+    /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+    /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
     /**
      * @param int offset
      * @return ulong
@@ -362,22 +366,222 @@ class CVG extends Table
         return $this->__vector_as_bytes(42);
     }
 
+    /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+    /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+    /// UNSPECIFIED: the record carries no metric field.
+    /**
+     * @return sbyte
+     */
+    public function getMETRIC()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \rflBudgetTerm::UNSPECIFIED;
+    }
+
+    /// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+    /// A metric field without a unit MUST be refused.
+    public function getMETRIC_UNITS()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The metric at each cell, in the grid's cell order. NaN: not evaluated
+    /// at that cell, never zero; 0 dB is a real value.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getMETRIC_VALUES($j)
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMETRIC_VALUESLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Columns of an ENU_RASTER: column x runs east from the west edge.
+    /// 0 for an indexed scheme.
+    /**
+     * @return uint
+     */
+    public function getGRID_WIDTH()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+    /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+    /**
+     * @return uint
+     */
+    public function getGRID_HEIGHT()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+    /// the grid's cell order.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getCELL_LONGITUDE_DEG($j)
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCELL_LONGITUDE_DEGLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+    /// length as CELL_LONGITUDE_DEG.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getCELL_LATITUDE_DEG($j)
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCELL_LATITUDE_DEGLength()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+    /// (with TERRAIN, a receiving antenna's height above the ground). Absent
+    /// when the samples lie on the reference surface.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getCELL_ALTITUDE_M($j)
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCELL_ALTITUDE_MLength()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// The surface the cell altitudes are referenced to, as `$CVP` states it.
+    /**
+     * @return sbyte
+     */
+    public function getALTITUDE_REFERENCE()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \cvpAltitudeReference::UNSPECIFIED;
+    }
+
+    /// The constant altitude, metres, when ALTITUDE_REFERENCE is
+    /// FIXED_ALTITUDE. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getFIXED_ALTITUDE_M()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Emitters behind the field, each with its role (for J/S: the jammer
+    /// INTERFERER, the wanted signal WANTED).
+    /**
+     * @returnVectorOffset
+     */
+    public function getCONTRIBUTING_EMITTERS($j)
+    {
+        $o = $this->__offset(64);
+        $obj = new CVPEmitterRef();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCONTRIBUTING_EMITTERSLength()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Receivers the field is evaluated for (for J/S: the victim receiver).
+    /**
+     * @returnVectorOffset
+     */
+    public function getRECEIVERS($j)
+    {
+        $o = $this->__offset(66);
+        $obj = new CVPReceiverRef();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRECEIVERSLength()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// How the field was computed: method, module, terrain dataset, and each
+    /// model with its parameters and units (for J/S, the wanted signal's
+    /// received power in dBW is a RECEIVED_POWER model binding naming its
+    /// source). A metric field without PROVENANCE MUST be refused.
+    public function getPROVENANCE()
+    {
+        $obj = new CVPProvenance();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCVG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CVG
      */
-    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE)
+    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE, $METRIC, $METRIC_UNITS, $METRIC_VALUES, $GRID_WIDTH, $GRID_HEIGHT, $CELL_LONGITUDE_DEG, $CELL_LATITUDE_DEG, $CELL_ALTITUDE_M, $ALTITUDE_REFERENCE, $FIXED_ALTITUDE_M, $CONTRIBUTING_EMITTERS, $RECEIVERS, $PROVENANCE)
     {
-        $builder->startObject(20);
+        $builder->startObject(33);
         self::addCOVERAGE_ID($builder, $COVERAGE_ID);
         self::addNAME($builder, $NAME);
         self::addGRID_SCHEME($builder, $GRID_SCHEME);
@@ -398,6 +602,19 @@ class CVG extends Table
         self::addCOVERAGE_FRACTION($builder, $COVERAGE_FRACTION);
         self::addCOMPUTED_AT($builder, $COMPUTED_AT);
         self::addSIGNATURE($builder, $SIGNATURE);
+        self::addMETRIC($builder, $METRIC);
+        self::addMETRIC_UNITS($builder, $METRIC_UNITS);
+        self::addMETRIC_VALUES($builder, $METRIC_VALUES);
+        self::addGRID_WIDTH($builder, $GRID_WIDTH);
+        self::addGRID_HEIGHT($builder, $GRID_HEIGHT);
+        self::addCELL_LONGITUDE_DEG($builder, $CELL_LONGITUDE_DEG);
+        self::addCELL_LATITUDE_DEG($builder, $CELL_LATITUDE_DEG);
+        self::addCELL_ALTITUDE_M($builder, $CELL_ALTITUDE_M);
+        self::addALTITUDE_REFERENCE($builder, $ALTITUDE_REFERENCE);
+        self::addFIXED_ALTITUDE_M($builder, $FIXED_ALTITUDE_M);
+        self::addCONTRIBUTING_EMITTERS($builder, $CONTRIBUTING_EMITTERS);
+        self::addRECEIVERS($builder, $RECEIVERS);
+        self::addPROVENANCE($builder, $PROVENANCE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // COVERAGE_ID
         return $o;
@@ -889,6 +1106,280 @@ class CVG extends Table
     public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMETRIC(FlatBufferBuilder $builder, $METRIC)
+    {
+        $builder->addSbyteX(20, $METRIC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMETRIC_UNITS(FlatBufferBuilder $builder, $METRIC_UNITS)
+    {
+        $builder->addOffsetX(21, $METRIC_UNITS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMETRIC_VALUES(FlatBufferBuilder $builder, $METRIC_VALUES)
+    {
+        $builder->addOffsetX(22, $METRIC_VALUES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMETRIC_VALUESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMETRIC_VALUESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addGRID_WIDTH(FlatBufferBuilder $builder, $GRID_WIDTH)
+    {
+        $builder->addUintX(23, $GRID_WIDTH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addGRID_HEIGHT(FlatBufferBuilder $builder, $GRID_HEIGHT)
+    {
+        $builder->addUintX(24, $GRID_HEIGHT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCELL_LONGITUDE_DEG(FlatBufferBuilder $builder, $CELL_LONGITUDE_DEG)
+    {
+        $builder->addOffsetX(25, $CELL_LONGITUDE_DEG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCELL_LONGITUDE_DEGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCELL_LONGITUDE_DEGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCELL_LATITUDE_DEG(FlatBufferBuilder $builder, $CELL_LATITUDE_DEG)
+    {
+        $builder->addOffsetX(26, $CELL_LATITUDE_DEG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCELL_LATITUDE_DEGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCELL_LATITUDE_DEGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCELL_ALTITUDE_M(FlatBufferBuilder $builder, $CELL_ALTITUDE_M)
+    {
+        $builder->addOffsetX(27, $CELL_ALTITUDE_M, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCELL_ALTITUDE_MVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCELL_ALTITUDE_MVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addALTITUDE_REFERENCE(FlatBufferBuilder $builder, $ALTITUDE_REFERENCE)
+    {
+        $builder->addSbyteX(28, $ALTITUDE_REFERENCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFIXED_ALTITUDE_M(FlatBufferBuilder $builder, $FIXED_ALTITUDE_M)
+    {
+        $builder->addDoubleX(29, $FIXED_ALTITUDE_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCONTRIBUTING_EMITTERS(FlatBufferBuilder $builder, $CONTRIBUTING_EMITTERS)
+    {
+        $builder->addOffsetX(30, $CONTRIBUTING_EMITTERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCONTRIBUTING_EMITTERSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCONTRIBUTING_EMITTERSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECEIVERS(FlatBufferBuilder $builder, $RECEIVERS)
+    {
+        $builder->addOffsetX(31, $RECEIVERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRECEIVERSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRECEIVERSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
+    {
+        $builder->addOffsetX(32, $PROVENANCE, 0);
     }
 
     /**

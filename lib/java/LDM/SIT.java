@@ -234,7 +234,7 @@ public final class SIT extends com.google.flatbuffers.Table {
   public SITParty.Vector partiesVector() { return partiesVector(new SITParty.Vector()); }
   public SITParty.Vector partiesVector(SITParty.Vector obj) { int o = __offset(70); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
-   * Stated quantities (capacity, power, units, elevation)
+   * Stated quantities (capacity, power, units, elevation, rain climate)
    */
   public SITQuantity QUANTITIES(int j) { return QUANTITIES(new SITQuantity(), j); }
   public SITQuantity QUANTITIES(SITQuantity obj, int j) { int o = __offset(72); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }

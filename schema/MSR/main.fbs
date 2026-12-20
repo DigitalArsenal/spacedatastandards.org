@@ -1,5 +1,5 @@
-// Hash: 13f4efe7375fe407e03a0e4ff643f9a2808c6515f3277efdc74b636403246085
-// Version: 1.350.3
+// Hash: dd01ab6d710b57845d1b858b9635b7b88c3537eb05b6cbc972c0b1a67f8f16d7
+// Version: 1.350.5
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -15,6 +15,7 @@
 // ASSUMED values carry no propagator or step and are never presented as computed.
 //
 // Units are those the task's MOP_KIND states. Unknown is NaN, never zero. Times are RFC 3339 UTC.
+include "../RFL/main.fbs";
 include "../TMX/main.fbs";
 include "../XRC/main.fbs";
 
@@ -54,6 +55,42 @@ enum msrAreaPart : byte {
   OUTSIDE_DENIAL = 2
 }
 
+/// Which space weather a value used, by the records among INPUTS. Append new values only; never
+/// reorder or reuse a value.
+enum msrSpaceWeatherSource : byte {
+  /// Not stated. Never written in SPACE_WEATHER_SOURCES; a reader refuses a list that holds it.
+  UNSPECIFIED = 0,
+  /// No space-weather term applied. Written alone.
+  NONE = 1,
+  /// Published $SWS series (X-ray flux, proton flux, Kp, F10.7; observed or a model run).
+  SWS_SERIES = 2,
+  /// Issued $SWA messages (alerts, warnings, watches, with their NOAA scale level).
+  SWA_MESSAGE = 3,
+  /// Published $SPW indices (Kp, Ap, F10.7).
+  SPW_INDICES = 4,
+  /// Published $ION observations (S4, TEC).
+  ION_OBSERVATION = 5,
+  /// A climatological model of the ionosphere (the method in METHOD_ID) with no record of the
+  /// block's period among INPUTS.
+  CLIMATOLOGY = 6
+}
+
+/// One condition that bound a link or path in the steps of the block in which the measure's
+/// condition did not hold.
+table MSROutageCause {
+  /// The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in
+  /// dB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,
+  /// RANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never
+  /// UNSPECIFIED.
+  LIMITING_CONSTRAINT:rflConstraint = UNSPECIFIED;
+  /// Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.
+  LIMITING_CONSTRAINT_NOTE:string;
+  /// Seconds of the block in which it bound. NaN: not stated, never zero.
+  OUTAGE_S:double = nan;
+  /// The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.
+  MAX_LOSS_DB:double = nan;
+}
+
 /// One member of the task's set that counted toward the condition in the block.
 table MSRProvider {
   /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
@@ -64,6 +101,15 @@ table MSRProvider {
   /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
   /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
   SHARE:double = nan;
+}
+
+/// One interval of the block when the measure's condition did not hold.
+table MSRGap {
+  /// Its edges, cut at the block's edges.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// STOP_TIME minus START_TIME, in seconds.
+  DURATION_S:double = nan;
 }
 
 /// Measure Result
@@ -144,6 +190,23 @@ table MSR {
   AREA_PART:msrAreaPart = UNSPECIFIED;
   /// Sampled points in the part the row covers. -1: not stated.
   POINT_COUNT:int = -1;
+  /// Which space weather the value used, each source once, in value order; [NONE] when no
+  /// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+  /// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+  /// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+  SPACE_WEATHER_SOURCES:[msrSpaceWeatherSource];
+  /// For a link or path measure, what cost the block its time: one entry per condition that bound a
+  /// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+  /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+  /// did not hold. Absent or empty: not stated, or no such time in the block.
+  OUTAGE_CAUSES:[MSROutageCause];
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  GAPS:[MSRGap];
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  GAP_COUNT_OVER_THRESHOLD:int = -1;
 }
 
 root_type MSR;

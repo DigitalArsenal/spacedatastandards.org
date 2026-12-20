@@ -4,6 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { CVPEmitterRef, CVPEmitterRefT } from './CVPEmitterRef.js';
+import { CVPProvenance, CVPProvenanceT } from './CVPProvenance.js';
+import { CVPReceiverRef, CVPReceiverRefT } from './CVPReceiverRef.js';
+import { cvpAltitudeReference } from './cvpAltitudeReference.js';
+import { rflBudgetTerm } from './rflBudgetTerm.js';
 
 
 /**
@@ -52,7 +57,10 @@ NAME(optionalEncoding?:any):string|Uint8Array|null {
 }
 
 /**
- * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+ * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+ * "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+ * spaced on a local east-north plane, each cell's centre stated in
+ * CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
  */
 GRID_SCHEME():string|null
 GRID_SCHEME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
@@ -70,7 +78,8 @@ GRID_RESOLUTION():number {
 }
 
 /**
- * Grid cell indexes (H3 cell ids); all metric arrays align to this order
+ * Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+ * Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
  */
 CELL_INDEXES(index: number):bigint|null {
   const offset = this.bb!.__offset(this.bb_pos, 12);
@@ -308,8 +317,179 @@ signatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+ * vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+ * UNSPECIFIED: the record carries no metric field.
+ */
+METRIC():rflBudgetTerm {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : rflBudgetTerm.UNSPECIFIED;
+}
+
+/**
+ * Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+ * A metric field without a unit MUST be refused.
+ */
+METRIC_UNITS():string|null
+METRIC_UNITS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+METRIC_UNITS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The metric at each cell, in the grid's cell order. NaN: not evaluated
+ * at that cell, never zero; 0 dB is a real value.
+ */
+METRIC_VALUES(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+metricValuesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+metricValuesArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Columns of an ENU_RASTER: column x runs east from the west edge.
+ * 0 for an indexed scheme.
+ */
+GRID_WIDTH():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+ * at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+ */
+GRID_HEIGHT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+ * the grid's cell order.
+ */
+CELL_LONGITUDE_DEG(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+cellLongitudeDegLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+cellLongitudeDegArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+ * length as CELL_LONGITUDE_DEG.
+ */
+CELL_LATITUDE_DEG(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+cellLatitudeDegLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+cellLatitudeDegArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+ * (with TERRAIN, a receiving antenna's height above the ground). Absent
+ * when the samples lie on the reference surface.
+ */
+CELL_ALTITUDE_M(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+cellAltitudeMLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+cellAltitudeMArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * The surface the cell altitudes are referenced to, as `$CVP` states it.
+ */
+ALTITUDE_REFERENCE():cvpAltitudeReference {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : cvpAltitudeReference.UNSPECIFIED;
+}
+
+/**
+ * The constant altitude, metres, when ALTITUDE_REFERENCE is
+ * FIXED_ALTITUDE. NaN: not stated.
+ */
+FIXED_ALTITUDE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Emitters behind the field, each with its role (for J/S: the jammer
+ * INTERFERER, the wanted signal WANTED).
+ */
+CONTRIBUTING_EMITTERS(index: number, obj?:CVPEmitterRef):CVPEmitterRef|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new CVPEmitterRef()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+contributingEmittersLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Receivers the field is evaluated for (for J/S: the victim receiver).
+ */
+RECEIVERS(index: number, obj?:CVPReceiverRef):CVPReceiverRef|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? (obj || new CVPReceiverRef()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+receiversLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * How the field was computed: method, module, terrain dataset, and each
+ * model with its parameters and units (for J/S, the wanted signal's
+ * received power in dBW is a RECEIVED_POWER model binding naming its
+ * source). A metric field without PROVENANCE MUST be refused.
+ */
+PROVENANCE(obj?:CVPProvenance):CVPProvenance|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new CVPProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startCVG(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(33);
 }
 
 static addCoverageId(builder:flatbuffers.Builder, COVERAGE_IDOffset:flatbuffers.Offset) {
@@ -576,6 +756,150 @@ static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addMetric(builder:flatbuffers.Builder, METRIC:rflBudgetTerm) {
+  builder.addFieldInt8(20, METRIC, rflBudgetTerm.UNSPECIFIED);
+}
+
+static addMetricUnits(builder:flatbuffers.Builder, METRIC_UNITSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, METRIC_UNITSOffset, 0);
+}
+
+static addMetricValues(builder:flatbuffers.Builder, METRIC_VALUESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, METRIC_VALUESOffset, 0);
+}
+
+static createMetricValuesVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createMetricValuesVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createMetricValuesVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMetricValuesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addGridWidth(builder:flatbuffers.Builder, GRID_WIDTH:number) {
+  builder.addFieldInt32(23, GRID_WIDTH, 0);
+}
+
+static addGridHeight(builder:flatbuffers.Builder, GRID_HEIGHT:number) {
+  builder.addFieldInt32(24, GRID_HEIGHT, 0);
+}
+
+static addCellLongitudeDeg(builder:flatbuffers.Builder, CELL_LONGITUDE_DEGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, CELL_LONGITUDE_DEGOffset, 0);
+}
+
+static createCellLongitudeDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createCellLongitudeDegVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createCellLongitudeDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCellLongitudeDegVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addCellLatitudeDeg(builder:flatbuffers.Builder, CELL_LATITUDE_DEGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, CELL_LATITUDE_DEGOffset, 0);
+}
+
+static createCellLatitudeDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createCellLatitudeDegVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createCellLatitudeDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCellLatitudeDegVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addCellAltitudeM(builder:flatbuffers.Builder, CELL_ALTITUDE_MOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, CELL_ALTITUDE_MOffset, 0);
+}
+
+static createCellAltitudeMVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createCellAltitudeMVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createCellAltitudeMVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCellAltitudeMVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addAltitudeReference(builder:flatbuffers.Builder, ALTITUDE_REFERENCE:cvpAltitudeReference) {
+  builder.addFieldInt8(28, ALTITUDE_REFERENCE, cvpAltitudeReference.UNSPECIFIED);
+}
+
+static addFixedAltitudeM(builder:flatbuffers.Builder, FIXED_ALTITUDE_M:number) {
+  builder.addFieldFloat64(29, FIXED_ALTITUDE_M, NaN);
+}
+
+static addContributingEmitters(builder:flatbuffers.Builder, CONTRIBUTING_EMITTERSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, CONTRIBUTING_EMITTERSOffset, 0);
+}
+
+static createContributingEmittersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startContributingEmittersVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addReceivers(builder:flatbuffers.Builder, RECEIVERSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, RECEIVERSOffset, 0);
+}
+
+static createReceiversVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startReceiversVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, PROVENANCEOffset, 0);
+}
+
 static endCVG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // COVERAGE_ID
@@ -590,30 +914,6 @@ static finishSizePrefixedCVGBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$CVG', true);
 }
 
-static createCVG(builder:flatbuffers.Builder, COVERAGE_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, GRID_SCHEMEOffset:flatbuffers.Offset, GRID_RESOLUTION:number, CELL_INDEXESOffset:flatbuffers.Offset, WINDOW_START:number, WINDOW_STOP:number, STEP_SIZE:number, SENSOR_IDSOffset:flatbuffers.Offset, ASSET_IDSOffset:flatbuffers.Offset, ACCESS_COUNTSOffset:flatbuffers.Offset, ACCESS_TOTAL_SOffset:flatbuffers.Offset, REVISIT_MEAN_SOffset:flatbuffers.Offset, REVISIT_MAX_SOffset:flatbuffers.Offset, RESPONSE_MEAN_SOffset:flatbuffers.Offset, RESPONSE_MAX_SOffset:flatbuffers.Offset, GAP_MAX_SOffset:flatbuffers.Offset, COVERAGE_FRACTIONOffset:flatbuffers.Offset, COMPUTED_AT:bigint, SIGNATUREOffset:flatbuffers.Offset):flatbuffers.Offset {
-  CVG.startCVG(builder);
-  CVG.addCoverageId(builder, COVERAGE_IDOffset);
-  CVG.addName(builder, NAMEOffset);
-  CVG.addGridScheme(builder, GRID_SCHEMEOffset);
-  CVG.addGridResolution(builder, GRID_RESOLUTION);
-  CVG.addCellIndexes(builder, CELL_INDEXESOffset);
-  CVG.addWindowStart(builder, WINDOW_START);
-  CVG.addWindowStop(builder, WINDOW_STOP);
-  CVG.addStepSize(builder, STEP_SIZE);
-  CVG.addSensorIds(builder, SENSOR_IDSOffset);
-  CVG.addAssetIds(builder, ASSET_IDSOffset);
-  CVG.addAccessCounts(builder, ACCESS_COUNTSOffset);
-  CVG.addAccessTotalS(builder, ACCESS_TOTAL_SOffset);
-  CVG.addRevisitMeanS(builder, REVISIT_MEAN_SOffset);
-  CVG.addRevisitMaxS(builder, REVISIT_MAX_SOffset);
-  CVG.addResponseMeanS(builder, RESPONSE_MEAN_SOffset);
-  CVG.addResponseMaxS(builder, RESPONSE_MAX_SOffset);
-  CVG.addGapMaxS(builder, GAP_MAX_SOffset);
-  CVG.addCoverageFraction(builder, COVERAGE_FRACTIONOffset);
-  CVG.addComputedAt(builder, COMPUTED_AT);
-  CVG.addSignature(builder, SIGNATUREOffset);
-  return CVG.endCVG(builder);
-}
 
 unpack(): CVGT {
   return new CVGT(
@@ -636,7 +936,20 @@ unpack(): CVGT {
     this.bb!.createScalarList<number>(this.GAP_MAX_S.bind(this), this.gapMaxSLength()),
     this.bb!.createScalarList<number>(this.COVERAGE_FRACTION.bind(this), this.coverageFractionLength()),
     this.COMPUTED_AT(),
-    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
+    this.METRIC(),
+    this.METRIC_UNITS(),
+    this.bb!.createScalarList<number>(this.METRIC_VALUES.bind(this), this.metricValuesLength()),
+    this.GRID_WIDTH(),
+    this.GRID_HEIGHT(),
+    this.bb!.createScalarList<number>(this.CELL_LONGITUDE_DEG.bind(this), this.cellLongitudeDegLength()),
+    this.bb!.createScalarList<number>(this.CELL_LATITUDE_DEG.bind(this), this.cellLatitudeDegLength()),
+    this.bb!.createScalarList<number>(this.CELL_ALTITUDE_M.bind(this), this.cellAltitudeMLength()),
+    this.ALTITUDE_REFERENCE(),
+    this.FIXED_ALTITUDE_M(),
+    this.bb!.createObjList<CVPEmitterRef, CVPEmitterRefT>(this.CONTRIBUTING_EMITTERS.bind(this), this.contributingEmittersLength()),
+    this.bb!.createObjList<CVPReceiverRef, CVPReceiverRefT>(this.RECEIVERS.bind(this), this.receiversLength()),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
   );
 }
 
@@ -662,6 +975,19 @@ unpackTo(_o: CVGT): void {
   _o.COVERAGE_FRACTION = this.bb!.createScalarList<number>(this.COVERAGE_FRACTION.bind(this), this.coverageFractionLength());
   _o.COMPUTED_AT = this.COMPUTED_AT();
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
+  _o.METRIC = this.METRIC();
+  _o.METRIC_UNITS = this.METRIC_UNITS();
+  _o.METRIC_VALUES = this.bb!.createScalarList<number>(this.METRIC_VALUES.bind(this), this.metricValuesLength());
+  _o.GRID_WIDTH = this.GRID_WIDTH();
+  _o.GRID_HEIGHT = this.GRID_HEIGHT();
+  _o.CELL_LONGITUDE_DEG = this.bb!.createScalarList<number>(this.CELL_LONGITUDE_DEG.bind(this), this.cellLongitudeDegLength());
+  _o.CELL_LATITUDE_DEG = this.bb!.createScalarList<number>(this.CELL_LATITUDE_DEG.bind(this), this.cellLatitudeDegLength());
+  _o.CELL_ALTITUDE_M = this.bb!.createScalarList<number>(this.CELL_ALTITUDE_M.bind(this), this.cellAltitudeMLength());
+  _o.ALTITUDE_REFERENCE = this.ALTITUDE_REFERENCE();
+  _o.FIXED_ALTITUDE_M = this.FIXED_ALTITUDE_M();
+  _o.CONTRIBUTING_EMITTERS = this.bb!.createObjList<CVPEmitterRef, CVPEmitterRefT>(this.CONTRIBUTING_EMITTERS.bind(this), this.contributingEmittersLength());
+  _o.RECEIVERS = this.bb!.createObjList<CVPReceiverRef, CVPReceiverRefT>(this.RECEIVERS.bind(this), this.receiversLength());
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
 }
 }
 
@@ -686,7 +1012,20 @@ constructor(
   public GAP_MAX_S: (number)[] = [],
   public COVERAGE_FRACTION: (number)[] = [],
   public COMPUTED_AT: bigint = BigInt('0'),
-  public SIGNATURE: (number)[] = []
+  public SIGNATURE: (number)[] = [],
+  public METRIC: rflBudgetTerm = rflBudgetTerm.UNSPECIFIED,
+  public METRIC_UNITS: string|Uint8Array|null = null,
+  public METRIC_VALUES: (number)[] = [],
+  public GRID_WIDTH: number = 0,
+  public GRID_HEIGHT: number = 0,
+  public CELL_LONGITUDE_DEG: (number)[] = [],
+  public CELL_LATITUDE_DEG: (number)[] = [],
+  public CELL_ALTITUDE_M: (number)[] = [],
+  public ALTITUDE_REFERENCE: cvpAltitudeReference = cvpAltitudeReference.UNSPECIFIED,
+  public FIXED_ALTITUDE_M: number = NaN,
+  public CONTRIBUTING_EMITTERS: (CVPEmitterRefT)[] = [],
+  public RECEIVERS: (CVPReceiverRefT)[] = [],
+  public PROVENANCE: CVPProvenanceT|null = null
 ){}
 
 
@@ -706,28 +1045,50 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const GAP_MAX_S = CVG.createGapMaxSVector(builder, this.GAP_MAX_S);
   const COVERAGE_FRACTION = CVG.createCoverageFractionVector(builder, this.COVERAGE_FRACTION);
   const SIGNATURE = CVG.createSignatureVector(builder, this.SIGNATURE);
+  const METRIC_UNITS = (this.METRIC_UNITS !== null ? builder.createString(this.METRIC_UNITS!) : 0);
+  const METRIC_VALUES = CVG.createMetricValuesVector(builder, this.METRIC_VALUES);
+  const CELL_LONGITUDE_DEG = CVG.createCellLongitudeDegVector(builder, this.CELL_LONGITUDE_DEG);
+  const CELL_LATITUDE_DEG = CVG.createCellLatitudeDegVector(builder, this.CELL_LATITUDE_DEG);
+  const CELL_ALTITUDE_M = CVG.createCellAltitudeMVector(builder, this.CELL_ALTITUDE_M);
+  const CONTRIBUTING_EMITTERS = CVG.createContributingEmittersVector(builder, builder.createObjectOffsetList(this.CONTRIBUTING_EMITTERS));
+  const RECEIVERS = CVG.createReceiversVector(builder, builder.createObjectOffsetList(this.RECEIVERS));
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
 
-  return CVG.createCVG(builder,
-    COVERAGE_ID,
-    NAME,
-    GRID_SCHEME,
-    this.GRID_RESOLUTION,
-    CELL_INDEXES,
-    this.WINDOW_START,
-    this.WINDOW_STOP,
-    this.STEP_SIZE,
-    SENSOR_IDS,
-    ASSET_IDS,
-    ACCESS_COUNTS,
-    ACCESS_TOTAL_S,
-    REVISIT_MEAN_S,
-    REVISIT_MAX_S,
-    RESPONSE_MEAN_S,
-    RESPONSE_MAX_S,
-    GAP_MAX_S,
-    COVERAGE_FRACTION,
-    this.COMPUTED_AT,
-    SIGNATURE
-  );
+  CVG.startCVG(builder);
+  CVG.addCoverageId(builder, COVERAGE_ID);
+  CVG.addName(builder, NAME);
+  CVG.addGridScheme(builder, GRID_SCHEME);
+  CVG.addGridResolution(builder, this.GRID_RESOLUTION);
+  CVG.addCellIndexes(builder, CELL_INDEXES);
+  CVG.addWindowStart(builder, this.WINDOW_START);
+  CVG.addWindowStop(builder, this.WINDOW_STOP);
+  CVG.addStepSize(builder, this.STEP_SIZE);
+  CVG.addSensorIds(builder, SENSOR_IDS);
+  CVG.addAssetIds(builder, ASSET_IDS);
+  CVG.addAccessCounts(builder, ACCESS_COUNTS);
+  CVG.addAccessTotalS(builder, ACCESS_TOTAL_S);
+  CVG.addRevisitMeanS(builder, REVISIT_MEAN_S);
+  CVG.addRevisitMaxS(builder, REVISIT_MAX_S);
+  CVG.addResponseMeanS(builder, RESPONSE_MEAN_S);
+  CVG.addResponseMaxS(builder, RESPONSE_MAX_S);
+  CVG.addGapMaxS(builder, GAP_MAX_S);
+  CVG.addCoverageFraction(builder, COVERAGE_FRACTION);
+  CVG.addComputedAt(builder, this.COMPUTED_AT);
+  CVG.addSignature(builder, SIGNATURE);
+  CVG.addMetric(builder, this.METRIC);
+  CVG.addMetricUnits(builder, METRIC_UNITS);
+  CVG.addMetricValues(builder, METRIC_VALUES);
+  CVG.addGridWidth(builder, this.GRID_WIDTH);
+  CVG.addGridHeight(builder, this.GRID_HEIGHT);
+  CVG.addCellLongitudeDeg(builder, CELL_LONGITUDE_DEG);
+  CVG.addCellLatitudeDeg(builder, CELL_LATITUDE_DEG);
+  CVG.addCellAltitudeM(builder, CELL_ALTITUDE_M);
+  CVG.addAltitudeReference(builder, this.ALTITUDE_REFERENCE);
+  CVG.addFixedAltitudeM(builder, this.FIXED_ALTITUDE_M);
+  CVG.addContributingEmitters(builder, CONTRIBUTING_EMITTERS);
+  CVG.addReceivers(builder, RECEIVERS);
+  CVG.addProvenance(builder, PROVENANCE);
+
+  return CVG.endCVG(builder);
 }
 }

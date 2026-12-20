@@ -1,5 +1,5 @@
-// Hash: 14055b4d704f3474ad4f1adede3584bd26b306d8f82c8a7b165913d1a0780022
-// Version: 1.350.2
+// Hash: 0c1e5473586fcb3657dfebf2369a884eafd4ff2cd22fd6a6e2869b13cfb61bb1
+// Version: 1.350.4
 // -----------------------------------END_HEADER
 // Space Plan (PLN)
 // Description
@@ -89,6 +89,45 @@ enum plnDegradationKind : byte {
   ADD_WEATHER = 5
 }
 
+/// What one change of a course of action does. Append new values only; never reorder or reuse a
+/// value.
+enum plnChangeKind : byte {
+  /// Not stated. A reader refuses a change whose KIND is UNSPECIFIED.
+  UNSPECIFIED = 0,
+  /// An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity
+  /// TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as "OMM" for a planned
+  /// satellite).
+  ADD_ENTITY = 1,
+  /// An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise
+  /// TARGET_ID.
+  REMOVE_ENTITY = 2,
+  /// A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD "SIT" and RECORD_CID its
+  /// revision.
+  ADD_SITE = 3,
+  /// A ground site is taken out: TARGET_ID is its $SIT ID.
+  REMOVE_SITE = 4,
+  /// A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID.
+  ADD_LINK = 5,
+  /// A link is taken out: TARGET_ID is the link's ID in the scenario.
+  REMOVE_LINK = 6
+}
+
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide : byte {
+  /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  /// There is no separate OWN value.
+  UNSPECIFIED = 0,
+  /// Allied, partner or commercial satellites that support the plan and that it does not task.
+  FRIENDLY = 1,
+  /// The other side's satellites: the measure is that side's capability over AREA, such as its
+  /// coverage of it.
+  ADVERSARY = 2,
+  /// Satellites of neither side.
+  NEUTRAL = 3
+}
+
 /// The minimum essential level of one capability in one phase.
 table PLNCapabilityLevel {
   CAPABILITY:plnCapability = UNSPECIFIED;
@@ -151,6 +190,13 @@ table PLNTask {
   /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
   /// no unit) for the fix to count. NaN: not stated, not applied.
   MOP_MAX_PDOP:double = nan;
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  SET_SIDE:plnSide = UNSPECIFIED;
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  MOP_GAP_THRESHOLD_S:double = nan;
 }
 
 /// A decision the commander expects to make on this course of action.
@@ -163,7 +209,26 @@ table PLNDecisionPoint {
   TRIGGER:string;
 }
 
-/// A course of action: a branch of the plan's scenario.
+/// One change a course of action makes to the scenario it is measured in.
+table PLNVariantChange {
+  KIND:plnChangeKind = UNSPECIFIED;
+  /// PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+  TASK_ID:string;
+  /// The entity, $SIT site or link added or taken out.
+  TARGET_ID:string;
+  /// The catalog object added or taken out. 0: none.
+  NORAD_CAT_ID:uint;
+  /// The record that describes what is added: its three-letter SDS code without the dollar sign,
+  /// such as "OMM" or "SIT", and its CID.
+  RECORD_STANDARD:string;
+  RECORD_CID:string;
+  /// The change as the planner words it.
+  NOTE:string;
+}
+
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 table PLNVariant {
   /// Unique within the plan; $MSR.VARIANT_ID refers to it.
   ID:string (required);
@@ -173,6 +238,10 @@ table PLNVariant {
   SCENARIO_ID:string;
   SCENARIO_CID:string;
   DECISION_POINTS:[PLNDecisionPoint];
+  /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+  /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+  /// branch $SCN.
+  CHANGES:[PLNVariantChange];
 }
 
 /// One change that degrades the scenario. A result names the degradations applied together in
@@ -211,6 +280,8 @@ table PLN {
   TASKS:[PLNTask];
   VARIANTS:[PLNVariant];
   DEGRADATIONS:[PLNDegradation];
+  /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+  DECISION_POINTS:[PLNDecisionPoint];
 }
 
 root_type PLN;

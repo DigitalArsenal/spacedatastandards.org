@@ -41,6 +41,19 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let COVERAGE_FRACTION: VOffset = 38
     static let COMPUTED_AT: VOffset = 40
     static let SIGNATURE: VOffset = 42
+    static let METRIC: VOffset = 44
+    static let METRIC_UNITS: VOffset = 46
+    static let METRIC_VALUES: VOffset = 48
+    static let GRID_WIDTH: VOffset = 50
+    static let GRID_HEIGHT: VOffset = 52
+    static let CELL_LONGITUDE_DEG: VOffset = 54
+    static let CELL_LATITUDE_DEG: VOffset = 56
+    static let CELL_ALTITUDE_M: VOffset = 58
+    static let ALTITUDE_REFERENCE: VOffset = 60
+    static let FIXED_ALTITUDE_M: VOffset = 62
+    static let CONTRIBUTING_EMITTERS: VOffset = 64
+    static let RECEIVERS: VOffset = 66
+    static let PROVENANCE: VOffset = 68
   }
 
   ///  Stable identifier of this coverage computation
@@ -49,12 +62,16 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Display name
   public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
   public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
-  ///  Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+  ///  Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+  ///  "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+  ///  spaced on a local east-north plane, each cell's centre stated in
+  ///  CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
   public var GRID_SCHEME: String? { let o = _accessor.offset(VT.GRID_SCHEME); return o == 0 ? nil : _accessor.string(at: o) }
   public var GRID_SCHEMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_SCHEME) }
   ///  Grid resolution (H3 resolution 0-15)
   public var GRID_RESOLUTION: UInt8 { let o = _accessor.offset(VT.GRID_RESOLUTION); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
-  ///  Grid cell indexes (H3 cell ids); all metric arrays align to this order
+  ///  Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+  ///  Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
   public var CELL_INDEXES: FlatbufferVector<UInt64> { return _accessor.vector(at: VT.CELL_INDEXES, byteSize: 8) }
   public func withUnsafePointerToCellIndexes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CELL_INDEXES, body: body) }
   ///  Epoch window start (UNIX timestamp) [numeric seconds since
@@ -98,7 +115,53 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Ed25519 signature by the producing `$EPM`
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
-  public static func startCVG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+  ///  vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+  ///  UNSPECIFIED: the record carries no metric field.
+  public var METRIC: rflBudgetTerm { let o = _accessor.offset(VT.METRIC); return o == 0 ? .unspecified : rflBudgetTerm(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+  ///  A metric field without a unit MUST be refused.
+  public var METRIC_UNITS: String? { let o = _accessor.offset(VT.METRIC_UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var METRIC_UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.METRIC_UNITS) }
+  ///  The metric at each cell, in the grid's cell order. NaN: not evaluated
+  ///  at that cell, never zero; 0 dB is a real value.
+  public var METRIC_VALUES: FlatbufferVector<Double> { return _accessor.vector(at: VT.METRIC_VALUES, byteSize: 8) }
+  public func withUnsafePointerToMetricValues<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.METRIC_VALUES, body: body) }
+  ///  Columns of an ENU_RASTER: column x runs east from the west edge.
+  ///  0 for an indexed scheme.
+  public var GRID_WIDTH: UInt32 { let o = _accessor.offset(VT.GRID_WIDTH); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+  ///  at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+  public var GRID_HEIGHT: UInt32 { let o = _accessor.offset(VT.GRID_HEIGHT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+  ///  the grid's cell order.
+  public var CELL_LONGITUDE_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.CELL_LONGITUDE_DEG, byteSize: 8) }
+  public func withUnsafePointerToCellLongitudeDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CELL_LONGITUDE_DEG, body: body) }
+  ///  Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+  ///  length as CELL_LONGITUDE_DEG.
+  public var CELL_LATITUDE_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.CELL_LATITUDE_DEG, byteSize: 8) }
+  public func withUnsafePointerToCellLatitudeDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CELL_LATITUDE_DEG, body: body) }
+  ///  Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+  ///  (with TERRAIN, a receiving antenna's height above the ground). Absent
+  ///  when the samples lie on the reference surface.
+  public var CELL_ALTITUDE_M: FlatbufferVector<Double> { return _accessor.vector(at: VT.CELL_ALTITUDE_M, byteSize: 8) }
+  public func withUnsafePointerToCellAltitudeM<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CELL_ALTITUDE_M, body: body) }
+  ///  The surface the cell altitudes are referenced to, as `$CVP` states it.
+  public var ALTITUDE_REFERENCE: cvpAltitudeReference { let o = _accessor.offset(VT.ALTITUDE_REFERENCE); return o == 0 ? .unspecified : cvpAltitudeReference(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The constant altitude, metres, when ALTITUDE_REFERENCE is
+  ///  FIXED_ALTITUDE. NaN: not stated.
+  public var FIXED_ALTITUDE_M: Double { let o = _accessor.offset(VT.FIXED_ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Emitters behind the field, each with its role (for J/S: the jammer
+  ///  INTERFERER, the wanted signal WANTED).
+  public var CONTRIBUTING_EMITTERS: FlatbufferVector<CVPEmitterRef> { return _accessor.vector(at: VT.CONTRIBUTING_EMITTERS, byteSize: 4) }
+  ///  Receivers the field is evaluated for (for J/S: the victim receiver).
+  public var RECEIVERS: FlatbufferVector<CVPReceiverRef> { return _accessor.vector(at: VT.RECEIVERS, byteSize: 4) }
+  ///  How the field was computed: method, module, terrain dataset, and each
+  ///  model with its parameters and units (for J/S, the wanted signal's
+  ///  received power in dBW is a RECEIVED_POWER model binding naming its
+  ///  source). A metric field without PROVENANCE MUST be refused.
+  public var PROVENANCE: CVPProvenance? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : CVPProvenance(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startCVG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(COVERAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COVERAGE_ID, at: VT.COVERAGE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(GRID_SCHEME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_SCHEME, at: VT.GRID_SCHEME) }
@@ -119,6 +182,19 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(COVERAGE_FRACTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COVERAGE_FRACTION, at: VT.COVERAGE_FRACTION) }
   public static func add(COMPUTED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPUTED_AT, def: 0, at: VT.COMPUTED_AT) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
+  public static func add(METRIC: rflBudgetTerm, _ fbb: inout FlatBufferBuilder) { fbb.add(element: METRIC.rawValue, def: 0, at: VT.METRIC) }
+  public static func add(METRIC_UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METRIC_UNITS, at: VT.METRIC_UNITS) }
+  public static func addVectorOf(METRIC_VALUES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METRIC_VALUES, at: VT.METRIC_VALUES) }
+  public static func add(GRID_WIDTH: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_WIDTH, def: 0, at: VT.GRID_WIDTH) }
+  public static func add(GRID_HEIGHT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_HEIGHT, def: 0, at: VT.GRID_HEIGHT) }
+  public static func addVectorOf(CELL_LONGITUDE_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELL_LONGITUDE_DEG, at: VT.CELL_LONGITUDE_DEG) }
+  public static func addVectorOf(CELL_LATITUDE_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELL_LATITUDE_DEG, at: VT.CELL_LATITUDE_DEG) }
+  public static func addVectorOf(CELL_ALTITUDE_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELL_ALTITUDE_M, at: VT.CELL_ALTITUDE_M) }
+  public static func add(ALTITUDE_REFERENCE: cvpAltitudeReference, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_REFERENCE.rawValue, def: 0, at: VT.ALTITUDE_REFERENCE) }
+  public static func add(FIXED_ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIXED_ALTITUDE_M, def: .nan, at: VT.FIXED_ALTITUDE_M) }
+  public static func addVectorOf(CONTRIBUTING_EMITTERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTRIBUTING_EMITTERS, at: VT.CONTRIBUTING_EMITTERS) }
+  public static func addVectorOf(RECEIVERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECEIVERS, at: VT.RECEIVERS) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func endCVG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createCVG(
     _ fbb: inout FlatBufferBuilder,
@@ -141,7 +217,20 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GAP_MAX_SVectorOffset GAP_MAX_S: Offset = Offset(),
     COVERAGE_FRACTIONVectorOffset COVERAGE_FRACTION: Offset = Offset(),
     COMPUTED_AT: UInt64 = 0,
-    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
+    METRIC: rflBudgetTerm = .unspecified,
+    METRIC_UNITSOffset METRIC_UNITS: Offset = Offset(),
+    METRIC_VALUESVectorOffset METRIC_VALUES: Offset = Offset(),
+    GRID_WIDTH: UInt32 = 0,
+    GRID_HEIGHT: UInt32 = 0,
+    CELL_LONGITUDE_DEGVectorOffset CELL_LONGITUDE_DEG: Offset = Offset(),
+    CELL_LATITUDE_DEGVectorOffset CELL_LATITUDE_DEG: Offset = Offset(),
+    CELL_ALTITUDE_MVectorOffset CELL_ALTITUDE_M: Offset = Offset(),
+    ALTITUDE_REFERENCE: cvpAltitudeReference = .unspecified,
+    FIXED_ALTITUDE_M: Double = .nan,
+    CONTRIBUTING_EMITTERSVectorOffset CONTRIBUTING_EMITTERS: Offset = Offset(),
+    RECEIVERSVectorOffset RECEIVERS: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset()
   ) -> Offset {
     let __start = CVG.startCVG(&fbb)
     CVG.add(COVERAGE_ID: COVERAGE_ID, &fbb)
@@ -164,6 +253,19 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CVG.addVectorOf(COVERAGE_FRACTION: COVERAGE_FRACTION, &fbb)
     CVG.add(COMPUTED_AT: COMPUTED_AT, &fbb)
     CVG.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
+    CVG.add(METRIC: METRIC, &fbb)
+    CVG.add(METRIC_UNITS: METRIC_UNITS, &fbb)
+    CVG.addVectorOf(METRIC_VALUES: METRIC_VALUES, &fbb)
+    CVG.add(GRID_WIDTH: GRID_WIDTH, &fbb)
+    CVG.add(GRID_HEIGHT: GRID_HEIGHT, &fbb)
+    CVG.addVectorOf(CELL_LONGITUDE_DEG: CELL_LONGITUDE_DEG, &fbb)
+    CVG.addVectorOf(CELL_LATITUDE_DEG: CELL_LATITUDE_DEG, &fbb)
+    CVG.addVectorOf(CELL_ALTITUDE_M: CELL_ALTITUDE_M, &fbb)
+    CVG.add(ALTITUDE_REFERENCE: ALTITUDE_REFERENCE, &fbb)
+    CVG.add(FIXED_ALTITUDE_M: FIXED_ALTITUDE_M, &fbb)
+    CVG.addVectorOf(CONTRIBUTING_EMITTERS: CONTRIBUTING_EMITTERS, &fbb)
+    CVG.addVectorOf(RECEIVERS: RECEIVERS, &fbb)
+    CVG.add(PROVENANCE: PROVENANCE, &fbb)
     return CVG.endCVG(&fbb, start: __start)
   }
 
@@ -189,6 +291,19 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.COVERAGE_FRACTION, fieldName: "COVERAGE_FRACTION", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.COMPUTED_AT, fieldName: "COMPUTED_AT", required: false, type: UInt64.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.METRIC, fieldName: "METRIC", required: false, type: rflBudgetTerm.self)
+    try _v.visit(field: VT.METRIC_UNITS, fieldName: "METRIC_UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.METRIC_VALUES, fieldName: "METRIC_VALUES", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.GRID_WIDTH, fieldName: "GRID_WIDTH", required: false, type: UInt32.self)
+    try _v.visit(field: VT.GRID_HEIGHT, fieldName: "GRID_HEIGHT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CELL_LONGITUDE_DEG, fieldName: "CELL_LONGITUDE_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.CELL_LATITUDE_DEG, fieldName: "CELL_LATITUDE_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.CELL_ALTITUDE_M, fieldName: "CELL_ALTITUDE_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.ALTITUDE_REFERENCE, fieldName: "ALTITUDE_REFERENCE", required: false, type: cvpAltitudeReference.self)
+    try _v.visit(field: VT.FIXED_ALTITUDE_M, fieldName: "FIXED_ALTITUDE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CONTRIBUTING_EMITTERS, fieldName: "CONTRIBUTING_EMITTERS", required: false, type: ForwardOffset<Vector<ForwardOffset<CVPEmitterRef>, CVPEmitterRef>>.self)
+    try _v.visit(field: VT.RECEIVERS, fieldName: "RECEIVERS", required: false, type: ForwardOffset<Vector<ForwardOffset<CVPReceiverRef>, CVPReceiverRef>>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<CVPProvenance>.self)
     _v.finish()
   }
 }

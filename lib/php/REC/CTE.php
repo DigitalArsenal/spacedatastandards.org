@@ -161,22 +161,32 @@ class CTE extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+    /**
+     * @return sbyte
+     */
+    public function getDESIRED_EFFECT_REVERSIBILITY()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \cteEffectReversibility::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCTE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CTE
      */
-    public static function createCTE(FlatBufferBuilder $builder, $ID, $PLAN_ID, $PLAN_CID, $TASK_ID, $NOTIONAL, $OBJECTIVE, $DESIRED_EFFECT_TEXT, $WINDOW_REFS, $MOE_TEXT, $CONSEQUENCES, $LEGAL_REVIEW, $LEGAL_REVIEWER, $LEGAL_REVIEWED_AT, $LEGAL_NOTE, $PREPARED_AT)
+    public static function createCTE(FlatBufferBuilder $builder, $ID, $PLAN_ID, $PLAN_CID, $TASK_ID, $NOTIONAL, $OBJECTIVE, $DESIRED_EFFECT_TEXT, $WINDOW_REFS, $MOE_TEXT, $CONSEQUENCES, $LEGAL_REVIEW, $LEGAL_REVIEWER, $LEGAL_REVIEWED_AT, $LEGAL_NOTE, $PREPARED_AT, $DESIRED_EFFECT_REVERSIBILITY)
     {
-        $builder->startObject(15);
+        $builder->startObject(16);
         self::addID($builder, $ID);
         self::addPLAN_ID($builder, $PLAN_ID);
         self::addPLAN_CID($builder, $PLAN_CID);
@@ -192,6 +202,7 @@ class CTE extends Table
         self::addLEGAL_REVIEWED_AT($builder, $LEGAL_REVIEWED_AT);
         self::addLEGAL_NOTE($builder, $LEGAL_NOTE);
         self::addPREPARED_AT($builder, $PREPARED_AT);
+        self::addDESIRED_EFFECT_REVERSIBILITY($builder, $DESIRED_EFFECT_REVERSIBILITY);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 6);  // PLAN_ID
@@ -370,6 +381,16 @@ class CTE extends Table
     public static function addPREPARED_AT(FlatBufferBuilder $builder, $PREPARED_AT)
     {
         $builder->addOffsetX(14, $PREPARED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDESIRED_EFFECT_REVERSIBILITY(FlatBufferBuilder $builder, $DESIRED_EFFECT_REVERSIBILITY)
+    {
+        $builder->addSbyteX(15, $DESIRED_EFFECT_REVERSIBILITY, 0);
     }
 
     /**

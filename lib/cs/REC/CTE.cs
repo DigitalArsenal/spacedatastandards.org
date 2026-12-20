@@ -111,6 +111,8 @@ public struct CTE : IFlatbufferObject
   public ArraySegment<byte>? GetPREPARED_ATBytes() { return __p.__vector_as_arraysegment(32); }
 #endif
   public byte[] GetPREPARED_ATArray() { return __p.__vector_as_array<byte>(32); }
+  /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  public cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY { get { int o = __p.__offset(34); return o != 0 ? (cteEffectReversibility)__p.bb.GetSbyte(o + __p.bb_pos) : cteEffectReversibility.UNSPECIFIED; } }
 
   public static Offset<CTE> CreateCTE(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -127,8 +129,9 @@ public struct CTE : IFlatbufferObject
       StringOffset LEGAL_REVIEWEROffset = default(StringOffset),
       StringOffset LEGAL_REVIEWED_ATOffset = default(StringOffset),
       StringOffset LEGAL_NOTEOffset = default(StringOffset),
-      StringOffset PREPARED_ATOffset = default(StringOffset)) {
-    builder.StartTable(15);
+      StringOffset PREPARED_ATOffset = default(StringOffset),
+      cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY = cteEffectReversibility.UNSPECIFIED) {
+    builder.StartTable(16);
     CTE.AddPREPARED_AT(builder, PREPARED_ATOffset);
     CTE.AddLEGAL_NOTE(builder, LEGAL_NOTEOffset);
     CTE.AddLEGAL_REVIEWED_AT(builder, LEGAL_REVIEWED_ATOffset);
@@ -142,12 +145,13 @@ public struct CTE : IFlatbufferObject
     CTE.AddPLAN_CID(builder, PLAN_CIDOffset);
     CTE.AddPLAN_ID(builder, PLAN_IDOffset);
     CTE.AddID(builder, IDOffset);
+    CTE.AddDESIRED_EFFECT_REVERSIBILITY(builder, DESIRED_EFFECT_REVERSIBILITY);
     CTE.AddLEGAL_REVIEW(builder, LEGAL_REVIEW);
     CTE.AddNOTIONAL(builder, NOTIONAL);
     return CTE.EndCTE(builder);
   }
 
-  public static void StartCTE(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartCTE(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddPLAN_ID(FlatBufferBuilder builder, StringOffset PLAN_IDOffset) { builder.AddOffset(1, PLAN_IDOffset.Value, 0); }
   public static void AddPLAN_CID(FlatBufferBuilder builder, StringOffset PLAN_CIDOffset) { builder.AddOffset(2, PLAN_CIDOffset.Value, 0); }
@@ -168,6 +172,7 @@ public struct CTE : IFlatbufferObject
   public static void AddLEGAL_REVIEWED_AT(FlatBufferBuilder builder, StringOffset LEGAL_REVIEWED_ATOffset) { builder.AddOffset(12, LEGAL_REVIEWED_ATOffset.Value, 0); }
   public static void AddLEGAL_NOTE(FlatBufferBuilder builder, StringOffset LEGAL_NOTEOffset) { builder.AddOffset(13, LEGAL_NOTEOffset.Value, 0); }
   public static void AddPREPARED_AT(FlatBufferBuilder builder, StringOffset PREPARED_ATOffset) { builder.AddOffset(14, PREPARED_ATOffset.Value, 0); }
+  public static void AddDESIRED_EFFECT_REVERSIBILITY(FlatBufferBuilder builder, cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY) { builder.AddSbyte(15, (sbyte)DESIRED_EFFECT_REVERSIBILITY, 0); }
   public static Offset<CTE> EndCTE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -198,6 +203,7 @@ public struct CTE : IFlatbufferObject
     _o.LEGAL_REVIEWED_AT = this.LEGAL_REVIEWED_AT;
     _o.LEGAL_NOTE = this.LEGAL_NOTE;
     _o.PREPARED_AT = this.PREPARED_AT;
+    _o.DESIRED_EFFECT_REVERSIBILITY = this.DESIRED_EFFECT_REVERSIBILITY;
   }
   public static Offset<CTE> Pack(FlatBufferBuilder builder, CTET _o) {
     if (_o == null) return default(Offset<CTE>);
@@ -235,7 +241,8 @@ public struct CTE : IFlatbufferObject
       _LEGAL_REVIEWER,
       _LEGAL_REVIEWED_AT,
       _LEGAL_NOTE,
-      _PREPARED_AT);
+      _PREPARED_AT,
+      _o.DESIRED_EFFECT_REVERSIBILITY);
   }
 }
 
@@ -256,6 +263,7 @@ public class CTET
   public string LEGAL_REVIEWED_AT { get; set; }
   public string LEGAL_NOTE { get; set; }
   public string PREPARED_AT { get; set; }
+  public cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY { get; set; }
 
   public CTET() {
     this.ID = null;
@@ -273,6 +281,7 @@ public class CTET
     this.LEGAL_REVIEWED_AT = null;
     this.LEGAL_NOTE = null;
     this.PREPARED_AT = null;
+    this.DESIRED_EFFECT_REVERSIBILITY = cteEffectReversibility.UNSPECIFIED;
   }
   public static CTET DeserializeFromBinary(byte[] fbBuffer) {
     return CTE.GetRootAsCTE(new ByteBuffer(fbBuffer)).UnPack();
@@ -305,6 +314,7 @@ static public class CTEVerify
       && verifier.VerifyString(tablePos, 28 /*LEGAL_REVIEWED_AT*/, false)
       && verifier.VerifyString(tablePos, 30 /*LEGAL_NOTE*/, false)
       && verifier.VerifyString(tablePos, 32 /*PREPARED_AT*/, false)
+      && verifier.VerifyField(tablePos, 34 /*DESIRED_EFFECT_REVERSIBILITY*/, 1 /*cteEffectReversibility*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

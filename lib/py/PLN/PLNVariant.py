@@ -6,7 +6,9 @@ import flatbuffers
 from flatbuffers.compat import import_numpy
 np = import_numpy()
 
-# A course of action: a branch of the plan's scenario.
+# A course of action other than the plan's own. The plan's own course of action is the plan
+# itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+# states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 class PLNVariant(object):
     __slots__ = ['_tab']
 
@@ -85,8 +87,36 @@ class PLNVariant(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
         return o == 0
 
+    # The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+    # otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+    # branch $SCN.
+    # PLNVariant
+    def CHANGES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PLNVariantChange import PLNVariantChange
+            obj = PLNVariantChange()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PLNVariant
+    def CHANGESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PLNVariant
+    def CHANGESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        return o == 0
+
 def PLNVariantStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(6)
 
 def Start(builder):
     PLNVariantStart(builder)
@@ -133,6 +163,24 @@ def PLNVariantCreateDECISION_POINTSVector(builder, data):
 def CreateDECISION_POINTSVector(builder, data):
     return PLNVariantCreateDECISION_POINTSVector(builder, data)
 
+def PLNVariantAddCHANGES(builder, CHANGES):
+    builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(CHANGES), 0)
+
+def AddCHANGES(builder, CHANGES):
+    PLNVariantAddCHANGES(builder, CHANGES)
+
+def PLNVariantStartCHANGESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCHANGESVector(builder, numElems):
+    return PLNVariantStartCHANGESVector(builder, numElems)
+
+def PLNVariantCreateCHANGESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCHANGESVector(builder, data):
+    return PLNVariantCreateCHANGESVector(builder, data)
+
 def PLNVariantEnd(builder):
     return builder.EndObject()
 
@@ -140,6 +188,7 @@ def End(builder):
     return PLNVariantEnd(builder)
 
 import PLNDecisionPoint
+import PLNVariantChange
 try:
     from typing import List
 except:
@@ -155,12 +204,14 @@ class PLNVariantT(object):
         SCENARIO_ID = None,
         SCENARIO_CID = None,
         DECISION_POINTS = None,
+        CHANGES = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.SCENARIO_CID = SCENARIO_CID  # type: Optional[str]
         self.DECISION_POINTS = DECISION_POINTS  # type: Optional[List[PLNDecisionPoint.PLNDecisionPointT]]
+        self.CHANGES = CHANGES  # type: Optional[List[PLNVariantChange.PLNVariantChangeT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -195,6 +246,14 @@ class PLNVariantT(object):
                 else:
                     pLNDecisionPoint_ = PLNDecisionPoint.PLNDecisionPointT.InitFromObj(PLNVariant.DECISION_POINTS(i))
                     self.DECISION_POINTS.append(pLNDecisionPoint_)
+        if not PLNVariant.CHANGESIsNone():
+            self.CHANGES = []
+            for i in range(PLNVariant.CHANGESLength()):
+                if PLNVariant.CHANGES(i) is None:
+                    self.CHANGES.append(None)
+                else:
+                    pLNVariantChange_ = PLNVariantChange.PLNVariantChangeT.InitFromObj(PLNVariant.CHANGES(i))
+                    self.CHANGES.append(pLNVariantChange_)
 
     # PLNVariantT
     def Pack(self, builder):
@@ -214,6 +273,14 @@ class PLNVariantT(object):
             for i in reversed(range(len(self.DECISION_POINTS))):
                 builder.PrependUOffsetTRelative(DECISION_POINTSlist[i])
             DECISION_POINTS = builder.EndVector()
+        if self.CHANGES is not None:
+            CHANGESlist = []
+            for i in range(len(self.CHANGES)):
+                CHANGESlist.append(self.CHANGES[i].Pack(builder))
+            PLNVariantStartCHANGESVector(builder, len(self.CHANGES))
+            for i in reversed(range(len(self.CHANGES))):
+                builder.PrependUOffsetTRelative(CHANGESlist[i])
+            CHANGES = builder.EndVector()
         PLNVariantStart(builder)
         if self.ID is not None:
             PLNVariantAddID(builder, ID)
@@ -225,5 +292,7 @@ class PLNVariantT(object):
             PLNVariantAddSCENARIO_CID(builder, SCENARIO_CID)
         if self.DECISION_POINTS is not None:
             PLNVariantAddDECISION_POINTS(builder, DECISION_POINTS)
+        if self.CHANGES is not None:
+            PLNVariantAddCHANGES(builder, CHANGES)
         PLNVariant = PLNVariantEnd(builder)
         return PLNVariant

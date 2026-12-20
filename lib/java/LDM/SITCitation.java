@@ -57,7 +57,10 @@ public final class SITCitation extends com.google.flatbuffers.Table {
    * vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
    * "description", "class:<QID>", "status" (a registry's status column),
    * "units" (a tracker's unit statuses), "register:<id>" (a row of the
-   * provider's reviewed register). Never free text.
+   * provider's reviewed register), "map:<file>" (a gridded map, by the file
+   * name its source publishes, read at the site as the source prescribes),
+   * "series:<id>" (a measured series at the site, by the source's id). Never
+   * free text.
    */
   public String SOURCE_FIELD() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SOURCE_FIELDAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }

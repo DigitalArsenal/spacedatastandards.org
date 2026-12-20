@@ -1968,7 +1968,9 @@
         "ELECTRICAL_CAPACITY",
         "THERMAL_POWER",
         "REACTOR_UNITS",
-        "ELEVATION"
+        "ELEVATION",
+        "RAIN_RATE_0_01_PERCENT",
+        "RAIN_HEIGHT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1992,6 +1994,14 @@
         "ELEVATION": {
           "value": 4,
           "description": "Height above mean sea level, m"
+        },
+        "RAIN_RATE_0_01_PERCENT": {
+          "value": 5,
+          "description": "Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain attenuation), mm/h"
+        },
+        "RAIN_HEIGHT": {
+          "value": 6,
+          "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
         }
       }
     },
@@ -7002,7 +7012,7 @@
         },
         "SOURCE_FIELD": {
           "type": "string",
-          "description": "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register). Never free text.",
+          "description": "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register), \"map:<file>\" (a gridded map, by the file\nname its source publishes, read at the site as the source prescribes),\n\"series:<id>\" (a measured series at the site, by the source's id). Never\nfree text.",
           "x-flatbuffer-type": "string"
         },
         "RETRIEVED_AT": {
@@ -7232,6 +7242,14 @@
             "ELEVATION": {
               "value": 4,
               "description": "Height above mean sea level, m"
+            },
+            "RAIN_RATE_0_01_PERCENT": {
+              "value": 5,
+              "description": "Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain attenuation), mm/h"
+            },
+            "RAIN_HEIGHT": {
+              "value": 6,
+              "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -7626,7 +7644,7 @@
           "items": {
             "$ref": "#/definitions/SITQuantity"
           },
-          "description": "Stated quantities (capacity, power, units, elevation)",
+          "description": "Stated quantities (capacity, power, units, elevation, rain climate)",
           "x-flatbuffer-type": "[SITQuantity]"
         },
         "PROVENANCE": {

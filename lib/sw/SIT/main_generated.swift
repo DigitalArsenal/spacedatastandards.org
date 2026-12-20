@@ -152,8 +152,13 @@ public enum sitQuantityKind: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   case reactorUnits = 3
   ///  Height above mean sea level, m
   case elevation = 4
+  ///  Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+  ///  attenuation), mm/h
+  case rainRate001Percent = 5
+  ///  Mean annual rain height above mean sea level (ITU-R P.839), km
+  case rainHeight = 6
 
-  public static var max: sitQuantityKind { return .elevation }
+  public static var max: sitQuantityKind { return .rainHeight }
   public static var min: sitQuantityKind { return .unspecified }
 }
 
@@ -196,7 +201,10 @@ public struct SITCitation: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   ///  vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
   ///  "description", "class:<QID>", "status" (a registry's status column),
   ///  "units" (a tracker's unit statuses), "register:<id>" (a row of the
-  ///  provider's reviewed register). Never free text.
+  ///  provider's reviewed register), "map:<file>" (a gridded map, by the file
+  ///  name its source publishes, read at the site as the source prescribes),
+  ///  "series:<id>" (a measured series at the site, by the source's id). Never
+  ///  free text.
   public var SOURCE_FIELD: String? { let o = _accessor.offset(VT.SOURCE_FIELD); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCE_FIELDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_FIELD) }
   ///  When the record was read, RFC 3339 UTC
@@ -704,7 +712,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var EXTERNAL_REFERENCES: FlatbufferVector<SITReference> { return _accessor.vector(at: VT.EXTERNAL_REFERENCES, byteSize: 4) }
   ///  Operators, owners and regulators
   public var PARTIES: FlatbufferVector<SITParty> { return _accessor.vector(at: VT.PARTIES, byteSize: 4) }
-  ///  Stated quantities (capacity, power, units, elevation)
+  ///  Stated quantities (capacity, power, units, elevation, rain climate)
   public var QUANTITIES: FlatbufferVector<SITQuantity> { return _accessor.vector(at: VT.QUANTITIES, byteSize: 4) }
   ///  The record's provider and producer, and the terms of the content the
   ///  record reproduces (each citation carries its own source's terms)

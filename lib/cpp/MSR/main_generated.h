@@ -13,11 +13,18 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../RFL/main_generated.h"
 #include "../TMX/main_generated.h"
 #include "../XRC/main_generated.h"
 
+struct MSROutageCause;
+struct MSROutageCauseBuilder;
+
 struct MSRProvider;
 struct MSRProviderBuilder;
+
+struct MSRGap;
+struct MSRGapBuilder;
 
 struct MSR;
 struct MSRBuilder;
@@ -143,6 +150,158 @@ inline const char *EnumNamemsrAreaPart(msrAreaPart e) {
   return EnumNamesmsrAreaPart()[index];
 }
 
+/// Which space weather a value used, by the records among INPUTS. Append new values only; never
+/// reorder or reuse a value.
+enum msrSpaceWeatherSource : int8_t {
+  /// Not stated. Never written in SPACE_WEATHER_SOURCES; a reader refuses a list that holds it.
+  msrSpaceWeatherSource_UNSPECIFIED = 0,
+  /// No space-weather term applied. Written alone.
+  msrSpaceWeatherSource_NONE = 1,
+  /// Published $SWS series (X-ray flux, proton flux, Kp, F10.7; observed or a model run).
+  msrSpaceWeatherSource_SWS_SERIES = 2,
+  /// Issued $SWA messages (alerts, warnings, watches, with their NOAA scale level).
+  msrSpaceWeatherSource_SWA_MESSAGE = 3,
+  /// Published $SPW indices (Kp, Ap, F10.7).
+  msrSpaceWeatherSource_SPW_INDICES = 4,
+  /// Published $ION observations (S4, TEC).
+  msrSpaceWeatherSource_ION_OBSERVATION = 5,
+  /// A climatological model of the ionosphere (the method in METHOD_ID) with no record of the
+  /// block's period among INPUTS.
+  msrSpaceWeatherSource_CLIMATOLOGY = 6,
+  msrSpaceWeatherSource_MIN = msrSpaceWeatherSource_UNSPECIFIED,
+  msrSpaceWeatherSource_MAX = msrSpaceWeatherSource_CLIMATOLOGY
+};
+
+inline const msrSpaceWeatherSource (&EnumValuesmsrSpaceWeatherSource())[7] {
+  static const msrSpaceWeatherSource values[] = {
+    msrSpaceWeatherSource_UNSPECIFIED,
+    msrSpaceWeatherSource_NONE,
+    msrSpaceWeatherSource_SWS_SERIES,
+    msrSpaceWeatherSource_SWA_MESSAGE,
+    msrSpaceWeatherSource_SPW_INDICES,
+    msrSpaceWeatherSource_ION_OBSERVATION,
+    msrSpaceWeatherSource_CLIMATOLOGY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmsrSpaceWeatherSource() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "NONE",
+    "SWS_SERIES",
+    "SWA_MESSAGE",
+    "SPW_INDICES",
+    "ION_OBSERVATION",
+    "CLIMATOLOGY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemsrSpaceWeatherSource(msrSpaceWeatherSource e) {
+  if (::flatbuffers::IsOutRange(e, msrSpaceWeatherSource_UNSPECIFIED, msrSpaceWeatherSource_CLIMATOLOGY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmsrSpaceWeatherSource()[index];
+}
+
+/// One condition that bound a link or path in the steps of the block in which the measure's
+/// condition did not hold.
+struct MSROutageCause FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSROutageCauseBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LIMITING_CONSTRAINT = 4,
+    VT_LIMITING_CONSTRAINT_NOTE = 6,
+    VT_OUTAGE_S = 8,
+    VT_MAX_LOSS_DB = 10
+  };
+  /// The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in
+  /// dB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,
+  /// RANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never
+  /// UNSPECIFIED.
+  rflConstraint LIMITING_CONSTRAINT() const {
+    return static_cast<rflConstraint>(GetField<int8_t>(VT_LIMITING_CONSTRAINT, 0));
+  }
+  /// Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.
+  const ::flatbuffers::String *LIMITING_CONSTRAINT_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LIMITING_CONSTRAINT_NOTE);
+  }
+  /// Seconds of the block in which it bound. NaN: not stated, never zero.
+  double OUTAGE_S() const {
+    return GetField<double>(VT_OUTAGE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.
+  double MAX_LOSS_DB() const {
+    return GetField<double>(VT_MAX_LOSS_DB, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_LIMITING_CONSTRAINT, 1) &&
+           VerifyOffset(verifier, VT_LIMITING_CONSTRAINT_NOTE) &&
+           verifier.VerifyString(LIMITING_CONSTRAINT_NOTE()) &&
+           VerifyField<double>(verifier, VT_OUTAGE_S, 8) &&
+           VerifyField<double>(verifier, VT_MAX_LOSS_DB, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSROutageCauseBuilder {
+  typedef MSROutageCause Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LIMITING_CONSTRAINT(rflConstraint LIMITING_CONSTRAINT) {
+    fbb_.AddElement<int8_t>(MSROutageCause::VT_LIMITING_CONSTRAINT, static_cast<int8_t>(LIMITING_CONSTRAINT), 0);
+  }
+  void add_LIMITING_CONSTRAINT_NOTE(::flatbuffers::Offset<::flatbuffers::String> LIMITING_CONSTRAINT_NOTE) {
+    fbb_.AddOffset(MSROutageCause::VT_LIMITING_CONSTRAINT_NOTE, LIMITING_CONSTRAINT_NOTE);
+  }
+  void add_OUTAGE_S(double OUTAGE_S) {
+    fbb_.AddElement<double>(MSROutageCause::VT_OUTAGE_S, OUTAGE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_LOSS_DB(double MAX_LOSS_DB) {
+    fbb_.AddElement<double>(MSROutageCause::VT_MAX_LOSS_DB, MAX_LOSS_DB, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MSROutageCauseBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSROutageCause> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSROutageCause>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSROutageCause> CreateMSROutageCause(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    rflConstraint LIMITING_CONSTRAINT = rflConstraint_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> LIMITING_CONSTRAINT_NOTE = 0,
+    double OUTAGE_S = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_LOSS_DB = std::numeric_limits<double>::quiet_NaN()) {
+  MSROutageCauseBuilder builder_(_fbb);
+  builder_.add_MAX_LOSS_DB(MAX_LOSS_DB);
+  builder_.add_OUTAGE_S(OUTAGE_S);
+  builder_.add_LIMITING_CONSTRAINT_NOTE(LIMITING_CONSTRAINT_NOTE);
+  builder_.add_LIMITING_CONSTRAINT(LIMITING_CONSTRAINT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSROutageCause> CreateMSROutageCauseDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    rflConstraint LIMITING_CONSTRAINT = rflConstraint_UNSPECIFIED,
+    const char *LIMITING_CONSTRAINT_NOTE = nullptr,
+    double OUTAGE_S = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_LOSS_DB = std::numeric_limits<double>::quiet_NaN()) {
+  auto LIMITING_CONSTRAINT_NOTE__ = LIMITING_CONSTRAINT_NOTE ? _fbb.CreateString(LIMITING_CONSTRAINT_NOTE) : 0;
+  return CreateMSROutageCause(
+      _fbb,
+      LIMITING_CONSTRAINT,
+      LIMITING_CONSTRAINT_NOTE__,
+      OUTAGE_S,
+      MAX_LOSS_DB);
+}
+
 /// One member of the task's set that counted toward the condition in the block.
 struct MSRProvider FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRProviderBuilder Builder;
@@ -226,6 +385,87 @@ inline ::flatbuffers::Offset<MSRProvider> CreateMSRProviderDirect(
       SHARE);
 }
 
+/// One interval of the block when the measure's condition did not hold.
+struct MSRGap FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSRGapBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_START_TIME = 4,
+    VT_STOP_TIME = 6,
+    VT_DURATION_S = 8
+  };
+  /// Its edges, cut at the block's edges.
+  const ::flatbuffers::String *START_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_START_TIME);
+  }
+  const ::flatbuffers::String *STOP_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STOP_TIME);
+  }
+  /// STOP_TIME minus START_TIME, in seconds.
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_START_TIME) &&
+           verifier.VerifyString(START_TIME()) &&
+           VerifyOffset(verifier, VT_STOP_TIME) &&
+           verifier.VerifyString(STOP_TIME()) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSRGapBuilder {
+  typedef MSRGap Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_START_TIME(::flatbuffers::Offset<::flatbuffers::String> START_TIME) {
+    fbb_.AddOffset(MSRGap::VT_START_TIME, START_TIME);
+  }
+  void add_STOP_TIME(::flatbuffers::Offset<::flatbuffers::String> STOP_TIME) {
+    fbb_.AddOffset(MSRGap::VT_STOP_TIME, STOP_TIME);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(MSRGap::VT_DURATION_S, DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MSRGapBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSRGap> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSRGap>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSRGap> CreateMSRGap(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> START_TIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STOP_TIME = 0,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
+  MSRGapBuilder builder_(_fbb);
+  builder_.add_DURATION_S(DURATION_S);
+  builder_.add_STOP_TIME(STOP_TIME);
+  builder_.add_START_TIME(START_TIME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSRGap> CreateMSRGapDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *START_TIME = nullptr,
+    const char *STOP_TIME = nullptr,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto START_TIME__ = START_TIME ? _fbb.CreateString(START_TIME) : 0;
+  auto STOP_TIME__ = STOP_TIME ? _fbb.CreateString(STOP_TIME) : 0;
+  return CreateMSRGap(
+      _fbb,
+      START_TIME__,
+      STOP_TIME__,
+      DURATION_S);
+}
+
 /// Measure Result
 struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRBuilder Builder;
@@ -264,7 +504,11 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_VDOP_MEAN = 68,
     VT_NO_FIX_S = 70,
     VT_AREA_PART = 72,
-    VT_POINT_COUNT = 74
+    VT_POINT_COUNT = 74,
+    VT_SPACE_WEATHER_SOURCES = 76,
+    VT_OUTAGE_CAUSES = 78,
+    VT_GAPS = 80,
+    VT_GAP_COUNT_OVER_THRESHOLD = 82
   };
   /// $PLN.ID of the plan.
   const ::flatbuffers::String *PLAN_ID() const {
@@ -410,6 +654,31 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t POINT_COUNT() const {
     return GetField<int32_t>(VT_POINT_COUNT, -1);
   }
+  /// Which space weather the value used, each source once, in value order; [NONE] when no
+  /// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+  /// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+  /// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+  const ::flatbuffers::Vector<int8_t> *SPACE_WEATHER_SOURCES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_SPACE_WEATHER_SOURCES);
+  }
+  /// For a link or path measure, what cost the block its time: one entry per condition that bound a
+  /// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+  /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+  /// did not hold. Absent or empty: not stated, or no such time in the block.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>> *OUTAGE_CAUSES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>> *>(VT_OUTAGE_CAUSES);
+  }
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>> *GAPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>> *>(VT_GAPS);
+  }
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  int32_t GAP_COUNT_OVER_THRESHOLD() const {
+    return GetField<int32_t>(VT_GAP_COUNT_OVER_THRESHOLD, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -464,6 +733,15 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_NO_FIX_S, 8) &&
            VerifyField<int8_t>(verifier, VT_AREA_PART, 1) &&
            VerifyField<int32_t>(verifier, VT_POINT_COUNT, 4) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER_SOURCES) &&
+           verifier.VerifyVector(SPACE_WEATHER_SOURCES()) &&
+           VerifyOffset(verifier, VT_OUTAGE_CAUSES) &&
+           verifier.VerifyVector(OUTAGE_CAUSES()) &&
+           verifier.VerifyVectorOfTables(OUTAGE_CAUSES()) &&
+           VerifyOffset(verifier, VT_GAPS) &&
+           verifier.VerifyVector(GAPS()) &&
+           verifier.VerifyVectorOfTables(GAPS()) &&
+           VerifyField<int32_t>(verifier, VT_GAP_COUNT_OVER_THRESHOLD, 4) &&
            verifier.EndTable();
   }
 };
@@ -577,6 +855,18 @@ struct MSRBuilder {
   void add_POINT_COUNT(int32_t POINT_COUNT) {
     fbb_.AddElement<int32_t>(MSR::VT_POINT_COUNT, POINT_COUNT, -1);
   }
+  void add_SPACE_WEATHER_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> SPACE_WEATHER_SOURCES) {
+    fbb_.AddOffset(MSR::VT_SPACE_WEATHER_SOURCES, SPACE_WEATHER_SOURCES);
+  }
+  void add_OUTAGE_CAUSES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>>> OUTAGE_CAUSES) {
+    fbb_.AddOffset(MSR::VT_OUTAGE_CAUSES, OUTAGE_CAUSES);
+  }
+  void add_GAPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>>> GAPS) {
+    fbb_.AddOffset(MSR::VT_GAPS, GAPS);
+  }
+  void add_GAP_COUNT_OVER_THRESHOLD(int32_t GAP_COUNT_OVER_THRESHOLD) {
+    fbb_.AddElement<int32_t>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, GAP_COUNT_OVER_THRESHOLD, -1);
+  }
   explicit MSRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -626,7 +916,11 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     double VDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
     double NO_FIX_S = std::numeric_limits<double>::quiet_NaN(),
     msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
-    int32_t POINT_COUNT = -1) {
+    int32_t POINT_COUNT = -1,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> SPACE_WEATHER_SOURCES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>>> OUTAGE_CAUSES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>>> GAPS = 0,
+    int32_t GAP_COUNT_OVER_THRESHOLD = -1) {
   MSRBuilder builder_(_fbb);
   builder_.add_NO_FIX_S(NO_FIX_S);
   builder_.add_VDOP_MEAN(VDOP_MEAN);
@@ -643,6 +937,10 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
   builder_.add_STEP_S(STEP_S);
   builder_.add_LONGEST_GAP_S(LONGEST_GAP_S);
   builder_.add_VALUE(VALUE);
+  builder_.add_GAP_COUNT_OVER_THRESHOLD(GAP_COUNT_OVER_THRESHOLD);
+  builder_.add_GAPS(GAPS);
+  builder_.add_OUTAGE_CAUSES(OUTAGE_CAUSES);
+  builder_.add_SPACE_WEATHER_SOURCES(SPACE_WEATHER_SOURCES);
   builder_.add_POINT_COUNT(POINT_COUNT);
   builder_.add_MIN_IN_VIEW(MIN_IN_VIEW);
   builder_.add_RANK(RANK);
@@ -702,7 +1000,11 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     double VDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
     double NO_FIX_S = std::numeric_limits<double>::quiet_NaN(),
     msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
-    int32_t POINT_COUNT = -1) {
+    int32_t POINT_COUNT = -1,
+    const std::vector<int8_t> *SPACE_WEATHER_SOURCES = nullptr,
+    const std::vector<::flatbuffers::Offset<MSROutageCause>> *OUTAGE_CAUSES = nullptr,
+    const std::vector<::flatbuffers::Offset<MSRGap>> *GAPS = nullptr,
+    int32_t GAP_COUNT_OVER_THRESHOLD = -1) {
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
   auto VARIANT_ID__ = VARIANT_ID ? _fbb.CreateString(VARIANT_ID) : 0;
@@ -716,6 +1018,9 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
   auto COMPUTED_AT__ = COMPUTED_AT ? _fbb.CreateString(COMPUTED_AT) : 0;
   auto PROVIDERS__ = PROVIDERS ? _fbb.CreateVector<::flatbuffers::Offset<MSRProvider>>(*PROVIDERS) : 0;
   auto BASELINE_VARIANT_ID__ = BASELINE_VARIANT_ID ? _fbb.CreateString(BASELINE_VARIANT_ID) : 0;
+  auto SPACE_WEATHER_SOURCES__ = SPACE_WEATHER_SOURCES ? _fbb.CreateVector<int8_t>(*SPACE_WEATHER_SOURCES) : 0;
+  auto OUTAGE_CAUSES__ = OUTAGE_CAUSES ? _fbb.CreateVector<::flatbuffers::Offset<MSROutageCause>>(*OUTAGE_CAUSES) : 0;
+  auto GAPS__ = GAPS ? _fbb.CreateVector<::flatbuffers::Offset<MSRGap>>(*GAPS) : 0;
   return CreateMSR(
       _fbb,
       PLAN_ID__,
@@ -752,7 +1057,11 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       VDOP_MEAN,
       NO_FIX_S,
       AREA_PART,
-      POINT_COUNT);
+      POINT_COUNT,
+      SPACE_WEATHER_SOURCES__,
+      OUTAGE_CAUSES__,
+      GAPS__,
+      GAP_COUNT_OVER_THRESHOLD);
 }
 
 inline const MSR *GetMSR(const void *buf) {

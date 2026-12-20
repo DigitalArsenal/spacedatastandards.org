@@ -5,10 +5,13 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { PLNDecisionPoint, PLNDecisionPointT } from './PLNDecisionPoint.js';
+import { PLNVariantChange, PLNVariantChangeT } from './PLNVariantChange.js';
 
 
 /**
- * A course of action: a branch of the plan's scenario.
+ * A course of action other than the plan's own. The plan's own course of action is the plan
+ * itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+ * states a branch scenario, a change list, or both; a reader refuses a variant with neither.
  */
 export class PLNVariant implements flatbuffers.IUnpackableObject<PLNVariantT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -75,8 +78,23 @@ decisionPointsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+ * otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+ * branch $SCN.
+ */
+CHANGES(index: number, obj?:PLNVariantChange):PLNVariantChange|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? (obj || new PLNVariantChange()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+changesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPLNVariant(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -111,19 +129,36 @@ static startDecisionPointsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addChanges(builder:flatbuffers.Builder, CHANGESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(5, CHANGESOffset, 0);
+}
+
+static createChangesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startChangesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPLNVariant(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
   return offset;
 }
 
-static createPLNVariant(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, SCENARIO_IDOffset:flatbuffers.Offset, SCENARIO_CIDOffset:flatbuffers.Offset, DECISION_POINTSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createPLNVariant(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, SCENARIO_IDOffset:flatbuffers.Offset, SCENARIO_CIDOffset:flatbuffers.Offset, DECISION_POINTSOffset:flatbuffers.Offset, CHANGESOffset:flatbuffers.Offset):flatbuffers.Offset {
   PLNVariant.startPLNVariant(builder);
   PLNVariant.addId(builder, IDOffset);
   PLNVariant.addName(builder, NAMEOffset);
   PLNVariant.addScenarioId(builder, SCENARIO_IDOffset);
   PLNVariant.addScenarioCid(builder, SCENARIO_CIDOffset);
   PLNVariant.addDecisionPoints(builder, DECISION_POINTSOffset);
+  PLNVariant.addChanges(builder, CHANGESOffset);
   return PLNVariant.endPLNVariant(builder);
 }
 
@@ -133,7 +168,8 @@ unpack(): PLNVariantT {
     this.NAME(),
     this.SCENARIO_ID(),
     this.SCENARIO_CID(),
-    this.bb!.createObjList<PLNDecisionPoint, PLNDecisionPointT>(this.DECISION_POINTS.bind(this), this.decisionPointsLength())
+    this.bb!.createObjList<PLNDecisionPoint, PLNDecisionPointT>(this.DECISION_POINTS.bind(this), this.decisionPointsLength()),
+    this.bb!.createObjList<PLNVariantChange, PLNVariantChangeT>(this.CHANGES.bind(this), this.changesLength())
   );
 }
 
@@ -144,6 +180,7 @@ unpackTo(_o: PLNVariantT): void {
   _o.SCENARIO_ID = this.SCENARIO_ID();
   _o.SCENARIO_CID = this.SCENARIO_CID();
   _o.DECISION_POINTS = this.bb!.createObjList<PLNDecisionPoint, PLNDecisionPointT>(this.DECISION_POINTS.bind(this), this.decisionPointsLength());
+  _o.CHANGES = this.bb!.createObjList<PLNVariantChange, PLNVariantChangeT>(this.CHANGES.bind(this), this.changesLength());
 }
 }
 
@@ -153,7 +190,8 @@ constructor(
   public NAME: string|Uint8Array|null = null,
   public SCENARIO_ID: string|Uint8Array|null = null,
   public SCENARIO_CID: string|Uint8Array|null = null,
-  public DECISION_POINTS: (PLNDecisionPointT)[] = []
+  public DECISION_POINTS: (PLNDecisionPointT)[] = [],
+  public CHANGES: (PLNVariantChangeT)[] = []
 ){}
 
 
@@ -163,13 +201,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SCENARIO_ID = (this.SCENARIO_ID !== null ? builder.createString(this.SCENARIO_ID!) : 0);
   const SCENARIO_CID = (this.SCENARIO_CID !== null ? builder.createString(this.SCENARIO_CID!) : 0);
   const DECISION_POINTS = PLNVariant.createDecisionPointsVector(builder, builder.createObjectOffsetList(this.DECISION_POINTS));
+  const CHANGES = PLNVariant.createChangesVector(builder, builder.createObjectOffsetList(this.CHANGES));
 
   return PLNVariant.createPLNVariant(builder,
     ID,
     NAME,
     SCENARIO_ID,
     SCENARIO_CID,
-    DECISION_POINTS
+    DECISION_POINTS,
+    CHANGES
   );
 }
 }

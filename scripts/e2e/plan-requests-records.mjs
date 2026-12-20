@@ -25,8 +25,9 @@ const schemaRoot = path.join(root, 'schema');
 const PRIOR = '7e1094360'; // 1.356.0, the last release before these standards
 const WIDE = { CTE: 341, SPE: 342, SSR: 343, TLN: 344 };
 const added = Object.keys(WIDE);
-const LATER = ['REC', 'SPC', 'PLN', 'MSR', 'RFL', 'SBM', 'CSA']; // changed or added by releases after 1.357.0 (stack #3276, #3298, #3299)
-const NEEDS = { SSR: ['GJN', 'PLN', 'XRC'], SPE: ['XRC'], CTE: ['XRC', 'MSR', 'TMX'], TLN: ['XRC'] };
+const LATER = ['REC', 'SPC', 'PLN', 'MSR', 'RFL', 'SBM', 'CSA', 'SIT', 'ION', 'ADJ', 'DVA', 'OPS', 'ORD', 'WRS', 'ARM', 'COT', 'DMG', 'EWR', 'FCS', 'MSL', 'PRS', 'RFE', 'RPC', 'SCN', 'SRM', 'WKS', 'WPN', 'CVG']; // changed or added by releases after 1.357.0 (stack #3276, #3298, #3299, #3319, #3304, #3282, #3305, #3331)
+const VERSION = { CTE: '0.0.2' }; // 1.361.0 appends CTE.DESIRED_EFFECT_REVERSIBILITY (stack #3326; scripts/e2e/plan-coa-changes-records.mjs checks it)
+const NEEDS = { SSR: ['GJN', 'PLN', 'XRC'], SPE: ['XRC'], CTE: ['XRC', 'MSR', 'RFL', 'RFB', 'LKS', 'TIM', 'TMX'], TLN: ['XRC'] };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-plan-requests-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const CXX = process.env.CXX || 'c++';
@@ -70,7 +71,7 @@ try {
     const text = fs.readFileSync(path.join(schemaRoot, code, 'main.fbs'), 'utf8');
     assert.match(text, new RegExp(`^root_type ${code};$`, 'm'), `${code}: root type`);
     assert.match(text, new RegExp(`^file_identifier "\\$${code}";$`, 'm'), `${code}: file identifier`);
-    assert.match(text, /^\/\/ Version: 0\.0\.1$/m, `${code}: version 0.0.1`);
+    assert.equal(text.match(/^\/\/ Version: (\S+)$/m)?.[1], VERSION[code] ?? '0.0.1', `${code}: version ${VERSION[code] ?? '0.0.1'}`);
     assert.match(text, /JP 3-14/, `${code}: documents its public JP 3-14 basis`);
     const model = models[code] = parseIdl(schemaRoot, code);
     const incl = new Set(NEEDS[code].flatMap((c) => [...parseIdl(schemaRoot, c).tables.keys()]));
@@ -263,7 +264,7 @@ try {
     const definitions = JSON.parse(fs.readFileSync(path.join(root, `lib/fbjson/${code}/main.fb.schema.json`), 'utf8')).definitions;
     for (const [name, t] of models[code].tables) for (const f of t.fields) assert.ok(definitions[name]?.properties?.[f.name], `fbjson ${name} defines ${f.name}`);
   }
-  console.log(`PASS: $SSR, $SPE, $CTE, $TLN 0.0.1 added (wide ordinals CTE 341, SPE 342, SSR 343, TLN 344), ${unchanged} standards byte-identical to 1.356.0; `
+  console.log(`PASS: $SSR, $SPE, $CTE, $TLN added at 0.0.1 ($CTE 0.0.2 from 1.361.0; wide ordinals CTE 341, SPE 342, SSR 343, TLN 344), ${unchanged} standards byte-identical to 1.356.0; `
     + 'an SSR with an assumed part, an SPE, a TLN, a CTE with legal review unset (reads NOT_REVIEWED) and a populated record of each are byte-equal JS -> C++ -> Go -> JS; '
     + `references are by CID, no field names a weapon or authority, dropped ASSUMED (C++) caught; ${keys} JSON keys are IDL names and JSON -> binary round-trips; `
     + '1.356.0 $REC bindings carry the new records; fbjson defines every field');

@@ -808,7 +808,9 @@
         "SCHEDULE_CONFLICT",
         "CHANNEL_CAPACITY_LIMIT",
         "EMITTER_UNAVAILABLE",
-        "OTHER"
+        "OTHER",
+        "IONOSPHERIC_SCINTILLATION",
+        "IONOSPHERIC_ABSORPTION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -899,6 +901,14 @@
         "OTHER": {
           "value": 27,
           "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+        },
+        "IONOSPHERIC_SCINTILLATION": {
+          "value": 28,
+          "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+        },
+        "IONOSPHERIC_ABSORPTION": {
+          "value": 29,
+          "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
         }
       }
     },
@@ -14783,6 +14793,50 @@
         }
       }
     },
+    "msrSpaceWeatherSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NONE",
+        "SWS_SERIES",
+        "SWA_MESSAGE",
+        "SPW_INDICES",
+        "ION_OBSERVATION",
+        "CLIMATOLOGY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Never written in SPACE_WEATHER_SOURCES; a reader refuses a list that holds it."
+        },
+        "NONE": {
+          "value": 1,
+          "description": "No space-weather term applied. Written alone."
+        },
+        "SWS_SERIES": {
+          "value": 2,
+          "description": "Published $SWS series (X-ray flux, proton flux, Kp, F10.7; observed or a model run)."
+        },
+        "SWA_MESSAGE": {
+          "value": 3,
+          "description": "Issued $SWA messages (alerts, warnings, watches, with their NOAA scale level)."
+        },
+        "SPW_INDICES": {
+          "value": 4,
+          "description": "Published $SPW indices (Kp, Ap, F10.7)."
+        },
+        "ION_OBSERVATION": {
+          "value": 5,
+          "description": "Published $ION observations (S4, TEC)."
+        },
+        "CLIMATOLOGY": {
+          "value": 6,
+          "description": "A climatological model of the ionosphere (the method in METHOD_ID) with no record of the block's period among INPUTS."
+        }
+      }
+    },
     "csaEventKind": {
       "type": "string",
       "enum": [
@@ -15327,6 +15381,30 @@
         "COMPLETED_OBJECTION": {
           "value": 3,
           "description": "Review completed with a legal objection stated (LEGAL_NOTE)."
+        }
+      }
+    },
+    "cteEffectReversibility": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REVERSIBLE",
+        "IRREVERSIBLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE."
+        },
+        "REVERSIBLE": {
+          "value": 1,
+          "description": "The capability or function returns once the effect stops."
+        },
+        "IRREVERSIBLE": {
+          "value": 2,
+          "description": "The capability or function does not return once the effect stops."
         }
       }
     },
@@ -21370,6 +21448,58 @@
         }
       }
     },
+    "ionoSignalSystem": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GPS",
+        "GLONASS",
+        "GALILEO",
+        "BEIDOU",
+        "QZSS",
+        "IRNSS",
+        "SBAS",
+        "BEACON",
+        "SATCOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GPS": {
+          "value": 1
+        },
+        "GLONASS": {
+          "value": 2
+        },
+        "GALILEO": {
+          "value": 3
+        },
+        "BEIDOU": {
+          "value": 4
+        },
+        "QZSS": {
+          "value": 5
+        },
+        "IRNSS": {
+          "value": 6
+        },
+        "SBAS": {
+          "value": 7
+        },
+        "BEACON": {
+          "value": 8,
+          "description": "A beacon transmitter carried for ionospheric measurement"
+        },
+        "SATCOM": {
+          "value": 9,
+          "description": "A communications satellite's carrier"
+        }
+      }
+    },
     "iqcPayloadRole": {
       "type": "string",
       "enum": [
@@ -22406,7 +22536,9 @@
         "ELECTRICAL_CAPACITY",
         "THERMAL_POWER",
         "REACTOR_UNITS",
-        "ELEVATION"
+        "ELEVATION",
+        "RAIN_RATE_0_01_PERCENT",
+        "RAIN_HEIGHT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -22430,6 +22562,14 @@
         "ELEVATION": {
           "value": 4,
           "description": "Height above mean sea level, m"
+        },
+        "RAIN_RATE_0_01_PERCENT": {
+          "value": 5,
+          "description": "Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain attenuation), mm/h"
+        },
+        "RAIN_HEIGHT": {
+          "value": 6,
+          "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
         }
       }
     },
@@ -27006,6 +27146,79 @@
         "ADD_WEATHER": {
           "value": 5,
           "description": "A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID."
+        }
+      }
+    },
+    "plnChangeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ADD_ENTITY",
+        "REMOVE_ENTITY",
+        "ADD_SITE",
+        "REMOVE_SITE",
+        "ADD_LINK",
+        "REMOVE_LINK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader refuses a change whose KIND is UNSPECIFIED."
+        },
+        "ADD_ENTITY": {
+          "value": 1,
+          "description": "An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as \"OMM\" for a planned satellite)."
+        },
+        "REMOVE_ENTITY": {
+          "value": 2,
+          "description": "An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise TARGET_ID."
+        },
+        "ADD_SITE": {
+          "value": 3,
+          "description": "A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD \"SIT\" and RECORD_CID its revision."
+        },
+        "REMOVE_SITE": {
+          "value": 4,
+          "description": "A ground site is taken out: TARGET_ID is its $SIT ID."
+        },
+        "ADD_LINK": {
+          "value": 5,
+          "description": "A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID."
+        },
+        "REMOVE_LINK": {
+          "value": 6,
+          "description": "A link is taken out: TARGET_ID is the link's ID in the scenario."
+        }
+      }
+    },
+    "plnSide": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FRIENDLY",
+        "ADVERSARY",
+        "NEUTRAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+        },
+        "FRIENDLY": {
+          "value": 1,
+          "description": "Allied, partner or commercial satellites that support the plan and that it does not task."
+        },
+        "ADVERSARY": {
+          "value": 2,
+          "description": "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+        },
+        "NEUTRAL": {
+          "value": 3,
+          "description": "Satellites of neither side."
         }
       }
     },
@@ -42595,6 +42808,14 @@
             "OTHER": {
               "value": 27,
               "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+            },
+            "IONOSPHERIC_SCINTILLATION": {
+              "value": 28,
+              "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+            },
+            "IONOSPHERIC_ABSORPTION": {
+              "value": 29,
+              "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -42992,6 +43213,14 @@
             "OTHER": {
               "value": 27,
               "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+            },
+            "IONOSPHERIC_SCINTILLATION": {
+              "value": 28,
+              "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+            },
+            "IONOSPHERIC_ABSORPTION": {
+              "value": 29,
+              "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -89358,6 +89587,134 @@
       ],
       "additionalProperties": false
     },
+    "MSROutageCause": {
+      "type": "object",
+      "description": "One condition that bound a link or path in the steps of the block in which the measure's\ncondition did not hold.",
+      "properties": {
+        "LIMITING_CONSTRAINT": {
+          "$ref": "#/definitions/rflConstraint",
+          "description": "The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in\ndB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,\nRANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never\nUNSPECIFIED.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ELEVATION_MASK": {
+              "value": 1
+            },
+            "TERRAIN_BLOCKAGE": {
+              "value": 2
+            },
+            "OBSTACLE_BLOCKAGE": {
+              "value": 3,
+              "description": "A 3D obstacle intersected the path. The material that did it is named in RFLObstruction.MATERIAL_ID (`$RFS`)."
+            },
+            "MATERIAL_PENETRATION": {
+              "value": 4,
+              "description": "The path passed THROUGH an obstacle and paid its penetration loss."
+            },
+            "RANGE_LIMIT": {
+              "value": 5
+            },
+            "BEAM_EDGE": {
+              "value": 6
+            },
+            "SLEW_RATE": {
+              "value": 7
+            },
+            "ANTENNA_KEYHOLE": {
+              "value": 8
+            },
+            "TRANSMIT_POWER_LIMIT": {
+              "value": 9
+            },
+            "REGULATORY_POWER_LIMIT": {
+              "value": 10
+            },
+            "GASEOUS_ABSORPTION": {
+              "value": 11
+            },
+            "RAIN_ATTENUATION": {
+              "value": 12
+            },
+            "CLOUD_FOG_ATTENUATION": {
+              "value": 13
+            },
+            "SCINTILLATION": {
+              "value": 14
+            },
+            "POLARIZATION_MISMATCH": {
+              "value": 15
+            },
+            "POINTING_ERROR": {
+              "value": 16
+            },
+            "RECEIVER_SENSITIVITY": {
+              "value": 17
+            },
+            "NOISE_TEMPERATURE": {
+              "value": 18
+            },
+            "INTERFERENCE": {
+              "value": 19
+            },
+            "SUN_OUTAGE": {
+              "value": 20
+            },
+            "BANDWIDTH_LIMIT": {
+              "value": 21
+            },
+            "MODULATION_THRESHOLD": {
+              "value": 22
+            },
+            "CODING_THRESHOLD": {
+              "value": 23
+            },
+            "SCHEDULE_CONFLICT": {
+              "value": 24
+            },
+            "CHANNEL_CAPACITY_LIMIT": {
+              "value": 25
+            },
+            "EMITTER_UNAVAILABLE": {
+              "value": 26
+            },
+            "OTHER": {
+              "value": 27,
+              "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+            },
+            "IONOSPHERIC_SCINTILLATION": {
+              "value": 28,
+              "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+            },
+            "IONOSPHERIC_ABSORPTION": {
+              "value": 29,
+              "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LIMITING_CONSTRAINT_NOTE": {
+          "type": "string",
+          "description": "Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.",
+          "x-flatbuffer-type": "string"
+        },
+        "OUTAGE_S": {
+          "type": "number",
+          "description": "Seconds of the block in which it bound. NaN: not stated, never zero.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_LOSS_DB": {
+          "type": "number",
+          "description": "The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "MSRProvider": {
       "type": "object",
       "description": "One member of the task's set that counted toward the condition in the block.",
@@ -89385,6 +89742,28 @@
       "required": [
         "ID"
       ],
+      "additionalProperties": false
+    },
+    "MSRGap": {
+      "type": "object",
+      "description": "One interval of the block when the measure's condition did not hold.",
+      "properties": {
+        "START_TIME": {
+          "type": "string",
+          "description": "Its edges, cut at the block's edges.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOP_TIME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "description": "STOP_TIME minus START_TIME, in seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
       "additionalProperties": false
     },
     "MSR": {
@@ -89672,6 +90051,38 @@
           "minimum": -2147483648,
           "maximum": 2147483647,
           "description": "Sampled points in the part the row covers. -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "SPACE_WEATHER_SOURCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/msrSpaceWeatherSource"
+          },
+          "description": "Which space weather the value used, each source once, in value order; [NONE] when no\nspace-weather term applied. Absent or empty: not stated. A reader refuses to present the figure\nof a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not\nstated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.",
+          "x-flatbuffer-type": "[msrSpaceWeatherSource]"
+        },
+        "OUTAGE_CAUSES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSROutageCause"
+          },
+          "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
+          "x-flatbuffer-type": "[MSROutageCause]"
+        },
+        "GAPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSRGap"
+          },
+          "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+          "x-flatbuffer-type": "[MSRGap]"
+        },
+        "GAP_COUNT_OVER_THRESHOLD": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
           "x-flatbuffer-type": "int",
           "x-flatbuffer-default": "-1"
         }
@@ -90999,6 +91410,27 @@
           "type": "string",
           "description": "When the entry was prepared.",
           "x-flatbuffer-type": "string"
+        },
+        "DESIRED_EFFECT_REVERSIBILITY": {
+          "$ref": "#/definitions/cteEffectReversibility",
+          "description": "Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE."
+            },
+            "REVERSIBLE": {
+              "value": 1,
+              "description": "The capability or function returns once the effect stops."
+            },
+            "IRREVERSIBLE": {
+              "value": 2,
+              "description": "The capability or function does not return once the effect stops."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "required": [
@@ -91052,163 +91484,6 @@
           "x-flatbuffer-type": "string"
         }
       },
-      "additionalProperties": false
-    },
-    "CVG": {
-      "type": "object",
-      "description": "Coverage Grid Figure-of-Merit",
-      "properties": {
-        "COVERAGE_ID": {
-          "type": "string",
-          "description": "Stable identifier of this coverage computation",
-          "x-flatbuffer-type": "string",
-          "x-flatbuffer-required": true
-        },
-        "NAME": {
-          "type": "string",
-          "description": "Display name",
-          "x-flatbuffer-type": "string"
-        },
-        "GRID_SCHEME": {
-          "type": "string",
-          "description": "Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid",
-          "x-flatbuffer-type": "string"
-        },
-        "GRID_RESOLUTION": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 255,
-          "description": "Grid resolution (H3 resolution 0-15)",
-          "x-flatbuffer-type": "uint8"
-        },
-        "CELL_INDEXES": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 18446744073709551615
-          },
-          "description": "Grid cell indexes (H3 cell ids); all metric arrays align to this order",
-          "x-flatbuffer-type": "[uint64]"
-        },
-        "WINDOW_START": {
-          "type": "number",
-          "description": "Epoch window start (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]",
-          "x-flatbuffer-type": "double"
-        },
-        "WINDOW_STOP": {
-          "type": "number",
-          "description": "Epoch window stop (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]",
-          "x-flatbuffer-type": "double"
-        },
-        "STEP_SIZE": {
-          "type": "number",
-          "description": "Sampling step in seconds used to compute access intervals",
-          "x-flatbuffer-type": "double"
-        },
-        "SENSOR_IDS": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Sensor identifiers contributing to the coverage set",
-          "x-flatbuffer-type": "[string]"
-        },
-        "ASSET_IDS": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Asset (satellite) identifiers contributing to the coverage set",
-          "x-flatbuffer-type": "[string]"
-        },
-        "ACCESS_COUNTS": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4294967295
-          },
-          "description": "Per-cell number of access intervals in the window",
-          "x-flatbuffer-type": "[uint32]"
-        },
-        "ACCESS_TOTAL_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell total access duration in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "REVISIT_MEAN_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell mean revisit interval in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "REVISIT_MAX_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell maximum revisit interval in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "RESPONSE_MEAN_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell mean response time in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "RESPONSE_MAX_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell maximum response time in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "GAP_MAX_S": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell maximum coverage gap in seconds",
-          "x-flatbuffer-type": "[double]"
-        },
-        "COVERAGE_FRACTION": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Per-cell fraction of the window with at least one access [0-1]",
-          "x-flatbuffer-type": "[double]"
-        },
-        "COMPUTED_AT": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 18446744073709551615,
-          "description": "Unix ms this coverage set was computed",
-          "x-flatbuffer-type": "uint64"
-        },
-        "SIGNATURE": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "Ed25519 signature by the producing `$EPM`",
-          "x-flatbuffer-type": "[ubyte]"
-        }
-      },
-      "required": [
-        "COVERAGE_ID"
-      ],
       "additionalProperties": false
     },
     "CVPEmitterRef": {
@@ -92370,6 +92645,14 @@
             "OTHER": {
               "value": 27,
               "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+            },
+            "IONOSPHERIC_SCINTILLATION": {
+              "value": 28,
+              "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+            },
+            "IONOSPHERIC_ABSORPTION": {
+              "value": 29,
+              "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -92422,6 +92705,394 @@
         "RING_ROLES",
         "CONTRIBUTING_EMITTERS",
         "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "CVG": {
+      "type": "object",
+      "description": "Coverage Grid Figure-of-Merit",
+      "properties": {
+        "COVERAGE_ID": {
+          "type": "string",
+          "description": "Stable identifier of this coverage computation",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Display name",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_SCHEME": {
+          "type": "string",
+          "description": "Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid,\n\"ENU_RASTER\" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly\nspaced on a local east-north plane, each cell's centre stated in\nCELL_LONGITUDE_DEG / CELL_LATITUDE_DEG",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_RESOLUTION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Grid resolution (H3 resolution 0-15)",
+          "x-flatbuffer-type": "uint8"
+        },
+        "CELL_INDEXES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "description": "Grid cell indexes (H3 cell ids); all metric arrays align to this order.\nAbsent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)",
+          "x-flatbuffer-type": "[uint64]"
+        },
+        "WINDOW_START": {
+          "type": "number",
+          "description": "Epoch window start (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]",
+          "x-flatbuffer-type": "double"
+        },
+        "WINDOW_STOP": {
+          "type": "number",
+          "description": "Epoch window stop (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]",
+          "x-flatbuffer-type": "double"
+        },
+        "STEP_SIZE": {
+          "type": "number",
+          "description": "Sampling step in seconds used to compute access intervals",
+          "x-flatbuffer-type": "double"
+        },
+        "SENSOR_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sensor identifiers contributing to the coverage set",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ASSET_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Asset (satellite) identifiers contributing to the coverage set",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ACCESS_COUNTS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Per-cell number of access intervals in the window",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "ACCESS_TOTAL_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell total access duration in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "REVISIT_MEAN_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell mean revisit interval in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "REVISIT_MAX_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell maximum revisit interval in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RESPONSE_MEAN_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell mean response time in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RESPONSE_MAX_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell maximum response time in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "GAP_MAX_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell maximum coverage gap in seconds",
+          "x-flatbuffer-type": "[double]"
+        },
+        "COVERAGE_FRACTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-cell fraction of the window with at least one access [0-1]",
+          "x-flatbuffer-type": "[double]"
+        },
+        "COMPUTED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix ms this coverage set was computed",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ed25519 signature by the producing `$EPM`",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "METRIC": {
+          "$ref": "#/definitions/rflBudgetTerm",
+          "description": "The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s\nvocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.\nUNSPECIFIED: the record carries no metric field.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RANGE": {
+              "value": 1
+            },
+            "RANGE_RATE": {
+              "value": 2
+            },
+            "AZIMUTH": {
+              "value": 3
+            },
+            "ELEVATION": {
+              "value": 4
+            },
+            "DOPPLER_SHIFT": {
+              "value": 5
+            },
+            "EIRP": {
+              "value": 6
+            },
+            "TRANSMIT_ANTENNA_GAIN": {
+              "value": 7
+            },
+            "RECEIVE_ANTENNA_GAIN": {
+              "value": 8
+            },
+            "FREE_SPACE_PATH_LOSS": {
+              "value": 9
+            },
+            "GASEOUS_ABSORPTION_LOSS": {
+              "value": 10
+            },
+            "RAIN_LOSS": {
+              "value": 11
+            },
+            "CLOUD_FOG_LOSS": {
+              "value": 12
+            },
+            "SCINTILLATION_LOSS": {
+              "value": 13
+            },
+            "TERRAIN_DIFFRACTION_LOSS": {
+              "value": 14
+            },
+            "OBSTRUCTION_LOSS": {
+              "value": 15,
+              "description": "Loss caused by an obstacle with stated `$RFS` material properties."
+            },
+            "POLARIZATION_LOSS": {
+              "value": 16
+            },
+            "POINTING_LOSS": {
+              "value": 17
+            },
+            "IMPLEMENTATION_LOSS": {
+              "value": 18
+            },
+            "RECEIVED_POWER": {
+              "value": 19
+            },
+            "SYSTEM_NOISE_TEMPERATURE": {
+              "value": 20
+            },
+            "GAIN_TO_NOISE_TEMPERATURE": {
+              "value": 21
+            },
+            "CARRIER_TO_NOISE_DENSITY": {
+              "value": 22
+            },
+            "CARRIER_TO_NOISE": {
+              "value": 23
+            },
+            "ENERGY_PER_BIT_TO_NOISE_DENSITY": {
+              "value": 24
+            },
+            "BIT_ERROR_RATE": {
+              "value": 25
+            },
+            "LINK_MARGIN": {
+              "value": 26
+            },
+            "CHANNEL_CAPACITY": {
+              "value": 27
+            },
+            "INTERFERENCE_POWER": {
+              "value": 28
+            },
+            "CARRIER_TO_NOISE_PLUS_INTERFERENCE": {
+              "value": 29
+            },
+            "SIGNAL_TO_INTERFERENCE_PLUS_NOISE": {
+              "value": 30
+            },
+            "SYMBOL_ENERGY_TO_NOISE_DENSITY": {
+              "value": 31,
+              "description": "Energy per transmitted symbol divided by noise spectral density."
+            },
+            "BLOCK_ERROR_RATE": {
+              "value": 32,
+              "description": "Error probability for a decoded transport block or frame."
+            },
+            "SPECTRAL_EFFICIENCY": {
+              "value": 33,
+              "description": "Delivered information bits per second per hertz."
+            },
+            "ACHIEVED_DATA_RATE": {
+              "value": 34,
+              "description": "Data rate delivered by the selected modulation and coding entry."
+            },
+            "ACM_MARGIN": {
+              "value": 35,
+              "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "METRIC_UNITS": {
+          "type": "string",
+          "description": "Unit of METRIC_VALUES as the producer states it (\"dB\" for J/S).\nA metric field without a unit MUST be refused.",
+          "x-flatbuffer-type": "string"
+        },
+        "METRIC_VALUES": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "The metric at each cell, in the grid's cell order. NaN: not evaluated\nat that cell, never zero; 0 dB is a real value.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "GRID_WIDTH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Columns of an ENU_RASTER: column x runs east from the west edge.\n0 for an indexed scheme.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "GRID_HEIGHT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Rows of an ENU_RASTER: row y runs north from the south edge; the cell\nat column x, row y is entry y * GRID_WIDTH + x of every per-cell array.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "CELL_LONGITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic longitude of each cell's centre, degrees in [-180, 180], in\nthe grid's cell order.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CELL_LATITUDE_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same\nlength as CELL_LONGITUDE_DEG.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CELL_ALTITUDE_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE\n(with TERRAIN, a receiving antenna's height above the ground). Absent\nwhen the samples lie on the reference surface.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALTITUDE_REFERENCE": {
+          "$ref": "#/definitions/cvpAltitudeReference",
+          "description": "The surface the cell altitudes are referenced to, as `$CVP` states it.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "WGS84_ELLIPSOID": {
+              "value": 1
+            },
+            "MEAN_SEA_LEVEL": {
+              "value": 2
+            },
+            "TERRAIN": {
+              "value": 3,
+              "description": "Draped on terrain from the dataset named in CVPProvenance.TERRAIN_DATASET."
+            },
+            "FIXED_ALTITUDE": {
+              "value": 4,
+              "description": "A constant altitude plane; the value is in FIXED_ALTITUDE_M."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FIXED_ALTITUDE_M": {
+          "type": "number",
+          "description": "The constant altitude, metres, when ALTITUDE_REFERENCE is\nFIXED_ALTITUDE. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONTRIBUTING_EMITTERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CVPEmitterRef"
+          },
+          "description": "Emitters behind the field, each with its role (for J/S: the jammer\nINTERFERER, the wanted signal WANTED).",
+          "x-flatbuffer-type": "[CVPEmitterRef]"
+        },
+        "RECEIVERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CVPReceiverRef"
+          },
+          "description": "Receivers the field is evaluated for (for J/S: the victim receiver).",
+          "x-flatbuffer-type": "[CVPReceiverRef]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/CVPProvenance",
+          "description": "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused.",
+          "x-flatbuffer-type": "CVPProvenance"
+        }
+      },
+      "required": [
+        "COVERAGE_ID"
       ],
       "additionalProperties": false
     },
@@ -117986,6 +118657,89 @@
           "type": "string",
           "description": "Additional notes",
           "x-flatbuffer-type": "string"
+        },
+        "S4_FREQUENCY_HZ": {
+          "type": "number",
+          "description": "Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).\nNaN: not stated, never zero.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RAY_ELEVATION_DEG": {
+          "type": "number",
+          "description": "The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of\nSTART_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's\nother rays are other records. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RAY_AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IPP_LATITUDE_DEG": {
+          "type": "number",
+          "description": "Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic\nlatitude, degrees. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IPP_LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Its geodetic longitude, degrees east. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IPP_HEIGHT_KM": {
+          "type": "number",
+          "description": "Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGNAL_SYSTEM": {
+          "$ref": "#/definitions/ionoSignalSystem",
+          "description": "Which system sent the signal",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GPS": {
+              "value": 1
+            },
+            "GLONASS": {
+              "value": 2
+            },
+            "GALILEO": {
+              "value": 3
+            },
+            "BEIDOU": {
+              "value": 4
+            },
+            "QZSS": {
+              "value": 5
+            },
+            "IRNSS": {
+              "value": 6
+            },
+            "SBAS": {
+              "value": 7
+            },
+            "BEACON": {
+              "value": 8,
+              "description": "A beacon transmitter carried for ionospheric measurement"
+            },
+            "SATCOM": {
+              "value": 9,
+              "description": "A communications satellite's carrier"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SIGNAL_CODE": {
+          "type": "string",
+          "description": "The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM\n(\"S1C\" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -122337,7 +123091,7 @@
         },
         "SOURCE_FIELD": {
           "type": "string",
-          "description": "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register). Never free text.",
+          "description": "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register), \"map:<file>\" (a gridded map, by the file\nname its source publishes, read at the site as the source prescribes),\n\"series:<id>\" (a measured series at the site, by the source's id). Never\nfree text.",
           "x-flatbuffer-type": "string"
         },
         "RETRIEVED_AT": {
@@ -122567,6 +123321,14 @@
             "ELEVATION": {
               "value": 4,
               "description": "Height above mean sea level, m"
+            },
+            "RAIN_RATE_0_01_PERCENT": {
+              "value": 5,
+              "description": "Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain attenuation), mm/h"
+            },
+            "RAIN_HEIGHT": {
+              "value": 6,
+              "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -122961,7 +123723,7 @@
           "items": {
             "$ref": "#/definitions/SITQuantity"
           },
-          "description": "Stated quantities (capacity, power, units, elevation)",
+          "description": "Stated quantities (capacity, power, units, elevation, rain climate)",
           "x-flatbuffer-type": "[SITQuantity]"
         },
         "PROVENANCE": {
@@ -142917,6 +143679,37 @@
           "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "SET_SIDE": {
+          "$ref": "#/definitions/plnSide",
+          "description": "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+            },
+            "FRIENDLY": {
+              "value": 1,
+              "description": "Allied, partner or commercial satellites that support the plan and that it does not task."
+            },
+            "ADVERSARY": {
+              "value": 2,
+              "description": "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+            },
+            "NEUTRAL": {
+              "value": 3,
+              "description": "Satellites of neither side."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MOP_GAP_THRESHOLD_S": {
+          "type": "number",
+          "description": "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [
@@ -142946,9 +143739,83 @@
       },
       "additionalProperties": false
     },
+    "PLNVariantChange": {
+      "type": "object",
+      "description": "One change a course of action makes to the scenario it is measured in.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/plnChangeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. A reader refuses a change whose KIND is UNSPECIFIED."
+            },
+            "ADD_ENTITY": {
+              "value": 1,
+              "description": "An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as \"OMM\" for a planned satellite)."
+            },
+            "REMOVE_ENTITY": {
+              "value": 2,
+              "description": "An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise TARGET_ID."
+            },
+            "ADD_SITE": {
+              "value": 3,
+              "description": "A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD \"SIT\" and RECORD_CID its revision."
+            },
+            "REMOVE_SITE": {
+              "value": 4,
+              "description": "A ground site is taken out: TARGET_ID is its $SIT ID."
+            },
+            "ADD_LINK": {
+              "value": 5,
+              "description": "A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID."
+            },
+            "REMOVE_LINK": {
+              "value": 6,
+              "description": "A link is taken out: TARGET_ID is the link's ID in the scenario."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TASK_ID": {
+          "type": "string",
+          "description": "PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "The entity, $SIT site or link added or taken out.",
+          "x-flatbuffer-type": "string"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The catalog object added or taken out. 0: none.",
+          "x-flatbuffer-type": "uint"
+        },
+        "RECORD_STANDARD": {
+          "type": "string",
+          "description": "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"OMM\" or \"SIT\", and its CID.",
+          "x-flatbuffer-type": "string"
+        },
+        "RECORD_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTE": {
+          "type": "string",
+          "description": "The change as the planner words it.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLNVariant": {
       "type": "object",
-      "description": "A course of action: a branch of the plan's scenario.",
+      "description": "A course of action other than the plan's own. The plan's own course of action is the plan\nitself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant\nstates a branch scenario, a change list, or both; a reader refuses a variant with neither.",
       "properties": {
         "ID": {
           "type": "string",
@@ -142976,6 +143843,14 @@
             "$ref": "#/definitions/PLNDecisionPoint"
           },
           "x-flatbuffer-type": "[PLNDecisionPoint]"
+        },
+        "CHANGES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PLNVariantChange"
+          },
+          "description": "The changes, applied in order over the variant's scenario: the branch $SCN when stated,\notherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a\nbranch $SCN.",
+          "x-flatbuffer-type": "[PLNVariantChange]"
         }
       },
       "required": [
@@ -143126,6 +144001,14 @@
             "$ref": "#/definitions/PLNDegradation"
           },
           "x-flatbuffer-type": "[PLNDegradation]"
+        },
+        "DECISION_POINTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PLNDecisionPoint"
+          },
+          "description": "Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.",
+          "x-flatbuffer-type": "[PLNDecisionPoint]"
         }
       },
       "required": [

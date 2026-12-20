@@ -390,7 +390,7 @@ partiesLength():number {
 }
 
 /**
- * Stated quantities (capacity, power, units, elevation)
+ * Stated quantities (capacity, power, units, elevation, rain climate)
  */
 QUANTITIES(index: number, obj?:SITQuantity):SITQuantity|null {
   const offset = this.bb!.__offset(this.bb_pos, 72);

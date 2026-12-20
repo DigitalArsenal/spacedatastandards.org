@@ -94,6 +94,58 @@ class _ionoSourceReader extends fb.Reader<ionoSource> {
       ionoSource.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Which system sent the signal S4 and STEC were measured on. Append new values only; never
+///  reorder or reuse a value.
+enum ionoSignalSystem {
+  UNSPECIFIED(0),
+  GPS(1),
+  GLONASS(2),
+  GALILEO(3),
+  BEIDOU(4),
+  QZSS(5),
+  IRNSS(6),
+  SBAS(7),
+  BEACON(8),
+  SATCOM(9);
+
+  final int value;
+  const ionoSignalSystem(this.value);
+
+  factory ionoSignalSystem.fromValue(int value) {
+    switch (value) {
+      case 0: return ionoSignalSystem.UNSPECIFIED;
+      case 1: return ionoSignalSystem.GPS;
+      case 2: return ionoSignalSystem.GLONASS;
+      case 3: return ionoSignalSystem.GALILEO;
+      case 4: return ionoSignalSystem.BEIDOU;
+      case 5: return ionoSignalSystem.QZSS;
+      case 6: return ionoSignalSystem.IRNSS;
+      case 7: return ionoSignalSystem.SBAS;
+      case 8: return ionoSignalSystem.BEACON;
+      case 9: return ionoSignalSystem.SATCOM;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ionoSignalSystem? _createOrNull(int? value) =>
+      value == null ? null : ionoSignalSystem.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 9;
+  static const fb.Reader<ionoSignalSystem> reader = _ionoSignalSystemReader();
+}
+
+class _ionoSignalSystemReader extends fb.Reader<ionoSignalSystem> {
+  const _ionoSignalSystemReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ionoSignalSystem read(fb.BufferContext bc, int offset) =>
+      ionoSignalSystem.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Ionospheric Observation Data Point
 class ionoDataPoint {
   ionoDataPoint._(this._bc, this._bcOffset);
@@ -415,10 +467,39 @@ class ION {
   int get QUALITY => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 48, 0);
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  ///  Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+  ///  NaN: not stated, never zero.
+  double get S4_FREQUENCY_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get s4FrequencyHz => S4_FREQUENCY_HZ;
+  ///  The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+  ///  START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+  ///  other rays are other records. NaN: not stated.
+  double get RAY_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get rayElevationDeg => RAY_ELEVATION_DEG;
+  ///  Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+  double get RAY_AZIMUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get rayAzimuthDeg => RAY_AZIMUTH_DEG;
+  ///  Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+  ///  latitude, degrees. NaN: not stated.
+  double get IPP_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get ippLatitudeDeg => IPP_LATITUDE_DEG;
+  ///  Its geodetic longitude, degrees east. NaN: not stated.
+  double get IPP_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get ippLongitudeDeg => IPP_LONGITUDE_DEG;
+  ///  Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+  double get IPP_HEIGHT_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get ippHeightKm => IPP_HEIGHT_KM;
+  ///  Which system sent the signal
+  ionoSignalSystem get SIGNAL_SYSTEM => ionoSignalSystem.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 64, 0));
+  ionoSignalSystem get signalSystem => SIGNAL_SYSTEM;
+  ///  The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+  ///  ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+  String? get SIGNAL_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get signalCode => SIGNAL_CODE;
 
   @override
   String toString() {
-    return 'ION{ID: ${ID}, SOURCE: ${SOURCE}, stationId: ${stationId}, stationName: ${stationName}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, startTime: ${startTime}, stopTime: ${stopTime}, FOF2: ${FOF2}, FOF1: ${FOF1}, FOE: ${FOE}, FOES: ${FOES}, HMF2: ${HMF2}, HMF1: ${HMF1}, HME: ${HME}, NMF2: ${NMF2}, VTEC: ${VTEC}, STEC: ${STEC}, S4: ${S4}, dataPoints: ${dataPoints}, densityProfiles: ${densityProfiles}, QUALITY: ${QUALITY}, NOTES: ${NOTES}}';
+    return 'ION{ID: ${ID}, SOURCE: ${SOURCE}, stationId: ${stationId}, stationName: ${stationName}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, startTime: ${startTime}, stopTime: ${stopTime}, FOF2: ${FOF2}, FOF1: ${FOF1}, FOE: ${FOE}, FOES: ${FOES}, HMF2: ${HMF2}, HMF1: ${HMF1}, HME: ${HME}, NMF2: ${NMF2}, VTEC: ${VTEC}, STEC: ${STEC}, S4: ${S4}, dataPoints: ${dataPoints}, densityProfiles: ${densityProfiles}, QUALITY: ${QUALITY}, NOTES: ${NOTES}, s4FrequencyHz: ${s4FrequencyHz}, rayElevationDeg: ${rayElevationDeg}, rayAzimuthDeg: ${rayAzimuthDeg}, ippLatitudeDeg: ${ippLatitudeDeg}, ippLongitudeDeg: ${ippLongitudeDeg}, ippHeightKm: ${ippHeightKm}, signalSystem: ${signalSystem}, signalCode: ${signalCode}}';
   }
 }
 
@@ -436,7 +517,7 @@ class IONBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(32);
   }
 
   int addIdOffset(int? offset) {
@@ -535,6 +616,38 @@ class IONBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addS4FrequencyHz(double? S4_FREQUENCY_HZ) {
+    fbBuilder.addFloat64(24, S4_FREQUENCY_HZ);
+    return fbBuilder.offset;
+  }
+  int addRayElevationDeg(double? RAY_ELEVATION_DEG) {
+    fbBuilder.addFloat64(25, RAY_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addRayAzimuthDeg(double? RAY_AZIMUTH_DEG) {
+    fbBuilder.addFloat64(26, RAY_AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addIppLatitudeDeg(double? IPP_LATITUDE_DEG) {
+    fbBuilder.addFloat64(27, IPP_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addIppLongitudeDeg(double? IPP_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(28, IPP_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addIppHeightKm(double? IPP_HEIGHT_KM) {
+    fbBuilder.addFloat64(29, IPP_HEIGHT_KM);
+    return fbBuilder.offset;
+  }
+  int addSignalSystem(ionoSignalSystem? SIGNAL_SYSTEM) {
+    fbBuilder.addInt8(30, SIGNAL_SYSTEM?.value);
+    return fbBuilder.offset;
+  }
+  int addSignalCodeOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -566,6 +679,14 @@ class IONObjectBuilder extends fb.ObjectBuilder {
   final List<ionoDensityProfileObjectBuilder>? _DENSITY_PROFILES;
   final int? _QUALITY;
   final String? _NOTES;
+  final double? _S4_FREQUENCY_HZ;
+  final double? _RAY_ELEVATION_DEG;
+  final double? _RAY_AZIMUTH_DEG;
+  final double? _IPP_LATITUDE_DEG;
+  final double? _IPP_LONGITUDE_DEG;
+  final double? _IPP_HEIGHT_KM;
+  final ionoSignalSystem? _SIGNAL_SYSTEM;
+  final String? _SIGNAL_CODE;
 
   IONObjectBuilder({
     String? ID,
@@ -598,6 +719,22 @@ class IONObjectBuilder extends fb.ObjectBuilder {
     List<ionoDensityProfileObjectBuilder>? densityProfiles,
     int? QUALITY,
     String? NOTES,
+    double? S4_FREQUENCY_HZ,
+    double? s4FrequencyHz,
+    double? RAY_ELEVATION_DEG,
+    double? rayElevationDeg,
+    double? RAY_AZIMUTH_DEG,
+    double? rayAzimuthDeg,
+    double? IPP_LATITUDE_DEG,
+    double? ippLatitudeDeg,
+    double? IPP_LONGITUDE_DEG,
+    double? ippLongitudeDeg,
+    double? IPP_HEIGHT_KM,
+    double? ippHeightKm,
+    ionoSignalSystem? SIGNAL_SYSTEM,
+    ionoSignalSystem? signalSystem,
+    String? SIGNAL_CODE,
+    String? signalCode,
   })
       : _ID = ID,
         _SOURCE = SOURCE,
@@ -622,7 +759,15 @@ class IONObjectBuilder extends fb.ObjectBuilder {
         _DATA_POINTS = dataPoints ?? DATA_POINTS,
         _DENSITY_PROFILES = densityProfiles ?? DENSITY_PROFILES,
         _QUALITY = QUALITY,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _S4_FREQUENCY_HZ = s4FrequencyHz ?? S4_FREQUENCY_HZ,
+        _RAY_ELEVATION_DEG = rayElevationDeg ?? RAY_ELEVATION_DEG,
+        _RAY_AZIMUTH_DEG = rayAzimuthDeg ?? RAY_AZIMUTH_DEG,
+        _IPP_LATITUDE_DEG = ippLatitudeDeg ?? IPP_LATITUDE_DEG,
+        _IPP_LONGITUDE_DEG = ippLongitudeDeg ?? IPP_LONGITUDE_DEG,
+        _IPP_HEIGHT_KM = ippHeightKm ?? IPP_HEIGHT_KM,
+        _SIGNAL_SYSTEM = signalSystem ?? SIGNAL_SYSTEM,
+        _SIGNAL_CODE = signalCode ?? SIGNAL_CODE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -643,7 +788,9 @@ class IONObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_DENSITY_PROFILES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(24);
+    final int? SIGNAL_CODEOffset = _SIGNAL_CODE == null ? null
+        : fbBuilder.writeString(_SIGNAL_CODE!);
+    fbBuilder.startTable(32);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _SOURCE?.value);
     fbBuilder.addOffset(2, STATION_IDOffset);
@@ -668,6 +815,14 @@ class IONObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, DENSITY_PROFILESOffset);
     fbBuilder.addUint8(22, _QUALITY);
     fbBuilder.addOffset(23, NOTESOffset);
+    fbBuilder.addFloat64(24, _S4_FREQUENCY_HZ);
+    fbBuilder.addFloat64(25, _RAY_ELEVATION_DEG);
+    fbBuilder.addFloat64(26, _RAY_AZIMUTH_DEG);
+    fbBuilder.addFloat64(27, _IPP_LATITUDE_DEG);
+    fbBuilder.addFloat64(28, _IPP_LONGITUDE_DEG);
+    fbBuilder.addFloat64(29, _IPP_HEIGHT_KM);
+    fbBuilder.addInt8(30, _SIGNAL_SYSTEM?.value);
+    fbBuilder.addOffset(31, SIGNAL_CODEOffset);
     return fbBuilder.endTable();
   }
 

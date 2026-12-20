@@ -113,6 +113,11 @@ enum sitQuantityKind:
     sitQuantityKind_REACTOR_UNITS = 3
     /// Height above mean sea level, m
     sitQuantityKind_ELEVATION = 4
+    /// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+    /// attenuation), mm/h
+    sitQuantityKind_RAIN_RATE_0_01_PERCENT = 5
+    /// Mean annual rain height above mean sea level (ITU-R P.839), km
+    sitQuantityKind_RAIN_HEIGHT = 6
 
 class SITCitation
 
@@ -149,7 +154,10 @@ class SITCitation : flatbuffers.handle
     /// vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
     /// "description", "class:<QID>", "status" (a registry's status column),
     /// "units" (a tracker's unit statuses), "register:<id>" (a row of the
-    /// provider's reviewed register). Never free text.
+    /// provider's reviewed register), "map:<file>" (a gridded map, by the file
+    /// name its source publishes, read at the site as the source prescribes),
+    /// "series:<id>" (a measured series at the site, by the source's id). Never
+    /// free text.
     def SOURCE_FIELD() -> string:
         return flatbuffers.field_string(buf_, pos_, 12)
     /// When the record was read, RFC 3339 UTC
@@ -523,7 +531,7 @@ class SIT : flatbuffers.handle
         return SITParty { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 70) + i * 4) }
     def PARTIES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 70)
-    /// Stated quantities (capacity, power, units, elevation)
+    /// Stated quantities (capacity, power, units, elevation, rain climate)
     def QUANTITIES(i:int) -> SITQuantity:
         return SITQuantity { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 72) + i * 4) }
     def QUANTITIES_length() -> int:

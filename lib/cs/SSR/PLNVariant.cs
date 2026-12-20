@@ -6,7 +6,9 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// A course of action: a branch of the plan's scenario.
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 public struct PLNVariant : IFlatbufferObject
 {
   private Table __p;
@@ -50,14 +52,21 @@ public struct PLNVariant : IFlatbufferObject
   public byte[] GetSCENARIO_CIDArray() { return __p.__vector_as_array<byte>(10); }
   public PLNDecisionPoint? DECISION_POINTS(int j) { int o = __p.__offset(12); return o != 0 ? (PLNDecisionPoint?)(new PLNDecisionPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int DECISION_POINTSLength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+  /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+  /// branch $SCN.
+  public PLNVariantChange? CHANGES(int j) { int o = __p.__offset(14); return o != 0 ? (PLNVariantChange?)(new PLNVariantChange()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CHANGESLength { get { int o = __p.__offset(14); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PLNVariant> CreatePLNVariant(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
       StringOffset NAMEOffset = default(StringOffset),
       StringOffset SCENARIO_IDOffset = default(StringOffset),
       StringOffset SCENARIO_CIDOffset = default(StringOffset),
-      VectorOffset DECISION_POINTSOffset = default(VectorOffset)) {
-    builder.StartTable(5);
+      VectorOffset DECISION_POINTSOffset = default(VectorOffset),
+      VectorOffset CHANGESOffset = default(VectorOffset)) {
+    builder.StartTable(6);
+    PLNVariant.AddCHANGES(builder, CHANGESOffset);
     PLNVariant.AddDECISION_POINTS(builder, DECISION_POINTSOffset);
     PLNVariant.AddSCENARIO_CID(builder, SCENARIO_CIDOffset);
     PLNVariant.AddSCENARIO_ID(builder, SCENARIO_IDOffset);
@@ -66,7 +75,7 @@ public struct PLNVariant : IFlatbufferObject
     return PLNVariant.EndPLNVariant(builder);
   }
 
-  public static void StartPLNVariant(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartPLNVariant(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddSCENARIO_ID(FlatBufferBuilder builder, StringOffset SCENARIO_IDOffset) { builder.AddOffset(2, SCENARIO_IDOffset.Value, 0); }
@@ -77,6 +86,12 @@ public struct PLNVariant : IFlatbufferObject
   public static VectorOffset CreateDECISION_POINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PLNDecisionPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDECISION_POINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PLNDecisionPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDECISION_POINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddCHANGES(FlatBufferBuilder builder, VectorOffset CHANGESOffset) { builder.AddOffset(5, CHANGESOffset.Value, 0); }
+  public static VectorOffset CreateCHANGESVector(FlatBufferBuilder builder, Offset<PLNVariantChange>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCHANGESVectorBlock(FlatBufferBuilder builder, Offset<PLNVariantChange>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCHANGESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PLNVariantChange>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCHANGESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PLNVariantChange>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCHANGESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PLNVariant> EndPLNVariant(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -94,6 +109,8 @@ public struct PLNVariant : IFlatbufferObject
     _o.SCENARIO_CID = this.SCENARIO_CID;
     _o.DECISION_POINTS = new List<PLNDecisionPointT>();
     for (var _j = 0; _j < this.DECISION_POINTSLength; ++_j) {_o.DECISION_POINTS.Add(this.DECISION_POINTS(_j).HasValue ? this.DECISION_POINTS(_j).Value.UnPack() : null);}
+    _o.CHANGES = new List<PLNVariantChangeT>();
+    for (var _j = 0; _j < this.CHANGESLength; ++_j) {_o.CHANGES.Add(this.CHANGES(_j).HasValue ? this.CHANGES(_j).Value.UnPack() : null);}
   }
   public static Offset<PLNVariant> Pack(FlatBufferBuilder builder, PLNVariantT _o) {
     if (_o == null) return default(Offset<PLNVariant>);
@@ -107,13 +124,20 @@ public struct PLNVariant : IFlatbufferObject
       for (var _j = 0; _j < __DECISION_POINTS.Length; ++_j) { __DECISION_POINTS[_j] = PLNDecisionPoint.Pack(builder, _o.DECISION_POINTS[_j]); }
       _DECISION_POINTS = CreateDECISION_POINTSVector(builder, __DECISION_POINTS);
     }
+    var _CHANGES = default(VectorOffset);
+    if (_o.CHANGES != null) {
+      var __CHANGES = new Offset<PLNVariantChange>[_o.CHANGES.Count];
+      for (var _j = 0; _j < __CHANGES.Length; ++_j) { __CHANGES[_j] = PLNVariantChange.Pack(builder, _o.CHANGES[_j]); }
+      _CHANGES = CreateCHANGESVector(builder, __CHANGES);
+    }
     return CreatePLNVariant(
       builder,
       _ID,
       _NAME,
       _SCENARIO_ID,
       _SCENARIO_CID,
-      _DECISION_POINTS);
+      _DECISION_POINTS,
+      _CHANGES);
   }
 }
 
@@ -124,6 +148,7 @@ public class PLNVariantT
   public string SCENARIO_ID { get; set; }
   public string SCENARIO_CID { get; set; }
   public List<PLNDecisionPointT> DECISION_POINTS { get; set; }
+  public List<PLNVariantChangeT> CHANGES { get; set; }
 
   public PLNVariantT() {
     this.ID = null;
@@ -131,6 +156,7 @@ public class PLNVariantT
     this.SCENARIO_ID = null;
     this.SCENARIO_CID = null;
     this.DECISION_POINTS = null;
+    this.CHANGES = null;
   }
 }
 
@@ -145,6 +171,7 @@ static public class PLNVariantVerify
       && verifier.VerifyString(tablePos, 8 /*SCENARIO_ID*/, false)
       && verifier.VerifyString(tablePos, 10 /*SCENARIO_CID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 12 /*DECISION_POINTS*/, PLNDecisionPointVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 14 /*CHANGES*/, PLNVariantChangeVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

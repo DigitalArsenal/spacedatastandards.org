@@ -780,8 +780,154 @@ func (rcv *MSR) MutatePointCount(n int32) bool {
 	return rcv.MutatePOINT_COUNT(n)
 }
 
+/// Which space weather the value used, each source once, in value order; [NONE] when no
+/// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+/// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+/// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+func (rcv *MSR) SPACE_WEATHER_SOURCES(j int) msrSpaceWeatherSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return msrSpaceWeatherSource(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *MSR) SpaceWeatherSources(j int) msrSpaceWeatherSource {
+	return rcv.SPACE_WEATHER_SOURCES(j)
+}
+
+func (rcv *MSR) SPACE_WEATHER_SOURCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSR) SpaceWeatherSourcesLength() int {
+	return rcv.SPACE_WEATHER_SOURCESLength()
+}
+
+/// Which space weather the value used, each source once, in value order; [NONE] when no
+/// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+/// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+/// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+func (rcv *MSR) MutateSPACE_WEATHER_SOURCES(j int, n msrSpaceWeatherSource) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *MSR) MutateSpaceWeatherSources(j int, n msrSpaceWeatherSource) bool {
+	return rcv.MutateSPACE_WEATHER_SOURCES(j, n)
+}
+
+/// For a link or path measure, what cost the block its time: one entry per condition that bound a
+/// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+/// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+/// did not hold. Absent or empty: not stated, or no such time in the block.
+func (rcv *MSR) OUTAGE_CAUSES(obj *MSROutageCause, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MSROutageCause)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *MSR) OutageCauses(obj *MSROutageCause, j int) bool {
+	return rcv.OUTAGE_CAUSES(obj, j)
+}
+
+func (rcv *MSR) OUTAGE_CAUSESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSR) OutageCausesLength() int {
+	return rcv.OUTAGE_CAUSESLength()
+}
+
+/// For a link or path measure, what cost the block its time: one entry per condition that bound a
+/// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+/// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+/// did not hold. Absent or empty: not stated, or no such time in the block.
+/// Every interval of the block when the measure's condition did not hold, from the sweep that
+/// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+/// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+func (rcv *MSR) GAPS(obj *MSRGap, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MSRGap)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *MSR) Gaps(obj *MSRGap, j int) bool {
+	return rcv.GAPS(obj, j)
+}
+
+func (rcv *MSR) GAPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSR) GapsLength() int {
+	return rcv.GAPSLength()
+}
+
+/// Every interval of the block when the measure's condition did not hold, from the sweep that
+/// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+/// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+/// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+/// states no threshold.
+func (rcv *MSR) GAP_COUNT_OVER_THRESHOLD() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *MSR) GapCountOverThreshold() int32 {
+	return rcv.GAP_COUNT_OVER_THRESHOLD()
+}
+
+/// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+/// states no threshold.
+func (rcv *MSR) MutateGAP_COUNT_OVER_THRESHOLD(n int32) bool {
+	return rcv._tab.MutateInt32Slot(82, n)
+}
+
+func (rcv *MSR) MutateGapCountOverThreshold(n int32) bool {
+	return rcv.MutateGAP_COUNT_OVER_THRESHOLD(n)
+}
+
 func MSRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(40)
 }
 func MSRAddPLAN_ID(builder *flatbuffers.Builder, PLAN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLAN_ID), 0)
@@ -1010,6 +1156,48 @@ func MSRAddPOINT_COUNT(builder *flatbuffers.Builder, POINT_COUNT int32) {
 }
 func MSRAddPointCount(builder *flatbuffers.Builder, POINT_COUNT int32) {
 	MSRAddPOINT_COUNT(builder, POINT_COUNT)
+}
+func MSRAddSPACE_WEATHER_SOURCES(builder *flatbuffers.Builder, SPACE_WEATHER_SOURCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(SPACE_WEATHER_SOURCES), 0)
+}
+func MSRAddSpaceWeatherSources(builder *flatbuffers.Builder, SPACE_WEATHER_SOURCES flatbuffers.UOffsetT) {
+	MSRAddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES)
+}
+func MSRStartSPACE_WEATHER_SOURCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func MSRStartSpaceWeatherSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSRStartSPACE_WEATHER_SOURCESVector(builder, numElems)
+}
+func MSRAddOUTAGE_CAUSES(builder *flatbuffers.Builder, OUTAGE_CAUSES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(OUTAGE_CAUSES), 0)
+}
+func MSRAddOutageCauses(builder *flatbuffers.Builder, OUTAGE_CAUSES flatbuffers.UOffsetT) {
+	MSRAddOUTAGE_CAUSES(builder, OUTAGE_CAUSES)
+}
+func MSRStartOUTAGE_CAUSESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MSRStartOutageCausesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSRStartOUTAGE_CAUSESVector(builder, numElems)
+}
+func MSRAddGAPS(builder *flatbuffers.Builder, GAPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(GAPS), 0)
+}
+func MSRAddGaps(builder *flatbuffers.Builder, GAPS flatbuffers.UOffsetT) {
+	MSRAddGAPS(builder, GAPS)
+}
+func MSRStartGAPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MSRStartGapsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSRStartGAPSVector(builder, numElems)
+}
+func MSRAddGAP_COUNT_OVER_THRESHOLD(builder *flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD int32) {
+	builder.PrependInt32Slot(39, GAP_COUNT_OVER_THRESHOLD, -1)
+}
+func MSRAddGapCountOverThreshold(builder *flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD int32) {
+	MSRAddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD)
 }
 func MSREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -69,6 +69,43 @@ enum plnDegradationKind:
     /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
     plnDegradationKind_ADD_WEATHER = 5
 
+/// What one change of a course of action does. Append new values only; never reorder or reuse a
+/// value.
+enum plnChangeKind:
+    /// Not stated. A reader refuses a change whose KIND is UNSPECIFIED.
+    plnChangeKind_UNSPECIFIED = 0
+    /// An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity
+    /// TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as "OMM" for a planned
+    /// satellite).
+    plnChangeKind_ADD_ENTITY = 1
+    /// An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise
+    /// TARGET_ID.
+    plnChangeKind_REMOVE_ENTITY = 2
+    /// A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD "SIT" and RECORD_CID its
+    /// revision.
+    plnChangeKind_ADD_SITE = 3
+    /// A ground site is taken out: TARGET_ID is its $SIT ID.
+    plnChangeKind_REMOVE_SITE = 4
+    /// A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID.
+    plnChangeKind_ADD_LINK = 5
+    /// A link is taken out: TARGET_ID is the link's ID in the scenario.
+    plnChangeKind_REMOVE_LINK = 6
+
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide:
+    /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+    /// There is no separate OWN value.
+    plnSide_UNSPECIFIED = 0
+    /// Allied, partner or commercial satellites that support the plan and that it does not task.
+    plnSide_FRIENDLY = 1
+    /// The other side's satellites: the measure is that side's capability over AREA, such as its
+    /// coverage of it.
+    plnSide_ADVERSARY = 2
+    /// Satellites of neither side.
+    plnSide_NEUTRAL = 3
+
 class PLNCapabilityLevel
 
 class PLNPhase
@@ -76,6 +113,8 @@ class PLNPhase
 class PLNTask
 
 class PLNDecisionPoint
+
+class PLNVariantChange
 
 class PLNVariant
 
@@ -223,13 +262,22 @@ class PLNTask : flatbuffers.handle
     /// no unit) for the fix to count. NaN: not stated, not applied.
     def MOP_MAX_PDOP() -> float:
         return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+    /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+    /// NEUTRAL set apart from the plan's own capability, never as it.
+    def SET_SIDE() -> plnSide:
+        return plnSide(flatbuffers.field_int8(buf_, pos_, 40, 0))
+    /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+    /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+    def MOP_GAP_THRESHOLD_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
 
 def GetRootAsPLNTask(buf:string): return PLNTask { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNTaskBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(18)
+        b_.StartObject(20)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -285,6 +333,12 @@ struct PLNTaskBuilder:
     def add_MOP_MAX_PDOP(MOP_MAX_PDOP:float):
         b_.PrependFloat64Slot(17, MOP_MAX_PDOP, nan)
         return this
+    def add_SET_SIDE(SET_SIDE:plnSide):
+        b_.PrependInt8Slot(18, SET_SIDE, 0)
+        return this
+    def add_MOP_GAP_THRESHOLD_S(MOP_GAP_THRESHOLD_S:float):
+        b_.PrependFloat64Slot(19, MOP_GAP_THRESHOLD_S, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -333,7 +387,63 @@ struct PLNDecisionPointBuilder:
     def end():
         return b_.EndObject()
 
-/// A course of action: a branch of the plan's scenario.
+/// One change a course of action makes to the scenario it is measured in.
+class PLNVariantChange : flatbuffers.handle
+    def KIND() -> plnChangeKind:
+        return plnChangeKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+    def TASK_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// The entity, $SIT site or link added or taken out.
+    def TARGET_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// The catalog object added or taken out. 0: none.
+    def NORAD_CAT_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 10, 0)
+    /// The record that describes what is added: its three-letter SDS code without the dollar sign,
+    /// such as "OMM" or "SIT", and its CID.
+    def RECORD_STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    def RECORD_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// The change as the planner words it.
+    def NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsPLNVariantChange(buf:string): return PLNVariantChange { buf, flatbuffers.indirect(buf, 0) }
+
+struct PLNVariantChangeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_KIND(KIND:plnChangeKind):
+        b_.PrependInt8Slot(0, KIND, 0)
+        return this
+    def add_TASK_ID(TASK_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TASK_ID)
+        return this
+    def add_TARGET_ID(TARGET_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TARGET_ID)
+        return this
+    def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
+        b_.PrependUint32Slot(3, NORAD_CAT_ID, 0)
+        return this
+    def add_RECORD_STANDARD(RECORD_STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, RECORD_STANDARD)
+        return this
+    def add_RECORD_CID(RECORD_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, RECORD_CID)
+        return this
+    def add_NOTE(NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, NOTE)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 class PLNVariant : flatbuffers.handle
     /// Unique within the plan; $MSR.VARIANT_ID refers to it.
     def ID() -> string:
@@ -350,13 +460,20 @@ class PLNVariant : flatbuffers.handle
         return PLNDecisionPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 12) + i * 4) }
     def DECISION_POINTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+    /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+    /// branch $SCN.
+    def CHANGES(i:int) -> PLNVariantChange:
+        return PLNVariantChange { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def CHANGES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
 
 def GetRootAsPLNVariant(buf:string): return PLNVariant { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNVariantBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(6)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -373,12 +490,22 @@ struct PLNVariantBuilder:
     def add_DECISION_POINTS(DECISION_POINTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(4, DECISION_POINTS)
         return this
+    def add_CHANGES(CHANGES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, CHANGES)
+        return this
     def end():
         return b_.EndObject()
 
 def PLNVariantStartDECISIONPOINTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def PLNVariantCreateDECISIONPOINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PLNVariantStartCHANGESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PLNVariantCreateCHANGESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -476,13 +603,18 @@ class PLN : flatbuffers.handle
         return PLNDegradation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 26) + i * 4) }
     def DEGRADATIONS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 26)
+    /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+    def DECISION_POINTS(i:int) -> PLNDecisionPoint:
+        return PLNDecisionPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 28) + i * 4) }
+    def DECISION_POINTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
 
 def GetRootAsPLN(buf:string): return PLN { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(13)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -520,6 +652,9 @@ struct PLNBuilder:
     def add_DEGRADATIONS(DEGRADATIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, DEGRADATIONS)
         return this
+    def add_DECISION_POINTS(DECISION_POINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, DECISION_POINTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -547,6 +682,13 @@ def PLNCreateVARIANTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def PLNStartDEGRADATIONSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def PLNCreateDEGRADATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PLNStartDECISIONPOINTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PLNCreateDECISIONPOINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

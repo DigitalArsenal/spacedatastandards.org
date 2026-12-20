@@ -27,6 +27,9 @@ struct PLNTaskBuilder;
 struct PLNDecisionPoint;
 struct PLNDecisionPointBuilder;
 
+struct PLNVariantChange;
+struct PLNVariantChangeBuilder;
+
 struct PLNVariant;
 struct PLNVariantBuilder;
 
@@ -203,6 +206,109 @@ inline const char *EnumNameplnDegradationKind(plnDegradationKind e) {
   if (::flatbuffers::IsOutRange(e, plnDegradationKind_UNSPECIFIED, plnDegradationKind_ADD_WEATHER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesplnDegradationKind()[index];
+}
+
+/// What one change of a course of action does. Append new values only; never reorder or reuse a
+/// value.
+enum plnChangeKind : int8_t {
+  /// Not stated. A reader refuses a change whose KIND is UNSPECIFIED.
+  plnChangeKind_UNSPECIFIED = 0,
+  /// An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity
+  /// TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as "OMM" for a planned
+  /// satellite).
+  plnChangeKind_ADD_ENTITY = 1,
+  /// An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise
+  /// TARGET_ID.
+  plnChangeKind_REMOVE_ENTITY = 2,
+  /// A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD "SIT" and RECORD_CID its
+  /// revision.
+  plnChangeKind_ADD_SITE = 3,
+  /// A ground site is taken out: TARGET_ID is its $SIT ID.
+  plnChangeKind_REMOVE_SITE = 4,
+  /// A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID.
+  plnChangeKind_ADD_LINK = 5,
+  /// A link is taken out: TARGET_ID is the link's ID in the scenario.
+  plnChangeKind_REMOVE_LINK = 6,
+  plnChangeKind_MIN = plnChangeKind_UNSPECIFIED,
+  plnChangeKind_MAX = plnChangeKind_REMOVE_LINK
+};
+
+inline const plnChangeKind (&EnumValuesplnChangeKind())[7] {
+  static const plnChangeKind values[] = {
+    plnChangeKind_UNSPECIFIED,
+    plnChangeKind_ADD_ENTITY,
+    plnChangeKind_REMOVE_ENTITY,
+    plnChangeKind_ADD_SITE,
+    plnChangeKind_REMOVE_SITE,
+    plnChangeKind_ADD_LINK,
+    plnChangeKind_REMOVE_LINK
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesplnChangeKind() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "ADD_ENTITY",
+    "REMOVE_ENTITY",
+    "ADD_SITE",
+    "REMOVE_SITE",
+    "ADD_LINK",
+    "REMOVE_LINK",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameplnChangeKind(plnChangeKind e) {
+  if (::flatbuffers::IsOutRange(e, plnChangeKind_UNSPECIFIED, plnChangeKind_REMOVE_LINK)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesplnChangeKind()[index];
+}
+
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide : int8_t {
+  /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  /// There is no separate OWN value.
+  plnSide_UNSPECIFIED = 0,
+  /// Allied, partner or commercial satellites that support the plan and that it does not task.
+  plnSide_FRIENDLY = 1,
+  /// The other side's satellites: the measure is that side's capability over AREA, such as its
+  /// coverage of it.
+  plnSide_ADVERSARY = 2,
+  /// Satellites of neither side.
+  plnSide_NEUTRAL = 3,
+  plnSide_MIN = plnSide_UNSPECIFIED,
+  plnSide_MAX = plnSide_NEUTRAL
+};
+
+inline const plnSide (&EnumValuesplnSide())[4] {
+  static const plnSide values[] = {
+    plnSide_UNSPECIFIED,
+    plnSide_FRIENDLY,
+    plnSide_ADVERSARY,
+    plnSide_NEUTRAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesplnSide() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "FRIENDLY",
+    "ADVERSARY",
+    "NEUTRAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameplnSide(plnSide e) {
+  if (::flatbuffers::IsOutRange(e, plnSide_UNSPECIFIED, plnSide_NEUTRAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesplnSide()[index];
 }
 
 /// The minimum essential level of one capability in one phase.
@@ -403,7 +509,9 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MOP_MIN_LINK_MARGIN_DB = 32,
     VT_MOP_MIN_SUN_ELEVATION_DEG = 34,
     VT_MOP_MAX_OFF_NADIR_DEG = 36,
-    VT_MOP_MAX_PDOP = 38
+    VT_MOP_MAX_PDOP = 38,
+    VT_SET_SIDE = 40,
+    VT_MOP_GAP_THRESHOLD_S = 42
   };
   /// Unique within the plan; $MSR.TASK_ID refers to it.
   const ::flatbuffers::String *ID() const {
@@ -482,6 +590,17 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double MOP_MAX_PDOP() const {
     return GetField<double>(VT_MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  plnSide SET_SIDE() const {
+    return static_cast<plnSide>(GetField<int8_t>(VT_SET_SIDE, 0));
+  }
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  double MOP_GAP_THRESHOLD_S() const {
+    return GetField<double>(VT_MOP_GAP_THRESHOLD_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -512,6 +631,8 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MOP_MIN_SUN_ELEVATION_DEG, 8) &&
            VerifyField<double>(verifier, VT_MOP_MAX_OFF_NADIR_DEG, 8) &&
            VerifyField<double>(verifier, VT_MOP_MAX_PDOP, 8) &&
+           VerifyField<int8_t>(verifier, VT_SET_SIDE, 1) &&
+           VerifyField<double>(verifier, VT_MOP_GAP_THRESHOLD_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -574,6 +695,12 @@ struct PLNTaskBuilder {
   void add_MOP_MAX_PDOP(double MOP_MAX_PDOP) {
     fbb_.AddElement<double>(PLNTask::VT_MOP_MAX_PDOP, MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_SET_SIDE(plnSide SET_SIDE) {
+    fbb_.AddElement<int8_t>(PLNTask::VT_SET_SIDE, static_cast<int8_t>(SET_SIDE), 0);
+  }
+  void add_MOP_GAP_THRESHOLD_S(double MOP_GAP_THRESHOLD_S) {
+    fbb_.AddElement<double>(PLNTask::VT_MOP_GAP_THRESHOLD_S, MOP_GAP_THRESHOLD_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit PLNTaskBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -605,8 +732,11 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTask(
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN(),
+    plnSide SET_SIDE = plnSide_UNSPECIFIED,
+    double MOP_GAP_THRESHOLD_S = std::numeric_limits<double>::quiet_NaN()) {
   PLNTaskBuilder builder_(_fbb);
+  builder_.add_MOP_GAP_THRESHOLD_S(MOP_GAP_THRESHOLD_S);
   builder_.add_MOP_MAX_PDOP(MOP_MAX_PDOP);
   builder_.add_MOP_MAX_OFF_NADIR_DEG(MOP_MAX_OFF_NADIR_DEG);
   builder_.add_MOP_MIN_SUN_ELEVATION_DEG(MOP_MIN_SUN_ELEVATION_DEG);
@@ -624,6 +754,7 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTask(
   builder_.add_TASK_TEXT(TASK_TEXT);
   builder_.add_OBJECTIVE(OBJECTIVE);
   builder_.add_ID(ID);
+  builder_.add_SET_SIDE(SET_SIDE);
   builder_.add_MOP_KIND(MOP_KIND);
   return builder_.Finish();
 }
@@ -647,7 +778,9 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN(),
+    plnSide SET_SIDE = plnSide_UNSPECIFIED,
+    double MOP_GAP_THRESHOLD_S = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto OBJECTIVE__ = OBJECTIVE ? _fbb.CreateString(OBJECTIVE) : 0;
   auto TASK_TEXT__ = TASK_TEXT ? _fbb.CreateString(TASK_TEXT) : 0;
@@ -674,7 +807,9 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
       MOP_MIN_LINK_MARGIN_DB,
       MOP_MIN_SUN_ELEVATION_DEG,
       MOP_MAX_OFF_NADIR_DEG,
-      MOP_MAX_PDOP);
+      MOP_MAX_PDOP,
+      SET_SIDE,
+      MOP_GAP_THRESHOLD_S);
 }
 
 /// A decision the commander expects to make on this course of action.
@@ -761,7 +896,148 @@ inline ::flatbuffers::Offset<PLNDecisionPoint> CreatePLNDecisionPointDirect(
       TRIGGER__);
 }
 
-/// A course of action: a branch of the plan's scenario.
+/// One change a course of action makes to the scenario it is measured in.
+struct PLNVariantChange FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PLNVariantChangeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_KIND = 4,
+    VT_TASK_ID = 6,
+    VT_TARGET_ID = 8,
+    VT_NORAD_CAT_ID = 10,
+    VT_RECORD_STANDARD = 12,
+    VT_RECORD_CID = 14,
+    VT_NOTE = 16
+  };
+  plnChangeKind KIND() const {
+    return static_cast<plnChangeKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+  const ::flatbuffers::String *TASK_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TASK_ID);
+  }
+  /// The entity, $SIT site or link added or taken out.
+  const ::flatbuffers::String *TARGET_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ID);
+  }
+  /// The catalog object added or taken out. 0: none.
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  /// The record that describes what is added: its three-letter SDS code without the dollar sign,
+  /// such as "OMM" or "SIT", and its CID.
+  const ::flatbuffers::String *RECORD_STANDARD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECORD_STANDARD);
+  }
+  const ::flatbuffers::String *RECORD_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECORD_CID);
+  }
+  /// The change as the planner words it.
+  const ::flatbuffers::String *NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_TASK_ID) &&
+           verifier.VerifyString(TASK_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ID) &&
+           verifier.VerifyString(TARGET_ID()) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_RECORD_STANDARD) &&
+           verifier.VerifyString(RECORD_STANDARD()) &&
+           VerifyOffset(verifier, VT_RECORD_CID) &&
+           verifier.VerifyString(RECORD_CID()) &&
+           VerifyOffset(verifier, VT_NOTE) &&
+           verifier.VerifyString(NOTE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct PLNVariantChangeBuilder {
+  typedef PLNVariantChange Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_KIND(plnChangeKind KIND) {
+    fbb_.AddElement<int8_t>(PLNVariantChange::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_TASK_ID(::flatbuffers::Offset<::flatbuffers::String> TASK_ID) {
+    fbb_.AddOffset(PLNVariantChange::VT_TASK_ID, TASK_ID);
+  }
+  void add_TARGET_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ID) {
+    fbb_.AddOffset(PLNVariantChange::VT_TARGET_ID, TARGET_ID);
+  }
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(PLNVariantChange::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  void add_RECORD_STANDARD(::flatbuffers::Offset<::flatbuffers::String> RECORD_STANDARD) {
+    fbb_.AddOffset(PLNVariantChange::VT_RECORD_STANDARD, RECORD_STANDARD);
+  }
+  void add_RECORD_CID(::flatbuffers::Offset<::flatbuffers::String> RECORD_CID) {
+    fbb_.AddOffset(PLNVariantChange::VT_RECORD_CID, RECORD_CID);
+  }
+  void add_NOTE(::flatbuffers::Offset<::flatbuffers::String> NOTE) {
+    fbb_.AddOffset(PLNVariantChange::VT_NOTE, NOTE);
+  }
+  explicit PLNVariantChangeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PLNVariantChange> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PLNVariantChange>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PLNVariantChange> CreatePLNVariantChange(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    plnChangeKind KIND = plnChangeKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> TASK_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ID = 0,
+    uint32_t NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RECORD_STANDARD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RECORD_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTE = 0) {
+  PLNVariantChangeBuilder builder_(_fbb);
+  builder_.add_NOTE(NOTE);
+  builder_.add_RECORD_CID(RECORD_CID);
+  builder_.add_RECORD_STANDARD(RECORD_STANDARD);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_TARGET_ID(TARGET_ID);
+  builder_.add_TASK_ID(TASK_ID);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PLNVariantChange> CreatePLNVariantChangeDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    plnChangeKind KIND = plnChangeKind_UNSPECIFIED,
+    const char *TASK_ID = nullptr,
+    const char *TARGET_ID = nullptr,
+    uint32_t NORAD_CAT_ID = 0,
+    const char *RECORD_STANDARD = nullptr,
+    const char *RECORD_CID = nullptr,
+    const char *NOTE = nullptr) {
+  auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
+  auto TARGET_ID__ = TARGET_ID ? _fbb.CreateString(TARGET_ID) : 0;
+  auto RECORD_STANDARD__ = RECORD_STANDARD ? _fbb.CreateString(RECORD_STANDARD) : 0;
+  auto RECORD_CID__ = RECORD_CID ? _fbb.CreateString(RECORD_CID) : 0;
+  auto NOTE__ = NOTE ? _fbb.CreateString(NOTE) : 0;
+  return CreatePLNVariantChange(
+      _fbb,
+      KIND,
+      TASK_ID__,
+      TARGET_ID__,
+      NORAD_CAT_ID,
+      RECORD_STANDARD__,
+      RECORD_CID__,
+      NOTE__);
+}
+
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 struct PLNVariant FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PLNVariantBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -769,7 +1045,8 @@ struct PLNVariant FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NAME = 6,
     VT_SCENARIO_ID = 8,
     VT_SCENARIO_CID = 10,
-    VT_DECISION_POINTS = 12
+    VT_DECISION_POINTS = 12,
+    VT_CHANGES = 14
   };
   /// Unique within the plan; $MSR.VARIANT_ID refers to it.
   const ::flatbuffers::String *ID() const {
@@ -789,6 +1066,12 @@ struct PLNVariant FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>> *DECISION_POINTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>> *>(VT_DECISION_POINTS);
   }
+  /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+  /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+  /// branch $SCN.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PLNVariantChange>> *CHANGES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PLNVariantChange>> *>(VT_CHANGES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -803,6 +1086,9 @@ struct PLNVariant FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_DECISION_POINTS) &&
            verifier.VerifyVector(DECISION_POINTS()) &&
            verifier.VerifyVectorOfTables(DECISION_POINTS()) &&
+           VerifyOffset(verifier, VT_CHANGES) &&
+           verifier.VerifyVector(CHANGES()) &&
+           verifier.VerifyVectorOfTables(CHANGES()) &&
            verifier.EndTable();
   }
 };
@@ -826,6 +1112,9 @@ struct PLNVariantBuilder {
   void add_DECISION_POINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>>> DECISION_POINTS) {
     fbb_.AddOffset(PLNVariant::VT_DECISION_POINTS, DECISION_POINTS);
   }
+  void add_CHANGES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNVariantChange>>> CHANGES) {
+    fbb_.AddOffset(PLNVariant::VT_CHANGES, CHANGES);
+  }
   explicit PLNVariantBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -844,8 +1133,10 @@ inline ::flatbuffers::Offset<PLNVariant> CreatePLNVariant(
     ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SCENARIO_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SCENARIO_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>>> DECISION_POINTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>>> DECISION_POINTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNVariantChange>>> CHANGES = 0) {
   PLNVariantBuilder builder_(_fbb);
+  builder_.add_CHANGES(CHANGES);
   builder_.add_DECISION_POINTS(DECISION_POINTS);
   builder_.add_SCENARIO_CID(SCENARIO_CID);
   builder_.add_SCENARIO_ID(SCENARIO_ID);
@@ -860,19 +1151,22 @@ inline ::flatbuffers::Offset<PLNVariant> CreatePLNVariantDirect(
     const char *NAME = nullptr,
     const char *SCENARIO_ID = nullptr,
     const char *SCENARIO_CID = nullptr,
-    const std::vector<::flatbuffers::Offset<PLNDecisionPoint>> *DECISION_POINTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<PLNDecisionPoint>> *DECISION_POINTS = nullptr,
+    const std::vector<::flatbuffers::Offset<PLNVariantChange>> *CHANGES = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto SCENARIO_CID__ = SCENARIO_CID ? _fbb.CreateString(SCENARIO_CID) : 0;
   auto DECISION_POINTS__ = DECISION_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<PLNDecisionPoint>>(*DECISION_POINTS) : 0;
+  auto CHANGES__ = CHANGES ? _fbb.CreateVector<::flatbuffers::Offset<PLNVariantChange>>(*CHANGES) : 0;
   return CreatePLNVariant(
       _fbb,
       ID__,
       NAME__,
       SCENARIO_ID__,
       SCENARIO_CID__,
-      DECISION_POINTS__);
+      DECISION_POINTS__,
+      CHANGES__);
 }
 
 /// One change that degrades the scenario. A result names the degradations applied together in
@@ -1031,7 +1325,8 @@ struct PLN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PHASES = 20,
     VT_TASKS = 22,
     VT_VARIANTS = 24,
-    VT_DEGRADATIONS = 26
+    VT_DEGRADATIONS = 26,
+    VT_DECISION_POINTS = 28
   };
   /// Stable across revisions.
   const ::flatbuffers::String *ID() const {
@@ -1073,6 +1368,10 @@ struct PLN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDegradation>> *DEGRADATIONS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDegradation>> *>(VT_DEGRADATIONS);
   }
+  /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>> *DECISION_POINTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>> *>(VT_DECISION_POINTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1103,6 +1402,9 @@ struct PLN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_DEGRADATIONS) &&
            verifier.VerifyVector(DEGRADATIONS()) &&
            verifier.VerifyVectorOfTables(DEGRADATIONS()) &&
+           VerifyOffset(verifier, VT_DECISION_POINTS) &&
+           verifier.VerifyVector(DECISION_POINTS()) &&
+           verifier.VerifyVectorOfTables(DECISION_POINTS()) &&
            verifier.EndTable();
   }
 };
@@ -1147,6 +1449,9 @@ struct PLNBuilder {
   void add_DEGRADATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDegradation>>> DEGRADATIONS) {
     fbb_.AddOffset(PLN::VT_DEGRADATIONS, DEGRADATIONS);
   }
+  void add_DECISION_POINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>>> DECISION_POINTS) {
+    fbb_.AddOffset(PLN::VT_DECISION_POINTS, DECISION_POINTS);
+  }
   explicit PLNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1172,8 +1477,10 @@ inline ::flatbuffers::Offset<PLN> CreatePLN(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNPhase>>> PHASES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNTask>>> TASKS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNVariant>>> VARIANTS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDegradation>>> DEGRADATIONS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDegradation>>> DEGRADATIONS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLNDecisionPoint>>> DECISION_POINTS = 0) {
   PLNBuilder builder_(_fbb);
+  builder_.add_DECISION_POINTS(DECISION_POINTS);
   builder_.add_DEGRADATIONS(DEGRADATIONS);
   builder_.add_VARIANTS(VARIANTS);
   builder_.add_TASKS(TASKS);
@@ -1202,7 +1509,8 @@ inline ::flatbuffers::Offset<PLN> CreatePLNDirect(
     const std::vector<::flatbuffers::Offset<PLNPhase>> *PHASES = nullptr,
     const std::vector<::flatbuffers::Offset<PLNTask>> *TASKS = nullptr,
     const std::vector<::flatbuffers::Offset<PLNVariant>> *VARIANTS = nullptr,
-    const std::vector<::flatbuffers::Offset<PLNDegradation>> *DEGRADATIONS = nullptr) {
+    const std::vector<::flatbuffers::Offset<PLNDegradation>> *DEGRADATIONS = nullptr,
+    const std::vector<::flatbuffers::Offset<PLNDecisionPoint>> *DECISION_POINTS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECTIVE__ = OBJECTIVE ? _fbb.CreateString(OBJECTIVE) : 0;
@@ -1214,6 +1522,7 @@ inline ::flatbuffers::Offset<PLN> CreatePLNDirect(
   auto TASKS__ = TASKS ? _fbb.CreateVector<::flatbuffers::Offset<PLNTask>>(*TASKS) : 0;
   auto VARIANTS__ = VARIANTS ? _fbb.CreateVector<::flatbuffers::Offset<PLNVariant>>(*VARIANTS) : 0;
   auto DEGRADATIONS__ = DEGRADATIONS ? _fbb.CreateVector<::flatbuffers::Offset<PLNDegradation>>(*DEGRADATIONS) : 0;
+  auto DECISION_POINTS__ = DECISION_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<PLNDecisionPoint>>(*DECISION_POINTS) : 0;
   return CreatePLN(
       _fbb,
       ID__,
@@ -1227,7 +1536,8 @@ inline ::flatbuffers::Offset<PLN> CreatePLNDirect(
       PHASES__,
       TASKS__,
       VARIANTS__,
-      DEGRADATIONS__);
+      DEGRADATIONS__,
+      DECISION_POINTS__);
 }
 
 inline const PLN *GetPLN(const void *buf) {

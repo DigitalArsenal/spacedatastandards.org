@@ -705,7 +705,7 @@ func (rcv *SIT) PartiesLength() int {
 }
 
 /// Operators, owners and regulators
-/// Stated quantities (capacity, power, units, elevation)
+/// Stated quantities (capacity, power, units, elevation, rain climate)
 func (rcv *SIT) QUANTITIES(obj *SITQuantity, j int) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
 	if o != 0 {
@@ -737,7 +737,7 @@ func (rcv *SIT) QuantitiesLength() int {
 	return rcv.QUANTITIESLength()
 }
 
-/// Stated quantities (capacity, power, units, elevation)
+/// Stated quantities (capacity, power, units, elevation, rain climate)
 /// The record's provider and producer, and the terms of the content the
 /// record reproduces (each citation carries its own source's terms)
 func (rcv *SIT) PROVENANCE(obj *PVN) *PVN {

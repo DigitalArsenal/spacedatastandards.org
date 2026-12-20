@@ -23,7 +23,8 @@ const schemaRoot = path.join(root, 'schema');
 const PRIOR = '037b84b1'; // v1.359.0
 const NEW_CODES = ['ADJ', 'DVA', 'OPS', 'ORD', 'WRS'];
 const EXTENDED_CODES = ['ARM', 'COT', 'DMG', 'EWR', 'FCS', 'MSL', 'PRS', 'RFE', 'RPC', 'SCN', 'SRM', 'WKS', 'WPN'];
-const CHANGED = [...EXTENDED_CODES, 'REC'];
+const LATER = ['MSR', 'RFL', 'SIT', 'ION', 'CVG', 'PLN', 'CTE']; // appended to in 1.361.0 (stack #3304, #3282, #3305, #3331, #3317, #3326); their own E2Es check them
+const CHANGED = [...EXTENDED_CODES, 'REC', ...LATER];
 const WIRE_CODES = [...NEW_CODES, 'COT', 'PRS', 'SRM', 'WPN', 'DMG', 'EWR'];
 const LIBC_MACROS = new Set(['DOMAIN', 'TIME_UTC', 'BYTE_ORDER', 'MIN', 'MAX', 'BIG_ENDIAN', 'LITTLE_ENDIAN']);
 const camel = (s) => s.toLowerCase().replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());

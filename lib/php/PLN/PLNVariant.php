@@ -6,7 +6,9 @@ use \Google\FlatBuffers\Table;
 use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
-/// A course of action: a branch of the plan's scenario.
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 class PLNVariant extends Table
 {
     /**
@@ -87,27 +89,50 @@ class PLNVariant extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+    /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+    /// branch $SCN.
+    /**
+     * @returnVectorOffset
+     */
+    public function getCHANGES($j)
+    {
+        $o = $this->__offset(14);
+        $obj = new PLNVariantChange();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCHANGESLength()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLNVariant(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLNVariant
      */
-    public static function createPLNVariant(FlatBufferBuilder $builder, $ID, $NAME, $SCENARIO_ID, $SCENARIO_CID, $DECISION_POINTS)
+    public static function createPLNVariant(FlatBufferBuilder $builder, $ID, $NAME, $SCENARIO_ID, $SCENARIO_CID, $DECISION_POINTS, $CHANGES)
     {
-        $builder->startObject(5);
+        $builder->startObject(6);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addSCENARIO_CID($builder, $SCENARIO_CID);
         self::addDECISION_POINTS($builder, $DECISION_POINTS);
+        self::addCHANGES($builder, $CHANGES);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -183,6 +208,40 @@ class PLNVariant extends Table
      * @return void
      */
     public static function startDECISION_POINTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCHANGES(FlatBufferBuilder $builder, $CHANGES)
+    {
+        $builder->addOffsetX(5, $CHANGES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCHANGESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCHANGESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

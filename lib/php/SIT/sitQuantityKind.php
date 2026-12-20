@@ -14,6 +14,11 @@ class sitQuantityKind
     const REACTOR_UNITS = 3;
     /// Height above mean sea level, m
     const ELEVATION = 4;
+    /// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+    /// attenuation), mm/h
+    const RAIN_RATE_0_01_PERCENT = 5;
+    /// Mean annual rain height above mean sea level (ITU-R P.839), km
+    const RAIN_HEIGHT = 6;
 
     private static $names = array(
         sitQuantityKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -21,6 +26,8 @@ class sitQuantityKind
         sitQuantityKind::THERMAL_POWER=>"THERMAL_POWER",
         sitQuantityKind::REACTOR_UNITS=>"REACTOR_UNITS",
         sitQuantityKind::ELEVATION=>"ELEVATION",
+        sitQuantityKind::RAIN_RATE_0_01_PERCENT=>"RAIN_RATE_0_01_PERCENT",
+        sitQuantityKind::RAIN_HEIGHT=>"RAIN_HEIGHT",
     );
 
     public static function Name($e)

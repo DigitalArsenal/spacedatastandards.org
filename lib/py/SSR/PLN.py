@@ -189,8 +189,34 @@ class PLN(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
         return o == 0
 
+    # Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+    # PLN
+    def DECISION_POINTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PLNDecisionPoint import PLNDecisionPoint
+            obj = PLNDecisionPoint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PLN
+    def DECISION_POINTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PLN
+    def DECISION_POINTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        return o == 0
+
 def PLNStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(13)
 
 def Start(builder):
     PLNStart(builder)
@@ -315,12 +341,31 @@ def PLNCreateDEGRADATIONSVector(builder, data):
 def CreateDEGRADATIONSVector(builder, data):
     return PLNCreateDEGRADATIONSVector(builder, data)
 
+def PLNAddDECISION_POINTS(builder, DECISION_POINTS):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(DECISION_POINTS), 0)
+
+def AddDECISION_POINTS(builder, DECISION_POINTS):
+    PLNAddDECISION_POINTS(builder, DECISION_POINTS)
+
+def PLNStartDECISION_POINTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartDECISION_POINTSVector(builder, numElems):
+    return PLNStartDECISION_POINTSVector(builder, numElems)
+
+def PLNCreateDECISION_POINTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateDECISION_POINTSVector(builder, data):
+    return PLNCreateDECISION_POINTSVector(builder, data)
+
 def PLNEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PLNEnd(builder)
 
+import PLNDecisionPoint
 import PLNDegradation
 import PLNPhase
 import PLNTask
@@ -347,6 +392,7 @@ class PLNT(object):
         TASKS = None,
         VARIANTS = None,
         DEGRADATIONS = None,
+        DECISION_POINTS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -360,6 +406,7 @@ class PLNT(object):
         self.TASKS = TASKS  # type: Optional[List[PLNTask.PLNTaskT]]
         self.VARIANTS = VARIANTS  # type: Optional[List[PLNVariant.PLNVariantT]]
         self.DEGRADATIONS = DEGRADATIONS  # type: Optional[List[PLNDegradation.PLNDegradationT]]
+        self.DECISION_POINTS = DECISION_POINTS  # type: Optional[List[PLNDecisionPoint.PLNDecisionPointT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -422,6 +469,14 @@ class PLNT(object):
                 else:
                     pLNDegradation_ = PLNDegradation.PLNDegradationT.InitFromObj(PLN.DEGRADATIONS(i))
                     self.DEGRADATIONS.append(pLNDegradation_)
+        if not PLN.DECISION_POINTSIsNone():
+            self.DECISION_POINTS = []
+            for i in range(PLN.DECISION_POINTSLength()):
+                if PLN.DECISION_POINTS(i) is None:
+                    self.DECISION_POINTS.append(None)
+                else:
+                    pLNDecisionPoint_ = PLNDecisionPoint.PLNDecisionPointT.InitFromObj(PLN.DECISION_POINTS(i))
+                    self.DECISION_POINTS.append(pLNDecisionPoint_)
 
     # PLNT
     def Pack(self, builder):
@@ -471,6 +526,14 @@ class PLNT(object):
             for i in reversed(range(len(self.DEGRADATIONS))):
                 builder.PrependUOffsetTRelative(DEGRADATIONSlist[i])
             DEGRADATIONS = builder.EndVector()
+        if self.DECISION_POINTS is not None:
+            DECISION_POINTSlist = []
+            for i in range(len(self.DECISION_POINTS)):
+                DECISION_POINTSlist.append(self.DECISION_POINTS[i].Pack(builder))
+            PLNStartDECISION_POINTSVector(builder, len(self.DECISION_POINTS))
+            for i in reversed(range(len(self.DECISION_POINTS))):
+                builder.PrependUOffsetTRelative(DECISION_POINTSlist[i])
+            DECISION_POINTS = builder.EndVector()
         PLNStart(builder)
         if self.ID is not None:
             PLNAddID(builder, ID)
@@ -495,5 +558,7 @@ class PLNT(object):
             PLNAddVARIANTS(builder, VARIANTS)
         if self.DEGRADATIONS is not None:
             PLNAddDEGRADATIONS(builder, DEGRADATIONS)
+        if self.DECISION_POINTS is not None:
+            PLNAddDECISION_POINTS(builder, DECISION_POINTS)
         PLN = PLNEnd(builder)
         return PLN

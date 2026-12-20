@@ -2,6 +2,10 @@
 // @generated
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -325,6 +329,355 @@ impl<'a> ::flatbuffers::Verifiable for msrAreaPart {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for msrAreaPart {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSR_SPACE_WEATHER_SOURCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSR_SPACE_WEATHER_SOURCE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSR_SPACE_WEATHER_SOURCE: [msrSpaceWeatherSource; 7] = [
+    msrSpaceWeatherSource::UNSPECIFIED,
+    msrSpaceWeatherSource::NONE,
+    msrSpaceWeatherSource::SWS_SERIES,
+    msrSpaceWeatherSource::SWA_MESSAGE,
+    msrSpaceWeatherSource::SPW_INDICES,
+    msrSpaceWeatherSource::ION_OBSERVATION,
+    msrSpaceWeatherSource::CLIMATOLOGY,
+];
+
+/// Which space weather a value used, by the records among INPUTS. Append new values only; never
+/// reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct msrSpaceWeatherSource(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl msrSpaceWeatherSource {
+    /// Not stated. Never written in SPACE_WEATHER_SOURCES; a reader refuses a list that holds it.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No space-weather term applied. Written alone.
+    pub const NONE: Self = Self(1);
+    /// Published $SWS series (X-ray flux, proton flux, Kp, F10.7; observed or a model run).
+    pub const SWS_SERIES: Self = Self(2);
+    /// Issued $SWA messages (alerts, warnings, watches, with their NOAA scale level).
+    pub const SWA_MESSAGE: Self = Self(3);
+    /// Published $SPW indices (Kp, Ap, F10.7).
+    pub const SPW_INDICES: Self = Self(4);
+    /// Published $ION observations (S4, TEC).
+    pub const ION_OBSERVATION: Self = Self(5);
+    /// A climatological model of the ionosphere (the method in METHOD_ID) with no record of the
+    /// block's period among INPUTS.
+    pub const CLIMATOLOGY: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NONE,
+        Self::SWS_SERIES,
+        Self::SWA_MESSAGE,
+        Self::SPW_INDICES,
+        Self::ION_OBSERVATION,
+        Self::CLIMATOLOGY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NONE => Some("NONE"),
+            Self::SWS_SERIES => Some("SWS_SERIES"),
+            Self::SWA_MESSAGE => Some("SWA_MESSAGE"),
+            Self::SPW_INDICES => Some("SPW_INDICES"),
+            Self::ION_OBSERVATION => Some("ION_OBSERVATION"),
+            Self::CLIMATOLOGY => Some("CLIMATOLOGY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for msrSpaceWeatherSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for msrSpaceWeatherSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for msrSpaceWeatherSource {
+    type Output = msrSpaceWeatherSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for msrSpaceWeatherSource {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for msrSpaceWeatherSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for msrSpaceWeatherSource {}
+
+pub enum MSROutageCauseOffset {}
+
+/// One condition that bound a link or path in the steps of the block in which the measure's
+/// condition did not hold.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSROutageCause<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSROutageCause<'a> {
+    type Inner = MSROutageCause<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSROutageCause<'a> {
+    pub const VT_LIMITING_CONSTRAINT: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LIMITING_CONSTRAINT_NOTE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OUTAGE_S: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_LOSS_DB: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSROutageCause { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSROutageCauseArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSROutageCause<'bldr>> {
+        let mut builder = MSROutageCauseBuilder::new(_fbb);
+        builder.add_MAX_LOSS_DB(args.MAX_LOSS_DB);
+        builder.add_OUTAGE_S(args.OUTAGE_S);
+        if let Some(x) = args.LIMITING_CONSTRAINT_NOTE { builder.add_LIMITING_CONSTRAINT_NOTE(x); }
+        builder.add_LIMITING_CONSTRAINT(args.LIMITING_CONSTRAINT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSROutageCauseT {
+        let LIMITING_CONSTRAINT = self.LIMITING_CONSTRAINT();
+        let LIMITING_CONSTRAINT_NOTE = self.LIMITING_CONSTRAINT_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OUTAGE_S = self.OUTAGE_S();
+        let MAX_LOSS_DB = self.MAX_LOSS_DB();
+        MSROutageCauseT {
+            LIMITING_CONSTRAINT,
+            LIMITING_CONSTRAINT_NOTE,
+            OUTAGE_S,
+            MAX_LOSS_DB,
+        }
+    }
+
+    /// The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in
+    /// dB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,
+    /// RANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never
+    /// UNSPECIFIED.
+    #[inline]
+    pub fn LIMITING_CONSTRAINT(&self) -> rflConstraint {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rflConstraint>(MSROutageCause::VT_LIMITING_CONSTRAINT, Some(rflConstraint::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.
+    #[inline]
+    pub fn LIMITING_CONSTRAINT_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSROutageCause::VT_LIMITING_CONSTRAINT_NOTE, None)}
+    }
+
+    /// Seconds of the block in which it bound. NaN: not stated, never zero.
+    #[inline]
+    pub fn OUTAGE_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSROutageCause::VT_OUTAGE_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.
+    #[inline]
+    pub fn MAX_LOSS_DB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSROutageCause::VT_MAX_LOSS_DB, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSROutageCause<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<rflConstraint>("LIMITING_CONSTRAINT", Self::VT_LIMITING_CONSTRAINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LIMITING_CONSTRAINT_NOTE", Self::VT_LIMITING_CONSTRAINT_NOTE, false)?
+            .visit_field::<f64>("OUTAGE_S", Self::VT_OUTAGE_S, false)?
+            .visit_field::<f64>("MAX_LOSS_DB", Self::VT_MAX_LOSS_DB, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSROutageCauseArgs<'a> {
+    pub LIMITING_CONSTRAINT: rflConstraint,
+    pub LIMITING_CONSTRAINT_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OUTAGE_S: f64,
+    pub MAX_LOSS_DB: f64,
+}
+
+impl<'a> Default for MSROutageCauseArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSROutageCauseArgs {
+            LIMITING_CONSTRAINT: rflConstraint::UNSPECIFIED,
+            LIMITING_CONSTRAINT_NOTE: None,
+            OUTAGE_S: f64::NAN,
+            MAX_LOSS_DB: f64::NAN,
+        }
+    }
+}
+
+pub struct MSROutageCauseBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSROutageCauseBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LIMITING_CONSTRAINT(&mut self, LIMITING_CONSTRAINT: rflConstraint) {
+        self.fbb_.push_slot::<rflConstraint>(MSROutageCause::VT_LIMITING_CONSTRAINT, LIMITING_CONSTRAINT, rflConstraint::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_LIMITING_CONSTRAINT_NOTE(&mut self, LIMITING_CONSTRAINT_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSROutageCause::VT_LIMITING_CONSTRAINT_NOTE, LIMITING_CONSTRAINT_NOTE);
+    }
+
+    #[inline]
+    pub fn add_OUTAGE_S(&mut self, OUTAGE_S: f64) {
+        self.fbb_.push_slot::<f64>(MSROutageCause::VT_OUTAGE_S, OUTAGE_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_LOSS_DB(&mut self, MAX_LOSS_DB: f64) {
+        self.fbb_.push_slot::<f64>(MSROutageCause::VT_MAX_LOSS_DB, MAX_LOSS_DB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSROutageCauseBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSROutageCauseBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSROutageCause<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSROutageCause<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSROutageCause");
+        ds.field("LIMITING_CONSTRAINT", &self.LIMITING_CONSTRAINT());
+        ds.field("LIMITING_CONSTRAINT_NOTE", &self.LIMITING_CONSTRAINT_NOTE());
+        ds.field("OUTAGE_S", &self.OUTAGE_S());
+        ds.field("MAX_LOSS_DB", &self.MAX_LOSS_DB());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSROutageCauseT {
+    pub LIMITING_CONSTRAINT: rflConstraint,
+    pub LIMITING_CONSTRAINT_NOTE: Option<alloc::string::String>,
+    pub OUTAGE_S: f64,
+    pub MAX_LOSS_DB: f64,
+}
+
+impl Default for MSROutageCauseT {
+    fn default() -> Self {
+        Self {
+            LIMITING_CONSTRAINT: rflConstraint::UNSPECIFIED,
+            LIMITING_CONSTRAINT_NOTE: None,
+            OUTAGE_S: f64::NAN,
+            MAX_LOSS_DB: f64::NAN,
+        }
+    }
+}
+
+impl MSROutageCauseT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSROutageCause<'b>> {
+        let LIMITING_CONSTRAINT = self.LIMITING_CONSTRAINT;
+        let LIMITING_CONSTRAINT_NOTE = self.LIMITING_CONSTRAINT_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OUTAGE_S = self.OUTAGE_S;
+        let MAX_LOSS_DB = self.MAX_LOSS_DB;
+        MSROutageCause::create(_fbb, &MSROutageCauseArgs{
+            LIMITING_CONSTRAINT,
+            LIMITING_CONSTRAINT_NOTE,
+            OUTAGE_S,
+            MAX_LOSS_DB,
+        })
+    }
+}
+
 pub enum MSRProviderOffset {}
 
 /// One member of the task's set that counted toward the condition in the block.
@@ -524,6 +877,203 @@ impl MSRProviderT {
     }
 }
 
+pub enum MSRGapOffset {}
+
+/// One interval of the block when the measure's condition did not hold.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSRGap<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSRGap<'a> {
+    type Inner = MSRGap<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSRGap<'a> {
+    pub const VT_START_TIME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STOP_TIME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSRGap { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSRGapArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSRGap<'bldr>> {
+        let mut builder = MSRGapBuilder::new(_fbb);
+        builder.add_DURATION_S(args.DURATION_S);
+        if let Some(x) = args.STOP_TIME { builder.add_STOP_TIME(x); }
+        if let Some(x) = args.START_TIME { builder.add_START_TIME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSRGapT {
+        let START_TIME = self.START_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STOP_TIME = self.STOP_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DURATION_S = self.DURATION_S();
+        MSRGapT {
+            START_TIME,
+            STOP_TIME,
+            DURATION_S,
+        }
+    }
+
+    /// Its edges, cut at the block's edges.
+    #[inline]
+    pub fn START_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSRGap::VT_START_TIME, None)}
+    }
+
+    #[inline]
+    pub fn STOP_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSRGap::VT_STOP_TIME, None)}
+    }
+
+    /// STOP_TIME minus START_TIME, in seconds.
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSRGap::VT_DURATION_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSRGap<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START_TIME", Self::VT_START_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STOP_TIME", Self::VT_STOP_TIME, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSRGapArgs<'a> {
+    pub START_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STOP_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DURATION_S: f64,
+}
+
+impl<'a> Default for MSRGapArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSRGapArgs {
+            START_TIME: None,
+            STOP_TIME: None,
+            DURATION_S: f64::NAN,
+        }
+    }
+}
+
+pub struct MSRGapBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRGapBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_START_TIME(&mut self, START_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSRGap::VT_START_TIME, START_TIME);
+    }
+
+    #[inline]
+    pub fn add_STOP_TIME(&mut self, STOP_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSRGap::VT_STOP_TIME, STOP_TIME);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(MSRGap::VT_DURATION_S, DURATION_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRGapBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSRGapBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSRGap<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSRGap<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSRGap");
+        ds.field("START_TIME", &self.START_TIME());
+        ds.field("STOP_TIME", &self.STOP_TIME());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSRGapT {
+    pub START_TIME: Option<alloc::string::String>,
+    pub STOP_TIME: Option<alloc::string::String>,
+    pub DURATION_S: f64,
+}
+
+impl Default for MSRGapT {
+    fn default() -> Self {
+        Self {
+            START_TIME: None,
+            STOP_TIME: None,
+            DURATION_S: f64::NAN,
+        }
+    }
+}
+
+impl MSRGapT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSRGap<'b>> {
+        let START_TIME = self.START_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STOP_TIME = self.STOP_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DURATION_S = self.DURATION_S;
+        MSRGap::create(_fbb, &MSRGapArgs{
+            START_TIME,
+            STOP_TIME,
+            DURATION_S,
+        })
+    }
+}
+
 pub enum MSROffset {}
 
 /// Measure Result
@@ -577,6 +1127,10 @@ impl<'a> MSR<'a> {
     pub const VT_NO_FIX_S: ::flatbuffers::VOffsetT = 70;
     pub const VT_AREA_PART: ::flatbuffers::VOffsetT = 72;
     pub const VT_POINT_COUNT: ::flatbuffers::VOffsetT = 74;
+    pub const VT_SPACE_WEATHER_SOURCES: ::flatbuffers::VOffsetT = 76;
+    pub const VT_OUTAGE_CAUSES: ::flatbuffers::VOffsetT = 78;
+    pub const VT_GAPS: ::flatbuffers::VOffsetT = 80;
+    pub const VT_GAP_COUNT_OVER_THRESHOLD: ::flatbuffers::VOffsetT = 82;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -604,6 +1158,10 @@ impl<'a> MSR<'a> {
         builder.add_STEP_S(args.STEP_S);
         builder.add_LONGEST_GAP_S(args.LONGEST_GAP_S);
         builder.add_VALUE(args.VALUE);
+        builder.add_GAP_COUNT_OVER_THRESHOLD(args.GAP_COUNT_OVER_THRESHOLD);
+        if let Some(x) = args.GAPS { builder.add_GAPS(x); }
+        if let Some(x) = args.OUTAGE_CAUSES { builder.add_OUTAGE_CAUSES(x); }
+        if let Some(x) = args.SPACE_WEATHER_SOURCES { builder.add_SPACE_WEATHER_SOURCES(x); }
         builder.add_POINT_COUNT(args.POINT_COUNT);
         builder.add_MIN_IN_VIEW(args.MIN_IN_VIEW);
         builder.add_RANK(args.RANK);
@@ -691,6 +1249,16 @@ impl<'a> MSR<'a> {
         let NO_FIX_S = self.NO_FIX_S();
         let AREA_PART = self.AREA_PART();
         let POINT_COUNT = self.POINT_COUNT();
+        let SPACE_WEATHER_SOURCES = self.SPACE_WEATHER_SOURCES().map(|x| {
+            x.into_iter().collect()
+        });
+        let OUTAGE_CAUSES = self.OUTAGE_CAUSES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let GAPS = self.GAPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let GAP_COUNT_OVER_THRESHOLD = self.GAP_COUNT_OVER_THRESHOLD();
         MSRT {
             PLAN_ID,
             TASK_ID,
@@ -727,6 +1295,10 @@ impl<'a> MSR<'a> {
             NO_FIX_S,
             AREA_PART,
             POINT_COUNT,
+            SPACE_WEATHER_SOURCES,
+            OUTAGE_CAUSES,
+            GAPS,
+            GAP_COUNT_OVER_THRESHOLD,
         }
     }
 
@@ -1048,6 +1620,51 @@ impl<'a> MSR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(MSR::VT_POINT_COUNT, Some(-1)).unwrap()}
     }
+
+    /// Which space weather the value used, each source once, in value order; [NONE] when no
+    /// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+    /// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+    /// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+    #[inline]
+    pub fn SPACE_WEATHER_SOURCES(&self) -> Option<::flatbuffers::Vector<'a, msrSpaceWeatherSource>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, msrSpaceWeatherSource>>>(MSR::VT_SPACE_WEATHER_SOURCES, None)}
+    }
+
+    /// For a link or path measure, what cost the block its time: one entry per condition that bound a
+    /// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+    /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+    /// did not hold. Absent or empty: not stated, or no such time in the block.
+    #[inline]
+    pub fn OUTAGE_CAUSES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSROutageCause<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSROutageCause>>>>(MSR::VT_OUTAGE_CAUSES, None)}
+    }
+
+    /// Every interval of the block when the measure's condition did not hold, from the sweep that
+    /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+    /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+    #[inline]
+    pub fn GAPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap>>>>(MSR::VT_GAPS, None)}
+    }
+
+    /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+    /// states no threshold.
+    #[inline]
+    pub fn GAP_COUNT_OVER_THRESHOLD(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSR<'_> {
@@ -1091,6 +1708,10 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<f64>("NO_FIX_S", Self::VT_NO_FIX_S, false)?
             .visit_field::<msrAreaPart>("AREA_PART", Self::VT_AREA_PART, false)?
             .visit_field::<i32>("POINT_COUNT", Self::VT_POINT_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, msrSpaceWeatherSource>>>("SPACE_WEATHER_SOURCES", Self::VT_SPACE_WEATHER_SOURCES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSROutageCause>>>>("OUTAGE_CAUSES", Self::VT_OUTAGE_CAUSES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSRGap>>>>("GAPS", Self::VT_GAPS, false)?
+            .visit_field::<i32>("GAP_COUNT_OVER_THRESHOLD", Self::VT_GAP_COUNT_OVER_THRESHOLD, false)?
             .finish();
         Ok(())
     }
@@ -1132,6 +1753,10 @@ pub struct MSRArgs<'a> {
     pub NO_FIX_S: f64,
     pub AREA_PART: msrAreaPart,
     pub POINT_COUNT: i32,
+    pub SPACE_WEATHER_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, msrSpaceWeatherSource>>>,
+    pub OUTAGE_CAUSES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSROutageCause<'a>>>>>,
+    pub GAPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap<'a>>>>>,
+    pub GAP_COUNT_OVER_THRESHOLD: i32,
 }
 
 impl<'a> Default for MSRArgs<'a> {
@@ -1173,6 +1798,10 @@ impl<'a> Default for MSRArgs<'a> {
             NO_FIX_S: f64::NAN,
             AREA_PART: msrAreaPart::UNSPECIFIED,
             POINT_COUNT: -1,
+            SPACE_WEATHER_SOURCES: None,
+            OUTAGE_CAUSES: None,
+            GAPS: None,
+            GAP_COUNT_OVER_THRESHOLD: -1,
         }
     }
 }
@@ -1359,6 +1988,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SPACE_WEATHER_SOURCES(&mut self, SPACE_WEATHER_SOURCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , msrSpaceWeatherSource>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_SPACE_WEATHER_SOURCES, SPACE_WEATHER_SOURCES);
+    }
+
+    #[inline]
+    pub fn add_OUTAGE_CAUSES(&mut self, OUTAGE_CAUSES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MSROutageCause<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_OUTAGE_CAUSES, OUTAGE_CAUSES);
+    }
+
+    #[inline]
+    pub fn add_GAPS(&mut self, GAPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MSRGap<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_GAPS, GAPS);
+    }
+
+    #[inline]
+    pub fn add_GAP_COUNT_OVER_THRESHOLD(&mut self, GAP_COUNT_OVER_THRESHOLD: i32) {
+        self.fbb_.push_slot::<i32>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, GAP_COUNT_OVER_THRESHOLD, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSRBuilder {
@@ -1414,6 +2063,10 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("NO_FIX_S", &self.NO_FIX_S());
         ds.field("AREA_PART", &self.AREA_PART());
         ds.field("POINT_COUNT", &self.POINT_COUNT());
+        ds.field("SPACE_WEATHER_SOURCES", &self.SPACE_WEATHER_SOURCES());
+        ds.field("OUTAGE_CAUSES", &self.OUTAGE_CAUSES());
+        ds.field("GAPS", &self.GAPS());
+        ds.field("GAP_COUNT_OVER_THRESHOLD", &self.GAP_COUNT_OVER_THRESHOLD());
         ds.finish()
     }
 }
@@ -1456,6 +2109,10 @@ pub struct MSRT {
     pub NO_FIX_S: f64,
     pub AREA_PART: msrAreaPart,
     pub POINT_COUNT: i32,
+    pub SPACE_WEATHER_SOURCES: Option<alloc::vec::Vec<msrSpaceWeatherSource>>,
+    pub OUTAGE_CAUSES: Option<alloc::vec::Vec<MSROutageCauseT>>,
+    pub GAPS: Option<alloc::vec::Vec<MSRGapT>>,
+    pub GAP_COUNT_OVER_THRESHOLD: i32,
 }
 
 impl Default for MSRT {
@@ -1496,6 +2153,10 @@ impl Default for MSRT {
             NO_FIX_S: f64::NAN,
             AREA_PART: msrAreaPart::UNSPECIFIED,
             POINT_COUNT: -1,
+            SPACE_WEATHER_SOURCES: None,
+            OUTAGE_CAUSES: None,
+            GAPS: None,
+            GAP_COUNT_OVER_THRESHOLD: -1,
         }
     }
 }
@@ -1568,6 +2229,16 @@ impl MSRT {
         let NO_FIX_S = self.NO_FIX_S;
         let AREA_PART = self.AREA_PART;
         let POINT_COUNT = self.POINT_COUNT;
+        let SPACE_WEATHER_SOURCES = self.SPACE_WEATHER_SOURCES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let OUTAGE_CAUSES = self.OUTAGE_CAUSES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let GAPS = self.GAPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let GAP_COUNT_OVER_THRESHOLD = self.GAP_COUNT_OVER_THRESHOLD;
         MSR::create(_fbb, &MSRArgs{
             PLAN_ID,
             TASK_ID,
@@ -1604,6 +2275,10 @@ impl MSRT {
             NO_FIX_S,
             AREA_PART,
             POINT_COUNT,
+            SPACE_WEATHER_SOURCES,
+            OUTAGE_CAUSES,
+            GAPS,
+            GAP_COUNT_OVER_THRESHOLD,
         })
     }
 }

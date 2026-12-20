@@ -156,6 +156,32 @@ public struct MSR : IFlatbufferObject
   public msrAreaPart AREA_PART { get { int o = __p.__offset(72); return o != 0 ? (msrAreaPart)__p.bb.GetSbyte(o + __p.bb_pos) : msrAreaPart.UNSPECIFIED; } }
   /// Sampled points in the part the row covers. -1: not stated.
   public int POINT_COUNT { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// Which space weather the value used, each source once, in value order; [NONE] when no
+  /// space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+  /// of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+  /// stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+  public msrSpaceWeatherSource SPACE_WEATHER_SOURCES(int j) { int o = __p.__offset(76); return o != 0 ? (msrSpaceWeatherSource)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (msrSpaceWeatherSource)0; }
+  public int SPACE_WEATHER_SOURCESLength { get { int o = __p.__offset(76); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<msrSpaceWeatherSource> GetSPACE_WEATHER_SOURCESBytes() { return __p.__vector_as_span<msrSpaceWeatherSource>(76, 1); }
+#else
+  public ArraySegment<byte>? GetSPACE_WEATHER_SOURCESBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public msrSpaceWeatherSource[] GetSPACE_WEATHER_SOURCESArray() { int o = __p.__offset(76); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); msrSpaceWeatherSource[] a = new msrSpaceWeatherSource[l]; for (int i = 0; i < l; i++) { a[i] = (msrSpaceWeatherSource)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// For a link or path measure, what cost the block its time: one entry per condition that bound a
+  /// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+  /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+  /// did not hold. Absent or empty: not stated, or no such time in the block.
+  public MSROutageCause? OUTAGE_CAUSES(int j) { int o = __p.__offset(78); return o != 0 ? (MSROutageCause?)(new MSROutageCause()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int OUTAGE_CAUSESLength { get { int o = __p.__offset(78); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  public MSRGap? GAPS(int j) { int o = __p.__offset(80); return o != 0 ? (MSRGap?)(new MSRGap()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int GAPSLength { get { int o = __p.__offset(80); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  public int GAP_COUNT_OVER_THRESHOLD { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
 
   public static Offset<MSR> CreateMSR(FlatBufferBuilder builder,
       StringOffset PLAN_IDOffset = default(StringOffset),
@@ -192,8 +218,12 @@ public struct MSR : IFlatbufferObject
       double VDOP_MEAN = Double.NaN,
       double NO_FIX_S = Double.NaN,
       msrAreaPart AREA_PART = msrAreaPart.UNSPECIFIED,
-      int POINT_COUNT = -1) {
-    builder.StartTable(36);
+      int POINT_COUNT = -1,
+      VectorOffset SPACE_WEATHER_SOURCESOffset = default(VectorOffset),
+      VectorOffset OUTAGE_CAUSESOffset = default(VectorOffset),
+      VectorOffset GAPSOffset = default(VectorOffset),
+      int GAP_COUNT_OVER_THRESHOLD = -1) {
+    builder.StartTable(40);
     MSR.AddNO_FIX_S(builder, NO_FIX_S);
     MSR.AddVDOP_MEAN(builder, VDOP_MEAN);
     MSR.AddHDOP_MEAN(builder, HDOP_MEAN);
@@ -209,6 +239,10 @@ public struct MSR : IFlatbufferObject
     MSR.AddSTEP_S(builder, STEP_S);
     MSR.AddLONGEST_GAP_S(builder, LONGEST_GAP_S);
     MSR.AddVALUE(builder, VALUE);
+    MSR.AddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD);
+    MSR.AddGAPS(builder, GAPSOffset);
+    MSR.AddOUTAGE_CAUSES(builder, OUTAGE_CAUSESOffset);
+    MSR.AddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCESOffset);
     MSR.AddPOINT_COUNT(builder, POINT_COUNT);
     MSR.AddMIN_IN_VIEW(builder, MIN_IN_VIEW);
     MSR.AddRANK(builder, RANK);
@@ -232,7 +266,7 @@ public struct MSR : IFlatbufferObject
     return MSR.EndMSR(builder);
   }
 
-  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(40); }
   public static void AddPLAN_ID(FlatBufferBuilder builder, StringOffset PLAN_IDOffset) { builder.AddOffset(0, PLAN_IDOffset.Value, 0); }
   public static void AddTASK_ID(FlatBufferBuilder builder, StringOffset TASK_IDOffset) { builder.AddOffset(1, TASK_IDOffset.Value, 0); }
   public static void AddVARIANT_ID(FlatBufferBuilder builder, StringOffset VARIANT_IDOffset) { builder.AddOffset(2, VARIANT_IDOffset.Value, 0); }
@@ -283,6 +317,25 @@ public struct MSR : IFlatbufferObject
   public static void AddNO_FIX_S(FlatBufferBuilder builder, double NO_FIX_S) { builder.AddDouble(33, NO_FIX_S, Double.NaN); }
   public static void AddAREA_PART(FlatBufferBuilder builder, msrAreaPart AREA_PART) { builder.AddSbyte(34, (sbyte)AREA_PART, 0); }
   public static void AddPOINT_COUNT(FlatBufferBuilder builder, int POINT_COUNT) { builder.AddInt(35, POINT_COUNT, -1); }
+  public static void AddSPACE_WEATHER_SOURCES(FlatBufferBuilder builder, VectorOffset SPACE_WEATHER_SOURCESOffset) { builder.AddOffset(36, SPACE_WEATHER_SOURCESOffset.Value, 0); }
+  public static VectorOffset CreateSPACE_WEATHER_SOURCESVector(FlatBufferBuilder builder, msrSpaceWeatherSource[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHER_SOURCESVectorBlock(FlatBufferBuilder builder, msrSpaceWeatherSource[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHER_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<msrSpaceWeatherSource> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHER_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<msrSpaceWeatherSource>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSPACE_WEATHER_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddOUTAGE_CAUSES(FlatBufferBuilder builder, VectorOffset OUTAGE_CAUSESOffset) { builder.AddOffset(37, OUTAGE_CAUSESOffset.Value, 0); }
+  public static VectorOffset CreateOUTAGE_CAUSESVector(FlatBufferBuilder builder, Offset<MSROutageCause>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateOUTAGE_CAUSESVectorBlock(FlatBufferBuilder builder, Offset<MSROutageCause>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOUTAGE_CAUSESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MSROutageCause>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOUTAGE_CAUSESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MSROutageCause>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartOUTAGE_CAUSESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddGAPS(FlatBufferBuilder builder, VectorOffset GAPSOffset) { builder.AddOffset(38, GAPSOffset.Value, 0); }
+  public static VectorOffset CreateGAPSVector(FlatBufferBuilder builder, Offset<MSRGap>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateGAPSVectorBlock(FlatBufferBuilder builder, Offset<MSRGap>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateGAPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MSRGap>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateGAPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MSRGap>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartGAPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddGAP_COUNT_OVER_THRESHOLD(FlatBufferBuilder builder, int GAP_COUNT_OVER_THRESHOLD) { builder.AddInt(39, GAP_COUNT_OVER_THRESHOLD, -1); }
   public static Offset<MSR> EndMSR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PLAN_ID
@@ -335,6 +388,13 @@ public struct MSR : IFlatbufferObject
     _o.NO_FIX_S = this.NO_FIX_S;
     _o.AREA_PART = this.AREA_PART;
     _o.POINT_COUNT = this.POINT_COUNT;
+    _o.SPACE_WEATHER_SOURCES = new List<msrSpaceWeatherSource>();
+    for (var _j = 0; _j < this.SPACE_WEATHER_SOURCESLength; ++_j) {_o.SPACE_WEATHER_SOURCES.Add(this.SPACE_WEATHER_SOURCES(_j));}
+    _o.OUTAGE_CAUSES = new List<MSROutageCauseT>();
+    for (var _j = 0; _j < this.OUTAGE_CAUSESLength; ++_j) {_o.OUTAGE_CAUSES.Add(this.OUTAGE_CAUSES(_j).HasValue ? this.OUTAGE_CAUSES(_j).Value.UnPack() : null);}
+    _o.GAPS = new List<MSRGapT>();
+    for (var _j = 0; _j < this.GAPSLength; ++_j) {_o.GAPS.Add(this.GAPS(_j).HasValue ? this.GAPS(_j).Value.UnPack() : null);}
+    _o.GAP_COUNT_OVER_THRESHOLD = this.GAP_COUNT_OVER_THRESHOLD;
   }
   public static Offset<MSR> Pack(FlatBufferBuilder builder, MSRT _o) {
     if (_o == null) return default(Offset<MSR>);
@@ -366,6 +426,23 @@ public struct MSR : IFlatbufferObject
       _PROVIDERS = CreatePROVIDERSVector(builder, __PROVIDERS);
     }
     var _BASELINE_VARIANT_ID = _o.BASELINE_VARIANT_ID == null ? default(StringOffset) : builder.CreateString(_o.BASELINE_VARIANT_ID);
+    var _SPACE_WEATHER_SOURCES = default(VectorOffset);
+    if (_o.SPACE_WEATHER_SOURCES != null) {
+      var __SPACE_WEATHER_SOURCES = _o.SPACE_WEATHER_SOURCES.ToArray();
+      _SPACE_WEATHER_SOURCES = CreateSPACE_WEATHER_SOURCESVector(builder, __SPACE_WEATHER_SOURCES);
+    }
+    var _OUTAGE_CAUSES = default(VectorOffset);
+    if (_o.OUTAGE_CAUSES != null) {
+      var __OUTAGE_CAUSES = new Offset<MSROutageCause>[_o.OUTAGE_CAUSES.Count];
+      for (var _j = 0; _j < __OUTAGE_CAUSES.Length; ++_j) { __OUTAGE_CAUSES[_j] = MSROutageCause.Pack(builder, _o.OUTAGE_CAUSES[_j]); }
+      _OUTAGE_CAUSES = CreateOUTAGE_CAUSESVector(builder, __OUTAGE_CAUSES);
+    }
+    var _GAPS = default(VectorOffset);
+    if (_o.GAPS != null) {
+      var __GAPS = new Offset<MSRGap>[_o.GAPS.Count];
+      for (var _j = 0; _j < __GAPS.Length; ++_j) { __GAPS[_j] = MSRGap.Pack(builder, _o.GAPS[_j]); }
+      _GAPS = CreateGAPSVector(builder, __GAPS);
+    }
     return CreateMSR(
       builder,
       _PLAN_ID,
@@ -402,7 +479,11 @@ public struct MSR : IFlatbufferObject
       _o.VDOP_MEAN,
       _o.NO_FIX_S,
       _o.AREA_PART,
-      _o.POINT_COUNT);
+      _o.POINT_COUNT,
+      _SPACE_WEATHER_SOURCES,
+      _OUTAGE_CAUSES,
+      _GAPS,
+      _o.GAP_COUNT_OVER_THRESHOLD);
   }
 }
 
@@ -443,6 +524,10 @@ public class MSRT
   public double NO_FIX_S { get; set; }
   public msrAreaPart AREA_PART { get; set; }
   public int POINT_COUNT { get; set; }
+  public List<msrSpaceWeatherSource> SPACE_WEATHER_SOURCES { get; set; }
+  public List<MSROutageCauseT> OUTAGE_CAUSES { get; set; }
+  public List<MSRGapT> GAPS { get; set; }
+  public int GAP_COUNT_OVER_THRESHOLD { get; set; }
 
   public MSRT() {
     this.PLAN_ID = null;
@@ -480,6 +565,10 @@ public class MSRT
     this.NO_FIX_S = Double.NaN;
     this.AREA_PART = msrAreaPart.UNSPECIFIED;
     this.POINT_COUNT = -1;
+    this.SPACE_WEATHER_SOURCES = null;
+    this.OUTAGE_CAUSES = null;
+    this.GAPS = null;
+    this.GAP_COUNT_OVER_THRESHOLD = -1;
   }
   public static MSRT DeserializeFromBinary(byte[] fbBuffer) {
     return MSR.GetRootAsMSR(new ByteBuffer(fbBuffer)).UnPack();
@@ -532,6 +621,10 @@ static public class MSRVerify
       && verifier.VerifyField(tablePos, 70 /*NO_FIX_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 72 /*AREA_PART*/, 1 /*msrAreaPart*/, 1, false)
       && verifier.VerifyField(tablePos, 74 /*POINT_COUNT*/, 4 /*int*/, 4, false)
+      && verifier.VerifyVectorOfData(tablePos, 76 /*SPACE_WEATHER_SOURCES*/, 1 /*msrSpaceWeatherSource*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 78 /*OUTAGE_CAUSES*/, MSROutageCauseVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 80 /*GAPS*/, MSRGapVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 82 /*GAP_COUNT_OVER_THRESHOLD*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -35,7 +35,10 @@ public struct CVG : IFlatbufferObject
   public ArraySegment<byte>? GetNAMEBytes() { return __p.__vector_as_arraysegment(6); }
 #endif
   public byte[] GetNAMEArray() { return __p.__vector_as_array<byte>(6); }
-  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+  /// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+  /// spaced on a local east-north plane, each cell's centre stated in
+  /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
   public string GRID_SCHEME { get { int o = __p.__offset(8); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetGRID_SCHEMEBytes() { return __p.__vector_as_span<byte>(8, 1); }
@@ -45,7 +48,8 @@ public struct CVG : IFlatbufferObject
   public byte[] GetGRID_SCHEMEArray() { return __p.__vector_as_array<byte>(8); }
   /// Grid resolution (H3 resolution 0-15)
   public byte GRID_RESOLUTION { get { int o = __p.__offset(10); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
-  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+  /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
   public ulong CELL_INDEXES(int j) { int o = __p.__offset(12); return o != 0 ? __p.bb.GetUlong(__p.__vector(o) + j * 8) : (ulong)0; }
   public int CELL_INDEXESLength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T
@@ -151,6 +155,83 @@ public struct CVG : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(42); }
 #endif
   public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(42); }
+  /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+  /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+  /// UNSPECIFIED: the record carries no metric field.
+  public rflBudgetTerm METRIC { get { int o = __p.__offset(44); return o != 0 ? (rflBudgetTerm)__p.bb.GetSbyte(o + __p.bb_pos) : rflBudgetTerm.UNSPECIFIED; } }
+  /// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+  /// A metric field without a unit MUST be refused.
+  public string METRIC_UNITS { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMETRIC_UNITSBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetMETRIC_UNITSBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetMETRIC_UNITSArray() { return __p.__vector_as_array<byte>(46); }
+  /// The metric at each cell, in the grid's cell order. NaN: not evaluated
+  /// at that cell, never zero; 0 dB is a real value.
+  public double METRIC_VALUES(int j) { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int METRIC_VALUESLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetMETRIC_VALUESBytes() { return __p.__vector_as_span<double>(48, 8); }
+#else
+  public ArraySegment<byte>? GetMETRIC_VALUESBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public double[] GetMETRIC_VALUESArray() { return __p.__vector_as_array<double>(48); }
+  /// Columns of an ENU_RASTER: column x runs east from the west edge.
+  /// 0 for an indexed scheme.
+  public uint GRID_WIDTH { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+  /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+  public uint GRID_HEIGHT { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+  /// the grid's cell order.
+  public double CELL_LONGITUDE_DEG(int j) { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int CELL_LONGITUDE_DEGLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetCELL_LONGITUDE_DEGBytes() { return __p.__vector_as_span<double>(54, 8); }
+#else
+  public ArraySegment<byte>? GetCELL_LONGITUDE_DEGBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public double[] GetCELL_LONGITUDE_DEGArray() { return __p.__vector_as_array<double>(54); }
+  /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+  /// length as CELL_LONGITUDE_DEG.
+  public double CELL_LATITUDE_DEG(int j) { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int CELL_LATITUDE_DEGLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetCELL_LATITUDE_DEGBytes() { return __p.__vector_as_span<double>(56, 8); }
+#else
+  public ArraySegment<byte>? GetCELL_LATITUDE_DEGBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public double[] GetCELL_LATITUDE_DEGArray() { return __p.__vector_as_array<double>(56); }
+  /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+  /// (with TERRAIN, a receiving antenna's height above the ground). Absent
+  /// when the samples lie on the reference surface.
+  public double CELL_ALTITUDE_M(int j) { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int CELL_ALTITUDE_MLength { get { int o = __p.__offset(58); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetCELL_ALTITUDE_MBytes() { return __p.__vector_as_span<double>(58, 8); }
+#else
+  public ArraySegment<byte>? GetCELL_ALTITUDE_MBytes() { return __p.__vector_as_arraysegment(58); }
+#endif
+  public double[] GetCELL_ALTITUDE_MArray() { return __p.__vector_as_array<double>(58); }
+  /// The surface the cell altitudes are referenced to, as `$CVP` states it.
+  public cvpAltitudeReference ALTITUDE_REFERENCE { get { int o = __p.__offset(60); return o != 0 ? (cvpAltitudeReference)__p.bb.GetSbyte(o + __p.bb_pos) : cvpAltitudeReference.UNSPECIFIED; } }
+  /// The constant altitude, metres, when ALTITUDE_REFERENCE is
+  /// FIXED_ALTITUDE. NaN: not stated.
+  public double FIXED_ALTITUDE_M { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Emitters behind the field, each with its role (for J/S: the jammer
+  /// INTERFERER, the wanted signal WANTED).
+  public CVPEmitterRef? CONTRIBUTING_EMITTERS(int j) { int o = __p.__offset(64); return o != 0 ? (CVPEmitterRef?)(new CVPEmitterRef()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CONTRIBUTING_EMITTERSLength { get { int o = __p.__offset(64); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Receivers the field is evaluated for (for J/S: the victim receiver).
+  public CVPReceiverRef? RECEIVERS(int j) { int o = __p.__offset(66); return o != 0 ? (CVPReceiverRef?)(new CVPReceiverRef()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int RECEIVERSLength { get { int o = __p.__offset(66); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// How the field was computed: method, module, terrain dataset, and each
+  /// model with its parameters and units (for J/S, the wanted signal's
+  /// received power in dBW is a RECEIVED_POWER model binding naming its
+  /// source). A metric field without PROVENANCE MUST be refused.
+  public CVPProvenance? PROVENANCE { get { int o = __p.__offset(68); return o != 0 ? (CVPProvenance?)(new CVPProvenance()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<CVG> CreateCVG(FlatBufferBuilder builder,
       StringOffset COVERAGE_IDOffset = default(StringOffset),
@@ -172,12 +253,36 @@ public struct CVG : IFlatbufferObject
       VectorOffset GAP_MAX_SOffset = default(VectorOffset),
       VectorOffset COVERAGE_FRACTIONOffset = default(VectorOffset),
       ulong COMPUTED_AT = 0,
-      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(20);
+      VectorOffset SIGNATUREOffset = default(VectorOffset),
+      rflBudgetTerm METRIC = rflBudgetTerm.UNSPECIFIED,
+      StringOffset METRIC_UNITSOffset = default(StringOffset),
+      VectorOffset METRIC_VALUESOffset = default(VectorOffset),
+      uint GRID_WIDTH = 0,
+      uint GRID_HEIGHT = 0,
+      VectorOffset CELL_LONGITUDE_DEGOffset = default(VectorOffset),
+      VectorOffset CELL_LATITUDE_DEGOffset = default(VectorOffset),
+      VectorOffset CELL_ALTITUDE_MOffset = default(VectorOffset),
+      cvpAltitudeReference ALTITUDE_REFERENCE = cvpAltitudeReference.UNSPECIFIED,
+      double FIXED_ALTITUDE_M = Double.NaN,
+      VectorOffset CONTRIBUTING_EMITTERSOffset = default(VectorOffset),
+      VectorOffset RECEIVERSOffset = default(VectorOffset),
+      Offset<CVPProvenance> PROVENANCEOffset = default(Offset<CVPProvenance>)) {
+    builder.StartTable(33);
+    CVG.AddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M);
     CVG.AddCOMPUTED_AT(builder, COMPUTED_AT);
     CVG.AddSTEP_SIZE(builder, STEP_SIZE);
     CVG.AddWINDOW_STOP(builder, WINDOW_STOP);
     CVG.AddWINDOW_START(builder, WINDOW_START);
+    CVG.AddPROVENANCE(builder, PROVENANCEOffset);
+    CVG.AddRECEIVERS(builder, RECEIVERSOffset);
+    CVG.AddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERSOffset);
+    CVG.AddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_MOffset);
+    CVG.AddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEGOffset);
+    CVG.AddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEGOffset);
+    CVG.AddGRID_HEIGHT(builder, GRID_HEIGHT);
+    CVG.AddGRID_WIDTH(builder, GRID_WIDTH);
+    CVG.AddMETRIC_VALUES(builder, METRIC_VALUESOffset);
+    CVG.AddMETRIC_UNITS(builder, METRIC_UNITSOffset);
     CVG.AddSIGNATURE(builder, SIGNATUREOffset);
     CVG.AddCOVERAGE_FRACTION(builder, COVERAGE_FRACTIONOffset);
     CVG.AddGAP_MAX_S(builder, GAP_MAX_SOffset);
@@ -193,11 +298,13 @@ public struct CVG : IFlatbufferObject
     CVG.AddGRID_SCHEME(builder, GRID_SCHEMEOffset);
     CVG.AddNAME(builder, NAMEOffset);
     CVG.AddCOVERAGE_ID(builder, COVERAGE_IDOffset);
+    CVG.AddALTITUDE_REFERENCE(builder, ALTITUDE_REFERENCE);
+    CVG.AddMETRIC(builder, METRIC);
     CVG.AddGRID_RESOLUTION(builder, GRID_RESOLUTION);
     return CVG.EndCVG(builder);
   }
 
-  public static void StartCVG(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartCVG(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddCOVERAGE_ID(FlatBufferBuilder builder, StringOffset COVERAGE_IDOffset) { builder.AddOffset(0, COVERAGE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddGRID_SCHEME(FlatBufferBuilder builder, StringOffset GRID_SCHEMEOffset) { builder.AddOffset(2, GRID_SCHEMEOffset.Value, 0); }
@@ -278,6 +385,49 @@ public struct CVG : IFlatbufferObject
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddMETRIC(FlatBufferBuilder builder, rflBudgetTerm METRIC) { builder.AddSbyte(20, (sbyte)METRIC, 0); }
+  public static void AddMETRIC_UNITS(FlatBufferBuilder builder, StringOffset METRIC_UNITSOffset) { builder.AddOffset(21, METRIC_UNITSOffset.Value, 0); }
+  public static void AddMETRIC_VALUES(FlatBufferBuilder builder, VectorOffset METRIC_VALUESOffset) { builder.AddOffset(22, METRIC_VALUESOffset.Value, 0); }
+  public static VectorOffset CreateMETRIC_VALUESVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateMETRIC_VALUESVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMETRIC_VALUESVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMETRIC_VALUESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMETRIC_VALUESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddGRID_WIDTH(FlatBufferBuilder builder, uint GRID_WIDTH) { builder.AddUint(23, GRID_WIDTH, 0); }
+  public static void AddGRID_HEIGHT(FlatBufferBuilder builder, uint GRID_HEIGHT) { builder.AddUint(24, GRID_HEIGHT, 0); }
+  public static void AddCELL_LONGITUDE_DEG(FlatBufferBuilder builder, VectorOffset CELL_LONGITUDE_DEGOffset) { builder.AddOffset(25, CELL_LONGITUDE_DEGOffset.Value, 0); }
+  public static VectorOffset CreateCELL_LONGITUDE_DEGVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LONGITUDE_DEGVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LONGITUDE_DEGVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LONGITUDE_DEGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCELL_LONGITUDE_DEGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddCELL_LATITUDE_DEG(FlatBufferBuilder builder, VectorOffset CELL_LATITUDE_DEGOffset) { builder.AddOffset(26, CELL_LATITUDE_DEGOffset.Value, 0); }
+  public static VectorOffset CreateCELL_LATITUDE_DEGVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LATITUDE_DEGVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LATITUDE_DEGVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_LATITUDE_DEGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCELL_LATITUDE_DEGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddCELL_ALTITUDE_M(FlatBufferBuilder builder, VectorOffset CELL_ALTITUDE_MOffset) { builder.AddOffset(27, CELL_ALTITUDE_MOffset.Value, 0); }
+  public static VectorOffset CreateCELL_ALTITUDE_MVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_ALTITUDE_MVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_ALTITUDE_MVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCELL_ALTITUDE_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCELL_ALTITUDE_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddALTITUDE_REFERENCE(FlatBufferBuilder builder, cvpAltitudeReference ALTITUDE_REFERENCE) { builder.AddSbyte(28, (sbyte)ALTITUDE_REFERENCE, 0); }
+  public static void AddFIXED_ALTITUDE_M(FlatBufferBuilder builder, double FIXED_ALTITUDE_M) { builder.AddDouble(29, FIXED_ALTITUDE_M, Double.NaN); }
+  public static void AddCONTRIBUTING_EMITTERS(FlatBufferBuilder builder, VectorOffset CONTRIBUTING_EMITTERSOffset) { builder.AddOffset(30, CONTRIBUTING_EMITTERSOffset.Value, 0); }
+  public static VectorOffset CreateCONTRIBUTING_EMITTERSVector(FlatBufferBuilder builder, Offset<CVPEmitterRef>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCONTRIBUTING_EMITTERSVectorBlock(FlatBufferBuilder builder, Offset<CVPEmitterRef>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCONTRIBUTING_EMITTERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CVPEmitterRef>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCONTRIBUTING_EMITTERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CVPEmitterRef>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCONTRIBUTING_EMITTERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddRECEIVERS(FlatBufferBuilder builder, VectorOffset RECEIVERSOffset) { builder.AddOffset(31, RECEIVERSOffset.Value, 0); }
+  public static VectorOffset CreateRECEIVERSVector(FlatBufferBuilder builder, Offset<CVPReceiverRef>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateRECEIVERSVectorBlock(FlatBufferBuilder builder, Offset<CVPReceiverRef>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRECEIVERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CVPReceiverRef>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRECEIVERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CVPReceiverRef>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartRECEIVERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<CVPProvenance> PROVENANCEOffset) { builder.AddOffset(32, PROVENANCEOffset.Value, 0); }
   public static Offset<CVG> EndCVG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // COVERAGE_ID
@@ -323,6 +473,25 @@ public struct CVG : IFlatbufferObject
     _o.COMPUTED_AT = this.COMPUTED_AT;
     _o.SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
+    _o.METRIC = this.METRIC;
+    _o.METRIC_UNITS = this.METRIC_UNITS;
+    _o.METRIC_VALUES = new List<double>();
+    for (var _j = 0; _j < this.METRIC_VALUESLength; ++_j) {_o.METRIC_VALUES.Add(this.METRIC_VALUES(_j));}
+    _o.GRID_WIDTH = this.GRID_WIDTH;
+    _o.GRID_HEIGHT = this.GRID_HEIGHT;
+    _o.CELL_LONGITUDE_DEG = new List<double>();
+    for (var _j = 0; _j < this.CELL_LONGITUDE_DEGLength; ++_j) {_o.CELL_LONGITUDE_DEG.Add(this.CELL_LONGITUDE_DEG(_j));}
+    _o.CELL_LATITUDE_DEG = new List<double>();
+    for (var _j = 0; _j < this.CELL_LATITUDE_DEGLength; ++_j) {_o.CELL_LATITUDE_DEG.Add(this.CELL_LATITUDE_DEG(_j));}
+    _o.CELL_ALTITUDE_M = new List<double>();
+    for (var _j = 0; _j < this.CELL_ALTITUDE_MLength; ++_j) {_o.CELL_ALTITUDE_M.Add(this.CELL_ALTITUDE_M(_j));}
+    _o.ALTITUDE_REFERENCE = this.ALTITUDE_REFERENCE;
+    _o.FIXED_ALTITUDE_M = this.FIXED_ALTITUDE_M;
+    _o.CONTRIBUTING_EMITTERS = new List<CVPEmitterRefT>();
+    for (var _j = 0; _j < this.CONTRIBUTING_EMITTERSLength; ++_j) {_o.CONTRIBUTING_EMITTERS.Add(this.CONTRIBUTING_EMITTERS(_j).HasValue ? this.CONTRIBUTING_EMITTERS(_j).Value.UnPack() : null);}
+    _o.RECEIVERS = new List<CVPReceiverRefT>();
+    for (var _j = 0; _j < this.RECEIVERSLength; ++_j) {_o.RECEIVERS.Add(this.RECEIVERS(_j).HasValue ? this.RECEIVERS(_j).Value.UnPack() : null);}
+    _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
   }
   public static Offset<CVG> Pack(FlatBufferBuilder builder, CVGT _o) {
     if (_o == null) return default(Offset<CVG>);
@@ -391,6 +560,40 @@ public struct CVG : IFlatbufferObject
       var __SIGNATURE = _o.SIGNATURE.ToArray();
       _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
     }
+    var _METRIC_UNITS = _o.METRIC_UNITS == null ? default(StringOffset) : builder.CreateString(_o.METRIC_UNITS);
+    var _METRIC_VALUES = default(VectorOffset);
+    if (_o.METRIC_VALUES != null) {
+      var __METRIC_VALUES = _o.METRIC_VALUES.ToArray();
+      _METRIC_VALUES = CreateMETRIC_VALUESVector(builder, __METRIC_VALUES);
+    }
+    var _CELL_LONGITUDE_DEG = default(VectorOffset);
+    if (_o.CELL_LONGITUDE_DEG != null) {
+      var __CELL_LONGITUDE_DEG = _o.CELL_LONGITUDE_DEG.ToArray();
+      _CELL_LONGITUDE_DEG = CreateCELL_LONGITUDE_DEGVector(builder, __CELL_LONGITUDE_DEG);
+    }
+    var _CELL_LATITUDE_DEG = default(VectorOffset);
+    if (_o.CELL_LATITUDE_DEG != null) {
+      var __CELL_LATITUDE_DEG = _o.CELL_LATITUDE_DEG.ToArray();
+      _CELL_LATITUDE_DEG = CreateCELL_LATITUDE_DEGVector(builder, __CELL_LATITUDE_DEG);
+    }
+    var _CELL_ALTITUDE_M = default(VectorOffset);
+    if (_o.CELL_ALTITUDE_M != null) {
+      var __CELL_ALTITUDE_M = _o.CELL_ALTITUDE_M.ToArray();
+      _CELL_ALTITUDE_M = CreateCELL_ALTITUDE_MVector(builder, __CELL_ALTITUDE_M);
+    }
+    var _CONTRIBUTING_EMITTERS = default(VectorOffset);
+    if (_o.CONTRIBUTING_EMITTERS != null) {
+      var __CONTRIBUTING_EMITTERS = new Offset<CVPEmitterRef>[_o.CONTRIBUTING_EMITTERS.Count];
+      for (var _j = 0; _j < __CONTRIBUTING_EMITTERS.Length; ++_j) { __CONTRIBUTING_EMITTERS[_j] = CVPEmitterRef.Pack(builder, _o.CONTRIBUTING_EMITTERS[_j]); }
+      _CONTRIBUTING_EMITTERS = CreateCONTRIBUTING_EMITTERSVector(builder, __CONTRIBUTING_EMITTERS);
+    }
+    var _RECEIVERS = default(VectorOffset);
+    if (_o.RECEIVERS != null) {
+      var __RECEIVERS = new Offset<CVPReceiverRef>[_o.RECEIVERS.Count];
+      for (var _j = 0; _j < __RECEIVERS.Length; ++_j) { __RECEIVERS[_j] = CVPReceiverRef.Pack(builder, _o.RECEIVERS[_j]); }
+      _RECEIVERS = CreateRECEIVERSVector(builder, __RECEIVERS);
+    }
+    var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<CVPProvenance>) : CVPProvenance.Pack(builder, _o.PROVENANCE);
     return CreateCVG(
       builder,
       _COVERAGE_ID,
@@ -412,7 +615,20 @@ public struct CVG : IFlatbufferObject
       _GAP_MAX_S,
       _COVERAGE_FRACTION,
       _o.COMPUTED_AT,
-      _SIGNATURE);
+      _SIGNATURE,
+      _o.METRIC,
+      _METRIC_UNITS,
+      _METRIC_VALUES,
+      _o.GRID_WIDTH,
+      _o.GRID_HEIGHT,
+      _CELL_LONGITUDE_DEG,
+      _CELL_LATITUDE_DEG,
+      _CELL_ALTITUDE_M,
+      _o.ALTITUDE_REFERENCE,
+      _o.FIXED_ALTITUDE_M,
+      _CONTRIBUTING_EMITTERS,
+      _RECEIVERS,
+      _PROVENANCE);
   }
 }
 
@@ -438,6 +654,19 @@ public class CVGT
   public List<double> COVERAGE_FRACTION { get; set; }
   public ulong COMPUTED_AT { get; set; }
   public List<byte> SIGNATURE { get; set; }
+  public rflBudgetTerm METRIC { get; set; }
+  public string METRIC_UNITS { get; set; }
+  public List<double> METRIC_VALUES { get; set; }
+  public uint GRID_WIDTH { get; set; }
+  public uint GRID_HEIGHT { get; set; }
+  public List<double> CELL_LONGITUDE_DEG { get; set; }
+  public List<double> CELL_LATITUDE_DEG { get; set; }
+  public List<double> CELL_ALTITUDE_M { get; set; }
+  public cvpAltitudeReference ALTITUDE_REFERENCE { get; set; }
+  public double FIXED_ALTITUDE_M { get; set; }
+  public List<CVPEmitterRefT> CONTRIBUTING_EMITTERS { get; set; }
+  public List<CVPReceiverRefT> RECEIVERS { get; set; }
+  public CVPProvenanceT PROVENANCE { get; set; }
 
   public CVGT() {
     this.COVERAGE_ID = null;
@@ -460,6 +689,19 @@ public class CVGT
     this.COVERAGE_FRACTION = null;
     this.COMPUTED_AT = 0;
     this.SIGNATURE = null;
+    this.METRIC = rflBudgetTerm.UNSPECIFIED;
+    this.METRIC_UNITS = null;
+    this.METRIC_VALUES = null;
+    this.GRID_WIDTH = 0;
+    this.GRID_HEIGHT = 0;
+    this.CELL_LONGITUDE_DEG = null;
+    this.CELL_LATITUDE_DEG = null;
+    this.CELL_ALTITUDE_M = null;
+    this.ALTITUDE_REFERENCE = cvpAltitudeReference.UNSPECIFIED;
+    this.FIXED_ALTITUDE_M = Double.NaN;
+    this.CONTRIBUTING_EMITTERS = null;
+    this.RECEIVERS = null;
+    this.PROVENANCE = null;
   }
   public static CVGT DeserializeFromBinary(byte[] fbBuffer) {
     return CVG.GetRootAsCVG(new ByteBuffer(fbBuffer)).UnPack();
@@ -497,6 +739,19 @@ static public class CVGVerify
       && verifier.VerifyVectorOfData(tablePos, 38 /*COVERAGE_FRACTION*/, 8 /*double*/, false)
       && verifier.VerifyField(tablePos, 40 /*COMPUTED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 42 /*SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyField(tablePos, 44 /*METRIC*/, 1 /*rflBudgetTerm*/, 1, false)
+      && verifier.VerifyString(tablePos, 46 /*METRIC_UNITS*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 48 /*METRIC_VALUES*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 50 /*GRID_WIDTH*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 52 /*GRID_HEIGHT*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyVectorOfData(tablePos, 54 /*CELL_LONGITUDE_DEG*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 56 /*CELL_LATITUDE_DEG*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 58 /*CELL_ALTITUDE_M*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 60 /*ALTITUDE_REFERENCE*/, 1 /*cvpAltitudeReference*/, 1, false)
+      && verifier.VerifyField(tablePos, 62 /*FIXED_ALTITUDE_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 64 /*CONTRIBUTING_EMITTERS*/, CVPEmitterRefVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 66 /*RECEIVERS*/, CVPReceiverRefVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 68 /*PROVENANCE*/, CVPProvenanceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -1,5 +1,5 @@
-// Hash: 904c2755854a9dbbca4c6b20bf25703fa04fcf96af3dad30b1a1a23fce2d4699
-// Version: 0.0.1
+// Hash: 9f1e414e98fbbcd50eeebe8d1776607034a32f9b7e7dd7f26a574f938c04bfa7
+// Version: 0.0.2
 // -----------------------------------END_HEADER
 // Candidate Target Entry (CTE)
 // Description
@@ -28,6 +28,16 @@ enum cteLegalReview : byte {
   COMPLETED_NO_OBJECTION = 2,
   /// Review completed with a legal objection stated (LEGAL_NOTE).
   COMPLETED_OBJECTION = 3
+}
+
+/// Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+enum cteEffectReversibility : byte {
+  /// Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE.
+  UNSPECIFIED = 0,
+  /// The capability or function returns once the effect stops.
+  REVERSIBLE = 1,
+  /// The capability or function does not return once the effect stops.
+  IRREVERSIBLE = 2
 }
 
 /// What the entry may cost others.
@@ -71,6 +81,8 @@ table CTE {
   LEGAL_NOTE:string;
   /// When the entry was prepared.
   PREPARED_AT:string;
+  /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  DESIRED_EFFECT_REVERSIBILITY:cteEffectReversibility = UNSPECIFIED;
 }
 
 root_type CTE;

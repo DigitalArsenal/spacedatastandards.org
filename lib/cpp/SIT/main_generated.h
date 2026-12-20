@@ -337,35 +337,44 @@ enum sitQuantityKind : int8_t {
   sitQuantityKind_REACTOR_UNITS = 3,
   /// Height above mean sea level, m
   sitQuantityKind_ELEVATION = 4,
+  /// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+  /// attenuation), mm/h
+  sitQuantityKind_RAIN_RATE_0_01_PERCENT = 5,
+  /// Mean annual rain height above mean sea level (ITU-R P.839), km
+  sitQuantityKind_RAIN_HEIGHT = 6,
   sitQuantityKind_MIN = sitQuantityKind_UNSPECIFIED,
-  sitQuantityKind_MAX = sitQuantityKind_ELEVATION
+  sitQuantityKind_MAX = sitQuantityKind_RAIN_HEIGHT
 };
 
-inline const sitQuantityKind (&EnumValuessitQuantityKind())[5] {
+inline const sitQuantityKind (&EnumValuessitQuantityKind())[7] {
   static const sitQuantityKind values[] = {
     sitQuantityKind_UNSPECIFIED,
     sitQuantityKind_ELECTRICAL_CAPACITY,
     sitQuantityKind_THERMAL_POWER,
     sitQuantityKind_REACTOR_UNITS,
-    sitQuantityKind_ELEVATION
+    sitQuantityKind_ELEVATION,
+    sitQuantityKind_RAIN_RATE_0_01_PERCENT,
+    sitQuantityKind_RAIN_HEIGHT
   };
   return values;
 }
 
 inline const char * const *EnumNamessitQuantityKind() {
-  static const char * const names[6] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "ELECTRICAL_CAPACITY",
     "THERMAL_POWER",
     "REACTOR_UNITS",
     "ELEVATION",
+    "RAIN_RATE_0_01_PERCENT",
+    "RAIN_HEIGHT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamesitQuantityKind(sitQuantityKind e) {
-  if (::flatbuffers::IsOutRange(e, sitQuantityKind_UNSPECIFIED, sitQuantityKind_ELEVATION)) return "";
+  if (::flatbuffers::IsOutRange(e, sitQuantityKind_UNSPECIFIED, sitQuantityKind_RAIN_HEIGHT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessitQuantityKind()[index];
 }
@@ -403,7 +412,10 @@ struct SITCitation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
   /// "description", "class:<QID>", "status" (a registry's status column),
   /// "units" (a tracker's unit statuses), "register:<id>" (a row of the
-  /// provider's reviewed register). Never free text.
+  /// provider's reviewed register), "map:<file>" (a gridded map, by the file
+  /// name its source publishes, read at the site as the source prescribes),
+  /// "series:<id>" (a measured series at the site, by the source's id). Never
+  /// free text.
   const ::flatbuffers::String *SOURCE_FIELD() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_FIELD);
   }
@@ -1193,7 +1205,7 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SITParty>> *PARTIES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITParty>> *>(VT_PARTIES);
   }
-  /// Stated quantities (capacity, power, units, elevation)
+  /// Stated quantities (capacity, power, units, elevation, rain climate)
   const ::flatbuffers::Vector<::flatbuffers::Offset<SITQuantity>> *QUANTITIES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITQuantity>> *>(VT_QUANTITIES);
   }

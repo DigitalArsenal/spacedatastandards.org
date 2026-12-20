@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { PLNDecisionPoint, PLNDecisionPointT } from './PLNDecisionPoint.js';
 import { PLNDegradation, PLNDegradationT } from './PLNDegradation.js';
 import { PLNPhase, PLNPhaseT } from './PLNPhase.js';
 import { PLNTask, PLNTaskT } from './PLNTask.js';
@@ -48,6 +49,11 @@ export declare class PLN implements flatbuffers.IUnpackableObject<PLNT> {
     variantsLength(): number;
     DEGRADATIONS(index: number, obj?: PLNDegradation): PLNDegradation | null;
     degradationsLength(): number;
+    /**
+     * Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+     */
+    DECISION_POINTS(index: number, obj?: PLNDecisionPoint): PLNDecisionPoint | null;
+    decisionPointsLength(): number;
     static startPLN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -69,10 +75,13 @@ export declare class PLN implements flatbuffers.IUnpackableObject<PLNT> {
     static addDegradations(builder: flatbuffers.Builder, DEGRADATIONSOffset: flatbuffers.Offset): void;
     static createDegradationsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startDegradationsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addDecisionPoints(builder: flatbuffers.Builder, DECISION_POINTSOffset: flatbuffers.Offset): void;
+    static createDecisionPointsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startDecisionPointsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPLN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPLNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPLNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createPLN(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, NOTIONAL: boolean, OBJECTIVEOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, SCENARIO_IDOffset: flatbuffers.Offset, SCENARIO_CIDOffset: flatbuffers.Offset, PHASESOffset: flatbuffers.Offset, TASKSOffset: flatbuffers.Offset, VARIANTSOffset: flatbuffers.Offset, DEGRADATIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createPLN(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, NOTIONAL: boolean, OBJECTIVEOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, SCENARIO_IDOffset: flatbuffers.Offset, SCENARIO_CIDOffset: flatbuffers.Offset, PHASESOffset: flatbuffers.Offset, TASKSOffset: flatbuffers.Offset, VARIANTSOffset: flatbuffers.Offset, DEGRADATIONSOffset: flatbuffers.Offset, DECISION_POINTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): PLNT;
     unpackTo(_o: PLNT): void;
 }
@@ -89,7 +98,8 @@ export declare class PLNT implements flatbuffers.IGeneratedObject {
     TASKS: (PLNTaskT)[];
     VARIANTS: (PLNVariantT)[];
     DEGRADATIONS: (PLNDegradationT)[];
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, NOTIONAL?: boolean, OBJECTIVE?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, SCENARIO_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, PHASES?: (PLNPhaseT)[], TASKS?: (PLNTaskT)[], VARIANTS?: (PLNVariantT)[], DEGRADATIONS?: (PLNDegradationT)[]);
+    DECISION_POINTS: (PLNDecisionPointT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, NOTIONAL?: boolean, OBJECTIVE?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, SCENARIO_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, PHASES?: (PLNPhaseT)[], TASKS?: (PLNTaskT)[], VARIANTS?: (PLNVariantT)[], DEGRADATIONS?: (PLNDegradationT)[], DECISION_POINTS?: (PLNDecisionPointT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PLN.d.ts.map

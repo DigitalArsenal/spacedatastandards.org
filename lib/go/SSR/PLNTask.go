@@ -429,8 +429,58 @@ func (rcv *PLNTask) MutateMopMaxPdop(n float64) bool {
 	return rcv.MutateMOP_MAX_PDOP(n)
 }
 
+/// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+/// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+/// NEUTRAL set apart from the plan's own capability, never as it.
+func (rcv *PLNTask) SET_SIDE() plnSide {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return plnSide(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *PLNTask) SetSide() plnSide {
+	return rcv.SET_SIDE()
+}
+
+/// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+/// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+/// NEUTRAL set apart from the plan's own capability, never as it.
+func (rcv *PLNTask) MutateSET_SIDE(n plnSide) bool {
+	return rcv._tab.MutateInt8Slot(40, int8(n))
+}
+
+func (rcv *PLNTask) MutateSetSide(n plnSide) bool {
+	return rcv.MutateSET_SIDE(n)
+}
+
+/// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+/// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+func (rcv *PLNTask) MOP_GAP_THRESHOLD_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopGapThresholdS() float64 {
+	return rcv.MOP_GAP_THRESHOLD_S()
+}
+
+/// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+/// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+func (rcv *PLNTask) MutateMOP_GAP_THRESHOLD_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *PLNTask) MutateMopGapThresholdS(n float64) bool {
+	return rcv.MutateMOP_GAP_THRESHOLD_S(n)
+}
+
 func PLNTaskStart(builder *flatbuffers.Builder) {
-	builder.StartObject(18)
+	builder.StartObject(20)
 }
 func PLNTaskAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -551,6 +601,18 @@ func PLNTaskAddMOP_MAX_PDOP(builder *flatbuffers.Builder, MOP_MAX_PDOP float64) 
 }
 func PLNTaskAddMopMaxPdop(builder *flatbuffers.Builder, MOP_MAX_PDOP float64) {
 	PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP)
+}
+func PLNTaskAddSET_SIDE(builder *flatbuffers.Builder, SET_SIDE plnSide) {
+	builder.PrependInt8Slot(18, int8(SET_SIDE), 0)
+}
+func PLNTaskAddSetSide(builder *flatbuffers.Builder, SET_SIDE plnSide) {
+	PLNTaskAddSET_SIDE(builder, SET_SIDE)
+}
+func PLNTaskAddMOP_GAP_THRESHOLD_S(builder *flatbuffers.Builder, MOP_GAP_THRESHOLD_S float64) {
+	builder.PrependFloat64Slot(19, MOP_GAP_THRESHOLD_S, float64(math.NaN()))
+}
+func PLNTaskAddMopGapThresholdS(builder *flatbuffers.Builder, MOP_GAP_THRESHOLD_S float64) {
+	PLNTaskAddMOP_GAP_THRESHOLD_S(builder, MOP_GAP_THRESHOLD_S)
 }
 func PLNTaskEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

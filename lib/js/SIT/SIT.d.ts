@@ -188,7 +188,7 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
     PARTIES(index: number, obj?: SITParty): SITParty | null;
     partiesLength(): number;
     /**
-     * Stated quantities (capacity, power, units, elevation)
+     * Stated quantities (capacity, power, units, elevation, rain climate)
      */
     QUANTITIES(index: number, obj?: SITQuantity): SITQuantity | null;
     quantitiesLength(): number;

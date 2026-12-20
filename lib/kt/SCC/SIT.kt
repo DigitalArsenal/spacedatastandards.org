@@ -480,7 +480,7 @@ class SIT : Table() {
             val o = __offset(70); return if (o != 0) __vector_len(o) else 0
         }
     /**
-     * Stated quantities (capacity, power, units, elevation)
+     * Stated quantities (capacity, power, units, elevation, rain climate)
      */
     fun quantities(j: Int) : SITQuantity? = quantities(SITQuantity(), j)
     fun quantities(obj: SITQuantity, j: Int) : SITQuantity? {

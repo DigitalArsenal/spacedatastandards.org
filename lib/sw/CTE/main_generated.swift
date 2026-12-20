@@ -26,6 +26,23 @@ public enum cteLegalReview: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+public enum cteEffectReversibility: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE.
+  case unspecified = 0
+  ///  The capability or function returns once the effect stops.
+  case reversible = 1
+  ///  The capability or function does not return once the effect stops.
+  case irreversible = 2
+
+  public static var max: cteEffectReversibility { return .irreversible }
+  public static var min: cteEffectReversibility { return .unspecified }
+}
+
+
 ///  What the entry may cost others.
 public struct CTEConsequences: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -121,6 +138,7 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LEGAL_REVIEWED_AT: VOffset = 28
     static let LEGAL_NOTE: VOffset = 30
     static let PREPARED_AT: VOffset = 32
+    static let DESIRED_EFFECT_REVERSIBILITY: VOffset = 34
   }
 
   ///  Stable across revisions.
@@ -159,7 +177,9 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  When the entry was prepared.
   public var PREPARED_AT: String? { let o = _accessor.offset(VT.PREPARED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var PREPARED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PREPARED_AT) }
-  public static func startCTE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  public var DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility { let o = _accessor.offset(VT.DESIRED_EFFECT_REVERSIBILITY); return o == 0 ? .unspecified : cteEffectReversibility(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startCTE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(PLAN_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_CID, at: VT.PLAN_CID) }
@@ -176,6 +196,7 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LEGAL_REVIEWED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGAL_REVIEWED_AT, at: VT.LEGAL_REVIEWED_AT) }
   public static func add(LEGAL_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGAL_NOTE, at: VT.LEGAL_NOTE) }
   public static func add(PREPARED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREPARED_AT, at: VT.PREPARED_AT) }
+  public static func add(DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DESIRED_EFFECT_REVERSIBILITY.rawValue, def: 0, at: VT.DESIRED_EFFECT_REVERSIBILITY) }
   public static func endCTE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createCTE(
     _ fbb: inout FlatBufferBuilder,
@@ -193,7 +214,8 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LEGAL_REVIEWEROffset LEGAL_REVIEWER: Offset = Offset(),
     LEGAL_REVIEWED_ATOffset LEGAL_REVIEWED_AT: Offset = Offset(),
     LEGAL_NOTEOffset LEGAL_NOTE: Offset = Offset(),
-    PREPARED_ATOffset PREPARED_AT: Offset = Offset()
+    PREPARED_ATOffset PREPARED_AT: Offset = Offset(),
+    DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility = .unspecified
   ) -> Offset {
     let __start = CTE.startCTE(&fbb)
     CTE.add(ID: ID, &fbb)
@@ -211,6 +233,7 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CTE.add(LEGAL_REVIEWED_AT: LEGAL_REVIEWED_AT, &fbb)
     CTE.add(LEGAL_NOTE: LEGAL_NOTE, &fbb)
     CTE.add(PREPARED_AT: PREPARED_AT, &fbb)
+    CTE.add(DESIRED_EFFECT_REVERSIBILITY: DESIRED_EFFECT_REVERSIBILITY, &fbb)
     return CTE.endCTE(&fbb, start: __start)
   }
 
@@ -231,6 +254,7 @@ public struct CTE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LEGAL_REVIEWED_AT, fieldName: "LEGAL_REVIEWED_AT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.LEGAL_NOTE, fieldName: "LEGAL_NOTE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PREPARED_AT, fieldName: "PREPARED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DESIRED_EFFECT_REVERSIBILITY, fieldName: "DESIRED_EFFECT_REVERSIBILITY", required: false, type: cteEffectReversibility.self)
     _v.finish()
   }
 }

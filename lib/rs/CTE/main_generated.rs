@@ -3,6 +3,10 @@
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -111,6 +115,109 @@ impl<'a> ::flatbuffers::Verifiable for cteLegalReview {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for cteLegalReview {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_CTE_EFFECT_REVERSIBILITY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_CTE_EFFECT_REVERSIBILITY: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_CTE_EFFECT_REVERSIBILITY: [cteEffectReversibility; 3] = [
+    cteEffectReversibility::UNSPECIFIED,
+    cteEffectReversibility::REVERSIBLE,
+    cteEffectReversibility::IRREVERSIBLE,
+];
+
+/// Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct cteEffectReversibility(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl cteEffectReversibility {
+    /// Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The capability or function returns once the effect stops.
+    pub const REVERSIBLE: Self = Self(1);
+    /// The capability or function does not return once the effect stops.
+    pub const IRREVERSIBLE: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::REVERSIBLE,
+        Self::IRREVERSIBLE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::REVERSIBLE => Some("REVERSIBLE"),
+            Self::IRREVERSIBLE => Some("IRREVERSIBLE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for cteEffectReversibility {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for cteEffectReversibility {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for cteEffectReversibility {
+    type Output = cteEffectReversibility;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for cteEffectReversibility {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for cteEffectReversibility {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for cteEffectReversibility {}
 
 pub enum CTEConsequencesOffset {}
 
@@ -403,6 +510,7 @@ impl<'a> CTE<'a> {
     pub const VT_LEGAL_REVIEWED_AT: ::flatbuffers::VOffsetT = 28;
     pub const VT_LEGAL_NOTE: ::flatbuffers::VOffsetT = 30;
     pub const VT_PREPARED_AT: ::flatbuffers::VOffsetT = 32;
+    pub const VT_DESIRED_EFFECT_REVERSIBILITY: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -428,6 +536,7 @@ impl<'a> CTE<'a> {
         if let Some(x) = args.PLAN_CID { builder.add_PLAN_CID(x); }
         if let Some(x) = args.PLAN_ID { builder.add_PLAN_ID(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_DESIRED_EFFECT_REVERSIBILITY(args.DESIRED_EFFECT_REVERSIBILITY);
         builder.add_LEGAL_REVIEW(args.LEGAL_REVIEW);
         builder.add_NOTIONAL(args.NOTIONAL);
         builder.finish()
@@ -477,6 +586,7 @@ impl<'a> CTE<'a> {
         let PREPARED_AT = self.PREPARED_AT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DESIRED_EFFECT_REVERSIBILITY = self.DESIRED_EFFECT_REVERSIBILITY();
         CTET {
             ID,
             PLAN_ID,
@@ -493,6 +603,7 @@ impl<'a> CTE<'a> {
             LEGAL_REVIEWED_AT,
             LEGAL_NOTE,
             PREPARED_AT,
+            DESIRED_EFFECT_REVERSIBILITY,
         }
     }
 
@@ -625,6 +736,15 @@ impl<'a> CTE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CTE::VT_PREPARED_AT, None)}
     }
+
+    /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+    #[inline]
+    pub fn DESIRED_EFFECT_REVERSIBILITY(&self) -> cteEffectReversibility {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<cteEffectReversibility>(CTE::VT_DESIRED_EFFECT_REVERSIBILITY, Some(cteEffectReversibility::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CTE<'_> {
@@ -648,6 +768,7 @@ impl ::flatbuffers::Verifiable for CTE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEGAL_REVIEWED_AT", Self::VT_LEGAL_REVIEWED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEGAL_NOTE", Self::VT_LEGAL_NOTE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREPARED_AT", Self::VT_PREPARED_AT, false)?
+            .visit_field::<cteEffectReversibility>("DESIRED_EFFECT_REVERSIBILITY", Self::VT_DESIRED_EFFECT_REVERSIBILITY, false)?
             .finish();
         Ok(())
     }
@@ -669,6 +790,7 @@ pub struct CTEArgs<'a> {
     pub LEGAL_REVIEWED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub LEGAL_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PREPARED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility,
 }
 
 impl<'a> Default for CTEArgs<'a> {
@@ -690,6 +812,7 @@ impl<'a> Default for CTEArgs<'a> {
             LEGAL_REVIEWED_AT: None,
             LEGAL_NOTE: None,
             PREPARED_AT: None,
+            DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility::UNSPECIFIED,
         }
     }
 }
@@ -776,6 +899,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CTEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DESIRED_EFFECT_REVERSIBILITY(&mut self, DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility) {
+        self.fbb_.push_slot::<cteEffectReversibility>(CTE::VT_DESIRED_EFFECT_REVERSIBILITY, DESIRED_EFFECT_REVERSIBILITY, cteEffectReversibility::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CTEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CTEBuilder {
@@ -811,6 +939,7 @@ impl ::core::fmt::Debug for CTE<'_> {
         ds.field("LEGAL_REVIEWED_AT", &self.LEGAL_REVIEWED_AT());
         ds.field("LEGAL_NOTE", &self.LEGAL_NOTE());
         ds.field("PREPARED_AT", &self.PREPARED_AT());
+        ds.field("DESIRED_EFFECT_REVERSIBILITY", &self.DESIRED_EFFECT_REVERSIBILITY());
         ds.finish()
     }
 }
@@ -833,6 +962,7 @@ pub struct CTET {
     pub LEGAL_REVIEWED_AT: Option<alloc::string::String>,
     pub LEGAL_NOTE: Option<alloc::string::String>,
     pub PREPARED_AT: Option<alloc::string::String>,
+    pub DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility,
 }
 
 impl Default for CTET {
@@ -853,6 +983,7 @@ impl Default for CTET {
             LEGAL_REVIEWED_AT: None,
             LEGAL_NOTE: None,
             PREPARED_AT: None,
+            DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility::UNSPECIFIED,
         }
     }
 }
@@ -905,6 +1036,7 @@ impl CTET {
         let PREPARED_AT = self.PREPARED_AT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DESIRED_EFFECT_REVERSIBILITY = self.DESIRED_EFFECT_REVERSIBILITY;
         CTE::create(_fbb, &CTEArgs{
             ID,
             PLAN_ID,
@@ -921,6 +1053,7 @@ impl CTET {
             LEGAL_REVIEWED_AT,
             LEGAL_NOTE,
             PREPARED_AT,
+            DESIRED_EFFECT_REVERSIBILITY,
         })
     }
 }

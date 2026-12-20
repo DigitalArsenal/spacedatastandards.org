@@ -96,6 +96,13 @@ public struct PLNTask : IFlatbufferObject
   /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
   /// no unit) for the fix to count. NaN: not stated, not applied.
   public double MOP_MAX_PDOP { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  public plnSide SET_SIDE { get { int o = __p.__offset(40); return o != 0 ? (plnSide)__p.bb.GetSbyte(o + __p.bb_pos) : plnSide.UNSPECIFIED; } }
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  public double MOP_GAP_THRESHOLD_S { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PLNTask> CreatePLNTask(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -115,8 +122,11 @@ public struct PLNTask : IFlatbufferObject
       double MOP_MIN_LINK_MARGIN_DB = Double.NaN,
       double MOP_MIN_SUN_ELEVATION_DEG = Double.NaN,
       double MOP_MAX_OFF_NADIR_DEG = Double.NaN,
-      double MOP_MAX_PDOP = Double.NaN) {
-    builder.StartTable(18);
+      double MOP_MAX_PDOP = Double.NaN,
+      plnSide SET_SIDE = plnSide.UNSPECIFIED,
+      double MOP_GAP_THRESHOLD_S = Double.NaN) {
+    builder.StartTable(20);
+    PLNTask.AddMOP_GAP_THRESHOLD_S(builder, MOP_GAP_THRESHOLD_S);
     PLNTask.AddMOP_MAX_PDOP(builder, MOP_MAX_PDOP);
     PLNTask.AddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG);
     PLNTask.AddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG);
@@ -134,11 +144,12 @@ public struct PLNTask : IFlatbufferObject
     PLNTask.AddTASK_TEXT(builder, TASK_TEXTOffset);
     PLNTask.AddOBJECTIVE(builder, OBJECTIVEOffset);
     PLNTask.AddID(builder, IDOffset);
+    PLNTask.AddSET_SIDE(builder, SET_SIDE);
     PLNTask.AddMOP_KIND(builder, MOP_KIND);
     return PLNTask.EndPLNTask(builder);
   }
 
-  public static void StartPLNTask(FlatBufferBuilder builder) { builder.StartTable(18); }
+  public static void StartPLNTask(FlatBufferBuilder builder) { builder.StartTable(20); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddOBJECTIVE(FlatBufferBuilder builder, StringOffset OBJECTIVEOffset) { builder.AddOffset(1, OBJECTIVEOffset.Value, 0); }
   public static void AddTASK_TEXT(FlatBufferBuilder builder, StringOffset TASK_TEXTOffset) { builder.AddOffset(2, TASK_TEXTOffset.Value, 0); }
@@ -167,6 +178,8 @@ public struct PLNTask : IFlatbufferObject
   public static void AddMOP_MIN_SUN_ELEVATION_DEG(FlatBufferBuilder builder, double MOP_MIN_SUN_ELEVATION_DEG) { builder.AddDouble(15, MOP_MIN_SUN_ELEVATION_DEG, Double.NaN); }
   public static void AddMOP_MAX_OFF_NADIR_DEG(FlatBufferBuilder builder, double MOP_MAX_OFF_NADIR_DEG) { builder.AddDouble(16, MOP_MAX_OFF_NADIR_DEG, Double.NaN); }
   public static void AddMOP_MAX_PDOP(FlatBufferBuilder builder, double MOP_MAX_PDOP) { builder.AddDouble(17, MOP_MAX_PDOP, Double.NaN); }
+  public static void AddSET_SIDE(FlatBufferBuilder builder, plnSide SET_SIDE) { builder.AddSbyte(18, (sbyte)SET_SIDE, 0); }
+  public static void AddMOP_GAP_THRESHOLD_S(FlatBufferBuilder builder, double MOP_GAP_THRESHOLD_S) { builder.AddDouble(19, MOP_GAP_THRESHOLD_S, Double.NaN); }
   public static Offset<PLNTask> EndPLNTask(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -198,6 +211,8 @@ public struct PLNTask : IFlatbufferObject
     _o.MOP_MIN_SUN_ELEVATION_DEG = this.MOP_MIN_SUN_ELEVATION_DEG;
     _o.MOP_MAX_OFF_NADIR_DEG = this.MOP_MAX_OFF_NADIR_DEG;
     _o.MOP_MAX_PDOP = this.MOP_MAX_PDOP;
+    _o.SET_SIDE = this.SET_SIDE;
+    _o.MOP_GAP_THRESHOLD_S = this.MOP_GAP_THRESHOLD_S;
   }
   public static Offset<PLNTask> Pack(FlatBufferBuilder builder, PLNTaskT _o) {
     if (_o == null) return default(Offset<PLNTask>);
@@ -237,7 +252,9 @@ public struct PLNTask : IFlatbufferObject
       _o.MOP_MIN_LINK_MARGIN_DB,
       _o.MOP_MIN_SUN_ELEVATION_DEG,
       _o.MOP_MAX_OFF_NADIR_DEG,
-      _o.MOP_MAX_PDOP);
+      _o.MOP_MAX_PDOP,
+      _o.SET_SIDE,
+      _o.MOP_GAP_THRESHOLD_S);
   }
 }
 
@@ -261,6 +278,8 @@ public class PLNTaskT
   public double MOP_MIN_SUN_ELEVATION_DEG { get; set; }
   public double MOP_MAX_OFF_NADIR_DEG { get; set; }
   public double MOP_MAX_PDOP { get; set; }
+  public plnSide SET_SIDE { get; set; }
+  public double MOP_GAP_THRESHOLD_S { get; set; }
 
   public PLNTaskT() {
     this.ID = null;
@@ -281,6 +300,8 @@ public class PLNTaskT
     this.MOP_MIN_SUN_ELEVATION_DEG = Double.NaN;
     this.MOP_MAX_OFF_NADIR_DEG = Double.NaN;
     this.MOP_MAX_PDOP = Double.NaN;
+    this.SET_SIDE = plnSide.UNSPECIFIED;
+    this.MOP_GAP_THRESHOLD_S = Double.NaN;
   }
 }
 
@@ -308,6 +329,8 @@ static public class PLNTaskVerify
       && verifier.VerifyField(tablePos, 34 /*MOP_MIN_SUN_ELEVATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 36 /*MOP_MAX_OFF_NADIR_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 38 /*MOP_MAX_PDOP*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 40 /*SET_SIDE*/, 1 /*plnSide*/, 1, false)
+      && verifier.VerifyField(tablePos, 42 /*MOP_GAP_THRESHOLD_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

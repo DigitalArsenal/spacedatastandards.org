@@ -26,5 +26,14 @@ class sitQuantityKind private constructor() {
          * Height above mean sea level, m
          */
         const val ELEVATION: Byte = 4
+        /**
+         * Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+         * attenuation), mm/h
+         */
+        const val RAIN_RATE_0_01_PERCENT: Byte = 5
+        /**
+         * Mean annual rain height above mean sea level (ITU-R P.839), km
+         */
+        const val RAIN_HEIGHT: Byte = 6
     }
 }

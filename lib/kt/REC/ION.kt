@@ -273,6 +273,81 @@ class ION : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+     * NaN: not stated, never zero.
+     */
+    val s4FrequencyHz : Double
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+     * START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+     * other rays are other records. NaN: not stated.
+     */
+    val rayElevationDeg : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+     */
+    val rayAzimuthDeg : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+     * latitude, degrees. NaN: not stated.
+     */
+    val ippLatitudeDeg : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Its geodetic longitude, degrees east. NaN: not stated.
+     */
+    val ippLongitudeDeg : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+     */
+    val ippHeightKm : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Which system sent the signal
+     */
+    val signalSystem : Byte
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+     * ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+     */
+    val signalCode : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signalCodeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun signalCodeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsION(_bb: ByteBuffer): ION = getRootAsION(_bb, ION())
@@ -281,8 +356,14 @@ class ION : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun IONBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ION")
-        fun createION(builder: FlatBufferBuilder, idOffset: Int, source: Byte, stationIdOffset: Int, stationNameOffset: Int, latitude: Double, longitude: Double, altitude: Double, startTimeOffset: Int, stopTimeOffset: Int, fof2: Double, fof1: Double, foe: Double, foes: Double, hmf2: Double, hmf1: Double, hme: Double, nmf2: Double, vtec: Double, stec: Double, s4: Double, dataPointsOffset: Int, densityProfilesOffset: Int, quality: UByte, notesOffset: Int) : Int {
-            builder.startTable(24)
+        fun createION(builder: FlatBufferBuilder, idOffset: Int, source: Byte, stationIdOffset: Int, stationNameOffset: Int, latitude: Double, longitude: Double, altitude: Double, startTimeOffset: Int, stopTimeOffset: Int, fof2: Double, fof1: Double, foe: Double, foes: Double, hmf2: Double, hmf1: Double, hme: Double, nmf2: Double, vtec: Double, stec: Double, s4: Double, dataPointsOffset: Int, densityProfilesOffset: Int, quality: UByte, notesOffset: Int, s4FrequencyHz: Double, rayElevationDeg: Double, rayAzimuthDeg: Double, ippLatitudeDeg: Double, ippLongitudeDeg: Double, ippHeightKm: Double, signalSystem: Byte, signalCodeOffset: Int) : Int {
+            builder.startTable(32)
+            addIPPHEIGHTKM(builder, ippHeightKm)
+            addIPPLONGITUDEDEG(builder, ippLongitudeDeg)
+            addIPPLATITUDEDEG(builder, ippLatitudeDeg)
+            addRAYAZIMUTHDEG(builder, rayAzimuthDeg)
+            addRAYELEVATIONDEG(builder, rayElevationDeg)
+            addS4FREQUENCYHZ(builder, s4FrequencyHz)
             addS4(builder, s4)
             addSTEC(builder, stec)
             addVTEC(builder, vtec)
@@ -297,6 +378,7 @@ class ION : Table() {
             addALTITUDE(builder, altitude)
             addLONGITUDE(builder, longitude)
             addLATITUDE(builder, latitude)
+            addSIGNALCODE(builder, signalCodeOffset)
             addNOTES(builder, notesOffset)
             addDENSITYPROFILES(builder, densityProfilesOffset)
             addDATAPOINTS(builder, dataPointsOffset)
@@ -305,11 +387,12 @@ class ION : Table() {
             addSTATIONNAME(builder, stationNameOffset)
             addSTATIONID(builder, stationIdOffset)
             addID(builder, idOffset)
+            addSIGNALSYSTEM(builder, signalSystem)
             addQUALITY(builder, quality)
             addSOURCE(builder, source)
             return endION(builder)
         }
-        fun startION(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startION(builder: FlatBufferBuilder) = builder.startTable(32)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSOURCE(builder: FlatBufferBuilder, source: Byte) = builder.addByte(1, source, 0)
         fun addSTATIONID(builder: FlatBufferBuilder, stationId: Int) = builder.addOffset(2, stationId, 0)
@@ -350,6 +433,14 @@ class ION : Table() {
         fun startDensityProfilesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addQUALITY(builder: FlatBufferBuilder, quality: UByte) = builder.addByte(22, quality.toByte(), 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(23, notes, 0)
+        fun addS4FREQUENCYHZ(builder: FlatBufferBuilder, s4FrequencyHz: Double) = builder.addDouble(24, s4FrequencyHz, Double.NaN)
+        fun addRAYELEVATIONDEG(builder: FlatBufferBuilder, rayElevationDeg: Double) = builder.addDouble(25, rayElevationDeg, Double.NaN)
+        fun addRAYAZIMUTHDEG(builder: FlatBufferBuilder, rayAzimuthDeg: Double) = builder.addDouble(26, rayAzimuthDeg, Double.NaN)
+        fun addIPPLATITUDEDEG(builder: FlatBufferBuilder, ippLatitudeDeg: Double) = builder.addDouble(27, ippLatitudeDeg, Double.NaN)
+        fun addIPPLONGITUDEDEG(builder: FlatBufferBuilder, ippLongitudeDeg: Double) = builder.addDouble(28, ippLongitudeDeg, Double.NaN)
+        fun addIPPHEIGHTKM(builder: FlatBufferBuilder, ippHeightKm: Double) = builder.addDouble(29, ippHeightKm, Double.NaN)
+        fun addSIGNALSYSTEM(builder: FlatBufferBuilder, signalSystem: Byte) = builder.addByte(30, signalSystem, 0)
+        fun addSIGNALCODE(builder: FlatBufferBuilder, signalCode: Int) = builder.addOffset(31, signalCode, 0)
         fun endION(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
