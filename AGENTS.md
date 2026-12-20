@@ -197,6 +197,36 @@ below 256, and a standard in both lists. Readers that dispatch on
 `Record.standard` need no change; readers that switch on the union must also
 handle `EXTENDED_TYPE`.
 
+### A record by its own bytes, narrow or wide (stack #3351)
+
+A `Record` carries a record of ANY standard by its own bytes in the same
+way. `EXTENDED_VALUE` holds the record's root FlatBuffer exactly as written,
+with the file identifier at bytes 4-7, no size prefix, and never re-encoded.
+`standard` holds its code. `EXTENDED_TYPE` is its `RecordTypeExtended` ordinal
+for a wide standard and `NONE` for a `union RecordType` member. `value` is
+`NONE`. No new field or ordinal was added for this: a narrow standard never
+gets a second number.
+
+- A record that any record cites by CID (`XRCArtifact`), for example an `$ACW`
+  in a `$CTE`'s `WINDOW_REFS`, goes into a `$REC` only in this form. The
+  union form (`value`) is for narrow records that nothing cites by CID.
+- A reader checks each `Record` with a non-empty `EXTENDED_VALUE`, and
+  refuses it if any check fails:
+  - `value` is `NONE`;
+  - bytes 4-7 are `$` + `standard`;
+  - `EXTENDED_TYPE` is `RecordTypeExtended[standard]` for a wide standard
+    and `NONE` for any other.
+- The record's CID is CIDv1 (raw codec 0x55, sha2-256 multihash, base32
+  lower with the `b` prefix) over the `EXTENDED_VALUE` bytes as stored, and
+  its `SHA256` is the lowercase hex of the same digest. It matches an
+  `XRCArtifact` whose `CID` and `STANDARD` are equal.
+- A reader never hashes or re-encodes a union `value` to match a CID. A
+  cited CID that no record matches is reported as unchecked.
+
+`src/js/record-bytes.js` (exported by the package as `recordsByOwnBytes`,
+`recordCid` and `findCitedRecord`) is the one JavaScript reader of this rule.
+E2E: `scripts/e2e/rec-narrow-own-bytes.mjs`.
+
 ### Other rules
 
 - Field names are `UPPER_SNAKE_CASE`.
