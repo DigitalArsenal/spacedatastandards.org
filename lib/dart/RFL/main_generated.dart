@@ -98,7 +98,8 @@ enum rflBudgetTerm {
   BLOCK_ERROR_RATE(32),
   SPECTRAL_EFFICIENCY(33),
   ACHIEVED_DATA_RATE(34),
-  ACM_MARGIN(35);
+  ACM_MARGIN(35),
+  JAMMER_TO_SIGNAL(36);
 
   final int value;
   const rflBudgetTerm(this.value);
@@ -141,6 +142,7 @@ enum rflBudgetTerm {
       case 33: return rflBudgetTerm.SPECTRAL_EFFICIENCY;
       case 34: return rflBudgetTerm.ACHIEVED_DATA_RATE;
       case 35: return rflBudgetTerm.ACM_MARGIN;
+      case 36: return rflBudgetTerm.JAMMER_TO_SIGNAL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -149,7 +151,7 @@ enum rflBudgetTerm {
       value == null ? null : rflBudgetTerm.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 35;
+  static const int maxValue = 36;
   static const fb.Reader<rflBudgetTerm> reader = _rflBudgetTermReader();
 }
 

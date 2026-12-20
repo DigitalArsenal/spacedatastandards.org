@@ -58,8 +58,16 @@ public enum plnMeasureKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   ///  least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
   ///  margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
   case percentPathAvailability = 3
+  ///  Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+  ///  positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+  ///  AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+  ///  members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+  ///  sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+  ///  interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+  ///  degradation counts no member in view.
+  case percentTimeDopUnderLimit = 4
 
-  public static var max: plnMeasureKind { return .percentPathAvailability }
+  public static var max: plnMeasureKind { return .percentTimeDopUnderLimit }
   public static var min: plnMeasureKind { return .unspecified }
 }
 
@@ -78,7 +86,10 @@ public enum plnDegradationKind: Int8, FlatbuffersVectorInitializable, Enum, Veri
   case removeSite = 2
   ///  A link is lost: TARGET_ID is the link's ID in the scenario.
   case removeLink = 3
-  ///  A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+  ///  A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+  ///  measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+  ///  $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+  ///  $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
   case addJammer = 4
   ///  A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
   case addWeather = 5
@@ -228,6 +239,7 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let MOP_MIN_LINK_MARGIN_DB: VOffset = 32
     static let MOP_MIN_SUN_ELEVATION_DEG: VOffset = 34
     static let MOP_MAX_OFF_NADIR_DEG: VOffset = 36
+    static let MOP_MAX_PDOP: VOffset = 38
   }
 
   ///  Unique within the plan; $MSR.TASK_ID refers to it.
@@ -274,7 +286,10 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var MOP_MIN_SUN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MOP_MIN_SUN_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Largest off-nadir angle, in degrees, for an optical access to be usable.
   public var MOP_MAX_OFF_NADIR_DEG: Double { let o = _accessor.offset(VT.MOP_MAX_OFF_NADIR_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+  ///  no unit) for the fix to count. NaN: not stated, not applied.
+  public var MOP_MAX_PDOP: Double { let o = _accessor.offset(VT.MOP_MAX_PDOP); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(OBJECTIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE, at: VT.OBJECTIVE) }
   public static func add(TASK_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_TEXT, at: VT.TASK_TEXT) }
@@ -292,6 +307,7 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(MOP_MIN_LINK_MARGIN_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MIN_LINK_MARGIN_DB, def: .nan, at: VT.MOP_MIN_LINK_MARGIN_DB) }
   public static func add(MOP_MIN_SUN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MIN_SUN_ELEVATION_DEG, def: .nan, at: VT.MOP_MIN_SUN_ELEVATION_DEG) }
   public static func add(MOP_MAX_OFF_NADIR_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_OFF_NADIR_DEG, def: .nan, at: VT.MOP_MAX_OFF_NADIR_DEG) }
+  public static func add(MOP_MAX_PDOP: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_PDOP, def: .nan, at: VT.MOP_MAX_PDOP) }
   public static func endPLNTask(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPLNTask(
     _ fbb: inout FlatBufferBuilder,
@@ -311,7 +327,8 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     MOP_MAX_CLOUD_FRACTION: Double = .nan,
     MOP_MIN_LINK_MARGIN_DB: Double = .nan,
     MOP_MIN_SUN_ELEVATION_DEG: Double = .nan,
-    MOP_MAX_OFF_NADIR_DEG: Double = .nan
+    MOP_MAX_OFF_NADIR_DEG: Double = .nan,
+    MOP_MAX_PDOP: Double = .nan
   ) -> Offset {
     let __start = PLNTask.startPLNTask(&fbb)
     PLNTask.add(ID: ID, &fbb)
@@ -331,6 +348,7 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PLNTask.add(MOP_MIN_LINK_MARGIN_DB: MOP_MIN_LINK_MARGIN_DB, &fbb)
     PLNTask.add(MOP_MIN_SUN_ELEVATION_DEG: MOP_MIN_SUN_ELEVATION_DEG, &fbb)
     PLNTask.add(MOP_MAX_OFF_NADIR_DEG: MOP_MAX_OFF_NADIR_DEG, &fbb)
+    PLNTask.add(MOP_MAX_PDOP: MOP_MAX_PDOP, &fbb)
     return PLNTask.endPLNTask(&fbb, start: __start)
   }
 
@@ -353,6 +371,7 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.MOP_MIN_LINK_MARGIN_DB, fieldName: "MOP_MIN_LINK_MARGIN_DB", required: false, type: Double.self)
     try _v.visit(field: VT.MOP_MIN_SUN_ELEVATION_DEG, fieldName: "MOP_MIN_SUN_ELEVATION_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MOP_MAX_OFF_NADIR_DEG, fieldName: "MOP_MAX_OFF_NADIR_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MOP_MAX_PDOP, fieldName: "MOP_MAX_PDOP", required: false, type: Double.self)
     _v.finish()
   }
 }

@@ -59,6 +59,7 @@ import CPS.main_generated
 import CQR.main_generated
 import CRD.main_generated
 import CRM.main_generated
+import CSA.main_generated
 import CSM.main_generated
 import CSO.main_generated
 import CTE.main_generated
@@ -1094,6 +1095,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_SPE = 342
     RecordTypeExtended_SSR = 343
     RecordTypeExtended_TLN = 344
+    RecordTypeExtended_CSA = 345
 
 class Record
 

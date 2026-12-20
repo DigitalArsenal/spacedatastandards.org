@@ -50,3 +50,7 @@ class rflBudgetTerm(object):
     ACHIEVED_DATA_RATE = 34
     # Margin above the threshold of the selected adaptive entry.
     ACM_MARGIN = 35
+    # The jammer's received power over the wanted signal's received power at the receiver, in dB
+    # (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+    # THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+    JAMMER_TO_SIGNAL = 36

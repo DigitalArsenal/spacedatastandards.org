@@ -398,22 +398,81 @@ class SBM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+    /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+    /**
+     * @return double
+     */
+    public function getIMPACTOR_VELOCITY_X_KM_PER_S()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getIMPACTOR_VELOCITY_Y_KM_PER_S()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getIMPACTOR_VELOCITY_Z_KM_PER_S()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+    /**
+     * @return sbyte
+     */
+    public function getIMPACTOR_OBJECT_CLASS()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \sbmObjectClass::UNKNOWN;
+    }
+
+    /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+    /**
+     * @return sbyte
+     */
+    public function getENFORCE_MASS_CONSERVATION()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \sbmMassConservation::UNSPECIFIED;
+    }
+
+    /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+    /**
+     * @return double
+     */
+    public function getEXPLOSION_SCALE_FACTOR()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSBM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(35);
+        $builder->StartObject(41);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SBM
      */
-    public static function createSBM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $EVENT_TYPE, $OBJECT_CLASS, $EPOCH, $TIME_SYSTEM, $REF_FRAME, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $IMPACTOR_OBJECT_NAME, $IMPACTOR_NORAD_CAT_ID, $TARGET_MASS_KG, $TARGET_L_C_M, $IMPACTOR_MASS_KG, $IMPACTOR_L_C_M, $RELATIVE_VELOCITY_M_PER_S, $CATASTROPHIC, $PARENT_POSITION_X_KM, $PARENT_POSITION_Y_KM, $PARENT_POSITION_Z_KM, $PARENT_VELOCITY_X_KM_PER_S, $PARENT_VELOCITY_Y_KM_PER_S, $PARENT_VELOCITY_Z_KM_PER_S, $MIN_LC_M, $SEED, $MODEL_NAME, $MODEL_VERSION, $FRAGMENT_COUNT, $INPUT_MASS_KG, $OUTPUT_MASS_KG, $FRAGMENTS, $ASSUMPTIONS, $COMMENT)
+    public static function createSBM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $EVENT_TYPE, $OBJECT_CLASS, $EPOCH, $TIME_SYSTEM, $REF_FRAME, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $IMPACTOR_OBJECT_NAME, $IMPACTOR_NORAD_CAT_ID, $TARGET_MASS_KG, $TARGET_L_C_M, $IMPACTOR_MASS_KG, $IMPACTOR_L_C_M, $RELATIVE_VELOCITY_M_PER_S, $CATASTROPHIC, $PARENT_POSITION_X_KM, $PARENT_POSITION_Y_KM, $PARENT_POSITION_Z_KM, $PARENT_VELOCITY_X_KM_PER_S, $PARENT_VELOCITY_Y_KM_PER_S, $PARENT_VELOCITY_Z_KM_PER_S, $MIN_LC_M, $SEED, $MODEL_NAME, $MODEL_VERSION, $FRAGMENT_COUNT, $INPUT_MASS_KG, $OUTPUT_MASS_KG, $FRAGMENTS, $ASSUMPTIONS, $COMMENT, $IMPACTOR_VELOCITY_X_KM_PER_S, $IMPACTOR_VELOCITY_Y_KM_PER_S, $IMPACTOR_VELOCITY_Z_KM_PER_S, $IMPACTOR_OBJECT_CLASS, $ENFORCE_MASS_CONSERVATION, $EXPLOSION_SCALE_FACTOR)
     {
-        $builder->startObject(35);
+        $builder->startObject(41);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -449,6 +508,12 @@ class SBM extends Table
         self::addFRAGMENTS($builder, $FRAGMENTS);
         self::addASSUMPTIONS($builder, $ASSUMPTIONS);
         self::addCOMMENT($builder, $COMMENT);
+        self::addIMPACTOR_VELOCITY_X_KM_PER_S($builder, $IMPACTOR_VELOCITY_X_KM_PER_S);
+        self::addIMPACTOR_VELOCITY_Y_KM_PER_S($builder, $IMPACTOR_VELOCITY_Y_KM_PER_S);
+        self::addIMPACTOR_VELOCITY_Z_KM_PER_S($builder, $IMPACTOR_VELOCITY_Z_KM_PER_S);
+        self::addIMPACTOR_OBJECT_CLASS($builder, $IMPACTOR_OBJECT_CLASS);
+        self::addENFORCE_MASS_CONSERVATION($builder, $ENFORCE_MASS_CONSERVATION);
+        self::addEXPLOSION_SCALE_FACTOR($builder, $EXPLOSION_SCALE_FACTOR);
         $o = $builder->endObject();
         return $o;
     }
@@ -849,6 +914,66 @@ class SBM extends Table
     public static function addCOMMENT(FlatBufferBuilder $builder, $COMMENT)
     {
         $builder->addOffsetX(34, $COMMENT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMPACTOR_VELOCITY_X_KM_PER_S(FlatBufferBuilder $builder, $IMPACTOR_VELOCITY_X_KM_PER_S)
+    {
+        $builder->addDoubleX(35, $IMPACTOR_VELOCITY_X_KM_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMPACTOR_VELOCITY_Y_KM_PER_S(FlatBufferBuilder $builder, $IMPACTOR_VELOCITY_Y_KM_PER_S)
+    {
+        $builder->addDoubleX(36, $IMPACTOR_VELOCITY_Y_KM_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMPACTOR_VELOCITY_Z_KM_PER_S(FlatBufferBuilder $builder, $IMPACTOR_VELOCITY_Z_KM_PER_S)
+    {
+        $builder->addDoubleX(37, $IMPACTOR_VELOCITY_Z_KM_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addIMPACTOR_OBJECT_CLASS(FlatBufferBuilder $builder, $IMPACTOR_OBJECT_CLASS)
+    {
+        $builder->addSbyteX(38, $IMPACTOR_OBJECT_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addENFORCE_MASS_CONSERVATION(FlatBufferBuilder $builder, $ENFORCE_MASS_CONSERVATION)
+    {
+        $builder->addSbyteX(39, $ENFORCE_MASS_CONSERVATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXPLOSION_SCALE_FACTOR(FlatBufferBuilder $builder, $EXPLOSION_SCALE_FACTOR)
+    {
+        $builder->addDoubleX(40, $EXPLOSION_SCALE_FACTOR, NAN);
     }
 
     /**

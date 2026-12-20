@@ -100,3 +100,4 @@ class RecordTypeExtended(object):
     SPE = 342
     SSR = 343
     TLN = 344
+    CSA = 345

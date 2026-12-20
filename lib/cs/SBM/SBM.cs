@@ -186,6 +186,17 @@ public struct SBM : IFlatbufferObject
   public ArraySegment<byte>? GetCOMMENTBytes() { return __p.__vector_as_arraysegment(72); }
 #endif
   public byte[] GetCOMMENTArray() { return __p.__vector_as_array<byte>(72); }
+  /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+  /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+  public double IMPACTOR_VELOCITY_X_KM_PER_S { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double IMPACTOR_VELOCITY_Y_KM_PER_S { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double IMPACTOR_VELOCITY_Z_KM_PER_S { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+  public sbmObjectClass IMPACTOR_OBJECT_CLASS { get { int o = __p.__offset(80); return o != 0 ? (sbmObjectClass)__p.bb.GetSbyte(o + __p.bb_pos) : sbmObjectClass.UNKNOWN; } }
+  /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+  public sbmMassConservation ENFORCE_MASS_CONSERVATION { get { int o = __p.__offset(82); return o != 0 ? (sbmMassConservation)__p.bb.GetSbyte(o + __p.bb_pos) : sbmMassConservation.UNSPECIFIED; } }
+  /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+  public double EXPLOSION_SCALE_FACTOR { get { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SBM> CreateSBM(FlatBufferBuilder builder,
       StringOffset MESSAGE_IDOffset = default(StringOffset),
@@ -222,8 +233,18 @@ public struct SBM : IFlatbufferObject
       double OUTPUT_MASS_KG = 0.0,
       VectorOffset FRAGMENTSOffset = default(VectorOffset),
       VectorOffset ASSUMPTIONSOffset = default(VectorOffset),
-      StringOffset COMMENTOffset = default(StringOffset)) {
-    builder.StartTable(35);
+      StringOffset COMMENTOffset = default(StringOffset),
+      double IMPACTOR_VELOCITY_X_KM_PER_S = Double.NaN,
+      double IMPACTOR_VELOCITY_Y_KM_PER_S = Double.NaN,
+      double IMPACTOR_VELOCITY_Z_KM_PER_S = Double.NaN,
+      sbmObjectClass IMPACTOR_OBJECT_CLASS = sbmObjectClass.UNKNOWN,
+      sbmMassConservation ENFORCE_MASS_CONSERVATION = sbmMassConservation.UNSPECIFIED,
+      double EXPLOSION_SCALE_FACTOR = Double.NaN) {
+    builder.StartTable(41);
+    SBM.AddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR);
+    SBM.AddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, IMPACTOR_VELOCITY_Z_KM_PER_S);
+    SBM.AddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, IMPACTOR_VELOCITY_Y_KM_PER_S);
+    SBM.AddIMPACTOR_VELOCITY_X_KM_PER_S(builder, IMPACTOR_VELOCITY_X_KM_PER_S);
     SBM.AddOUTPUT_MASS_KG(builder, OUTPUT_MASS_KG);
     SBM.AddINPUT_MASS_KG(builder, INPUT_MASS_KG);
     SBM.AddMIN_LC_M(builder, MIN_LC_M);
@@ -256,13 +277,15 @@ public struct SBM : IFlatbufferObject
     SBM.AddORIGINATOR(builder, ORIGINATOROffset);
     SBM.AddCREATION_DATE(builder, CREATION_DATEOffset);
     SBM.AddMESSAGE_ID(builder, MESSAGE_IDOffset);
+    SBM.AddENFORCE_MASS_CONSERVATION(builder, ENFORCE_MASS_CONSERVATION);
+    SBM.AddIMPACTOR_OBJECT_CLASS(builder, IMPACTOR_OBJECT_CLASS);
     SBM.AddCATASTROPHIC(builder, CATASTROPHIC);
     SBM.AddOBJECT_CLASS(builder, OBJECT_CLASS);
     SBM.AddEVENT_TYPE(builder, EVENT_TYPE);
     return SBM.EndSBM(builder);
   }
 
-  public static void StartSBM(FlatBufferBuilder builder) { builder.StartTable(35); }
+  public static void StartSBM(FlatBufferBuilder builder) { builder.StartTable(41); }
   public static void AddMESSAGE_ID(FlatBufferBuilder builder, StringOffset MESSAGE_IDOffset) { builder.AddOffset(0, MESSAGE_IDOffset.Value, 0); }
   public static void AddCREATION_DATE(FlatBufferBuilder builder, StringOffset CREATION_DATEOffset) { builder.AddOffset(1, CREATION_DATEOffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -308,6 +331,12 @@ public struct SBM : IFlatbufferObject
   public static VectorOffset CreateASSUMPTIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartASSUMPTIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddCOMMENT(FlatBufferBuilder builder, StringOffset COMMENTOffset) { builder.AddOffset(34, COMMENTOffset.Value, 0); }
+  public static void AddIMPACTOR_VELOCITY_X_KM_PER_S(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_X_KM_PER_S) { builder.AddDouble(35, IMPACTOR_VELOCITY_X_KM_PER_S, Double.NaN); }
+  public static void AddIMPACTOR_VELOCITY_Y_KM_PER_S(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_Y_KM_PER_S) { builder.AddDouble(36, IMPACTOR_VELOCITY_Y_KM_PER_S, Double.NaN); }
+  public static void AddIMPACTOR_VELOCITY_Z_KM_PER_S(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_Z_KM_PER_S) { builder.AddDouble(37, IMPACTOR_VELOCITY_Z_KM_PER_S, Double.NaN); }
+  public static void AddIMPACTOR_OBJECT_CLASS(FlatBufferBuilder builder, sbmObjectClass IMPACTOR_OBJECT_CLASS) { builder.AddSbyte(38, (sbyte)IMPACTOR_OBJECT_CLASS, 0); }
+  public static void AddENFORCE_MASS_CONSERVATION(FlatBufferBuilder builder, sbmMassConservation ENFORCE_MASS_CONSERVATION) { builder.AddSbyte(39, (sbyte)ENFORCE_MASS_CONSERVATION, 0); }
+  public static void AddEXPLOSION_SCALE_FACTOR(FlatBufferBuilder builder, double EXPLOSION_SCALE_FACTOR) { builder.AddDouble(40, EXPLOSION_SCALE_FACTOR, Double.NaN); }
   public static Offset<SBM> EndSBM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SBM>(o);
@@ -357,6 +386,12 @@ public struct SBM : IFlatbufferObject
     _o.ASSUMPTIONS = new List<string>();
     for (var _j = 0; _j < this.ASSUMPTIONSLength; ++_j) {_o.ASSUMPTIONS.Add(this.ASSUMPTIONS(_j));}
     _o.COMMENT = this.COMMENT;
+    _o.IMPACTOR_VELOCITY_X_KM_PER_S = this.IMPACTOR_VELOCITY_X_KM_PER_S;
+    _o.IMPACTOR_VELOCITY_Y_KM_PER_S = this.IMPACTOR_VELOCITY_Y_KM_PER_S;
+    _o.IMPACTOR_VELOCITY_Z_KM_PER_S = this.IMPACTOR_VELOCITY_Z_KM_PER_S;
+    _o.IMPACTOR_OBJECT_CLASS = this.IMPACTOR_OBJECT_CLASS;
+    _o.ENFORCE_MASS_CONSERVATION = this.ENFORCE_MASS_CONSERVATION;
+    _o.EXPLOSION_SCALE_FACTOR = this.EXPLOSION_SCALE_FACTOR;
   }
   public static Offset<SBM> Pack(FlatBufferBuilder builder, SBMT _o) {
     if (_o == null) return default(Offset<SBM>);
@@ -420,7 +455,13 @@ public struct SBM : IFlatbufferObject
       _o.OUTPUT_MASS_KG,
       _FRAGMENTS,
       _ASSUMPTIONS,
-      _COMMENT);
+      _COMMENT,
+      _o.IMPACTOR_VELOCITY_X_KM_PER_S,
+      _o.IMPACTOR_VELOCITY_Y_KM_PER_S,
+      _o.IMPACTOR_VELOCITY_Z_KM_PER_S,
+      _o.IMPACTOR_OBJECT_CLASS,
+      _o.ENFORCE_MASS_CONSERVATION,
+      _o.EXPLOSION_SCALE_FACTOR);
   }
 }
 
@@ -461,6 +502,12 @@ public class SBMT
   public List<sbmFragmentT> FRAGMENTS { get; set; }
   public List<string> ASSUMPTIONS { get; set; }
   public string COMMENT { get; set; }
+  public double IMPACTOR_VELOCITY_X_KM_PER_S { get; set; }
+  public double IMPACTOR_VELOCITY_Y_KM_PER_S { get; set; }
+  public double IMPACTOR_VELOCITY_Z_KM_PER_S { get; set; }
+  public sbmObjectClass IMPACTOR_OBJECT_CLASS { get; set; }
+  public sbmMassConservation ENFORCE_MASS_CONSERVATION { get; set; }
+  public double EXPLOSION_SCALE_FACTOR { get; set; }
 
   public SBMT() {
     this.MESSAGE_ID = null;
@@ -498,6 +545,12 @@ public class SBMT
     this.FRAGMENTS = null;
     this.ASSUMPTIONS = null;
     this.COMMENT = null;
+    this.IMPACTOR_VELOCITY_X_KM_PER_S = Double.NaN;
+    this.IMPACTOR_VELOCITY_Y_KM_PER_S = Double.NaN;
+    this.IMPACTOR_VELOCITY_Z_KM_PER_S = Double.NaN;
+    this.IMPACTOR_OBJECT_CLASS = sbmObjectClass.UNKNOWN;
+    this.ENFORCE_MASS_CONSERVATION = sbmMassConservation.UNSPECIFIED;
+    this.EXPLOSION_SCALE_FACTOR = Double.NaN;
   }
   public static SBMT DeserializeFromBinary(byte[] fbBuffer) {
     return SBM.GetRootAsSBM(new ByteBuffer(fbBuffer)).UnPack();
@@ -550,6 +603,12 @@ static public class SBMVerify
       && verifier.VerifyVectorOfTables(tablePos, 68 /*FRAGMENTS*/, sbmFragmentVerify.Verify, false)
       && verifier.VerifyVectorOfStrings(tablePos, 70 /*ASSUMPTIONS*/, false)
       && verifier.VerifyString(tablePos, 72 /*COMMENT*/, false)
+      && verifier.VerifyField(tablePos, 74 /*IMPACTOR_VELOCITY_X_KM_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*IMPACTOR_VELOCITY_Y_KM_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 78 /*IMPACTOR_VELOCITY_Z_KM_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 80 /*IMPACTOR_OBJECT_CLASS*/, 1 /*sbmObjectClass*/, 1, false)
+      && verifier.VerifyField(tablePos, 82 /*ENFORCE_MASS_CONSERVATION*/, 1 /*sbmMassConservation*/, 1, false)
+      && verifier.VerifyField(tablePos, 84 /*EXPLOSION_SCALE_FACTOR*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

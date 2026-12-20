@@ -87,6 +87,11 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
      * Largest off-nadir angle, in degrees, for an optical access to be usable.
      */
     MOP_MAX_OFF_NADIR_DEG(): number;
+    /**
+     * Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+     * no unit) for the fix to count. NaN: not stated, not applied.
+     */
+    MOP_MAX_PDOP(): number;
     static startPLNTask(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addObjective(builder: flatbuffers.Builder, OBJECTIVEOffset: flatbuffers.Offset): void;
@@ -113,6 +118,7 @@ export declare class PLNTask implements flatbuffers.IUnpackableObject<PLNTaskT> 
     static addMopMinLinkMarginDb(builder: flatbuffers.Builder, MOP_MIN_LINK_MARGIN_DB: number): void;
     static addMopMinSunElevationDeg(builder: flatbuffers.Builder, MOP_MIN_SUN_ELEVATION_DEG: number): void;
     static addMopMaxOffNadirDeg(builder: flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG: number): void;
+    static addMopMaxPdop(builder: flatbuffers.Builder, MOP_MAX_PDOP: number): void;
     static endPLNTask(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PLNTaskT;
     unpackTo(_o: PLNTaskT): void;
@@ -135,7 +141,8 @@ export declare class PLNTaskT implements flatbuffers.IGeneratedObject {
     MOP_MIN_LINK_MARGIN_DB: number;
     MOP_MIN_SUN_ELEVATION_DEG: number;
     MOP_MAX_OFF_NADIR_DEG: number;
-    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null, MOP_MAX_CLOUD_FRACTION?: number, MOP_MIN_LINK_MARGIN_DB?: number, MOP_MIN_SUN_ELEVATION_DEG?: number, MOP_MAX_OFF_NADIR_DEG?: number);
+    MOP_MAX_PDOP: number;
+    constructor(ID?: string | Uint8Array | null, OBJECTIVE?: string | Uint8Array | null, TASK_TEXT?: string | Uint8Array | null, NORAD_CAT_IDS?: (number)[], GROUP_IDS?: (string)[], AREA?: GJNGeometryT | null, MOP_TEXT?: string | Uint8Array | null, MOP_KIND?: plnMeasureKind, MOP_BLOCK_S?: number, MOP_MIN_COUNT?: number, MOP_MASK_DEG?: number, MOP_REQUIRED?: number, MOE_TEXT?: string | Uint8Array | null, MOP_MAX_CLOUD_FRACTION?: number, MOP_MIN_LINK_MARGIN_DB?: number, MOP_MIN_SUN_ELEVATION_DEG?: number, MOP_MAX_OFF_NADIR_DEG?: number, MOP_MAX_PDOP?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PLNTask.d.ts.map

@@ -192,8 +192,17 @@ MOP_MAX_OFF_NADIR_DEG():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+ * no unit) for the fix to count. NaN: not stated, not applied.
+ */
+MOP_MAX_PDOP():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startPLNTask(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(18);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -293,6 +302,10 @@ static addMopMaxOffNadirDeg(builder:flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG:n
   builder.addFieldFloat64(16, MOP_MAX_OFF_NADIR_DEG, NaN);
 }
 
+static addMopMaxPdop(builder:flatbuffers.Builder, MOP_MAX_PDOP:number) {
+  builder.addFieldFloat64(17, MOP_MAX_PDOP, NaN);
+}
+
 static endPLNTask(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -318,7 +331,8 @@ unpack(): PLNTaskT {
     this.MOP_MAX_CLOUD_FRACTION(),
     this.MOP_MIN_LINK_MARGIN_DB(),
     this.MOP_MIN_SUN_ELEVATION_DEG(),
-    this.MOP_MAX_OFF_NADIR_DEG()
+    this.MOP_MAX_OFF_NADIR_DEG(),
+    this.MOP_MAX_PDOP()
   );
 }
 
@@ -341,6 +355,7 @@ unpackTo(_o: PLNTaskT): void {
   _o.MOP_MIN_LINK_MARGIN_DB = this.MOP_MIN_LINK_MARGIN_DB();
   _o.MOP_MIN_SUN_ELEVATION_DEG = this.MOP_MIN_SUN_ELEVATION_DEG();
   _o.MOP_MAX_OFF_NADIR_DEG = this.MOP_MAX_OFF_NADIR_DEG();
+  _o.MOP_MAX_PDOP = this.MOP_MAX_PDOP();
 }
 }
 
@@ -362,7 +377,8 @@ constructor(
   public MOP_MAX_CLOUD_FRACTION: number = NaN,
   public MOP_MIN_LINK_MARGIN_DB: number = NaN,
   public MOP_MIN_SUN_ELEVATION_DEG: number = NaN,
-  public MOP_MAX_OFF_NADIR_DEG: number = NaN
+  public MOP_MAX_OFF_NADIR_DEG: number = NaN,
+  public MOP_MAX_PDOP: number = NaN
 ){}
 
 
@@ -394,6 +410,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PLNTask.addMopMinLinkMarginDb(builder, this.MOP_MIN_LINK_MARGIN_DB);
   PLNTask.addMopMinSunElevationDeg(builder, this.MOP_MIN_SUN_ELEVATION_DEG);
   PLNTask.addMopMaxOffNadirDeg(builder, this.MOP_MAX_OFF_NADIR_DEG);
+  PLNTask.addMopMaxPdop(builder, this.MOP_MAX_PDOP);
 
   return PLNTask.endPLNTask(builder);
 }

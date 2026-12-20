@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { sbmEventType } from './sbmEventType.js';
 import { sbmFragment, sbmFragmentT } from './sbmFragment.js';
+import { sbmMassConservation } from './sbmMassConservation.js';
 import { sbmObjectClass } from './sbmObjectClass.js';
 
 
@@ -373,8 +374,51 @@ COMMENT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+ * NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+ */
+IMPACTOR_VELOCITY_X_KM_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+IMPACTOR_VELOCITY_Y_KM_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+IMPACTOR_VELOCITY_Z_KM_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Impactor object class. COLLISION events only. UNKNOWN: not stated.
+ */
+IMPACTOR_OBJECT_CLASS():sbmObjectClass {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : sbmObjectClass.UNKNOWN;
+}
+
+/**
+ * Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+ */
+ENFORCE_MASS_CONSERVATION():sbmMassConservation {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : sbmMassConservation.UNSPECIFIED;
+}
+
+/**
+ * Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+ */
+EXPLOSION_SCALE_FACTOR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSBM(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(41);
 }
 
 static addMessageId(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset) {
@@ -541,6 +585,30 @@ static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset)
   builder.addFieldOffset(34, COMMENTOffset, 0);
 }
 
+static addImpactorVelocityXKmPerS(builder:flatbuffers.Builder, IMPACTOR_VELOCITY_X_KM_PER_S:number) {
+  builder.addFieldFloat64(35, IMPACTOR_VELOCITY_X_KM_PER_S, NaN);
+}
+
+static addImpactorVelocityYKmPerS(builder:flatbuffers.Builder, IMPACTOR_VELOCITY_Y_KM_PER_S:number) {
+  builder.addFieldFloat64(36, IMPACTOR_VELOCITY_Y_KM_PER_S, NaN);
+}
+
+static addImpactorVelocityZKmPerS(builder:flatbuffers.Builder, IMPACTOR_VELOCITY_Z_KM_PER_S:number) {
+  builder.addFieldFloat64(37, IMPACTOR_VELOCITY_Z_KM_PER_S, NaN);
+}
+
+static addImpactorObjectClass(builder:flatbuffers.Builder, IMPACTOR_OBJECT_CLASS:sbmObjectClass) {
+  builder.addFieldInt8(38, IMPACTOR_OBJECT_CLASS, sbmObjectClass.UNKNOWN);
+}
+
+static addEnforceMassConservation(builder:flatbuffers.Builder, ENFORCE_MASS_CONSERVATION:sbmMassConservation) {
+  builder.addFieldInt8(39, ENFORCE_MASS_CONSERVATION, sbmMassConservation.UNSPECIFIED);
+}
+
+static addExplosionScaleFactor(builder:flatbuffers.Builder, EXPLOSION_SCALE_FACTOR:number) {
+  builder.addFieldFloat64(40, EXPLOSION_SCALE_FACTOR, NaN);
+}
+
 static endSBM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -554,7 +622,7 @@ static finishSizePrefixedSBMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SBM', true);
 }
 
-static createSBM(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset, CREATION_DATEOffset:flatbuffers.Offset, ORIGINATOROffset:flatbuffers.Offset, EVENT_TYPE:sbmEventType, OBJECT_CLASS:sbmObjectClass, EPOCHOffset:flatbuffers.Offset, TIME_SYSTEMOffset:flatbuffers.Offset, REF_FRAMEOffset:flatbuffers.Offset, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, IMPACTOR_OBJECT_NAMEOffset:flatbuffers.Offset, IMPACTOR_NORAD_CAT_ID:number, TARGET_MASS_KG:number, TARGET_L_C_M:number, IMPACTOR_MASS_KG:number, IMPACTOR_L_C_M:number, RELATIVE_VELOCITY_M_PER_S:number, CATASTROPHIC:boolean, PARENT_POSITION_X_KM:number, PARENT_POSITION_Y_KM:number, PARENT_POSITION_Z_KM:number, PARENT_VELOCITY_X_KM_PER_S:number, PARENT_VELOCITY_Y_KM_PER_S:number, PARENT_VELOCITY_Z_KM_PER_S:number, MIN_LC_M:number, SEED:number, MODEL_NAMEOffset:flatbuffers.Offset, MODEL_VERSIONOffset:flatbuffers.Offset, FRAGMENT_COUNT:number, INPUT_MASS_KG:number, OUTPUT_MASS_KG:number, FRAGMENTSOffset:flatbuffers.Offset, ASSUMPTIONSOffset:flatbuffers.Offset, COMMENTOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSBM(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset, CREATION_DATEOffset:flatbuffers.Offset, ORIGINATOROffset:flatbuffers.Offset, EVENT_TYPE:sbmEventType, OBJECT_CLASS:sbmObjectClass, EPOCHOffset:flatbuffers.Offset, TIME_SYSTEMOffset:flatbuffers.Offset, REF_FRAMEOffset:flatbuffers.Offset, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, IMPACTOR_OBJECT_NAMEOffset:flatbuffers.Offset, IMPACTOR_NORAD_CAT_ID:number, TARGET_MASS_KG:number, TARGET_L_C_M:number, IMPACTOR_MASS_KG:number, IMPACTOR_L_C_M:number, RELATIVE_VELOCITY_M_PER_S:number, CATASTROPHIC:boolean, PARENT_POSITION_X_KM:number, PARENT_POSITION_Y_KM:number, PARENT_POSITION_Z_KM:number, PARENT_VELOCITY_X_KM_PER_S:number, PARENT_VELOCITY_Y_KM_PER_S:number, PARENT_VELOCITY_Z_KM_PER_S:number, MIN_LC_M:number, SEED:number, MODEL_NAMEOffset:flatbuffers.Offset, MODEL_VERSIONOffset:flatbuffers.Offset, FRAGMENT_COUNT:number, INPUT_MASS_KG:number, OUTPUT_MASS_KG:number, FRAGMENTSOffset:flatbuffers.Offset, ASSUMPTIONSOffset:flatbuffers.Offset, COMMENTOffset:flatbuffers.Offset, IMPACTOR_VELOCITY_X_KM_PER_S:number, IMPACTOR_VELOCITY_Y_KM_PER_S:number, IMPACTOR_VELOCITY_Z_KM_PER_S:number, IMPACTOR_OBJECT_CLASS:sbmObjectClass, ENFORCE_MASS_CONSERVATION:sbmMassConservation, EXPLOSION_SCALE_FACTOR:number):flatbuffers.Offset {
   SBM.startSBM(builder);
   SBM.addMessageId(builder, MESSAGE_IDOffset);
   SBM.addCreationDate(builder, CREATION_DATEOffset);
@@ -591,6 +659,12 @@ static createSBM(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offse
   SBM.addFragments(builder, FRAGMENTSOffset);
   SBM.addAssumptions(builder, ASSUMPTIONSOffset);
   SBM.addComment(builder, COMMENTOffset);
+  SBM.addImpactorVelocityXKmPerS(builder, IMPACTOR_VELOCITY_X_KM_PER_S);
+  SBM.addImpactorVelocityYKmPerS(builder, IMPACTOR_VELOCITY_Y_KM_PER_S);
+  SBM.addImpactorVelocityZKmPerS(builder, IMPACTOR_VELOCITY_Z_KM_PER_S);
+  SBM.addImpactorObjectClass(builder, IMPACTOR_OBJECT_CLASS);
+  SBM.addEnforceMassConservation(builder, ENFORCE_MASS_CONSERVATION);
+  SBM.addExplosionScaleFactor(builder, EXPLOSION_SCALE_FACTOR);
   return SBM.endSBM(builder);
 }
 
@@ -630,7 +704,13 @@ unpack(): SBMT {
     this.OUTPUT_MASS_KG(),
     this.bb!.createObjList<sbmFragment, sbmFragmentT>(this.FRAGMENTS.bind(this), this.fragmentsLength()),
     this.bb!.createScalarList<string>(this.ASSUMPTIONS.bind(this), this.assumptionsLength()),
-    this.COMMENT()
+    this.COMMENT(),
+    this.IMPACTOR_VELOCITY_X_KM_PER_S(),
+    this.IMPACTOR_VELOCITY_Y_KM_PER_S(),
+    this.IMPACTOR_VELOCITY_Z_KM_PER_S(),
+    this.IMPACTOR_OBJECT_CLASS(),
+    this.ENFORCE_MASS_CONSERVATION(),
+    this.EXPLOSION_SCALE_FACTOR()
   );
 }
 
@@ -671,6 +751,12 @@ unpackTo(_o: SBMT): void {
   _o.FRAGMENTS = this.bb!.createObjList<sbmFragment, sbmFragmentT>(this.FRAGMENTS.bind(this), this.fragmentsLength());
   _o.ASSUMPTIONS = this.bb!.createScalarList<string>(this.ASSUMPTIONS.bind(this), this.assumptionsLength());
   _o.COMMENT = this.COMMENT();
+  _o.IMPACTOR_VELOCITY_X_KM_PER_S = this.IMPACTOR_VELOCITY_X_KM_PER_S();
+  _o.IMPACTOR_VELOCITY_Y_KM_PER_S = this.IMPACTOR_VELOCITY_Y_KM_PER_S();
+  _o.IMPACTOR_VELOCITY_Z_KM_PER_S = this.IMPACTOR_VELOCITY_Z_KM_PER_S();
+  _o.IMPACTOR_OBJECT_CLASS = this.IMPACTOR_OBJECT_CLASS();
+  _o.ENFORCE_MASS_CONSERVATION = this.ENFORCE_MASS_CONSERVATION();
+  _o.EXPLOSION_SCALE_FACTOR = this.EXPLOSION_SCALE_FACTOR();
 }
 }
 
@@ -710,7 +796,13 @@ constructor(
   public OUTPUT_MASS_KG: number = 0.0,
   public FRAGMENTS: (sbmFragmentT)[] = [],
   public ASSUMPTIONS: (string)[] = [],
-  public COMMENT: string|Uint8Array|null = null
+  public COMMENT: string|Uint8Array|null = null,
+  public IMPACTOR_VELOCITY_X_KM_PER_S: number = NaN,
+  public IMPACTOR_VELOCITY_Y_KM_PER_S: number = NaN,
+  public IMPACTOR_VELOCITY_Z_KM_PER_S: number = NaN,
+  public IMPACTOR_OBJECT_CLASS: sbmObjectClass = sbmObjectClass.UNKNOWN,
+  public ENFORCE_MASS_CONSERVATION: sbmMassConservation = sbmMassConservation.UNSPECIFIED,
+  public EXPLOSION_SCALE_FACTOR: number = NaN
 ){}
 
 
@@ -765,7 +857,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.OUTPUT_MASS_KG,
     FRAGMENTS,
     ASSUMPTIONS,
-    COMMENT
+    COMMENT,
+    this.IMPACTOR_VELOCITY_X_KM_PER_S,
+    this.IMPACTOR_VELOCITY_Y_KM_PER_S,
+    this.IMPACTOR_VELOCITY_Z_KM_PER_S,
+    this.IMPACTOR_OBJECT_CLASS,
+    this.ENFORCE_MASS_CONSERVATION,
+    this.EXPLOSION_SCALE_FACTOR
   );
 }
 }

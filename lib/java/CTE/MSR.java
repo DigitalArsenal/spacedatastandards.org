@@ -148,6 +148,37 @@ public final class MSR extends com.google.flatbuffers.Table {
    * LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
    */
   public long RANK() { int o = __offset(50); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+   * row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+   * part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+   * any sampled point and time in the block when at least four members were in view; each MEAN is the
+   * time-weighted mean of the worst sampled point's value over the times in the block when every
+   * sampled point had at least four.
+   */
+  public int MIN_IN_VIEW() { int o = __offset(52); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  public double GDOP_MAX() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double PDOP_MAX() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double HDOP_MAX() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double VDOP_MAX() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double GDOP_MEAN() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double PDOP_MEAN() { int o = __offset(64); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double HDOP_MEAN() { int o = __offset(66); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double VDOP_MEAN() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+   */
+  public double NO_FIX_S() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+   * block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+   * no jammer.
+   */
+  public byte AREA_PART() { int o = __offset(72); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Sampled points in the part the row covers. -1: not stated.
+   */
+  public int POINT_COUNT() { int o = __offset(74); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
 
   public static int createMSR(FlatBufferBuilder builder,
       int PLAN_IDOffset,
@@ -172,14 +203,37 @@ public final class MSR extends com.google.flatbuffers.Table {
       int BASELINE_VARIANT_IDOffset,
       double VALUE_DELTA,
       double LONGEST_GAP_DELTA_S,
-      long RANK) {
-    builder.startTable(24);
+      long RANK,
+      int MIN_IN_VIEW,
+      double GDOP_MAX,
+      double PDOP_MAX,
+      double HDOP_MAX,
+      double VDOP_MAX,
+      double GDOP_MEAN,
+      double PDOP_MEAN,
+      double HDOP_MEAN,
+      double VDOP_MEAN,
+      double NO_FIX_S,
+      byte AREA_PART,
+      int POINT_COUNT) {
+    builder.startTable(36);
+    MSR.addNoFixS(builder, NO_FIX_S);
+    MSR.addVdopMean(builder, VDOP_MEAN);
+    MSR.addHdopMean(builder, HDOP_MEAN);
+    MSR.addPdopMean(builder, PDOP_MEAN);
+    MSR.addGdopMean(builder, GDOP_MEAN);
+    MSR.addVdopMax(builder, VDOP_MAX);
+    MSR.addHdopMax(builder, HDOP_MAX);
+    MSR.addPdopMax(builder, PDOP_MAX);
+    MSR.addGdopMax(builder, GDOP_MAX);
     MSR.addLongestGapDeltaS(builder, LONGEST_GAP_DELTA_S);
     MSR.addValueDelta(builder, VALUE_DELTA);
     MSR.addGridSpacingKm(builder, GRID_SPACING_KM);
     MSR.addStepS(builder, STEP_S);
     MSR.addLongestGapS(builder, LONGEST_GAP_S);
     MSR.addValue(builder, VALUE);
+    MSR.addPointCount(builder, POINT_COUNT);
+    MSR.addMinInView(builder, MIN_IN_VIEW);
     MSR.addRank(builder, RANK);
     MSR.addBaselineVariantId(builder, BASELINE_VARIANT_IDOffset);
     MSR.addProviders(builder, PROVIDERSOffset);
@@ -194,13 +248,14 @@ public final class MSR extends com.google.flatbuffers.Table {
     MSR.addVariantId(builder, VARIANT_IDOffset);
     MSR.addTaskId(builder, TASK_IDOffset);
     MSR.addPlanId(builder, PLAN_IDOffset);
+    MSR.addAreaPart(builder, AREA_PART);
     MSR.addWeatherSource(builder, WEATHER_SOURCE);
     MSR.addPropagator(builder, PROPAGATOR);
     MSR.addBasis(builder, BASIS);
     return MSR.endMSR(builder);
   }
 
-  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startMSR(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addPlanId(FlatBufferBuilder builder, int PLAN_IDOffset) { builder.addOffset(0, PLAN_IDOffset, 0); }
   public static void addTaskId(FlatBufferBuilder builder, int TASK_IDOffset) { builder.addOffset(1, TASK_IDOffset, 0); }
   public static void addVariantId(FlatBufferBuilder builder, int VARIANT_IDOffset) { builder.addOffset(2, VARIANT_IDOffset, 0); }
@@ -230,6 +285,18 @@ public final class MSR extends com.google.flatbuffers.Table {
   public static void addValueDelta(FlatBufferBuilder builder, double VALUE_DELTA) { builder.addDouble(21, VALUE_DELTA, Double.NaN); }
   public static void addLongestGapDeltaS(FlatBufferBuilder builder, double LONGEST_GAP_DELTA_S) { builder.addDouble(22, LONGEST_GAP_DELTA_S, Double.NaN); }
   public static void addRank(FlatBufferBuilder builder, long RANK) { builder.addInt(23, (int) RANK, (int) 0L); }
+  public static void addMinInView(FlatBufferBuilder builder, int MIN_IN_VIEW) { builder.addInt(24, MIN_IN_VIEW, -1); }
+  public static void addGdopMax(FlatBufferBuilder builder, double GDOP_MAX) { builder.addDouble(25, GDOP_MAX, Double.NaN); }
+  public static void addPdopMax(FlatBufferBuilder builder, double PDOP_MAX) { builder.addDouble(26, PDOP_MAX, Double.NaN); }
+  public static void addHdopMax(FlatBufferBuilder builder, double HDOP_MAX) { builder.addDouble(27, HDOP_MAX, Double.NaN); }
+  public static void addVdopMax(FlatBufferBuilder builder, double VDOP_MAX) { builder.addDouble(28, VDOP_MAX, Double.NaN); }
+  public static void addGdopMean(FlatBufferBuilder builder, double GDOP_MEAN) { builder.addDouble(29, GDOP_MEAN, Double.NaN); }
+  public static void addPdopMean(FlatBufferBuilder builder, double PDOP_MEAN) { builder.addDouble(30, PDOP_MEAN, Double.NaN); }
+  public static void addHdopMean(FlatBufferBuilder builder, double HDOP_MEAN) { builder.addDouble(31, HDOP_MEAN, Double.NaN); }
+  public static void addVdopMean(FlatBufferBuilder builder, double VDOP_MEAN) { builder.addDouble(32, VDOP_MEAN, Double.NaN); }
+  public static void addNoFixS(FlatBufferBuilder builder, double NO_FIX_S) { builder.addDouble(33, NO_FIX_S, Double.NaN); }
+  public static void addAreaPart(FlatBufferBuilder builder, byte AREA_PART) { builder.addByte(34, AREA_PART, 0); }
+  public static void addPointCount(FlatBufferBuilder builder, int POINT_COUNT) { builder.addInt(35, POINT_COUNT, -1); }
   public static int endMSR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PLAN_ID

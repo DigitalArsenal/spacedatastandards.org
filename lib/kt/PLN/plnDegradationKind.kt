@@ -24,7 +24,10 @@ class plnDegradationKind private constructor() {
          */
         const val REMOVE_LINK: Byte = 3
         /**
-         * A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+         * A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+         * measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+         * $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+         * $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
          */
         const val ADD_JAMMER: Byte = 4
         /**

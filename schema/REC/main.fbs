@@ -1,5 +1,5 @@
-// Hash: e610e83107ad24dc0cdd4f7926d439e4c5cc493fd6a4d68d9f3964315a3251d6
-// Version: 1.44.114
+// Hash: 78f4bd6f9d930c17c99583d509498dd1f8331a8cc83f9524ccf2db145b4d9899
+// Version: 1.44.115
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -60,6 +60,7 @@ include "../CPS/main.fbs";
 include "../CQR/main.fbs";
 include "../CRD/main.fbs";
 include "../CRM/main.fbs";
+include "../CSA/main.fbs";
 include "../CSM/main.fbs";
 include "../CSO/main.fbs";
 include "../CTE/main.fbs";
@@ -524,7 +525,8 @@ enum RecordTypeExtended : ushort {
   CTE = 341,
   SPE = 342,
   SSR = 343,
-  TLN = 344
+  TLN = 344,
+  CSA = 345
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

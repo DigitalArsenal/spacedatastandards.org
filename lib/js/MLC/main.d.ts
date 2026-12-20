@@ -2,6 +2,7 @@ export * from './MLC.js';
 export * from './MLCFigure.js';
 export * from './mlcFigureKind.js';
 export * from './MSR.js';
+export * from './msrAreaPart.js';
 export * from './msrBasis.js';
 export * from './MSRProvider.js';
 export * from './msrWeatherSource.js';

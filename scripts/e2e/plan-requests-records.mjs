@@ -25,6 +25,7 @@ const schemaRoot = path.join(root, 'schema');
 const PRIOR = '7e1094360'; // 1.356.0, the last release before these standards
 const WIDE = { CTE: 341, SPE: 342, SSR: 343, TLN: 344 };
 const added = Object.keys(WIDE);
+const LATER = ['REC', 'SPC', 'PLN', 'MSR', 'RFL', 'SBM', 'CSA']; // changed or added by releases after 1.357.0 (stack #3276, #3298, #3299)
 const NEEDS = { SSR: ['GJN', 'PLN', 'XRC'], SPE: ['XRC'], CTE: ['XRC', 'MSR', 'TMX'], TLN: ['XRC'] };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-plan-requests-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
@@ -49,9 +50,9 @@ try {
   run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/REC | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const dirs = fs.readdirSync(schemaRoot).sort();
-  assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), ...added].sort(), 'only CTE, SPE, SSR and TLN are added since 1.356.0');
+  assert.deepEqual(dirs.filter((d) => !fs.existsSync(path.join(prior, 'schema', d)) && !LATER.includes(d)).sort(), [...added].sort(), 'only CTE, SPE, SSR and TLN are added since 1.356.0 (later releases add more)');
   let unchanged = 0;
-  for (const dir of dirs.filter((d) => !added.includes(d) && d !== 'REC')) {
+  for (const dir of dirs.filter((d) => !added.includes(d) && !LATER.includes(d) && fs.existsSync(path.join(prior, 'schema', d)))) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
@@ -59,7 +60,7 @@ try {
   const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
   assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
   assert.deepEqual(wide(recNow).slice(0, wide(recWas).length), wide(recWas), 'released wide ordinals untouched');
-  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['CTE=341', 'SPE=342', 'SSR=343', 'TLN=344'], 'only the four appended, in order');
+  assert.deepEqual(wide(recNow).slice(wide(recWas).length, wide(recWas).length + 4), ['CTE=341', 'SPE=342', 'SSR=343', 'TLN=344'], 'the four appended, in order, first after 1.356.0');
   const ordinals = JSON.parse(fs.readFileSync(path.join(schemaRoot, 'REC/RECORDTYPE_ORDINALS.json'), 'utf8')).extended_ordinals;
   for (const [code, n] of Object.entries(WIDE)) assert.equal(ordinals[code], n, `the ordinal contract records ${code}`);
 

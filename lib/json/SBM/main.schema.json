@@ -13,6 +13,10 @@
       "type" : "string",
       "enum": ["UNKNOWN", "TARGET", "IMPACTOR"]
     },
+    "sbmMassConservation" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OFF", "ON"]
+    },
     "sbmFragment" : {
       "type" : "object",
       "description" : "One debris fragment produced by a breakup event.\n\nVector components are expressed in the parent SBM.REF_FRAME axes.\nPosition and velocity are the fragment's state at SBM.EPOCH, i.e. the\nparent state plus the ejection delta-V, before any propagation.",
@@ -223,6 +227,28 @@
         "COMMENT" : {
                 "type" : "string",
                 "description" : "Additional comments."
+              },
+        "IMPACTOR_VELOCITY_X_KM_PER_S" : {
+                "type" : "number",
+                "description" : "Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.\nNaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS."
+              },
+        "IMPACTOR_VELOCITY_Y_KM_PER_S" : {
+                "type" : "number"
+              },
+        "IMPACTOR_VELOCITY_Z_KM_PER_S" : {
+                "type" : "number"
+              },
+        "IMPACTOR_OBJECT_CLASS" : {
+                "$ref" : "#/definitions/sbmObjectClass",
+                "description" : "Impactor object class. COLLISION events only. UNKNOWN: not stated."
+              },
+        "ENFORCE_MASS_CONSERVATION" : {
+                "$ref" : "#/definitions/sbmMassConservation",
+                "description" : "Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated."
+              },
+        "EXPLOSION_SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value."
               }
       },
       "additionalProperties" : false

@@ -114,6 +114,11 @@ public final class PLNTask extends com.google.flatbuffers.Table {
    * Largest off-nadir angle, in degrees, for an optical access to be usable.
    */
   public double MOP_MAX_OFF_NADIR_DEG() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+   * no unit) for the fix to count. NaN: not stated, not applied.
+   */
+  public double MOP_MAX_PDOP() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPLNTask(FlatBufferBuilder builder,
       int IDOffset,
@@ -132,8 +137,10 @@ public final class PLNTask extends com.google.flatbuffers.Table {
       double MOP_MAX_CLOUD_FRACTION,
       double MOP_MIN_LINK_MARGIN_DB,
       double MOP_MIN_SUN_ELEVATION_DEG,
-      double MOP_MAX_OFF_NADIR_DEG) {
-    builder.startTable(17);
+      double MOP_MAX_OFF_NADIR_DEG,
+      double MOP_MAX_PDOP) {
+    builder.startTable(18);
+    PLNTask.addMopMaxPdop(builder, MOP_MAX_PDOP);
     PLNTask.addMopMaxOffNadirDeg(builder, MOP_MAX_OFF_NADIR_DEG);
     PLNTask.addMopMinSunElevationDeg(builder, MOP_MIN_SUN_ELEVATION_DEG);
     PLNTask.addMopMinLinkMarginDb(builder, MOP_MIN_LINK_MARGIN_DB);
@@ -154,7 +161,7 @@ public final class PLNTask extends com.google.flatbuffers.Table {
     return PLNTask.endPLNTask(builder);
   }
 
-  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addObjective(FlatBufferBuilder builder, int OBJECTIVEOffset) { builder.addOffset(1, OBJECTIVEOffset, 0); }
   public static void addTaskText(FlatBufferBuilder builder, int TASK_TEXTOffset) { builder.addOffset(2, TASK_TEXTOffset, 0); }
@@ -176,6 +183,7 @@ public final class PLNTask extends com.google.flatbuffers.Table {
   public static void addMopMinLinkMarginDb(FlatBufferBuilder builder, double MOP_MIN_LINK_MARGIN_DB) { builder.addDouble(14, MOP_MIN_LINK_MARGIN_DB, Double.NaN); }
   public static void addMopMinSunElevationDeg(FlatBufferBuilder builder, double MOP_MIN_SUN_ELEVATION_DEG) { builder.addDouble(15, MOP_MIN_SUN_ELEVATION_DEG, Double.NaN); }
   public static void addMopMaxOffNadirDeg(FlatBufferBuilder builder, double MOP_MAX_OFF_NADIR_DEG) { builder.addDouble(16, MOP_MAX_OFF_NADIR_DEG, Double.NaN); }
+  public static void addMopMaxPdop(FlatBufferBuilder builder, double MOP_MAX_PDOP) { builder.addDouble(17, MOP_MAX_PDOP, Double.NaN); }
   public static int endPLNTask(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

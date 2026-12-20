@@ -36,7 +36,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const schemaRoot = path.join(root, 'schema');
 const RELEASE = '40ce5bb62c3'; // 1.350.0, the last release before these standards
 const PRIOR = '09ec2f0a4'; // 1.355.0, the last release before the weather, comparison and $MLC additions (DigitalArsenal/spacedatanetwork-stack#3258, #3259, #3260)
-const REQUEST_RECORDS = ['CTE', 'SPE', 'SSR', 'TLN']; // added later, in 1.357.0 (DigitalArsenal/spacedatanetwork-stack#3196, #3197); scripts/e2e/plan-requests-records.mjs checks them
+const REQUEST_RECORDS = ['CTE', 'SPE', 'SSR', 'TLN', 'CSA']; // added later, in 1.357.0 (DigitalArsenal/spacedatanetwork-stack#3196, #3197); scripts/e2e/plan-requests-records.mjs checks them
 const WIDE = { MSR: 338, PLN: 339, MLC: 340 };
 const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'], MLC: ['MSR', 'XRC'] };
 const NEEDS = { MLC: ['MSR', 'TMX', 'XRC'] }; // includes flatc needs to read a record, transitively
@@ -65,13 +65,13 @@ try {
   run('sh', ['-c', `git -C "${root}" archive ${RELEASE} lib/js/BUS lib/js/REC | tar -x -C "${before}"`]);
   const prior = path.join(tmp, 'prior');
   fs.mkdirSync(prior);
-  run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/MSR | tar -x -C "${prior}"`]);
+  run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/MSR lib/js/PLN lib/js/CVP | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const added = ['MLC', 'MSR', 'PLN'];
   const dirs = fs.readdirSync(schemaRoot).filter((d) => !REQUEST_RECORDS.includes(d)).sort();
   assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'MLC'].sort(), 'only $MLC is added since 1.355.0');
   let unchanged = 0;
-  for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC'].includes(d))) {
+  for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC', 'SPC', 'SBM', 'RFL'].includes(d))) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
@@ -97,20 +97,26 @@ try {
   };
   const msrWas = declaredOf(path.join(prior, 'schema/MSR/main.fbs'), 'MSR'), msrNow = declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSR');
   assert.deepEqual(msrNow, [...msrWas, { name: 'WEATHER_SOURCE', type: 'msrWeatherSource', def: 'UNSPECIFIED', attrs: '' }, { name: 'BASELINE_VARIANT_ID', type: 'string', def: null, attrs: '' },
-    { name: 'VALUE_DELTA', type: 'double', def: 'nan', attrs: '' }, { name: 'LONGEST_GAP_DELTA_S', type: 'double', def: 'nan', attrs: '' }, { name: 'RANK', type: 'uint', def: null, attrs: '' }],
-    '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended last');
+    { name: 'VALUE_DELTA', type: 'double', def: 'nan', attrs: '' }, { name: 'LONGEST_GAP_DELTA_S', type: 'double', def: 'nan', attrs: '' }, { name: 'RANK', type: 'uint', def: null, attrs: '' },
+    { name: 'MIN_IN_VIEW', type: 'int', def: '-1', attrs: '' }, ...['GDOP_MAX', 'PDOP_MAX', 'HDOP_MAX', 'VDOP_MAX', 'GDOP_MEAN', 'PDOP_MEAN', 'HDOP_MEAN', 'VDOP_MEAN', 'NO_FIX_S'].map((name) => ({ name, type: 'double', def: 'nan', attrs: '' })),
+    { name: 'AREA_PART', type: 'msrAreaPart', def: 'UNSPECIFIED', attrs: '' }, { name: 'POINT_COUNT', type: 'int', def: '-1', attrs: '' }],
+    '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended, then the DOP figures and AREA_PART, POINT_COUNT last (#3298)');
   assert.deepEqual(msrNow.find((f) => f.name === 'PROVIDER_NORAD_CAT_IDS'), { name: 'PROVIDER_NORAD_CAT_IDS', type: '[uint]', def: null, attrs: 'deprecated' }, 'the retired slot keeps its type');
   const appended = (file, table, extra) => {
     const was = declaredOf(path.join(prior, 'schema', file), table), now = declaredOf(path.join(schemaRoot, file), table);
     assert.deepEqual(now.slice(0, was.length), was, `${table}: every released slot unchanged`);
     assert.deepEqual(now.slice(was.length).map((f) => f.name), extra, `${table}: only ${extra.join(', ')} appended, last`);
   };
-  appended('PLN/main.fbs', 'PLNTask', ['MOP_MAX_CLOUD_FRACTION', 'MOP_MIN_LINK_MARGIN_DB', 'MOP_MIN_SUN_ELEVATION_DEG', 'MOP_MAX_OFF_NADIR_DEG']);
+  appended('PLN/main.fbs', 'PLNTask', ['MOP_MAX_CLOUD_FRACTION', 'MOP_MIN_LINK_MARGIN_DB', 'MOP_MIN_SUN_ELEVATION_DEG', 'MOP_MAX_OFF_NADIR_DEG', 'MOP_MAX_PDOP']);
   appended('ACW/main.fbs', 'ACWAccessWindow', ['CLOUD_FRACTION', 'USABLE', 'UNUSABLE_REASONS']);
   appended('ACW/main.fbs', 'ACWResult', ['WEATHER']);
   const kindsWas = parseIdl(path.join(prior, 'schema'), 'PLN').enums.get('plnMeasureKind').members, kindsNow = parseIdl(schemaRoot, 'PLN').enums.get('plnMeasureKind').members;
   assert.deepEqual(kindsNow.slice(0, kindsWas.length), kindsWas, 'plnMeasureKind: released values untouched');
-  assert.deepEqual(kindsNow.slice(kindsWas.length), [{ name: 'PERCENT_USABLE_ACCESS_TIME', value: 2 }, { name: 'PERCENT_PATH_AVAILABILITY', value: 3 }], 'plnMeasureKind: two kinds appended');
+  assert.deepEqual(kindsNow.slice(kindsWas.length), [{ name: 'PERCENT_USABLE_ACCESS_TIME', value: 2 }, { name: 'PERCENT_PATH_AVAILABILITY', value: 3 }, { name: 'PERCENT_TIME_DOP_UNDER_LIMIT', value: 4 }], 'plnMeasureKind: three kinds appended');
+  const termsWas = parseIdl(path.join(prior, 'schema'), 'RFL').enums.get('rflBudgetTerm').members, termsNow = parseIdl(schemaRoot, 'RFL').enums.get('rflBudgetTerm').members;
+  assert.deepEqual(termsNow.slice(0, termsWas.length), termsWas, 'rflBudgetTerm: released values untouched');
+  assert.deepEqual(termsNow.slice(termsWas.length).map((m) => m.name), ['JAMMER_TO_SIGNAL'], 'rflBudgetTerm: JAMMER_TO_SIGNAL appended last');
+  assert.deepEqual(parseIdl(schemaRoot, 'MSR').enums.get('msrAreaPart').members, [{ name: 'UNSPECIFIED', value: 0 }, { name: 'INSIDE_DENIAL', value: 1 }, { name: 'OUTSIDE_DENIAL', value: 2 }], 'msrAreaPart');
   assert.deepEqual(declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSRProvider'), [
     { name: 'ID', type: 'string', def: null, attrs: 'required' }, { name: 'NORAD_CAT_ID', type: 'uint', def: null, attrs: '' }, { name: 'SHARE', type: 'double', def: 'nan', attrs: '' },
   ], 'MSRProvider: ID (required), NORAD_CAT_ID, SHARE (unknown is NaN)');
@@ -275,6 +281,40 @@ try {
   const plnBack = wire('PLN', [['plan', plan], ['populated', populatedOf('PLN')]]);
   const msrBack = wire('MSR', [...results, ['populated', populatedOf('MSR')]]);
   assert.equal(Buffer.compare(plnBack.plan.js, planBytes), 0, 'the plan bytes are the ones the results cite');
+
+  // DOP under a jammer (stack #3298): a task of the new kind, the jammer's $CVP named by an ADD_JAMMER degradation, and three rows of
+  // one block: unpartitioned, inside the denial area and outside it. J/S is the metric of the interference zone.
+  const Cv = await import(pathToFileURL(path.join(root, 'lib/js/CVP/main.js')));
+  const zone = T(Cv.CVPT, { COVERAGE_ID: 'gps-jammer-zone', VERTEX_LONGITUDE_DEG: [124, 125, 125], VERTEX_LATITUDE_DEG: [18, 18, 19], RING_OFFSETS: [0], RING_POLYGON_INDEXES: [0], RING_ROLES: [Cv.cvpRingRole.OUTER], CONTRIBUTING_EMITTERS: [T(Cv.CVPEmitterRefT, { EMITTER_ID: 'jammer-1' })], PROVENANCE: T(Cv.CVPProvenanceT, { SOURCE: 'notional' }), GEOMETRY_KIND: Cv.cvpGeometryKind.INTERFERENCE_ZONE, METRIC: Cv.rflBudgetTerm.JAMMER_TO_SIGNAL, METRIC_UNITS: 'dB',
+    THRESHOLD_VALUE: 10, THRESHOLD_UNITS: 'dB', THRESHOLD_COMPARISON: Cv.rflComparison.GREATER_THAN_OR_EQUAL });
+  const zoneBytes = (() => { const bb = new fb.Builder(1024); Cv.CVP.finishCVPBuffer(bb, zone.pack(bb)); return Buffer.from(bb.asUint8Array()); })();
+  const zoneBack = Cv.CVP.getRootAsCVP(new fb.ByteBuffer(new Uint8Array(zoneBytes))).unpack();
+  assert.deepEqual([zoneBack.METRIC, zoneBack.METRIC_UNITS, zoneBack.THRESHOLD_VALUE, zoneBack.THRESHOLD_COMPARISON], [Cv.rflBudgetTerm.JAMMER_TO_SIGNAL, 'dB', 10, Cv.rflComparison.GREATER_THAN_OR_EQUAL], 'a $CVP states its metric as J/S in dB');
+  const dopPlan = T(P.PLNT, { ID: 'dop-watch', NAME: 'DOP WATCH', NOTIONAL: true, OBJECTIVE: 'GPS precision over a notional area under a jammer', START_TIME: hours(0), STOP_TIME: hours(24),
+    TASKS: [task({ ID: 'pnt-dop', TASK_TEXT: 'Keep a GPS fix of PDOP 6 or better', GROUP_IDS: ['GPS-OPS'], MOP_KIND: P.plnMeasureKind.PERCENT_TIME_DOP_UNDER_LIMIT, MOP_MIN_COUNT: 4, MOP_REQUIRED: 95, MOP_MAX_PDOP: 6,
+      MOP_TEXT: 'Percent of each 24 hours with at least four GPS satellites above 10 degrees and PDOP at most 6' })],
+    DEGRADATIONS: [T(P.PLNDegradationT, { ID: 'jam', NAME: 'GPS jammer', KIND: P.plnDegradationKind.ADD_JAMMER, RECORD_STANDARD: 'CVP', RECORD_CID: cidOf(zoneBytes) })] });
+  const dopRow = (o) => T(R.MSRT, { PLAN_ID: 'dop-watch', TASK_ID: 'pnt-dop', ...block(1), ...computed, METHOD_ID: 'percent_time_dop_under_limit', ...o });
+  const dopRows = [
+    ['d0', dopRow({ VALUE: 99, LONGEST_GAP_S: 600, MIN_IN_VIEW: 7, GDOP_MAX: 3.1, PDOP_MAX: 2.8, HDOP_MAX: 1.6, VDOP_MAX: 2.3, GDOP_MEAN: 2.2, PDOP_MEAN: 1.9, HDOP_MEAN: 1.1, VDOP_MEAN: 1.5, NO_FIX_S: 0, POINT_COUNT: 120 })],
+    ['d1', dopRow({ DEGRADATION_IDS: ['jam'], AREA_PART: R.msrAreaPart.INSIDE_DENIAL, VALUE: 0, LONGEST_GAP_S: 86400, MIN_IN_VIEW: 0, NO_FIX_S: 86400, POINT_COUNT: 18 })],
+    ['d2', dopRow({ DEGRADATION_IDS: ['jam'], AREA_PART: R.msrAreaPart.OUTSIDE_DENIAL, VALUE: 98.5, LONGEST_GAP_S: 900, MIN_IN_VIEW: 6, PDOP_MAX: 3.4, PDOP_MEAN: 2.0, POINT_COUNT: 102,
+      BASELINE_VARIANT_ID: '', VALUE_DELTA: -0.5, LONGEST_GAP_DELTA_S: 300, RANK: 1 })],
+  ];
+  const dopPlanBack = wire('PLN', [['dopplan', dopPlan]]);
+  const dopBack = wire('MSR', dopRows);
+  for (const l of ['first', 'cpp', 'go']) {
+    const pl = dopPlanBack.dopplan[l];
+    assert.deepEqual([pl.TASKS[0].MOP_KIND, pl.TASKS[0].MOP_MAX_PDOP, pl.TASKS[0].MOP_MIN_COUNT, pl.DEGRADATIONS[0].KIND, pl.DEGRADATIONS[0].RECORD_STANDARD, pl.DEGRADATIONS[0].RECORD_CID],
+      [P.plnMeasureKind.PERCENT_TIME_DOP_UNDER_LIMIT, 6, 4, P.plnDegradationKind.ADD_JAMMER, 'CVP', cidOf(zoneBytes)], `${l}: the DOP task and the jammer's $CVP reference`);
+    assert.deepEqual([dopBack.d1[l].AREA_PART, dopBack.d2[l].AREA_PART, dopBack.d0[l].AREA_PART], [R.msrAreaPart.INSIDE_DENIAL, R.msrAreaPart.OUTSIDE_DENIAL, R.msrAreaPart.UNSPECIFIED], `${l}: area parts`);
+    assert.deepEqual([dopBack.d0[l].PDOP_MAX, dopBack.d0[l].VDOP_MEAN, dopBack.d0[l].MIN_IN_VIEW, dopBack.d0[l].NO_FIX_S, dopBack.d0[l].POINT_COUNT], [2.8, 1.5, 7, 0, 120], `${l}: DOP figures; an explicit 0 is data`);
+    assert.ok(Number.isNaN(dopBack.d1[l].PDOP_MAX) && Number.isNaN(dopBack.d1[l].GDOP_MEAN), `${l}: a figure not stated reads NaN, never zero`);
+  }
+  const plain1 = decode('MSR', encode('MSR', T(R.MSRT, { PLAN_ID: 'p', TASK_ID: 't' })));
+  assert.deepEqual([plain1.MIN_IN_VIEW, plain1.POINT_COUNT, plain1.AREA_PART], [-1, -1, R.msrAreaPart.UNSPECIFIED], 'a row that states no DOP reads -1, -1 and unpartitioned');
+  assert.ok([plain1.GDOP_MAX, plain1.PDOP_MEAN, plain1.NO_FIX_S].every(Number.isNaN), 'and no DOP figure');
+  assert.ok(dopRows.every(([, r]) => r.INPUTS.length > 0), 'every row cites its inputs');
 
   // What the records say, read from the Go leg: the plan's shape, and every reference resolves.
   const got = plnBack.plan.go;

@@ -47,6 +47,24 @@ public enum msrWeatherSource: Int8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
+///  Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+public enum msrAreaPart: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not partitioned: the row covers the task's whole AREA, as every row written before this enum
+  ///  does and every row of a task with no jammer. There is no separate WHOLE value.
+  case unspecified = 0
+  ///  Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations.
+  case insideDenial = 1
+  ///  Only the sampled points of AREA outside it.
+  case outsideDenial = 2
+
+  public static var max: msrAreaPart { return .outsideDenial }
+  public static var min: msrAreaPart { return .unspecified }
+}
+
+
 ///  One member of the task's set that counted toward the condition in the block.
 public struct MSRProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -137,6 +155,18 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let VALUE_DELTA: VOffset = 46
     static let LONGEST_GAP_DELTA_S: VOffset = 48
     static let RANK: VOffset = 50
+    static let MIN_IN_VIEW: VOffset = 52
+    static let GDOP_MAX: VOffset = 54
+    static let PDOP_MAX: VOffset = 56
+    static let HDOP_MAX: VOffset = 58
+    static let VDOP_MAX: VOffset = 60
+    static let GDOP_MEAN: VOffset = 62
+    static let PDOP_MEAN: VOffset = 64
+    static let HDOP_MEAN: VOffset = 66
+    static let VDOP_MEAN: VOffset = 68
+    static let NO_FIX_S: VOffset = 70
+    static let AREA_PART: VOffset = 72
+    static let POINT_COUNT: VOffset = 74
   }
 
   ///  $PLN.ID of the plan.
@@ -200,7 +230,30 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  1 is best among the variants compared for this task and block: higher VALUE, then shorter
   ///  LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
   public var RANK: UInt32 { let o = _accessor.offset(VT.RANK); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+  ///  row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+  ///  part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+  ///  any sampled point and time in the block when at least four members were in view; each MEAN is the
+  ///  time-weighted mean of the worst sampled point's value over the times in the block when every
+  ///  sampled point had at least four.
+  public var MIN_IN_VIEW: Int32 { let o = _accessor.offset(VT.MIN_IN_VIEW); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var GDOP_MAX: Double { let o = _accessor.offset(VT.GDOP_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PDOP_MAX: Double { let o = _accessor.offset(VT.PDOP_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HDOP_MAX: Double { let o = _accessor.offset(VT.HDOP_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var VDOP_MAX: Double { let o = _accessor.offset(VT.VDOP_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var GDOP_MEAN: Double { let o = _accessor.offset(VT.GDOP_MEAN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PDOP_MEAN: Double { let o = _accessor.offset(VT.PDOP_MEAN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HDOP_MEAN: Double { let o = _accessor.offset(VT.HDOP_MEAN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var VDOP_MEAN: Double { let o = _accessor.offset(VT.VDOP_MEAN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+  public var NO_FIX_S: Double { let o = _accessor.offset(VT.NO_FIX_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+  ///  block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+  ///  no jammer.
+  public var AREA_PART: msrAreaPart { let o = _accessor.offset(VT.AREA_PART); return o == 0 ? .unspecified : msrAreaPart(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Sampled points in the part the row covers. -1: not stated.
+  public var POINT_COUNT: Int32 { let o = _accessor.offset(VT.POINT_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
   public static func add(VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT_ID, at: VT.VARIANT_ID) }
@@ -224,6 +277,18 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(VALUE_DELTA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUE_DELTA, def: .nan, at: VT.VALUE_DELTA) }
   public static func add(LONGEST_GAP_DELTA_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGEST_GAP_DELTA_S, def: .nan, at: VT.LONGEST_GAP_DELTA_S) }
   public static func add(RANK: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RANK, def: 0, at: VT.RANK) }
+  public static func add(MIN_IN_VIEW: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_IN_VIEW, def: -1, at: VT.MIN_IN_VIEW) }
+  public static func add(GDOP_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GDOP_MAX, def: .nan, at: VT.GDOP_MAX) }
+  public static func add(PDOP_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PDOP_MAX, def: .nan, at: VT.PDOP_MAX) }
+  public static func add(HDOP_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HDOP_MAX, def: .nan, at: VT.HDOP_MAX) }
+  public static func add(VDOP_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VDOP_MAX, def: .nan, at: VT.VDOP_MAX) }
+  public static func add(GDOP_MEAN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GDOP_MEAN, def: .nan, at: VT.GDOP_MEAN) }
+  public static func add(PDOP_MEAN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PDOP_MEAN, def: .nan, at: VT.PDOP_MEAN) }
+  public static func add(HDOP_MEAN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HDOP_MEAN, def: .nan, at: VT.HDOP_MEAN) }
+  public static func add(VDOP_MEAN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VDOP_MEAN, def: .nan, at: VT.VDOP_MEAN) }
+  public static func add(NO_FIX_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NO_FIX_S, def: .nan, at: VT.NO_FIX_S) }
+  public static func add(AREA_PART: msrAreaPart, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_PART.rawValue, def: 0, at: VT.AREA_PART) }
+  public static func add(POINT_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POINT_COUNT, def: -1, at: VT.POINT_COUNT) }
   public static func endMSR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createMSR(
     _ fbb: inout FlatBufferBuilder,
@@ -249,7 +314,19 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BASELINE_VARIANT_IDOffset BASELINE_VARIANT_ID: Offset = Offset(),
     VALUE_DELTA: Double = .nan,
     LONGEST_GAP_DELTA_S: Double = .nan,
-    RANK: UInt32 = 0
+    RANK: UInt32 = 0,
+    MIN_IN_VIEW: Int32 = -1,
+    GDOP_MAX: Double = .nan,
+    PDOP_MAX: Double = .nan,
+    HDOP_MAX: Double = .nan,
+    VDOP_MAX: Double = .nan,
+    GDOP_MEAN: Double = .nan,
+    PDOP_MEAN: Double = .nan,
+    HDOP_MEAN: Double = .nan,
+    VDOP_MEAN: Double = .nan,
+    NO_FIX_S: Double = .nan,
+    AREA_PART: msrAreaPart = .unspecified,
+    POINT_COUNT: Int32 = -1
   ) -> Offset {
     let __start = MSR.startMSR(&fbb)
     MSR.add(PLAN_ID: PLAN_ID, &fbb)
@@ -275,6 +352,18 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.add(VALUE_DELTA: VALUE_DELTA, &fbb)
     MSR.add(LONGEST_GAP_DELTA_S: LONGEST_GAP_DELTA_S, &fbb)
     MSR.add(RANK: RANK, &fbb)
+    MSR.add(MIN_IN_VIEW: MIN_IN_VIEW, &fbb)
+    MSR.add(GDOP_MAX: GDOP_MAX, &fbb)
+    MSR.add(PDOP_MAX: PDOP_MAX, &fbb)
+    MSR.add(HDOP_MAX: HDOP_MAX, &fbb)
+    MSR.add(VDOP_MAX: VDOP_MAX, &fbb)
+    MSR.add(GDOP_MEAN: GDOP_MEAN, &fbb)
+    MSR.add(PDOP_MEAN: PDOP_MEAN, &fbb)
+    MSR.add(HDOP_MEAN: HDOP_MEAN, &fbb)
+    MSR.add(VDOP_MEAN: VDOP_MEAN, &fbb)
+    MSR.add(NO_FIX_S: NO_FIX_S, &fbb)
+    MSR.add(AREA_PART: AREA_PART, &fbb)
+    MSR.add(POINT_COUNT: POINT_COUNT, &fbb)
     return MSR.endMSR(&fbb, start: __start)
   }
 
@@ -303,6 +392,18 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.VALUE_DELTA, fieldName: "VALUE_DELTA", required: false, type: Double.self)
     try _v.visit(field: VT.LONGEST_GAP_DELTA_S, fieldName: "LONGEST_GAP_DELTA_S", required: false, type: Double.self)
     try _v.visit(field: VT.RANK, fieldName: "RANK", required: false, type: UInt32.self)
+    try _v.visit(field: VT.MIN_IN_VIEW, fieldName: "MIN_IN_VIEW", required: false, type: Int32.self)
+    try _v.visit(field: VT.GDOP_MAX, fieldName: "GDOP_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.PDOP_MAX, fieldName: "PDOP_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.HDOP_MAX, fieldName: "HDOP_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.VDOP_MAX, fieldName: "VDOP_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.GDOP_MEAN, fieldName: "GDOP_MEAN", required: false, type: Double.self)
+    try _v.visit(field: VT.PDOP_MEAN, fieldName: "PDOP_MEAN", required: false, type: Double.self)
+    try _v.visit(field: VT.HDOP_MEAN, fieldName: "HDOP_MEAN", required: false, type: Double.self)
+    try _v.visit(field: VT.VDOP_MEAN, fieldName: "VDOP_MEAN", required: false, type: Double.self)
+    try _v.visit(field: VT.NO_FIX_S, fieldName: "NO_FIX_S", required: false, type: Double.self)
+    try _v.visit(field: VT.AREA_PART, fieldName: "AREA_PART", required: false, type: msrAreaPart.self)
+    try _v.visit(field: VT.POINT_COUNT, fieldName: "POINT_COUNT", required: false, type: Int32.self)
     _v.finish()
   }
 }

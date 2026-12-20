@@ -155,11 +155,15 @@ enum rflBudgetTerm : int8_t {
   rflBudgetTerm_ACHIEVED_DATA_RATE = 34,
   /// Margin above the threshold of the selected adaptive entry.
   rflBudgetTerm_ACM_MARGIN = 35,
+  /// The jammer's received power over the wanted signal's received power at the receiver, in dB
+  /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+  /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+  rflBudgetTerm_JAMMER_TO_SIGNAL = 36,
   rflBudgetTerm_MIN = rflBudgetTerm_UNSPECIFIED,
-  rflBudgetTerm_MAX = rflBudgetTerm_ACM_MARGIN
+  rflBudgetTerm_MAX = rflBudgetTerm_JAMMER_TO_SIGNAL
 };
 
-inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[36] {
+inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[37] {
   static const rflBudgetTerm values[] = {
     rflBudgetTerm_UNSPECIFIED,
     rflBudgetTerm_RANGE,
@@ -196,13 +200,14 @@ inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[36] {
     rflBudgetTerm_BLOCK_ERROR_RATE,
     rflBudgetTerm_SPECTRAL_EFFICIENCY,
     rflBudgetTerm_ACHIEVED_DATA_RATE,
-    rflBudgetTerm_ACM_MARGIN
+    rflBudgetTerm_ACM_MARGIN,
+    rflBudgetTerm_JAMMER_TO_SIGNAL
   };
   return values;
 }
 
 inline const char * const *EnumNamesrflBudgetTerm() {
-  static const char * const names[37] = {
+  static const char * const names[38] = {
     "UNSPECIFIED",
     "RANGE",
     "RANGE_RATE",
@@ -239,13 +244,14 @@ inline const char * const *EnumNamesrflBudgetTerm() {
     "SPECTRAL_EFFICIENCY",
     "ACHIEVED_DATA_RATE",
     "ACM_MARGIN",
+    "JAMMER_TO_SIGNAL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamerflBudgetTerm(rflBudgetTerm e) {
-  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_ACM_MARGIN)) return "";
+  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_JAMMER_TO_SIGNAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrflBudgetTerm()[index];
 }

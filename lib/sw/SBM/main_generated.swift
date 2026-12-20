@@ -56,6 +56,22 @@ public enum sbmFragmentOrigin: Int8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  Whether a run limited the fragment masses to the parent mass budget.
+///  Append new values only; never reorder or reuse existing values.
+public enum sbmMassConservation: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  case off = 1
+  case on = 2
+
+  public static var max: sbmMassConservation { return .on }
+  public static var min: sbmMassConservation { return .unspecified }
+}
+
+
 ///  One debris fragment produced by a breakup event.
 ///
 ///  Vector components are expressed in the parent SBM.REF_FRAME axes.
@@ -259,6 +275,12 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FRAGMENTS: VOffset = 68
     static let ASSUMPTIONS: VOffset = 70
     static let COMMENT: VOffset = 72
+    static let IMPACTOR_VELOCITY_X_KM_PER_S: VOffset = 74
+    static let IMPACTOR_VELOCITY_Y_KM_PER_S: VOffset = 76
+    static let IMPACTOR_VELOCITY_Z_KM_PER_S: VOffset = 78
+    static let IMPACTOR_OBJECT_CLASS: VOffset = 80
+    static let ENFORCE_MASS_CONSERVATION: VOffset = 82
+    static let EXPLOSION_SCALE_FACTOR: VOffset = 84
   }
 
   ///  Producer-defined message identifier.
@@ -350,7 +372,18 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional comments.
   public var COMMENT: String? { let o = _accessor.offset(VT.COMMENT); return o == 0 ? nil : _accessor.string(at: o) }
   public var COMMENTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COMMENT) }
-  public static func startSBM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
+  ///  Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+  ///  NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+  public var IMPACTOR_VELOCITY_X_KM_PER_S: Double { let o = _accessor.offset(VT.IMPACTOR_VELOCITY_X_KM_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var IMPACTOR_VELOCITY_Y_KM_PER_S: Double { let o = _accessor.offset(VT.IMPACTOR_VELOCITY_Y_KM_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var IMPACTOR_VELOCITY_Z_KM_PER_S: Double { let o = _accessor.offset(VT.IMPACTOR_VELOCITY_Z_KM_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Impactor object class. COLLISION events only. UNKNOWN: not stated.
+  public var IMPACTOR_OBJECT_CLASS: sbmObjectClass { let o = _accessor.offset(VT.IMPACTOR_OBJECT_CLASS); return o == 0 ? .unknown : sbmObjectClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+  public var ENFORCE_MASS_CONSERVATION: sbmMassConservation { let o = _accessor.offset(VT.ENFORCE_MASS_CONSERVATION); return o == 0 ? .unspecified : sbmMassConservation(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+  public var EXPLOSION_SCALE_FACTOR: Double { let o = _accessor.offset(VT.EXPLOSION_SCALE_FACTOR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSBM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
   public static func add(MESSAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE_ID, at: VT.MESSAGE_ID) }
   public static func add(CREATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATION_DATE, at: VT.CREATION_DATE) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -387,6 +420,12 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(FRAGMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FRAGMENTS, at: VT.FRAGMENTS) }
   public static func addVectorOf(ASSUMPTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSUMPTIONS, at: VT.ASSUMPTIONS) }
   public static func add(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
+  public static func add(IMPACTOR_VELOCITY_X_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACTOR_VELOCITY_X_KM_PER_S, def: .nan, at: VT.IMPACTOR_VELOCITY_X_KM_PER_S) }
+  public static func add(IMPACTOR_VELOCITY_Y_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACTOR_VELOCITY_Y_KM_PER_S, def: .nan, at: VT.IMPACTOR_VELOCITY_Y_KM_PER_S) }
+  public static func add(IMPACTOR_VELOCITY_Z_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACTOR_VELOCITY_Z_KM_PER_S, def: .nan, at: VT.IMPACTOR_VELOCITY_Z_KM_PER_S) }
+  public static func add(IMPACTOR_OBJECT_CLASS: sbmObjectClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACTOR_OBJECT_CLASS.rawValue, def: 0, at: VT.IMPACTOR_OBJECT_CLASS) }
+  public static func add(ENFORCE_MASS_CONSERVATION: sbmMassConservation, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENFORCE_MASS_CONSERVATION.rawValue, def: 0, at: VT.ENFORCE_MASS_CONSERVATION) }
+  public static func add(EXPLOSION_SCALE_FACTOR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPLOSION_SCALE_FACTOR, def: .nan, at: VT.EXPLOSION_SCALE_FACTOR) }
   public static func endSBM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSBM(
     _ fbb: inout FlatBufferBuilder,
@@ -424,7 +463,13 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OUTPUT_MASS_KG: Double = 0.0,
     FRAGMENTSVectorOffset FRAGMENTS: Offset = Offset(),
     ASSUMPTIONSVectorOffset ASSUMPTIONS: Offset = Offset(),
-    COMMENTOffset COMMENT: Offset = Offset()
+    COMMENTOffset COMMENT: Offset = Offset(),
+    IMPACTOR_VELOCITY_X_KM_PER_S: Double = .nan,
+    IMPACTOR_VELOCITY_Y_KM_PER_S: Double = .nan,
+    IMPACTOR_VELOCITY_Z_KM_PER_S: Double = .nan,
+    IMPACTOR_OBJECT_CLASS: sbmObjectClass = .unknown,
+    ENFORCE_MASS_CONSERVATION: sbmMassConservation = .unspecified,
+    EXPLOSION_SCALE_FACTOR: Double = .nan
   ) -> Offset {
     let __start = SBM.startSBM(&fbb)
     SBM.add(MESSAGE_ID: MESSAGE_ID, &fbb)
@@ -462,6 +507,12 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SBM.addVectorOf(FRAGMENTS: FRAGMENTS, &fbb)
     SBM.addVectorOf(ASSUMPTIONS: ASSUMPTIONS, &fbb)
     SBM.add(COMMENT: COMMENT, &fbb)
+    SBM.add(IMPACTOR_VELOCITY_X_KM_PER_S: IMPACTOR_VELOCITY_X_KM_PER_S, &fbb)
+    SBM.add(IMPACTOR_VELOCITY_Y_KM_PER_S: IMPACTOR_VELOCITY_Y_KM_PER_S, &fbb)
+    SBM.add(IMPACTOR_VELOCITY_Z_KM_PER_S: IMPACTOR_VELOCITY_Z_KM_PER_S, &fbb)
+    SBM.add(IMPACTOR_OBJECT_CLASS: IMPACTOR_OBJECT_CLASS, &fbb)
+    SBM.add(ENFORCE_MASS_CONSERVATION: ENFORCE_MASS_CONSERVATION, &fbb)
+    SBM.add(EXPLOSION_SCALE_FACTOR: EXPLOSION_SCALE_FACTOR, &fbb)
     return SBM.endSBM(&fbb, start: __start)
   }
 
@@ -502,6 +553,12 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FRAGMENTS, fieldName: "FRAGMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<sbmFragment>, sbmFragment>>.self)
     try _v.visit(field: VT.ASSUMPTIONS, fieldName: "ASSUMPTIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.COMMENT, fieldName: "COMMENT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.IMPACTOR_VELOCITY_X_KM_PER_S, fieldName: "IMPACTOR_VELOCITY_X_KM_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.IMPACTOR_VELOCITY_Y_KM_PER_S, fieldName: "IMPACTOR_VELOCITY_Y_KM_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.IMPACTOR_VELOCITY_Z_KM_PER_S, fieldName: "IMPACTOR_VELOCITY_Z_KM_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.IMPACTOR_OBJECT_CLASS, fieldName: "IMPACTOR_OBJECT_CLASS", required: false, type: sbmObjectClass.self)
+    try _v.visit(field: VT.ENFORCE_MASS_CONSERVATION, fieldName: "ENFORCE_MASS_CONSERVATION", required: false, type: sbmMassConservation.self)
+    try _v.visit(field: VT.EXPLOSION_SCALE_FACTOR, fieldName: "EXPLOSION_SCALE_FACTOR", required: false, type: Double.self)
     _v.finish()
   }
 }

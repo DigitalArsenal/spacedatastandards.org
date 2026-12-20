@@ -308,6 +308,108 @@ impl<'a> ::flatbuffers::Verifiable for sbmFragmentOrigin {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for sbmFragmentOrigin {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SBM_MASS_CONSERVATION: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SBM_MASS_CONSERVATION: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SBM_MASS_CONSERVATION: [sbmMassConservation; 3] = [
+    sbmMassConservation::UNSPECIFIED,
+    sbmMassConservation::OFF,
+    sbmMassConservation::ON,
+];
+
+/// Whether a run limited the fragment masses to the parent mass budget.
+/// Append new values only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct sbmMassConservation(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl sbmMassConservation {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const OFF: Self = Self(1);
+    pub const ON: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::OFF,
+        Self::ON,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::OFF => Some("OFF"),
+            Self::ON => Some("ON"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for sbmMassConservation {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for sbmMassConservation {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for sbmMassConservation {
+    type Output = sbmMassConservation;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for sbmMassConservation {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for sbmMassConservation {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for sbmMassConservation {}
+
 pub enum sbmFragmentOffset {}
 
 /// One debris fragment produced by a breakup event.
@@ -883,6 +985,12 @@ impl<'a> SBM<'a> {
     pub const VT_FRAGMENTS: ::flatbuffers::VOffsetT = 68;
     pub const VT_ASSUMPTIONS: ::flatbuffers::VOffsetT = 70;
     pub const VT_COMMENT: ::flatbuffers::VOffsetT = 72;
+    pub const VT_IMPACTOR_VELOCITY_X_KM_PER_S: ::flatbuffers::VOffsetT = 74;
+    pub const VT_IMPACTOR_VELOCITY_Y_KM_PER_S: ::flatbuffers::VOffsetT = 76;
+    pub const VT_IMPACTOR_VELOCITY_Z_KM_PER_S: ::flatbuffers::VOffsetT = 78;
+    pub const VT_IMPACTOR_OBJECT_CLASS: ::flatbuffers::VOffsetT = 80;
+    pub const VT_ENFORCE_MASS_CONSERVATION: ::flatbuffers::VOffsetT = 82;
+    pub const VT_EXPLOSION_SCALE_FACTOR: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -895,6 +1003,10 @@ impl<'a> SBM<'a> {
         args: &'args SBMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SBM<'bldr>> {
         let mut builder = SBMBuilder::new(_fbb);
+        builder.add_EXPLOSION_SCALE_FACTOR(args.EXPLOSION_SCALE_FACTOR);
+        builder.add_IMPACTOR_VELOCITY_Z_KM_PER_S(args.IMPACTOR_VELOCITY_Z_KM_PER_S);
+        builder.add_IMPACTOR_VELOCITY_Y_KM_PER_S(args.IMPACTOR_VELOCITY_Y_KM_PER_S);
+        builder.add_IMPACTOR_VELOCITY_X_KM_PER_S(args.IMPACTOR_VELOCITY_X_KM_PER_S);
         builder.add_OUTPUT_MASS_KG(args.OUTPUT_MASS_KG);
         builder.add_INPUT_MASS_KG(args.INPUT_MASS_KG);
         builder.add_MIN_LC_M(args.MIN_LC_M);
@@ -927,6 +1039,8 @@ impl<'a> SBM<'a> {
         if let Some(x) = args.ORIGINATOR { builder.add_ORIGINATOR(x); }
         if let Some(x) = args.CREATION_DATE { builder.add_CREATION_DATE(x); }
         if let Some(x) = args.MESSAGE_ID { builder.add_MESSAGE_ID(x); }
+        builder.add_ENFORCE_MASS_CONSERVATION(args.ENFORCE_MASS_CONSERVATION);
+        builder.add_IMPACTOR_OBJECT_CLASS(args.IMPACTOR_OBJECT_CLASS);
         builder.add_CATASTROPHIC(args.CATASTROPHIC);
         builder.add_OBJECT_CLASS(args.OBJECT_CLASS);
         builder.add_EVENT_TYPE(args.EVENT_TYPE);
@@ -997,6 +1111,12 @@ impl<'a> SBM<'a> {
         let COMMENT = self.COMMENT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let IMPACTOR_VELOCITY_X_KM_PER_S = self.IMPACTOR_VELOCITY_X_KM_PER_S();
+        let IMPACTOR_VELOCITY_Y_KM_PER_S = self.IMPACTOR_VELOCITY_Y_KM_PER_S();
+        let IMPACTOR_VELOCITY_Z_KM_PER_S = self.IMPACTOR_VELOCITY_Z_KM_PER_S();
+        let IMPACTOR_OBJECT_CLASS = self.IMPACTOR_OBJECT_CLASS();
+        let ENFORCE_MASS_CONSERVATION = self.ENFORCE_MASS_CONSERVATION();
+        let EXPLOSION_SCALE_FACTOR = self.EXPLOSION_SCALE_FACTOR();
         SBMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -1033,6 +1153,12 @@ impl<'a> SBM<'a> {
             FRAGMENTS,
             ASSUMPTIONS,
             COMMENT,
+            IMPACTOR_VELOCITY_X_KM_PER_S,
+            IMPACTOR_VELOCITY_Y_KM_PER_S,
+            IMPACTOR_VELOCITY_Z_KM_PER_S,
+            IMPACTOR_OBJECT_CLASS,
+            ENFORCE_MASS_CONSERVATION,
+            EXPLOSION_SCALE_FACTOR,
         }
     }
 
@@ -1357,6 +1483,59 @@ impl<'a> SBM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SBM::VT_COMMENT, None)}
     }
+
+    /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+    /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+    #[inline]
+    pub fn IMPACTOR_VELOCITY_X_KM_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SBM::VT_IMPACTOR_VELOCITY_X_KM_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn IMPACTOR_VELOCITY_Y_KM_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SBM::VT_IMPACTOR_VELOCITY_Y_KM_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn IMPACTOR_VELOCITY_Z_KM_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SBM::VT_IMPACTOR_VELOCITY_Z_KM_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+    #[inline]
+    pub fn IMPACTOR_OBJECT_CLASS(&self) -> sbmObjectClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<sbmObjectClass>(SBM::VT_IMPACTOR_OBJECT_CLASS, Some(sbmObjectClass::UNKNOWN)).unwrap()}
+    }
+
+    /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+    #[inline]
+    pub fn ENFORCE_MASS_CONSERVATION(&self) -> sbmMassConservation {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<sbmMassConservation>(SBM::VT_ENFORCE_MASS_CONSERVATION, Some(sbmMassConservation::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+    #[inline]
+    pub fn EXPLOSION_SCALE_FACTOR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SBM::VT_EXPLOSION_SCALE_FACTOR, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SBM<'_> {
@@ -1400,6 +1579,12 @@ impl ::flatbuffers::Verifiable for SBM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<sbmFragment>>>>("FRAGMENTS", Self::VT_FRAGMENTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("ASSUMPTIONS", Self::VT_ASSUMPTIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COMMENT", Self::VT_COMMENT, false)?
+            .visit_field::<f64>("IMPACTOR_VELOCITY_X_KM_PER_S", Self::VT_IMPACTOR_VELOCITY_X_KM_PER_S, false)?
+            .visit_field::<f64>("IMPACTOR_VELOCITY_Y_KM_PER_S", Self::VT_IMPACTOR_VELOCITY_Y_KM_PER_S, false)?
+            .visit_field::<f64>("IMPACTOR_VELOCITY_Z_KM_PER_S", Self::VT_IMPACTOR_VELOCITY_Z_KM_PER_S, false)?
+            .visit_field::<sbmObjectClass>("IMPACTOR_OBJECT_CLASS", Self::VT_IMPACTOR_OBJECT_CLASS, false)?
+            .visit_field::<sbmMassConservation>("ENFORCE_MASS_CONSERVATION", Self::VT_ENFORCE_MASS_CONSERVATION, false)?
+            .visit_field::<f64>("EXPLOSION_SCALE_FACTOR", Self::VT_EXPLOSION_SCALE_FACTOR, false)?
             .finish();
         Ok(())
     }
@@ -1441,6 +1626,12 @@ pub struct SBMArgs<'a> {
     pub FRAGMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<sbmFragment<'a>>>>>,
     pub ASSUMPTIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub COMMENT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub IMPACTOR_VELOCITY_X_KM_PER_S: f64,
+    pub IMPACTOR_VELOCITY_Y_KM_PER_S: f64,
+    pub IMPACTOR_VELOCITY_Z_KM_PER_S: f64,
+    pub IMPACTOR_OBJECT_CLASS: sbmObjectClass,
+    pub ENFORCE_MASS_CONSERVATION: sbmMassConservation,
+    pub EXPLOSION_SCALE_FACTOR: f64,
 }
 
 impl<'a> Default for SBMArgs<'a> {
@@ -1482,6 +1673,12 @@ impl<'a> Default for SBMArgs<'a> {
             FRAGMENTS: None,
             ASSUMPTIONS: None,
             COMMENT: None,
+            IMPACTOR_VELOCITY_X_KM_PER_S: f64::NAN,
+            IMPACTOR_VELOCITY_Y_KM_PER_S: f64::NAN,
+            IMPACTOR_VELOCITY_Z_KM_PER_S: f64::NAN,
+            IMPACTOR_OBJECT_CLASS: sbmObjectClass::UNKNOWN,
+            ENFORCE_MASS_CONSERVATION: sbmMassConservation::UNSPECIFIED,
+            EXPLOSION_SCALE_FACTOR: f64::NAN,
         }
     }
 }
@@ -1668,6 +1865,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SBMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IMPACTOR_VELOCITY_X_KM_PER_S(&mut self, IMPACTOR_VELOCITY_X_KM_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SBM::VT_IMPACTOR_VELOCITY_X_KM_PER_S, IMPACTOR_VELOCITY_X_KM_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IMPACTOR_VELOCITY_Y_KM_PER_S(&mut self, IMPACTOR_VELOCITY_Y_KM_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SBM::VT_IMPACTOR_VELOCITY_Y_KM_PER_S, IMPACTOR_VELOCITY_Y_KM_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IMPACTOR_VELOCITY_Z_KM_PER_S(&mut self, IMPACTOR_VELOCITY_Z_KM_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SBM::VT_IMPACTOR_VELOCITY_Z_KM_PER_S, IMPACTOR_VELOCITY_Z_KM_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IMPACTOR_OBJECT_CLASS(&mut self, IMPACTOR_OBJECT_CLASS: sbmObjectClass) {
+        self.fbb_.push_slot::<sbmObjectClass>(SBM::VT_IMPACTOR_OBJECT_CLASS, IMPACTOR_OBJECT_CLASS, sbmObjectClass::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_ENFORCE_MASS_CONSERVATION(&mut self, ENFORCE_MASS_CONSERVATION: sbmMassConservation) {
+        self.fbb_.push_slot::<sbmMassConservation>(SBM::VT_ENFORCE_MASS_CONSERVATION, ENFORCE_MASS_CONSERVATION, sbmMassConservation::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_EXPLOSION_SCALE_FACTOR(&mut self, EXPLOSION_SCALE_FACTOR: f64) {
+        self.fbb_.push_slot::<f64>(SBM::VT_EXPLOSION_SCALE_FACTOR, EXPLOSION_SCALE_FACTOR, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SBMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SBMBuilder {
@@ -1721,6 +1948,12 @@ impl ::core::fmt::Debug for SBM<'_> {
         ds.field("FRAGMENTS", &self.FRAGMENTS());
         ds.field("ASSUMPTIONS", &self.ASSUMPTIONS());
         ds.field("COMMENT", &self.COMMENT());
+        ds.field("IMPACTOR_VELOCITY_X_KM_PER_S", &self.IMPACTOR_VELOCITY_X_KM_PER_S());
+        ds.field("IMPACTOR_VELOCITY_Y_KM_PER_S", &self.IMPACTOR_VELOCITY_Y_KM_PER_S());
+        ds.field("IMPACTOR_VELOCITY_Z_KM_PER_S", &self.IMPACTOR_VELOCITY_Z_KM_PER_S());
+        ds.field("IMPACTOR_OBJECT_CLASS", &self.IMPACTOR_OBJECT_CLASS());
+        ds.field("ENFORCE_MASS_CONSERVATION", &self.ENFORCE_MASS_CONSERVATION());
+        ds.field("EXPLOSION_SCALE_FACTOR", &self.EXPLOSION_SCALE_FACTOR());
         ds.finish()
     }
 }
@@ -1763,6 +1996,12 @@ pub struct SBMT {
     pub FRAGMENTS: Option<alloc::vec::Vec<sbmFragmentT>>,
     pub ASSUMPTIONS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub COMMENT: Option<alloc::string::String>,
+    pub IMPACTOR_VELOCITY_X_KM_PER_S: f64,
+    pub IMPACTOR_VELOCITY_Y_KM_PER_S: f64,
+    pub IMPACTOR_VELOCITY_Z_KM_PER_S: f64,
+    pub IMPACTOR_OBJECT_CLASS: sbmObjectClass,
+    pub ENFORCE_MASS_CONSERVATION: sbmMassConservation,
+    pub EXPLOSION_SCALE_FACTOR: f64,
 }
 
 impl Default for SBMT {
@@ -1803,6 +2042,12 @@ impl Default for SBMT {
             FRAGMENTS: None,
             ASSUMPTIONS: None,
             COMMENT: None,
+            IMPACTOR_VELOCITY_X_KM_PER_S: f64::NAN,
+            IMPACTOR_VELOCITY_Y_KM_PER_S: f64::NAN,
+            IMPACTOR_VELOCITY_Z_KM_PER_S: f64::NAN,
+            IMPACTOR_OBJECT_CLASS: sbmObjectClass::UNKNOWN,
+            ENFORCE_MASS_CONSERVATION: sbmMassConservation::UNSPECIFIED,
+            EXPLOSION_SCALE_FACTOR: f64::NAN,
         }
     }
 }
@@ -1875,6 +2120,12 @@ impl SBMT {
         let COMMENT = self.COMMENT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let IMPACTOR_VELOCITY_X_KM_PER_S = self.IMPACTOR_VELOCITY_X_KM_PER_S;
+        let IMPACTOR_VELOCITY_Y_KM_PER_S = self.IMPACTOR_VELOCITY_Y_KM_PER_S;
+        let IMPACTOR_VELOCITY_Z_KM_PER_S = self.IMPACTOR_VELOCITY_Z_KM_PER_S;
+        let IMPACTOR_OBJECT_CLASS = self.IMPACTOR_OBJECT_CLASS;
+        let ENFORCE_MASS_CONSERVATION = self.ENFORCE_MASS_CONSERVATION;
+        let EXPLOSION_SCALE_FACTOR = self.EXPLOSION_SCALE_FACTOR;
         SBM::create(_fbb, &SBMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -1911,6 +2162,12 @@ impl SBMT {
             FRAGMENTS,
             ASSUMPTIONS,
             COMMENT,
+            IMPACTOR_VELOCITY_X_KM_PER_S,
+            IMPACTOR_VELOCITY_Y_KM_PER_S,
+            IMPACTOR_VELOCITY_Z_KM_PER_S,
+            IMPACTOR_OBJECT_CLASS,
+            ENFORCE_MASS_CONSERVATION,
+            EXPLOSION_SCALE_FACTOR,
         })
     }
 }

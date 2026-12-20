@@ -28,6 +28,16 @@ export declare enum plnMeasureKind {
      * least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
      * margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
      */
-    PERCENT_PATH_AVAILABILITY = 3
+    PERCENT_PATH_AVAILABILITY = 3,
+    /**
+     * Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+     * positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+     * AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+     * members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+     * sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+     * interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+     * degradation counts no member in view.
+     */
+    PERCENT_TIME_DOP_UNDER_LIMIT = 4
 }
 //# sourceMappingURL=plnMeasureKind.d.ts.map

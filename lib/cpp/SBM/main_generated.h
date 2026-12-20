@@ -127,6 +127,42 @@ inline const char *EnumNamesbmFragmentOrigin(sbmFragmentOrigin e) {
   return EnumNamessbmFragmentOrigin()[index];
 }
 
+/// Whether a run limited the fragment masses to the parent mass budget.
+/// Append new values only; never reorder or reuse existing values.
+enum sbmMassConservation : int8_t {
+  /// Not stated.
+  sbmMassConservation_UNSPECIFIED = 0,
+  sbmMassConservation_OFF = 1,
+  sbmMassConservation_ON = 2,
+  sbmMassConservation_MIN = sbmMassConservation_UNSPECIFIED,
+  sbmMassConservation_MAX = sbmMassConservation_ON
+};
+
+inline const sbmMassConservation (&EnumValuessbmMassConservation())[3] {
+  static const sbmMassConservation values[] = {
+    sbmMassConservation_UNSPECIFIED,
+    sbmMassConservation_OFF,
+    sbmMassConservation_ON
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessbmMassConservation() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "OFF",
+    "ON",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesbmMassConservation(sbmMassConservation e) {
+  if (::flatbuffers::IsOutRange(e, sbmMassConservation_UNSPECIFIED, sbmMassConservation_ON)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessbmMassConservation()[index];
+}
+
 /// One debris fragment produced by a breakup event.
 ///
 /// Vector components are expressed in the parent SBM.REF_FRAME axes.
@@ -383,7 +419,13 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OUTPUT_MASS_KG = 66,
     VT_FRAGMENTS = 68,
     VT_ASSUMPTIONS = 70,
-    VT_COMMENT = 72
+    VT_COMMENT = 72,
+    VT_IMPACTOR_VELOCITY_X_KM_PER_S = 74,
+    VT_IMPACTOR_VELOCITY_Y_KM_PER_S = 76,
+    VT_IMPACTOR_VELOCITY_Z_KM_PER_S = 78,
+    VT_IMPACTOR_OBJECT_CLASS = 80,
+    VT_ENFORCE_MASS_CONSERVATION = 82,
+    VT_EXPLOSION_SCALE_FACTOR = 84
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -532,6 +574,29 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *COMMENT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_COMMENT);
   }
+  /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+  /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+  double IMPACTOR_VELOCITY_X_KM_PER_S() const {
+    return GetField<double>(VT_IMPACTOR_VELOCITY_X_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  double IMPACTOR_VELOCITY_Y_KM_PER_S() const {
+    return GetField<double>(VT_IMPACTOR_VELOCITY_Y_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  double IMPACTOR_VELOCITY_Z_KM_PER_S() const {
+    return GetField<double>(VT_IMPACTOR_VELOCITY_Z_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+  sbmObjectClass IMPACTOR_OBJECT_CLASS() const {
+    return static_cast<sbmObjectClass>(GetField<int8_t>(VT_IMPACTOR_OBJECT_CLASS, 0));
+  }
+  /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+  sbmMassConservation ENFORCE_MASS_CONSERVATION() const {
+    return static_cast<sbmMassConservation>(GetField<int8_t>(VT_ENFORCE_MASS_CONSERVATION, 0));
+  }
+  /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+  double EXPLOSION_SCALE_FACTOR() const {
+    return GetField<double>(VT_EXPLOSION_SCALE_FACTOR, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -586,6 +651,12 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(ASSUMPTIONS()) &&
            VerifyOffset(verifier, VT_COMMENT) &&
            verifier.VerifyString(COMMENT()) &&
+           VerifyField<double>(verifier, VT_IMPACTOR_VELOCITY_X_KM_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_IMPACTOR_VELOCITY_Y_KM_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_IMPACTOR_VELOCITY_Z_KM_PER_S, 8) &&
+           VerifyField<int8_t>(verifier, VT_IMPACTOR_OBJECT_CLASS, 1) &&
+           VerifyField<int8_t>(verifier, VT_ENFORCE_MASS_CONSERVATION, 1) &&
+           VerifyField<double>(verifier, VT_EXPLOSION_SCALE_FACTOR, 8) &&
            verifier.EndTable();
   }
 };
@@ -699,6 +770,24 @@ struct SBMBuilder {
   void add_COMMENT(::flatbuffers::Offset<::flatbuffers::String> COMMENT) {
     fbb_.AddOffset(SBM::VT_COMMENT, COMMENT);
   }
+  void add_IMPACTOR_VELOCITY_X_KM_PER_S(double IMPACTOR_VELOCITY_X_KM_PER_S) {
+    fbb_.AddElement<double>(SBM::VT_IMPACTOR_VELOCITY_X_KM_PER_S, IMPACTOR_VELOCITY_X_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IMPACTOR_VELOCITY_Y_KM_PER_S(double IMPACTOR_VELOCITY_Y_KM_PER_S) {
+    fbb_.AddElement<double>(SBM::VT_IMPACTOR_VELOCITY_Y_KM_PER_S, IMPACTOR_VELOCITY_Y_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IMPACTOR_VELOCITY_Z_KM_PER_S(double IMPACTOR_VELOCITY_Z_KM_PER_S) {
+    fbb_.AddElement<double>(SBM::VT_IMPACTOR_VELOCITY_Z_KM_PER_S, IMPACTOR_VELOCITY_Z_KM_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IMPACTOR_OBJECT_CLASS(sbmObjectClass IMPACTOR_OBJECT_CLASS) {
+    fbb_.AddElement<int8_t>(SBM::VT_IMPACTOR_OBJECT_CLASS, static_cast<int8_t>(IMPACTOR_OBJECT_CLASS), 0);
+  }
+  void add_ENFORCE_MASS_CONSERVATION(sbmMassConservation ENFORCE_MASS_CONSERVATION) {
+    fbb_.AddElement<int8_t>(SBM::VT_ENFORCE_MASS_CONSERVATION, static_cast<int8_t>(ENFORCE_MASS_CONSERVATION), 0);
+  }
+  void add_EXPLOSION_SCALE_FACTOR(double EXPLOSION_SCALE_FACTOR) {
+    fbb_.AddElement<double>(SBM::VT_EXPLOSION_SCALE_FACTOR, EXPLOSION_SCALE_FACTOR, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SBMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -746,8 +835,18 @@ inline ::flatbuffers::Offset<SBM> CreateSBM(
     double OUTPUT_MASS_KG = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<sbmFragment>>> FRAGMENTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ASSUMPTIONS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> COMMENT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> COMMENT = 0,
+    double IMPACTOR_VELOCITY_X_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACTOR_VELOCITY_Y_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACTOR_VELOCITY_Z_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    sbmObjectClass IMPACTOR_OBJECT_CLASS = sbmObjectClass_UNKNOWN,
+    sbmMassConservation ENFORCE_MASS_CONSERVATION = sbmMassConservation_UNSPECIFIED,
+    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN()) {
   SBMBuilder builder_(_fbb);
+  builder_.add_EXPLOSION_SCALE_FACTOR(EXPLOSION_SCALE_FACTOR);
+  builder_.add_IMPACTOR_VELOCITY_Z_KM_PER_S(IMPACTOR_VELOCITY_Z_KM_PER_S);
+  builder_.add_IMPACTOR_VELOCITY_Y_KM_PER_S(IMPACTOR_VELOCITY_Y_KM_PER_S);
+  builder_.add_IMPACTOR_VELOCITY_X_KM_PER_S(IMPACTOR_VELOCITY_X_KM_PER_S);
   builder_.add_OUTPUT_MASS_KG(OUTPUT_MASS_KG);
   builder_.add_INPUT_MASS_KG(INPUT_MASS_KG);
   builder_.add_MIN_LC_M(MIN_LC_M);
@@ -780,6 +879,8 @@ inline ::flatbuffers::Offset<SBM> CreateSBM(
   builder_.add_ORIGINATOR(ORIGINATOR);
   builder_.add_CREATION_DATE(CREATION_DATE);
   builder_.add_MESSAGE_ID(MESSAGE_ID);
+  builder_.add_ENFORCE_MASS_CONSERVATION(ENFORCE_MASS_CONSERVATION);
+  builder_.add_IMPACTOR_OBJECT_CLASS(IMPACTOR_OBJECT_CLASS);
   builder_.add_CATASTROPHIC(CATASTROPHIC);
   builder_.add_OBJECT_CLASS(OBJECT_CLASS);
   builder_.add_EVENT_TYPE(EVENT_TYPE);
@@ -822,7 +923,13 @@ inline ::flatbuffers::Offset<SBM> CreateSBMDirect(
     double OUTPUT_MASS_KG = 0.0,
     const std::vector<::flatbuffers::Offset<sbmFragment>> *FRAGMENTS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ASSUMPTIONS = nullptr,
-    const char *COMMENT = nullptr) {
+    const char *COMMENT = nullptr,
+    double IMPACTOR_VELOCITY_X_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACTOR_VELOCITY_Y_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACTOR_VELOCITY_Z_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    sbmObjectClass IMPACTOR_OBJECT_CLASS = sbmObjectClass_UNKNOWN,
+    sbmMassConservation ENFORCE_MASS_CONSERVATION = sbmMassConservation_UNSPECIFIED,
+    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN()) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -873,7 +980,13 @@ inline ::flatbuffers::Offset<SBM> CreateSBMDirect(
       OUTPUT_MASS_KG,
       FRAGMENTS__,
       ASSUMPTIONS__,
-      COMMENT__);
+      COMMENT__,
+      IMPACTOR_VELOCITY_X_KM_PER_S,
+      IMPACTOR_VELOCITY_Y_KM_PER_S,
+      IMPACTOR_VELOCITY_Z_KM_PER_S,
+      IMPACTOR_OBJECT_CLASS,
+      ENFORCE_MASS_CONSERVATION,
+      EXPLOSION_SCALE_FACTOR);
 }
 
 inline const SBM *GetSBM(const void *buf) {

@@ -105,6 +105,44 @@ inline const char *EnumNamemsrWeatherSource(msrWeatherSource e) {
   return EnumNamesmsrWeatherSource()[index];
 }
 
+/// Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+enum msrAreaPart : int8_t {
+  /// Not partitioned: the row covers the task's whole AREA, as every row written before this enum
+  /// does and every row of a task with no jammer. There is no separate WHOLE value.
+  msrAreaPart_UNSPECIFIED = 0,
+  /// Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations.
+  msrAreaPart_INSIDE_DENIAL = 1,
+  /// Only the sampled points of AREA outside it.
+  msrAreaPart_OUTSIDE_DENIAL = 2,
+  msrAreaPart_MIN = msrAreaPart_UNSPECIFIED,
+  msrAreaPart_MAX = msrAreaPart_OUTSIDE_DENIAL
+};
+
+inline const msrAreaPart (&EnumValuesmsrAreaPart())[3] {
+  static const msrAreaPart values[] = {
+    msrAreaPart_UNSPECIFIED,
+    msrAreaPart_INSIDE_DENIAL,
+    msrAreaPart_OUTSIDE_DENIAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmsrAreaPart() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "INSIDE_DENIAL",
+    "OUTSIDE_DENIAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemsrAreaPart(msrAreaPart e) {
+  if (::flatbuffers::IsOutRange(e, msrAreaPart_UNSPECIFIED, msrAreaPart_OUTSIDE_DENIAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmsrAreaPart()[index];
+}
+
 /// One member of the task's set that counted toward the condition in the block.
 struct MSRProvider FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRProviderBuilder Builder;
@@ -214,7 +252,19 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BASELINE_VARIANT_ID = 44,
     VT_VALUE_DELTA = 46,
     VT_LONGEST_GAP_DELTA_S = 48,
-    VT_RANK = 50
+    VT_RANK = 50,
+    VT_MIN_IN_VIEW = 52,
+    VT_GDOP_MAX = 54,
+    VT_PDOP_MAX = 56,
+    VT_HDOP_MAX = 58,
+    VT_VDOP_MAX = 60,
+    VT_GDOP_MEAN = 62,
+    VT_PDOP_MEAN = 64,
+    VT_HDOP_MEAN = 66,
+    VT_VDOP_MEAN = 68,
+    VT_NO_FIX_S = 70,
+    VT_AREA_PART = 72,
+    VT_POINT_COUNT = 74
   };
   /// $PLN.ID of the plan.
   const ::flatbuffers::String *PLAN_ID() const {
@@ -313,6 +363,53 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t RANK() const {
     return GetField<uint32_t>(VT_RANK, 0);
   }
+  /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+  /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+  /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+  /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+  /// time-weighted mean of the worst sampled point's value over the times in the block when every
+  /// sampled point had at least four.
+  int32_t MIN_IN_VIEW() const {
+    return GetField<int32_t>(VT_MIN_IN_VIEW, -1);
+  }
+  double GDOP_MAX() const {
+    return GetField<double>(VT_GDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PDOP_MAX() const {
+    return GetField<double>(VT_PDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double HDOP_MAX() const {
+    return GetField<double>(VT_HDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double VDOP_MAX() const {
+    return GetField<double>(VT_VDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double GDOP_MEAN() const {
+    return GetField<double>(VT_GDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PDOP_MEAN() const {
+    return GetField<double>(VT_PDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double HDOP_MEAN() const {
+    return GetField<double>(VT_HDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double VDOP_MEAN() const {
+    return GetField<double>(VT_VDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+  double NO_FIX_S() const {
+    return GetField<double>(VT_NO_FIX_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+  /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+  /// no jammer.
+  msrAreaPart AREA_PART() const {
+    return static_cast<msrAreaPart>(GetField<int8_t>(VT_AREA_PART, 0));
+  }
+  /// Sampled points in the part the row covers. -1: not stated.
+  int32_t POINT_COUNT() const {
+    return GetField<int32_t>(VT_POINT_COUNT, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -355,6 +452,18 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_VALUE_DELTA, 8) &&
            VerifyField<double>(verifier, VT_LONGEST_GAP_DELTA_S, 8) &&
            VerifyField<uint32_t>(verifier, VT_RANK, 4) &&
+           VerifyField<int32_t>(verifier, VT_MIN_IN_VIEW, 4) &&
+           VerifyField<double>(verifier, VT_GDOP_MAX, 8) &&
+           VerifyField<double>(verifier, VT_PDOP_MAX, 8) &&
+           VerifyField<double>(verifier, VT_HDOP_MAX, 8) &&
+           VerifyField<double>(verifier, VT_VDOP_MAX, 8) &&
+           VerifyField<double>(verifier, VT_GDOP_MEAN, 8) &&
+           VerifyField<double>(verifier, VT_PDOP_MEAN, 8) &&
+           VerifyField<double>(verifier, VT_HDOP_MEAN, 8) &&
+           VerifyField<double>(verifier, VT_VDOP_MEAN, 8) &&
+           VerifyField<double>(verifier, VT_NO_FIX_S, 8) &&
+           VerifyField<int8_t>(verifier, VT_AREA_PART, 1) &&
+           VerifyField<int32_t>(verifier, VT_POINT_COUNT, 4) &&
            verifier.EndTable();
   }
 };
@@ -432,6 +541,42 @@ struct MSRBuilder {
   void add_RANK(uint32_t RANK) {
     fbb_.AddElement<uint32_t>(MSR::VT_RANK, RANK, 0);
   }
+  void add_MIN_IN_VIEW(int32_t MIN_IN_VIEW) {
+    fbb_.AddElement<int32_t>(MSR::VT_MIN_IN_VIEW, MIN_IN_VIEW, -1);
+  }
+  void add_GDOP_MAX(double GDOP_MAX) {
+    fbb_.AddElement<double>(MSR::VT_GDOP_MAX, GDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PDOP_MAX(double PDOP_MAX) {
+    fbb_.AddElement<double>(MSR::VT_PDOP_MAX, PDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HDOP_MAX(double HDOP_MAX) {
+    fbb_.AddElement<double>(MSR::VT_HDOP_MAX, HDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VDOP_MAX(double VDOP_MAX) {
+    fbb_.AddElement<double>(MSR::VT_VDOP_MAX, VDOP_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GDOP_MEAN(double GDOP_MEAN) {
+    fbb_.AddElement<double>(MSR::VT_GDOP_MEAN, GDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PDOP_MEAN(double PDOP_MEAN) {
+    fbb_.AddElement<double>(MSR::VT_PDOP_MEAN, PDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HDOP_MEAN(double HDOP_MEAN) {
+    fbb_.AddElement<double>(MSR::VT_HDOP_MEAN, HDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VDOP_MEAN(double VDOP_MEAN) {
+    fbb_.AddElement<double>(MSR::VT_VDOP_MEAN, VDOP_MEAN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NO_FIX_S(double NO_FIX_S) {
+    fbb_.AddElement<double>(MSR::VT_NO_FIX_S, NO_FIX_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AREA_PART(msrAreaPart AREA_PART) {
+    fbb_.AddElement<int8_t>(MSR::VT_AREA_PART, static_cast<int8_t>(AREA_PART), 0);
+  }
+  void add_POINT_COUNT(int32_t POINT_COUNT) {
+    fbb_.AddElement<int32_t>(MSR::VT_POINT_COUNT, POINT_COUNT, -1);
+  }
   explicit MSRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -469,14 +614,37 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     ::flatbuffers::Offset<::flatbuffers::String> BASELINE_VARIANT_ID = 0,
     double VALUE_DELTA = std::numeric_limits<double>::quiet_NaN(),
     double LONGEST_GAP_DELTA_S = std::numeric_limits<double>::quiet_NaN(),
-    uint32_t RANK = 0) {
+    uint32_t RANK = 0,
+    int32_t MIN_IN_VIEW = -1,
+    double GDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double PDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double HDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double VDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double GDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double PDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double HDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double VDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double NO_FIX_S = std::numeric_limits<double>::quiet_NaN(),
+    msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
+    int32_t POINT_COUNT = -1) {
   MSRBuilder builder_(_fbb);
+  builder_.add_NO_FIX_S(NO_FIX_S);
+  builder_.add_VDOP_MEAN(VDOP_MEAN);
+  builder_.add_HDOP_MEAN(HDOP_MEAN);
+  builder_.add_PDOP_MEAN(PDOP_MEAN);
+  builder_.add_GDOP_MEAN(GDOP_MEAN);
+  builder_.add_VDOP_MAX(VDOP_MAX);
+  builder_.add_HDOP_MAX(HDOP_MAX);
+  builder_.add_PDOP_MAX(PDOP_MAX);
+  builder_.add_GDOP_MAX(GDOP_MAX);
   builder_.add_LONGEST_GAP_DELTA_S(LONGEST_GAP_DELTA_S);
   builder_.add_VALUE_DELTA(VALUE_DELTA);
   builder_.add_GRID_SPACING_KM(GRID_SPACING_KM);
   builder_.add_STEP_S(STEP_S);
   builder_.add_LONGEST_GAP_S(LONGEST_GAP_S);
   builder_.add_VALUE(VALUE);
+  builder_.add_POINT_COUNT(POINT_COUNT);
+  builder_.add_MIN_IN_VIEW(MIN_IN_VIEW);
   builder_.add_RANK(RANK);
   builder_.add_BASELINE_VARIANT_ID(BASELINE_VARIANT_ID);
   builder_.add_PROVIDERS(PROVIDERS);
@@ -491,6 +659,7 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
   builder_.add_VARIANT_ID(VARIANT_ID);
   builder_.add_TASK_ID(TASK_ID);
   builder_.add_PLAN_ID(PLAN_ID);
+  builder_.add_AREA_PART(AREA_PART);
   builder_.add_WEATHER_SOURCE(WEATHER_SOURCE);
   builder_.add_PROPAGATOR(PROPAGATOR);
   builder_.add_BASIS(BASIS);
@@ -521,7 +690,19 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     const char *BASELINE_VARIANT_ID = nullptr,
     double VALUE_DELTA = std::numeric_limits<double>::quiet_NaN(),
     double LONGEST_GAP_DELTA_S = std::numeric_limits<double>::quiet_NaN(),
-    uint32_t RANK = 0) {
+    uint32_t RANK = 0,
+    int32_t MIN_IN_VIEW = -1,
+    double GDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double PDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double HDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double VDOP_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double GDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double PDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double HDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double VDOP_MEAN = std::numeric_limits<double>::quiet_NaN(),
+    double NO_FIX_S = std::numeric_limits<double>::quiet_NaN(),
+    msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
+    int32_t POINT_COUNT = -1) {
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
   auto VARIANT_ID__ = VARIANT_ID ? _fbb.CreateString(VARIANT_ID) : 0;
@@ -559,7 +740,19 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       BASELINE_VARIANT_ID__,
       VALUE_DELTA,
       LONGEST_GAP_DELTA_S,
-      RANK);
+      RANK,
+      MIN_IN_VIEW,
+      GDOP_MAX,
+      PDOP_MAX,
+      HDOP_MAX,
+      VDOP_MAX,
+      GDOP_MEAN,
+      PDOP_MEAN,
+      HDOP_MEAN,
+      VDOP_MEAN,
+      NO_FIX_S,
+      AREA_PART,
+      POINT_COUNT);
 }
 
 inline const MSR *GetMSR(const void *buf) {

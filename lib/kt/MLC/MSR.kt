@@ -293,6 +293,85 @@ class MSR : Table() {
             val o = __offset(50)
             return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
         }
+    /**
+     * Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+     * row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+     * part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+     * any sampled point and time in the block when at least four members were in view; each MEAN is the
+     * time-weighted mean of the worst sampled point's value over the times in the block when every
+     * sampled point had at least four.
+     */
+    val minInView : Int
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
+    val gdopMax : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val pdopMax : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val hdopMax : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val vdopMax : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val gdopMean : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val pdopMean : Double
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val hdopMean : Double
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val vdopMean : Double
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+     */
+    val noFixS : Double
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+     * block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+     * no jammer.
+     */
+    val areaPart : Byte
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Sampled points in the part the row covers. -1: not stated.
+     */
+    val pointCount : Int
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSR(_bb: ByteBuffer): MSR = getRootAsMSR(_bb, MSR())
@@ -301,14 +380,25 @@ class MSR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSR")
-        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt) : Int {
-            builder.startTable(24)
+        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt, minInView: Int, gdopMax: Double, pdopMax: Double, hdopMax: Double, vdopMax: Double, gdopMean: Double, pdopMean: Double, hdopMean: Double, vdopMean: Double, noFixS: Double, areaPart: Byte, pointCount: Int) : Int {
+            builder.startTable(36)
+            addNOFIXS(builder, noFixS)
+            addVDOPMEAN(builder, vdopMean)
+            addHDOPMEAN(builder, hdopMean)
+            addPDOPMEAN(builder, pdopMean)
+            addGDOPMEAN(builder, gdopMean)
+            addVDOPMAX(builder, vdopMax)
+            addHDOPMAX(builder, hdopMax)
+            addPDOPMAX(builder, pdopMax)
+            addGDOPMAX(builder, gdopMax)
             addLONGESTGAPDELTAS(builder, longestGapDeltaS)
             addVALUEDELTA(builder, valueDelta)
             addGRIDSPACINGKM(builder, gridSpacingKm)
             addSTEPS(builder, stepS)
             addLONGESTGAPS(builder, longestGapS)
             addVALUE(builder, value)
+            addPOINTCOUNT(builder, pointCount)
+            addMININVIEW(builder, minInView)
             addRANK(builder, rank)
             addBASELINEVARIANTID(builder, baselineVariantIdOffset)
             addPROVIDERS(builder, providersOffset)
@@ -323,12 +413,13 @@ class MSR : Table() {
             addVARIANTID(builder, variantIdOffset)
             addTASKID(builder, taskIdOffset)
             addPLANID(builder, planIdOffset)
+            addAREAPART(builder, areaPart)
             addWEATHERSOURCE(builder, weatherSource)
             addPROPAGATOR(builder, propagator)
             addBASIS(builder, basis)
             return endMSR(builder)
         }
-        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(0, planId, 0)
         fun addTASKID(builder: FlatBufferBuilder, taskId: Int) = builder.addOffset(1, taskId, 0)
         fun addVARIANTID(builder: FlatBufferBuilder, variantId: Int) = builder.addOffset(2, variantId, 0)
@@ -376,6 +467,18 @@ class MSR : Table() {
         fun addVALUEDELTA(builder: FlatBufferBuilder, valueDelta: Double) = builder.addDouble(21, valueDelta, Double.NaN)
         fun addLONGESTGAPDELTAS(builder: FlatBufferBuilder, longestGapDeltaS: Double) = builder.addDouble(22, longestGapDeltaS, Double.NaN)
         fun addRANK(builder: FlatBufferBuilder, rank: UInt) = builder.addInt(23, rank.toInt(), 0)
+        fun addMININVIEW(builder: FlatBufferBuilder, minInView: Int) = builder.addInt(24, minInView, -1)
+        fun addGDOPMAX(builder: FlatBufferBuilder, gdopMax: Double) = builder.addDouble(25, gdopMax, Double.NaN)
+        fun addPDOPMAX(builder: FlatBufferBuilder, pdopMax: Double) = builder.addDouble(26, pdopMax, Double.NaN)
+        fun addHDOPMAX(builder: FlatBufferBuilder, hdopMax: Double) = builder.addDouble(27, hdopMax, Double.NaN)
+        fun addVDOPMAX(builder: FlatBufferBuilder, vdopMax: Double) = builder.addDouble(28, vdopMax, Double.NaN)
+        fun addGDOPMEAN(builder: FlatBufferBuilder, gdopMean: Double) = builder.addDouble(29, gdopMean, Double.NaN)
+        fun addPDOPMEAN(builder: FlatBufferBuilder, pdopMean: Double) = builder.addDouble(30, pdopMean, Double.NaN)
+        fun addHDOPMEAN(builder: FlatBufferBuilder, hdopMean: Double) = builder.addDouble(31, hdopMean, Double.NaN)
+        fun addVDOPMEAN(builder: FlatBufferBuilder, vdopMean: Double) = builder.addDouble(32, vdopMean, Double.NaN)
+        fun addNOFIXS(builder: FlatBufferBuilder, noFixS: Double) = builder.addDouble(33, noFixS, Double.NaN)
+        fun addAREAPART(builder: FlatBufferBuilder, areaPart: Byte) = builder.addByte(34, areaPart, 0)
+        fun addPOINTCOUNT(builder: FlatBufferBuilder, pointCount: Int) = builder.addInt(35, pointCount, -1)
         fun endMSR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

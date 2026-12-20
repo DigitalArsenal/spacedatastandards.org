@@ -25,6 +25,14 @@ enum sbmFragmentOrigin:
     sbmFragmentOrigin_TARGET = 1
     sbmFragmentOrigin_IMPACTOR = 2
 
+/// Whether a run limited the fragment masses to the parent mass budget.
+/// Append new values only; never reorder or reuse existing values.
+enum sbmMassConservation:
+    /// Not stated.
+    sbmMassConservation_UNSPECIFIED = 0
+    sbmMassConservation_OFF = 1
+    sbmMassConservation_ON = 2
+
 class sbmFragment
 
 class SBM
@@ -270,13 +278,30 @@ class SBM : flatbuffers.handle
     /// Additional comments.
     def COMMENT() -> string:
         return flatbuffers.field_string(buf_, pos_, 72)
+    /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+    /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+    def IMPACTOR_VELOCITY_X_KM_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    def IMPACTOR_VELOCITY_Y_KM_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 76, nan)
+    def IMPACTOR_VELOCITY_Z_KM_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 78, nan)
+    /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+    def IMPACTOR_OBJECT_CLASS() -> sbmObjectClass:
+        return sbmObjectClass(flatbuffers.field_int8(buf_, pos_, 80, 0))
+    /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+    def ENFORCE_MASS_CONSERVATION() -> sbmMassConservation:
+        return sbmMassConservation(flatbuffers.field_int8(buf_, pos_, 82, 0))
+    /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+    def EXPLOSION_SCALE_FACTOR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 84, nan)
 
 def GetRootAsSBM(buf:string): return SBM { buf, flatbuffers.indirect(buf, 0) }
 
 struct SBMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(41)
         return this
     def add_MESSAGE_ID(MESSAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MESSAGE_ID)
@@ -382,6 +407,24 @@ struct SBMBuilder:
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(34, COMMENT)
+        return this
+    def add_IMPACTOR_VELOCITY_X_KM_PER_S(IMPACTOR_VELOCITY_X_KM_PER_S:float):
+        b_.PrependFloat64Slot(35, IMPACTOR_VELOCITY_X_KM_PER_S, nan)
+        return this
+    def add_IMPACTOR_VELOCITY_Y_KM_PER_S(IMPACTOR_VELOCITY_Y_KM_PER_S:float):
+        b_.PrependFloat64Slot(36, IMPACTOR_VELOCITY_Y_KM_PER_S, nan)
+        return this
+    def add_IMPACTOR_VELOCITY_Z_KM_PER_S(IMPACTOR_VELOCITY_Z_KM_PER_S:float):
+        b_.PrependFloat64Slot(37, IMPACTOR_VELOCITY_Z_KM_PER_S, nan)
+        return this
+    def add_IMPACTOR_OBJECT_CLASS(IMPACTOR_OBJECT_CLASS:sbmObjectClass):
+        b_.PrependInt8Slot(38, IMPACTOR_OBJECT_CLASS, 0)
+        return this
+    def add_ENFORCE_MASS_CONSERVATION(ENFORCE_MASS_CONSERVATION:sbmMassConservation):
+        b_.PrependInt8Slot(39, ENFORCE_MASS_CONSERVATION, 0)
+        return this
+    def add_EXPLOSION_SCALE_FACTOR(EXPLOSION_SCALE_FACTOR:float):
+        b_.PrependFloat64Slot(40, EXPLOSION_SCALE_FACTOR, nan)
         return this
     def end():
         return b_.EndObject()

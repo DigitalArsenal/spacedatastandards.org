@@ -549,3 +549,26 @@ type would add an ordinal and a join for every reader. `SPCPhoto`: `CID`, `MEDIA
 (verbatim; empty means unknown terms, never public domain) and `ATTRIBUTION`. `SPCModel3D`: `CID`, `FORMAT` (`spcModelFormat` GLB),
 `METHOD` (`spcModelMethod` MANUAL, PHOTOGRAMMETRY, PARAMETRIC, GENERATIVE), `METHOD_NOTES`, `PHOTO_CIDS` (each a `PHOTOS[].CID` of
 the same record), `VERSION` (-1 unknown) and `CREATED_AT`. The model is ours, never vendor CAD. The bytes are never inlined.
+
+DOP under a jammer (package 1.359.0, `DigitalArsenal/spacedatanetwork-stack#3298`), all appended: `plnMeasureKind`
+`PERCENT_TIME_DOP_UNDER_LIMIT` with `PLNTask.MOP_MAX_PDOP` (NaN: not applied; `MOP_MIN_COUNT` below 4 is read as 4); on `$MSR`
+`MIN_IN_VIEW` (-1 unknown), `GDOP_MAX`, `PDOP_MAX`, `HDOP_MAX`, `VDOP_MAX`, `GDOP_MEAN`, `PDOP_MEAN`, `HDOP_MEAN`, `VDOP_MEAN`,
+`NO_FIX_S` (NaN unknown, never zero), `AREA_PART` (`msrAreaPart`: UNSPECIFIED is the unpartitioned whole `AREA`, as every earlier
+row; INSIDE_DENIAL and OUTSIDE_DENIAL the sampled points inside or outside the denial area of the case's `ADD_JAMMER`
+degradations) and `POINT_COUNT` (-1 unknown). The jammer an `ADD_JAMMER` names is a `$CVP` of `INTERFERENCE_ZONE` (`RECORD_STANDARD`
+"CVP") whose `METRIC` is `rflBudgetTerm.JAMMER_TO_SIGNAL` (dB, appended last in `$RFL`), `THRESHOLD_VALUE` the receiver's tolerance and
+`THRESHOLD_COMPARISON` GREATER_THAN_OR_EQUAL.
+
+Consequence assessment ($CSA, wide ordinal 345, package 1.359.0, `DigitalArsenal/spacedatanetwork-stack#3299`): who one stated event
+affects, per third party and by owner and operator. A new record, not an extension: `$CQR` is pair-level and holds no site, `$CSM` is
+one pair, `$TMX` scores threats to our own assets and `$CTE` carries no figure by design (it cites a `$CSA` in
+`CONSEQUENCES.DEBRIS_REFS`). `EVENT_KIND` DEBRIS_CLOUD (`EVENT` a `$SBM`) or RF_DENIAL_AREA (`EVENT` the jammer's `$CVP`); `AFFECTED`
+is `CSAAffected` (KIND, ID, NORAD_CAT_ID, NAME, OWNER with OWNER_SCHEME, OPERATOR_IDS, ENCOUNTER_COUNT, FRAGMENT_COUNT,
+MIN_MISS_DISTANCE_M, FIRST_TCA, MAX_PROBABILITY) and `GROUPS` is `CSAGroup` (KEY_KIND OWNER or OPERATOR, KEY, AFFECTED_COUNT,
+ENCOUNTER_COUNT, MAX_PROBABILITY). The module orders both lists and a reader never sorts or counts. OWNER is the catalog's own code,
+never converted between schemes. `NOTIONAL` defaults to true; unknown is NaN or -1.
+
+`$SBM` states what produced it (package 1.359.0, `DigitalArsenal/spacedatanetwork-stack#3301`), appended: `IMPACTOR_VELOCITY_X_KM_PER_S`,
+`IMPACTOR_VELOCITY_Y_KM_PER_S`, `IMPACTOR_VELOCITY_Z_KM_PER_S` (NaN: not stated, never zero), `IMPACTOR_OBJECT_CLASS` (`sbmObjectClass`,
+UNKNOWN: not stated), `ENFORCE_MASS_CONSERVATION` (`sbmMassConservation` UNSPECIFIED, OFF, ON) and `EXPLOSION_SCALE_FACTOR` (NaN: the
+model's own value).

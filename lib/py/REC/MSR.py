@@ -267,8 +267,103 @@ class MSR(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+    # row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+    # part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+    # any sampled point and time in the block when at least four members were in view; each MEAN is the
+    # time-weighted mean of the worst sampled point's value over the times in the block when every
+    # sampled point had at least four.
+    # MSR
+    def MIN_IN_VIEW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
+    # MSR
+    def GDOP_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def PDOP_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def HDOP_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def VDOP_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def GDOP_MEAN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def PDOP_MEAN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def HDOP_MEAN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MSR
+    def VDOP_MEAN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+    # MSR
+    def NO_FIX_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+    # block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+    # no jammer.
+    # MSR
+    def AREA_PART(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Sampled points in the part the row covers. -1: not stated.
+    # MSR
+    def POINT_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
 def MSRStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(36)
 
 def Start(builder):
     MSRStart(builder)
@@ -447,6 +542,78 @@ def MSRAddRANK(builder, RANK):
 def AddRANK(builder, RANK):
     MSRAddRANK(builder, RANK)
 
+def MSRAddMIN_IN_VIEW(builder, MIN_IN_VIEW):
+    builder.PrependInt32Slot(24, MIN_IN_VIEW, -1)
+
+def AddMIN_IN_VIEW(builder, MIN_IN_VIEW):
+    MSRAddMIN_IN_VIEW(builder, MIN_IN_VIEW)
+
+def MSRAddGDOP_MAX(builder, GDOP_MAX):
+    builder.PrependFloat64Slot(25, GDOP_MAX, float('nan'))
+
+def AddGDOP_MAX(builder, GDOP_MAX):
+    MSRAddGDOP_MAX(builder, GDOP_MAX)
+
+def MSRAddPDOP_MAX(builder, PDOP_MAX):
+    builder.PrependFloat64Slot(26, PDOP_MAX, float('nan'))
+
+def AddPDOP_MAX(builder, PDOP_MAX):
+    MSRAddPDOP_MAX(builder, PDOP_MAX)
+
+def MSRAddHDOP_MAX(builder, HDOP_MAX):
+    builder.PrependFloat64Slot(27, HDOP_MAX, float('nan'))
+
+def AddHDOP_MAX(builder, HDOP_MAX):
+    MSRAddHDOP_MAX(builder, HDOP_MAX)
+
+def MSRAddVDOP_MAX(builder, VDOP_MAX):
+    builder.PrependFloat64Slot(28, VDOP_MAX, float('nan'))
+
+def AddVDOP_MAX(builder, VDOP_MAX):
+    MSRAddVDOP_MAX(builder, VDOP_MAX)
+
+def MSRAddGDOP_MEAN(builder, GDOP_MEAN):
+    builder.PrependFloat64Slot(29, GDOP_MEAN, float('nan'))
+
+def AddGDOP_MEAN(builder, GDOP_MEAN):
+    MSRAddGDOP_MEAN(builder, GDOP_MEAN)
+
+def MSRAddPDOP_MEAN(builder, PDOP_MEAN):
+    builder.PrependFloat64Slot(30, PDOP_MEAN, float('nan'))
+
+def AddPDOP_MEAN(builder, PDOP_MEAN):
+    MSRAddPDOP_MEAN(builder, PDOP_MEAN)
+
+def MSRAddHDOP_MEAN(builder, HDOP_MEAN):
+    builder.PrependFloat64Slot(31, HDOP_MEAN, float('nan'))
+
+def AddHDOP_MEAN(builder, HDOP_MEAN):
+    MSRAddHDOP_MEAN(builder, HDOP_MEAN)
+
+def MSRAddVDOP_MEAN(builder, VDOP_MEAN):
+    builder.PrependFloat64Slot(32, VDOP_MEAN, float('nan'))
+
+def AddVDOP_MEAN(builder, VDOP_MEAN):
+    MSRAddVDOP_MEAN(builder, VDOP_MEAN)
+
+def MSRAddNO_FIX_S(builder, NO_FIX_S):
+    builder.PrependFloat64Slot(33, NO_FIX_S, float('nan'))
+
+def AddNO_FIX_S(builder, NO_FIX_S):
+    MSRAddNO_FIX_S(builder, NO_FIX_S)
+
+def MSRAddAREA_PART(builder, AREA_PART):
+    builder.PrependInt8Slot(34, AREA_PART, 0)
+
+def AddAREA_PART(builder, AREA_PART):
+    MSRAddAREA_PART(builder, AREA_PART)
+
+def MSRAddPOINT_COUNT(builder, POINT_COUNT):
+    builder.PrependInt32Slot(35, POINT_COUNT, -1)
+
+def AddPOINT_COUNT(builder, POINT_COUNT):
+    MSRAddPOINT_COUNT(builder, POINT_COUNT)
+
 def MSREnd(builder):
     return builder.EndObject()
 
@@ -488,6 +655,18 @@ class MSRT(object):
         VALUE_DELTA = float('nan'),
         LONGEST_GAP_DELTA_S = float('nan'),
         RANK = 0,
+        MIN_IN_VIEW = -1,
+        GDOP_MAX = float('nan'),
+        PDOP_MAX = float('nan'),
+        HDOP_MAX = float('nan'),
+        VDOP_MAX = float('nan'),
+        GDOP_MEAN = float('nan'),
+        PDOP_MEAN = float('nan'),
+        HDOP_MEAN = float('nan'),
+        VDOP_MEAN = float('nan'),
+        NO_FIX_S = float('nan'),
+        AREA_PART = 0,
+        POINT_COUNT = -1,
     ):
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
         self.TASK_ID = TASK_ID  # type: Optional[str]
@@ -512,6 +691,18 @@ class MSRT(object):
         self.VALUE_DELTA = VALUE_DELTA  # type: float
         self.LONGEST_GAP_DELTA_S = LONGEST_GAP_DELTA_S  # type: float
         self.RANK = RANK  # type: int
+        self.MIN_IN_VIEW = MIN_IN_VIEW  # type: int
+        self.GDOP_MAX = GDOP_MAX  # type: float
+        self.PDOP_MAX = PDOP_MAX  # type: float
+        self.HDOP_MAX = HDOP_MAX  # type: float
+        self.VDOP_MAX = VDOP_MAX  # type: float
+        self.GDOP_MEAN = GDOP_MEAN  # type: float
+        self.PDOP_MEAN = PDOP_MEAN  # type: float
+        self.HDOP_MEAN = HDOP_MEAN  # type: float
+        self.VDOP_MEAN = VDOP_MEAN  # type: float
+        self.NO_FIX_S = NO_FIX_S  # type: float
+        self.AREA_PART = AREA_PART  # type: int
+        self.POINT_COUNT = POINT_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -574,6 +765,18 @@ class MSRT(object):
         self.VALUE_DELTA = MSR.VALUE_DELTA()
         self.LONGEST_GAP_DELTA_S = MSR.LONGEST_GAP_DELTA_S()
         self.RANK = MSR.RANK()
+        self.MIN_IN_VIEW = MSR.MIN_IN_VIEW()
+        self.GDOP_MAX = MSR.GDOP_MAX()
+        self.PDOP_MAX = MSR.PDOP_MAX()
+        self.HDOP_MAX = MSR.HDOP_MAX()
+        self.VDOP_MAX = MSR.VDOP_MAX()
+        self.GDOP_MEAN = MSR.GDOP_MEAN()
+        self.PDOP_MEAN = MSR.PDOP_MEAN()
+        self.HDOP_MEAN = MSR.HDOP_MEAN()
+        self.VDOP_MEAN = MSR.VDOP_MEAN()
+        self.NO_FIX_S = MSR.NO_FIX_S()
+        self.AREA_PART = MSR.AREA_PART()
+        self.POINT_COUNT = MSR.POINT_COUNT()
 
     # MSRT
     def Pack(self, builder):
@@ -658,5 +861,17 @@ class MSRT(object):
         MSRAddVALUE_DELTA(builder, self.VALUE_DELTA)
         MSRAddLONGEST_GAP_DELTA_S(builder, self.LONGEST_GAP_DELTA_S)
         MSRAddRANK(builder, self.RANK)
+        MSRAddMIN_IN_VIEW(builder, self.MIN_IN_VIEW)
+        MSRAddGDOP_MAX(builder, self.GDOP_MAX)
+        MSRAddPDOP_MAX(builder, self.PDOP_MAX)
+        MSRAddHDOP_MAX(builder, self.HDOP_MAX)
+        MSRAddVDOP_MAX(builder, self.VDOP_MAX)
+        MSRAddGDOP_MEAN(builder, self.GDOP_MEAN)
+        MSRAddPDOP_MEAN(builder, self.PDOP_MEAN)
+        MSRAddHDOP_MEAN(builder, self.HDOP_MEAN)
+        MSRAddVDOP_MEAN(builder, self.VDOP_MEAN)
+        MSRAddNO_FIX_S(builder, self.NO_FIX_S)
+        MSRAddAREA_PART(builder, self.AREA_PART)
+        MSRAddPOINT_COUNT(builder, self.POINT_COUNT)
         MSR = MSREnd(builder)
         return MSR

@@ -67,7 +67,7 @@
     },
     "rflBudgetTerm" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "RANGE", "RANGE_RATE", "AZIMUTH", "ELEVATION", "DOPPLER_SHIFT", "EIRP", "TRANSMIT_ANTENNA_GAIN", "RECEIVE_ANTENNA_GAIN", "FREE_SPACE_PATH_LOSS", "GASEOUS_ABSORPTION_LOSS", "RAIN_LOSS", "CLOUD_FOG_LOSS", "SCINTILLATION_LOSS", "TERRAIN_DIFFRACTION_LOSS", "OBSTRUCTION_LOSS", "POLARIZATION_LOSS", "POINTING_LOSS", "IMPLEMENTATION_LOSS", "RECEIVED_POWER", "SYSTEM_NOISE_TEMPERATURE", "GAIN_TO_NOISE_TEMPERATURE", "CARRIER_TO_NOISE_DENSITY", "CARRIER_TO_NOISE", "ENERGY_PER_BIT_TO_NOISE_DENSITY", "BIT_ERROR_RATE", "LINK_MARGIN", "CHANNEL_CAPACITY", "INTERFERENCE_POWER", "CARRIER_TO_NOISE_PLUS_INTERFERENCE", "SIGNAL_TO_INTERFERENCE_PLUS_NOISE", "SYMBOL_ENERGY_TO_NOISE_DENSITY", "BLOCK_ERROR_RATE", "SPECTRAL_EFFICIENCY", "ACHIEVED_DATA_RATE", "ACM_MARGIN"]
+      "enum": ["UNSPECIFIED", "RANGE", "RANGE_RATE", "AZIMUTH", "ELEVATION", "DOPPLER_SHIFT", "EIRP", "TRANSMIT_ANTENNA_GAIN", "RECEIVE_ANTENNA_GAIN", "FREE_SPACE_PATH_LOSS", "GASEOUS_ABSORPTION_LOSS", "RAIN_LOSS", "CLOUD_FOG_LOSS", "SCINTILLATION_LOSS", "TERRAIN_DIFFRACTION_LOSS", "OBSTRUCTION_LOSS", "POLARIZATION_LOSS", "POINTING_LOSS", "IMPLEMENTATION_LOSS", "RECEIVED_POWER", "SYSTEM_NOISE_TEMPERATURE", "GAIN_TO_NOISE_TEMPERATURE", "CARRIER_TO_NOISE_DENSITY", "CARRIER_TO_NOISE", "ENERGY_PER_BIT_TO_NOISE_DENSITY", "BIT_ERROR_RATE", "LINK_MARGIN", "CHANNEL_CAPACITY", "INTERFERENCE_POWER", "CARRIER_TO_NOISE_PLUS_INTERFERENCE", "SIGNAL_TO_INTERFERENCE_PLUS_NOISE", "SYMBOL_ENERGY_TO_NOISE_DENSITY", "BLOCK_ERROR_RATE", "SPECTRAL_EFFICIENCY", "ACHIEVED_DATA_RATE", "ACM_MARGIN", "JAMMER_TO_SIGNAL"]
     },
     "rflConstraint" : {
       "type" : "string",
@@ -1261,38 +1261,6 @@
       "type" : "string",
       "enum": ["WGS84", "GRS80", "WGS72", "SPHERE", "MOON", "MARS"]
     },
-    "phbSpectralRegime" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "GAMMA_RAY", "HARD_X_RAY", "SOFT_X_RAY", "EXTREME_ULTRAVIOLET", "FAR_ULTRAVIOLET", "NEAR_ULTRAVIOLET", "VISIBLE", "NEAR_INFRARED", "MID_INFRARED", "FAR_INFRARED", "SUBMILLIMETRE", "MICROWAVE", "RADIO"]
-    },
-    "phbMagnitudeSystem" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "VEGA", "AB", "ST", "INSTRUMENTAL", "NOT_A_MAGNITUDE"]
-    },
-    "phbQuantity" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "MAGNITUDE", "FLUX_DENSITY_JY", "ENERGY_FLUX_W_PER_M2", "PHOTON_FLUX_PER_M2_S", "COUNT_RATE_PER_S", "BRIGHTNESS_TEMPERATURE_K"]
-    },
-    "phbDerivation" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "MEASURED", "TRANSFORMED", "MODELLED"]
-    },
-    "phbBoundKind" : {
-      "type" : "string",
-      "enum": ["DETECTION", "UPPER_LIMIT", "LOWER_LIMIT"]
-    },
-    "csoSourceClass" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "UNIDENTIFIED", "X_RAY_BINARY", "CATACLYSMIC_VARIABLE", "PULSAR", "MAGNETAR", "SUPERNOVA_REMNANT", "PULSAR_WIND_NEBULA", "ACTIVE_GALACTIC_NUCLEUS", "BLAZAR", "QUASAR", "GALAXY", "GALAXY_CLUSTER", "GLOBULAR_CLUSTER", "OPEN_CLUSTER", "EMISSION_NEBULA", "PLANETARY_NEBULA", "MOLECULAR_CLOUD", "GAMMA_RAY_BURST", "SUPERNOVA", "NOVA", "KILONOVA", "TIDAL_DISRUPTION_EVENT", "FAST_RADIO_BURST", "NEUTRINO_EVENT", "GRAVITATIONAL_WAVE_EVENT", "HIGH_ENERGY_FLARE", "OPTICAL_TRANSIENT", "OTHER"]
-    },
-    "csoMessenger" : {
-      "type" : "string",
-      "enum": ["UNSPECIFIED", "ELECTROMAGNETIC", "NEUTRINO", "GRAVITATIONAL_WAVE", "COSMIC_RAY"]
-    },
-    "csoAlertStage" : {
-      "type" : "string",
-      "enum": ["NONE", "PRELIMINARY", "INITIAL", "UPDATE", "RETRACTED"]
-    },
     "xrcStepKind" : {
       "type" : "string",
       "enum": ["UNKNOWN", "API", "TOOL", "MODULE", "MODEL", "SOLVER", "DECISION"]
@@ -1340,6 +1308,58 @@
     "msrWeatherSource" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "NONE", "WXF_FIELD", "ITU_STATISTICAL"]
+    },
+    "msrAreaPart" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "INSIDE_DENIAL", "OUTSIDE_DENIAL"]
+    },
+    "csaEventKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA"]
+    },
+    "csaAffectedKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SPACE_OBJECT", "GROUND_SITE"]
+    },
+    "csaOwnerScheme" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LEGACY_COUNTRY_CODE", "ISO_3166_NUMERIC"]
+    },
+    "csaGroupKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OWNER", "OPERATOR"]
+    },
+    "phbSpectralRegime" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GAMMA_RAY", "HARD_X_RAY", "SOFT_X_RAY", "EXTREME_ULTRAVIOLET", "FAR_ULTRAVIOLET", "NEAR_ULTRAVIOLET", "VISIBLE", "NEAR_INFRARED", "MID_INFRARED", "FAR_INFRARED", "SUBMILLIMETRE", "MICROWAVE", "RADIO"]
+    },
+    "phbMagnitudeSystem" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "VEGA", "AB", "ST", "INSTRUMENTAL", "NOT_A_MAGNITUDE"]
+    },
+    "phbQuantity" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MAGNITUDE", "FLUX_DENSITY_JY", "ENERGY_FLUX_W_PER_M2", "PHOTON_FLUX_PER_M2_S", "COUNT_RATE_PER_S", "BRIGHTNESS_TEMPERATURE_K"]
+    },
+    "phbDerivation" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MEASURED", "TRANSFORMED", "MODELLED"]
+    },
+    "phbBoundKind" : {
+      "type" : "string",
+      "enum": ["DETECTION", "UPPER_LIMIT", "LOWER_LIMIT"]
+    },
+    "csoSourceClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "UNIDENTIFIED", "X_RAY_BINARY", "CATACLYSMIC_VARIABLE", "PULSAR", "MAGNETAR", "SUPERNOVA_REMNANT", "PULSAR_WIND_NEBULA", "ACTIVE_GALACTIC_NUCLEUS", "BLAZAR", "QUASAR", "GALAXY", "GALAXY_CLUSTER", "GLOBULAR_CLUSTER", "OPEN_CLUSTER", "EMISSION_NEBULA", "PLANETARY_NEBULA", "MOLECULAR_CLOUD", "GAMMA_RAY_BURST", "SUPERNOVA", "NOVA", "KILONOVA", "TIDAL_DISRUPTION_EVENT", "FAST_RADIO_BURST", "NEUTRINO_EVENT", "GRAVITATIONAL_WAVE_EVENT", "HIGH_ENERGY_FLARE", "OPTICAL_TRANSIENT", "OTHER"]
+    },
+    "csoMessenger" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ELECTROMAGNETIC", "NEUTRINO", "GRAVITATIONAL_WAVE", "COSMIC_RAY"]
+    },
+    "csoAlertStage" : {
+      "type" : "string",
+      "enum": ["NONE", "PRELIMINARY", "INITIAL", "UPDATE", "RETRACTED"]
     },
     "cteLegalReview" : {
       "type" : "string",
@@ -2607,7 +2627,7 @@
     },
     "plnMeasureKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "PERCENT_TIME_IN_VIEW", "PERCENT_USABLE_ACCESS_TIME", "PERCENT_PATH_AVAILABILITY"]
+      "enum": ["UNSPECIFIED", "PERCENT_TIME_IN_VIEW", "PERCENT_USABLE_ACCESS_TIME", "PERCENT_PATH_AVAILABILITY", "PERCENT_TIME_DOP_UNDER_LIMIT"]
     },
     "plnDegradationKind" : {
       "type" : "string",
@@ -2856,6 +2876,10 @@
     "sbmFragmentOrigin" : {
       "type" : "string",
       "enum": ["UNKNOWN", "TARGET", "IMPACTOR"]
+    },
+    "sbmMassConservation" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OFF", "ON"]
     },
     "STVReferenceFrame" : {
       "type" : "string",
@@ -3827,7 +3851,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA"]
     },
     "ABA" : {
       "type" : "object",
@@ -26107,293 +26131,6 @@
       },
       "additionalProperties" : false
     },
-    "PHBMeasurement" : {
-      "type" : "object",
-      "description" : "One source's brightness in one band.",
-      "properties" : {
-        "BAND_ID" : {
-                "type" : "string",
-                "description" : "Band identifier; resolves to a `$PHB` BAND_ID."
-              },
-        "SPECTRAL_REGIME" : {
-                "$ref" : "#/definitions/phbSpectralRegime",
-                "description" : "Coarse region of the band, copied from its descriptor so a consumer\ncan select a mode without resolving the band."
-              },
-        "WAVELENGTH_EFF_NM" : {
-                "type" : "number",
-                "description" : "Effective wavelength of the band, nanometres (vacuum). Copied from the\ndescriptor; required for synthesis when the descriptor is not at hand."
-              },
-        "QUANTITY" : {
-                "$ref" : "#/definitions/phbQuantity",
-                "description" : "Quantity VALUE states."
-              },
-        "MAGNITUDE_SYSTEM" : {
-                "$ref" : "#/definitions/phbMagnitudeSystem",
-                "description" : "Calibration system when QUANTITY is MAGNITUDE."
-              },
-        "VALUE" : {
-                "type" : "number",
-                "description" : "The measurement, in QUANTITY's units."
-              },
-        "UNCERTAINTY" : {
-                "type" : "number",
-                "description" : "One-sigma uncertainty of VALUE, same units."
-              },
-        "BOUND" : {
-                "$ref" : "#/definitions/phbBoundKind",
-                "description" : "Detection or bound."
-              },
-        "DERIVATION" : {
-                "$ref" : "#/definitions/phbDerivation",
-                "description" : "How the value was obtained."
-              },
-        "EPOCH_MJD" : {
-                "type" : "number",
-                "description" : "Mid-time of the observation, Modified Julian Date (TT), for sources\nwhose brightness varies. Absent for a catalogue mean."
-              },
-        "OBSERVATION_COUNT" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Number of observations averaged into VALUE; 0 when unstated."
-              }
-      },
-      "additionalProperties" : false
-    },
-    "PHB" : {
-      "type" : "object",
-      "description" : "Photometric Band: one passband's place on the spectrum and its calibration.",
-      "properties" : {
-        "BAND_ID" : {
-                "type" : "string",
-                "description" : "Stable band identifier, unique within the publishing catalogue, e.g.\n\"V\", \"Ks\", \"0.5-2keV\", \"1.4GHz\". Measurements refer to it."
-              },
-        "NAME" : {
-                "type" : "string",
-                "description" : "Human-readable name."
-              },
-        "SYSTEM_NAME" : {
-                "type" : "string",
-                "description" : "Name of the photometric system the band belongs to, as the defining\npublication states it."
-              },
-        "SPECTRAL_REGIME" : {
-                "$ref" : "#/definitions/phbSpectralRegime",
-                "description" : "Coarse spectral region, by WAVELENGTH_EFF_NM."
-              },
-        "WAVELENGTH_EFF_NM" : {
-                "type" : "number",
-                "description" : "Effective (pivot) wavelength, nanometres, vacuum."
-              },
-        "WAVELENGTH_MIN_NM" : {
-                "type" : "number",
-                "description" : "Short edge of the band at half maximum response, nanometres."
-              },
-        "WAVELENGTH_MAX_NM" : {
-                "type" : "number",
-                "description" : "Long edge of the band at half maximum response, nanometres."
-              },
-        "MAGNITUDE_SYSTEM" : {
-                "$ref" : "#/definitions/phbMagnitudeSystem",
-                "description" : "Calibration system of magnitudes stated in the band."
-              },
-        "ZERO_POINT_JY" : {
-                "type" : "number",
-                "description" : "Flux density at the effective wavelength of a zero-magnitude source,\njanskys."
-              },
-        "RESPONSE_WAVELENGTH_NM" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Wavelengths the response curve is sampled at, nanometres, ascending."
-              },
-        "RESPONSE" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Relative system response at each RESPONSE_WAVELENGTH_NM sample,\npeak-normalised to 1. Photon-counting unless RESPONSE_IS_ENERGY."
-              },
-        "RESPONSE_IS_ENERGY" : {
-                "type" : "boolean",
-                "description" : "True when RESPONSE is an energy-counting response."
-              },
-        "CITATION" : {
-                "type" : "string",
-                "description" : "Reference to the publication that defines the band."
-              },
-        "DEFINITION_URL" : {
-                "type" : "string",
-                "description" : "URL of the band's defining document or response table."
-              }
-      },
-      "required" : ["BAND_ID"],
-      "additionalProperties" : false
-    },
-    "CSO" : {
-      "type" : "object",
-      "description" : "Celestial Source: a non-stellar source or transient, with position and multi-band brightness.",
-      "properties" : {
-        "ID" : {
-                "type" : "string",
-                "description" : "Stable identifier, equal across every revision of one source."
-              },
-        "NAME" : {
-                "type" : "string",
-                "description" : "Preferred name."
-              },
-        "DESIGNATIONS" : {
-                "type" : "array", "items" : {"type" : "string"},
-                "description" : "Other designations, each in the form its catalogue uses."
-              },
-        "SOURCE_CLASS" : {
-                "$ref" : "#/definitions/csoSourceClass",
-                "description" : "Physical class."
-              },
-        "CLASS_NAME" : {
-                "type" : "string",
-                "description" : "Producer's class name when SOURCE_CLASS is OTHER, or a finer subclass."
-              },
-        "CLASS_PROBABILITY" : {
-                "type" : "number",
-                "description" : "Probability that SOURCE_CLASS is right, [0, 1]."
-              },
-        "MESSENGER" : {
-                "$ref" : "#/definitions/csoMessenger",
-                "description" : "Carrier the source was detected in."
-              },
-        "RA" : {
-                "type" : "number",
-                "description" : "Right ascension, degrees, ICRS."
-              },
-        "DEC" : {
-                "type" : "number",
-                "description" : "Declination, degrees, ICRS."
-              },
-        "POSITION_EPOCH" : {
-                "type" : "number",
-                "description" : "Epoch of RA and DEC, Julian years (TT)."
-              },
-        "POS_ERR_MAJOR_ARCSEC" : {
-                "type" : "number",
-                "description" : "Semi-major axis of the localisation ellipse, arcseconds."
-              },
-        "POS_ERR_MINOR_ARCSEC" : {
-                "type" : "number",
-                "description" : "Semi-minor axis of the localisation ellipse, arcseconds."
-              },
-        "POS_ERR_PA_DEG" : {
-                "type" : "number",
-                "description" : "Position angle of the major axis, degrees east of north."
-              },
-        "POS_ERR_CONFIDENCE" : {
-                "type" : "number",
-                "description" : "Probability contained in the ellipse, (0, 1), e.g. 0.9."
-              },
-        "LOCALIZATION_LAYER_ID" : {
-                "type" : "string",
-                "description" : "LAYER_ID of the `$SKT` probability-map tiles that localise the source,\nwhen an ellipse cannot."
-              },
-        "PARALLAX" : {
-                "type" : "number",
-                "description" : "Parallax, milliarcseconds."
-              },
-        "PMRA" : {
-                "type" : "number",
-                "description" : "Proper motion in RA times cos(DEC), milliarcseconds per year."
-              },
-        "PMDEC" : {
-                "type" : "number",
-                "description" : "Proper motion in DEC, milliarcseconds per year."
-              },
-        "REDSHIFT" : {
-                "type" : "number",
-                "description" : "Redshift."
-              },
-        "REDSHIFT_UNC" : {
-                "type" : "number",
-                "description" : "One-sigma redshift uncertainty."
-              },
-        "DISTANCE_MPC" : {
-                "type" : "number",
-                "description" : "Luminosity distance, megaparsecs, when stated directly (as for a\ngravitational-wave candidate)."
-              },
-        "DISTANCE_UNC_MPC" : {
-                "type" : "number",
-                "description" : "One-sigma distance uncertainty, megaparsecs."
-              },
-        "SIZE_MAJOR_ARCSEC" : {
-                "type" : "number",
-                "description" : "Angular size of an extended source: major axis, arcseconds. Absent for\na point source."
-              },
-        "SIZE_MINOR_ARCSEC" : {
-                "type" : "number",
-                "description" : "Minor axis, arcseconds."
-              },
-        "SIZE_PA_DEG" : {
-                "type" : "number",
-                "description" : "Position angle of the major axis, degrees east of north."
-              },
-        "PHOTOMETRY" : {
-                "type" : "array", "items" : {"$ref" : "#/definitions/PHBMeasurement"},
-                "description" : "Brightness per band."
-              },
-        "IS_TRANSIENT" : {
-                "type" : "boolean",
-                "description" : "True when the source is a transient or flaring episode rather than a\npersistent source."
-              },
-        "EVENT_TIME" : {
-                "type" : "string",
-                "description" : "Trigger or peak time, ISO 8601 UTC."
-              },
-        "START_TIME" : {
-                "type" : "string",
-                "description" : "Start of the activity, ISO 8601 UTC."
-              },
-        "END_TIME" : {
-                "type" : "string",
-                "description" : "End of the activity, ISO 8601 UTC."
-              },
-        "DURATION_T90_S" : {
-                "type" : "number",
-                "description" : "Duration containing 90% of the fluence, seconds."
-              },
-        "PERIOD_S" : {
-                "type" : "number",
-                "description" : "Period of a periodic source (rotation, orbit, pulsation), seconds."
-              },
-        "PERIOD_DERIVATIVE" : {
-                "type" : "number",
-                "description" : "First time derivative of PERIOD_S, seconds per second."
-              },
-        "SIGNIFICANCE_SIGMA" : {
-                "type" : "number",
-                "description" : "Detection significance, standard deviations."
-              },
-        "FALSE_ALARM_RATE_PER_YR" : {
-                "type" : "number",
-                "description" : "False-alarm rate of the detection, per year."
-              },
-        "ALERT_STATE" : {
-                "$ref" : "#/definitions/csoAlertStage",
-                "description" : "Stage of an alert record."
-              },
-        "ALERT_REVISION" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Revision number of this record for its ID, from 0."
-              },
-        "ISSUED_TIME" : {
-                "type" : "string",
-                "description" : "Time this revision was issued, ISO 8601 UTC."
-              },
-        "SOURCE_CATALOG" : {
-                "type" : "string",
-                "description" : "Verbatim name of the catalogue or alert stream the record came from."
-              },
-        "SOURCE_URL" : {
-                "type" : "string",
-                "description" : "URL of the upstream record."
-              },
-        "CITATION" : {
-                "type" : "string",
-                "description" : "Citation the upstream publisher asks for."
-              }
-      },
-      "required" : ["ID"],
-      "additionalProperties" : false
-    },
     "XRCArtifact" : {
       "type" : "object",
       "description" : "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
@@ -27164,9 +26901,492 @@
         "RANK" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked."
+              },
+        "MIN_IN_VIEW" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP\nrow, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the\npart the row covers at any time in the block (-1: not stated). Each MAX is the largest value at\nany sampled point and time in the block when at least four members were in view; each MEAN is the\ntime-weighted mean of the worst sampled point's value over the times in the block when every\nsampled point had at least four."
+              },
+        "GDOP_MAX" : {
+                "type" : "number"
+              },
+        "PDOP_MAX" : {
+                "type" : "number"
+              },
+        "HDOP_MAX" : {
+                "type" : "number"
+              },
+        "VDOP_MAX" : {
+                "type" : "number"
+              },
+        "GDOP_MEAN" : {
+                "type" : "number"
+              },
+        "PDOP_MEAN" : {
+                "type" : "number"
+              },
+        "HDOP_MEAN" : {
+                "type" : "number"
+              },
+        "VDOP_MEAN" : {
+                "type" : "number"
+              },
+        "NO_FIX_S" : {
+                "type" : "number",
+                "description" : "Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated."
+              },
+        "AREA_PART" : {
+                "$ref" : "#/definitions/msrAreaPart",
+                "description" : "Which part of the task's AREA the row covers. A comparison row compares rows of the same task,\nblock and part, and a part row against the baseline's unpartitioned row when the baseline adds\nno jammer."
+              },
+        "POINT_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Sampled points in the part the row covers. -1: not stated."
               }
       },
       "required" : ["PLAN_ID", "TASK_ID"],
+      "additionalProperties" : false
+    },
+    "CSAAffected" : {
+      "type" : "object",
+      "description" : "One third party the event affects.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/csaAffectedKind"
+              },
+        "ID" : {
+                "type" : "string",
+                "description" : "The entity ID the run used, or the $SIT ID."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "NORAD catalog number. 0: a site, or an object that has none."
+              },
+        "NAME" : {
+                "type" : "string"
+              },
+        "OWNER" : {
+                "type" : "string",
+                "description" : "The owner code as the catalog writes it, and how it is coded."
+              },
+        "OWNER_SCHEME" : {
+                "$ref" : "#/definitions/csaOwnerScheme"
+              },
+        "OPERATOR_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Operators: for an object the $EGP group IDs of class operator, for a site the $EPM\nORGANIZATION_IDs of role OPERATOR."
+              },
+        "ENCOUNTER_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Encounters of the debris cloud with this object in the period (SPACE_OBJECT only; -1 not stated)."
+              },
+        "FRAGMENT_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Distinct fragments that had an encounter with it (-1 not stated)."
+              },
+        "MIN_MISS_DISTANCE_M" : {
+                "type" : "number",
+                "description" : "Smallest miss distance over the encounters, in meters. NaN: none."
+              },
+        "FIRST_TCA" : {
+                "type" : "string",
+                "description" : "Time of closest approach of the first encounter."
+              },
+        "MAX_PROBABILITY" : {
+                "type" : "number",
+                "description" : "Largest collision probability over the encounters, by PROBABILITY_ALGORITHM. NaN: none computed."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
+    "CSAGroup" : {
+      "type" : "object",
+      "description" : "The rollup of the affected rows by owner or by operator.",
+      "properties" : {
+        "KEY_KIND" : {
+                "$ref" : "#/definitions/csaGroupKind"
+              },
+        "KEY" : {
+                "type" : "string",
+                "description" : "The owner code or the operator ID."
+              },
+        "AFFECTED_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "ENCOUNTER_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "MAX_PROBABILITY" : {
+                "type" : "number",
+                "description" : "Largest MAX_PROBABILITY among the group's rows. NaN: none computed."
+              }
+      },
+      "required" : ["KEY"],
+      "additionalProperties" : false
+    },
+    "CSA" : {
+      "type" : "object",
+      "description" : "Consequence Assessment",
+      "properties" : {
+        "ID" : {
+                "type" : "string"
+              },
+        "NOTIONAL" : {
+                "type" : "boolean",
+                "description" : "A notional assessment is an exercise unless the writer states otherwise."
+              },
+        "EVENT_KIND" : {
+                "$ref" : "#/definitions/csaEventKind"
+              },
+        "EVENT" : {
+                "$ref" : "#/definitions/XRCArtifact",
+                "description" : "The $SBM or $CVP assessed, by CID."
+              },
+        "START_TIME" : {
+                "type" : "string",
+                "description" : "The period screened. For an area, the $CVP's interval."
+              },
+        "STOP_TIME" : {
+                "type" : "string"
+              },
+        "METHOD_ID" : {
+                "type" : "string",
+                "description" : "What computed the figures: the method, and the module (reverse-DNS ID) and version."
+              },
+        "IMPLEMENTATION_ID" : {
+                "type" : "string"
+              },
+        "IMPLEMENTATION_VERSION" : {
+                "type" : "string"
+              },
+        "PROPAGATOR" : {
+                "$ref" : "#/definitions/tmxPropagatorKind",
+                "description" : "Propagator family the run used for the fragments."
+              },
+        "STEP_S" : {
+                "type" : "number",
+                "description" : "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
+              },
+        "THRESHOLD_M" : {
+                "type" : "number",
+                "description" : "Screening distance, in meters. NaN: not a distance screen (an area)."
+              },
+        "PROBABILITY_ALGORITHM" : {
+                "$ref" : "#/definitions/cqrProbabilityAlgorithm"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/msrBasis"
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XRCArtifact"},
+                "description" : "Every record the figures were computed from, each with the time it became available to the run."
+              },
+        "COMPUTED_AT" : {
+                "type" : "string"
+              },
+        "FRAGMENT_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Fragments screened (the $SBM's own count). -1: not stated."
+              },
+        "SCREENED_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Catalog objects or sites screened. -1: not stated."
+              },
+        "AFFECTED" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CSAAffected"}
+              },
+        "GROUPS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CSAGroup"}
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
+    "PHBMeasurement" : {
+      "type" : "object",
+      "description" : "One source's brightness in one band.",
+      "properties" : {
+        "BAND_ID" : {
+                "type" : "string",
+                "description" : "Band identifier; resolves to a `$PHB` BAND_ID."
+              },
+        "SPECTRAL_REGIME" : {
+                "$ref" : "#/definitions/phbSpectralRegime",
+                "description" : "Coarse region of the band, copied from its descriptor so a consumer\ncan select a mode without resolving the band."
+              },
+        "WAVELENGTH_EFF_NM" : {
+                "type" : "number",
+                "description" : "Effective wavelength of the band, nanometres (vacuum). Copied from the\ndescriptor; required for synthesis when the descriptor is not at hand."
+              },
+        "QUANTITY" : {
+                "$ref" : "#/definitions/phbQuantity",
+                "description" : "Quantity VALUE states."
+              },
+        "MAGNITUDE_SYSTEM" : {
+                "$ref" : "#/definitions/phbMagnitudeSystem",
+                "description" : "Calibration system when QUANTITY is MAGNITUDE."
+              },
+        "VALUE" : {
+                "type" : "number",
+                "description" : "The measurement, in QUANTITY's units."
+              },
+        "UNCERTAINTY" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of VALUE, same units."
+              },
+        "BOUND" : {
+                "$ref" : "#/definitions/phbBoundKind",
+                "description" : "Detection or bound."
+              },
+        "DERIVATION" : {
+                "$ref" : "#/definitions/phbDerivation",
+                "description" : "How the value was obtained."
+              },
+        "EPOCH_MJD" : {
+                "type" : "number",
+                "description" : "Mid-time of the observation, Modified Julian Date (TT), for sources\nwhose brightness varies. Absent for a catalogue mean."
+              },
+        "OBSERVATION_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of observations averaged into VALUE; 0 when unstated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PHB" : {
+      "type" : "object",
+      "description" : "Photometric Band: one passband's place on the spectrum and its calibration.",
+      "properties" : {
+        "BAND_ID" : {
+                "type" : "string",
+                "description" : "Stable band identifier, unique within the publishing catalogue, e.g.\n\"V\", \"Ks\", \"0.5-2keV\", \"1.4GHz\". Measurements refer to it."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable name."
+              },
+        "SYSTEM_NAME" : {
+                "type" : "string",
+                "description" : "Name of the photometric system the band belongs to, as the defining\npublication states it."
+              },
+        "SPECTRAL_REGIME" : {
+                "$ref" : "#/definitions/phbSpectralRegime",
+                "description" : "Coarse spectral region, by WAVELENGTH_EFF_NM."
+              },
+        "WAVELENGTH_EFF_NM" : {
+                "type" : "number",
+                "description" : "Effective (pivot) wavelength, nanometres, vacuum."
+              },
+        "WAVELENGTH_MIN_NM" : {
+                "type" : "number",
+                "description" : "Short edge of the band at half maximum response, nanometres."
+              },
+        "WAVELENGTH_MAX_NM" : {
+                "type" : "number",
+                "description" : "Long edge of the band at half maximum response, nanometres."
+              },
+        "MAGNITUDE_SYSTEM" : {
+                "$ref" : "#/definitions/phbMagnitudeSystem",
+                "description" : "Calibration system of magnitudes stated in the band."
+              },
+        "ZERO_POINT_JY" : {
+                "type" : "number",
+                "description" : "Flux density at the effective wavelength of a zero-magnitude source,\njanskys."
+              },
+        "RESPONSE_WAVELENGTH_NM" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Wavelengths the response curve is sampled at, nanometres, ascending."
+              },
+        "RESPONSE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Relative system response at each RESPONSE_WAVELENGTH_NM sample,\npeak-normalised to 1. Photon-counting unless RESPONSE_IS_ENERGY."
+              },
+        "RESPONSE_IS_ENERGY" : {
+                "type" : "boolean",
+                "description" : "True when RESPONSE is an energy-counting response."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Reference to the publication that defines the band."
+              },
+        "DEFINITION_URL" : {
+                "type" : "string",
+                "description" : "URL of the band's defining document or response table."
+              }
+      },
+      "required" : ["BAND_ID"],
+      "additionalProperties" : false
+    },
+    "CSO" : {
+      "type" : "object",
+      "description" : "Celestial Source: a non-stellar source or transient, with position and multi-band brightness.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Stable identifier, equal across every revision of one source."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Preferred name."
+              },
+        "DESIGNATIONS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Other designations, each in the form its catalogue uses."
+              },
+        "SOURCE_CLASS" : {
+                "$ref" : "#/definitions/csoSourceClass",
+                "description" : "Physical class."
+              },
+        "CLASS_NAME" : {
+                "type" : "string",
+                "description" : "Producer's class name when SOURCE_CLASS is OTHER, or a finer subclass."
+              },
+        "CLASS_PROBABILITY" : {
+                "type" : "number",
+                "description" : "Probability that SOURCE_CLASS is right, [0, 1]."
+              },
+        "MESSENGER" : {
+                "$ref" : "#/definitions/csoMessenger",
+                "description" : "Carrier the source was detected in."
+              },
+        "RA" : {
+                "type" : "number",
+                "description" : "Right ascension, degrees, ICRS."
+              },
+        "DEC" : {
+                "type" : "number",
+                "description" : "Declination, degrees, ICRS."
+              },
+        "POSITION_EPOCH" : {
+                "type" : "number",
+                "description" : "Epoch of RA and DEC, Julian years (TT)."
+              },
+        "POS_ERR_MAJOR_ARCSEC" : {
+                "type" : "number",
+                "description" : "Semi-major axis of the localisation ellipse, arcseconds."
+              },
+        "POS_ERR_MINOR_ARCSEC" : {
+                "type" : "number",
+                "description" : "Semi-minor axis of the localisation ellipse, arcseconds."
+              },
+        "POS_ERR_PA_DEG" : {
+                "type" : "number",
+                "description" : "Position angle of the major axis, degrees east of north."
+              },
+        "POS_ERR_CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Probability contained in the ellipse, (0, 1), e.g. 0.9."
+              },
+        "LOCALIZATION_LAYER_ID" : {
+                "type" : "string",
+                "description" : "LAYER_ID of the `$SKT` probability-map tiles that localise the source,\nwhen an ellipse cannot."
+              },
+        "PARALLAX" : {
+                "type" : "number",
+                "description" : "Parallax, milliarcseconds."
+              },
+        "PMRA" : {
+                "type" : "number",
+                "description" : "Proper motion in RA times cos(DEC), milliarcseconds per year."
+              },
+        "PMDEC" : {
+                "type" : "number",
+                "description" : "Proper motion in DEC, milliarcseconds per year."
+              },
+        "REDSHIFT" : {
+                "type" : "number",
+                "description" : "Redshift."
+              },
+        "REDSHIFT_UNC" : {
+                "type" : "number",
+                "description" : "One-sigma redshift uncertainty."
+              },
+        "DISTANCE_MPC" : {
+                "type" : "number",
+                "description" : "Luminosity distance, megaparsecs, when stated directly (as for a\ngravitational-wave candidate)."
+              },
+        "DISTANCE_UNC_MPC" : {
+                "type" : "number",
+                "description" : "One-sigma distance uncertainty, megaparsecs."
+              },
+        "SIZE_MAJOR_ARCSEC" : {
+                "type" : "number",
+                "description" : "Angular size of an extended source: major axis, arcseconds. Absent for\na point source."
+              },
+        "SIZE_MINOR_ARCSEC" : {
+                "type" : "number",
+                "description" : "Minor axis, arcseconds."
+              },
+        "SIZE_PA_DEG" : {
+                "type" : "number",
+                "description" : "Position angle of the major axis, degrees east of north."
+              },
+        "PHOTOMETRY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PHBMeasurement"},
+                "description" : "Brightness per band."
+              },
+        "IS_TRANSIENT" : {
+                "type" : "boolean",
+                "description" : "True when the source is a transient or flaring episode rather than a\npersistent source."
+              },
+        "EVENT_TIME" : {
+                "type" : "string",
+                "description" : "Trigger or peak time, ISO 8601 UTC."
+              },
+        "START_TIME" : {
+                "type" : "string",
+                "description" : "Start of the activity, ISO 8601 UTC."
+              },
+        "END_TIME" : {
+                "type" : "string",
+                "description" : "End of the activity, ISO 8601 UTC."
+              },
+        "DURATION_T90_S" : {
+                "type" : "number",
+                "description" : "Duration containing 90% of the fluence, seconds."
+              },
+        "PERIOD_S" : {
+                "type" : "number",
+                "description" : "Period of a periodic source (rotation, orbit, pulsation), seconds."
+              },
+        "PERIOD_DERIVATIVE" : {
+                "type" : "number",
+                "description" : "First time derivative of PERIOD_S, seconds per second."
+              },
+        "SIGNIFICANCE_SIGMA" : {
+                "type" : "number",
+                "description" : "Detection significance, standard deviations."
+              },
+        "FALSE_ALARM_RATE_PER_YR" : {
+                "type" : "number",
+                "description" : "False-alarm rate of the detection, per year."
+              },
+        "ALERT_STATE" : {
+                "$ref" : "#/definitions/csoAlertStage",
+                "description" : "Stage of an alert record."
+              },
+        "ALERT_REVISION" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Revision number of this record for its ID, from 0."
+              },
+        "ISSUED_TIME" : {
+                "type" : "string",
+                "description" : "Time this revision was issued, ISO 8601 UTC."
+              },
+        "SOURCE_CATALOG" : {
+                "type" : "string",
+                "description" : "Verbatim name of the catalogue or alert stream the record came from."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "URL of the upstream record."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Citation the upstream publisher asks for."
+              }
+      },
+      "required" : ["ID"],
       "additionalProperties" : false
     },
     "CTEConsequences" : {
@@ -56205,6 +56425,10 @@
         "MOP_MAX_OFF_NADIR_DEG" : {
                 "type" : "number",
                 "description" : "Largest off-nadir angle, in degrees, for an optical access to be usable."
+              },
+        "MOP_MAX_PDOP" : {
+                "type" : "number",
+                "description" : "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
               }
       },
       "required" : ["ID"],
@@ -61674,6 +61898,28 @@
         "COMMENT" : {
                 "type" : "string",
                 "description" : "Additional comments."
+              },
+        "IMPACTOR_VELOCITY_X_KM_PER_S" : {
+                "type" : "number",
+                "description" : "Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.\nNaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS."
+              },
+        "IMPACTOR_VELOCITY_Y_KM_PER_S" : {
+                "type" : "number"
+              },
+        "IMPACTOR_VELOCITY_Z_KM_PER_S" : {
+                "type" : "number"
+              },
+        "IMPACTOR_OBJECT_CLASS" : {
+                "$ref" : "#/definitions/sbmObjectClass",
+                "description" : "Impactor object class. COLLISION events only. UNKNOWN: not stated."
+              },
+        "ENFORCE_MASS_CONSERVATION" : {
+                "$ref" : "#/definitions/sbmMassConservation",
+                "description" : "Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated."
+              },
+        "EXPLOSION_SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value."
               }
       },
       "additionalProperties" : false

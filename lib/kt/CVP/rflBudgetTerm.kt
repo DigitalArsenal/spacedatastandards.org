@@ -64,5 +64,11 @@ class rflBudgetTerm private constructor() {
          * Margin above the threshold of the selected adaptive entry.
          */
         const val ACM_MARGIN: Byte = 35
+        /**
+         * The jammer's received power over the wanted signal's received power at the receiver, in dB
+         * (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+         * THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+         */
+        const val JAMMER_TO_SIGNAL: Byte = 36
     }
 }

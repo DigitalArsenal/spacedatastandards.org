@@ -86,6 +86,43 @@ class _msrWeatherSourceReader extends fb.Reader<msrWeatherSource> {
       msrWeatherSource.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+enum msrAreaPart {
+  UNSPECIFIED(0),
+  INSIDE_DENIAL(1),
+  OUTSIDE_DENIAL(2);
+
+  final int value;
+  const msrAreaPart(this.value);
+
+  factory msrAreaPart.fromValue(int value) {
+    switch (value) {
+      case 0: return msrAreaPart.UNSPECIFIED;
+      case 1: return msrAreaPart.INSIDE_DENIAL;
+      case 2: return msrAreaPart.OUTSIDE_DENIAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static msrAreaPart? _createOrNull(int? value) =>
+      value == null ? null : msrAreaPart.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<msrAreaPart> reader = _msrAreaPartReader();
+}
+
+class _msrAreaPartReader extends fb.Reader<msrAreaPart> {
+  const _msrAreaPartReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  msrAreaPart read(fb.BufferContext bc, int offset) =>
+      msrAreaPart.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One member of the task's set that counted toward the condition in the block.
 class MSRProvider {
   MSRProvider._(this._bc, this._bcOffset);
@@ -266,10 +303,45 @@ class MSR {
   ///  1 is best among the variants compared for this task and block: higher VALUE, then shorter
   ///  LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
   int get RANK => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 50, 0);
+  ///  Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+  ///  row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+  ///  part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+  ///  any sampled point and time in the block when at least four members were in view; each MEAN is the
+  ///  time-weighted mean of the worst sampled point's value over the times in the block when every
+  ///  sampled point had at least four.
+  int get MIN_IN_VIEW => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 52, -1);
+  int get minInView => MIN_IN_VIEW;
+  double get GDOP_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get gdopMax => GDOP_MAX;
+  double get PDOP_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get pdopMax => PDOP_MAX;
+  double get HDOP_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get hdopMax => HDOP_MAX;
+  double get VDOP_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get vdopMax => VDOP_MAX;
+  double get GDOP_MEAN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get gdopMean => GDOP_MEAN;
+  double get PDOP_MEAN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 64, double.nan);
+  double get pdopMean => PDOP_MEAN;
+  double get HDOP_MEAN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 66, double.nan);
+  double get hdopMean => HDOP_MEAN;
+  double get VDOP_MEAN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get vdopMean => VDOP_MEAN;
+  ///  Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+  double get NO_FIX_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
+  double get noFixS => NO_FIX_S;
+  ///  Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+  ///  block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+  ///  no jammer.
+  msrAreaPart get AREA_PART => msrAreaPart.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
+  msrAreaPart get areaPart => AREA_PART;
+  ///  Sampled points in the part the row covers. -1: not stated.
+  int get POINT_COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 74, -1);
+  int get pointCount => POINT_COUNT;
 
   @override
   String toString() {
-    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}}';
+    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}, minInView: ${minInView}, gdopMax: ${gdopMax}, pdopMax: ${pdopMax}, hdopMax: ${hdopMax}, vdopMax: ${vdopMax}, gdopMean: ${gdopMean}, pdopMean: ${pdopMean}, hdopMean: ${hdopMean}, vdopMean: ${vdopMean}, noFixS: ${noFixS}, areaPart: ${areaPart}, pointCount: ${pointCount}}';
   }
 }
 
@@ -287,7 +359,7 @@ class MSRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(36);
   }
 
   int addPlanIdOffset(int? offset) {
@@ -382,6 +454,54 @@ class MSRBuilder {
     fbBuilder.addUint32(23, RANK);
     return fbBuilder.offset;
   }
+  int addMinInView(int? MIN_IN_VIEW) {
+    fbBuilder.addInt32(24, MIN_IN_VIEW);
+    return fbBuilder.offset;
+  }
+  int addGdopMax(double? GDOP_MAX) {
+    fbBuilder.addFloat64(25, GDOP_MAX);
+    return fbBuilder.offset;
+  }
+  int addPdopMax(double? PDOP_MAX) {
+    fbBuilder.addFloat64(26, PDOP_MAX);
+    return fbBuilder.offset;
+  }
+  int addHdopMax(double? HDOP_MAX) {
+    fbBuilder.addFloat64(27, HDOP_MAX);
+    return fbBuilder.offset;
+  }
+  int addVdopMax(double? VDOP_MAX) {
+    fbBuilder.addFloat64(28, VDOP_MAX);
+    return fbBuilder.offset;
+  }
+  int addGdopMean(double? GDOP_MEAN) {
+    fbBuilder.addFloat64(29, GDOP_MEAN);
+    return fbBuilder.offset;
+  }
+  int addPdopMean(double? PDOP_MEAN) {
+    fbBuilder.addFloat64(30, PDOP_MEAN);
+    return fbBuilder.offset;
+  }
+  int addHdopMean(double? HDOP_MEAN) {
+    fbBuilder.addFloat64(31, HDOP_MEAN);
+    return fbBuilder.offset;
+  }
+  int addVdopMean(double? VDOP_MEAN) {
+    fbBuilder.addFloat64(32, VDOP_MEAN);
+    return fbBuilder.offset;
+  }
+  int addNoFixS(double? NO_FIX_S) {
+    fbBuilder.addFloat64(33, NO_FIX_S);
+    return fbBuilder.offset;
+  }
+  int addAreaPart(msrAreaPart? AREA_PART) {
+    fbBuilder.addInt8(34, AREA_PART?.value);
+    return fbBuilder.offset;
+  }
+  int addPointCount(int? POINT_COUNT) {
+    fbBuilder.addInt32(35, POINT_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -412,6 +532,18 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final double? _VALUE_DELTA;
   final double? _LONGEST_GAP_DELTA_S;
   final int? _RANK;
+  final int? _MIN_IN_VIEW;
+  final double? _GDOP_MAX;
+  final double? _PDOP_MAX;
+  final double? _HDOP_MAX;
+  final double? _VDOP_MAX;
+  final double? _GDOP_MEAN;
+  final double? _PDOP_MEAN;
+  final double? _HDOP_MEAN;
+  final double? _VDOP_MEAN;
+  final double? _NO_FIX_S;
+  final msrAreaPart? _AREA_PART;
+  final int? _POINT_COUNT;
 
   MSRObjectBuilder({
     String? PLAN_ID,
@@ -454,6 +586,30 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     double? LONGEST_GAP_DELTA_S,
     double? longestGapDeltaS,
     int? RANK,
+    int? MIN_IN_VIEW,
+    int? minInView,
+    double? GDOP_MAX,
+    double? gdopMax,
+    double? PDOP_MAX,
+    double? pdopMax,
+    double? HDOP_MAX,
+    double? hdopMax,
+    double? VDOP_MAX,
+    double? vdopMax,
+    double? GDOP_MEAN,
+    double? gdopMean,
+    double? PDOP_MEAN,
+    double? pdopMean,
+    double? HDOP_MEAN,
+    double? hdopMean,
+    double? VDOP_MEAN,
+    double? vdopMean,
+    double? NO_FIX_S,
+    double? noFixS,
+    msrAreaPart? AREA_PART,
+    msrAreaPart? areaPart,
+    int? POINT_COUNT,
+    int? pointCount,
   })
       : _PLAN_ID = planId ?? PLAN_ID,
         _TASK_ID = taskId ?? TASK_ID,
@@ -477,7 +633,19 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _BASELINE_VARIANT_ID = baselineVariantId ?? BASELINE_VARIANT_ID,
         _VALUE_DELTA = valueDelta ?? VALUE_DELTA,
         _LONGEST_GAP_DELTA_S = longestGapDeltaS ?? LONGEST_GAP_DELTA_S,
-        _RANK = RANK;
+        _RANK = RANK,
+        _MIN_IN_VIEW = minInView ?? MIN_IN_VIEW,
+        _GDOP_MAX = gdopMax ?? GDOP_MAX,
+        _PDOP_MAX = pdopMax ?? PDOP_MAX,
+        _HDOP_MAX = hdopMax ?? HDOP_MAX,
+        _VDOP_MAX = vdopMax ?? VDOP_MAX,
+        _GDOP_MEAN = gdopMean ?? GDOP_MEAN,
+        _PDOP_MEAN = pdopMean ?? PDOP_MEAN,
+        _HDOP_MEAN = hdopMean ?? HDOP_MEAN,
+        _VDOP_MEAN = vdopMean ?? VDOP_MEAN,
+        _NO_FIX_S = noFixS ?? NO_FIX_S,
+        _AREA_PART = areaPart ?? AREA_PART,
+        _POINT_COUNT = pointCount ?? POINT_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -508,7 +676,7 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PROVIDERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? BASELINE_VARIANT_IDOffset = _BASELINE_VARIANT_ID == null ? null
         : fbBuilder.writeString(_BASELINE_VARIANT_ID!);
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, PLAN_IDOffset);
     fbBuilder.addOffset(1, TASK_IDOffset);
     fbBuilder.addOffset(2, VARIANT_IDOffset);
@@ -532,6 +700,18 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(21, _VALUE_DELTA);
     fbBuilder.addFloat64(22, _LONGEST_GAP_DELTA_S);
     fbBuilder.addUint32(23, _RANK);
+    fbBuilder.addInt32(24, _MIN_IN_VIEW);
+    fbBuilder.addFloat64(25, _GDOP_MAX);
+    fbBuilder.addFloat64(26, _PDOP_MAX);
+    fbBuilder.addFloat64(27, _HDOP_MAX);
+    fbBuilder.addFloat64(28, _VDOP_MAX);
+    fbBuilder.addFloat64(29, _GDOP_MEAN);
+    fbBuilder.addFloat64(30, _PDOP_MEAN);
+    fbBuilder.addFloat64(31, _HDOP_MEAN);
+    fbBuilder.addFloat64(32, _VDOP_MEAN);
+    fbBuilder.addFloat64(33, _NO_FIX_S);
+    fbBuilder.addInt8(34, _AREA_PART?.value);
+    fbBuilder.addInt32(35, _POINT_COUNT);
     return fbBuilder.endTable();
   }
 

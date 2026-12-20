@@ -652,7 +652,8 @@
         "BLOCK_ERROR_RATE",
         "SPECTRAL_EFFICIENCY",
         "ACHIEVED_DATA_RATE",
-        "ACM_MARGIN"
+        "ACM_MARGIN",
+        "JAMMER_TO_SIGNAL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -770,6 +771,10 @@
         "ACM_MARGIN": {
           "value": 35,
           "description": "Margin above the threshold of the selected adaptive entry."
+        },
+        "JAMMER_TO_SIGNAL": {
+          "value": 36,
+          "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
         }
       }
     },
@@ -14202,6 +14207,527 @@
         }
       }
     },
+    "xrcStepKind": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "API",
+        "TOOL",
+        "MODULE",
+        "MODEL",
+        "SOLVER",
+        "DECISION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "API": {
+          "value": 1
+        },
+        "TOOL": {
+          "value": 2
+        },
+        "MODULE": {
+          "value": 3
+        },
+        "MODEL": {
+          "value": 4
+        },
+        "SOLVER": {
+          "value": 5
+        },
+        "DECISION": {
+          "value": 6
+        }
+      }
+    },
+    "xrcBasis": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "OBSERVED",
+        "PLANNED",
+        "DERIVED",
+        "HYPOTHETICAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "OBSERVED": {
+          "value": 1,
+          "description": "Directly recorded from the call or the source."
+        },
+        "PLANNED": {
+          "value": 2,
+          "description": "Scheduled or proposed, with no assertion of execution."
+        },
+        "DERIVED": {
+          "value": 3,
+          "description": "Computed or inferred from other evidence."
+        },
+        "HYPOTHETICAL": {
+          "value": 4,
+          "description": "Describes a counterfactual case."
+        }
+      }
+    },
+    "xrcStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "SUCCEEDED",
+        "FAILED",
+        "REFUSED",
+        "CANCELED",
+        "SUPERSEDED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "SUCCEEDED": {
+          "value": 1
+        },
+        "FAILED": {
+          "value": 2
+        },
+        "REFUSED": {
+          "value": 3
+        },
+        "CANCELED": {
+          "value": 4
+        },
+        "SUPERSEDED": {
+          "value": 5
+        }
+      }
+    },
+    "tmxPhenomenologyKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ORBITAL_KINETIC",
+        "CO_ORBITAL_RPO",
+        "DIRECT_ASCENT_ASAT",
+        "RF_EW_GNSS",
+        "OPTICAL_DIRECTED_ENERGY",
+        "SPACE_ENV_RADIATION",
+        "GROUND_CUSTODY_CYBER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "ORBITAL_KINETIC": {
+          "value": 1,
+          "description": "Orbital kinetic conjunctions."
+        },
+        "CO_ORBITAL_RPO": {
+          "value": 2,
+          "description": "Co-orbital / rendezvous & proximity operations."
+        },
+        "DIRECT_ASCENT_ASAT": {
+          "value": 3,
+          "description": "Direct-ascent anti-satellite reach."
+        },
+        "RF_EW_GNSS": {
+          "value": 4,
+          "description": "RF jamming, electronic warfare, and GNSS denial."
+        },
+        "OPTICAL_DIRECTED_ENERGY": {
+          "value": 5,
+          "description": "Optical / laser directed energy."
+        },
+        "SPACE_ENV_RADIATION": {
+          "value": 6,
+          "description": "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+        },
+        "GROUND_CUSTODY_CYBER": {
+          "value": 7,
+          "description": "Ground custody tracking and cyber/gateway exposure."
+        }
+      }
+    },
+    "tmxSeverityLevel": {
+      "type": "string",
+      "enum": [
+        "UNAVAILABLE",
+        "NOMINAL",
+        "WATCH",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNAVAILABLE": {
+          "value": 0,
+          "description": "Phenomenology could not be evaluated."
+        },
+        "NOMINAL": {
+          "value": 1,
+          "description": "Evaluated within nominal thresholds."
+        },
+        "WATCH": {
+          "value": 2,
+          "description": "Elevated threat warranting monitoring."
+        },
+        "HIGH": {
+          "value": 3,
+          "description": "High threat warranting defensive COA preparation."
+        },
+        "CRITICAL": {
+          "value": 4,
+          "description": "Critical threat requiring immediate mitigation."
+        }
+      }
+    },
+    "tmxExecutionHostKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BROWSER_LOCAL",
+        "SDN_COMPUTE_NODE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "BROWSER_LOCAL": {
+          "value": 1,
+          "description": "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+        },
+        "SDN_COMPUTE_NODE": {
+          "value": 2,
+          "description": "Executed remotely on an SDN WasmEdge compute node."
+        }
+      }
+    },
+    "tmxModuleRunStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OK",
+        "PARTIAL",
+        "UNAVAILABLE",
+        "NOT_PUBLIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "OK": {
+          "value": 1,
+          "description": "Module completed all targets cleanly."
+        },
+        "PARTIAL": {
+          "value": 2,
+          "description": "Module completed a subset of targets or inputs."
+        },
+        "UNAVAILABLE": {
+          "value": 3,
+          "description": "Module unavailable or missing required inputs."
+        },
+        "NOT_PUBLIC": {
+          "value": 4,
+          "description": "Module or lane restricted by access tier / policy."
+        }
+      }
+    },
+    "tmxBucketKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONSTELLATION",
+        "SHELL",
+        "PLANE",
+        "ASSET",
+        "GATEWAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "CONSTELLATION": {
+          "value": 1,
+          "description": "Whole constellation bucket."
+        },
+        "SHELL": {
+          "value": 2,
+          "description": "Orbital shell bucket."
+        },
+        "PLANE": {
+          "value": 3,
+          "description": "Orbital plane bucket."
+        },
+        "ASSET": {
+          "value": 4,
+          "description": "Individual space object / asset bucket."
+        },
+        "GATEWAY": {
+          "value": 5,
+          "description": "Ground gateway or site bucket."
+        }
+      }
+    },
+    "tmxPropagatorKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SDN_AP",
+        "SGP4_XP",
+        "SGP4"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "SDN_AP": {
+          "value": 1,
+          "description": "SDN advanced propagator (propagator/sdn-ap)."
+        },
+        "SGP4_XP": {
+          "value": 2,
+          "description": "SGP4-XP propagator (propagator/sgp4-xp)."
+        },
+        "SGP4": {
+          "value": 3,
+          "description": "Classic SGP4 propagator (propagator/sgp4)."
+        }
+      }
+    },
+    "tmxCertaintyLevel": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MEASURED",
+        "PUBLISHED",
+        "KINEMATIC_BOUND",
+        "STATED_WHATIF",
+        "NOT_PUBLIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "MEASURED": {
+          "value": 1,
+          "description": "Directly measured."
+        },
+        "PUBLISHED": {
+          "value": 2,
+          "description": "Authoritative published data."
+        },
+        "KINEMATIC_BOUND": {
+          "value": 3,
+          "description": "Derived from kinematic bounds."
+        },
+        "STATED_WHATIF": {
+          "value": 4,
+          "description": "Analyst-stated what-if override."
+        },
+        "NOT_PUBLIC": {
+          "value": 5,
+          "description": "Redacted or restricted; not public."
+        }
+      }
+    },
+    "msrBasis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COMPUTED",
+        "REASONED",
+        "ASSUMED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader refuses to present an UNSPECIFIED value."
+        },
+        "COMPUTED": {
+          "value": 1,
+          "description": "Computed by a module from the records in INPUTS with the stated method and settings."
+        },
+        "REASONED": {
+          "value": 2,
+          "description": "Argued from stated facts without a computation."
+        },
+        "ASSUMED": {
+          "value": 3,
+          "description": "Assumed by the planner."
+        }
+      }
+    },
+    "msrWeatherSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NONE",
+        "WXF_FIELD",
+        "ITU_STATISTICAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+        },
+        "NONE": {
+          "value": 1,
+          "description": "No weather applied: the measure does not depend on it."
+        },
+        "WXF_FIELD": {
+          "value": 2,
+          "description": "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+        },
+        "ITU_STATISTICAL": {
+          "value": 3,
+          "description": "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+        }
+      }
+    },
+    "msrAreaPart": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "INSIDE_DENIAL",
+        "OUTSIDE_DENIAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not partitioned: the row covers the task's whole AREA, as every row written before this enum does and every row of a task with no jammer. There is no separate WHOLE value."
+        },
+        "INSIDE_DENIAL": {
+          "value": 1,
+          "description": "Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations."
+        },
+        "OUTSIDE_DENIAL": {
+          "value": 2,
+          "description": "Only the sampled points of AREA outside it."
+        }
+      }
+    },
+    "csaEventKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DEBRIS_CLOUD",
+        "RF_DENIAL_AREA"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DEBRIS_CLOUD": {
+          "value": 1,
+          "description": "A debris cloud: EVENT is a $SBM."
+        },
+        "RF_DENIAL_AREA": {
+          "value": 2,
+          "description": "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+        }
+      }
+    },
+    "csaAffectedKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACE_OBJECT",
+        "GROUND_SITE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "SPACE_OBJECT": {
+          "value": 1
+        },
+        "GROUND_SITE": {
+          "value": 2
+        }
+      }
+    },
+    "csaOwnerScheme": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LEGACY_COUNTRY_CODE",
+        "ISO_3166_NUMERIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LEGACY_COUNTRY_CODE": {
+          "value": 1,
+          "description": "The catalog's own owner code, as $CAT OWNER writes it."
+        },
+        "ISO_3166_NUMERIC": {
+          "value": 2,
+          "description": "ISO 3166-1 numeric, as $SIT CTR_ID."
+        }
+      }
+    },
+    "csaGroupKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OWNER",
+        "OPERATOR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "OWNER": {
+          "value": 1
+        },
+        "OPERATOR": {
+          "value": 2
+        }
+      }
+    },
     "phbSpectralRegime": {
       "type": "string",
       "enum": [
@@ -14630,415 +15156,6 @@
         "RETRACTED": {
           "value": 4,
           "description": "Withdrawn: the source is not astrophysical."
-        }
-      }
-    },
-    "xrcStepKind": {
-      "type": "string",
-      "enum": [
-        "UNKNOWN",
-        "API",
-        "TOOL",
-        "MODULE",
-        "MODEL",
-        "SOLVER",
-        "DECISION"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNKNOWN": {
-          "value": 0
-        },
-        "API": {
-          "value": 1
-        },
-        "TOOL": {
-          "value": 2
-        },
-        "MODULE": {
-          "value": 3
-        },
-        "MODEL": {
-          "value": 4
-        },
-        "SOLVER": {
-          "value": 5
-        },
-        "DECISION": {
-          "value": 6
-        }
-      }
-    },
-    "xrcBasis": {
-      "type": "string",
-      "enum": [
-        "UNKNOWN",
-        "OBSERVED",
-        "PLANNED",
-        "DERIVED",
-        "HYPOTHETICAL"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNKNOWN": {
-          "value": 0
-        },
-        "OBSERVED": {
-          "value": 1,
-          "description": "Directly recorded from the call or the source."
-        },
-        "PLANNED": {
-          "value": 2,
-          "description": "Scheduled or proposed, with no assertion of execution."
-        },
-        "DERIVED": {
-          "value": 3,
-          "description": "Computed or inferred from other evidence."
-        },
-        "HYPOTHETICAL": {
-          "value": 4,
-          "description": "Describes a counterfactual case."
-        }
-      }
-    },
-    "xrcStatus": {
-      "type": "string",
-      "enum": [
-        "UNKNOWN",
-        "SUCCEEDED",
-        "FAILED",
-        "REFUSED",
-        "CANCELED",
-        "SUPERSEDED"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNKNOWN": {
-          "value": 0
-        },
-        "SUCCEEDED": {
-          "value": 1
-        },
-        "FAILED": {
-          "value": 2
-        },
-        "REFUSED": {
-          "value": 3
-        },
-        "CANCELED": {
-          "value": 4
-        },
-        "SUPERSEDED": {
-          "value": 5
-        }
-      }
-    },
-    "tmxPhenomenologyKind": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "ORBITAL_KINETIC",
-        "CO_ORBITAL_RPO",
-        "DIRECT_ASCENT_ASAT",
-        "RF_EW_GNSS",
-        "OPTICAL_DIRECTED_ENERGY",
-        "SPACE_ENV_RADIATION",
-        "GROUND_CUSTODY_CYBER"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "ORBITAL_KINETIC": {
-          "value": 1,
-          "description": "Orbital kinetic conjunctions."
-        },
-        "CO_ORBITAL_RPO": {
-          "value": 2,
-          "description": "Co-orbital / rendezvous & proximity operations."
-        },
-        "DIRECT_ASCENT_ASAT": {
-          "value": 3,
-          "description": "Direct-ascent anti-satellite reach."
-        },
-        "RF_EW_GNSS": {
-          "value": 4,
-          "description": "RF jamming, electronic warfare, and GNSS denial."
-        },
-        "OPTICAL_DIRECTED_ENERGY": {
-          "value": 5,
-          "description": "Optical / laser directed energy."
-        },
-        "SPACE_ENV_RADIATION": {
-          "value": 6,
-          "description": "Space weather, drag storm, solar flare/SEP, and planetary radiation."
-        },
-        "GROUND_CUSTODY_CYBER": {
-          "value": 7,
-          "description": "Ground custody tracking and cyber/gateway exposure."
-        }
-      }
-    },
-    "tmxSeverityLevel": {
-      "type": "string",
-      "enum": [
-        "UNAVAILABLE",
-        "NOMINAL",
-        "WATCH",
-        "HIGH",
-        "CRITICAL"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNAVAILABLE": {
-          "value": 0,
-          "description": "Phenomenology could not be evaluated."
-        },
-        "NOMINAL": {
-          "value": 1,
-          "description": "Evaluated within nominal thresholds."
-        },
-        "WATCH": {
-          "value": 2,
-          "description": "Elevated threat warranting monitoring."
-        },
-        "HIGH": {
-          "value": 3,
-          "description": "High threat warranting defensive COA preparation."
-        },
-        "CRITICAL": {
-          "value": 4,
-          "description": "Critical threat requiring immediate mitigation."
-        }
-      }
-    },
-    "tmxExecutionHostKind": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "BROWSER_LOCAL",
-        "SDN_COMPUTE_NODE"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "BROWSER_LOCAL": {
-          "value": 1,
-          "description": "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
-        },
-        "SDN_COMPUTE_NODE": {
-          "value": 2,
-          "description": "Executed remotely on an SDN WasmEdge compute node."
-        }
-      }
-    },
-    "tmxModuleRunStatus": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "OK",
-        "PARTIAL",
-        "UNAVAILABLE",
-        "NOT_PUBLIC"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "OK": {
-          "value": 1,
-          "description": "Module completed all targets cleanly."
-        },
-        "PARTIAL": {
-          "value": 2,
-          "description": "Module completed a subset of targets or inputs."
-        },
-        "UNAVAILABLE": {
-          "value": 3,
-          "description": "Module unavailable or missing required inputs."
-        },
-        "NOT_PUBLIC": {
-          "value": 4,
-          "description": "Module or lane restricted by access tier / policy."
-        }
-      }
-    },
-    "tmxBucketKind": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "CONSTELLATION",
-        "SHELL",
-        "PLANE",
-        "ASSET",
-        "GATEWAY"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "CONSTELLATION": {
-          "value": 1,
-          "description": "Whole constellation bucket."
-        },
-        "SHELL": {
-          "value": 2,
-          "description": "Orbital shell bucket."
-        },
-        "PLANE": {
-          "value": 3,
-          "description": "Orbital plane bucket."
-        },
-        "ASSET": {
-          "value": 4,
-          "description": "Individual space object / asset bucket."
-        },
-        "GATEWAY": {
-          "value": 5,
-          "description": "Ground gateway or site bucket."
-        }
-      }
-    },
-    "tmxPropagatorKind": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "SDN_AP",
-        "SGP4_XP",
-        "SGP4"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "SDN_AP": {
-          "value": 1,
-          "description": "SDN advanced propagator (propagator/sdn-ap)."
-        },
-        "SGP4_XP": {
-          "value": 2,
-          "description": "SGP4-XP propagator (propagator/sgp4-xp)."
-        },
-        "SGP4": {
-          "value": 3,
-          "description": "Classic SGP4 propagator (propagator/sgp4)."
-        }
-      }
-    },
-    "tmxCertaintyLevel": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "MEASURED",
-        "PUBLISHED",
-        "KINEMATIC_BOUND",
-        "STATED_WHATIF",
-        "NOT_PUBLIC"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated."
-        },
-        "MEASURED": {
-          "value": 1,
-          "description": "Directly measured."
-        },
-        "PUBLISHED": {
-          "value": 2,
-          "description": "Authoritative published data."
-        },
-        "KINEMATIC_BOUND": {
-          "value": 3,
-          "description": "Derived from kinematic bounds."
-        },
-        "STATED_WHATIF": {
-          "value": 4,
-          "description": "Analyst-stated what-if override."
-        },
-        "NOT_PUBLIC": {
-          "value": 5,
-          "description": "Redacted or restricted; not public."
-        }
-      }
-    },
-    "msrBasis": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "COMPUTED",
-        "REASONED",
-        "ASSUMED"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated. A reader refuses to present an UNSPECIFIED value."
-        },
-        "COMPUTED": {
-          "value": 1,
-          "description": "Computed by a module from the records in INPUTS with the stated method and settings."
-        },
-        "REASONED": {
-          "value": 2,
-          "description": "Argued from stated facts without a computation."
-        },
-        "ASSUMED": {
-          "value": 3,
-          "description": "Assumed by the planner."
-        }
-      }
-    },
-    "msrWeatherSource": {
-      "type": "string",
-      "enum": [
-        "UNSPECIFIED",
-        "NONE",
-        "WXF_FIELD",
-        "ITU_STATISTICAL"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNSPECIFIED": {
-          "value": 0,
-          "description": "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
-        },
-        "NONE": {
-          "value": 1,
-          "description": "No weather applied: the measure does not depend on it."
-        },
-        "WXF_FIELD": {
-          "value": 2,
-          "description": "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
-        },
-        "ITU_STATISTICAL": {
-          "value": 3,
-          "description": "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
         }
       }
     },
@@ -26180,7 +26297,8 @@
         "UNSPECIFIED",
         "PERCENT_TIME_IN_VIEW",
         "PERCENT_USABLE_ACCESS_TIME",
-        "PERCENT_PATH_AVAILABILITY"
+        "PERCENT_PATH_AVAILABILITY",
+        "PERCENT_TIME_DOP_UNDER_LIMIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -26200,6 +26318,10 @@
         "PERCENT_PATH_AVAILABILITY": {
           "value": 3,
           "description": "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
+        },
+        "PERCENT_TIME_DOP_UNDER_LIMIT": {
+          "value": 4,
+          "description": "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER degradation counts no member in view."
         }
       }
     },
@@ -26234,7 +26356,7 @@
         },
         "ADD_JAMMER": {
           "value": 4,
-          "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID."
+          "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD \"CVP\", whose METRIC is $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal."
         },
         "ADD_WEATHER": {
           "value": 5,
@@ -28671,6 +28793,28 @@
           "value": 1
         },
         "IMPACTOR": {
+          "value": 2
+        }
+      }
+    },
+    "sbmMassConservation": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OFF",
+        "ON"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "OFF": {
+          "value": 1
+        },
+        "ON": {
           "value": 2
         }
       }
@@ -37831,7 +37975,8 @@
         "CTE",
         "SPE",
         "SSR",
-        "TLN"
+        "TLN",
+        "CSA"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -38105,6 +38250,9 @@
         },
         "TLN": {
           "value": 344
+        },
+        "CSA": {
+          "value": 345
         }
       }
     },
@@ -40227,6 +40375,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -40516,6 +40668,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -41449,6 +41605,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -41864,6 +42024,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -86461,816 +86625,6 @@
       },
       "additionalProperties": false
     },
-    "PHBMeasurement": {
-      "type": "object",
-      "description": "One source's brightness in one band.",
-      "properties": {
-        "BAND_ID": {
-          "type": "string",
-          "description": "Band identifier; resolves to a `$PHB` BAND_ID.",
-          "x-flatbuffer-type": "string"
-        },
-        "SPECTRAL_REGIME": {
-          "$ref": "#/definitions/phbSpectralRegime",
-          "description": "Coarse region of the band, copied from its descriptor so a consumer\ncan select a mode without resolving the band.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "GAMMA_RAY": {
-              "value": 1,
-              "description": "Photon energy above 100 keV (wavelength below 0.0124 nm)."
-            },
-            "HARD_X_RAY": {
-              "value": 2,
-              "description": "10 keV to 100 keV (0.0124 nm to 0.124 nm)."
-            },
-            "SOFT_X_RAY": {
-              "value": 3,
-              "description": "0.1 keV to 10 keV (0.124 nm to 12.4 nm)."
-            },
-            "EXTREME_ULTRAVIOLET": {
-              "value": 4,
-              "description": "12.4 nm to 91.2 nm."
-            },
-            "FAR_ULTRAVIOLET": {
-              "value": 5,
-              "description": "91.2 nm to 200 nm."
-            },
-            "NEAR_ULTRAVIOLET": {
-              "value": 6,
-              "description": "200 nm to 380 nm."
-            },
-            "VISIBLE": {
-              "value": 7,
-              "description": "380 nm to 750 nm."
-            },
-            "NEAR_INFRARED": {
-              "value": 8,
-              "description": "0.75 um to 5 um."
-            },
-            "MID_INFRARED": {
-              "value": 9,
-              "description": "5 um to 40 um."
-            },
-            "FAR_INFRARED": {
-              "value": 10,
-              "description": "40 um to 350 um."
-            },
-            "SUBMILLIMETRE": {
-              "value": 11,
-              "description": "350 um to 1 mm."
-            },
-            "MICROWAVE": {
-              "value": 12,
-              "description": "1 mm to 10 cm (3 GHz to 300 GHz)."
-            },
-            "RADIO": {
-              "value": 13,
-              "description": "Longer than 10 cm (below 3 GHz)."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "WAVELENGTH_EFF_NM": {
-          "type": "number",
-          "description": "Effective wavelength of the band, nanometres (vacuum). Copied from the\ndescriptor; required for synthesis when the descriptor is not at hand.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "QUANTITY": {
-          "$ref": "#/definitions/phbQuantity",
-          "description": "Quantity VALUE states.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "MAGNITUDE": {
-              "value": 1,
-              "description": "Magnitude in the band's SYSTEM."
-            },
-            "FLUX_DENSITY_JY": {
-              "value": 2,
-              "description": "Spectral flux density per unit frequency, janskys (1e-26 W m-2 Hz-1)."
-            },
-            "ENERGY_FLUX_W_PER_M2": {
-              "value": 3,
-              "description": "Band-integrated energy flux, W m-2."
-            },
-            "PHOTON_FLUX_PER_M2_S": {
-              "value": 4,
-              "description": "Band-integrated photon flux, photons m-2 s-1."
-            },
-            "COUNT_RATE_PER_S": {
-              "value": 5,
-              "description": "Detected count rate of the stated instrument, counts s-1."
-            },
-            "BRIGHTNESS_TEMPERATURE_K": {
-              "value": 6,
-              "description": "Brightness temperature, kelvin."
-            }
-          },
-          "x-flatbuffer-default": "MAGNITUDE"
-        },
-        "MAGNITUDE_SYSTEM": {
-          "$ref": "#/definitions/phbMagnitudeSystem",
-          "description": "Calibration system when QUANTITY is MAGNITUDE.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "VEGA": {
-              "value": 1,
-              "description": "Zero magnitude is the flux of the standard A0 V reference star."
-            },
-            "AB": {
-              "value": 2,
-              "description": "Zero magnitude is a flux density of 3631 Jy per unit frequency."
-            },
-            "ST": {
-              "value": 3,
-              "description": "Zero magnitude is a flux density of 3.631e-9 erg s-1 cm-2 A-1 per unit wavelength."
-            },
-            "INSTRUMENTAL": {
-              "value": 4,
-              "description": "Instrument-specific system; ZERO_POINT_JY states the calibration."
-            },
-            "NOT_A_MAGNITUDE": {
-              "value": 5,
-              "description": "The value is not a magnitude (a flux, a count rate, a temperature)."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "VALUE": {
-          "type": "number",
-          "description": "The measurement, in QUANTITY's units.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "UNCERTAINTY": {
-          "type": "number",
-          "description": "One-sigma uncertainty of VALUE, same units.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "BOUND": {
-          "$ref": "#/definitions/phbBoundKind",
-          "description": "Detection or bound.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "DETECTION": {
-              "value": 0,
-              "description": "A detection: VALUE is the measured brightness."
-            },
-            "UPPER_LIMIT": {
-              "value": 1,
-              "description": "Not detected: the source is fainter than VALUE (a flux upper limit, a magnitude lower bound)."
-            },
-            "LOWER_LIMIT": {
-              "value": 2,
-              "description": "Saturated or confused: the source is at least as bright as VALUE."
-            }
-          },
-          "x-flatbuffer-default": "DETECTION"
-        },
-        "DERIVATION": {
-          "$ref": "#/definitions/phbDerivation",
-          "description": "How the value was obtained.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "MEASURED": {
-              "value": 1,
-              "description": "Observed in this band."
-            },
-            "TRANSFORMED": {
-              "value": 2,
-              "description": "Converted from a measurement in another band or system by a stated transformation."
-            },
-            "MODELLED": {
-              "value": 3,
-              "description": "Synthesised from a spectral energy distribution or a model atmosphere; never observed in this band."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "EPOCH_MJD": {
-          "type": "number",
-          "description": "Mid-time of the observation, Modified Julian Date (TT), for sources\nwhose brightness varies. Absent for a catalogue mean.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "OBSERVATION_COUNT": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Number of observations averaged into VALUE; 0 when unstated.",
-          "x-flatbuffer-type": "uint32"
-        }
-      },
-      "additionalProperties": false
-    },
-    "PHB": {
-      "type": "object",
-      "description": "Photometric Band: one passband's place on the spectrum and its calibration.",
-      "properties": {
-        "BAND_ID": {
-          "type": "string",
-          "description": "Stable band identifier, unique within the publishing catalogue, e.g.\n\"V\", \"Ks\", \"0.5-2keV\", \"1.4GHz\". Measurements refer to it.",
-          "x-flatbuffer-type": "string",
-          "x-flatbuffer-required": true
-        },
-        "NAME": {
-          "type": "string",
-          "description": "Human-readable name.",
-          "x-flatbuffer-type": "string"
-        },
-        "SYSTEM_NAME": {
-          "type": "string",
-          "description": "Name of the photometric system the band belongs to, as the defining\npublication states it.",
-          "x-flatbuffer-type": "string"
-        },
-        "SPECTRAL_REGIME": {
-          "$ref": "#/definitions/phbSpectralRegime",
-          "description": "Coarse spectral region, by WAVELENGTH_EFF_NM.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "GAMMA_RAY": {
-              "value": 1,
-              "description": "Photon energy above 100 keV (wavelength below 0.0124 nm)."
-            },
-            "HARD_X_RAY": {
-              "value": 2,
-              "description": "10 keV to 100 keV (0.0124 nm to 0.124 nm)."
-            },
-            "SOFT_X_RAY": {
-              "value": 3,
-              "description": "0.1 keV to 10 keV (0.124 nm to 12.4 nm)."
-            },
-            "EXTREME_ULTRAVIOLET": {
-              "value": 4,
-              "description": "12.4 nm to 91.2 nm."
-            },
-            "FAR_ULTRAVIOLET": {
-              "value": 5,
-              "description": "91.2 nm to 200 nm."
-            },
-            "NEAR_ULTRAVIOLET": {
-              "value": 6,
-              "description": "200 nm to 380 nm."
-            },
-            "VISIBLE": {
-              "value": 7,
-              "description": "380 nm to 750 nm."
-            },
-            "NEAR_INFRARED": {
-              "value": 8,
-              "description": "0.75 um to 5 um."
-            },
-            "MID_INFRARED": {
-              "value": 9,
-              "description": "5 um to 40 um."
-            },
-            "FAR_INFRARED": {
-              "value": 10,
-              "description": "40 um to 350 um."
-            },
-            "SUBMILLIMETRE": {
-              "value": 11,
-              "description": "350 um to 1 mm."
-            },
-            "MICROWAVE": {
-              "value": 12,
-              "description": "1 mm to 10 cm (3 GHz to 300 GHz)."
-            },
-            "RADIO": {
-              "value": 13,
-              "description": "Longer than 10 cm (below 3 GHz)."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "WAVELENGTH_EFF_NM": {
-          "type": "number",
-          "description": "Effective (pivot) wavelength, nanometres, vacuum.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "WAVELENGTH_MIN_NM": {
-          "type": "number",
-          "description": "Short edge of the band at half maximum response, nanometres.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "WAVELENGTH_MAX_NM": {
-          "type": "number",
-          "description": "Long edge of the band at half maximum response, nanometres.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "MAGNITUDE_SYSTEM": {
-          "$ref": "#/definitions/phbMagnitudeSystem",
-          "description": "Calibration system of magnitudes stated in the band.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "VEGA": {
-              "value": 1,
-              "description": "Zero magnitude is the flux of the standard A0 V reference star."
-            },
-            "AB": {
-              "value": 2,
-              "description": "Zero magnitude is a flux density of 3631 Jy per unit frequency."
-            },
-            "ST": {
-              "value": 3,
-              "description": "Zero magnitude is a flux density of 3.631e-9 erg s-1 cm-2 A-1 per unit wavelength."
-            },
-            "INSTRUMENTAL": {
-              "value": 4,
-              "description": "Instrument-specific system; ZERO_POINT_JY states the calibration."
-            },
-            "NOT_A_MAGNITUDE": {
-              "value": 5,
-              "description": "The value is not a magnitude (a flux, a count rate, a temperature)."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "ZERO_POINT_JY": {
-          "type": "number",
-          "description": "Flux density at the effective wavelength of a zero-magnitude source,\njanskys.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "RESPONSE_WAVELENGTH_NM": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Wavelengths the response curve is sampled at, nanometres, ascending.",
-          "x-flatbuffer-type": "[double]"
-        },
-        "RESPONSE": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Relative system response at each RESPONSE_WAVELENGTH_NM sample,\npeak-normalised to 1. Photon-counting unless RESPONSE_IS_ENERGY.",
-          "x-flatbuffer-type": "[float]"
-        },
-        "RESPONSE_IS_ENERGY": {
-          "type": "boolean",
-          "description": "True when RESPONSE is an energy-counting response.",
-          "x-flatbuffer-type": "bool"
-        },
-        "CITATION": {
-          "type": "string",
-          "description": "Reference to the publication that defines the band.",
-          "x-flatbuffer-type": "string"
-        },
-        "DEFINITION_URL": {
-          "type": "string",
-          "description": "URL of the band's defining document or response table.",
-          "x-flatbuffer-type": "string"
-        }
-      },
-      "required": [
-        "BAND_ID"
-      ],
-      "additionalProperties": false
-    },
-    "CSO": {
-      "type": "object",
-      "description": "Celestial Source: a non-stellar source or transient, with position and multi-band brightness.",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Stable identifier, equal across every revision of one source.",
-          "x-flatbuffer-type": "string",
-          "x-flatbuffer-required": true
-        },
-        "NAME": {
-          "type": "string",
-          "description": "Preferred name.",
-          "x-flatbuffer-type": "string"
-        },
-        "DESIGNATIONS": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Other designations, each in the form its catalogue uses.",
-          "x-flatbuffer-type": "[string]"
-        },
-        "SOURCE_CLASS": {
-          "$ref": "#/definitions/csoSourceClass",
-          "description": "Physical class.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "UNIDENTIFIED": {
-              "value": 1,
-              "description": "Not identified with a counterpart of known class."
-            },
-            "X_RAY_BINARY": {
-              "value": 2,
-              "description": "Accreting compact object with a stellar companion."
-            },
-            "CATACLYSMIC_VARIABLE": {
-              "value": 3,
-              "description": "Accreting white dwarf."
-            },
-            "PULSAR": {
-              "value": 4,
-              "description": "Rotation-powered or accretion-powered neutron star."
-            },
-            "MAGNETAR": {
-              "value": 5,
-              "description": "Neutron star powered by magnetic-field decay."
-            },
-            "SUPERNOVA_REMNANT": {
-              "value": 6,
-              "description": "Expanding remnant of a stellar explosion."
-            },
-            "PULSAR_WIND_NEBULA": {
-              "value": 7,
-              "description": "Nebula powered by a pulsar wind."
-            },
-            "ACTIVE_GALACTIC_NUCLEUS": {
-              "value": 8,
-              "description": "Accreting supermassive black hole, not otherwise classed."
-            },
-            "BLAZAR": {
-              "value": 9,
-              "description": "Active nucleus with its jet close to the line of sight."
-            },
-            "QUASAR": {
-              "value": 10,
-              "description": "Luminous, distant active nucleus."
-            },
-            "GALAXY": {
-              "value": 11,
-              "description": "Galaxy whose emission is not dominated by its nucleus."
-            },
-            "GALAXY_CLUSTER": {
-              "value": 12,
-              "description": "Bound cluster of galaxies."
-            },
-            "GLOBULAR_CLUSTER": {
-              "value": 13,
-              "description": "Globular star cluster."
-            },
-            "OPEN_CLUSTER": {
-              "value": 14,
-              "description": "Open star cluster."
-            },
-            "EMISSION_NEBULA": {
-              "value": 15,
-              "description": "Ionised hydrogen region or star-forming region."
-            },
-            "PLANETARY_NEBULA": {
-              "value": 16,
-              "description": "Planetary nebula."
-            },
-            "MOLECULAR_CLOUD": {
-              "value": 17,
-              "description": "Molecular cloud or dark nebula."
-            },
-            "GAMMA_RAY_BURST": {
-              "value": 18,
-              "description": "Gamma-ray burst."
-            },
-            "SUPERNOVA": {
-              "value": 19,
-              "description": "Supernova."
-            },
-            "NOVA": {
-              "value": 20,
-              "description": "Classical or recurrent nova."
-            },
-            "KILONOVA": {
-              "value": 21,
-              "description": "Kilonova from a compact-binary merger."
-            },
-            "TIDAL_DISRUPTION_EVENT": {
-              "value": 22,
-              "description": "Star disrupted by a massive black hole."
-            },
-            "FAST_RADIO_BURST": {
-              "value": 23,
-              "description": "Millisecond radio burst."
-            },
-            "NEUTRINO_EVENT": {
-              "value": 24,
-              "description": "Astrophysical neutrino candidate."
-            },
-            "GRAVITATIONAL_WAVE_EVENT": {
-              "value": 25,
-              "description": "Gravitational-wave candidate."
-            },
-            "HIGH_ENERGY_FLARE": {
-              "value": 26,
-              "description": "X-ray or gamma-ray flare of a known source."
-            },
-            "OPTICAL_TRANSIENT": {
-              "value": 27,
-              "description": "Optical transient not yet classified."
-            },
-            "OTHER": {
-              "value": 28,
-              "description": "Class stated in CLASS_NAME."
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
-        },
-        "CLASS_NAME": {
-          "type": "string",
-          "description": "Producer's class name when SOURCE_CLASS is OTHER, or a finer subclass.",
-          "x-flatbuffer-type": "string"
-        },
-        "CLASS_PROBABILITY": {
-          "type": "number",
-          "description": "Probability that SOURCE_CLASS is right, [0, 1].",
-          "x-flatbuffer-type": "float",
-          "x-flatbuffer-default": "nan"
-        },
-        "MESSENGER": {
-          "$ref": "#/definitions/csoMessenger",
-          "description": "Carrier the source was detected in.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0
-            },
-            "ELECTROMAGNETIC": {
-              "value": 1,
-              "description": "Photons, any band."
-            },
-            "NEUTRINO": {
-              "value": 2,
-              "description": "Neutrinos."
-            },
-            "GRAVITATIONAL_WAVE": {
-              "value": 3,
-              "description": "Gravitational waves."
-            },
-            "COSMIC_RAY": {
-              "value": 4,
-              "description": "Charged cosmic rays."
-            }
-          },
-          "x-flatbuffer-default": "ELECTROMAGNETIC"
-        },
-        "RA": {
-          "type": "number",
-          "description": "Right ascension, degrees, ICRS.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "DEC": {
-          "type": "number",
-          "description": "Declination, degrees, ICRS.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "POSITION_EPOCH": {
-          "type": "number",
-          "description": "Epoch of RA and DEC, Julian years (TT).",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "POS_ERR_MAJOR_ARCSEC": {
-          "type": "number",
-          "description": "Semi-major axis of the localisation ellipse, arcseconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "POS_ERR_MINOR_ARCSEC": {
-          "type": "number",
-          "description": "Semi-minor axis of the localisation ellipse, arcseconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "POS_ERR_PA_DEG": {
-          "type": "number",
-          "description": "Position angle of the major axis, degrees east of north.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "POS_ERR_CONFIDENCE": {
-          "type": "number",
-          "description": "Probability contained in the ellipse, (0, 1), e.g. 0.9.",
-          "x-flatbuffer-type": "float",
-          "x-flatbuffer-default": "nan"
-        },
-        "LOCALIZATION_LAYER_ID": {
-          "type": "string",
-          "description": "LAYER_ID of the `$SKT` probability-map tiles that localise the source,\nwhen an ellipse cannot.",
-          "x-flatbuffer-type": "string"
-        },
-        "PARALLAX": {
-          "type": "number",
-          "description": "Parallax, milliarcseconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "PMRA": {
-          "type": "number",
-          "description": "Proper motion in RA times cos(DEC), milliarcseconds per year.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "PMDEC": {
-          "type": "number",
-          "description": "Proper motion in DEC, milliarcseconds per year.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "REDSHIFT": {
-          "type": "number",
-          "description": "Redshift.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "REDSHIFT_UNC": {
-          "type": "number",
-          "description": "One-sigma redshift uncertainty.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "DISTANCE_MPC": {
-          "type": "number",
-          "description": "Luminosity distance, megaparsecs, when stated directly (as for a\ngravitational-wave candidate).",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "DISTANCE_UNC_MPC": {
-          "type": "number",
-          "description": "One-sigma distance uncertainty, megaparsecs.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "SIZE_MAJOR_ARCSEC": {
-          "type": "number",
-          "description": "Angular size of an extended source: major axis, arcseconds. Absent for\na point source.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "SIZE_MINOR_ARCSEC": {
-          "type": "number",
-          "description": "Minor axis, arcseconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "SIZE_PA_DEG": {
-          "type": "number",
-          "description": "Position angle of the major axis, degrees east of north.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "PHOTOMETRY": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/PHBMeasurement"
-          },
-          "description": "Brightness per band.",
-          "x-flatbuffer-type": "[PHBMeasurement]"
-        },
-        "IS_TRANSIENT": {
-          "type": "boolean",
-          "description": "True when the source is a transient or flaring episode rather than a\npersistent source.",
-          "x-flatbuffer-type": "bool"
-        },
-        "EVENT_TIME": {
-          "type": "string",
-          "description": "Trigger or peak time, ISO 8601 UTC.",
-          "x-flatbuffer-type": "string"
-        },
-        "START_TIME": {
-          "type": "string",
-          "description": "Start of the activity, ISO 8601 UTC.",
-          "x-flatbuffer-type": "string"
-        },
-        "END_TIME": {
-          "type": "string",
-          "description": "End of the activity, ISO 8601 UTC.",
-          "x-flatbuffer-type": "string"
-        },
-        "DURATION_T90_S": {
-          "type": "number",
-          "description": "Duration containing 90% of the fluence, seconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "PERIOD_S": {
-          "type": "number",
-          "description": "Period of a periodic source (rotation, orbit, pulsation), seconds.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "PERIOD_DERIVATIVE": {
-          "type": "number",
-          "description": "First time derivative of PERIOD_S, seconds per second.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "SIGNIFICANCE_SIGMA": {
-          "type": "number",
-          "description": "Detection significance, standard deviations.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "FALSE_ALARM_RATE_PER_YR": {
-          "type": "number",
-          "description": "False-alarm rate of the detection, per year.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "ALERT_STATE": {
-          "$ref": "#/definitions/csoAlertStage",
-          "description": "Stage of an alert record.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "ubyte",
-          "x-flatbuffer-enum-values": {
-            "NONE": {
-              "value": 0,
-              "description": "Not an alert: a catalogue entry."
-            },
-            "PRELIMINARY": {
-              "value": 1,
-              "description": "Automated first notice."
-            },
-            "INITIAL": {
-              "value": 2,
-              "description": "Human-vetted initial notice."
-            },
-            "UPDATE": {
-              "value": 3,
-              "description": "Revised localisation, classification or brightness."
-            },
-            "RETRACTED": {
-              "value": 4,
-              "description": "Withdrawn: the source is not astrophysical."
-            }
-          },
-          "x-flatbuffer-default": "NONE"
-        },
-        "ALERT_REVISION": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Revision number of this record for its ID, from 0.",
-          "x-flatbuffer-type": "uint32"
-        },
-        "ISSUED_TIME": {
-          "type": "string",
-          "description": "Time this revision was issued, ISO 8601 UTC.",
-          "x-flatbuffer-type": "string"
-        },
-        "SOURCE_CATALOG": {
-          "type": "string",
-          "description": "Verbatim name of the catalogue or alert stream the record came from.",
-          "x-flatbuffer-type": "string"
-        },
-        "SOURCE_URL": {
-          "type": "string",
-          "description": "URL of the upstream record.",
-          "x-flatbuffer-type": "string"
-        },
-        "CITATION": {
-          "type": "string",
-          "description": "Citation the upstream publisher asks for.",
-          "x-flatbuffer-type": "string"
-        }
-      },
-      "required": [
-        "ID"
-      ],
-      "additionalProperties": false
-    },
     "XRCArtifact": {
       "type": "object",
       "description": "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
@@ -88903,11 +88257,1253 @@
           "maximum": 4294967295,
           "description": "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked.",
           "x-flatbuffer-type": "uint"
+        },
+        "MIN_IN_VIEW": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP\nrow, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the\npart the row covers at any time in the block (-1: not stated). Each MAX is the largest value at\nany sampled point and time in the block when at least four members were in view; each MEAN is the\ntime-weighted mean of the worst sampled point's value over the times in the block when every\nsampled point had at least four.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "GDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NO_FIX_S": {
+          "type": "number",
+          "description": "Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_PART": {
+          "$ref": "#/definitions/msrAreaPart",
+          "description": "Which part of the task's AREA the row covers. A comparison row compares rows of the same task,\nblock and part, and a part row against the baseline's unpartitioned row when the baseline adds\nno jammer.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not partitioned: the row covers the task's whole AREA, as every row written before this enum does and every row of a task with no jammer. There is no separate WHOLE value."
+            },
+            "INSIDE_DENIAL": {
+              "value": 1,
+              "description": "Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations."
+            },
+            "OUTSIDE_DENIAL": {
+              "value": 2,
+              "description": "Only the sampled points of AREA outside it."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "POINT_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Sampled points in the part the row covers. -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
         }
       },
       "required": [
         "PLAN_ID",
         "TASK_ID"
+      ],
+      "additionalProperties": false
+    },
+    "CSAAffected": {
+      "type": "object",
+      "description": "One third party the event affects.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/csaAffectedKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "SPACE_OBJECT": {
+              "value": 1
+            },
+            "GROUND_SITE": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ID": {
+          "type": "string",
+          "description": "The entity ID the run used, or the $SIT ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "NORAD catalog number. 0: a site, or an object that has none.",
+          "x-flatbuffer-type": "uint"
+        },
+        "NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OWNER": {
+          "type": "string",
+          "description": "The owner code as the catalog writes it, and how it is coded.",
+          "x-flatbuffer-type": "string"
+        },
+        "OWNER_SCHEME": {
+          "$ref": "#/definitions/csaOwnerScheme",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LEGACY_COUNTRY_CODE": {
+              "value": 1,
+              "description": "The catalog's own owner code, as $CAT OWNER writes it."
+            },
+            "ISO_3166_NUMERIC": {
+              "value": 2,
+              "description": "ISO 3166-1 numeric, as $SIT CTR_ID."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "OPERATOR_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Operators: for an object the $EGP group IDs of class operator, for a site the $EPM\nORGANIZATION_IDs of role OPERATOR.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ENCOUNTER_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Encounters of the debris cloud with this object in the period (SPACE_OBJECT only; -1 not stated).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "FRAGMENT_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Distinct fragments that had an encounter with it (-1 not stated).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "MIN_MISS_DISTANCE_M": {
+          "type": "number",
+          "description": "Smallest miss distance over the encounters, in meters. NaN: none.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIRST_TCA": {
+          "type": "string",
+          "description": "Time of closest approach of the first encounter.",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_PROBABILITY": {
+          "type": "number",
+          "description": "Largest collision probability over the encounters, by PROBABILITY_ALGORITHM. NaN: none computed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    },
+    "CSAGroup": {
+      "type": "object",
+      "description": "The rollup of the affected rows by owner or by operator.",
+      "properties": {
+        "KEY_KIND": {
+          "$ref": "#/definitions/csaGroupKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "OWNER": {
+              "value": 1
+            },
+            "OPERATOR": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "KEY": {
+          "type": "string",
+          "description": "The owner code or the operator ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "AFFECTED_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "ENCOUNTER_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "MAX_PROBABILITY": {
+          "type": "number",
+          "description": "Largest MAX_PROBABILITY among the group's rows. NaN: none computed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "KEY"
+      ],
+      "additionalProperties": false
+    },
+    "CSA": {
+      "type": "object",
+      "description": "Consequence Assessment",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NOTIONAL": {
+          "type": "boolean",
+          "description": "A notional assessment is an exercise unless the writer states otherwise.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "EVENT_KIND": {
+          "$ref": "#/definitions/csaEventKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DEBRIS_CLOUD": {
+              "value": 1,
+              "description": "A debris cloud: EVENT is a $SBM."
+            },
+            "RF_DENIAL_AREA": {
+              "value": 2,
+              "description": "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EVENT": {
+          "$ref": "#/definitions/XRCArtifact",
+          "description": "The $SBM or $CVP assessed, by CID.",
+          "x-flatbuffer-type": "XRCArtifact"
+        },
+        "START_TIME": {
+          "type": "string",
+          "description": "The period screened. For an area, the $CVP's interval.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOP_TIME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "METHOD_ID": {
+          "type": "string",
+          "description": "What computed the figures: the method, and the module (reverse-DNS ID) and version.",
+          "x-flatbuffer-type": "string"
+        },
+        "IMPLEMENTATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "IMPLEMENTATION_VERSION": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROPAGATOR": {
+          "$ref": "#/definitions/tmxPropagatorKind",
+          "description": "Propagator family the run used for the fragments.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "SDN_AP": {
+              "value": 1,
+              "description": "SDN advanced propagator (propagator/sdn-ap)."
+            },
+            "SGP4_XP": {
+              "value": 2,
+              "description": "SGP4-XP propagator (propagator/sgp4-xp)."
+            },
+            "SGP4": {
+              "value": 3,
+              "description": "Classic SGP4 propagator (propagator/sgp4)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "STEP_S": {
+          "type": "number",
+          "description": "Time step, in seconds. NaN: the method locates the times exactly instead of sampling.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRESHOLD_M": {
+          "type": "number",
+          "description": "Screening distance, in meters. NaN: not a distance screen (an area).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROBABILITY_ALGORITHM": {
+          "$ref": "#/definitions/cqrProbabilityAlgorithm",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ALFRIEND_1999": {
+              "value": 5
+            },
+            "LAAS_2015": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BASIS": {
+          "$ref": "#/definitions/msrBasis",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. A reader refuses to present an UNSPECIFIED value."
+            },
+            "COMPUTED": {
+              "value": 1,
+              "description": "Computed by a module from the records in INPUTS with the stated method and settings."
+            },
+            "REASONED": {
+              "value": 2,
+              "description": "Argued from stated facts without a computation."
+            },
+            "ASSUMED": {
+              "value": 3,
+              "description": "Assumed by the planner."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "INPUTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/XRCArtifact"
+          },
+          "description": "Every record the figures were computed from, each with the time it became available to the run.",
+          "x-flatbuffer-type": "[XRCArtifact]"
+        },
+        "COMPUTED_AT": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "FRAGMENT_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Fragments screened (the $SBM's own count). -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "SCREENED_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Catalog objects or sites screened. -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "AFFECTED": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CSAAffected"
+          },
+          "x-flatbuffer-type": "[CSAAffected]"
+        },
+        "GROUPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CSAGroup"
+          },
+          "x-flatbuffer-type": "[CSAGroup]"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    },
+    "PHBMeasurement": {
+      "type": "object",
+      "description": "One source's brightness in one band.",
+      "properties": {
+        "BAND_ID": {
+          "type": "string",
+          "description": "Band identifier; resolves to a `$PHB` BAND_ID.",
+          "x-flatbuffer-type": "string"
+        },
+        "SPECTRAL_REGIME": {
+          "$ref": "#/definitions/phbSpectralRegime",
+          "description": "Coarse region of the band, copied from its descriptor so a consumer\ncan select a mode without resolving the band.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "GAMMA_RAY": {
+              "value": 1,
+              "description": "Photon energy above 100 keV (wavelength below 0.0124 nm)."
+            },
+            "HARD_X_RAY": {
+              "value": 2,
+              "description": "10 keV to 100 keV (0.0124 nm to 0.124 nm)."
+            },
+            "SOFT_X_RAY": {
+              "value": 3,
+              "description": "0.1 keV to 10 keV (0.124 nm to 12.4 nm)."
+            },
+            "EXTREME_ULTRAVIOLET": {
+              "value": 4,
+              "description": "12.4 nm to 91.2 nm."
+            },
+            "FAR_ULTRAVIOLET": {
+              "value": 5,
+              "description": "91.2 nm to 200 nm."
+            },
+            "NEAR_ULTRAVIOLET": {
+              "value": 6,
+              "description": "200 nm to 380 nm."
+            },
+            "VISIBLE": {
+              "value": 7,
+              "description": "380 nm to 750 nm."
+            },
+            "NEAR_INFRARED": {
+              "value": 8,
+              "description": "0.75 um to 5 um."
+            },
+            "MID_INFRARED": {
+              "value": 9,
+              "description": "5 um to 40 um."
+            },
+            "FAR_INFRARED": {
+              "value": 10,
+              "description": "40 um to 350 um."
+            },
+            "SUBMILLIMETRE": {
+              "value": 11,
+              "description": "350 um to 1 mm."
+            },
+            "MICROWAVE": {
+              "value": 12,
+              "description": "1 mm to 10 cm (3 GHz to 300 GHz)."
+            },
+            "RADIO": {
+              "value": 13,
+              "description": "Longer than 10 cm (below 3 GHz)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WAVELENGTH_EFF_NM": {
+          "type": "number",
+          "description": "Effective wavelength of the band, nanometres (vacuum). Copied from the\ndescriptor; required for synthesis when the descriptor is not at hand.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "QUANTITY": {
+          "$ref": "#/definitions/phbQuantity",
+          "description": "Quantity VALUE states.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "MAGNITUDE": {
+              "value": 1,
+              "description": "Magnitude in the band's SYSTEM."
+            },
+            "FLUX_DENSITY_JY": {
+              "value": 2,
+              "description": "Spectral flux density per unit frequency, janskys (1e-26 W m-2 Hz-1)."
+            },
+            "ENERGY_FLUX_W_PER_M2": {
+              "value": 3,
+              "description": "Band-integrated energy flux, W m-2."
+            },
+            "PHOTON_FLUX_PER_M2_S": {
+              "value": 4,
+              "description": "Band-integrated photon flux, photons m-2 s-1."
+            },
+            "COUNT_RATE_PER_S": {
+              "value": 5,
+              "description": "Detected count rate of the stated instrument, counts s-1."
+            },
+            "BRIGHTNESS_TEMPERATURE_K": {
+              "value": 6,
+              "description": "Brightness temperature, kelvin."
+            }
+          },
+          "x-flatbuffer-default": "MAGNITUDE"
+        },
+        "MAGNITUDE_SYSTEM": {
+          "$ref": "#/definitions/phbMagnitudeSystem",
+          "description": "Calibration system when QUANTITY is MAGNITUDE.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "VEGA": {
+              "value": 1,
+              "description": "Zero magnitude is the flux of the standard A0 V reference star."
+            },
+            "AB": {
+              "value": 2,
+              "description": "Zero magnitude is a flux density of 3631 Jy per unit frequency."
+            },
+            "ST": {
+              "value": 3,
+              "description": "Zero magnitude is a flux density of 3.631e-9 erg s-1 cm-2 A-1 per unit wavelength."
+            },
+            "INSTRUMENTAL": {
+              "value": 4,
+              "description": "Instrument-specific system; ZERO_POINT_JY states the calibration."
+            },
+            "NOT_A_MAGNITUDE": {
+              "value": 5,
+              "description": "The value is not a magnitude (a flux, a count rate, a temperature)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "VALUE": {
+          "type": "number",
+          "description": "The measurement, in QUANTITY's units.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNCERTAINTY": {
+          "type": "number",
+          "description": "One-sigma uncertainty of VALUE, same units.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BOUND": {
+          "$ref": "#/definitions/phbBoundKind",
+          "description": "Detection or bound.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "DETECTION": {
+              "value": 0,
+              "description": "A detection: VALUE is the measured brightness."
+            },
+            "UPPER_LIMIT": {
+              "value": 1,
+              "description": "Not detected: the source is fainter than VALUE (a flux upper limit, a magnitude lower bound)."
+            },
+            "LOWER_LIMIT": {
+              "value": 2,
+              "description": "Saturated or confused: the source is at least as bright as VALUE."
+            }
+          },
+          "x-flatbuffer-default": "DETECTION"
+        },
+        "DERIVATION": {
+          "$ref": "#/definitions/phbDerivation",
+          "description": "How the value was obtained.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "MEASURED": {
+              "value": 1,
+              "description": "Observed in this band."
+            },
+            "TRANSFORMED": {
+              "value": 2,
+              "description": "Converted from a measurement in another band or system by a stated transformation."
+            },
+            "MODELLED": {
+              "value": 3,
+              "description": "Synthesised from a spectral energy distribution or a model atmosphere; never observed in this band."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EPOCH_MJD": {
+          "type": "number",
+          "description": "Mid-time of the observation, Modified Julian Date (TT), for sources\nwhose brightness varies. Absent for a catalogue mean.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVATION_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of observations averaged into VALUE; 0 when unstated.",
+          "x-flatbuffer-type": "uint32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PHB": {
+      "type": "object",
+      "description": "Photometric Band: one passband's place on the spectrum and its calibration.",
+      "properties": {
+        "BAND_ID": {
+          "type": "string",
+          "description": "Stable band identifier, unique within the publishing catalogue, e.g.\n\"V\", \"Ks\", \"0.5-2keV\", \"1.4GHz\". Measurements refer to it.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable name.",
+          "x-flatbuffer-type": "string"
+        },
+        "SYSTEM_NAME": {
+          "type": "string",
+          "description": "Name of the photometric system the band belongs to, as the defining\npublication states it.",
+          "x-flatbuffer-type": "string"
+        },
+        "SPECTRAL_REGIME": {
+          "$ref": "#/definitions/phbSpectralRegime",
+          "description": "Coarse spectral region, by WAVELENGTH_EFF_NM.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "GAMMA_RAY": {
+              "value": 1,
+              "description": "Photon energy above 100 keV (wavelength below 0.0124 nm)."
+            },
+            "HARD_X_RAY": {
+              "value": 2,
+              "description": "10 keV to 100 keV (0.0124 nm to 0.124 nm)."
+            },
+            "SOFT_X_RAY": {
+              "value": 3,
+              "description": "0.1 keV to 10 keV (0.124 nm to 12.4 nm)."
+            },
+            "EXTREME_ULTRAVIOLET": {
+              "value": 4,
+              "description": "12.4 nm to 91.2 nm."
+            },
+            "FAR_ULTRAVIOLET": {
+              "value": 5,
+              "description": "91.2 nm to 200 nm."
+            },
+            "NEAR_ULTRAVIOLET": {
+              "value": 6,
+              "description": "200 nm to 380 nm."
+            },
+            "VISIBLE": {
+              "value": 7,
+              "description": "380 nm to 750 nm."
+            },
+            "NEAR_INFRARED": {
+              "value": 8,
+              "description": "0.75 um to 5 um."
+            },
+            "MID_INFRARED": {
+              "value": 9,
+              "description": "5 um to 40 um."
+            },
+            "FAR_INFRARED": {
+              "value": 10,
+              "description": "40 um to 350 um."
+            },
+            "SUBMILLIMETRE": {
+              "value": 11,
+              "description": "350 um to 1 mm."
+            },
+            "MICROWAVE": {
+              "value": 12,
+              "description": "1 mm to 10 cm (3 GHz to 300 GHz)."
+            },
+            "RADIO": {
+              "value": 13,
+              "description": "Longer than 10 cm (below 3 GHz)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WAVELENGTH_EFF_NM": {
+          "type": "number",
+          "description": "Effective (pivot) wavelength, nanometres, vacuum.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAVELENGTH_MIN_NM": {
+          "type": "number",
+          "description": "Short edge of the band at half maximum response, nanometres.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAVELENGTH_MAX_NM": {
+          "type": "number",
+          "description": "Long edge of the band at half maximum response, nanometres.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAGNITUDE_SYSTEM": {
+          "$ref": "#/definitions/phbMagnitudeSystem",
+          "description": "Calibration system of magnitudes stated in the band.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "VEGA": {
+              "value": 1,
+              "description": "Zero magnitude is the flux of the standard A0 V reference star."
+            },
+            "AB": {
+              "value": 2,
+              "description": "Zero magnitude is a flux density of 3631 Jy per unit frequency."
+            },
+            "ST": {
+              "value": 3,
+              "description": "Zero magnitude is a flux density of 3.631e-9 erg s-1 cm-2 A-1 per unit wavelength."
+            },
+            "INSTRUMENTAL": {
+              "value": 4,
+              "description": "Instrument-specific system; ZERO_POINT_JY states the calibration."
+            },
+            "NOT_A_MAGNITUDE": {
+              "value": 5,
+              "description": "The value is not a magnitude (a flux, a count rate, a temperature)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ZERO_POINT_JY": {
+          "type": "number",
+          "description": "Flux density at the effective wavelength of a zero-magnitude source,\njanskys.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RESPONSE_WAVELENGTH_NM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Wavelengths the response curve is sampled at, nanometres, ascending.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RESPONSE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Relative system response at each RESPONSE_WAVELENGTH_NM sample,\npeak-normalised to 1. Photon-counting unless RESPONSE_IS_ENERGY.",
+          "x-flatbuffer-type": "[float]"
+        },
+        "RESPONSE_IS_ENERGY": {
+          "type": "boolean",
+          "description": "True when RESPONSE is an energy-counting response.",
+          "x-flatbuffer-type": "bool"
+        },
+        "CITATION": {
+          "type": "string",
+          "description": "Reference to the publication that defines the band.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEFINITION_URL": {
+          "type": "string",
+          "description": "URL of the band's defining document or response table.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "BAND_ID"
+      ],
+      "additionalProperties": false
+    },
+    "CSO": {
+      "type": "object",
+      "description": "Celestial Source: a non-stellar source or transient, with position and multi-band brightness.",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Stable identifier, equal across every revision of one source.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Preferred name.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESIGNATIONS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other designations, each in the form its catalogue uses.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "SOURCE_CLASS": {
+          "$ref": "#/definitions/csoSourceClass",
+          "description": "Physical class.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "UNIDENTIFIED": {
+              "value": 1,
+              "description": "Not identified with a counterpart of known class."
+            },
+            "X_RAY_BINARY": {
+              "value": 2,
+              "description": "Accreting compact object with a stellar companion."
+            },
+            "CATACLYSMIC_VARIABLE": {
+              "value": 3,
+              "description": "Accreting white dwarf."
+            },
+            "PULSAR": {
+              "value": 4,
+              "description": "Rotation-powered or accretion-powered neutron star."
+            },
+            "MAGNETAR": {
+              "value": 5,
+              "description": "Neutron star powered by magnetic-field decay."
+            },
+            "SUPERNOVA_REMNANT": {
+              "value": 6,
+              "description": "Expanding remnant of a stellar explosion."
+            },
+            "PULSAR_WIND_NEBULA": {
+              "value": 7,
+              "description": "Nebula powered by a pulsar wind."
+            },
+            "ACTIVE_GALACTIC_NUCLEUS": {
+              "value": 8,
+              "description": "Accreting supermassive black hole, not otherwise classed."
+            },
+            "BLAZAR": {
+              "value": 9,
+              "description": "Active nucleus with its jet close to the line of sight."
+            },
+            "QUASAR": {
+              "value": 10,
+              "description": "Luminous, distant active nucleus."
+            },
+            "GALAXY": {
+              "value": 11,
+              "description": "Galaxy whose emission is not dominated by its nucleus."
+            },
+            "GALAXY_CLUSTER": {
+              "value": 12,
+              "description": "Bound cluster of galaxies."
+            },
+            "GLOBULAR_CLUSTER": {
+              "value": 13,
+              "description": "Globular star cluster."
+            },
+            "OPEN_CLUSTER": {
+              "value": 14,
+              "description": "Open star cluster."
+            },
+            "EMISSION_NEBULA": {
+              "value": 15,
+              "description": "Ionised hydrogen region or star-forming region."
+            },
+            "PLANETARY_NEBULA": {
+              "value": 16,
+              "description": "Planetary nebula."
+            },
+            "MOLECULAR_CLOUD": {
+              "value": 17,
+              "description": "Molecular cloud or dark nebula."
+            },
+            "GAMMA_RAY_BURST": {
+              "value": 18,
+              "description": "Gamma-ray burst."
+            },
+            "SUPERNOVA": {
+              "value": 19,
+              "description": "Supernova."
+            },
+            "NOVA": {
+              "value": 20,
+              "description": "Classical or recurrent nova."
+            },
+            "KILONOVA": {
+              "value": 21,
+              "description": "Kilonova from a compact-binary merger."
+            },
+            "TIDAL_DISRUPTION_EVENT": {
+              "value": 22,
+              "description": "Star disrupted by a massive black hole."
+            },
+            "FAST_RADIO_BURST": {
+              "value": 23,
+              "description": "Millisecond radio burst."
+            },
+            "NEUTRINO_EVENT": {
+              "value": 24,
+              "description": "Astrophysical neutrino candidate."
+            },
+            "GRAVITATIONAL_WAVE_EVENT": {
+              "value": 25,
+              "description": "Gravitational-wave candidate."
+            },
+            "HIGH_ENERGY_FLARE": {
+              "value": 26,
+              "description": "X-ray or gamma-ray flare of a known source."
+            },
+            "OPTICAL_TRANSIENT": {
+              "value": 27,
+              "description": "Optical transient not yet classified."
+            },
+            "OTHER": {
+              "value": 28,
+              "description": "Class stated in CLASS_NAME."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CLASS_NAME": {
+          "type": "string",
+          "description": "Producer's class name when SOURCE_CLASS is OTHER, or a finer subclass.",
+          "x-flatbuffer-type": "string"
+        },
+        "CLASS_PROBABILITY": {
+          "type": "number",
+          "description": "Probability that SOURCE_CLASS is right, [0, 1].",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MESSENGER": {
+          "$ref": "#/definitions/csoMessenger",
+          "description": "Carrier the source was detected in.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ELECTROMAGNETIC": {
+              "value": 1,
+              "description": "Photons, any band."
+            },
+            "NEUTRINO": {
+              "value": 2,
+              "description": "Neutrinos."
+            },
+            "GRAVITATIONAL_WAVE": {
+              "value": 3,
+              "description": "Gravitational waves."
+            },
+            "COSMIC_RAY": {
+              "value": 4,
+              "description": "Charged cosmic rays."
+            }
+          },
+          "x-flatbuffer-default": "ELECTROMAGNETIC"
+        },
+        "RA": {
+          "type": "number",
+          "description": "Right ascension, degrees, ICRS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEC": {
+          "type": "number",
+          "description": "Declination, degrees, ICRS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSITION_EPOCH": {
+          "type": "number",
+          "description": "Epoch of RA and DEC, Julian years (TT).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POS_ERR_MAJOR_ARCSEC": {
+          "type": "number",
+          "description": "Semi-major axis of the localisation ellipse, arcseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POS_ERR_MINOR_ARCSEC": {
+          "type": "number",
+          "description": "Semi-minor axis of the localisation ellipse, arcseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POS_ERR_PA_DEG": {
+          "type": "number",
+          "description": "Position angle of the major axis, degrees east of north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POS_ERR_CONFIDENCE": {
+          "type": "number",
+          "description": "Probability contained in the ellipse, (0, 1), e.g. 0.9.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOCALIZATION_LAYER_ID": {
+          "type": "string",
+          "description": "LAYER_ID of the `$SKT` probability-map tiles that localise the source,\nwhen an ellipse cannot.",
+          "x-flatbuffer-type": "string"
+        },
+        "PARALLAX": {
+          "type": "number",
+          "description": "Parallax, milliarcseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PMRA": {
+          "type": "number",
+          "description": "Proper motion in RA times cos(DEC), milliarcseconds per year.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PMDEC": {
+          "type": "number",
+          "description": "Proper motion in DEC, milliarcseconds per year.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REDSHIFT": {
+          "type": "number",
+          "description": "Redshift.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REDSHIFT_UNC": {
+          "type": "number",
+          "description": "One-sigma redshift uncertainty.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DISTANCE_MPC": {
+          "type": "number",
+          "description": "Luminosity distance, megaparsecs, when stated directly (as for a\ngravitational-wave candidate).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DISTANCE_UNC_MPC": {
+          "type": "number",
+          "description": "One-sigma distance uncertainty, megaparsecs.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIZE_MAJOR_ARCSEC": {
+          "type": "number",
+          "description": "Angular size of an extended source: major axis, arcseconds. Absent for\na point source.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIZE_MINOR_ARCSEC": {
+          "type": "number",
+          "description": "Minor axis, arcseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIZE_PA_DEG": {
+          "type": "number",
+          "description": "Position angle of the major axis, degrees east of north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHOTOMETRY": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PHBMeasurement"
+          },
+          "description": "Brightness per band.",
+          "x-flatbuffer-type": "[PHBMeasurement]"
+        },
+        "IS_TRANSIENT": {
+          "type": "boolean",
+          "description": "True when the source is a transient or flaring episode rather than a\npersistent source.",
+          "x-flatbuffer-type": "bool"
+        },
+        "EVENT_TIME": {
+          "type": "string",
+          "description": "Trigger or peak time, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "START_TIME": {
+          "type": "string",
+          "description": "Start of the activity, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "END_TIME": {
+          "type": "string",
+          "description": "End of the activity, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "DURATION_T90_S": {
+          "type": "number",
+          "description": "Duration containing 90% of the fluence, seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERIOD_S": {
+          "type": "number",
+          "description": "Period of a periodic source (rotation, orbit, pulsation), seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERIOD_DERIVATIVE": {
+          "type": "number",
+          "description": "First time derivative of PERIOD_S, seconds per second.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGNIFICANCE_SIGMA": {
+          "type": "number",
+          "description": "Detection significance, standard deviations.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FALSE_ALARM_RATE_PER_YR": {
+          "type": "number",
+          "description": "False-alarm rate of the detection, per year.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALERT_STATE": {
+          "$ref": "#/definitions/csoAlertStage",
+          "description": "Stage of an alert record.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "Not an alert: a catalogue entry."
+            },
+            "PRELIMINARY": {
+              "value": 1,
+              "description": "Automated first notice."
+            },
+            "INITIAL": {
+              "value": 2,
+              "description": "Human-vetted initial notice."
+            },
+            "UPDATE": {
+              "value": 3,
+              "description": "Revised localisation, classification or brightness."
+            },
+            "RETRACTED": {
+              "value": 4,
+              "description": "Withdrawn: the source is not astrophysical."
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "ALERT_REVISION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Revision number of this record for its ID, from 0.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ISSUED_TIME": {
+          "type": "string",
+          "description": "Time this revision was issued, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CATALOG": {
+          "type": "string",
+          "description": "Verbatim name of the catalogue or alert stream the record came from.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "URL of the upstream record.",
+          "x-flatbuffer-type": "string"
+        },
+        "CITATION": {
+          "type": "string",
+          "description": "Citation the upstream publisher asks for.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID"
       ],
       "additionalProperties": false
     },
@@ -89992,6 +90588,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -139293,6 +139893,10 @@
             "PERCENT_PATH_AVAILABILITY": {
               "value": 3,
               "description": "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
+            },
+            "PERCENT_TIME_DOP_UNDER_LIMIT": {
+              "value": 4,
+              "description": "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER degradation counts no member in view."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -139349,6 +139953,12 @@
         "MOP_MAX_OFF_NADIR_DEG": {
           "type": "number",
           "description": "Largest off-nadir angle, in degrees, for an optical access to be usable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOP_MAX_PDOP": {
+          "type": "number",
+          "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         }
@@ -139455,7 +140065,7 @@
             },
             "ADD_JAMMER": {
               "value": 4,
-              "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID."
+              "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD \"CVP\", whose METRIC is $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal."
             },
             "ADD_WEATHER": {
               "value": 5,
@@ -149041,6 +149651,64 @@
           "type": "string",
           "description": "Additional comments.",
           "x-flatbuffer-type": "string"
+        },
+        "IMPACTOR_VELOCITY_X_KM_PER_S": {
+          "type": "number",
+          "description": "Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.\nNaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_VELOCITY_Y_KM_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_VELOCITY_Z_KM_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_OBJECT_CLASS": {
+          "$ref": "#/definitions/sbmObjectClass",
+          "description": "Impactor object class. COLLISION events only. UNKNOWN: not stated.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "SPACECRAFT": {
+              "value": 1
+            },
+            "ROCKET_BODY": {
+              "value": 2
+            }
+          }
+        },
+        "ENFORCE_MASS_CONSERVATION": {
+          "$ref": "#/definitions/sbmMassConservation",
+          "description": "Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EXPLOSION_SCALE_FACTOR": {
+          "type": "number",
+          "description": "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -187480,6 +188148,9 @@
             },
             "TLN": {
               "value": 344
+            },
+            "CSA": {
+              "value": 345
             }
           },
           "x-flatbuffer-default": "NONE"

@@ -41,6 +41,14 @@ enum plnMeasureKind:
     /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
     /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
     plnMeasureKind_PERCENT_PATH_AVAILABILITY = 3
+    /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+    /// positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+    /// AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+    /// members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+    /// sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+    /// interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+    /// degradation counts no member in view.
+    plnMeasureKind_PERCENT_TIME_DOP_UNDER_LIMIT = 4
 
 /// How a degraded case changes the plan's scenario. Append new values only; never reorder or reuse
 /// a value.
@@ -53,7 +61,10 @@ enum plnDegradationKind:
     plnDegradationKind_REMOVE_SITE = 2
     /// A link is lost: TARGET_ID is the link's ID in the scenario.
     plnDegradationKind_REMOVE_LINK = 3
-    /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+    /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+    /// measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+    /// $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+    /// $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
     plnDegradationKind_ADD_JAMMER = 4
     /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
     plnDegradationKind_ADD_WEATHER = 5
@@ -208,13 +219,17 @@ class PLNTask : flatbuffers.handle
     /// Largest off-nadir angle, in degrees, for an optical access to be usable.
     def MOP_MAX_OFF_NADIR_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+    /// no unit) for the fix to count. NaN: not stated, not applied.
+    def MOP_MAX_PDOP() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
 
 def GetRootAsPLNTask(buf:string): return PLNTask { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNTaskBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(18)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -266,6 +281,9 @@ struct PLNTaskBuilder:
         return this
     def add_MOP_MAX_OFF_NADIR_DEG(MOP_MAX_OFF_NADIR_DEG:float):
         b_.PrependFloat64Slot(16, MOP_MAX_OFF_NADIR_DEG, nan)
+        return this
+    def add_MOP_MAX_PDOP(MOP_MAX_PDOP:float):
+        b_.PrependFloat64Slot(17, MOP_MAX_PDOP, nan)
         return this
     def end():
         return b_.EndObject()

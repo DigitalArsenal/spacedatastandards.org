@@ -101,5 +101,6 @@ export enum RecordTypeExtended {
   CTE = 341,
   SPE = 342,
   SSR = 343,
-  TLN = 344
+  TLN = 344,
+  CSA = 345
 }

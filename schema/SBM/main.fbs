@@ -1,5 +1,5 @@
-// Hash: d87c836ec91004f3fbe4b79da4ad9c2473c15f5a0cdaa51c2314a13c868833e8
-// Version: 1.169.0
+// Hash: 5861dc23018cf6060abda434b4c4658c96734e11fb95dce3e18dc421ecc95d2f
+// Version: 1.169.1
 // -----------------------------------END_HEADER
 /// Breakup event type. Selects the NASA Standard Satellite Breakup Model
 /// (SSBM) branch used to generate the fragment population.
@@ -26,6 +26,15 @@ enum sbmFragmentOrigin : byte {
   UNKNOWN,
   TARGET,
   IMPACTOR
+}
+
+/// Whether a run limited the fragment masses to the parent mass budget.
+/// Append new values only; never reorder or reuse existing values.
+enum sbmMassConservation : byte {
+  /// Not stated.
+  UNSPECIFIED,
+  OFF,
+  ON
 }
 
 /// One debris fragment produced by a breakup event.
@@ -161,6 +170,17 @@ table SBM {
   ASSUMPTIONS:[string];
   /// Additional comments.
   COMMENT:string;
+  /// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+  /// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+  IMPACTOR_VELOCITY_X_KM_PER_S:double = nan;
+  IMPACTOR_VELOCITY_Y_KM_PER_S:double = nan;
+  IMPACTOR_VELOCITY_Z_KM_PER_S:double = nan;
+  /// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+  IMPACTOR_OBJECT_CLASS:sbmObjectClass;
+  /// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+  ENFORCE_MASS_CONSERVATION:sbmMassConservation = UNSPECIFIED;
+  /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+  EXPLOSION_SCALE_FACTOR:double = nan;
 }
 
 root_type SBM;

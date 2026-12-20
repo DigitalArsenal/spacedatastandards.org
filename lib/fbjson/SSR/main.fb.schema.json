@@ -88,7 +88,8 @@
         "UNSPECIFIED",
         "PERCENT_TIME_IN_VIEW",
         "PERCENT_USABLE_ACCESS_TIME",
-        "PERCENT_PATH_AVAILABILITY"
+        "PERCENT_PATH_AVAILABILITY",
+        "PERCENT_TIME_DOP_UNDER_LIMIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -108,6 +109,10 @@
         "PERCENT_PATH_AVAILABILITY": {
           "value": 3,
           "description": "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
+        },
+        "PERCENT_TIME_DOP_UNDER_LIMIT": {
+          "value": 4,
+          "description": "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER degradation counts no member in view."
         }
       }
     },
@@ -142,7 +147,7 @@
         },
         "ADD_JAMMER": {
           "value": 4,
-          "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID."
+          "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD \"CVP\", whose METRIC is $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal."
         },
         "ADD_WEATHER": {
           "value": 5,
@@ -738,6 +743,10 @@
             "PERCENT_PATH_AVAILABILITY": {
               "value": 3,
               "description": "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
+            },
+            "PERCENT_TIME_DOP_UNDER_LIMIT": {
+              "value": 4,
+              "description": "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER degradation counts no member in view."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -794,6 +803,12 @@
         "MOP_MAX_OFF_NADIR_DEG": {
           "type": "number",
           "description": "Largest off-nadir angle, in degrees, for an optical access to be usable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOP_MAX_PDOP": {
+          "type": "number",
+          "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         }
@@ -900,7 +915,7 @@
             },
             "ADD_JAMMER": {
               "value": 4,
-              "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID."
+              "description": "A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD \"CVP\", whose METRIC is $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal."
             },
             "ADD_WEATHER": {
               "value": 5,

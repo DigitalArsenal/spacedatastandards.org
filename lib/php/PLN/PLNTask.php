@@ -218,22 +218,33 @@ class PLNTask extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+    /// no unit) for the fix to count. NaN: not stated, not applied.
+    /**
+     * @return double
+     */
+    public function getMOP_MAX_PDOP()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLNTask(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(18);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLNTask
      */
-    public static function createPLNTask(FlatBufferBuilder $builder, $ID, $OBJECTIVE, $TASK_TEXT, $NORAD_CAT_IDS, $GROUP_IDS, $AREA, $MOP_TEXT, $MOP_KIND, $MOP_BLOCK_S, $MOP_MIN_COUNT, $MOP_MASK_DEG, $MOP_REQUIRED, $MOE_TEXT, $MOP_MAX_CLOUD_FRACTION, $MOP_MIN_LINK_MARGIN_DB, $MOP_MIN_SUN_ELEVATION_DEG, $MOP_MAX_OFF_NADIR_DEG)
+    public static function createPLNTask(FlatBufferBuilder $builder, $ID, $OBJECTIVE, $TASK_TEXT, $NORAD_CAT_IDS, $GROUP_IDS, $AREA, $MOP_TEXT, $MOP_KIND, $MOP_BLOCK_S, $MOP_MIN_COUNT, $MOP_MASK_DEG, $MOP_REQUIRED, $MOE_TEXT, $MOP_MAX_CLOUD_FRACTION, $MOP_MIN_LINK_MARGIN_DB, $MOP_MIN_SUN_ELEVATION_DEG, $MOP_MAX_OFF_NADIR_DEG, $MOP_MAX_PDOP)
     {
-        $builder->startObject(17);
+        $builder->startObject(18);
         self::addID($builder, $ID);
         self::addOBJECTIVE($builder, $OBJECTIVE);
         self::addTASK_TEXT($builder, $TASK_TEXT);
@@ -251,6 +262,7 @@ class PLNTask extends Table
         self::addMOP_MIN_LINK_MARGIN_DB($builder, $MOP_MIN_LINK_MARGIN_DB);
         self::addMOP_MIN_SUN_ELEVATION_DEG($builder, $MOP_MIN_SUN_ELEVATION_DEG);
         self::addMOP_MAX_OFF_NADIR_DEG($builder, $MOP_MAX_OFF_NADIR_DEG);
+        self::addMOP_MAX_PDOP($builder, $MOP_MAX_PDOP);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -472,6 +484,16 @@ class PLNTask extends Table
     public static function addMOP_MAX_OFF_NADIR_DEG(FlatBufferBuilder $builder, $MOP_MAX_OFF_NADIR_DEG)
     {
         $builder->addDoubleX(16, $MOP_MAX_OFF_NADIR_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMOP_MAX_PDOP(FlatBufferBuilder $builder, $MOP_MAX_PDOP)
+    {
+        $builder->addDoubleX(17, $MOP_MAX_PDOP, NAN);
     }
 
     /**
