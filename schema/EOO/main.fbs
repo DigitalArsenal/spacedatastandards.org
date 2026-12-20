@@ -452,6 +452,38 @@ table EOO {
   CORR_P_VALUE:double;
   /// Association: true when the assignment was ambiguous.
   CORR_AMBIGUOUS:bool;
+  /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+  /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+  PIXEL_X:double = nan;
+  /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+  PIXEL_Y:double = nan;
+  /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+  PIXEL_UNC:double = nan;
+  /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+  SOURCE_IMAGE_ID:string;
+  /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+  DEFOCUS_DIAMETER_PIXELS:double = nan;
+  /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+  FLUX:double = nan;
+  /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+  FLUX_UNITS:string;
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+  OBSERVER_CENTER_NAME:string;
+  /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+  OBSERVER_REF_FRAME:string;
+  /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  OBSERVER_X_M:double = nan;
+  /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+  OBSERVER_Y_M:double = nan;
+  /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+  OBSERVER_Z_M:double = nan;
+  /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+  OBSERVER_VX_M_PER_S:double = nan;
+  /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+  OBSERVER_VY_M_PER_S:double = nan;
+  /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+  OBSERVER_VZ_M_PER_S:double = nan;
 }
 
 root_type EOO;
