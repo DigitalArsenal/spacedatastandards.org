@@ -101,6 +101,30 @@ table SDI {
   SOURCE_DIGEST: string;
   /// When the source bytes were retrieved, RFC 3339 UTC.
   RETRIEVED_AT: string;
+  /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+  DETECTOR: string;
+  /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+  FILTER: string;
+  /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+  POLAR: string;
+  /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+  OBSERVER_REF_FRAME: string;
+  /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  OBSERVER_X_M: double = nan;
+  /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+  OBSERVER_Y_M: double = nan;
+  /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+  OBSERVER_Z_M: double = nan;
+  /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+  OBSERVER_VX_M_PER_S: double = nan;
+  /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+  OBSERVER_VY_M_PER_S: double = nan;
+  /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+  OBSERVER_VZ_M_PER_S: double = nan;
+  /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+  /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+  IMAGE_URL: string;
 }
 
 table SDICOLLECTION {
