@@ -670,6 +670,322 @@ impl<'a> ::flatbuffers::Verifiable for spcDimensionBasis {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for spcDimensionBasis {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SPC_PHOTO_VIEW: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SPC_PHOTO_VIEW: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SPC_PHOTO_VIEW: [spcPhotoView; 4] = [
+    spcPhotoView::UNSPECIFIED,
+    spcPhotoView::WHOLE,
+    spcPhotoView::DETAIL,
+    spcPhotoView::IN_CONTEXT,
+];
+
+/// Which view of the product a photo shows.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct spcPhotoView(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl spcPhotoView {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The whole product, as the maker presents it.
+    pub const WHOLE: Self = Self(1);
+    /// A detail: a connector, a face, a mechanism.
+    pub const DETAIL: Self = Self(2);
+    /// The product installed or in use.
+    pub const IN_CONTEXT: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::WHOLE,
+        Self::DETAIL,
+        Self::IN_CONTEXT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::WHOLE => Some("WHOLE"),
+            Self::DETAIL => Some("DETAIL"),
+            Self::IN_CONTEXT => Some("IN_CONTEXT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for spcPhotoView {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for spcPhotoView {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for spcPhotoView {
+    type Output = spcPhotoView;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for spcPhotoView {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for spcPhotoView {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for spcPhotoView {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SPC_MODEL_FORMAT: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SPC_MODEL_FORMAT: i8 = 1;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SPC_MODEL_FORMAT: [spcModelFormat; 2] = [
+    spcModelFormat::UNSPECIFIED,
+    spcModelFormat::GLB,
+];
+
+/// File format of a 3D model.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct spcModelFormat(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl spcModelFormat {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// glTF 2.0 binary (.glb)
+    pub const GLB: Self = Self(1);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 1;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GLB,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GLB => Some("GLB"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for spcModelFormat {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for spcModelFormat {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for spcModelFormat {
+    type Output = spcModelFormat;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for spcModelFormat {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for spcModelFormat {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for spcModelFormat {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SPC_MODEL_METHOD: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SPC_MODEL_METHOD: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SPC_MODEL_METHOD: [spcModelMethod; 5] = [
+    spcModelMethod::UNSPECIFIED,
+    spcModelMethod::MANUAL,
+    spcModelMethod::PHOTOGRAMMETRY,
+    spcModelMethod::PARAMETRIC,
+    spcModelMethod::GENERATIVE,
+];
+
+/// How a 3D model was made.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct spcModelMethod(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl spcModelMethod {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Modelled by hand from the photos and the published dimensions.
+    pub const MANUAL: Self = Self(1);
+    /// Reconstructed from several photos of the product.
+    pub const PHOTOGRAMMETRY: Self = Self(2);
+    /// Built by a program from the published dimensions, shaped and textured from the photos.
+    pub const PARAMETRIC: Self = Self(3);
+    /// Produced by an image-to-3D model from the photos.
+    pub const GENERATIVE: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::MANUAL,
+        Self::PHOTOGRAMMETRY,
+        Self::PARAMETRIC,
+        Self::GENERATIVE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::MANUAL => Some("MANUAL"),
+            Self::PHOTOGRAMMETRY => Some("PHOTOGRAMMETRY"),
+            Self::PARAMETRIC => Some("PARAMETRIC"),
+            Self::GENERATIVE => Some("GENERATIVE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for spcModelMethod {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for spcModelMethod {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for spcModelMethod {
+    type Output = spcModelMethod;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for spcModelMethod {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for spcModelMethod {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for spcModelMethod {}
+
 pub enum SPCSourceOffset {}
 
 /// A source of one or more facts in the record, with its own link and access date.
@@ -995,6 +1311,718 @@ impl SPCSourceT {
             LOCATOR,
             NOTES,
             FIELDS,
+        })
+    }
+}
+
+pub enum SPCPhotoOffset {}
+
+/// One product photo, by content address. The bytes are never in the record.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SPCPhoto<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SPCPhoto<'a> {
+    type Inner = SPCPhoto<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SPCPhoto<'a> {
+    pub const VT_CID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MEDIA_TYPE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_WIDTH_PX: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HEIGHT_PX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_VIEW: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 14;
+    pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SOURCE_SHA256: ::flatbuffers::VOffsetT = 18;
+    pub const VT_LICENSE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ATTRIBUTION: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SPCPhoto { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SPCPhotoArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SPCPhoto<'bldr>> {
+        let mut builder = SPCPhotoBuilder::new(_fbb);
+        if let Some(x) = args.ATTRIBUTION { builder.add_ATTRIBUTION(x); }
+        if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
+        if let Some(x) = args.SOURCE_SHA256 { builder.add_SOURCE_SHA256(x); }
+        if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        builder.add_HEIGHT_PX(args.HEIGHT_PX);
+        builder.add_WIDTH_PX(args.WIDTH_PX);
+        if let Some(x) = args.MEDIA_TYPE { builder.add_MEDIA_TYPE(x); }
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        builder.add_VIEW(args.VIEW);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SPCPhotoT {
+        let CID = {
+            let x = self.CID();
+            alloc::string::ToString::to_string(x)
+        };
+        let MEDIA_TYPE = self.MEDIA_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WIDTH_PX = self.WIDTH_PX();
+        let HEIGHT_PX = self.HEIGHT_PX();
+        let VIEW = self.VIEW();
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_SHA256 = self.SOURCE_SHA256().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE = self.LICENSE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        SPCPhotoT {
+            CID,
+            MEDIA_TYPE,
+            WIDTH_PX,
+            HEIGHT_PX,
+            VIEW,
+            SOURCE_URL,
+            RETRIEVED_AT,
+            SOURCE_SHA256,
+            LICENSE,
+            ATTRIBUTION,
+        }
+    }
+
+    /// Content address of the image bytes on SDN.
+    #[inline]
+    pub fn CID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_CID, None).unwrap()}
+    }
+
+    /// IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+    #[inline]
+    pub fn MEDIA_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_MEDIA_TYPE, None)}
+    }
+
+    /// -1: not stated.
+    #[inline]
+    pub fn WIDTH_PX(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SPCPhoto::VT_WIDTH_PX, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HEIGHT_PX(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SPCPhoto::VT_HEIGHT_PX, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn VIEW(&self) -> spcPhotoView {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spcPhotoView>(SPCPhoto::VT_VIEW, Some(spcPhotoView::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_SOURCE_URL, None)}
+    }
+
+    /// When the bytes were retrieved, ISO 8601 UTC.
+    #[inline]
+    pub fn RETRIEVED_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_RETRIEVED_AT, None)}
+    }
+
+    /// SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+    #[inline]
+    pub fn SOURCE_SHA256(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_SOURCE_SHA256, None)}
+    }
+
+    /// Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+    #[inline]
+    pub fn LICENSE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_LICENSE, None)}
+    }
+
+    /// Credit the source asks to be shown with the photo.
+    #[inline]
+    pub fn ATTRIBUTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCPhoto::VT_ATTRIBUTION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SPCPhoto<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MEDIA_TYPE", Self::VT_MEDIA_TYPE, false)?
+            .visit_field::<i32>("WIDTH_PX", Self::VT_WIDTH_PX, false)?
+            .visit_field::<i32>("HEIGHT_PX", Self::VT_HEIGHT_PX, false)?
+            .visit_field::<spcPhotoView>("VIEW", Self::VT_VIEW, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_SHA256", Self::VT_SOURCE_SHA256, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE", Self::VT_LICENSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTRIBUTION", Self::VT_ATTRIBUTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SPCPhotoArgs<'a> {
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MEDIA_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WIDTH_PX: i32,
+    pub HEIGHT_PX: i32,
+    pub VIEW: spcPhotoView,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_SHA256: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTRIBUTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SPCPhotoArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SPCPhotoArgs {
+            CID: None, // required field
+            MEDIA_TYPE: None,
+            WIDTH_PX: -1,
+            HEIGHT_PX: -1,
+            VIEW: spcPhotoView::UNSPECIFIED,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+            SOURCE_SHA256: None,
+            LICENSE: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+pub struct SPCPhotoBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCPhotoBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_MEDIA_TYPE(&mut self, MEDIA_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_MEDIA_TYPE, MEDIA_TYPE);
+    }
+
+    #[inline]
+    pub fn add_WIDTH_PX(&mut self, WIDTH_PX: i32) {
+        self.fbb_.push_slot::<i32>(SPCPhoto::VT_WIDTH_PX, WIDTH_PX, -1);
+    }
+
+    #[inline]
+    pub fn add_HEIGHT_PX(&mut self, HEIGHT_PX: i32) {
+        self.fbb_.push_slot::<i32>(SPCPhoto::VT_HEIGHT_PX, HEIGHT_PX, -1);
+    }
+
+    #[inline]
+    pub fn add_VIEW(&mut self, VIEW: spcPhotoView) {
+        self.fbb_.push_slot::<spcPhotoView>(SPCPhoto::VT_VIEW, VIEW, spcPhotoView::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVED_AT(&mut self, RETRIEVED_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_RETRIEVED_AT, RETRIEVED_AT);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_SHA256(&mut self, SOURCE_SHA256: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_SOURCE_SHA256, SOURCE_SHA256);
+    }
+
+    #[inline]
+    pub fn add_LICENSE(&mut self, LICENSE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_LICENSE, LICENSE);
+    }
+
+    #[inline]
+    pub fn add_ATTRIBUTION(&mut self, ATTRIBUTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCPhoto::VT_ATTRIBUTION, ATTRIBUTION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCPhotoBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SPCPhotoBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SPCPhoto<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, SPCPhoto::VT_CID,"CID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SPCPhoto<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SPCPhoto");
+        ds.field("CID", &self.CID());
+        ds.field("MEDIA_TYPE", &self.MEDIA_TYPE());
+        ds.field("WIDTH_PX", &self.WIDTH_PX());
+        ds.field("HEIGHT_PX", &self.HEIGHT_PX());
+        ds.field("VIEW", &self.VIEW());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.field("SOURCE_SHA256", &self.SOURCE_SHA256());
+        ds.field("LICENSE", &self.LICENSE());
+        ds.field("ATTRIBUTION", &self.ATTRIBUTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SPCPhotoT {
+    pub CID: alloc::string::String,
+    pub MEDIA_TYPE: Option<alloc::string::String>,
+    pub WIDTH_PX: i32,
+    pub HEIGHT_PX: i32,
+    pub VIEW: spcPhotoView,
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub RETRIEVED_AT: Option<alloc::string::String>,
+    pub SOURCE_SHA256: Option<alloc::string::String>,
+    pub LICENSE: Option<alloc::string::String>,
+    pub ATTRIBUTION: Option<alloc::string::String>,
+}
+
+impl Default for SPCPhotoT {
+    fn default() -> Self {
+        Self {
+            CID: alloc::string::ToString::to_string(""),
+            MEDIA_TYPE: None,
+            WIDTH_PX: -1,
+            HEIGHT_PX: -1,
+            VIEW: spcPhotoView::UNSPECIFIED,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+            SOURCE_SHA256: None,
+            LICENSE: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+impl SPCPhotoT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SPCPhoto<'b>> {
+        let CID = Some({
+            let x = &self.CID;
+            _fbb.create_string(x)
+        });
+        let MEDIA_TYPE = self.MEDIA_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WIDTH_PX = self.WIDTH_PX;
+        let HEIGHT_PX = self.HEIGHT_PX;
+        let VIEW = self.VIEW;
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_SHA256 = self.SOURCE_SHA256.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE = self.LICENSE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        SPCPhoto::create(_fbb, &SPCPhotoArgs{
+            CID,
+            MEDIA_TYPE,
+            WIDTH_PX,
+            HEIGHT_PX,
+            VIEW,
+            SOURCE_URL,
+            RETRIEVED_AT,
+            SOURCE_SHA256,
+            LICENSE,
+            ATTRIBUTION,
+        })
+    }
+}
+
+pub enum SPCModel3DOffset {}
+
+/// Our own 3D model of the product (never vendor CAD), by content address.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SPCModel3D<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SPCModel3D<'a> {
+    type Inner = SPCModel3D<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SPCModel3D<'a> {
+    pub const VT_CID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FORMAT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_METHOD: ::flatbuffers::VOffsetT = 8;
+    pub const VT_METHOD_NOTES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PHOTO_CIDS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_VERSION: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SPCModel3D { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SPCModel3DArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SPCModel3D<'bldr>> {
+        let mut builder = SPCModel3DBuilder::new(_fbb);
+        if let Some(x) = args.CREATED_AT { builder.add_CREATED_AT(x); }
+        builder.add_VERSION(args.VERSION);
+        if let Some(x) = args.PHOTO_CIDS { builder.add_PHOTO_CIDS(x); }
+        if let Some(x) = args.METHOD_NOTES { builder.add_METHOD_NOTES(x); }
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        builder.add_METHOD(args.METHOD);
+        builder.add_FORMAT(args.FORMAT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SPCModel3DT {
+        let CID = {
+            let x = self.CID();
+            alloc::string::ToString::to_string(x)
+        };
+        let FORMAT = self.FORMAT();
+        let METHOD = self.METHOD();
+        let METHOD_NOTES = self.METHOD_NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PHOTO_CIDS = self.PHOTO_CIDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let VERSION = self.VERSION();
+        let CREATED_AT = self.CREATED_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        SPCModel3DT {
+            CID,
+            FORMAT,
+            METHOD,
+            METHOD_NOTES,
+            PHOTO_CIDS,
+            VERSION,
+            CREATED_AT,
+        }
+    }
+
+    /// Content address of the model bytes on SDN.
+    #[inline]
+    pub fn CID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCModel3D::VT_CID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn FORMAT(&self) -> spcModelFormat {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spcModelFormat>(SPCModel3D::VT_FORMAT, Some(spcModelFormat::UNSPECIFIED)).unwrap()}
+    }
+
+    #[inline]
+    pub fn METHOD(&self) -> spcModelMethod {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spcModelMethod>(SPCModel3D::VT_METHOD, Some(spcModelMethod::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Tool and settings, free text (for example the software and its version).
+    #[inline]
+    pub fn METHOD_NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCModel3D::VT_METHOD_NOTES, None)}
+    }
+
+    /// CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+    #[inline]
+    pub fn PHOTO_CIDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SPCModel3D::VT_PHOTO_CIDS, None)}
+    }
+
+    /// Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+    #[inline]
+    pub fn VERSION(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SPCModel3D::VT_VERSION, Some(-1)).unwrap()}
+    }
+
+    /// When the model was made, ISO 8601 UTC.
+    #[inline]
+    pub fn CREATED_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCModel3D::VT_CREATED_AT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SPCModel3D<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, true)?
+            .visit_field::<spcModelFormat>("FORMAT", Self::VT_FORMAT, false)?
+            .visit_field::<spcModelMethod>("METHOD", Self::VT_METHOD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("METHOD_NOTES", Self::VT_METHOD_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("PHOTO_CIDS", Self::VT_PHOTO_CIDS, false)?
+            .visit_field::<i32>("VERSION", Self::VT_VERSION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CREATED_AT", Self::VT_CREATED_AT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SPCModel3DArgs<'a> {
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FORMAT: spcModelFormat,
+    pub METHOD: spcModelMethod,
+    pub METHOD_NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PHOTO_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub VERSION: i32,
+    pub CREATED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SPCModel3DArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SPCModel3DArgs {
+            CID: None, // required field
+            FORMAT: spcModelFormat::UNSPECIFIED,
+            METHOD: spcModelMethod::UNSPECIFIED,
+            METHOD_NOTES: None,
+            PHOTO_CIDS: None,
+            VERSION: -1,
+            CREATED_AT: None,
+        }
+    }
+}
+
+pub struct SPCModel3DBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCModel3DBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCModel3D::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_FORMAT(&mut self, FORMAT: spcModelFormat) {
+        self.fbb_.push_slot::<spcModelFormat>(SPCModel3D::VT_FORMAT, FORMAT, spcModelFormat::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_METHOD(&mut self, METHOD: spcModelMethod) {
+        self.fbb_.push_slot::<spcModelMethod>(SPCModel3D::VT_METHOD, METHOD, spcModelMethod::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_METHOD_NOTES(&mut self, METHOD_NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCModel3D::VT_METHOD_NOTES, METHOD_NOTES);
+    }
+
+    #[inline]
+    pub fn add_PHOTO_CIDS(&mut self, PHOTO_CIDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCModel3D::VT_PHOTO_CIDS, PHOTO_CIDS);
+    }
+
+    #[inline]
+    pub fn add_VERSION(&mut self, VERSION: i32) {
+        self.fbb_.push_slot::<i32>(SPCModel3D::VT_VERSION, VERSION, -1);
+    }
+
+    #[inline]
+    pub fn add_CREATED_AT(&mut self, CREATED_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCModel3D::VT_CREATED_AT, CREATED_AT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCModel3DBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SPCModel3DBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SPCModel3D<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, SPCModel3D::VT_CID,"CID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SPCModel3D<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SPCModel3D");
+        ds.field("CID", &self.CID());
+        ds.field("FORMAT", &self.FORMAT());
+        ds.field("METHOD", &self.METHOD());
+        ds.field("METHOD_NOTES", &self.METHOD_NOTES());
+        ds.field("PHOTO_CIDS", &self.PHOTO_CIDS());
+        ds.field("VERSION", &self.VERSION());
+        ds.field("CREATED_AT", &self.CREATED_AT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SPCModel3DT {
+    pub CID: alloc::string::String,
+    pub FORMAT: spcModelFormat,
+    pub METHOD: spcModelMethod,
+    pub METHOD_NOTES: Option<alloc::string::String>,
+    pub PHOTO_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub VERSION: i32,
+    pub CREATED_AT: Option<alloc::string::String>,
+}
+
+impl Default for SPCModel3DT {
+    fn default() -> Self {
+        Self {
+            CID: alloc::string::ToString::to_string(""),
+            FORMAT: spcModelFormat::UNSPECIFIED,
+            METHOD: spcModelMethod::UNSPECIFIED,
+            METHOD_NOTES: None,
+            PHOTO_CIDS: None,
+            VERSION: -1,
+            CREATED_AT: None,
+        }
+    }
+}
+
+impl SPCModel3DT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SPCModel3D<'b>> {
+        let CID = Some({
+            let x = &self.CID;
+            _fbb.create_string(x)
+        });
+        let FORMAT = self.FORMAT;
+        let METHOD = self.METHOD;
+        let METHOD_NOTES = self.METHOD_NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PHOTO_CIDS = self.PHOTO_CIDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let VERSION = self.VERSION;
+        let CREATED_AT = self.CREATED_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        SPCModel3D::create(_fbb, &SPCModel3DArgs{
+            CID,
+            FORMAT,
+            METHOD,
+            METHOD_NOTES,
+            PHOTO_CIDS,
+            VERSION,
+            CREATED_AT,
         })
     }
 }
@@ -5065,6 +6093,8 @@ impl<'a> SPC<'a> {
     pub const VT_SENSING: ::flatbuffers::VOffsetT = 42;
     pub const VT_ACTUATION: ::flatbuffers::VOffsetT = 44;
     pub const VT_MAKER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_PHOTOS: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MODEL_3D: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5077,6 +6107,8 @@ impl<'a> SPC<'a> {
         args: &'args SPCArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SPC<'bldr>> {
         let mut builder = SPCBuilder::new(_fbb);
+        if let Some(x) = args.MODEL_3D { builder.add_MODEL_3D(x); }
+        if let Some(x) = args.PHOTOS { builder.add_PHOTOS(x); }
         if let Some(x) = args.MAKER_ORGANIZATION_ID { builder.add_MAKER_ORGANIZATION_ID(x); }
         if let Some(x) = args.ACTUATION { builder.add_ACTUATION(x); }
         if let Some(x) = args.SENSING { builder.add_SENSING(x); }
@@ -5166,6 +6198,12 @@ impl<'a> SPC<'a> {
         let MAKER_ORGANIZATION_ID = self.MAKER_ORGANIZATION_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PHOTOS = self.PHOTOS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let MODEL_3D = self.MODEL_3D().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SPCT {
             ID,
             KIND,
@@ -5189,6 +6227,8 @@ impl<'a> SPC<'a> {
             SENSING,
             ACTUATION,
             MAKER_ORGANIZATION_ID,
+            PHOTOS,
+            MODEL_3D,
         }
     }
 
@@ -5374,6 +6414,24 @@ impl<'a> SPC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPC::VT_MAKER_ORGANIZATION_ID, None)}
     }
+
+    /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+    #[inline]
+    pub fn PHOTOS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPCPhoto<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPCPhoto>>>>(SPC::VT_PHOTOS, None)}
+    }
+
+    /// Our 3D model of the product. Absent: none made.
+    #[inline]
+    pub fn MODEL_3D(&self) -> Option<SPCModel3D<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SPCModel3D>>(SPC::VT_MODEL_3D, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SPC<'_> {
@@ -5404,6 +6462,8 @@ impl ::flatbuffers::Verifiable for SPC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCSensing>>("SENSING", Self::VT_SENSING, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCActuation>>("ACTUATION", Self::VT_ACTUATION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MAKER_ORGANIZATION_ID", Self::VT_MAKER_ORGANIZATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPCPhoto>>>>("PHOTOS", Self::VT_PHOTOS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SPCModel3D>>("MODEL_3D", Self::VT_MODEL_3D, false)?
             .finish();
         Ok(())
     }
@@ -5432,6 +6492,8 @@ pub struct SPCArgs<'a> {
     pub SENSING: Option<::flatbuffers::WIPOffset<SPCSensing<'a>>>,
     pub ACTUATION: Option<::flatbuffers::WIPOffset<SPCActuation<'a>>>,
     pub MAKER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PHOTOS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPCPhoto<'a>>>>>,
+    pub MODEL_3D: Option<::flatbuffers::WIPOffset<SPCModel3D<'a>>>,
 }
 
 impl<'a> Default for SPCArgs<'a> {
@@ -5460,6 +6522,8 @@ impl<'a> Default for SPCArgs<'a> {
             SENSING: None,
             ACTUATION: None,
             MAKER_ORGANIZATION_ID: None,
+            PHOTOS: None,
+            MODEL_3D: None,
         }
     }
 }
@@ -5581,6 +6645,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PHOTOS(&mut self, PHOTOS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SPCPhoto<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPC::VT_PHOTOS, PHOTOS);
+    }
+
+    #[inline]
+    pub fn add_MODEL_3D(&mut self, MODEL_3D: ::flatbuffers::WIPOffset<SPCModel3D<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SPCModel3D>>(SPC::VT_MODEL_3D, MODEL_3D);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SPCBuilder {
@@ -5622,6 +6696,8 @@ impl ::core::fmt::Debug for SPC<'_> {
         ds.field("SENSING", &self.SENSING());
         ds.field("ACTUATION", &self.ACTUATION());
         ds.field("MAKER_ORGANIZATION_ID", &self.MAKER_ORGANIZATION_ID());
+        ds.field("PHOTOS", &self.PHOTOS());
+        ds.field("MODEL_3D", &self.MODEL_3D());
         ds.finish()
     }
 }
@@ -5651,6 +6727,8 @@ pub struct SPCT {
     pub SENSING: Option<alloc::boxed::Box<SPCSensingT>>,
     pub ACTUATION: Option<alloc::boxed::Box<SPCActuationT>>,
     pub MAKER_ORGANIZATION_ID: Option<alloc::string::String>,
+    pub PHOTOS: Option<alloc::vec::Vec<SPCPhotoT>>,
+    pub MODEL_3D: Option<alloc::boxed::Box<SPCModel3DT>>,
 }
 
 impl Default for SPCT {
@@ -5678,6 +6756,8 @@ impl Default for SPCT {
             SENSING: None,
             ACTUATION: None,
             MAKER_ORGANIZATION_ID: None,
+            PHOTOS: None,
+            MODEL_3D: None,
         }
     }
 }
@@ -5750,6 +6830,12 @@ impl SPCT {
         let MAKER_ORGANIZATION_ID = self.MAKER_ORGANIZATION_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PHOTOS = self.PHOTOS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let MODEL_3D = self.MODEL_3D.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SPC::create(_fbb, &SPCArgs{
             ID,
             KIND,
@@ -5773,6 +6859,8 @@ impl SPCT {
             SENSING,
             ACTUATION,
             MAKER_ORGANIZATION_ID,
+            PHOTOS,
+            MODEL_3D,
         })
     }
 }

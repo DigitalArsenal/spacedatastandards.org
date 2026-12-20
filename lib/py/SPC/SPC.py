@@ -243,8 +243,46 @@ class SPC(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+    # SPC
+    def PHOTOS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SPCPhoto import SPCPhoto
+            obj = SPCPhoto()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SPC
+    def PHOTOSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SPC
+    def PHOTOSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # Our 3D model of the product. Absent: none made.
+    # SPC
+    def MODEL_3D(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SPCModel3D import SPCModel3D
+            obj = SPCModel3D()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SPCStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(24)
 
 def Start(builder):
     SPCStart(builder)
@@ -393,6 +431,30 @@ def SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID):
 def AddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID):
     SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID)
 
+def SPCAddPHOTOS(builder, PHOTOS):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(PHOTOS), 0)
+
+def AddPHOTOS(builder, PHOTOS):
+    SPCAddPHOTOS(builder, PHOTOS)
+
+def SPCStartPHOTOSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPHOTOSVector(builder, numElems):
+    return SPCStartPHOTOSVector(builder, numElems)
+
+def SPCCreatePHOTOSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePHOTOSVector(builder, data):
+    return SPCCreatePHOTOSVector(builder, data)
+
+def SPCAddMODEL_3D(builder, MODEL_3D):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(MODEL_3D), 0)
+
+def AddMODEL_3D(builder, MODEL_3D):
+    SPCAddMODEL_3D(builder, MODEL_3D)
+
 def SPCEnd(builder):
     return builder.EndObject()
 
@@ -403,6 +465,8 @@ import SPCActuation
 import SPCGeometry
 import SPCInterface
 import SPCMass
+import SPCModel3D
+import SPCPhoto
 import SPCPower
 import SPCRadio
 import SPCSensing
@@ -441,6 +505,8 @@ class SPCT(object):
         SENSING = None,
         ACTUATION = None,
         MAKER_ORGANIZATION_ID = None,
+        PHOTOS = None,
+        MODEL_3D = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -464,6 +530,8 @@ class SPCT(object):
         self.SENSING = SENSING  # type: Optional[SPCSensing.SPCSensingT]
         self.ACTUATION = ACTUATION  # type: Optional[SPCActuation.SPCActuationT]
         self.MAKER_ORGANIZATION_ID = MAKER_ORGANIZATION_ID  # type: Optional[str]
+        self.PHOTOS = PHOTOS  # type: Optional[List[SPCPhoto.SPCPhotoT]]
+        self.MODEL_3D = MODEL_3D  # type: Optional[SPCModel3D.SPCModel3DT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -524,6 +592,16 @@ class SPCT(object):
         if SPC.ACTUATION() is not None:
             self.ACTUATION = SPCActuation.SPCActuationT.InitFromObj(SPC.ACTUATION())
         self.MAKER_ORGANIZATION_ID = SPC.MAKER_ORGANIZATION_ID()
+        if not SPC.PHOTOSIsNone():
+            self.PHOTOS = []
+            for i in range(SPC.PHOTOSLength()):
+                if SPC.PHOTOS(i) is None:
+                    self.PHOTOS.append(None)
+                else:
+                    sPCPhoto_ = SPCPhoto.SPCPhotoT.InitFromObj(SPC.PHOTOS(i))
+                    self.PHOTOS.append(sPCPhoto_)
+        if SPC.MODEL_3D() is not None:
+            self.MODEL_3D = SPCModel3D.SPCModel3DT.InitFromObj(SPC.MODEL_3D())
 
     # SPCT
     def Pack(self, builder):
@@ -573,6 +651,16 @@ class SPCT(object):
             ACTUATION = self.ACTUATION.Pack(builder)
         if self.MAKER_ORGANIZATION_ID is not None:
             MAKER_ORGANIZATION_ID = builder.CreateString(self.MAKER_ORGANIZATION_ID)
+        if self.PHOTOS is not None:
+            PHOTOSlist = []
+            for i in range(len(self.PHOTOS)):
+                PHOTOSlist.append(self.PHOTOS[i].Pack(builder))
+            SPCStartPHOTOSVector(builder, len(self.PHOTOS))
+            for i in reversed(range(len(self.PHOTOS))):
+                builder.PrependUOffsetTRelative(PHOTOSlist[i])
+            PHOTOS = builder.EndVector()
+        if self.MODEL_3D is not None:
+            MODEL_3D = self.MODEL_3D.Pack(builder)
         SPCStart(builder)
         if self.ID is not None:
             SPCAddID(builder, ID)
@@ -616,5 +704,9 @@ class SPCT(object):
             SPCAddACTUATION(builder, ACTUATION)
         if self.MAKER_ORGANIZATION_ID is not None:
             SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID)
+        if self.PHOTOS is not None:
+            SPCAddPHOTOS(builder, PHOTOS)
+        if self.MODEL_3D is not None:
+            SPCAddMODEL_3D(builder, MODEL_3D)
         SPC = SPCEnd(builder)
         return SPC

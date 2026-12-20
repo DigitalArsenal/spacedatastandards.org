@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct SPCSource;
 struct SPCSourceBuilder;
 
+struct SPCPhoto;
+struct SPCPhotoBuilder;
+
+struct SPCModel3D;
+struct SPCModel3DBuilder;
+
 struct SPCMass;
 struct SPCMassBuilder;
 
@@ -301,6 +307,122 @@ inline const char *EnumNamespcDimensionBasis(spcDimensionBasis e) {
   return EnumNamesspcDimensionBasis()[index];
 }
 
+/// Which view of the product a photo shows.
+enum spcPhotoView : int8_t {
+  spcPhotoView_UNSPECIFIED = 0,
+  /// The whole product, as the maker presents it.
+  spcPhotoView_WHOLE = 1,
+  /// A detail: a connector, a face, a mechanism.
+  spcPhotoView_DETAIL = 2,
+  /// The product installed or in use.
+  spcPhotoView_IN_CONTEXT = 3,
+  spcPhotoView_MIN = spcPhotoView_UNSPECIFIED,
+  spcPhotoView_MAX = spcPhotoView_IN_CONTEXT
+};
+
+inline const spcPhotoView (&EnumValuesspcPhotoView())[4] {
+  static const spcPhotoView values[] = {
+    spcPhotoView_UNSPECIFIED,
+    spcPhotoView_WHOLE,
+    spcPhotoView_DETAIL,
+    spcPhotoView_IN_CONTEXT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesspcPhotoView() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "WHOLE",
+    "DETAIL",
+    "IN_CONTEXT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamespcPhotoView(spcPhotoView e) {
+  if (::flatbuffers::IsOutRange(e, spcPhotoView_UNSPECIFIED, spcPhotoView_IN_CONTEXT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesspcPhotoView()[index];
+}
+
+/// File format of a 3D model.
+enum spcModelFormat : int8_t {
+  spcModelFormat_UNSPECIFIED = 0,
+  /// glTF 2.0 binary (.glb)
+  spcModelFormat_GLB = 1,
+  spcModelFormat_MIN = spcModelFormat_UNSPECIFIED,
+  spcModelFormat_MAX = spcModelFormat_GLB
+};
+
+inline const spcModelFormat (&EnumValuesspcModelFormat())[2] {
+  static const spcModelFormat values[] = {
+    spcModelFormat_UNSPECIFIED,
+    spcModelFormat_GLB
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesspcModelFormat() {
+  static const char * const names[3] = {
+    "UNSPECIFIED",
+    "GLB",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamespcModelFormat(spcModelFormat e) {
+  if (::flatbuffers::IsOutRange(e, spcModelFormat_UNSPECIFIED, spcModelFormat_GLB)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesspcModelFormat()[index];
+}
+
+/// How a 3D model was made.
+enum spcModelMethod : int8_t {
+  spcModelMethod_UNSPECIFIED = 0,
+  /// Modelled by hand from the photos and the published dimensions.
+  spcModelMethod_MANUAL = 1,
+  /// Reconstructed from several photos of the product.
+  spcModelMethod_PHOTOGRAMMETRY = 2,
+  /// Built by a program from the published dimensions, shaped and textured from the photos.
+  spcModelMethod_PARAMETRIC = 3,
+  /// Produced by an image-to-3D model from the photos.
+  spcModelMethod_GENERATIVE = 4,
+  spcModelMethod_MIN = spcModelMethod_UNSPECIFIED,
+  spcModelMethod_MAX = spcModelMethod_GENERATIVE
+};
+
+inline const spcModelMethod (&EnumValuesspcModelMethod())[5] {
+  static const spcModelMethod values[] = {
+    spcModelMethod_UNSPECIFIED,
+    spcModelMethod_MANUAL,
+    spcModelMethod_PHOTOGRAMMETRY,
+    spcModelMethod_PARAMETRIC,
+    spcModelMethod_GENERATIVE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesspcModelMethod() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "MANUAL",
+    "PHOTOGRAMMETRY",
+    "PARAMETRIC",
+    "GENERATIVE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamespcModelMethod(spcModelMethod e) {
+  if (::flatbuffers::IsOutRange(e, spcModelMethod_UNSPECIFIED, spcModelMethod_GENERATIVE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesspcModelMethod()[index];
+}
+
 /// A source of one or more facts in the record, with its own link and access date.
 struct SPCSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SPCSourceBuilder Builder;
@@ -447,6 +569,326 @@ inline ::flatbuffers::Offset<SPCSource> CreateSPCSourceDirect(
       LOCATOR__,
       NOTES__,
       FIELDS__);
+}
+
+/// One product photo, by content address. The bytes are never in the record.
+struct SPCPhoto FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SPCPhotoBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CID = 4,
+    VT_MEDIA_TYPE = 6,
+    VT_WIDTH_PX = 8,
+    VT_HEIGHT_PX = 10,
+    VT_VIEW = 12,
+    VT_SOURCE_URL = 14,
+    VT_RETRIEVED_AT = 16,
+    VT_SOURCE_SHA256 = 18,
+    VT_LICENSE = 20,
+    VT_ATTRIBUTION = 22
+  };
+  /// Content address of the image bytes on SDN.
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  /// IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+  const ::flatbuffers::String *MEDIA_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MEDIA_TYPE);
+  }
+  /// -1: not stated.
+  int32_t WIDTH_PX() const {
+    return GetField<int32_t>(VT_WIDTH_PX, -1);
+  }
+  int32_t HEIGHT_PX() const {
+    return GetField<int32_t>(VT_HEIGHT_PX, -1);
+  }
+  spcPhotoView VIEW() const {
+    return static_cast<spcPhotoView>(GetField<int8_t>(VT_VIEW, 0));
+  }
+  /// The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// When the bytes were retrieved, ISO 8601 UTC.
+  const ::flatbuffers::String *RETRIEVED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
+  }
+  /// SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+  const ::flatbuffers::String *SOURCE_SHA256() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_SHA256);
+  }
+  /// Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+  const ::flatbuffers::String *LICENSE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE);
+  }
+  /// Credit the source asks to be shown with the photo.
+  const ::flatbuffers::String *ATTRIBUTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATTRIBUTION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           VerifyOffset(verifier, VT_MEDIA_TYPE) &&
+           verifier.VerifyString(MEDIA_TYPE()) &&
+           VerifyField<int32_t>(verifier, VT_WIDTH_PX, 4) &&
+           VerifyField<int32_t>(verifier, VT_HEIGHT_PX, 4) &&
+           VerifyField<int8_t>(verifier, VT_VIEW, 1) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_RETRIEVED_AT) &&
+           verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyOffset(verifier, VT_SOURCE_SHA256) &&
+           verifier.VerifyString(SOURCE_SHA256()) &&
+           VerifyOffset(verifier, VT_LICENSE) &&
+           verifier.VerifyString(LICENSE()) &&
+           VerifyOffset(verifier, VT_ATTRIBUTION) &&
+           verifier.VerifyString(ATTRIBUTION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SPCPhotoBuilder {
+  typedef SPCPhoto Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(SPCPhoto::VT_CID, CID);
+  }
+  void add_MEDIA_TYPE(::flatbuffers::Offset<::flatbuffers::String> MEDIA_TYPE) {
+    fbb_.AddOffset(SPCPhoto::VT_MEDIA_TYPE, MEDIA_TYPE);
+  }
+  void add_WIDTH_PX(int32_t WIDTH_PX) {
+    fbb_.AddElement<int32_t>(SPCPhoto::VT_WIDTH_PX, WIDTH_PX, -1);
+  }
+  void add_HEIGHT_PX(int32_t HEIGHT_PX) {
+    fbb_.AddElement<int32_t>(SPCPhoto::VT_HEIGHT_PX, HEIGHT_PX, -1);
+  }
+  void add_VIEW(spcPhotoView VIEW) {
+    fbb_.AddElement<int8_t>(SPCPhoto::VT_VIEW, static_cast<int8_t>(VIEW), 0);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(SPCPhoto::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
+    fbb_.AddOffset(SPCPhoto::VT_RETRIEVED_AT, RETRIEVED_AT);
+  }
+  void add_SOURCE_SHA256(::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256) {
+    fbb_.AddOffset(SPCPhoto::VT_SOURCE_SHA256, SOURCE_SHA256);
+  }
+  void add_LICENSE(::flatbuffers::Offset<::flatbuffers::String> LICENSE) {
+    fbb_.AddOffset(SPCPhoto::VT_LICENSE, LICENSE);
+  }
+  void add_ATTRIBUTION(::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION) {
+    fbb_.AddOffset(SPCPhoto::VT_ATTRIBUTION, ATTRIBUTION);
+  }
+  explicit SPCPhotoBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SPCPhoto> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SPCPhoto>(end);
+    fbb_.Required(o, SPCPhoto::VT_CID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SPCPhoto> CreateSPCPhoto(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MEDIA_TYPE = 0,
+    int32_t WIDTH_PX = -1,
+    int32_t HEIGHT_PX = -1,
+    spcPhotoView VIEW = spcPhotoView_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256 = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION = 0) {
+  SPCPhotoBuilder builder_(_fbb);
+  builder_.add_ATTRIBUTION(ATTRIBUTION);
+  builder_.add_LICENSE(LICENSE);
+  builder_.add_SOURCE_SHA256(SOURCE_SHA256);
+  builder_.add_RETRIEVED_AT(RETRIEVED_AT);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_HEIGHT_PX(HEIGHT_PX);
+  builder_.add_WIDTH_PX(WIDTH_PX);
+  builder_.add_MEDIA_TYPE(MEDIA_TYPE);
+  builder_.add_CID(CID);
+  builder_.add_VIEW(VIEW);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SPCPhoto> CreateSPCPhotoDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CID = nullptr,
+    const char *MEDIA_TYPE = nullptr,
+    int32_t WIDTH_PX = -1,
+    int32_t HEIGHT_PX = -1,
+    spcPhotoView VIEW = spcPhotoView_UNSPECIFIED,
+    const char *SOURCE_URL = nullptr,
+    const char *RETRIEVED_AT = nullptr,
+    const char *SOURCE_SHA256 = nullptr,
+    const char *LICENSE = nullptr,
+    const char *ATTRIBUTION = nullptr) {
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  auto MEDIA_TYPE__ = MEDIA_TYPE ? _fbb.CreateString(MEDIA_TYPE) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto SOURCE_SHA256__ = SOURCE_SHA256 ? _fbb.CreateString(SOURCE_SHA256) : 0;
+  auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
+  auto ATTRIBUTION__ = ATTRIBUTION ? _fbb.CreateString(ATTRIBUTION) : 0;
+  return CreateSPCPhoto(
+      _fbb,
+      CID__,
+      MEDIA_TYPE__,
+      WIDTH_PX,
+      HEIGHT_PX,
+      VIEW,
+      SOURCE_URL__,
+      RETRIEVED_AT__,
+      SOURCE_SHA256__,
+      LICENSE__,
+      ATTRIBUTION__);
+}
+
+/// Our own 3D model of the product (never vendor CAD), by content address.
+struct SPCModel3D FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SPCModel3DBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CID = 4,
+    VT_FORMAT = 6,
+    VT_METHOD = 8,
+    VT_METHOD_NOTES = 10,
+    VT_PHOTO_CIDS = 12,
+    VT_VERSION = 14,
+    VT_CREATED_AT = 16
+  };
+  /// Content address of the model bytes on SDN.
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  spcModelFormat FORMAT() const {
+    return static_cast<spcModelFormat>(GetField<int8_t>(VT_FORMAT, 0));
+  }
+  spcModelMethod METHOD() const {
+    return static_cast<spcModelMethod>(GetField<int8_t>(VT_METHOD, 0));
+  }
+  /// Tool and settings, free text (for example the software and its version).
+  const ::flatbuffers::String *METHOD_NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_METHOD_NOTES);
+  }
+  /// CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *PHOTO_CIDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_PHOTO_CIDS);
+  }
+  /// Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+  int32_t VERSION() const {
+    return GetField<int32_t>(VT_VERSION, -1);
+  }
+  /// When the model was made, ISO 8601 UTC.
+  const ::flatbuffers::String *CREATED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CREATED_AT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           VerifyField<int8_t>(verifier, VT_FORMAT, 1) &&
+           VerifyField<int8_t>(verifier, VT_METHOD, 1) &&
+           VerifyOffset(verifier, VT_METHOD_NOTES) &&
+           verifier.VerifyString(METHOD_NOTES()) &&
+           VerifyOffset(verifier, VT_PHOTO_CIDS) &&
+           verifier.VerifyVector(PHOTO_CIDS()) &&
+           verifier.VerifyVectorOfStrings(PHOTO_CIDS()) &&
+           VerifyField<int32_t>(verifier, VT_VERSION, 4) &&
+           VerifyOffset(verifier, VT_CREATED_AT) &&
+           verifier.VerifyString(CREATED_AT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SPCModel3DBuilder {
+  typedef SPCModel3D Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(SPCModel3D::VT_CID, CID);
+  }
+  void add_FORMAT(spcModelFormat FORMAT) {
+    fbb_.AddElement<int8_t>(SPCModel3D::VT_FORMAT, static_cast<int8_t>(FORMAT), 0);
+  }
+  void add_METHOD(spcModelMethod METHOD) {
+    fbb_.AddElement<int8_t>(SPCModel3D::VT_METHOD, static_cast<int8_t>(METHOD), 0);
+  }
+  void add_METHOD_NOTES(::flatbuffers::Offset<::flatbuffers::String> METHOD_NOTES) {
+    fbb_.AddOffset(SPCModel3D::VT_METHOD_NOTES, METHOD_NOTES);
+  }
+  void add_PHOTO_CIDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PHOTO_CIDS) {
+    fbb_.AddOffset(SPCModel3D::VT_PHOTO_CIDS, PHOTO_CIDS);
+  }
+  void add_VERSION(int32_t VERSION) {
+    fbb_.AddElement<int32_t>(SPCModel3D::VT_VERSION, VERSION, -1);
+  }
+  void add_CREATED_AT(::flatbuffers::Offset<::flatbuffers::String> CREATED_AT) {
+    fbb_.AddOffset(SPCModel3D::VT_CREATED_AT, CREATED_AT);
+  }
+  explicit SPCModel3DBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SPCModel3D> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SPCModel3D>(end);
+    fbb_.Required(o, SPCModel3D::VT_CID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SPCModel3D> CreateSPCModel3D(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0,
+    spcModelFormat FORMAT = spcModelFormat_UNSPECIFIED,
+    spcModelMethod METHOD = spcModelMethod_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> METHOD_NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PHOTO_CIDS = 0,
+    int32_t VERSION = -1,
+    ::flatbuffers::Offset<::flatbuffers::String> CREATED_AT = 0) {
+  SPCModel3DBuilder builder_(_fbb);
+  builder_.add_CREATED_AT(CREATED_AT);
+  builder_.add_VERSION(VERSION);
+  builder_.add_PHOTO_CIDS(PHOTO_CIDS);
+  builder_.add_METHOD_NOTES(METHOD_NOTES);
+  builder_.add_CID(CID);
+  builder_.add_METHOD(METHOD);
+  builder_.add_FORMAT(FORMAT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SPCModel3D> CreateSPCModel3DDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CID = nullptr,
+    spcModelFormat FORMAT = spcModelFormat_UNSPECIFIED,
+    spcModelMethod METHOD = spcModelMethod_UNSPECIFIED,
+    const char *METHOD_NOTES = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *PHOTO_CIDS = nullptr,
+    int32_t VERSION = -1,
+    const char *CREATED_AT = nullptr) {
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  auto METHOD_NOTES__ = METHOD_NOTES ? _fbb.CreateString(METHOD_NOTES) : 0;
+  auto PHOTO_CIDS__ = PHOTO_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*PHOTO_CIDS) : 0;
+  auto CREATED_AT__ = CREATED_AT ? _fbb.CreateString(CREATED_AT) : 0;
+  return CreateSPCModel3D(
+      _fbb,
+      CID__,
+      FORMAT,
+      METHOD,
+      METHOD_NOTES__,
+      PHOTO_CIDS__,
+      VERSION,
+      CREATED_AT__);
 }
 
 /// Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.
@@ -2174,7 +2616,9 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOLAR = 40,
     VT_SENSING = 42,
     VT_ACTUATION = 44,
-    VT_MAKER_ORGANIZATION_ID = 46
+    VT_MAKER_ORGANIZATION_ID = 46,
+    VT_PHOTOS = 48,
+    VT_MODEL_3D = 50
   };
   /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
   const ::flatbuffers::String *ID() const {
@@ -2249,6 +2693,14 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *MAKER_ORGANIZATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_MAKER_ORGANIZATION_ID);
   }
+  /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SPCPhoto>> *PHOTOS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SPCPhoto>> *>(VT_PHOTOS);
+  }
+  /// Our 3D model of the product. Absent: none made.
+  const SPCModel3D *MODEL_3D() const {
+    return GetPointer<const SPCModel3D *>(VT_MODEL_3D);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2295,6 +2747,11 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(ACTUATION()) &&
            VerifyOffset(verifier, VT_MAKER_ORGANIZATION_ID) &&
            verifier.VerifyString(MAKER_ORGANIZATION_ID()) &&
+           VerifyOffset(verifier, VT_PHOTOS) &&
+           verifier.VerifyVector(PHOTOS()) &&
+           verifier.VerifyVectorOfTables(PHOTOS()) &&
+           VerifyOffset(verifier, VT_MODEL_3D) &&
+           verifier.VerifyTable(MODEL_3D()) &&
            verifier.EndTable();
   }
 };
@@ -2369,6 +2826,12 @@ struct SPCBuilder {
   void add_MAKER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID) {
     fbb_.AddOffset(SPC::VT_MAKER_ORGANIZATION_ID, MAKER_ORGANIZATION_ID);
   }
+  void add_PHOTOS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPCPhoto>>> PHOTOS) {
+    fbb_.AddOffset(SPC::VT_PHOTOS, PHOTOS);
+  }
+  void add_MODEL_3D(::flatbuffers::Offset<SPCModel3D> MODEL_3D) {
+    fbb_.AddOffset(SPC::VT_MODEL_3D, MODEL_3D);
+  }
   explicit SPCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2404,8 +2867,12 @@ inline ::flatbuffers::Offset<SPC> CreateSPC(
     ::flatbuffers::Offset<SPCSolar> SOLAR = 0,
     ::flatbuffers::Offset<SPCSensing> SENSING = 0,
     ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPCPhoto>>> PHOTOS = 0,
+    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0) {
   SPCBuilder builder_(_fbb);
+  builder_.add_MODEL_3D(MODEL_3D);
+  builder_.add_PHOTOS(PHOTOS);
   builder_.add_MAKER_ORGANIZATION_ID(MAKER_ORGANIZATION_ID);
   builder_.add_ACTUATION(ACTUATION);
   builder_.add_SENSING(SENSING);
@@ -2454,7 +2921,9 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
     ::flatbuffers::Offset<SPCSolar> SOLAR = 0,
     ::flatbuffers::Offset<SPCSensing> SENSING = 0,
     ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
-    const char *MAKER_ORGANIZATION_ID = nullptr) {
+    const char *MAKER_ORGANIZATION_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<SPCPhoto>> *PHOTOS = nullptr,
+    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CATEGORY__ = CATEGORY ? _fbb.CreateString(CATEGORY) : 0;
   auto MAKER__ = MAKER ? _fbb.CreateString(MAKER) : 0;
@@ -2466,6 +2935,7 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
   auto RETRIEVED_UTC__ = RETRIEVED_UTC ? _fbb.CreateString(RETRIEVED_UTC) : 0;
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<SPCSource>>(*SOURCES) : 0;
   auto MAKER_ORGANIZATION_ID__ = MAKER_ORGANIZATION_ID ? _fbb.CreateString(MAKER_ORGANIZATION_ID) : 0;
+  auto PHOTOS__ = PHOTOS ? _fbb.CreateVector<::flatbuffers::Offset<SPCPhoto>>(*PHOTOS) : 0;
   return CreateSPC(
       _fbb,
       ID__,
@@ -2489,7 +2959,9 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
       SOLAR,
       SENSING,
       ACTUATION,
-      MAKER_ORGANIZATION_ID__);
+      MAKER_ORGANIZATION_ID__,
+      PHOTOS__,
+      MODEL_3D);
 }
 
 inline const SPC *GetSPC(const void *buf) {

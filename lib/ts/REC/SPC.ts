@@ -8,6 +8,8 @@ import { SPCActuation, SPCActuationT } from './SPCActuation.js';
 import { SPCGeometry, SPCGeometryT } from './SPCGeometry.js';
 import { SPCInterface, SPCInterfaceT } from './SPCInterface.js';
 import { SPCMass, SPCMassT } from './SPCMass.js';
+import { SPCModel3D, SPCModel3DT } from './SPCModel3D.js';
+import { SPCPhoto, SPCPhotoT } from './SPCPhoto.js';
 import { SPCPower, SPCPowerT } from './SPCPower.js';
 import { SPCRadio, SPCRadioT } from './SPCRadio.js';
 import { SPCSensing, SPCSensingT } from './SPCSensing.js';
@@ -194,8 +196,29 @@ MAKER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+ */
+PHOTOS(index: number, obj?:SPCPhoto):SPCPhoto|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new SPCPhoto()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+photosLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Our 3D model of the product. Absent: none made.
+ */
+MODEL_3D(obj?:SPCModel3D):SPCModel3D|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new SPCModel3D()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSPC(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(24);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -298,6 +321,26 @@ static addMakerOrganizationId(builder:flatbuffers.Builder, MAKER_ORGANIZATION_ID
   builder.addFieldOffset(21, MAKER_ORGANIZATION_IDOffset, 0);
 }
 
+static addPhotos(builder:flatbuffers.Builder, PHOTOSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, PHOTOSOffset, 0);
+}
+
+static createPhotosVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPhotosVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addModel3D(builder:flatbuffers.Builder, MODEL_3DOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, MODEL_3DOffset, 0);
+}
+
 static endSPC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -336,7 +379,9 @@ unpack(): SPCT {
     (this.SOLAR() !== null ? this.SOLAR()!.unpack() : null),
     (this.SENSING() !== null ? this.SENSING()!.unpack() : null),
     (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null),
-    this.MAKER_ORGANIZATION_ID()
+    this.MAKER_ORGANIZATION_ID(),
+    this.bb!.createObjList<SPCPhoto, SPCPhotoT>(this.PHOTOS.bind(this), this.photosLength()),
+    (this.MODEL_3D() !== null ? this.MODEL_3D()!.unpack() : null)
   );
 }
 
@@ -364,6 +409,8 @@ unpackTo(_o: SPCT): void {
   _o.SENSING = (this.SENSING() !== null ? this.SENSING()!.unpack() : null);
   _o.ACTUATION = (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null);
   _o.MAKER_ORGANIZATION_ID = this.MAKER_ORGANIZATION_ID();
+  _o.PHOTOS = this.bb!.createObjList<SPCPhoto, SPCPhotoT>(this.PHOTOS.bind(this), this.photosLength());
+  _o.MODEL_3D = (this.MODEL_3D() !== null ? this.MODEL_3D()!.unpack() : null);
 }
 }
 
@@ -390,7 +437,9 @@ constructor(
   public SOLAR: SPCSolarT|null = null,
   public SENSING: SPCSensingT|null = null,
   public ACTUATION: SPCActuationT|null = null,
-  public MAKER_ORGANIZATION_ID: string|Uint8Array|null = null
+  public MAKER_ORGANIZATION_ID: string|Uint8Array|null = null,
+  public PHOTOS: (SPCPhotoT)[] = [],
+  public MODEL_3D: SPCModel3DT|null = null
 ){}
 
 
@@ -415,6 +464,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SENSING = (this.SENSING !== null ? this.SENSING!.pack(builder) : 0);
   const ACTUATION = (this.ACTUATION !== null ? this.ACTUATION!.pack(builder) : 0);
   const MAKER_ORGANIZATION_ID = (this.MAKER_ORGANIZATION_ID !== null ? builder.createString(this.MAKER_ORGANIZATION_ID!) : 0);
+  const PHOTOS = SPC.createPhotosVector(builder, builder.createObjectOffsetList(this.PHOTOS));
+  const MODEL_3D = (this.MODEL_3D !== null ? this.MODEL_3D!.pack(builder) : 0);
 
   SPC.startSPC(builder);
   SPC.addId(builder, ID);
@@ -439,6 +490,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SPC.addSensing(builder, SENSING);
   SPC.addActuation(builder, ACTUATION);
   SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_ID);
+  SPC.addPhotos(builder, PHOTOS);
+  SPC.addModel3D(builder, MODEL_3D);
 
   return SPC.endSPC(builder);
 }

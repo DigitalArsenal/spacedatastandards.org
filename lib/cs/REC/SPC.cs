@@ -108,6 +108,11 @@ public struct SPC : IFlatbufferObject
   public ArraySegment<byte>? GetMAKER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(46); }
 #endif
   public byte[] GetMAKER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(46); }
+  /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+  public SPCPhoto? PHOTOS(int j) { int o = __p.__offset(48); return o != 0 ? (SPCPhoto?)(new SPCPhoto()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PHOTOSLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Our 3D model of the product. Absent: none made.
+  public SPCModel3D? MODEL_3D { get { int o = __p.__offset(50); return o != 0 ? (SPCModel3D?)(new SPCModel3D()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SPC> CreateSPC(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -131,8 +136,12 @@ public struct SPC : IFlatbufferObject
       Offset<SPCSolar> SOLAROffset = default(Offset<SPCSolar>),
       Offset<SPCSensing> SENSINGOffset = default(Offset<SPCSensing>),
       Offset<SPCActuation> ACTUATIONOffset = default(Offset<SPCActuation>),
-      StringOffset MAKER_ORGANIZATION_IDOffset = default(StringOffset)) {
-    builder.StartTable(22);
+      StringOffset MAKER_ORGANIZATION_IDOffset = default(StringOffset),
+      VectorOffset PHOTOSOffset = default(VectorOffset),
+      Offset<SPCModel3D> MODEL_3DOffset = default(Offset<SPCModel3D>)) {
+    builder.StartTable(24);
+    SPC.AddMODEL_3D(builder, MODEL_3DOffset);
+    SPC.AddPHOTOS(builder, PHOTOSOffset);
     SPC.AddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_IDOffset);
     SPC.AddACTUATION(builder, ACTUATIONOffset);
     SPC.AddSENSING(builder, SENSINGOffset);
@@ -158,7 +167,7 @@ public struct SPC : IFlatbufferObject
     return SPC.EndSPC(builder);
   }
 
-  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, spcProductKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddROLE(FlatBufferBuilder builder, spcProductRole ROLE) { builder.AddSbyte(2, (sbyte)ROLE, 0); }
@@ -186,6 +195,13 @@ public struct SPC : IFlatbufferObject
   public static void AddSENSING(FlatBufferBuilder builder, Offset<SPCSensing> SENSINGOffset) { builder.AddOffset(19, SENSINGOffset.Value, 0); }
   public static void AddACTUATION(FlatBufferBuilder builder, Offset<SPCActuation> ACTUATIONOffset) { builder.AddOffset(20, ACTUATIONOffset.Value, 0); }
   public static void AddMAKER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MAKER_ORGANIZATION_IDOffset) { builder.AddOffset(21, MAKER_ORGANIZATION_IDOffset.Value, 0); }
+  public static void AddPHOTOS(FlatBufferBuilder builder, VectorOffset PHOTOSOffset) { builder.AddOffset(22, PHOTOSOffset.Value, 0); }
+  public static VectorOffset CreatePHOTOSVector(FlatBufferBuilder builder, Offset<SPCPhoto>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePHOTOSVectorBlock(FlatBufferBuilder builder, Offset<SPCPhoto>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePHOTOSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SPCPhoto>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePHOTOSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SPCPhoto>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPHOTOSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMODEL_3D(FlatBufferBuilder builder, Offset<SPCModel3D> MODEL_3DOffset) { builder.AddOffset(23, MODEL_3DOffset.Value, 0); }
   public static Offset<SPC> EndSPC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -222,6 +238,9 @@ public struct SPC : IFlatbufferObject
     _o.SENSING = this.SENSING.HasValue ? this.SENSING.Value.UnPack() : null;
     _o.ACTUATION = this.ACTUATION.HasValue ? this.ACTUATION.Value.UnPack() : null;
     _o.MAKER_ORGANIZATION_ID = this.MAKER_ORGANIZATION_ID;
+    _o.PHOTOS = new List<SPCPhotoT>();
+    for (var _j = 0; _j < this.PHOTOSLength; ++_j) {_o.PHOTOS.Add(this.PHOTOS(_j).HasValue ? this.PHOTOS(_j).Value.UnPack() : null);}
+    _o.MODEL_3D = this.MODEL_3D.HasValue ? this.MODEL_3D.Value.UnPack() : null;
   }
   public static Offset<SPC> Pack(FlatBufferBuilder builder, SPCT _o) {
     if (_o == null) return default(Offset<SPC>);
@@ -250,6 +269,13 @@ public struct SPC : IFlatbufferObject
     var _SENSING = _o.SENSING == null ? default(Offset<SPCSensing>) : SPCSensing.Pack(builder, _o.SENSING);
     var _ACTUATION = _o.ACTUATION == null ? default(Offset<SPCActuation>) : SPCActuation.Pack(builder, _o.ACTUATION);
     var _MAKER_ORGANIZATION_ID = _o.MAKER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MAKER_ORGANIZATION_ID);
+    var _PHOTOS = default(VectorOffset);
+    if (_o.PHOTOS != null) {
+      var __PHOTOS = new Offset<SPCPhoto>[_o.PHOTOS.Count];
+      for (var _j = 0; _j < __PHOTOS.Length; ++_j) { __PHOTOS[_j] = SPCPhoto.Pack(builder, _o.PHOTOS[_j]); }
+      _PHOTOS = CreatePHOTOSVector(builder, __PHOTOS);
+    }
+    var _MODEL_3D = _o.MODEL_3D == null ? default(Offset<SPCModel3D>) : SPCModel3D.Pack(builder, _o.MODEL_3D);
     return CreateSPC(
       builder,
       _ID,
@@ -273,7 +299,9 @@ public struct SPC : IFlatbufferObject
       _SOLAR,
       _SENSING,
       _ACTUATION,
-      _MAKER_ORGANIZATION_ID);
+      _MAKER_ORGANIZATION_ID,
+      _PHOTOS,
+      _MODEL_3D);
   }
 }
 
@@ -301,6 +329,8 @@ public class SPCT
   public SPCSensingT SENSING { get; set; }
   public SPCActuationT ACTUATION { get; set; }
   public string MAKER_ORGANIZATION_ID { get; set; }
+  public List<SPCPhotoT> PHOTOS { get; set; }
+  public SPCModel3DT MODEL_3D { get; set; }
 
   public SPCT() {
     this.ID = null;
@@ -325,6 +355,8 @@ public class SPCT
     this.SENSING = null;
     this.ACTUATION = null;
     this.MAKER_ORGANIZATION_ID = null;
+    this.PHOTOS = null;
+    this.MODEL_3D = null;
   }
   public static SPCT DeserializeFromBinary(byte[] fbBuffer) {
     return SPC.GetRootAsSPC(new ByteBuffer(fbBuffer)).UnPack();
@@ -364,6 +396,8 @@ static public class SPCVerify
       && verifier.VerifyTable(tablePos, 42 /*SENSING*/, SPCSensingVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 44 /*ACTUATION*/, SPCActuationVerify.Verify, false)
       && verifier.VerifyString(tablePos, 46 /*MAKER_ORGANIZATION_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 48 /*PHOTOS*/, SPCPhotoVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 50 /*MODEL_3D*/, SPCModel3DVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -54,7 +54,39 @@ enum spcDimensionBasis:
     spcDimensionBasis_EXCLUDES_RODS = 8
     spcDimensionBasis_HOUSING = 9
 
+/// Which view of the product a photo shows.
+enum spcPhotoView:
+    spcPhotoView_UNSPECIFIED = 0
+    /// The whole product, as the maker presents it.
+    spcPhotoView_WHOLE = 1
+    /// A detail: a connector, a face, a mechanism.
+    spcPhotoView_DETAIL = 2
+    /// The product installed or in use.
+    spcPhotoView_IN_CONTEXT = 3
+
+/// File format of a 3D model.
+enum spcModelFormat:
+    spcModelFormat_UNSPECIFIED = 0
+    /// glTF 2.0 binary (.glb)
+    spcModelFormat_GLB = 1
+
+/// How a 3D model was made.
+enum spcModelMethod:
+    spcModelMethod_UNSPECIFIED = 0
+    /// Modelled by hand from the photos and the published dimensions.
+    spcModelMethod_MANUAL = 1
+    /// Reconstructed from several photos of the product.
+    spcModelMethod_PHOTOGRAMMETRY = 2
+    /// Built by a program from the published dimensions, shaped and textured from the photos.
+    spcModelMethod_PARAMETRIC = 3
+    /// Produced by an image-to-3D model from the photos.
+    spcModelMethod_GENERATIVE = 4
+
 class SPCSource
+
+class SPCPhoto
+
+class SPCModel3D
 
 class SPCMass
 
@@ -137,6 +169,139 @@ struct SPCSourceBuilder:
 def SPCSourceStartFIELDSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SPCSourceCreateFIELDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// One product photo, by content address. The bytes are never in the record.
+class SPCPhoto : flatbuffers.handle
+    /// Content address of the image bytes on SDN.
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+    def MEDIA_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// -1: not stated.
+    def WIDTH_PX() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 8, -1)
+    def HEIGHT_PX() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    def VIEW() -> spcPhotoView:
+        return spcPhotoView(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// When the bytes were retrieved, ISO 8601 UTC.
+    def RETRIEVED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+    def SOURCE_SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+    def LICENSE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Credit the source asks to be shown with the photo.
+    def ATTRIBUTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+
+def GetRootAsSPCPhoto(buf:string): return SPCPhoto { buf, flatbuffers.indirect(buf, 0) }
+
+struct SPCPhotoBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CID)
+        return this
+    def add_MEDIA_TYPE(MEDIA_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, MEDIA_TYPE)
+        return this
+    def add_WIDTH_PX(WIDTH_PX:int):
+        b_.PrependInt32Slot(2, WIDTH_PX, -1)
+        return this
+    def add_HEIGHT_PX(HEIGHT_PX:int):
+        b_.PrependInt32Slot(3, HEIGHT_PX, -1)
+        return this
+    def add_VIEW(VIEW:spcPhotoView):
+        b_.PrependInt8Slot(4, VIEW, 0)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, SOURCE_URL)
+        return this
+    def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, RETRIEVED_AT)
+        return this
+    def add_SOURCE_SHA256(SOURCE_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, SOURCE_SHA256)
+        return this
+    def add_LICENSE(LICENSE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, LICENSE)
+        return this
+    def add_ATTRIBUTION(ATTRIBUTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, ATTRIBUTION)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Our own 3D model of the product (never vendor CAD), by content address.
+class SPCModel3D : flatbuffers.handle
+    /// Content address of the model bytes on SDN.
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def FORMAT() -> spcModelFormat:
+        return spcModelFormat(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    def METHOD() -> spcModelMethod:
+        return spcModelMethod(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Tool and settings, free text (for example the software and its version).
+    def METHOD_NOTES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+    def PHOTO_CIDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 4)
+    def PHOTO_CIDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+    def VERSION() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 14, -1)
+    /// When the model was made, ISO 8601 UTC.
+    def CREATED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsSPCModel3D(buf:string): return SPCModel3D { buf, flatbuffers.indirect(buf, 0) }
+
+struct SPCModel3DBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CID)
+        return this
+    def add_FORMAT(FORMAT:spcModelFormat):
+        b_.PrependInt8Slot(1, FORMAT, 0)
+        return this
+    def add_METHOD(METHOD:spcModelMethod):
+        b_.PrependInt8Slot(2, METHOD, 0)
+        return this
+    def add_METHOD_NOTES(METHOD_NOTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, METHOD_NOTES)
+        return this
+    def add_PHOTO_CIDS(PHOTO_CIDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, PHOTO_CIDS)
+        return this
+    def add_VERSION(VERSION:int):
+        b_.PrependInt32Slot(5, VERSION, -1)
+        return this
+    def add_CREATED_AT(CREATED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CREATED_AT)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SPCModel3DStartPHOTOCIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SPCModel3DCreatePHOTOCIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -993,13 +1158,22 @@ class SPC : flatbuffers.handle
     /// unresolved (show MAKER), never filled by a guess.
     def MAKER_ORGANIZATION_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 46)
+    /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+    def PHOTOS(i:int) -> SPCPhoto:
+        return SPCPhoto { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def PHOTOS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Our 3D model of the product. Absent: none made.
+    def MODEL_3D() -> SPCModel3D?:
+        let o = flatbuffers.field_table(buf_, pos_, 50)
+        return if o: SPCModel3D { buf_, o } else: nil
 
 def GetRootAsSPC(buf:string): return SPC { buf, flatbuffers.indirect(buf, 0) }
 
 struct SPCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(24)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1067,12 +1241,25 @@ struct SPCBuilder:
     def add_MAKER_ORGANIZATION_ID(MAKER_ORGANIZATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, MAKER_ORGANIZATION_ID)
         return this
+    def add_PHOTOS(PHOTOS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, PHOTOS)
+        return this
+    def add_MODEL_3D(MODEL_3D:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, MODEL_3D)
+        return this
     def end():
         return b_.EndObject()
 
 def SPCStartSOURCESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SPCCreateSOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SPCStartPHOTOSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SPCCreatePHOTOSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

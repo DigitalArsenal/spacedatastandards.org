@@ -262,6 +262,121 @@ class _spcDimensionBasisReader extends fb.Reader<spcDimensionBasis> {
       spcDimensionBasis.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Which view of the product a photo shows.
+enum spcPhotoView {
+  UNSPECIFIED(0),
+  WHOLE(1),
+  DETAIL(2),
+  IN_CONTEXT(3);
+
+  final int value;
+  const spcPhotoView(this.value);
+
+  factory spcPhotoView.fromValue(int value) {
+    switch (value) {
+      case 0: return spcPhotoView.UNSPECIFIED;
+      case 1: return spcPhotoView.WHOLE;
+      case 2: return spcPhotoView.DETAIL;
+      case 3: return spcPhotoView.IN_CONTEXT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static spcPhotoView? _createOrNull(int? value) =>
+      value == null ? null : spcPhotoView.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<spcPhotoView> reader = _spcPhotoViewReader();
+}
+
+class _spcPhotoViewReader extends fb.Reader<spcPhotoView> {
+  const _spcPhotoViewReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  spcPhotoView read(fb.BufferContext bc, int offset) =>
+      spcPhotoView.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  File format of a 3D model.
+enum spcModelFormat {
+  UNSPECIFIED(0),
+  GLB(1);
+
+  final int value;
+  const spcModelFormat(this.value);
+
+  factory spcModelFormat.fromValue(int value) {
+    switch (value) {
+      case 0: return spcModelFormat.UNSPECIFIED;
+      case 1: return spcModelFormat.GLB;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static spcModelFormat? _createOrNull(int? value) =>
+      value == null ? null : spcModelFormat.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 1;
+  static const fb.Reader<spcModelFormat> reader = _spcModelFormatReader();
+}
+
+class _spcModelFormatReader extends fb.Reader<spcModelFormat> {
+  const _spcModelFormatReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  spcModelFormat read(fb.BufferContext bc, int offset) =>
+      spcModelFormat.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a 3D model was made.
+enum spcModelMethod {
+  UNSPECIFIED(0),
+  MANUAL(1),
+  PHOTOGRAMMETRY(2),
+  PARAMETRIC(3),
+  GENERATIVE(4);
+
+  final int value;
+  const spcModelMethod(this.value);
+
+  factory spcModelMethod.fromValue(int value) {
+    switch (value) {
+      case 0: return spcModelMethod.UNSPECIFIED;
+      case 1: return spcModelMethod.MANUAL;
+      case 2: return spcModelMethod.PHOTOGRAMMETRY;
+      case 3: return spcModelMethod.PARAMETRIC;
+      case 4: return spcModelMethod.GENERATIVE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static spcModelMethod? _createOrNull(int? value) =>
+      value == null ? null : spcModelMethod.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<spcModelMethod> reader = _spcModelMethodReader();
+}
+
+class _spcModelMethodReader extends fb.Reader<spcModelMethod> {
+  const _spcModelMethodReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  spcModelMethod read(fb.BufferContext bc, int offset) =>
+      spcModelMethod.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  A source of one or more facts in the record, with its own link and access date.
 class SPCSource {
   SPCSource._(this._bc, this._bcOffset);
@@ -401,6 +516,338 @@ class SPCSourceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(4, LOCATOROffset);
     fbBuilder.addOffset(5, NOTESOffset);
     fbBuilder.addOffset(6, FIELDSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One product photo, by content address. The bytes are never in the record.
+class SPCPhoto {
+  SPCPhoto._(this._bc, this._bcOffset);
+  factory SPCPhoto(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SPCPhoto> reader = _SPCPhotoReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Content address of the image bytes on SDN.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+  String? get MEDIA_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get mediaType => MEDIA_TYPE;
+  ///  -1: not stated.
+  int get WIDTH_PX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get widthPx => WIDTH_PX;
+  int get HEIGHT_PX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get heightPx => HEIGHT_PX;
+  spcPhotoView get VIEW => spcPhotoView.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 12, 0));
+  ///  The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get sourceUrl => SOURCE_URL;
+  ///  When the bytes were retrieved, ISO 8601 UTC.
+  String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get retrievedAt => RETRIEVED_AT;
+  ///  SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+  String? get SOURCE_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get sourceSha256 => SOURCE_SHA256;
+  ///  Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+  String? get LICENSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  ///  Credit the source asks to be shown with the photo.
+  String? get ATTRIBUTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+
+  @override
+  String toString() {
+    return 'SPCPhoto{CID: ${CID}, mediaType: ${mediaType}, widthPx: ${widthPx}, heightPx: ${heightPx}, VIEW: ${VIEW}, sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}, sourceSha256: ${sourceSha256}, LICENSE: ${LICENSE}, ATTRIBUTION: ${ATTRIBUTION}}';
+  }
+}
+
+class _SPCPhotoReader extends fb.TableReader<SPCPhoto> {
+  const _SPCPhotoReader();
+
+  @override
+  SPCPhoto createObject(fb.BufferContext bc, int offset) =>
+    SPCPhoto._(bc, offset);
+}
+
+class SPCPhotoBuilder {
+  SPCPhotoBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMediaTypeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addWidthPx(int? WIDTH_PX) {
+    fbBuilder.addInt32(2, WIDTH_PX);
+    return fbBuilder.offset;
+  }
+  int addHeightPx(int? HEIGHT_PX) {
+    fbBuilder.addInt32(3, HEIGHT_PX);
+    return fbBuilder.offset;
+  }
+  int addView(spcPhotoView? VIEW) {
+    fbBuilder.addInt8(4, VIEW?.value);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievedAtOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceSha256Offset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addAttributionOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SPCPhotoObjectBuilder extends fb.ObjectBuilder {
+  final String? _CID;
+  final String? _MEDIA_TYPE;
+  final int? _WIDTH_PX;
+  final int? _HEIGHT_PX;
+  final spcPhotoView? _VIEW;
+  final String? _SOURCE_URL;
+  final String? _RETRIEVED_AT;
+  final String? _SOURCE_SHA256;
+  final String? _LICENSE;
+  final String? _ATTRIBUTION;
+
+  SPCPhotoObjectBuilder({
+    String? CID,
+    String? MEDIA_TYPE,
+    String? mediaType,
+    int? WIDTH_PX,
+    int? widthPx,
+    int? HEIGHT_PX,
+    int? heightPx,
+    spcPhotoView? VIEW,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? RETRIEVED_AT,
+    String? retrievedAt,
+    String? SOURCE_SHA256,
+    String? sourceSha256,
+    String? LICENSE,
+    String? ATTRIBUTION,
+  })
+      : _CID = CID,
+        _MEDIA_TYPE = mediaType ?? MEDIA_TYPE,
+        _WIDTH_PX = widthPx ?? WIDTH_PX,
+        _HEIGHT_PX = heightPx ?? HEIGHT_PX,
+        _VIEW = VIEW,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _SOURCE_SHA256 = sourceSha256 ?? SOURCE_SHA256,
+        _LICENSE = LICENSE,
+        _ATTRIBUTION = ATTRIBUTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    final int? MEDIA_TYPEOffset = _MEDIA_TYPE == null ? null
+        : fbBuilder.writeString(_MEDIA_TYPE!);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
+        : fbBuilder.writeString(_RETRIEVED_AT!);
+    final int? SOURCE_SHA256Offset = _SOURCE_SHA256 == null ? null
+        : fbBuilder.writeString(_SOURCE_SHA256!);
+    final int? LICENSEOffset = _LICENSE == null ? null
+        : fbBuilder.writeString(_LICENSE!);
+    final int? ATTRIBUTIONOffset = _ATTRIBUTION == null ? null
+        : fbBuilder.writeString(_ATTRIBUTION!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, CIDOffset);
+    fbBuilder.addOffset(1, MEDIA_TYPEOffset);
+    fbBuilder.addInt32(2, _WIDTH_PX);
+    fbBuilder.addInt32(3, _HEIGHT_PX);
+    fbBuilder.addInt8(4, _VIEW?.value);
+    fbBuilder.addOffset(5, SOURCE_URLOffset);
+    fbBuilder.addOffset(6, RETRIEVED_ATOffset);
+    fbBuilder.addOffset(7, SOURCE_SHA256Offset);
+    fbBuilder.addOffset(8, LICENSEOffset);
+    fbBuilder.addOffset(9, ATTRIBUTIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Our own 3D model of the product (never vendor CAD), by content address.
+class SPCModel3D {
+  SPCModel3D._(this._bc, this._bcOffset);
+  factory SPCModel3D(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SPCModel3D> reader = _SPCModel3DReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Content address of the model bytes on SDN.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  spcModelFormat get FORMAT => spcModelFormat.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  spcModelMethod get METHOD => spcModelMethod.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Tool and settings, free text (for example the software and its version).
+  String? get METHOD_NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get methodNotes => METHOD_NOTES;
+  ///  CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+  List<String>? get PHOTO_CIDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<String>? get photoCids => PHOTO_CIDS;
+  ///  Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+  int get VERSION => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 14, -1);
+  ///  When the model was made, ISO 8601 UTC.
+  String? get CREATED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get createdAt => CREATED_AT;
+
+  @override
+  String toString() {
+    return 'SPCModel3D{CID: ${CID}, FORMAT: ${FORMAT}, METHOD: ${METHOD}, methodNotes: ${methodNotes}, photoCids: ${photoCids}, VERSION: ${VERSION}, createdAt: ${createdAt}}';
+  }
+}
+
+class _SPCModel3DReader extends fb.TableReader<SPCModel3D> {
+  const _SPCModel3DReader();
+
+  @override
+  SPCModel3D createObject(fb.BufferContext bc, int offset) =>
+    SPCModel3D._(bc, offset);
+}
+
+class SPCModel3DBuilder {
+  SPCModel3DBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFormat(spcModelFormat? FORMAT) {
+    fbBuilder.addInt8(1, FORMAT?.value);
+    return fbBuilder.offset;
+  }
+  int addMethod(spcModelMethod? METHOD) {
+    fbBuilder.addInt8(2, METHOD?.value);
+    return fbBuilder.offset;
+  }
+  int addMethodNotesOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addPhotoCidsOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addVersion(int? VERSION) {
+    fbBuilder.addInt32(5, VERSION);
+    return fbBuilder.offset;
+  }
+  int addCreatedAtOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SPCModel3DObjectBuilder extends fb.ObjectBuilder {
+  final String? _CID;
+  final spcModelFormat? _FORMAT;
+  final spcModelMethod? _METHOD;
+  final String? _METHOD_NOTES;
+  final List<String>? _PHOTO_CIDS;
+  final int? _VERSION;
+  final String? _CREATED_AT;
+
+  SPCModel3DObjectBuilder({
+    String? CID,
+    spcModelFormat? FORMAT,
+    spcModelMethod? METHOD,
+    String? METHOD_NOTES,
+    String? methodNotes,
+    List<String>? PHOTO_CIDS,
+    List<String>? photoCids,
+    int? VERSION,
+    String? CREATED_AT,
+    String? createdAt,
+  })
+      : _CID = CID,
+        _FORMAT = FORMAT,
+        _METHOD = METHOD,
+        _METHOD_NOTES = methodNotes ?? METHOD_NOTES,
+        _PHOTO_CIDS = photoCids ?? PHOTO_CIDS,
+        _VERSION = VERSION,
+        _CREATED_AT = createdAt ?? CREATED_AT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    final int? METHOD_NOTESOffset = _METHOD_NOTES == null ? null
+        : fbBuilder.writeString(_METHOD_NOTES!);
+    final int? PHOTO_CIDSOffset = _PHOTO_CIDS == null ? null
+        : fbBuilder.writeList(_PHOTO_CIDS!.map(fbBuilder.writeString).toList());
+    final int? CREATED_ATOffset = _CREATED_AT == null ? null
+        : fbBuilder.writeString(_CREATED_AT!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, CIDOffset);
+    fbBuilder.addInt8(1, _FORMAT?.value);
+    fbBuilder.addInt8(2, _METHOD?.value);
+    fbBuilder.addOffset(3, METHOD_NOTESOffset);
+    fbBuilder.addOffset(4, PHOTO_CIDSOffset);
+    fbBuilder.addInt32(5, _VERSION);
+    fbBuilder.addOffset(6, CREATED_ATOffset);
     return fbBuilder.endTable();
   }
 
@@ -2367,10 +2814,15 @@ class SPC {
   ///  unresolved (show MAKER), never filled by a guess.
   String? get MAKER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
   String? get makerOrganizationId => MAKER_ORGANIZATION_ID;
+  ///  Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+  List<SPCPhoto>? get PHOTOS => const fb.ListReader<SPCPhoto>(SPCPhoto.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Our 3D model of the product. Absent: none made.
+  SPCModel3D? get MODEL_3D => SPCModel3D.reader.vTableGetNullable(_bc, _bcOffset, 50);
+  SPCModel3D? get model3d => MODEL_3D;
 
   @override
   String toString() {
-    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}, makerOrganizationId: ${makerOrganizationId}}';
+    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}, makerOrganizationId: ${makerOrganizationId}, PHOTOS: ${PHOTOS}, model3d: ${model3d}}';
   }
 }
 
@@ -2388,7 +2840,7 @@ class SPCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(24);
   }
 
   int addIdOffset(int? offset) {
@@ -2479,6 +2931,14 @@ class SPCBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addPhotosOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addModel3DOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2508,6 +2968,8 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
   final SPCSensingObjectBuilder? _SENSING;
   final SPCActuationObjectBuilder? _ACTUATION;
   final String? _MAKER_ORGANIZATION_ID;
+  final List<SPCPhotoObjectBuilder>? _PHOTOS;
+  final SPCModel3DObjectBuilder? _MODEL_3D;
 
   SPCObjectBuilder({
     String? ID,
@@ -2534,6 +2996,9 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     SPCActuationObjectBuilder? ACTUATION,
     String? MAKER_ORGANIZATION_ID,
     String? makerOrganizationId,
+    List<SPCPhotoObjectBuilder>? PHOTOS,
+    SPCModel3DObjectBuilder? MODEL_3D,
+    SPCModel3DObjectBuilder? model3d,
   })
       : _ID = ID,
         _KIND = KIND,
@@ -2556,7 +3021,9 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
         _SOLAR = SOLAR,
         _SENSING = SENSING,
         _ACTUATION = ACTUATION,
-        _MAKER_ORGANIZATION_ID = makerOrganizationId ?? MAKER_ORGANIZATION_ID;
+        _MAKER_ORGANIZATION_ID = makerOrganizationId ?? MAKER_ORGANIZATION_ID,
+        _PHOTOS = PHOTOS,
+        _MODEL_3D = model3d ?? MODEL_3D;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2592,7 +3059,10 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     final int? ACTUATIONOffset = _ACTUATION?.getOrCreateOffset(fbBuilder);
     final int? MAKER_ORGANIZATION_IDOffset = _MAKER_ORGANIZATION_ID == null ? null
         : fbBuilder.writeString(_MAKER_ORGANIZATION_ID!);
-    fbBuilder.startTable(22);
+    final int? PHOTOSOffset = _PHOTOS == null ? null
+        : fbBuilder.writeList(_PHOTOS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? MODEL_3DOffset = _MODEL_3D?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addInt8(2, _ROLE?.value);
@@ -2615,6 +3085,8 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(19, SENSINGOffset);
     fbBuilder.addOffset(20, ACTUATIONOffset);
     fbBuilder.addOffset(21, MAKER_ORGANIZATION_IDOffset);
+    fbBuilder.addOffset(22, PHOTOSOffset);
+    fbBuilder.addOffset(23, MODEL_3DOffset);
     return fbBuilder.endTable();
   }
 

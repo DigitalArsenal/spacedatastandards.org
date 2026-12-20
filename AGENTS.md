@@ -493,8 +493,8 @@ aerospace reference (aircraft, balloon, instrument, company, launch service, pro
 Unknown is not zero. A number defaults to NaN (a count to -1) and an absent group table says nothing, so an explicit 0 is
 data. A writer never fills a field from a sibling product. Vendor data is facts with a source link and an access date:
 `$SPC.URL` and `RETRIEVED_UTC` are the primary source, every other source is an `SPCSource` with its own URL and date, and
-`SPCSource.FIELDS` names the fields it supports, so one fact can carry its own source. No datasheet text, image, logo or CAD is
-carried. `$SPC.ID` joins `$OPP.ID` and, for a bus, `$BUS.ID`; `$OPP` stays the per-source mass and dimension truth and
+`SPCSource.FIELDS` names the fields it supports, so one fact can carry its own source. No vendor datasheet text, vendor CAD or
+logo is carried (photos and our own 3D model are, by CID: see below). `$SPC.ID` joins `$OPP.ID` and, for a bus, `$BUS.ID`; `$OPP` stays the per-source mass and dimension truth and
 `$BUS` the bus design. A `$CAR` is never a spacecraft product, bus or payload and its ID is never a `$SPC.ID`.
 
 `scripts/e2e/spacecraft-hardware-records.mjs` takes real rows of the module's three sheets
@@ -540,3 +540,12 @@ cites `$MSR` rows by `MEASURE_REFS`, never copies figures; a part the requester 
 `SPESection` (HEADING, TEXT, TASK_IDS, RESULT_REFS). `$CTE` is a planning record that informs the supported commander's nomination process and is NOT a
 nomination: it holds no weapon, munition or means of engagement; windows are `$ACW`/`$MSR` references, `LEGAL_REVIEW` defaults to NOT_REVIEWED.
 `$TLN` is a list of `TLNLine` (TASK_ID, UNIT_OR_ASSET_ID, NORAD_CAT_ID, START_TIME, STOP_TIME, RESULT_REFS). E2E: `scripts/e2e/plan-requests-records.mjs`.
+
+Product photos and our 3D model of the product (package 1.358.0, `DigitalArsenal/spacedatanetwork-stack#3276`, owner decision
+2026-12-20), appended to `$SPC`: `PHOTOS:[SPCPhoto]` and `MODEL_3D:SPCModel3D`. They live in `$SPC` itself, not in a linked
+record: they are facts about one product with its lifetime and signature, they carry no bytes (a CID each), and a second record
+type would add an ordinal and a join for every reader. `SPCPhoto`: `CID`, `MEDIA_TYPE`, `WIDTH_PX`/`HEIGHT_PX` (-1 unknown), `VIEW`
+(`spcPhotoView` WHOLE, DETAIL, IN_CONTEXT), `SOURCE_URL`, `RETRIEVED_AT`, `SOURCE_SHA256` (of the exact bytes retrieved), `LICENSE`
+(verbatim; empty means unknown terms, never public domain) and `ATTRIBUTION`. `SPCModel3D`: `CID`, `FORMAT` (`spcModelFormat` GLB),
+`METHOD` (`spcModelMethod` MANUAL, PHOTOGRAMMETRY, PARAMETRIC, GENERATIVE), `METHOD_NOTES`, `PHOTO_CIDS` (each a `PHOTOS[].CID` of
+the same record), `VERSION` (-1 unknown) and `CREATED_AT`. The model is ours, never vendor CAD. The bytes are never inlined.

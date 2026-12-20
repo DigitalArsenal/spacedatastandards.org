@@ -31569,6 +31569,85 @@
         }
       }
     },
+    "spcPhotoView": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "WHOLE",
+        "DETAIL",
+        "IN_CONTEXT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "WHOLE": {
+          "value": 1,
+          "description": "The whole product, as the maker presents it."
+        },
+        "DETAIL": {
+          "value": 2,
+          "description": "A detail: a connector, a face, a mechanism."
+        },
+        "IN_CONTEXT": {
+          "value": 3,
+          "description": "The product installed or in use."
+        }
+      }
+    },
+    "spcModelFormat": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GLB"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "GLB": {
+          "value": 1,
+          "description": "glTF 2.0 binary (.glb)"
+        }
+      }
+    },
+    "spcModelMethod": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MANUAL",
+        "PHOTOGRAMMETRY",
+        "PARAMETRIC",
+        "GENERATIVE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "MANUAL": {
+          "value": 1,
+          "description": "Modelled by hand from the photos and the published dimensions."
+        },
+        "PHOTOGRAMMETRY": {
+          "value": 2,
+          "description": "Reconstructed from several photos of the product."
+        },
+        "PARAMETRIC": {
+          "value": 3,
+          "description": "Built by a program from the published dimensions, shaped and textured from the photos."
+        },
+        "GENERATIVE": {
+          "value": 4,
+          "description": "Produced by an image-to-3D model from the photos."
+        }
+      }
+    },
     "packetKind": {
       "type": "string",
       "enum": [
@@ -163047,6 +163126,171 @@
       ],
       "additionalProperties": false
     },
+    "SPCPhoto": {
+      "type": "object",
+      "description": "One product photo, by content address. The bytes are never in the record.",
+      "properties": {
+        "CID": {
+          "type": "string",
+          "description": "Content address of the image bytes on SDN.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "MEDIA_TYPE": {
+          "type": "string",
+          "description": "IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).",
+          "x-flatbuffer-type": "string"
+        },
+        "WIDTH_PX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "-1: not stated.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "HEIGHT_PX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "VIEW": {
+          "$ref": "#/definitions/spcPhotoView",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "WHOLE": {
+              "value": 1,
+              "description": "The whole product, as the maker presents it."
+            },
+            "DETAIL": {
+              "value": 2,
+              "description": "A detail: a connector, a face, a mechanism."
+            },
+            "IN_CONTEXT": {
+              "value": 3,
+              "description": "The product installed or in use."
+            }
+          }
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "The exact URL the bytes were retrieved from (the maker's page or press kit, https).",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the bytes were retrieved, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE": {
+          "type": "string",
+          "description": "Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Credit the source asks to be shown with the photo.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "CID"
+      ],
+      "additionalProperties": false
+    },
+    "SPCModel3D": {
+      "type": "object",
+      "description": "Our own 3D model of the product (never vendor CAD), by content address.",
+      "properties": {
+        "CID": {
+          "type": "string",
+          "description": "Content address of the model bytes on SDN.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "FORMAT": {
+          "$ref": "#/definitions/spcModelFormat",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "GLB": {
+              "value": 1,
+              "description": "glTF 2.0 binary (.glb)"
+            }
+          }
+        },
+        "METHOD": {
+          "$ref": "#/definitions/spcModelMethod",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "MANUAL": {
+              "value": 1,
+              "description": "Modelled by hand from the photos and the published dimensions."
+            },
+            "PHOTOGRAMMETRY": {
+              "value": 2,
+              "description": "Reconstructed from several photos of the product."
+            },
+            "PARAMETRIC": {
+              "value": 3,
+              "description": "Built by a program from the published dimensions, shaped and textured from the photos."
+            },
+            "GENERATIVE": {
+              "value": 4,
+              "description": "Produced by an image-to-3D model from the photos."
+            }
+          }
+        },
+        "METHOD_NOTES": {
+          "type": "string",
+          "description": "Tool and settings, free text (for example the software and its version).",
+          "x-flatbuffer-type": "string"
+        },
+        "PHOTO_CIDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "VERSION": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "CREATED_AT": {
+          "type": "string",
+          "description": "When the model was made, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "CID"
+      ],
+      "additionalProperties": false
+    },
     "SPCMass": {
       "type": "object",
       "description": "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
@@ -163967,6 +164211,19 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means\nunresolved (show MAKER), never filled by a guess.",
           "x-flatbuffer-type": "string"
+        },
+        "PHOTOS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SPCPhoto"
+          },
+          "description": "Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.",
+          "x-flatbuffer-type": "[SPCPhoto]"
+        },
+        "MODEL_3D": {
+          "$ref": "#/definitions/SPCModel3D",
+          "description": "Our 3D model of the product. Absent: none made.",
+          "x-flatbuffer-type": "SPCModel3D"
         }
       },
       "required": [

@@ -3,6 +3,8 @@ import { SPCActuation, SPCActuationT } from './SPCActuation.js';
 import { SPCGeometry, SPCGeometryT } from './SPCGeometry.js';
 import { SPCInterface, SPCInterfaceT } from './SPCInterface.js';
 import { SPCMass, SPCMassT } from './SPCMass.js';
+import { SPCModel3D, SPCModel3DT } from './SPCModel3D.js';
+import { SPCPhoto, SPCPhotoT } from './SPCPhoto.js';
 import { SPCPower, SPCPowerT } from './SPCPower.js';
 import { SPCRadio, SPCRadioT } from './SPCRadio.js';
 import { SPCSensing, SPCSensingT } from './SPCSensing.js';
@@ -70,6 +72,15 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
      */
     MAKER_ORGANIZATION_ID(): string | null;
     MAKER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+     */
+    PHOTOS(index: number, obj?: SPCPhoto): SPCPhoto | null;
+    photosLength(): number;
+    /**
+     * Our 3D model of the product. Absent: none made.
+     */
+    MODEL_3D(obj?: SPCModel3D): SPCModel3D | null;
     static startSPC(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: spcProductKind): void;
@@ -95,6 +106,10 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
     static addSensing(builder: flatbuffers.Builder, SENSINGOffset: flatbuffers.Offset): void;
     static addActuation(builder: flatbuffers.Builder, ACTUATIONOffset: flatbuffers.Offset): void;
     static addMakerOrganizationId(builder: flatbuffers.Builder, MAKER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
+    static addPhotos(builder: flatbuffers.Builder, PHOTOSOffset: flatbuffers.Offset): void;
+    static createPhotosVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPhotosVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addModel3D(builder: flatbuffers.Builder, MODEL_3DOffset: flatbuffers.Offset): void;
     static endSPC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -124,7 +139,9 @@ export declare class SPCT implements flatbuffers.IGeneratedObject {
     SENSING: SPCSensingT | null;
     ACTUATION: SPCActuationT | null;
     MAKER_ORGANIZATION_ID: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null, MAKER_ORGANIZATION_ID?: string | Uint8Array | null);
+    PHOTOS: (SPCPhotoT)[];
+    MODEL_3D: SPCModel3DT | null;
+    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null, MAKER_ORGANIZATION_ID?: string | Uint8Array | null, PHOTOS?: (SPCPhotoT)[], MODEL_3D?: SPCModel3DT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SPC.d.ts.map

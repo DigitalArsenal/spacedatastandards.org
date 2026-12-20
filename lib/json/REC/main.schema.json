@@ -3197,6 +3197,18 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "STOWED", "ARTICLE", "STRUCTURE", "MAXIMUM", "PARTIAL", "BOUNDING_BOX", "EXCLUDES_CONNECTOR", "EXCLUDES_RODS", "HOUSING"]
     },
+    "spcPhotoView" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "WHOLE", "DETAIL", "IN_CONTEXT"]
+    },
+    "spcModelFormat" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GLB"]
+    },
+    "spcModelMethod" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MANUAL", "PHOTOGRAMMETRY", "PARAMETRIC", "GENERATIVE"]
+    },
     "packetKind" : {
       "type" : "string",
       "enum": ["TM", "TC"]
@@ -67777,6 +67789,86 @@
       "required" : ["URL", "RETRIEVED_AT"],
       "additionalProperties" : false
     },
+    "SPCPhoto" : {
+      "type" : "object",
+      "description" : "One product photo, by content address. The bytes are never in the record.",
+      "properties" : {
+        "CID" : {
+                "type" : "string",
+                "description" : "Content address of the image bytes on SDN."
+              },
+        "MEDIA_TYPE" : {
+                "type" : "string",
+                "description" : "IANA media type of the bytes at CID (image/jpeg, image/png, image/webp)."
+              },
+        "WIDTH_PX" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "-1: not stated."
+              },
+        "HEIGHT_PX" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "VIEW" : {
+                "$ref" : "#/definitions/spcPhotoView"
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "The exact URL the bytes were retrieved from (the maker's page or press kit, https)."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the bytes were retrieved, ISO 8601 UTC."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize."
+              },
+        "LICENSE" : {
+                "type" : "string",
+                "description" : "Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain."
+              },
+        "ATTRIBUTION" : {
+                "type" : "string",
+                "description" : "Credit the source asks to be shown with the photo."
+              }
+      },
+      "required" : ["CID"],
+      "additionalProperties" : false
+    },
+    "SPCModel3D" : {
+      "type" : "object",
+      "description" : "Our own 3D model of the product (never vendor CAD), by content address.",
+      "properties" : {
+        "CID" : {
+                "type" : "string",
+                "description" : "Content address of the model bytes on SDN."
+              },
+        "FORMAT" : {
+                "$ref" : "#/definitions/spcModelFormat"
+              },
+        "METHOD" : {
+                "$ref" : "#/definitions/spcModelMethod"
+              },
+        "METHOD_NOTES" : {
+                "type" : "string",
+                "description" : "Tool and settings, free text (for example the software and its version)."
+              },
+        "PHOTO_CIDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record."
+              },
+        "VERSION" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID."
+              },
+        "CREATED_AT" : {
+                "type" : "string",
+                "description" : "When the model was made, ISO 8601 UTC."
+              }
+      },
+      "required" : ["CID"],
+      "additionalProperties" : false
+    },
     "SPCMass" : {
       "type" : "object",
       "description" : "Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.",
@@ -68305,6 +68397,14 @@
         "MAKER_ORGANIZATION_ID" : {
                 "type" : "string",
                 "description" : "$EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means\nunresolved (show MAKER), never filled by a guess."
+              },
+        "PHOTOS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SPCPhoto"},
+                "description" : "Photos of the product in the maker's presentation order; the first WHOLE one is the card picture."
+              },
+        "MODEL_3D" : {
+                "$ref" : "#/definitions/SPCModel3D",
+                "description" : "Our 3D model of the product. Absent: none made."
               }
       },
       "required" : ["ID"],
