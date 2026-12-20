@@ -880,8 +880,230 @@ func (rcv *SDI) RetrievedAt() []byte {
 }
 
 /// When the source bytes were retrieved, RFC 3339 UTC.
+/// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+func (rcv *SDI) DETECTOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) Detector() []byte {
+	return rcv.DETECTOR()
+}
+
+/// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+/// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+func (rcv *SDI) FILTER() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) Filter() []byte {
+	return rcv.FILTER()
+}
+
+/// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+/// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+func (rcv *SDI) POLAR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) Polar() []byte {
+	return rcv.POLAR()
+}
+
+/// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+/// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+func (rcv *SDI) OBSERVER_REF_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) ObserverRefFrame() []byte {
+	return rcv.OBSERVER_REF_FRAME()
+}
+
+/// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+/// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+/// NaN: not stated, never zero.
+func (rcv *SDI) OBSERVER_X_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverXM() float64 {
+	return rcv.OBSERVER_X_M()
+}
+
+/// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+/// NaN: not stated, never zero.
+func (rcv *SDI) MutateOBSERVER_X_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(100, n)
+}
+
+func (rcv *SDI) MutateObserverXM(n float64) bool {
+	return rcv.MutateOBSERVER_X_M(n)
+}
+
+/// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) OBSERVER_Y_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverYM() float64 {
+	return rcv.OBSERVER_Y_M()
+}
+
+/// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) MutateOBSERVER_Y_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(102, n)
+}
+
+func (rcv *SDI) MutateObserverYM(n float64) bool {
+	return rcv.MutateOBSERVER_Y_M(n)
+}
+
+/// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) OBSERVER_Z_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverZM() float64 {
+	return rcv.OBSERVER_Z_M()
+}
+
+/// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) MutateOBSERVER_Z_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(104, n)
+}
+
+func (rcv *SDI) MutateObserverZM(n float64) bool {
+	return rcv.MutateOBSERVER_Z_M(n)
+}
+
+/// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) OBSERVER_VX_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverVxMPerS() float64 {
+	return rcv.OBSERVER_VX_M_PER_S()
+}
+
+/// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) MutateOBSERVER_VX_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(106, n)
+}
+
+func (rcv *SDI) MutateObserverVxMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VX_M_PER_S(n)
+}
+
+/// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) OBSERVER_VY_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverVyMPerS() float64 {
+	return rcv.OBSERVER_VY_M_PER_S()
+}
+
+/// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) MutateOBSERVER_VY_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(108, n)
+}
+
+func (rcv *SDI) MutateObserverVyMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VY_M_PER_S(n)
+}
+
+/// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) OBSERVER_VZ_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SDI) ObserverVzMPerS() float64 {
+	return rcv.OBSERVER_VZ_M_PER_S()
+}
+
+/// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+func (rcv *SDI) MutateOBSERVER_VZ_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(110, n)
+}
+
+func (rcv *SDI) MutateObserverVzMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VZ_M_PER_S(n)
+}
+
+/// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+/// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+func (rcv *SDI) IMAGE_URL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) ImageUrl() []byte {
+	return rcv.IMAGE_URL()
+}
+
+/// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+/// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+/// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+/// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+func (rcv *SDI) OBSERVER_CENTER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SDI) ObserverCenterName() []byte {
+	return rcv.OBSERVER_CENTER_NAME()
+}
+
+/// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+/// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
 func SDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(44)
+	builder.StartObject(56)
 }
 func SDIAddOBSERVATORY(builder *flatbuffers.Builder, OBSERVATORY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBSERVATORY), 0)
@@ -1152,6 +1374,78 @@ func SDIAddRETRIEVED_AT(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.U
 }
 func SDIAddRetrievedAt(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.UOffsetT) {
 	SDIAddRETRIEVED_AT(builder, RETRIEVED_AT)
+}
+func SDIAddDETECTOR(builder *flatbuffers.Builder, DETECTOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(DETECTOR), 0)
+}
+func SDIAddDetector(builder *flatbuffers.Builder, DETECTOR flatbuffers.UOffsetT) {
+	SDIAddDETECTOR(builder, DETECTOR)
+}
+func SDIAddFILTER(builder *flatbuffers.Builder, FILTER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(FILTER), 0)
+}
+func SDIAddFilter(builder *flatbuffers.Builder, FILTER flatbuffers.UOffsetT) {
+	SDIAddFILTER(builder, FILTER)
+}
+func SDIAddPOLAR(builder *flatbuffers.Builder, POLAR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(POLAR), 0)
+}
+func SDIAddPolar(builder *flatbuffers.Builder, POLAR flatbuffers.UOffsetT) {
+	SDIAddPOLAR(builder, POLAR)
+}
+func SDIAddOBSERVER_REF_FRAME(builder *flatbuffers.Builder, OBSERVER_REF_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(OBSERVER_REF_FRAME), 0)
+}
+func SDIAddObserverRefFrame(builder *flatbuffers.Builder, OBSERVER_REF_FRAME flatbuffers.UOffsetT) {
+	SDIAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+}
+func SDIAddOBSERVER_X_M(builder *flatbuffers.Builder, OBSERVER_X_M float64) {
+	builder.PrependFloat64Slot(48, OBSERVER_X_M, float64(math.NaN()))
+}
+func SDIAddObserverXM(builder *flatbuffers.Builder, OBSERVER_X_M float64) {
+	SDIAddOBSERVER_X_M(builder, OBSERVER_X_M)
+}
+func SDIAddOBSERVER_Y_M(builder *flatbuffers.Builder, OBSERVER_Y_M float64) {
+	builder.PrependFloat64Slot(49, OBSERVER_Y_M, float64(math.NaN()))
+}
+func SDIAddObserverYM(builder *flatbuffers.Builder, OBSERVER_Y_M float64) {
+	SDIAddOBSERVER_Y_M(builder, OBSERVER_Y_M)
+}
+func SDIAddOBSERVER_Z_M(builder *flatbuffers.Builder, OBSERVER_Z_M float64) {
+	builder.PrependFloat64Slot(50, OBSERVER_Z_M, float64(math.NaN()))
+}
+func SDIAddObserverZM(builder *flatbuffers.Builder, OBSERVER_Z_M float64) {
+	SDIAddOBSERVER_Z_M(builder, OBSERVER_Z_M)
+}
+func SDIAddOBSERVER_VX_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VX_M_PER_S float64) {
+	builder.PrependFloat64Slot(51, OBSERVER_VX_M_PER_S, float64(math.NaN()))
+}
+func SDIAddObserverVxMPerS(builder *flatbuffers.Builder, OBSERVER_VX_M_PER_S float64) {
+	SDIAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S)
+}
+func SDIAddOBSERVER_VY_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VY_M_PER_S float64) {
+	builder.PrependFloat64Slot(52, OBSERVER_VY_M_PER_S, float64(math.NaN()))
+}
+func SDIAddObserverVyMPerS(builder *flatbuffers.Builder, OBSERVER_VY_M_PER_S float64) {
+	SDIAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S)
+}
+func SDIAddOBSERVER_VZ_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S float64) {
+	builder.PrependFloat64Slot(53, OBSERVER_VZ_M_PER_S, float64(math.NaN()))
+}
+func SDIAddObserverVzMPerS(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S float64) {
+	SDIAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
+}
+func SDIAddIMAGE_URL(builder *flatbuffers.Builder, IMAGE_URL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(54, flatbuffers.UOffsetT(IMAGE_URL), 0)
+}
+func SDIAddImageUrl(builder *flatbuffers.Builder, IMAGE_URL flatbuffers.UOffsetT) {
+	SDIAddIMAGE_URL(builder, IMAGE_URL)
+}
+func SDIAddOBSERVER_CENTER_NAME(builder *flatbuffers.Builder, OBSERVER_CENTER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(55, flatbuffers.UOffsetT(OBSERVER_CENTER_NAME), 0)
+}
+func SDIAddObserverCenterName(builder *flatbuffers.Builder, OBSERVER_CENTER_NAME flatbuffers.UOffsetT) {
+	SDIAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
 }
 func SDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -457,13 +457,60 @@ class EOO : flatbuffers.handle
     /// Association: true when the assignment was ambiguous.
     def CORR_AMBIGUOUS() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 280, 0))
+    /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+    /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+    def PIXEL_X() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 282, nan)
+    /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+    def PIXEL_Y() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 284, nan)
+    /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+    def PIXEL_UNC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 286, nan)
+    /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+    def SOURCE_IMAGE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 288)
+    /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+    def DEFOCUS_DIAMETER_PIXELS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 290, nan)
+    /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+    def FLUX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 292, nan)
+    /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+    def FLUX_UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 294)
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+    def OBSERVER_CENTER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 296)
+    /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+    def OBSERVER_REF_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 298)
+    /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    def OBSERVER_X_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 300, nan)
+    /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+    def OBSERVER_Y_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 302, nan)
+    /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+    def OBSERVER_Z_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 304, nan)
+    /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+    def OBSERVER_VX_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 306, nan)
+    /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+    def OBSERVER_VY_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 308, nan)
+    /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+    def OBSERVER_VZ_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 310, nan)
 
 def GetRootAsEOO(buf:string): return EOO { buf, flatbuffers.indirect(buf, 0) }
 
 struct EOOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(139)
+        b_.StartObject(154)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -881,6 +928,51 @@ struct EOOBuilder:
         return this
     def add_CORR_AMBIGUOUS(CORR_AMBIGUOUS:bool):
         b_.PrependBoolSlot(138, CORR_AMBIGUOUS, 0)
+        return this
+    def add_PIXEL_X(PIXEL_X:float):
+        b_.PrependFloat64Slot(139, PIXEL_X, nan)
+        return this
+    def add_PIXEL_Y(PIXEL_Y:float):
+        b_.PrependFloat64Slot(140, PIXEL_Y, nan)
+        return this
+    def add_PIXEL_UNC(PIXEL_UNC:float):
+        b_.PrependFloat64Slot(141, PIXEL_UNC, nan)
+        return this
+    def add_SOURCE_IMAGE_ID(SOURCE_IMAGE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(142, SOURCE_IMAGE_ID)
+        return this
+    def add_DEFOCUS_DIAMETER_PIXELS(DEFOCUS_DIAMETER_PIXELS:float):
+        b_.PrependFloat64Slot(143, DEFOCUS_DIAMETER_PIXELS, nan)
+        return this
+    def add_FLUX(FLUX:float):
+        b_.PrependFloat64Slot(144, FLUX, nan)
+        return this
+    def add_FLUX_UNITS(FLUX_UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(145, FLUX_UNITS)
+        return this
+    def add_OBSERVER_CENTER_NAME(OBSERVER_CENTER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(146, OBSERVER_CENTER_NAME)
+        return this
+    def add_OBSERVER_REF_FRAME(OBSERVER_REF_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(147, OBSERVER_REF_FRAME)
+        return this
+    def add_OBSERVER_X_M(OBSERVER_X_M:float):
+        b_.PrependFloat64Slot(148, OBSERVER_X_M, nan)
+        return this
+    def add_OBSERVER_Y_M(OBSERVER_Y_M:float):
+        b_.PrependFloat64Slot(149, OBSERVER_Y_M, nan)
+        return this
+    def add_OBSERVER_Z_M(OBSERVER_Z_M:float):
+        b_.PrependFloat64Slot(150, OBSERVER_Z_M, nan)
+        return this
+    def add_OBSERVER_VX_M_PER_S(OBSERVER_VX_M_PER_S:float):
+        b_.PrependFloat64Slot(151, OBSERVER_VX_M_PER_S, nan)
+        return this
+    def add_OBSERVER_VY_M_PER_S(OBSERVER_VY_M_PER_S:float):
+        b_.PrependFloat64Slot(152, OBSERVER_VY_M_PER_S, nan)
+        return this
+    def add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S:float):
+        b_.PrependFloat64Slot(153, OBSERVER_VZ_M_PER_S, nan)
         return this
     def end():
         return b_.EndObject()

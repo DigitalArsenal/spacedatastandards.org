@@ -515,6 +515,141 @@ class SDI : Table() {
         }
     val retrievedAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 1)
     fun retrievedAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 1)
+    /**
+     * Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+     */
+    val detector : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val detectorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun detectorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
+    /**
+     * Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+     */
+    val filter : String?
+        get() {
+            val o = __offset(94)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val filterAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(94, 1)
+    fun filterInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 94, 1)
+    /**
+     * Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+     */
+    val polar : String?
+        get() {
+            val o = __offset(96)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val polarAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(96, 1)
+    fun polarInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 96, 1)
+    /**
+     * Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+     */
+    val observerRefFrame : String?
+        get() {
+            val o = __offset(98)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerRefFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(98, 1)
+    fun observerRefFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 98, 1)
+    /**
+     * Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+     * NaN: not stated, never zero.
+     */
+    val observerXM : Double
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+     */
+    val observerYM : Double
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+     */
+    val observerZM : Double
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    val observerVxMPerS : Double
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    val observerVyMPerS : Double
+        get() {
+            val o = __offset(108)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    val observerVzMPerS : Double
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+     * IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+     */
+    val imageUrl : String?
+        get() {
+            val o = __offset(112)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val imageUrlAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(112, 1)
+    fun imageUrlInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 112, 1)
+    /**
+     * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+     * Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+     */
+    val observerCenterName : String?
+        get() {
+            val o = __offset(114)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerCenterNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(114, 1)
+    fun observerCenterNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 114, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSDI(_bb: ByteBuffer): SDI = getRootAsSDI(_bb, SDI())
@@ -523,8 +658,14 @@ class SDI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SDIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SDI")
-        fun createSDI(builder: FlatBufferBuilder, observatoryOffset: Int, instrumentOffset: Int, measurementOffset: Int, wavelengthNm: Double, imageIdOffset: Int, requestedAtOffset: Int, observedAtOffset: Int, dateObsOffset: Int, timeScaleOffset: Int, cadenceS: Double, exposureS: Double, imageCidOffset: Int, imageMediaTypeOffset: Int, imageDigestOffset: Int, imageSizeBytes: ULong, headerCidOffset: Int, width: UInt, height: UInt, ctype1Offset: Int, ctype2Offset: Int, cunit1Offset: Int, cunit2Offset: Int, crpix1: Double, crpix2: Double, crval1: Double, crval2: Double, cdelt1: Double, cdelt2: Double, crota2: Double, pcOffset: Int, rsunObsArcsec: Double, rsunRefM: Double, dsunObsM: Double, crlnObsDeg: Double, crltObsDeg: Double, hglnObsDeg: Double, hgltObsDeg: Double, quality: Long, hasQuality: Boolean, processingOffset: Int, provenanceOffset: Int, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int) : Int {
-            builder.startTable(44)
+        fun createSDI(builder: FlatBufferBuilder, observatoryOffset: Int, instrumentOffset: Int, measurementOffset: Int, wavelengthNm: Double, imageIdOffset: Int, requestedAtOffset: Int, observedAtOffset: Int, dateObsOffset: Int, timeScaleOffset: Int, cadenceS: Double, exposureS: Double, imageCidOffset: Int, imageMediaTypeOffset: Int, imageDigestOffset: Int, imageSizeBytes: ULong, headerCidOffset: Int, width: UInt, height: UInt, ctype1Offset: Int, ctype2Offset: Int, cunit1Offset: Int, cunit2Offset: Int, crpix1: Double, crpix2: Double, crval1: Double, crval2: Double, cdelt1: Double, cdelt2: Double, crota2: Double, pcOffset: Int, rsunObsArcsec: Double, rsunRefM: Double, dsunObsM: Double, crlnObsDeg: Double, crltObsDeg: Double, hglnObsDeg: Double, hgltObsDeg: Double, quality: Long, hasQuality: Boolean, processingOffset: Int, provenanceOffset: Int, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int, detectorOffset: Int, filterOffset: Int, polarOffset: Int, observerRefFrameOffset: Int, observerXM: Double, observerYM: Double, observerZM: Double, observerVxMPerS: Double, observerVyMPerS: Double, observerVzMPerS: Double, imageUrlOffset: Int, observerCenterNameOffset: Int) : Int {
+            builder.startTable(56)
+            addOBSERVERVZMPERS(builder, observerVzMPerS)
+            addOBSERVERVYMPERS(builder, observerVyMPerS)
+            addOBSERVERVXMPERS(builder, observerVxMPerS)
+            addOBSERVERZM(builder, observerZM)
+            addOBSERVERYM(builder, observerYM)
+            addOBSERVERXM(builder, observerXM)
             addQUALITY(builder, quality)
             addHGLTOBSDEG(builder, hgltObsDeg)
             addHGLNOBSDEG(builder, hglnObsDeg)
@@ -544,6 +685,12 @@ class SDI : Table() {
             addEXPOSURES(builder, exposureS)
             addCADENCES(builder, cadenceS)
             addWAVELENGTHNM(builder, wavelengthNm)
+            addOBSERVERCENTERNAME(builder, observerCenterNameOffset)
+            addIMAGEURL(builder, imageUrlOffset)
+            addOBSERVERREFFRAME(builder, observerRefFrameOffset)
+            addPOLAR(builder, polarOffset)
+            addFILTER(builder, filterOffset)
+            addDETECTOR(builder, detectorOffset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
             addSOURCEDIGEST(builder, sourceDigestOffset)
             addSOURCECID(builder, sourceCidOffset)
@@ -571,7 +718,7 @@ class SDI : Table() {
             addHASQUALITY(builder, hasQuality)
             return endSDI(builder)
         }
-        fun startSDI(builder: FlatBufferBuilder) = builder.startTable(44)
+        fun startSDI(builder: FlatBufferBuilder) = builder.startTable(56)
         fun addOBSERVATORY(builder: FlatBufferBuilder, observatory: Int) = builder.addOffset(0, observatory, 0)
         fun addINSTRUMENT(builder: FlatBufferBuilder, instrument: Int) = builder.addOffset(1, instrument, 0)
         fun addMEASUREMENT(builder: FlatBufferBuilder, measurement: Int) = builder.addOffset(2, measurement, 0)
@@ -624,6 +771,18 @@ class SDI : Table() {
         fun addSOURCECID(builder: FlatBufferBuilder, sourceCid: Int) = builder.addOffset(41, sourceCid, 0)
         fun addSOURCEDIGEST(builder: FlatBufferBuilder, sourceDigest: Int) = builder.addOffset(42, sourceDigest, 0)
         fun addRETRIEVEDAT(builder: FlatBufferBuilder, retrievedAt: Int) = builder.addOffset(43, retrievedAt, 0)
+        fun addDETECTOR(builder: FlatBufferBuilder, detector: Int) = builder.addOffset(44, detector, 0)
+        fun addFILTER(builder: FlatBufferBuilder, filter: Int) = builder.addOffset(45, filter, 0)
+        fun addPOLAR(builder: FlatBufferBuilder, polar: Int) = builder.addOffset(46, polar, 0)
+        fun addOBSERVERREFFRAME(builder: FlatBufferBuilder, observerRefFrame: Int) = builder.addOffset(47, observerRefFrame, 0)
+        fun addOBSERVERXM(builder: FlatBufferBuilder, observerXM: Double) = builder.addDouble(48, observerXM, Double.NaN)
+        fun addOBSERVERYM(builder: FlatBufferBuilder, observerYM: Double) = builder.addDouble(49, observerYM, Double.NaN)
+        fun addOBSERVERZM(builder: FlatBufferBuilder, observerZM: Double) = builder.addDouble(50, observerZM, Double.NaN)
+        fun addOBSERVERVXMPERS(builder: FlatBufferBuilder, observerVxMPerS: Double) = builder.addDouble(51, observerVxMPerS, Double.NaN)
+        fun addOBSERVERVYMPERS(builder: FlatBufferBuilder, observerVyMPerS: Double) = builder.addDouble(52, observerVyMPerS, Double.NaN)
+        fun addOBSERVERVZMPERS(builder: FlatBufferBuilder, observerVzMPerS: Double) = builder.addDouble(53, observerVzMPerS, Double.NaN)
+        fun addIMAGEURL(builder: FlatBufferBuilder, imageUrl: Int) = builder.addOffset(54, imageUrl, 0)
+        fun addOBSERVERCENTERNAME(builder: FlatBufferBuilder, observerCenterName: Int) = builder.addOffset(55, observerCenterName, 0)
         fun endSDI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 16)

@@ -11,8 +11,11 @@ import { SCNPinnedRow, SCNPinnedRowT } from './SCNPinnedRow.js';
 import { SCNReference, SCNReferenceT } from './SCNReference.js';
 import { SCNRicBox, SCNRicBoxT } from './SCNRicBox.js';
 import { SCNSceneSettings, SCNSceneSettingsT } from './SCNSceneSettings.js';
+import { SCNTourStep, SCNTourStepT } from './SCNTourStep.js';
+import { SCNTrainingVideo, SCNTrainingVideoT } from './SCNTrainingVideo.js';
 import { VST, VSTT } from './VST.js';
 import { scenarioActionCode } from './scenarioActionCode.js';
+import { scnPersonaKind } from './scnPersonaKind.js';
 
 
 /**
@@ -361,8 +364,37 @@ SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Default SpaceAware workspace persona when launching this scenario (#3388).
+ */
+WORKSPACE_MODE():scnPersonaKind {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnPersonaKind.UNSET;
+}
+
+/**
+ * Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+ */
+TOUR_STEPS(index: number, obj?:SCNTourStep):SCNTourStep|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new SCNTourStep()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+tourStepsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Optional SDN training video metadata bound to this scenario (#3388).
+ */
+TRAINING_VIDEO(obj?:SCNTrainingVideo):SCNTrainingVideo|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? (obj || new SCNTrainingVideo()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(34);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -537,6 +569,30 @@ static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOff
   builder.addFieldOffset(30, SIGNATURE_ALGORITHMOffset, 0);
 }
 
+static addWorkspaceMode(builder:flatbuffers.Builder, WORKSPACE_MODE:scnPersonaKind) {
+  builder.addFieldInt8(31, WORKSPACE_MODE, scnPersonaKind.UNSET);
+}
+
+static addTourSteps(builder:flatbuffers.Builder, TOUR_STEPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, TOUR_STEPSOffset, 0);
+}
+
+static createTourStepsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTourStepsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addTrainingVideo(builder:flatbuffers.Builder, TRAINING_VIDEOOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, TRAINING_VIDEOOffset, 0);
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -583,7 +639,10 @@ unpack(): SCNT {
     this.REVISION_SEQ(),
     this.CREATED_AT(),
     this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength()),
-    this.SIGNATURE_ALGORITHM()
+    this.SIGNATURE_ALGORITHM(),
+    this.WORKSPACE_MODE(),
+    this.bb!.createObjList<SCNTourStep, SCNTourStepT>(this.TOUR_STEPS.bind(this), this.tourStepsLength()),
+    (this.TRAINING_VIDEO() !== null ? this.TRAINING_VIDEO()!.unpack() : null)
   );
 }
 
@@ -620,6 +679,9 @@ unpackTo(_o: SCNT): void {
   _o.CREATED_AT = this.CREATED_AT();
   _o.EXECUTION_RECEIPT_CIDS = this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength());
   _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.WORKSPACE_MODE = this.WORKSPACE_MODE();
+  _o.TOUR_STEPS = this.bb!.createObjList<SCNTourStep, SCNTourStepT>(this.TOUR_STEPS.bind(this), this.tourStepsLength());
+  _o.TRAINING_VIDEO = (this.TRAINING_VIDEO() !== null ? this.TRAINING_VIDEO()!.unpack() : null);
 }
 }
 
@@ -655,7 +717,10 @@ constructor(
   public REVISION_SEQ: number = 0,
   public CREATED_AT: bigint = BigInt('0'),
   public EXECUTION_RECEIPT_CIDS: (string)[] = [],
-  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public WORKSPACE_MODE: scnPersonaKind = scnPersonaKind.UNSET,
+  public TOUR_STEPS: (SCNTourStepT)[] = [],
+  public TRAINING_VIDEO: SCNTrainingVideoT|null = null
 ){}
 
 
@@ -684,6 +749,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const REVISION_NOTE = (this.REVISION_NOTE !== null ? builder.createString(this.REVISION_NOTE!) : 0);
   const EXECUTION_RECEIPT_CIDS = SCN.createExecutionReceiptCidsVector(builder, builder.createObjectOffsetList(this.EXECUTION_RECEIPT_CIDS));
   const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const TOUR_STEPS = SCN.createTourStepsVector(builder, builder.createObjectOffsetList(this.TOUR_STEPS));
+  const TRAINING_VIDEO = (this.TRAINING_VIDEO !== null ? this.TRAINING_VIDEO!.pack(builder) : 0);
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -717,6 +784,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addCreatedAt(builder, this.CREATED_AT);
   SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDS);
   SCN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
+  SCN.addWorkspaceMode(builder, this.WORKSPACE_MODE);
+  SCN.addTourSteps(builder, TOUR_STEPS);
+  SCN.addTrainingVideo(builder, TRAINING_VIDEO);
 
   return SCN.endSCN(builder);
 }

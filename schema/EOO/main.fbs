@@ -1,5 +1,5 @@
-// Hash: 4ada06a564dd7cadf9d82879083bcbcf840c199058ae0e2b5676268c7e067a4d
-// Version: 1.0.10
+// Hash: d2091285d08064ff3fc8ab8bc9d50634002408b83b8cfd482152b510d1d96f82
+// Version: 1.0.11
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../IDM/main.fbs";

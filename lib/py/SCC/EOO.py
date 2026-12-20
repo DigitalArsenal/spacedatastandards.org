@@ -1166,8 +1166,130 @@ class EOO(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+    # with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+    # EOO
+    def PIXEL_X(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(282))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+    # EOO
+    def PIXEL_Y(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(284))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+    # EOO
+    def PIXEL_UNC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(286))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+    # EOO
+    def SOURCE_IMAGE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(288))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+    # EOO
+    def DEFOCUS_DIAMETER_PIXELS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(290))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+    # EOO
+    def FLUX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(292))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+    # EOO
+    def FLUX_UNITS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(294))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+    # EOO
+    def OBSERVER_CENTER_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(296))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+    # EOO
+    def OBSERVER_REF_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(298))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+    # NaN: not stated, never zero.
+    # EOO
+    def OBSERVER_X_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(300))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer position Y component in meters at OB_TIME. NaN: not stated.
+    # EOO
+    def OBSERVER_Y_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(302))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer position Z component in meters at OB_TIME. NaN: not stated.
+    # EOO
+    def OBSERVER_Z_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(304))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+    # EOO
+    def OBSERVER_VX_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(306))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+    # EOO
+    def OBSERVER_VY_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(308))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+    # EOO
+    def OBSERVER_VZ_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(310))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def EOOStart(builder):
-    builder.StartObject(139)
+    builder.StartObject(154)
 
 def Start(builder):
     EOOStart(builder)
@@ -2006,6 +2128,96 @@ def EOOAddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS):
 def AddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS):
     EOOAddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS)
 
+def EOOAddPIXEL_X(builder, PIXEL_X):
+    builder.PrependFloat64Slot(139, PIXEL_X, float('nan'))
+
+def AddPIXEL_X(builder, PIXEL_X):
+    EOOAddPIXEL_X(builder, PIXEL_X)
+
+def EOOAddPIXEL_Y(builder, PIXEL_Y):
+    builder.PrependFloat64Slot(140, PIXEL_Y, float('nan'))
+
+def AddPIXEL_Y(builder, PIXEL_Y):
+    EOOAddPIXEL_Y(builder, PIXEL_Y)
+
+def EOOAddPIXEL_UNC(builder, PIXEL_UNC):
+    builder.PrependFloat64Slot(141, PIXEL_UNC, float('nan'))
+
+def AddPIXEL_UNC(builder, PIXEL_UNC):
+    EOOAddPIXEL_UNC(builder, PIXEL_UNC)
+
+def EOOAddSOURCE_IMAGE_ID(builder, SOURCE_IMAGE_ID):
+    builder.PrependUOffsetTRelativeSlot(142, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_IMAGE_ID), 0)
+
+def AddSOURCE_IMAGE_ID(builder, SOURCE_IMAGE_ID):
+    EOOAddSOURCE_IMAGE_ID(builder, SOURCE_IMAGE_ID)
+
+def EOOAddDEFOCUS_DIAMETER_PIXELS(builder, DEFOCUS_DIAMETER_PIXELS):
+    builder.PrependFloat64Slot(143, DEFOCUS_DIAMETER_PIXELS, float('nan'))
+
+def AddDEFOCUS_DIAMETER_PIXELS(builder, DEFOCUS_DIAMETER_PIXELS):
+    EOOAddDEFOCUS_DIAMETER_PIXELS(builder, DEFOCUS_DIAMETER_PIXELS)
+
+def EOOAddFLUX(builder, FLUX):
+    builder.PrependFloat64Slot(144, FLUX, float('nan'))
+
+def AddFLUX(builder, FLUX):
+    EOOAddFLUX(builder, FLUX)
+
+def EOOAddFLUX_UNITS(builder, FLUX_UNITS):
+    builder.PrependUOffsetTRelativeSlot(145, flatbuffers.number_types.UOffsetTFlags.py_type(FLUX_UNITS), 0)
+
+def AddFLUX_UNITS(builder, FLUX_UNITS):
+    EOOAddFLUX_UNITS(builder, FLUX_UNITS)
+
+def EOOAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME):
+    builder.PrependUOffsetTRelativeSlot(146, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER_CENTER_NAME), 0)
+
+def AddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME):
+    EOOAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
+
+def EOOAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME):
+    builder.PrependUOffsetTRelativeSlot(147, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER_REF_FRAME), 0)
+
+def AddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME):
+    EOOAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+
+def EOOAddOBSERVER_X_M(builder, OBSERVER_X_M):
+    builder.PrependFloat64Slot(148, OBSERVER_X_M, float('nan'))
+
+def AddOBSERVER_X_M(builder, OBSERVER_X_M):
+    EOOAddOBSERVER_X_M(builder, OBSERVER_X_M)
+
+def EOOAddOBSERVER_Y_M(builder, OBSERVER_Y_M):
+    builder.PrependFloat64Slot(149, OBSERVER_Y_M, float('nan'))
+
+def AddOBSERVER_Y_M(builder, OBSERVER_Y_M):
+    EOOAddOBSERVER_Y_M(builder, OBSERVER_Y_M)
+
+def EOOAddOBSERVER_Z_M(builder, OBSERVER_Z_M):
+    builder.PrependFloat64Slot(150, OBSERVER_Z_M, float('nan'))
+
+def AddOBSERVER_Z_M(builder, OBSERVER_Z_M):
+    EOOAddOBSERVER_Z_M(builder, OBSERVER_Z_M)
+
+def EOOAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S):
+    builder.PrependFloat64Slot(151, OBSERVER_VX_M_PER_S, float('nan'))
+
+def AddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S):
+    EOOAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S)
+
+def EOOAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S):
+    builder.PrependFloat64Slot(152, OBSERVER_VY_M_PER_S, float('nan'))
+
+def AddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S):
+    EOOAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S)
+
+def EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
+    builder.PrependFloat64Slot(153, OBSERVER_VZ_M_PER_S, float('nan'))
+
+def AddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
+    EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
+
 def EOOEnd(builder):
     return builder.EndObject()
 
@@ -2162,6 +2374,21 @@ class EOOT(object):
         CORR_GATE = 0.0,
         CORR_P_VALUE = 0.0,
         CORR_AMBIGUOUS = False,
+        PIXEL_X = float('nan'),
+        PIXEL_Y = float('nan'),
+        PIXEL_UNC = float('nan'),
+        SOURCE_IMAGE_ID = None,
+        DEFOCUS_DIAMETER_PIXELS = float('nan'),
+        FLUX = float('nan'),
+        FLUX_UNITS = None,
+        OBSERVER_CENTER_NAME = None,
+        OBSERVER_REF_FRAME = None,
+        OBSERVER_X_M = float('nan'),
+        OBSERVER_Y_M = float('nan'),
+        OBSERVER_Z_M = float('nan'),
+        OBSERVER_VX_M_PER_S = float('nan'),
+        OBSERVER_VY_M_PER_S = float('nan'),
+        OBSERVER_VZ_M_PER_S = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.CLASSIFICATION = CLASSIFICATION  # type: Optional[str]
@@ -2302,6 +2529,21 @@ class EOOT(object):
         self.CORR_GATE = CORR_GATE  # type: float
         self.CORR_P_VALUE = CORR_P_VALUE  # type: float
         self.CORR_AMBIGUOUS = CORR_AMBIGUOUS  # type: bool
+        self.PIXEL_X = PIXEL_X  # type: float
+        self.PIXEL_Y = PIXEL_Y  # type: float
+        self.PIXEL_UNC = PIXEL_UNC  # type: float
+        self.SOURCE_IMAGE_ID = SOURCE_IMAGE_ID  # type: Optional[str]
+        self.DEFOCUS_DIAMETER_PIXELS = DEFOCUS_DIAMETER_PIXELS  # type: float
+        self.FLUX = FLUX  # type: float
+        self.FLUX_UNITS = FLUX_UNITS  # type: Optional[str]
+        self.OBSERVER_CENTER_NAME = OBSERVER_CENTER_NAME  # type: Optional[str]
+        self.OBSERVER_REF_FRAME = OBSERVER_REF_FRAME  # type: Optional[str]
+        self.OBSERVER_X_M = OBSERVER_X_M  # type: float
+        self.OBSERVER_Y_M = OBSERVER_Y_M  # type: float
+        self.OBSERVER_Z_M = OBSERVER_Z_M  # type: float
+        self.OBSERVER_VX_M_PER_S = OBSERVER_VX_M_PER_S  # type: float
+        self.OBSERVER_VY_M_PER_S = OBSERVER_VY_M_PER_S  # type: float
+        self.OBSERVER_VZ_M_PER_S = OBSERVER_VZ_M_PER_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2465,6 +2707,21 @@ class EOOT(object):
         self.CORR_GATE = EOO.CORR_GATE()
         self.CORR_P_VALUE = EOO.CORR_P_VALUE()
         self.CORR_AMBIGUOUS = EOO.CORR_AMBIGUOUS()
+        self.PIXEL_X = EOO.PIXEL_X()
+        self.PIXEL_Y = EOO.PIXEL_Y()
+        self.PIXEL_UNC = EOO.PIXEL_UNC()
+        self.SOURCE_IMAGE_ID = EOO.SOURCE_IMAGE_ID()
+        self.DEFOCUS_DIAMETER_PIXELS = EOO.DEFOCUS_DIAMETER_PIXELS()
+        self.FLUX = EOO.FLUX()
+        self.FLUX_UNITS = EOO.FLUX_UNITS()
+        self.OBSERVER_CENTER_NAME = EOO.OBSERVER_CENTER_NAME()
+        self.OBSERVER_REF_FRAME = EOO.OBSERVER_REF_FRAME()
+        self.OBSERVER_X_M = EOO.OBSERVER_X_M()
+        self.OBSERVER_Y_M = EOO.OBSERVER_Y_M()
+        self.OBSERVER_Z_M = EOO.OBSERVER_Z_M()
+        self.OBSERVER_VX_M_PER_S = EOO.OBSERVER_VX_M_PER_S()
+        self.OBSERVER_VY_M_PER_S = EOO.OBSERVER_VY_M_PER_S()
+        self.OBSERVER_VZ_M_PER_S = EOO.OBSERVER_VZ_M_PER_S()
 
     # EOOT
     def Pack(self, builder):
@@ -2512,6 +2769,14 @@ class EOOT(object):
             IMAGE_COMPRESSION = builder.CreateString(self.IMAGE_COMPRESSION)
         if self.PROCESSED_IMAGE_URI is not None:
             PROCESSED_IMAGE_URI = builder.CreateString(self.PROCESSED_IMAGE_URI)
+        if self.SOURCE_IMAGE_ID is not None:
+            SOURCE_IMAGE_ID = builder.CreateString(self.SOURCE_IMAGE_ID)
+        if self.FLUX_UNITS is not None:
+            FLUX_UNITS = builder.CreateString(self.FLUX_UNITS)
+        if self.OBSERVER_CENTER_NAME is not None:
+            OBSERVER_CENTER_NAME = builder.CreateString(self.OBSERVER_CENTER_NAME)
+        if self.OBSERVER_REF_FRAME is not None:
+            OBSERVER_REF_FRAME = builder.CreateString(self.OBSERVER_REF_FRAME)
         EOOStart(builder)
         if self.ID is not None:
             EOOAddID(builder, ID)
@@ -2674,5 +2939,24 @@ class EOOT(object):
         EOOAddCORR_GATE(builder, self.CORR_GATE)
         EOOAddCORR_P_VALUE(builder, self.CORR_P_VALUE)
         EOOAddCORR_AMBIGUOUS(builder, self.CORR_AMBIGUOUS)
+        EOOAddPIXEL_X(builder, self.PIXEL_X)
+        EOOAddPIXEL_Y(builder, self.PIXEL_Y)
+        EOOAddPIXEL_UNC(builder, self.PIXEL_UNC)
+        if self.SOURCE_IMAGE_ID is not None:
+            EOOAddSOURCE_IMAGE_ID(builder, SOURCE_IMAGE_ID)
+        EOOAddDEFOCUS_DIAMETER_PIXELS(builder, self.DEFOCUS_DIAMETER_PIXELS)
+        EOOAddFLUX(builder, self.FLUX)
+        if self.FLUX_UNITS is not None:
+            EOOAddFLUX_UNITS(builder, FLUX_UNITS)
+        if self.OBSERVER_CENTER_NAME is not None:
+            EOOAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
+        if self.OBSERVER_REF_FRAME is not None:
+            EOOAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+        EOOAddOBSERVER_X_M(builder, self.OBSERVER_X_M)
+        EOOAddOBSERVER_Y_M(builder, self.OBSERVER_Y_M)
+        EOOAddOBSERVER_Z_M(builder, self.OBSERVER_Z_M)
+        EOOAddOBSERVER_VX_M_PER_S(builder, self.OBSERVER_VX_M_PER_S)
+        EOOAddOBSERVER_VY_M_PER_S(builder, self.OBSERVER_VY_M_PER_S)
+        EOOAddOBSERVER_VZ_M_PER_S(builder, self.OBSERVER_VZ_M_PER_S)
         EOO = EOOEnd(builder)
         return EOO

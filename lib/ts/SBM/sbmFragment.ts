@@ -152,8 +152,71 @@ VELOCITY_Z_KM_PER_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+ * NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+ */
+SOLAR_RAD_COEFF():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+ */
+SOLAR_RAD_COEFF_UNC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+ * in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+ */
+STATE_COVARIANCE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+stateCovarianceLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+stateCovarianceArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+ * observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+ */
+FIT_METHOD():string|null
+FIT_METHOD(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FIT_METHOD(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+ */
+FIT_RMS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Number of observations in the fit. 0: not stated.
+ */
+FIT_OBS_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startsbmFragment(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(21);
 }
 
 static addOrigin(builder:flatbuffers.Builder, ORIGIN:sbmFragmentOrigin) {
@@ -216,12 +279,53 @@ static addVelocityZKmPerS(builder:flatbuffers.Builder, VELOCITY_Z_KM_PER_S:numbe
   builder.addFieldFloat64(14, VELOCITY_Z_KM_PER_S, 0.0);
 }
 
+static addSolarRadCoeff(builder:flatbuffers.Builder, SOLAR_RAD_COEFF:number) {
+  builder.addFieldFloat64(15, SOLAR_RAD_COEFF, NaN);
+}
+
+static addSolarRadCoeffUnc(builder:flatbuffers.Builder, SOLAR_RAD_COEFF_UNC:number) {
+  builder.addFieldFloat64(16, SOLAR_RAD_COEFF_UNC, NaN);
+}
+
+static addStateCovariance(builder:flatbuffers.Builder, STATE_COVARIANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, STATE_COVARIANCEOffset, 0);
+}
+
+static createStateCovarianceVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createStateCovarianceVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createStateCovarianceVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStateCovarianceVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addFitMethod(builder:flatbuffers.Builder, FIT_METHODOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, FIT_METHODOffset, 0);
+}
+
+static addFitRms(builder:flatbuffers.Builder, FIT_RMS:number) {
+  builder.addFieldFloat64(19, FIT_RMS, NaN);
+}
+
+static addFitObsCount(builder:flatbuffers.Builder, FIT_OBS_COUNT:number) {
+  builder.addFieldInt32(20, FIT_OBS_COUNT, 0);
+}
+
 static endsbmFragment(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createsbmFragment(builder:flatbuffers.Builder, ORIGIN:sbmFragmentOrigin, L_C_M:number, AM_RATIO_M2_PER_KG:number, AREA_M2:number, MASS_KG:number, DELTA_V_MAG_M_PER_S:number, DELTA_V_X_M_PER_S:number, DELTA_V_Y_M_PER_S:number, DELTA_V_Z_M_PER_S:number, POSITION_X_KM:number, POSITION_Y_KM:number, POSITION_Z_KM:number, VELOCITY_X_KM_PER_S:number, VELOCITY_Y_KM_PER_S:number, VELOCITY_Z_KM_PER_S:number):flatbuffers.Offset {
+static createsbmFragment(builder:flatbuffers.Builder, ORIGIN:sbmFragmentOrigin, L_C_M:number, AM_RATIO_M2_PER_KG:number, AREA_M2:number, MASS_KG:number, DELTA_V_MAG_M_PER_S:number, DELTA_V_X_M_PER_S:number, DELTA_V_Y_M_PER_S:number, DELTA_V_Z_M_PER_S:number, POSITION_X_KM:number, POSITION_Y_KM:number, POSITION_Z_KM:number, VELOCITY_X_KM_PER_S:number, VELOCITY_Y_KM_PER_S:number, VELOCITY_Z_KM_PER_S:number, SOLAR_RAD_COEFF:number, SOLAR_RAD_COEFF_UNC:number, STATE_COVARIANCEOffset:flatbuffers.Offset, FIT_METHODOffset:flatbuffers.Offset, FIT_RMS:number, FIT_OBS_COUNT:number):flatbuffers.Offset {
   sbmFragment.startsbmFragment(builder);
   sbmFragment.addOrigin(builder, ORIGIN);
   sbmFragment.addLCM(builder, L_C_M);
@@ -238,6 +342,12 @@ static createsbmFragment(builder:flatbuffers.Builder, ORIGIN:sbmFragmentOrigin, 
   sbmFragment.addVelocityXKmPerS(builder, VELOCITY_X_KM_PER_S);
   sbmFragment.addVelocityYKmPerS(builder, VELOCITY_Y_KM_PER_S);
   sbmFragment.addVelocityZKmPerS(builder, VELOCITY_Z_KM_PER_S);
+  sbmFragment.addSolarRadCoeff(builder, SOLAR_RAD_COEFF);
+  sbmFragment.addSolarRadCoeffUnc(builder, SOLAR_RAD_COEFF_UNC);
+  sbmFragment.addStateCovariance(builder, STATE_COVARIANCEOffset);
+  sbmFragment.addFitMethod(builder, FIT_METHODOffset);
+  sbmFragment.addFitRms(builder, FIT_RMS);
+  sbmFragment.addFitObsCount(builder, FIT_OBS_COUNT);
   return sbmFragment.endsbmFragment(builder);
 }
 
@@ -257,7 +367,13 @@ unpack(): sbmFragmentT {
     this.POSITION_Z_KM(),
     this.VELOCITY_X_KM_PER_S(),
     this.VELOCITY_Y_KM_PER_S(),
-    this.VELOCITY_Z_KM_PER_S()
+    this.VELOCITY_Z_KM_PER_S(),
+    this.SOLAR_RAD_COEFF(),
+    this.SOLAR_RAD_COEFF_UNC(),
+    this.bb!.createScalarList<number>(this.STATE_COVARIANCE.bind(this), this.stateCovarianceLength()),
+    this.FIT_METHOD(),
+    this.FIT_RMS(),
+    this.FIT_OBS_COUNT()
   );
 }
 
@@ -278,6 +394,12 @@ unpackTo(_o: sbmFragmentT): void {
   _o.VELOCITY_X_KM_PER_S = this.VELOCITY_X_KM_PER_S();
   _o.VELOCITY_Y_KM_PER_S = this.VELOCITY_Y_KM_PER_S();
   _o.VELOCITY_Z_KM_PER_S = this.VELOCITY_Z_KM_PER_S();
+  _o.SOLAR_RAD_COEFF = this.SOLAR_RAD_COEFF();
+  _o.SOLAR_RAD_COEFF_UNC = this.SOLAR_RAD_COEFF_UNC();
+  _o.STATE_COVARIANCE = this.bb!.createScalarList<number>(this.STATE_COVARIANCE.bind(this), this.stateCovarianceLength());
+  _o.FIT_METHOD = this.FIT_METHOD();
+  _o.FIT_RMS = this.FIT_RMS();
+  _o.FIT_OBS_COUNT = this.FIT_OBS_COUNT();
 }
 }
 
@@ -297,11 +419,20 @@ constructor(
   public POSITION_Z_KM: number = 0.0,
   public VELOCITY_X_KM_PER_S: number = 0.0,
   public VELOCITY_Y_KM_PER_S: number = 0.0,
-  public VELOCITY_Z_KM_PER_S: number = 0.0
+  public VELOCITY_Z_KM_PER_S: number = 0.0,
+  public SOLAR_RAD_COEFF: number = NaN,
+  public SOLAR_RAD_COEFF_UNC: number = NaN,
+  public STATE_COVARIANCE: (number)[] = [],
+  public FIT_METHOD: string|Uint8Array|null = null,
+  public FIT_RMS: number = NaN,
+  public FIT_OBS_COUNT: number = 0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
+  const STATE_COVARIANCE = sbmFragment.createStateCovarianceVector(builder, this.STATE_COVARIANCE);
+  const FIT_METHOD = (this.FIT_METHOD !== null ? builder.createString(this.FIT_METHOD!) : 0);
+
   return sbmFragment.createsbmFragment(builder,
     this.ORIGIN,
     this.L_C_M,
@@ -317,7 +448,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.POSITION_Z_KM,
     this.VELOCITY_X_KM_PER_S,
     this.VELOCITY_Y_KM_PER_S,
-    this.VELOCITY_Z_KM_PER_S
+    this.VELOCITY_Z_KM_PER_S,
+    this.SOLAR_RAD_COEFF,
+    this.SOLAR_RAD_COEFF_UNC,
+    STATE_COVARIANCE,
+    FIT_METHOD,
+    this.FIT_RMS,
+    this.FIT_OBS_COUNT
   );
 }
 }

@@ -65,6 +65,18 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOURCE_CID: VOffset = 86
     static let SOURCE_DIGEST: VOffset = 88
     static let RETRIEVED_AT: VOffset = 90
+    static let DETECTOR: VOffset = 92
+    static let FILTER: VOffset = 94
+    static let POLAR: VOffset = 96
+    static let OBSERVER_REF_FRAME: VOffset = 98
+    static let OBSERVER_X_M: VOffset = 100
+    static let OBSERVER_Y_M: VOffset = 102
+    static let OBSERVER_Z_M: VOffset = 104
+    static let OBSERVER_VX_M_PER_S: VOffset = 106
+    static let OBSERVER_VY_M_PER_S: VOffset = 108
+    static let OBSERVER_VZ_M_PER_S: VOffset = 110
+    static let IMAGE_URL: VOffset = 112
+    static let OBSERVER_CENTER_NAME: VOffset = 114
   }
 
   ///  Observatory or mission, verbatim (FITS TELESCOP).
@@ -177,7 +189,40 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  When the source bytes were retrieved, RFC 3339 UTC.
   public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
-  public static func startSDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 44) }
+  ///  Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+  public var DETECTOR: String? { let o = _accessor.offset(VT.DETECTOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DETECTORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DETECTOR) }
+  ///  Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+  public var FILTER: String? { let o = _accessor.offset(VT.FILTER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FILTERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILTER) }
+  ///  Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+  public var POLAR: String? { let o = _accessor.offset(VT.POLAR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var POLARSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.POLAR) }
+  ///  Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+  public var OBSERVER_REF_FRAME: String? { let o = _accessor.offset(VT.OBSERVER_REF_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVER_REF_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER_REF_FRAME) }
+  ///  Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+  ///  NaN: not stated, never zero.
+  public var OBSERVER_X_M: Double { let o = _accessor.offset(VT.OBSERVER_X_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+  public var OBSERVER_Y_M: Double { let o = _accessor.offset(VT.OBSERVER_Y_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+  public var OBSERVER_Z_M: Double { let o = _accessor.offset(VT.OBSERVER_Z_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+  public var OBSERVER_VX_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VX_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+  public var OBSERVER_VY_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VY_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+  public var OBSERVER_VZ_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VZ_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+  ///  IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+  public var IMAGE_URL: String? { let o = _accessor.offset(VT.IMAGE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IMAGE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGE_URL) }
+  ///  Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+  ///  Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+  public var OBSERVER_CENTER_NAME: String? { let o = _accessor.offset(VT.OBSERVER_CENTER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVER_CENTER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER_CENTER_NAME) }
+  public static func startSDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 56) }
   public static func add(OBSERVATORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVATORY, at: VT.OBSERVATORY) }
   public static func add(INSTRUMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENT, at: VT.INSTRUMENT) }
   public static func add(MEASUREMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEASUREMENT, at: VT.MEASUREMENT) }
@@ -223,6 +268,18 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOURCE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CID, at: VT.SOURCE_CID) }
   public static func add(SOURCE_DIGEST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_DIGEST, at: VT.SOURCE_DIGEST) }
   public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(DETECTOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECTOR, at: VT.DETECTOR) }
+  public static func add(FILTER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILTER, at: VT.FILTER) }
+  public static func add(POLAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POLAR, at: VT.POLAR) }
+  public static func add(OBSERVER_REF_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER_REF_FRAME, at: VT.OBSERVER_REF_FRAME) }
+  public static func add(OBSERVER_X_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_X_M, def: .nan, at: VT.OBSERVER_X_M) }
+  public static func add(OBSERVER_Y_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_Y_M, def: .nan, at: VT.OBSERVER_Y_M) }
+  public static func add(OBSERVER_Z_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_Z_M, def: .nan, at: VT.OBSERVER_Z_M) }
+  public static func add(OBSERVER_VX_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VX_M_PER_S, def: .nan, at: VT.OBSERVER_VX_M_PER_S) }
+  public static func add(OBSERVER_VY_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VY_M_PER_S, def: .nan, at: VT.OBSERVER_VY_M_PER_S) }
+  public static func add(OBSERVER_VZ_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VZ_M_PER_S, def: .nan, at: VT.OBSERVER_VZ_M_PER_S) }
+  public static func add(IMAGE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGE_URL, at: VT.IMAGE_URL) }
+  public static func add(OBSERVER_CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER_CENTER_NAME, at: VT.OBSERVER_CENTER_NAME) }
   public static func endSDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [16, 84]); return end }
   public static func createSDI(
     _ fbb: inout FlatBufferBuilder,
@@ -269,7 +326,19 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PROVENANCEOffset PROVENANCE: Offset,
     SOURCE_CIDOffset SOURCE_CID: Offset = Offset(),
     SOURCE_DIGESTOffset SOURCE_DIGEST: Offset = Offset(),
-    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset()
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    DETECTOROffset DETECTOR: Offset = Offset(),
+    FILTEROffset FILTER: Offset = Offset(),
+    POLAROffset POLAR: Offset = Offset(),
+    OBSERVER_REF_FRAMEOffset OBSERVER_REF_FRAME: Offset = Offset(),
+    OBSERVER_X_M: Double = .nan,
+    OBSERVER_Y_M: Double = .nan,
+    OBSERVER_Z_M: Double = .nan,
+    OBSERVER_VX_M_PER_S: Double = .nan,
+    OBSERVER_VY_M_PER_S: Double = .nan,
+    OBSERVER_VZ_M_PER_S: Double = .nan,
+    IMAGE_URLOffset IMAGE_URL: Offset = Offset(),
+    OBSERVER_CENTER_NAMEOffset OBSERVER_CENTER_NAME: Offset = Offset()
   ) -> Offset {
     let __start = SDI.startSDI(&fbb)
     SDI.add(OBSERVATORY: OBSERVATORY, &fbb)
@@ -316,6 +385,18 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SDI.add(SOURCE_CID: SOURCE_CID, &fbb)
     SDI.add(SOURCE_DIGEST: SOURCE_DIGEST, &fbb)
     SDI.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    SDI.add(DETECTOR: DETECTOR, &fbb)
+    SDI.add(FILTER: FILTER, &fbb)
+    SDI.add(POLAR: POLAR, &fbb)
+    SDI.add(OBSERVER_REF_FRAME: OBSERVER_REF_FRAME, &fbb)
+    SDI.add(OBSERVER_X_M: OBSERVER_X_M, &fbb)
+    SDI.add(OBSERVER_Y_M: OBSERVER_Y_M, &fbb)
+    SDI.add(OBSERVER_Z_M: OBSERVER_Z_M, &fbb)
+    SDI.add(OBSERVER_VX_M_PER_S: OBSERVER_VX_M_PER_S, &fbb)
+    SDI.add(OBSERVER_VY_M_PER_S: OBSERVER_VY_M_PER_S, &fbb)
+    SDI.add(OBSERVER_VZ_M_PER_S: OBSERVER_VZ_M_PER_S, &fbb)
+    SDI.add(IMAGE_URL: IMAGE_URL, &fbb)
+    SDI.add(OBSERVER_CENTER_NAME: OBSERVER_CENTER_NAME, &fbb)
     return SDI.endSDI(&fbb, start: __start)
   }
 
@@ -365,6 +446,18 @@ public struct SDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOURCE_CID, fieldName: "SOURCE_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_DIGEST, fieldName: "SOURCE_DIGEST", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DETECTOR, fieldName: "DETECTOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FILTER, fieldName: "FILTER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POLAR, fieldName: "POLAR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_REF_FRAME, fieldName: "OBSERVER_REF_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_X_M, fieldName: "OBSERVER_X_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_Y_M, fieldName: "OBSERVER_Y_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_Z_M, fieldName: "OBSERVER_Z_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VX_M_PER_S, fieldName: "OBSERVER_VX_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VY_M_PER_S, fieldName: "OBSERVER_VY_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VZ_M_PER_S, fieldName: "OBSERVER_VZ_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.IMAGE_URL, fieldName: "IMAGE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_CENTER_NAME, fieldName: "OBSERVER_CENTER_NAME", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

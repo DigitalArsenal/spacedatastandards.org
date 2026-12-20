@@ -225,6 +225,53 @@ class _scenarioActionCodeReader extends fb.Reader<scenarioActionCode> {
       scenarioActionCode.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Target console workspace persona when opening a published scenario (#3388).
+///  Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+///  across generated TypeScript, C++, and Swift bindings.
+enum scnPersonaKind {
+  UNSET(0),
+  LEARN(1),
+  LIVE(2),
+  SIM(3),
+  RESEARCH(4),
+  ASTRO(5),
+  DATA(6);
+
+  final int value;
+  const scnPersonaKind(this.value);
+
+  factory scnPersonaKind.fromValue(int value) {
+    switch (value) {
+      case 0: return scnPersonaKind.UNSET;
+      case 1: return scnPersonaKind.LEARN;
+      case 2: return scnPersonaKind.LIVE;
+      case 3: return scnPersonaKind.SIM;
+      case 4: return scnPersonaKind.RESEARCH;
+      case 5: return scnPersonaKind.ASTRO;
+      case 6: return scnPersonaKind.DATA;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static scnPersonaKind? _createOrNull(int? value) =>
+      value == null ? null : scnPersonaKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<scnPersonaKind> reader = _scnPersonaKindReader();
+}
+
+class _scnPersonaKindReader extends fb.Reader<scnPersonaKind> {
+  const _scnPersonaKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  scnPersonaKind read(fb.BufferContext bc, int offset) =>
+      scnPersonaKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Typed display customization for a scenario reference (object, group, or
 ///  top-level folder). Unset strings are null, unset numeric fields are NaN,
 ///  and unset switches are UNSET.
@@ -3506,6 +3553,387 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+class SCNTourStep {
+  SCNTourStep._(this._bc, this._bcOffset);
+  factory SCNTourStep(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCNTourStep> reader = _SCNTourStepReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable step identifier within the tour.
+  String? get STEP_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get stepId => STEP_ID;
+  ///  Short heading displayed in the Educational workspace step card.
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Plain-English narrative text explaining the orbital concept at this step.
+  String? get NARRATIVE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Optional camera viewpoint keyframe applied when entering this step.
+  VST? get VIEW_STATE => VST.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  VST? get viewState => VIEW_STATE;
+  ///  Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  ///  Optional simulation clock speed multiplier (NaN keeps current rate).
+  double get SIM_SPEED => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get simSpeed => SIM_SPEED;
+  ///  Reference ids highlighted on the 3D globe during this step.
+  List<String>? get HIGHLIGHT_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 16);
+  List<String>? get highlightIds => HIGHLIGHT_IDS;
+  ///  Optional interactive lab objective prompt evaluated against WASM outputs.
+  String? get OBJECTIVE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  ///  Suggested reading or playback duration in seconds (NaN when untimed).
+  double get DURATION_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get durationSec => DURATION_SEC;
+
+  @override
+  String toString() {
+    return 'SCNTourStep{stepId: ${stepId}, TITLE: ${TITLE}, NARRATIVE: ${NARRATIVE}, viewState: ${viewState}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, highlightIds: ${highlightIds}, OBJECTIVE: ${OBJECTIVE}, durationSec: ${durationSec}}';
+  }
+}
+
+class _SCNTourStepReader extends fb.TableReader<SCNTourStep> {
+  const _SCNTourStepReader();
+
+  @override
+  SCNTourStep createObject(fb.BufferContext bc, int offset) =>
+    SCNTourStep._(bc, offset);
+}
+
+class SCNTourStepBuilder {
+  SCNTourStepBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addStepIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addNarrativeOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addViewStateOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSimSpeed(double? SIM_SPEED) {
+    fbBuilder.addFloat64(5, SIM_SPEED);
+    return fbBuilder.offset;
+  }
+  int addHighlightIdsOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectiveOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addDurationSec(double? DURATION_SEC) {
+    fbBuilder.addFloat64(8, DURATION_SEC);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCNTourStepObjectBuilder extends fb.ObjectBuilder {
+  final String? _STEP_ID;
+  final String? _TITLE;
+  final String? _NARRATIVE;
+  final VSTObjectBuilder? _VIEW_STATE;
+  final String? _EPOCH;
+  final double? _SIM_SPEED;
+  final List<String>? _HIGHLIGHT_IDS;
+  final String? _OBJECTIVE;
+  final double? _DURATION_SEC;
+
+  SCNTourStepObjectBuilder({
+    String? STEP_ID,
+    String? stepId,
+    String? TITLE,
+    String? NARRATIVE,
+    VSTObjectBuilder? VIEW_STATE,
+    VSTObjectBuilder? viewState,
+    String? EPOCH,
+    double? SIM_SPEED,
+    double? simSpeed,
+    List<String>? HIGHLIGHT_IDS,
+    List<String>? highlightIds,
+    String? OBJECTIVE,
+    double? DURATION_SEC,
+    double? durationSec,
+  })
+      : _STEP_ID = stepId ?? STEP_ID,
+        _TITLE = TITLE,
+        _NARRATIVE = NARRATIVE,
+        _VIEW_STATE = viewState ?? VIEW_STATE,
+        _EPOCH = EPOCH,
+        _SIM_SPEED = simSpeed ?? SIM_SPEED,
+        _HIGHLIGHT_IDS = highlightIds ?? HIGHLIGHT_IDS,
+        _OBJECTIVE = OBJECTIVE,
+        _DURATION_SEC = durationSec ?? DURATION_SEC;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STEP_IDOffset = _STEP_ID == null ? null
+        : fbBuilder.writeString(_STEP_ID!);
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? NARRATIVEOffset = _NARRATIVE == null ? null
+        : fbBuilder.writeString(_NARRATIVE!);
+    final int? VIEW_STATEOffset = _VIEW_STATE?.getOrCreateOffset(fbBuilder);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? HIGHLIGHT_IDSOffset = _HIGHLIGHT_IDS == null ? null
+        : fbBuilder.writeList(_HIGHLIGHT_IDS!.map(fbBuilder.writeString).toList());
+    final int? OBJECTIVEOffset = _OBJECTIVE == null ? null
+        : fbBuilder.writeString(_OBJECTIVE!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, STEP_IDOffset);
+    fbBuilder.addOffset(1, TITLEOffset);
+    fbBuilder.addOffset(2, NARRATIVEOffset);
+    fbBuilder.addOffset(3, VIEW_STATEOffset);
+    fbBuilder.addOffset(4, EPOCHOffset);
+    fbBuilder.addFloat64(5, _SIM_SPEED);
+    fbBuilder.addOffset(6, HIGHLIGHT_IDSOffset);
+    fbBuilder.addOffset(7, OBJECTIVEOffset);
+    fbBuilder.addFloat64(8, _DURATION_SEC);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+class SCNTrainingVideo {
+  SCNTrainingVideo._(this._bc, this._bcOffset);
+  factory SCNTrainingVideo(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCNTrainingVideo> reader = _SCNTrainingVideoReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable training video identifier.
+  String? get VIDEO_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get videoId => VIDEO_ID;
+  ///  Display title shown in the SpaceAware Landing Hub training gallery.
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Concise description of what the walkthrough covers.
+  String? get DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Target SpaceAware workspace persona for filtering and live launch.
+  scnPersonaKind get PERSONA => scnPersonaKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  Provider-relative or Cloudflare-cached artifact path for the video stream.
+  String? get MEDIA_PATH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get mediaPath => MEDIA_PATH;
+  ///  Provider-relative or Cloudflare-cached poster image path.
+  String? get POSTER_PATH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get posterPath => POSTER_PATH;
+  ///  Provider-relative or Cloudflare-cached WebVTT captions track path.
+  String? get CAPTIONS_PATH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get captionsPath => CAPTIONS_PATH;
+  ///  Runtime length of the video in seconds (NaN when unknown).
+  double get DURATION_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get durationSec => DURATION_SEC;
+  ///  Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+  String? get SCENARIO_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get scenarioCid => SCENARIO_CID;
+  ///  Ordered chapter markers formatted as "MM:SS Chapter Title".
+  List<String>? get CHAPTERS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 22);
+  ///  Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+  String? get SKILL_LEVEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get skillLevel => SKILL_LEVEL;
+
+  @override
+  String toString() {
+    return 'SCNTrainingVideo{videoId: ${videoId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, PERSONA: ${PERSONA}, mediaPath: ${mediaPath}, posterPath: ${posterPath}, captionsPath: ${captionsPath}, durationSec: ${durationSec}, scenarioCid: ${scenarioCid}, CHAPTERS: ${CHAPTERS}, skillLevel: ${skillLevel}}';
+  }
+}
+
+class _SCNTrainingVideoReader extends fb.TableReader<SCNTrainingVideo> {
+  const _SCNTrainingVideoReader();
+
+  @override
+  SCNTrainingVideo createObject(fb.BufferContext bc, int offset) =>
+    SCNTrainingVideo._(bc, offset);
+}
+
+class SCNTrainingVideoBuilder {
+  SCNTrainingVideoBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addVideoIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addDescriptionOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addPersona(scnPersonaKind? PERSONA) {
+    fbBuilder.addInt8(3, PERSONA?.value);
+    return fbBuilder.offset;
+  }
+  int addMediaPathOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addPosterPathOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addCaptionsPathOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addDurationSec(double? DURATION_SEC) {
+    fbBuilder.addFloat64(7, DURATION_SEC);
+    return fbBuilder.offset;
+  }
+  int addScenarioCidOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addChaptersOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addSkillLevelOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCNTrainingVideoObjectBuilder extends fb.ObjectBuilder {
+  final String? _VIDEO_ID;
+  final String? _TITLE;
+  final String? _DESCRIPTION;
+  final scnPersonaKind? _PERSONA;
+  final String? _MEDIA_PATH;
+  final String? _POSTER_PATH;
+  final String? _CAPTIONS_PATH;
+  final double? _DURATION_SEC;
+  final String? _SCENARIO_CID;
+  final List<String>? _CHAPTERS;
+  final String? _SKILL_LEVEL;
+
+  SCNTrainingVideoObjectBuilder({
+    String? VIDEO_ID,
+    String? videoId,
+    String? TITLE,
+    String? DESCRIPTION,
+    scnPersonaKind? PERSONA,
+    String? MEDIA_PATH,
+    String? mediaPath,
+    String? POSTER_PATH,
+    String? posterPath,
+    String? CAPTIONS_PATH,
+    String? captionsPath,
+    double? DURATION_SEC,
+    double? durationSec,
+    String? SCENARIO_CID,
+    String? scenarioCid,
+    List<String>? CHAPTERS,
+    String? SKILL_LEVEL,
+    String? skillLevel,
+  })
+      : _VIDEO_ID = videoId ?? VIDEO_ID,
+        _TITLE = TITLE,
+        _DESCRIPTION = DESCRIPTION,
+        _PERSONA = PERSONA,
+        _MEDIA_PATH = mediaPath ?? MEDIA_PATH,
+        _POSTER_PATH = posterPath ?? POSTER_PATH,
+        _CAPTIONS_PATH = captionsPath ?? CAPTIONS_PATH,
+        _DURATION_SEC = durationSec ?? DURATION_SEC,
+        _SCENARIO_CID = scenarioCid ?? SCENARIO_CID,
+        _CHAPTERS = CHAPTERS,
+        _SKILL_LEVEL = skillLevel ?? SKILL_LEVEL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? VIDEO_IDOffset = _VIDEO_ID == null ? null
+        : fbBuilder.writeString(_VIDEO_ID!);
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? DESCRIPTIONOffset = _DESCRIPTION == null ? null
+        : fbBuilder.writeString(_DESCRIPTION!);
+    final int? MEDIA_PATHOffset = _MEDIA_PATH == null ? null
+        : fbBuilder.writeString(_MEDIA_PATH!);
+    final int? POSTER_PATHOffset = _POSTER_PATH == null ? null
+        : fbBuilder.writeString(_POSTER_PATH!);
+    final int? CAPTIONS_PATHOffset = _CAPTIONS_PATH == null ? null
+        : fbBuilder.writeString(_CAPTIONS_PATH!);
+    final int? SCENARIO_CIDOffset = _SCENARIO_CID == null ? null
+        : fbBuilder.writeString(_SCENARIO_CID!);
+    final int? CHAPTERSOffset = _CHAPTERS == null ? null
+        : fbBuilder.writeList(_CHAPTERS!.map(fbBuilder.writeString).toList());
+    final int? SKILL_LEVELOffset = _SKILL_LEVEL == null ? null
+        : fbBuilder.writeString(_SKILL_LEVEL!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, VIDEO_IDOffset);
+    fbBuilder.addOffset(1, TITLEOffset);
+    fbBuilder.addOffset(2, DESCRIPTIONOffset);
+    fbBuilder.addInt8(3, _PERSONA?.value);
+    fbBuilder.addOffset(4, MEDIA_PATHOffset);
+    fbBuilder.addOffset(5, POSTER_PATHOffset);
+    fbBuilder.addOffset(6, CAPTIONS_PATHOffset);
+    fbBuilder.addFloat64(7, _DURATION_SEC);
+    fbBuilder.addOffset(8, SCENARIO_CIDOffset);
+    fbBuilder.addOffset(9, CHAPTERSOffset);
+    fbBuilder.addOffset(10, SKILL_LEVELOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Scenario - canonical scene composition and simulation state for external
 ///  scenario controls integrations. Domain records remain in their native SDS
 ///  schemas and are referenced or embedded here only as scenario content.
@@ -3622,10 +4050,19 @@ class SCN {
   ///  Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
   String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
   String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Default SpaceAware workspace persona when launching this scenario (#3388).
+  scnPersonaKind get WORKSPACE_MODE => scnPersonaKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 66, 0));
+  scnPersonaKind get workspaceMode => WORKSPACE_MODE;
+  ///  Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+  List<SCNTourStep>? get TOUR_STEPS => const fb.ListReader<SCNTourStep>(SCNTourStep.reader).vTableGetNullable(_bc, _bcOffset, 68);
+  List<SCNTourStep>? get tourSteps => TOUR_STEPS;
+  ///  Optional SDN training video metadata bound to this scenario (#3388).
+  SCNTrainingVideo? get TRAINING_VIDEO => SCNTrainingVideo.reader.vTableGetNullable(_bc, _bcOffset, 70);
+  SCNTrainingVideo? get trainingVideo => TRAINING_VIDEO;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}, signatureAlgorithm: ${signatureAlgorithm}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}, signatureAlgorithm: ${signatureAlgorithm}, workspaceMode: ${workspaceMode}, tourSteps: ${tourSteps}, trainingVideo: ${trainingVideo}}';
   }
 }
 
@@ -3643,7 +4080,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(34);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -3770,6 +4207,18 @@ class SCNBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addWorkspaceMode(scnPersonaKind? WORKSPACE_MODE) {
+    fbBuilder.addInt8(31, WORKSPACE_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addTourStepsOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addTrainingVideoOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3808,6 +4257,9 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final int? _CREATED_AT;
   final List<String>? _EXECUTION_RECEIPT_CIDS;
   final String? _SIGNATURE_ALGORITHM;
+  final scnPersonaKind? _WORKSPACE_MODE;
+  final List<SCNTourStepObjectBuilder>? _TOUR_STEPS;
+  final SCNTrainingVideoObjectBuilder? _TRAINING_VIDEO;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -3864,6 +4316,12 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     List<String>? executionReceiptCids,
     String? SIGNATURE_ALGORITHM,
     String? signatureAlgorithm,
+    scnPersonaKind? WORKSPACE_MODE,
+    scnPersonaKind? workspaceMode,
+    List<SCNTourStepObjectBuilder>? TOUR_STEPS,
+    List<SCNTourStepObjectBuilder>? tourSteps,
+    SCNTrainingVideoObjectBuilder? TRAINING_VIDEO,
+    SCNTrainingVideoObjectBuilder? trainingVideo,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -3895,7 +4353,10 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
         _CREATED_AT = createdAt ?? CREATED_AT,
         _EXECUTION_RECEIPT_CIDS = executionReceiptCids ?? EXECUTION_RECEIPT_CIDS,
-        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM;
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _WORKSPACE_MODE = workspaceMode ?? WORKSPACE_MODE,
+        _TOUR_STEPS = tourSteps ?? TOUR_STEPS,
+        _TRAINING_VIDEO = trainingVideo ?? TRAINING_VIDEO;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3942,7 +4403,10 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_EXECUTION_RECEIPT_CIDS!.map(fbBuilder.writeString).toList());
     final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
         : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
-    fbBuilder.startTable(31);
+    final int? TOUR_STEPSOffset = _TOUR_STEPS == null ? null
+        : fbBuilder.writeList(_TOUR_STEPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? TRAINING_VIDEOOffset = _TRAINING_VIDEO?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -3974,6 +4438,9 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint64(28, _CREATED_AT);
     fbBuilder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset);
     fbBuilder.addOffset(30, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addInt8(31, _WORKSPACE_MODE?.value);
+    fbBuilder.addOffset(32, TOUR_STEPSOffset);
+    fbBuilder.addOffset(33, TRAINING_VIDEOOffset);
     return fbBuilder.endTable();
   }
 

@@ -133,10 +133,46 @@ class SDI {
   ///  When the source bytes were retrieved, RFC 3339 UTC.
   String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 90);
   String? get retrievedAt => RETRIEVED_AT;
+  ///  Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+  String? get DETECTOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  ///  Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+  String? get FILTER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 94);
+  ///  Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+  String? get POLAR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 96);
+  ///  Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+  String? get OBSERVER_REF_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
+  String? get observerRefFrame => OBSERVER_REF_FRAME;
+  ///  Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+  ///  NaN: not stated, never zero.
+  double get OBSERVER_X_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 100, double.nan);
+  double get observerXM => OBSERVER_X_M;
+  ///  Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+  double get OBSERVER_Y_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, double.nan);
+  double get observerYM => OBSERVER_Y_M;
+  ///  Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+  double get OBSERVER_Z_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 104, double.nan);
+  double get observerZM => OBSERVER_Z_M;
+  ///  Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+  double get OBSERVER_VX_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 106, double.nan);
+  double get observerVxMPerS => OBSERVER_VX_M_PER_S;
+  ///  Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+  double get OBSERVER_VY_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 108, double.nan);
+  double get observerVyMPerS => OBSERVER_VY_M_PER_S;
+  ///  Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+  double get OBSERVER_VZ_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 110, double.nan);
+  double get observerVzMPerS => OBSERVER_VZ_M_PER_S;
+  ///  Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+  ///  IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+  String? get IMAGE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 112);
+  String? get imageUrl => IMAGE_URL;
+  ///  Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+  ///  Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+  String? get OBSERVER_CENTER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 114);
+  String? get observerCenterName => OBSERVER_CENTER_NAME;
 
   @override
   String toString() {
-    return 'SDI{OBSERVATORY: ${OBSERVATORY}, INSTRUMENT: ${INSTRUMENT}, MEASUREMENT: ${MEASUREMENT}, wavelengthNm: ${wavelengthNm}, imageId: ${imageId}, requestedAt: ${requestedAt}, observedAt: ${observedAt}, dateObs: ${dateObs}, timeScale: ${timeScale}, cadenceS: ${cadenceS}, exposureS: ${exposureS}, imageCid: ${imageCid}, imageMediaType: ${imageMediaType}, imageDigest: ${imageDigest}, imageSizeBytes: ${imageSizeBytes}, headerCid: ${headerCid}, WIDTH: ${WIDTH}, HEIGHT: ${HEIGHT}, CTYPE1: ${CTYPE1}, CTYPE2: ${CTYPE2}, CUNIT1: ${CUNIT1}, CUNIT2: ${CUNIT2}, CRPIX1: ${CRPIX1}, CRPIX2: ${CRPIX2}, CRVAL1: ${CRVAL1}, CRVAL2: ${CRVAL2}, CDELT1: ${CDELT1}, CDELT2: ${CDELT2}, CROTA2: ${CROTA2}, PC: ${PC}, rsunObsArcsec: ${rsunObsArcsec}, rsunRefM: ${rsunRefM}, dsunObsM: ${dsunObsM}, crlnObsDeg: ${crlnObsDeg}, crltObsDeg: ${crltObsDeg}, hglnObsDeg: ${hglnObsDeg}, hgltObsDeg: ${hgltObsDeg}, QUALITY: ${QUALITY}, hasQuality: ${hasQuality}, PROCESSING: ${PROCESSING}, PROVENANCE: ${PROVENANCE}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}}';
+    return 'SDI{OBSERVATORY: ${OBSERVATORY}, INSTRUMENT: ${INSTRUMENT}, MEASUREMENT: ${MEASUREMENT}, wavelengthNm: ${wavelengthNm}, imageId: ${imageId}, requestedAt: ${requestedAt}, observedAt: ${observedAt}, dateObs: ${dateObs}, timeScale: ${timeScale}, cadenceS: ${cadenceS}, exposureS: ${exposureS}, imageCid: ${imageCid}, imageMediaType: ${imageMediaType}, imageDigest: ${imageDigest}, imageSizeBytes: ${imageSizeBytes}, headerCid: ${headerCid}, WIDTH: ${WIDTH}, HEIGHT: ${HEIGHT}, CTYPE1: ${CTYPE1}, CTYPE2: ${CTYPE2}, CUNIT1: ${CUNIT1}, CUNIT2: ${CUNIT2}, CRPIX1: ${CRPIX1}, CRPIX2: ${CRPIX2}, CRVAL1: ${CRVAL1}, CRVAL2: ${CRVAL2}, CDELT1: ${CDELT1}, CDELT2: ${CDELT2}, CROTA2: ${CROTA2}, PC: ${PC}, rsunObsArcsec: ${rsunObsArcsec}, rsunRefM: ${rsunRefM}, dsunObsM: ${dsunObsM}, crlnObsDeg: ${crlnObsDeg}, crltObsDeg: ${crltObsDeg}, hglnObsDeg: ${hglnObsDeg}, hgltObsDeg: ${hgltObsDeg}, QUALITY: ${QUALITY}, hasQuality: ${hasQuality}, PROCESSING: ${PROCESSING}, PROVENANCE: ${PROVENANCE}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}, DETECTOR: ${DETECTOR}, FILTER: ${FILTER}, POLAR: ${POLAR}, observerRefFrame: ${observerRefFrame}, observerXM: ${observerXM}, observerYM: ${observerYM}, observerZM: ${observerZM}, observerVxMPerS: ${observerVxMPerS}, observerVyMPerS: ${observerVyMPerS}, observerVzMPerS: ${observerVzMPerS}, imageUrl: ${imageUrl}, observerCenterName: ${observerCenterName}}';
   }
 }
 
@@ -154,7 +190,7 @@ class SDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(44);
+    fbBuilder.startTable(56);
   }
 
   int addObservatoryOffset(int? offset) {
@@ -333,6 +369,54 @@ class SDIBuilder {
     fbBuilder.addOffset(43, offset);
     return fbBuilder.offset;
   }
+  int addDetectorOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addFilterOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
+  int addPolarOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverRefFrameOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverXM(double? OBSERVER_X_M) {
+    fbBuilder.addFloat64(48, OBSERVER_X_M);
+    return fbBuilder.offset;
+  }
+  int addObserverYM(double? OBSERVER_Y_M) {
+    fbBuilder.addFloat64(49, OBSERVER_Y_M);
+    return fbBuilder.offset;
+  }
+  int addObserverZM(double? OBSERVER_Z_M) {
+    fbBuilder.addFloat64(50, OBSERVER_Z_M);
+    return fbBuilder.offset;
+  }
+  int addObserverVxMPerS(double? OBSERVER_VX_M_PER_S) {
+    fbBuilder.addFloat64(51, OBSERVER_VX_M_PER_S);
+    return fbBuilder.offset;
+  }
+  int addObserverVyMPerS(double? OBSERVER_VY_M_PER_S) {
+    fbBuilder.addFloat64(52, OBSERVER_VY_M_PER_S);
+    return fbBuilder.offset;
+  }
+  int addObserverVzMPerS(double? OBSERVER_VZ_M_PER_S) {
+    fbBuilder.addFloat64(53, OBSERVER_VZ_M_PER_S);
+    return fbBuilder.offset;
+  }
+  int addImageUrlOffset(int? offset) {
+    fbBuilder.addOffset(54, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverCenterNameOffset(int? offset) {
+    fbBuilder.addOffset(55, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -384,6 +468,18 @@ class SDIObjectBuilder extends fb.ObjectBuilder {
   final String? _SOURCE_CID;
   final String? _SOURCE_DIGEST;
   final String? _RETRIEVED_AT;
+  final String? _DETECTOR;
+  final String? _FILTER;
+  final String? _POLAR;
+  final String? _OBSERVER_REF_FRAME;
+  final double? _OBSERVER_X_M;
+  final double? _OBSERVER_Y_M;
+  final double? _OBSERVER_Z_M;
+  final double? _OBSERVER_VX_M_PER_S;
+  final double? _OBSERVER_VY_M_PER_S;
+  final double? _OBSERVER_VZ_M_PER_S;
+  final String? _IMAGE_URL;
+  final String? _OBSERVER_CENTER_NAME;
 
   SDIObjectBuilder({
     String? OBSERVATORY,
@@ -454,6 +550,27 @@ class SDIObjectBuilder extends fb.ObjectBuilder {
     String? sourceDigest,
     String? RETRIEVED_AT,
     String? retrievedAt,
+    String? DETECTOR,
+    String? FILTER,
+    String? POLAR,
+    String? OBSERVER_REF_FRAME,
+    String? observerRefFrame,
+    double? OBSERVER_X_M,
+    double? observerXM,
+    double? OBSERVER_Y_M,
+    double? observerYM,
+    double? OBSERVER_Z_M,
+    double? observerZM,
+    double? OBSERVER_VX_M_PER_S,
+    double? observerVxMPerS,
+    double? OBSERVER_VY_M_PER_S,
+    double? observerVyMPerS,
+    double? OBSERVER_VZ_M_PER_S,
+    double? observerVzMPerS,
+    String? IMAGE_URL,
+    String? imageUrl,
+    String? OBSERVER_CENTER_NAME,
+    String? observerCenterName,
   })
       : _OBSERVATORY = OBSERVATORY,
         _INSTRUMENT = INSTRUMENT,
@@ -498,7 +615,19 @@ class SDIObjectBuilder extends fb.ObjectBuilder {
         _PROVENANCE = PROVENANCE,
         _SOURCE_CID = sourceCid ?? SOURCE_CID,
         _SOURCE_DIGEST = sourceDigest ?? SOURCE_DIGEST,
-        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT;
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _DETECTOR = DETECTOR,
+        _FILTER = FILTER,
+        _POLAR = POLAR,
+        _OBSERVER_REF_FRAME = observerRefFrame ?? OBSERVER_REF_FRAME,
+        _OBSERVER_X_M = observerXM ?? OBSERVER_X_M,
+        _OBSERVER_Y_M = observerYM ?? OBSERVER_Y_M,
+        _OBSERVER_Z_M = observerZM ?? OBSERVER_Z_M,
+        _OBSERVER_VX_M_PER_S = observerVxMPerS ?? OBSERVER_VX_M_PER_S,
+        _OBSERVER_VY_M_PER_S = observerVyMPerS ?? OBSERVER_VY_M_PER_S,
+        _OBSERVER_VZ_M_PER_S = observerVzMPerS ?? OBSERVER_VZ_M_PER_S,
+        _IMAGE_URL = imageUrl ?? IMAGE_URL,
+        _OBSERVER_CENTER_NAME = observerCenterName ?? OBSERVER_CENTER_NAME;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -546,7 +675,19 @@ class SDIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_DIGEST!);
     final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
         : fbBuilder.writeString(_RETRIEVED_AT!);
-    fbBuilder.startTable(44);
+    final int? DETECTOROffset = _DETECTOR == null ? null
+        : fbBuilder.writeString(_DETECTOR!);
+    final int? FILTEROffset = _FILTER == null ? null
+        : fbBuilder.writeString(_FILTER!);
+    final int? POLAROffset = _POLAR == null ? null
+        : fbBuilder.writeString(_POLAR!);
+    final int? OBSERVER_REF_FRAMEOffset = _OBSERVER_REF_FRAME == null ? null
+        : fbBuilder.writeString(_OBSERVER_REF_FRAME!);
+    final int? IMAGE_URLOffset = _IMAGE_URL == null ? null
+        : fbBuilder.writeString(_IMAGE_URL!);
+    final int? OBSERVER_CENTER_NAMEOffset = _OBSERVER_CENTER_NAME == null ? null
+        : fbBuilder.writeString(_OBSERVER_CENTER_NAME!);
+    fbBuilder.startTable(56);
     fbBuilder.addOffset(0, OBSERVATORYOffset);
     fbBuilder.addOffset(1, INSTRUMENTOffset);
     fbBuilder.addOffset(2, MEASUREMENTOffset);
@@ -591,6 +732,18 @@ class SDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(41, SOURCE_CIDOffset);
     fbBuilder.addOffset(42, SOURCE_DIGESTOffset);
     fbBuilder.addOffset(43, RETRIEVED_ATOffset);
+    fbBuilder.addOffset(44, DETECTOROffset);
+    fbBuilder.addOffset(45, FILTEROffset);
+    fbBuilder.addOffset(46, POLAROffset);
+    fbBuilder.addOffset(47, OBSERVER_REF_FRAMEOffset);
+    fbBuilder.addFloat64(48, _OBSERVER_X_M);
+    fbBuilder.addFloat64(49, _OBSERVER_Y_M);
+    fbBuilder.addFloat64(50, _OBSERVER_Z_M);
+    fbBuilder.addFloat64(51, _OBSERVER_VX_M_PER_S);
+    fbBuilder.addFloat64(52, _OBSERVER_VY_M_PER_S);
+    fbBuilder.addFloat64(53, _OBSERVER_VZ_M_PER_S);
+    fbBuilder.addOffset(54, IMAGE_URLOffset);
+    fbBuilder.addOffset(55, OBSERVER_CENTER_NAMEOffset);
     return fbBuilder.endTable();
   }
 

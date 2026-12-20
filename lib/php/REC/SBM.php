@@ -457,22 +457,38 @@ class SBM extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+    /// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+    public function getCENTER_NAME()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+    /// Empty: REF_FRAME.
+    public function getDELTA_V_REF_FRAME()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSBM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(43);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SBM
      */
-    public static function createSBM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $EVENT_TYPE, $OBJECT_CLASS, $EPOCH, $TIME_SYSTEM, $REF_FRAME, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $IMPACTOR_OBJECT_NAME, $IMPACTOR_NORAD_CAT_ID, $TARGET_MASS_KG, $TARGET_L_C_M, $IMPACTOR_MASS_KG, $IMPACTOR_L_C_M, $RELATIVE_VELOCITY_M_PER_S, $CATASTROPHIC, $PARENT_POSITION_X_KM, $PARENT_POSITION_Y_KM, $PARENT_POSITION_Z_KM, $PARENT_VELOCITY_X_KM_PER_S, $PARENT_VELOCITY_Y_KM_PER_S, $PARENT_VELOCITY_Z_KM_PER_S, $MIN_LC_M, $SEED, $MODEL_NAME, $MODEL_VERSION, $FRAGMENT_COUNT, $INPUT_MASS_KG, $OUTPUT_MASS_KG, $FRAGMENTS, $ASSUMPTIONS, $COMMENT, $IMPACTOR_VELOCITY_X_KM_PER_S, $IMPACTOR_VELOCITY_Y_KM_PER_S, $IMPACTOR_VELOCITY_Z_KM_PER_S, $IMPACTOR_OBJECT_CLASS, $ENFORCE_MASS_CONSERVATION, $EXPLOSION_SCALE_FACTOR)
+    public static function createSBM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $EVENT_TYPE, $OBJECT_CLASS, $EPOCH, $TIME_SYSTEM, $REF_FRAME, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $IMPACTOR_OBJECT_NAME, $IMPACTOR_NORAD_CAT_ID, $TARGET_MASS_KG, $TARGET_L_C_M, $IMPACTOR_MASS_KG, $IMPACTOR_L_C_M, $RELATIVE_VELOCITY_M_PER_S, $CATASTROPHIC, $PARENT_POSITION_X_KM, $PARENT_POSITION_Y_KM, $PARENT_POSITION_Z_KM, $PARENT_VELOCITY_X_KM_PER_S, $PARENT_VELOCITY_Y_KM_PER_S, $PARENT_VELOCITY_Z_KM_PER_S, $MIN_LC_M, $SEED, $MODEL_NAME, $MODEL_VERSION, $FRAGMENT_COUNT, $INPUT_MASS_KG, $OUTPUT_MASS_KG, $FRAGMENTS, $ASSUMPTIONS, $COMMENT, $IMPACTOR_VELOCITY_X_KM_PER_S, $IMPACTOR_VELOCITY_Y_KM_PER_S, $IMPACTOR_VELOCITY_Z_KM_PER_S, $IMPACTOR_OBJECT_CLASS, $ENFORCE_MASS_CONSERVATION, $EXPLOSION_SCALE_FACTOR, $CENTER_NAME, $DELTA_V_REF_FRAME)
     {
-        $builder->startObject(41);
+        $builder->startObject(43);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -514,6 +530,8 @@ class SBM extends Table
         self::addIMPACTOR_OBJECT_CLASS($builder, $IMPACTOR_OBJECT_CLASS);
         self::addENFORCE_MASS_CONSERVATION($builder, $ENFORCE_MASS_CONSERVATION);
         self::addEXPLOSION_SCALE_FACTOR($builder, $EXPLOSION_SCALE_FACTOR);
+        self::addCENTER_NAME($builder, $CENTER_NAME);
+        self::addDELTA_V_REF_FRAME($builder, $DELTA_V_REF_FRAME);
         $o = $builder->endObject();
         return $o;
     }
@@ -974,6 +992,26 @@ class SBM extends Table
     public static function addEXPLOSION_SCALE_FACTOR(FlatBufferBuilder $builder, $EXPLOSION_SCALE_FACTOR)
     {
         $builder->addDoubleX(40, $EXPLOSION_SCALE_FACTOR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCENTER_NAME(FlatBufferBuilder $builder, $CENTER_NAME)
+    {
+        $builder->addOffsetX(41, $CENTER_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDELTA_V_REF_FRAME(FlatBufferBuilder $builder, $DELTA_V_REF_FRAME)
+    {
+        $builder->addOffsetX(42, $DELTA_V_REF_FRAME, 0);
     }
 
     /**

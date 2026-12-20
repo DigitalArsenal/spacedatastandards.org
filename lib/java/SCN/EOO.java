@@ -643,8 +643,78 @@ public final class EOO extends com.google.flatbuffers.Table {
    * Association: true when the assignment was ambiguous.
    */
   public boolean CORR_AMBIGUOUS() { int o = __offset(280); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+   * with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+   */
+  public double PIXEL_X() { int o = __offset(282); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+   */
+  public double PIXEL_Y() { int o = __offset(284); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+   */
+  public double PIXEL_UNC() { int o = __offset(286); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+   */
+  public String SOURCE_IMAGE_ID() { int o = __offset(288); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SOURCE_IMAGE_IDAsByteBuffer() { return __vector_as_bytebuffer(288, 1); }
+  public ByteBuffer SOURCE_IMAGE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 288, 1); }
+  /**
+   * Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+   */
+  public double DEFOCUS_DIAMETER_PIXELS() { int o = __offset(290); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+   */
+  public double FLUX() { int o = __offset(292); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+   */
+  public String FLUX_UNITS() { int o = __offset(294); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FLUX_UNITSAsByteBuffer() { return __vector_as_bytebuffer(294, 1); }
+  public ByteBuffer FLUX_UNITSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 294, 1); }
+  /**
+   * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+   */
+  public String OBSERVER_CENTER_NAME() { int o = __offset(296); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVER_CENTER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(296, 1); }
+  public ByteBuffer OBSERVER_CENTER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 296, 1); }
+  /**
+   * Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+   */
+  public String OBSERVER_REF_FRAME() { int o = __offset(298); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVER_REF_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(298, 1); }
+  public ByteBuffer OBSERVER_REF_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 298, 1); }
+  /**
+   * Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+   * NaN: not stated, never zero.
+   */
+  public double OBSERVER_X_M() { int o = __offset(300); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer position Y component in meters at OB_TIME. NaN: not stated.
+   */
+  public double OBSERVER_Y_M() { int o = __offset(302); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer position Z component in meters at OB_TIME. NaN: not stated.
+   */
+  public double OBSERVER_Z_M() { int o = __offset(304); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+   */
+  public double OBSERVER_VX_M_PER_S() { int o = __offset(306); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+   */
+  public double OBSERVER_VY_M_PER_S() { int o = __offset(308); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+   */
+  public double OBSERVER_VZ_M_PER_S() { int o = __offset(310); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
-  public static void startEOO(FlatBufferBuilder builder) { builder.startTable(139); }
+  public static void startEOO(FlatBufferBuilder builder) { builder.startTable(154); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addClassification(FlatBufferBuilder builder, int CLASSIFICATIONOffset) { builder.addOffset(1, CLASSIFICATIONOffset, 0); }
   public static void addObTime(FlatBufferBuilder builder, int OB_TIMEOffset) { builder.addOffset(2, OB_TIMEOffset, 0); }
@@ -784,6 +854,21 @@ public final class EOO extends com.google.flatbuffers.Table {
   public static void addCorrGate(FlatBufferBuilder builder, double CORR_GATE) { builder.addDouble(136, CORR_GATE, 0.0); }
   public static void addCorrPValue(FlatBufferBuilder builder, double CORR_P_VALUE) { builder.addDouble(137, CORR_P_VALUE, 0.0); }
   public static void addCorrAmbiguous(FlatBufferBuilder builder, boolean CORR_AMBIGUOUS) { builder.addBoolean(138, CORR_AMBIGUOUS, false); }
+  public static void addPixelX(FlatBufferBuilder builder, double PIXEL_X) { builder.addDouble(139, PIXEL_X, Double.NaN); }
+  public static void addPixelY(FlatBufferBuilder builder, double PIXEL_Y) { builder.addDouble(140, PIXEL_Y, Double.NaN); }
+  public static void addPixelUnc(FlatBufferBuilder builder, double PIXEL_UNC) { builder.addDouble(141, PIXEL_UNC, Double.NaN); }
+  public static void addSourceImageId(FlatBufferBuilder builder, int SOURCE_IMAGE_IDOffset) { builder.addOffset(142, SOURCE_IMAGE_IDOffset, 0); }
+  public static void addDefocusDiameterPixels(FlatBufferBuilder builder, double DEFOCUS_DIAMETER_PIXELS) { builder.addDouble(143, DEFOCUS_DIAMETER_PIXELS, Double.NaN); }
+  public static void addFlux(FlatBufferBuilder builder, double FLUX) { builder.addDouble(144, FLUX, Double.NaN); }
+  public static void addFluxUnits(FlatBufferBuilder builder, int FLUX_UNITSOffset) { builder.addOffset(145, FLUX_UNITSOffset, 0); }
+  public static void addObserverCenterName(FlatBufferBuilder builder, int OBSERVER_CENTER_NAMEOffset) { builder.addOffset(146, OBSERVER_CENTER_NAMEOffset, 0); }
+  public static void addObserverRefFrame(FlatBufferBuilder builder, int OBSERVER_REF_FRAMEOffset) { builder.addOffset(147, OBSERVER_REF_FRAMEOffset, 0); }
+  public static void addObserverXM(FlatBufferBuilder builder, double OBSERVER_X_M) { builder.addDouble(148, OBSERVER_X_M, Double.NaN); }
+  public static void addObserverYM(FlatBufferBuilder builder, double OBSERVER_Y_M) { builder.addDouble(149, OBSERVER_Y_M, Double.NaN); }
+  public static void addObserverZM(FlatBufferBuilder builder, double OBSERVER_Z_M) { builder.addDouble(150, OBSERVER_Z_M, Double.NaN); }
+  public static void addObserverVxMPerS(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.addDouble(151, OBSERVER_VX_M_PER_S, Double.NaN); }
+  public static void addObserverVyMPerS(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.addDouble(152, OBSERVER_VY_M_PER_S, Double.NaN); }
+  public static void addObserverVzMPerS(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.addDouble(153, OBSERVER_VZ_M_PER_S, Double.NaN); }
   public static int endEOO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -65,6 +65,18 @@ impl<'a> SDI<'a> {
     pub const VT_SOURCE_CID: ::flatbuffers::VOffsetT = 86;
     pub const VT_SOURCE_DIGEST: ::flatbuffers::VOffsetT = 88;
     pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 90;
+    pub const VT_DETECTOR: ::flatbuffers::VOffsetT = 92;
+    pub const VT_FILTER: ::flatbuffers::VOffsetT = 94;
+    pub const VT_POLAR: ::flatbuffers::VOffsetT = 96;
+    pub const VT_OBSERVER_REF_FRAME: ::flatbuffers::VOffsetT = 98;
+    pub const VT_OBSERVER_X_M: ::flatbuffers::VOffsetT = 100;
+    pub const VT_OBSERVER_Y_M: ::flatbuffers::VOffsetT = 102;
+    pub const VT_OBSERVER_Z_M: ::flatbuffers::VOffsetT = 104;
+    pub const VT_OBSERVER_VX_M_PER_S: ::flatbuffers::VOffsetT = 106;
+    pub const VT_OBSERVER_VY_M_PER_S: ::flatbuffers::VOffsetT = 108;
+    pub const VT_OBSERVER_VZ_M_PER_S: ::flatbuffers::VOffsetT = 110;
+    pub const VT_IMAGE_URL: ::flatbuffers::VOffsetT = 112;
+    pub const VT_OBSERVER_CENTER_NAME: ::flatbuffers::VOffsetT = 114;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -77,6 +89,12 @@ impl<'a> SDI<'a> {
         args: &'args SDIArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SDI<'bldr>> {
         let mut builder = SDIBuilder::new(_fbb);
+        builder.add_OBSERVER_VZ_M_PER_S(args.OBSERVER_VZ_M_PER_S);
+        builder.add_OBSERVER_VY_M_PER_S(args.OBSERVER_VY_M_PER_S);
+        builder.add_OBSERVER_VX_M_PER_S(args.OBSERVER_VX_M_PER_S);
+        builder.add_OBSERVER_Z_M(args.OBSERVER_Z_M);
+        builder.add_OBSERVER_Y_M(args.OBSERVER_Y_M);
+        builder.add_OBSERVER_X_M(args.OBSERVER_X_M);
         builder.add_QUALITY(args.QUALITY);
         builder.add_HGLT_OBS_DEG(args.HGLT_OBS_DEG);
         builder.add_HGLN_OBS_DEG(args.HGLN_OBS_DEG);
@@ -96,6 +114,12 @@ impl<'a> SDI<'a> {
         builder.add_EXPOSURE_S(args.EXPOSURE_S);
         builder.add_CADENCE_S(args.CADENCE_S);
         builder.add_WAVELENGTH_NM(args.WAVELENGTH_NM);
+        if let Some(x) = args.OBSERVER_CENTER_NAME { builder.add_OBSERVER_CENTER_NAME(x); }
+        if let Some(x) = args.IMAGE_URL { builder.add_IMAGE_URL(x); }
+        if let Some(x) = args.OBSERVER_REF_FRAME { builder.add_OBSERVER_REF_FRAME(x); }
+        if let Some(x) = args.POLAR { builder.add_POLAR(x); }
+        if let Some(x) = args.FILTER { builder.add_FILTER(x); }
+        if let Some(x) = args.DETECTOR { builder.add_DETECTOR(x); }
         if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
         if let Some(x) = args.SOURCE_DIGEST { builder.add_SOURCE_DIGEST(x); }
         if let Some(x) = args.SOURCE_CID { builder.add_SOURCE_CID(x); }
@@ -215,6 +239,30 @@ impl<'a> SDI<'a> {
         let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DETECTOR = self.DETECTOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FILTER = self.FILTER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POLAR = self.POLAR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_REF_FRAME = self.OBSERVER_REF_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_X_M = self.OBSERVER_X_M();
+        let OBSERVER_Y_M = self.OBSERVER_Y_M();
+        let OBSERVER_Z_M = self.OBSERVER_Z_M();
+        let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S();
+        let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S();
+        let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S();
+        let IMAGE_URL = self.IMAGE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_CENTER_NAME = self.OBSERVER_CENTER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SDIT {
             OBSERVATORY,
             INSTRUMENT,
@@ -260,6 +308,18 @@ impl<'a> SDI<'a> {
             SOURCE_CID,
             SOURCE_DIGEST,
             RETRIEVED_AT,
+            DETECTOR,
+            FILTER,
+            POLAR,
+            OBSERVER_REF_FRAME,
+            OBSERVER_X_M,
+            OBSERVER_Y_M,
+            OBSERVER_Z_M,
+            OBSERVER_VX_M_PER_S,
+            OBSERVER_VY_M_PER_S,
+            OBSERVER_VZ_M_PER_S,
+            IMAGE_URL,
+            OBSERVER_CENTER_NAME,
         }
     }
 
@@ -659,6 +719,117 @@ impl<'a> SDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_RETRIEVED_AT, None)}
     }
+
+    /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+    #[inline]
+    pub fn DETECTOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_DETECTOR, None)}
+    }
+
+    /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+    #[inline]
+    pub fn FILTER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_FILTER, None)}
+    }
+
+    /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+    #[inline]
+    pub fn POLAR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_POLAR, None)}
+    }
+
+    /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+    #[inline]
+    pub fn OBSERVER_REF_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_OBSERVER_REF_FRAME, None)}
+    }
+
+    /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    #[inline]
+    pub fn OBSERVER_X_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_X_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_Y_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_Y_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_Z_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_Z_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VX_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_VX_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VY_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_VY_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VZ_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SDI::VT_OBSERVER_VZ_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+    /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+    #[inline]
+    pub fn IMAGE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_IMAGE_URL, None)}
+    }
+
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+    /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+    #[inline]
+    pub fn OBSERVER_CENTER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SDI::VT_OBSERVER_CENTER_NAME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SDI<'_> {
@@ -711,6 +882,18 @@ impl ::flatbuffers::Verifiable for SDI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CID", Self::VT_SOURCE_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_DIGEST", Self::VT_SOURCE_DIGEST, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DETECTOR", Self::VT_DETECTOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILTER", Self::VT_FILTER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("POLAR", Self::VT_POLAR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER_REF_FRAME", Self::VT_OBSERVER_REF_FRAME, false)?
+            .visit_field::<f64>("OBSERVER_X_M", Self::VT_OBSERVER_X_M, false)?
+            .visit_field::<f64>("OBSERVER_Y_M", Self::VT_OBSERVER_Y_M, false)?
+            .visit_field::<f64>("OBSERVER_Z_M", Self::VT_OBSERVER_Z_M, false)?
+            .visit_field::<f64>("OBSERVER_VX_M_PER_S", Self::VT_OBSERVER_VX_M_PER_S, false)?
+            .visit_field::<f64>("OBSERVER_VY_M_PER_S", Self::VT_OBSERVER_VY_M_PER_S, false)?
+            .visit_field::<f64>("OBSERVER_VZ_M_PER_S", Self::VT_OBSERVER_VZ_M_PER_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGE_URL", Self::VT_IMAGE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER_CENTER_NAME", Self::VT_OBSERVER_CENTER_NAME, false)?
             .finish();
         Ok(())
     }
@@ -761,6 +944,18 @@ pub struct SDIArgs<'a> {
     pub SOURCE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE_DIGEST: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DETECTOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FILTER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POLAR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_REF_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_X_M: f64,
+    pub OBSERVER_Y_M: f64,
+    pub OBSERVER_Z_M: f64,
+    pub OBSERVER_VX_M_PER_S: f64,
+    pub OBSERVER_VY_M_PER_S: f64,
+    pub OBSERVER_VZ_M_PER_S: f64,
+    pub IMAGE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_CENTER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SDIArgs<'a> {
@@ -811,6 +1006,18 @@ impl<'a> Default for SDIArgs<'a> {
             SOURCE_CID: None,
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
+            DETECTOR: None,
+            FILTER: None,
+            POLAR: None,
+            OBSERVER_REF_FRAME: None,
+            OBSERVER_X_M: f64::NAN,
+            OBSERVER_Y_M: f64::NAN,
+            OBSERVER_Z_M: f64::NAN,
+            OBSERVER_VX_M_PER_S: f64::NAN,
+            OBSERVER_VY_M_PER_S: f64::NAN,
+            OBSERVER_VZ_M_PER_S: f64::NAN,
+            IMAGE_URL: None,
+            OBSERVER_CENTER_NAME: None,
         }
     }
 }
@@ -1042,6 +1249,66 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DETECTOR(&mut self, DETECTOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_DETECTOR, DETECTOR);
+    }
+
+    #[inline]
+    pub fn add_FILTER(&mut self, FILTER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_FILTER, FILTER);
+    }
+
+    #[inline]
+    pub fn add_POLAR(&mut self, POLAR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_POLAR, POLAR);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_REF_FRAME(&mut self, OBSERVER_REF_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_OBSERVER_REF_FRAME, OBSERVER_REF_FRAME);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_X_M(&mut self, OBSERVER_X_M: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_X_M, OBSERVER_X_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_Y_M(&mut self, OBSERVER_Y_M: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_Y_M, OBSERVER_Y_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_Z_M(&mut self, OBSERVER_Z_M: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_Z_M, OBSERVER_Z_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VX_M_PER_S(&mut self, OBSERVER_VX_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_VX_M_PER_S, OBSERVER_VX_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VY_M_PER_S(&mut self, OBSERVER_VY_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_VY_M_PER_S, OBSERVER_VY_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VZ_M_PER_S(&mut self, OBSERVER_VZ_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(SDI::VT_OBSERVER_VZ_M_PER_S, OBSERVER_VZ_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IMAGE_URL(&mut self, IMAGE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_IMAGE_URL, IMAGE_URL);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_CENTER_NAME(&mut self, OBSERVER_CENTER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SDI::VT_OBSERVER_CENTER_NAME, OBSERVER_CENTER_NAME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SDIBuilder {
@@ -1106,6 +1373,18 @@ impl ::core::fmt::Debug for SDI<'_> {
         ds.field("SOURCE_CID", &self.SOURCE_CID());
         ds.field("SOURCE_DIGEST", &self.SOURCE_DIGEST());
         ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.field("DETECTOR", &self.DETECTOR());
+        ds.field("FILTER", &self.FILTER());
+        ds.field("POLAR", &self.POLAR());
+        ds.field("OBSERVER_REF_FRAME", &self.OBSERVER_REF_FRAME());
+        ds.field("OBSERVER_X_M", &self.OBSERVER_X_M());
+        ds.field("OBSERVER_Y_M", &self.OBSERVER_Y_M());
+        ds.field("OBSERVER_Z_M", &self.OBSERVER_Z_M());
+        ds.field("OBSERVER_VX_M_PER_S", &self.OBSERVER_VX_M_PER_S());
+        ds.field("OBSERVER_VY_M_PER_S", &self.OBSERVER_VY_M_PER_S());
+        ds.field("OBSERVER_VZ_M_PER_S", &self.OBSERVER_VZ_M_PER_S());
+        ds.field("IMAGE_URL", &self.IMAGE_URL());
+        ds.field("OBSERVER_CENTER_NAME", &self.OBSERVER_CENTER_NAME());
         ds.finish()
     }
 }
@@ -1157,6 +1436,18 @@ pub struct SDIT {
     pub SOURCE_CID: Option<alloc::string::String>,
     pub SOURCE_DIGEST: Option<alloc::string::String>,
     pub RETRIEVED_AT: Option<alloc::string::String>,
+    pub DETECTOR: Option<alloc::string::String>,
+    pub FILTER: Option<alloc::string::String>,
+    pub POLAR: Option<alloc::string::String>,
+    pub OBSERVER_REF_FRAME: Option<alloc::string::String>,
+    pub OBSERVER_X_M: f64,
+    pub OBSERVER_Y_M: f64,
+    pub OBSERVER_Z_M: f64,
+    pub OBSERVER_VX_M_PER_S: f64,
+    pub OBSERVER_VY_M_PER_S: f64,
+    pub OBSERVER_VZ_M_PER_S: f64,
+    pub IMAGE_URL: Option<alloc::string::String>,
+    pub OBSERVER_CENTER_NAME: Option<alloc::string::String>,
 }
 
 impl Default for SDIT {
@@ -1206,6 +1497,18 @@ impl Default for SDIT {
             SOURCE_CID: None,
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
+            DETECTOR: None,
+            FILTER: None,
+            POLAR: None,
+            OBSERVER_REF_FRAME: None,
+            OBSERVER_X_M: f64::NAN,
+            OBSERVER_Y_M: f64::NAN,
+            OBSERVER_Z_M: f64::NAN,
+            OBSERVER_VX_M_PER_S: f64::NAN,
+            OBSERVER_VY_M_PER_S: f64::NAN,
+            OBSERVER_VZ_M_PER_S: f64::NAN,
+            IMAGE_URL: None,
+            OBSERVER_CENTER_NAME: None,
         }
     }
 }
@@ -1305,6 +1608,30 @@ impl SDIT {
         let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DETECTOR = self.DETECTOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FILTER = self.FILTER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POLAR = self.POLAR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_REF_FRAME = self.OBSERVER_REF_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_X_M = self.OBSERVER_X_M;
+        let OBSERVER_Y_M = self.OBSERVER_Y_M;
+        let OBSERVER_Z_M = self.OBSERVER_Z_M;
+        let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S;
+        let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S;
+        let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S;
+        let IMAGE_URL = self.IMAGE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_CENTER_NAME = self.OBSERVER_CENTER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SDI::create(_fbb, &SDIArgs{
             OBSERVATORY,
             INSTRUMENT,
@@ -1350,6 +1677,18 @@ impl SDIT {
             SOURCE_CID,
             SOURCE_DIGEST,
             RETRIEVED_AT,
+            DETECTOR,
+            FILTER,
+            POLAR,
+            OBSERVER_REF_FRAME,
+            OBSERVER_X_M,
+            OBSERVER_Y_M,
+            OBSERVER_Z_M,
+            OBSERVER_VX_M_PER_S,
+            OBSERVER_VY_M_PER_S,
+            OBSERVER_VZ_M_PER_S,
+            IMAGE_URL,
+            OBSERVER_CENTER_NAME,
         })
     }
 }

@@ -500,10 +500,56 @@ class EOO {
   ///  Association: true when the assignment was ambiguous.
   bool get CORR_AMBIGUOUS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 280, false);
   bool get corrAmbiguous => CORR_AMBIGUOUS;
+  ///  Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+  ///  with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+  double get PIXEL_X => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 282, double.nan);
+  double get pixelX => PIXEL_X;
+  ///  Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+  double get PIXEL_Y => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 284, double.nan);
+  double get pixelY => PIXEL_Y;
+  ///  One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+  double get PIXEL_UNC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 286, double.nan);
+  double get pixelUnc => PIXEL_UNC;
+  ///  The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+  String? get SOURCE_IMAGE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 288);
+  String? get sourceImageId => SOURCE_IMAGE_ID;
+  ///  Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+  double get DEFOCUS_DIAMETER_PIXELS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 290, double.nan);
+  double get defocusDiameterPixels => DEFOCUS_DIAMETER_PIXELS;
+  ///  Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+  double get FLUX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 292, double.nan);
+  ///  Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+  String? get FLUX_UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 294);
+  String? get fluxUnits => FLUX_UNITS;
+  ///  Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+  String? get OBSERVER_CENTER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 296);
+  String? get observerCenterName => OBSERVER_CENTER_NAME;
+  ///  Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+  String? get OBSERVER_REF_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 298);
+  String? get observerRefFrame => OBSERVER_REF_FRAME;
+  ///  Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+  ///  NaN: not stated, never zero.
+  double get OBSERVER_X_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 300, double.nan);
+  double get observerXM => OBSERVER_X_M;
+  ///  Observer position Y component in meters at OB_TIME. NaN: not stated.
+  double get OBSERVER_Y_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 302, double.nan);
+  double get observerYM => OBSERVER_Y_M;
+  ///  Observer position Z component in meters at OB_TIME. NaN: not stated.
+  double get OBSERVER_Z_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 304, double.nan);
+  double get observerZM => OBSERVER_Z_M;
+  ///  Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+  double get OBSERVER_VX_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 306, double.nan);
+  double get observerVxMPerS => OBSERVER_VX_M_PER_S;
+  ///  Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+  double get OBSERVER_VY_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 308, double.nan);
+  double get observerVyMPerS => OBSERVER_VY_M_PER_S;
+  ///  Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+  double get OBSERVER_VZ_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 310, double.nan);
+  double get observerVzMPerS => OBSERVER_VZ_M_PER_S;
 
   @override
   String toString() {
-    return 'EOO{ID: ${ID}, CLASSIFICATION: ${CLASSIFICATION}, obTime: ${obTime}, corrQuality: ${corrQuality}, idOnOrbit: ${idOnOrbit}, sensorId: ${sensorId}, collectMethod: ${collectMethod}, noradCatId: ${noradCatId}, taskId: ${taskId}, transactionId: ${transactionId}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, obPosition: ${obPosition}, origObjectId: ${origObjectId}, origSensorId: ${origSensorId}, UCT: ${UCT}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, RA: ${RA}, raRate: ${raRate}, raUnc: ${raUnc}, raBias: ${raBias}, DECLINATION: ${DECLINATION}, declinationRate: ${declinationRate}, declinationUnc: ${declinationUnc}, declinationBias: ${declinationBias}, LOSX: ${LOSX}, LOSY: ${LOSY}, LOSZ: ${LOSZ}, losUnc: ${losUnc}, LOSXVEL: ${LOSXVEL}, LOSYVEL: ${LOSYVEL}, LOSZVEL: ${LOSZVEL}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, fovCount: ${fovCount}, fovCountUcts: ${fovCountUcts}, expDuration: ${expDuration}, ZEROPTD: ${ZEROPTD}, netObjSig: ${netObjSig}, netObjSigUnc: ${netObjSigUnc}, MAG: ${MAG}, magUnc: ${magUnc}, magNormRange: ${magNormRange}, GEOLAT: ${GEOLAT}, GEOLON: ${GEOLON}, GEOALT: ${GEOALT}, GEORANGE: ${GEORANGE}, skyBkgrnd: ${skyBkgrnd}, primaryExtinction: ${primaryExtinction}, primaryExtinctionUnc: ${primaryExtinctionUnc}, solarPhaseAngle: ${solarPhaseAngle}, solarEqPhaseAngle: ${solarEqPhaseAngle}, solarDecAngle: ${solarDecAngle}, shutterDelay: ${shutterDelay}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, INTENSITY: ${INTENSITY}, bgIntensity: ${bgIntensity}, DESCRIPTOR: ${DESCRIPTOR}, SOURCE: ${SOURCE}, ORIGIN: ${ORIGIN}, dataMode: ${dataMode}, createdAt: ${createdAt}, createdBy: ${createdBy}, referenceFrame: ${referenceFrame}, senReferenceFrame: ${senReferenceFrame}, UMBRA: ${UMBRA}, PENUMBRA: ${PENUMBRA}, origNetwork: ${origNetwork}, sourceDl: ${sourceDl}, TYPE: ${TYPE}, azimuthMeasured: ${azimuthMeasured}, elevationMeasured: ${elevationMeasured}, rangeMeasured: ${rangeMeasured}, rangerateMeasured: ${rangerateMeasured}, raMeasured: ${raMeasured}, declinationMeasured: ${declinationMeasured}, NIIRS: ${NIIRS}, metersPerPixel: ${metersPerPixel}, imageSnr: ${imageSnr}, imageBitDepth: ${imageBitDepth}, imageWidth: ${imageWidth}, imageHeight: ${imageHeight}, imageCompression: ${imageCompression}, imageCompressionRatio: ${imageCompressionRatio}, processedImageUri: ${processedImageUri}, imageAutoEnhanced: ${imageAutoEnhanced}, multiFrameStacked: ${multiFrameStacked}, syntheticTrackingUsed: ${syntheticTrackingUsed}, imageSharpness: ${imageSharpness}, imageNoiseStddev: ${imageNoiseStddev}, imageContrast: ${imageContrast}, imageDynamicRange: ${imageDynamicRange}, imageEntropy: ${imageEntropy}, backgroundUniformity: ${backgroundUniformity}, backgroundMeanLevel: ${backgroundMeanLevel}, saturatedPixelPercent: ${saturatedPixelPercent}, deadPixelPercent: ${deadPixelPercent}, psfFwhm: ${psfFwhm}, cloudCoverPercent: ${cloudCoverPercent}, cloudDetectionConfidence: ${cloudDetectionConfidence}, hazePercent: ${hazePercent}, aerosolOpticalThickness: ${aerosolOpticalThickness}, waterVaporContent: ${waterVaporContent}, sunElevation: ${sunElevation}, sunAzimuth: ${sunAzimuth}, viewZenithAngle: ${viewZenithAngle}, viewAzimuthAngle: ${viewAzimuthAngle}, offNadirAngle: ${offNadirAngle}, swathWidthKm: ${swathWidthKm}, meanTerrainElevation: ${meanTerrainElevation}, terrainElevationStddev: ${terrainElevationStddev}, shadowCoverPercent: ${shadowCoverPercent}, sunglintPresent: ${sunglintPresent}, sunglintPercent: ${sunglintPercent}, snowIceCoverPercent: ${snowIceCoverPercent}, validDataAreaKm2: ${validDataAreaKm2}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}}';
+    return 'EOO{ID: ${ID}, CLASSIFICATION: ${CLASSIFICATION}, obTime: ${obTime}, corrQuality: ${corrQuality}, idOnOrbit: ${idOnOrbit}, sensorId: ${sensorId}, collectMethod: ${collectMethod}, noradCatId: ${noradCatId}, taskId: ${taskId}, transactionId: ${transactionId}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, obPosition: ${obPosition}, origObjectId: ${origObjectId}, origSensorId: ${origSensorId}, UCT: ${UCT}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, RA: ${RA}, raRate: ${raRate}, raUnc: ${raUnc}, raBias: ${raBias}, DECLINATION: ${DECLINATION}, declinationRate: ${declinationRate}, declinationUnc: ${declinationUnc}, declinationBias: ${declinationBias}, LOSX: ${LOSX}, LOSY: ${LOSY}, LOSZ: ${LOSZ}, losUnc: ${losUnc}, LOSXVEL: ${LOSXVEL}, LOSYVEL: ${LOSYVEL}, LOSZVEL: ${LOSZVEL}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, fovCount: ${fovCount}, fovCountUcts: ${fovCountUcts}, expDuration: ${expDuration}, ZEROPTD: ${ZEROPTD}, netObjSig: ${netObjSig}, netObjSigUnc: ${netObjSigUnc}, MAG: ${MAG}, magUnc: ${magUnc}, magNormRange: ${magNormRange}, GEOLAT: ${GEOLAT}, GEOLON: ${GEOLON}, GEOALT: ${GEOALT}, GEORANGE: ${GEORANGE}, skyBkgrnd: ${skyBkgrnd}, primaryExtinction: ${primaryExtinction}, primaryExtinctionUnc: ${primaryExtinctionUnc}, solarPhaseAngle: ${solarPhaseAngle}, solarEqPhaseAngle: ${solarEqPhaseAngle}, solarDecAngle: ${solarDecAngle}, shutterDelay: ${shutterDelay}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, INTENSITY: ${INTENSITY}, bgIntensity: ${bgIntensity}, DESCRIPTOR: ${DESCRIPTOR}, SOURCE: ${SOURCE}, ORIGIN: ${ORIGIN}, dataMode: ${dataMode}, createdAt: ${createdAt}, createdBy: ${createdBy}, referenceFrame: ${referenceFrame}, senReferenceFrame: ${senReferenceFrame}, UMBRA: ${UMBRA}, PENUMBRA: ${PENUMBRA}, origNetwork: ${origNetwork}, sourceDl: ${sourceDl}, TYPE: ${TYPE}, azimuthMeasured: ${azimuthMeasured}, elevationMeasured: ${elevationMeasured}, rangeMeasured: ${rangeMeasured}, rangerateMeasured: ${rangerateMeasured}, raMeasured: ${raMeasured}, declinationMeasured: ${declinationMeasured}, NIIRS: ${NIIRS}, metersPerPixel: ${metersPerPixel}, imageSnr: ${imageSnr}, imageBitDepth: ${imageBitDepth}, imageWidth: ${imageWidth}, imageHeight: ${imageHeight}, imageCompression: ${imageCompression}, imageCompressionRatio: ${imageCompressionRatio}, processedImageUri: ${processedImageUri}, imageAutoEnhanced: ${imageAutoEnhanced}, multiFrameStacked: ${multiFrameStacked}, syntheticTrackingUsed: ${syntheticTrackingUsed}, imageSharpness: ${imageSharpness}, imageNoiseStddev: ${imageNoiseStddev}, imageContrast: ${imageContrast}, imageDynamicRange: ${imageDynamicRange}, imageEntropy: ${imageEntropy}, backgroundUniformity: ${backgroundUniformity}, backgroundMeanLevel: ${backgroundMeanLevel}, saturatedPixelPercent: ${saturatedPixelPercent}, deadPixelPercent: ${deadPixelPercent}, psfFwhm: ${psfFwhm}, cloudCoverPercent: ${cloudCoverPercent}, cloudDetectionConfidence: ${cloudDetectionConfidence}, hazePercent: ${hazePercent}, aerosolOpticalThickness: ${aerosolOpticalThickness}, waterVaporContent: ${waterVaporContent}, sunElevation: ${sunElevation}, sunAzimuth: ${sunAzimuth}, viewZenithAngle: ${viewZenithAngle}, viewAzimuthAngle: ${viewAzimuthAngle}, offNadirAngle: ${offNadirAngle}, swathWidthKm: ${swathWidthKm}, meanTerrainElevation: ${meanTerrainElevation}, terrainElevationStddev: ${terrainElevationStddev}, shadowCoverPercent: ${shadowCoverPercent}, sunglintPresent: ${sunglintPresent}, sunglintPercent: ${sunglintPercent}, snowIceCoverPercent: ${snowIceCoverPercent}, validDataAreaKm2: ${validDataAreaKm2}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, pixelX: ${pixelX}, pixelY: ${pixelY}, pixelUnc: ${pixelUnc}, sourceImageId: ${sourceImageId}, defocusDiameterPixels: ${defocusDiameterPixels}, FLUX: ${FLUX}, fluxUnits: ${fluxUnits}, observerCenterName: ${observerCenterName}, observerRefFrame: ${observerRefFrame}, observerXM: ${observerXM}, observerYM: ${observerYM}, observerZM: ${observerZM}, observerVxMPerS: ${observerVxMPerS}, observerVyMPerS: ${observerVyMPerS}, observerVzMPerS: ${observerVzMPerS}}';
   }
 }
 
@@ -521,7 +567,7 @@ class EOOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(139);
+    fbBuilder.startTable(154);
   }
 
   int addIdOffset(int? offset) {
@@ -1080,6 +1126,66 @@ class EOOBuilder {
     fbBuilder.addBool(138, CORR_AMBIGUOUS);
     return fbBuilder.offset;
   }
+  int addPixelX(double? PIXEL_X) {
+    fbBuilder.addFloat64(139, PIXEL_X);
+    return fbBuilder.offset;
+  }
+  int addPixelY(double? PIXEL_Y) {
+    fbBuilder.addFloat64(140, PIXEL_Y);
+    return fbBuilder.offset;
+  }
+  int addPixelUnc(double? PIXEL_UNC) {
+    fbBuilder.addFloat64(141, PIXEL_UNC);
+    return fbBuilder.offset;
+  }
+  int addSourceImageIdOffset(int? offset) {
+    fbBuilder.addOffset(142, offset);
+    return fbBuilder.offset;
+  }
+  int addDefocusDiameterPixels(double? DEFOCUS_DIAMETER_PIXELS) {
+    fbBuilder.addFloat64(143, DEFOCUS_DIAMETER_PIXELS);
+    return fbBuilder.offset;
+  }
+  int addFlux(double? FLUX) {
+    fbBuilder.addFloat64(144, FLUX);
+    return fbBuilder.offset;
+  }
+  int addFluxUnitsOffset(int? offset) {
+    fbBuilder.addOffset(145, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverCenterNameOffset(int? offset) {
+    fbBuilder.addOffset(146, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverRefFrameOffset(int? offset) {
+    fbBuilder.addOffset(147, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverXM(double? OBSERVER_X_M) {
+    fbBuilder.addFloat64(148, OBSERVER_X_M);
+    return fbBuilder.offset;
+  }
+  int addObserverYM(double? OBSERVER_Y_M) {
+    fbBuilder.addFloat64(149, OBSERVER_Y_M);
+    return fbBuilder.offset;
+  }
+  int addObserverZM(double? OBSERVER_Z_M) {
+    fbBuilder.addFloat64(150, OBSERVER_Z_M);
+    return fbBuilder.offset;
+  }
+  int addObserverVxMPerS(double? OBSERVER_VX_M_PER_S) {
+    fbBuilder.addFloat64(151, OBSERVER_VX_M_PER_S);
+    return fbBuilder.offset;
+  }
+  int addObserverVyMPerS(double? OBSERVER_VY_M_PER_S) {
+    fbBuilder.addFloat64(152, OBSERVER_VY_M_PER_S);
+    return fbBuilder.offset;
+  }
+  int addObserverVzMPerS(double? OBSERVER_VZ_M_PER_S) {
+    fbBuilder.addFloat64(153, OBSERVER_VZ_M_PER_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1226,6 +1332,21 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
   final double? _CORR_GATE;
   final double? _CORR_P_VALUE;
   final bool? _CORR_AMBIGUOUS;
+  final double? _PIXEL_X;
+  final double? _PIXEL_Y;
+  final double? _PIXEL_UNC;
+  final String? _SOURCE_IMAGE_ID;
+  final double? _DEFOCUS_DIAMETER_PIXELS;
+  final double? _FLUX;
+  final String? _FLUX_UNITS;
+  final String? _OBSERVER_CENTER_NAME;
+  final String? _OBSERVER_REF_FRAME;
+  final double? _OBSERVER_X_M;
+  final double? _OBSERVER_Y_M;
+  final double? _OBSERVER_Z_M;
+  final double? _OBSERVER_VX_M_PER_S;
+  final double? _OBSERVER_VY_M_PER_S;
+  final double? _OBSERVER_VZ_M_PER_S;
 
   EOOObjectBuilder({
     String? ID,
@@ -1472,6 +1593,35 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
     double? corrPValue,
     bool? CORR_AMBIGUOUS,
     bool? corrAmbiguous,
+    double? PIXEL_X,
+    double? pixelX,
+    double? PIXEL_Y,
+    double? pixelY,
+    double? PIXEL_UNC,
+    double? pixelUnc,
+    String? SOURCE_IMAGE_ID,
+    String? sourceImageId,
+    double? DEFOCUS_DIAMETER_PIXELS,
+    double? defocusDiameterPixels,
+    double? FLUX,
+    String? FLUX_UNITS,
+    String? fluxUnits,
+    String? OBSERVER_CENTER_NAME,
+    String? observerCenterName,
+    String? OBSERVER_REF_FRAME,
+    String? observerRefFrame,
+    double? OBSERVER_X_M,
+    double? observerXM,
+    double? OBSERVER_Y_M,
+    double? observerYM,
+    double? OBSERVER_Z_M,
+    double? observerZM,
+    double? OBSERVER_VX_M_PER_S,
+    double? observerVxMPerS,
+    double? OBSERVER_VY_M_PER_S,
+    double? observerVyMPerS,
+    double? OBSERVER_VZ_M_PER_S,
+    double? observerVzMPerS,
   })
       : _ID = ID,
         _CLASSIFICATION = CLASSIFICATION,
@@ -1611,7 +1761,22 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
         _CORR_DOF = corrDof ?? CORR_DOF,
         _CORR_GATE = corrGate ?? CORR_GATE,
         _CORR_P_VALUE = corrPValue ?? CORR_P_VALUE,
-        _CORR_AMBIGUOUS = corrAmbiguous ?? CORR_AMBIGUOUS;
+        _CORR_AMBIGUOUS = corrAmbiguous ?? CORR_AMBIGUOUS,
+        _PIXEL_X = pixelX ?? PIXEL_X,
+        _PIXEL_Y = pixelY ?? PIXEL_Y,
+        _PIXEL_UNC = pixelUnc ?? PIXEL_UNC,
+        _SOURCE_IMAGE_ID = sourceImageId ?? SOURCE_IMAGE_ID,
+        _DEFOCUS_DIAMETER_PIXELS = defocusDiameterPixels ?? DEFOCUS_DIAMETER_PIXELS,
+        _FLUX = FLUX,
+        _FLUX_UNITS = fluxUnits ?? FLUX_UNITS,
+        _OBSERVER_CENTER_NAME = observerCenterName ?? OBSERVER_CENTER_NAME,
+        _OBSERVER_REF_FRAME = observerRefFrame ?? OBSERVER_REF_FRAME,
+        _OBSERVER_X_M = observerXM ?? OBSERVER_X_M,
+        _OBSERVER_Y_M = observerYM ?? OBSERVER_Y_M,
+        _OBSERVER_Z_M = observerZM ?? OBSERVER_Z_M,
+        _OBSERVER_VX_M_PER_S = observerVxMPerS ?? OBSERVER_VX_M_PER_S,
+        _OBSERVER_VY_M_PER_S = observerVyMPerS ?? OBSERVER_VY_M_PER_S,
+        _OBSERVER_VZ_M_PER_S = observerVzMPerS ?? OBSERVER_VZ_M_PER_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1658,7 +1823,15 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_IMAGE_COMPRESSION!);
     final int? PROCESSED_IMAGE_URIOffset = _PROCESSED_IMAGE_URI == null ? null
         : fbBuilder.writeString(_PROCESSED_IMAGE_URI!);
-    fbBuilder.startTable(139);
+    final int? SOURCE_IMAGE_IDOffset = _SOURCE_IMAGE_ID == null ? null
+        : fbBuilder.writeString(_SOURCE_IMAGE_ID!);
+    final int? FLUX_UNITSOffset = _FLUX_UNITS == null ? null
+        : fbBuilder.writeString(_FLUX_UNITS!);
+    final int? OBSERVER_CENTER_NAMEOffset = _OBSERVER_CENTER_NAME == null ? null
+        : fbBuilder.writeString(_OBSERVER_CENTER_NAME!);
+    final int? OBSERVER_REF_FRAMEOffset = _OBSERVER_REF_FRAME == null ? null
+        : fbBuilder.writeString(_OBSERVER_REF_FRAME!);
+    fbBuilder.startTable(154);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, CLASSIFICATIONOffset);
     fbBuilder.addOffset(2, OB_TIMEOffset);
@@ -1798,6 +1971,21 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(136, _CORR_GATE);
     fbBuilder.addFloat64(137, _CORR_P_VALUE);
     fbBuilder.addBool(138, _CORR_AMBIGUOUS);
+    fbBuilder.addFloat64(139, _PIXEL_X);
+    fbBuilder.addFloat64(140, _PIXEL_Y);
+    fbBuilder.addFloat64(141, _PIXEL_UNC);
+    fbBuilder.addOffset(142, SOURCE_IMAGE_IDOffset);
+    fbBuilder.addFloat64(143, _DEFOCUS_DIAMETER_PIXELS);
+    fbBuilder.addFloat64(144, _FLUX);
+    fbBuilder.addOffset(145, FLUX_UNITSOffset);
+    fbBuilder.addOffset(146, OBSERVER_CENTER_NAMEOffset);
+    fbBuilder.addOffset(147, OBSERVER_REF_FRAMEOffset);
+    fbBuilder.addFloat64(148, _OBSERVER_X_M);
+    fbBuilder.addFloat64(149, _OBSERVER_Y_M);
+    fbBuilder.addFloat64(150, _OBSERVER_Z_M);
+    fbBuilder.addFloat64(151, _OBSERVER_VX_M_PER_S);
+    fbBuilder.addFloat64(152, _OBSERVER_VY_M_PER_S);
+    fbBuilder.addFloat64(153, _OBSERVER_VZ_M_PER_S);
     return fbBuilder.endTable();
   }
 

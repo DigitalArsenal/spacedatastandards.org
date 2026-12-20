@@ -607,6 +607,72 @@ export declare class EOO implements flatbuffers.IUnpackableObject<EOOT> {
      * Association: true when the assignment was ambiguous.
      */
     CORR_AMBIGUOUS(): boolean;
+    /**
+     * Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+     * with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+     */
+    PIXEL_X(): number;
+    /**
+     * Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+     */
+    PIXEL_Y(): number;
+    /**
+     * One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+     */
+    PIXEL_UNC(): number;
+    /**
+     * The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+     */
+    SOURCE_IMAGE_ID(): string | null;
+    SOURCE_IMAGE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+     */
+    DEFOCUS_DIAMETER_PIXELS(): number;
+    /**
+     * Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+     */
+    FLUX(): number;
+    /**
+     * Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+     */
+    FLUX_UNITS(): string | null;
+    FLUX_UNITS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+     */
+    OBSERVER_CENTER_NAME(): string | null;
+    OBSERVER_CENTER_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+     */
+    OBSERVER_REF_FRAME(): string | null;
+    OBSERVER_REF_FRAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+     * NaN: not stated, never zero.
+     */
+    OBSERVER_X_M(): number;
+    /**
+     * Observer position Y component in meters at OB_TIME. NaN: not stated.
+     */
+    OBSERVER_Y_M(): number;
+    /**
+     * Observer position Z component in meters at OB_TIME. NaN: not stated.
+     */
+    OBSERVER_Z_M(): number;
+    /**
+     * Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+     */
+    OBSERVER_VX_M_PER_S(): number;
+    /**
+     * Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+     */
+    OBSERVER_VY_M_PER_S(): number;
+    /**
+     * Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+     */
+    OBSERVER_VZ_M_PER_S(): number;
     static startEOO(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addClassification(builder: flatbuffers.Builder, CLASSIFICATIONOffset: flatbuffers.Offset): void;
@@ -747,6 +813,21 @@ export declare class EOO implements flatbuffers.IUnpackableObject<EOOT> {
     static addCorrGate(builder: flatbuffers.Builder, CORR_GATE: number): void;
     static addCorrPValue(builder: flatbuffers.Builder, CORR_P_VALUE: number): void;
     static addCorrAmbiguous(builder: flatbuffers.Builder, CORR_AMBIGUOUS: boolean): void;
+    static addPixelX(builder: flatbuffers.Builder, PIXEL_X: number): void;
+    static addPixelY(builder: flatbuffers.Builder, PIXEL_Y: number): void;
+    static addPixelUnc(builder: flatbuffers.Builder, PIXEL_UNC: number): void;
+    static addSourceImageId(builder: flatbuffers.Builder, SOURCE_IMAGE_IDOffset: flatbuffers.Offset): void;
+    static addDefocusDiameterPixels(builder: flatbuffers.Builder, DEFOCUS_DIAMETER_PIXELS: number): void;
+    static addFlux(builder: flatbuffers.Builder, FLUX: number): void;
+    static addFluxUnits(builder: flatbuffers.Builder, FLUX_UNITSOffset: flatbuffers.Offset): void;
+    static addObserverCenterName(builder: flatbuffers.Builder, OBSERVER_CENTER_NAMEOffset: flatbuffers.Offset): void;
+    static addObserverRefFrame(builder: flatbuffers.Builder, OBSERVER_REF_FRAMEOffset: flatbuffers.Offset): void;
+    static addObserverXM(builder: flatbuffers.Builder, OBSERVER_X_M: number): void;
+    static addObserverYM(builder: flatbuffers.Builder, OBSERVER_Y_M: number): void;
+    static addObserverZM(builder: flatbuffers.Builder, OBSERVER_Z_M: number): void;
+    static addObserverVxMPerS(builder: flatbuffers.Builder, OBSERVER_VX_M_PER_S: number): void;
+    static addObserverVyMPerS(builder: flatbuffers.Builder, OBSERVER_VY_M_PER_S: number): void;
+    static addObserverVzMPerS(builder: flatbuffers.Builder, OBSERVER_VZ_M_PER_S: number): void;
     static endEOO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEOOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEOOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -893,7 +974,22 @@ export declare class EOOT implements flatbuffers.IGeneratedObject {
     CORR_GATE: number;
     CORR_P_VALUE: number;
     CORR_AMBIGUOUS: boolean;
-    constructor(ID?: string | Uint8Array | null, CLASSIFICATION?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, CORR_QUALITY?: number, ID_ON_ORBIT?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, COLLECT_METHOD?: CollectMethod, NORAD_CAT_ID?: number, TASK_ID?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, IMAGE_SET_ID?: string | Uint8Array | null, IMAGE_SET_LENGTH?: number, SEQUENCE_ID?: number, OB_POSITION?: ObservationPosition, ORIG_OBJECT_ID?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, UCT?: boolean, AZIMUTH?: number, AZIMUTH_UNC?: number, AZIMUTH_BIAS?: number, AZIMUTH_RATE?: number, ELEVATION?: number, ELEVATION_UNC?: number, ELEVATION_BIAS?: number, ELEVATION_RATE?: number, RANGE?: number, RANGE_UNC?: number, RANGE_BIAS?: number, RANGE_RATE?: number, RANGE_RATE_UNC?: number, RA?: number, RA_RATE?: number, RA_UNC?: number, RA_BIAS?: number, DECLINATION?: number, DECLINATION_RATE?: number, DECLINATION_UNC?: number, DECLINATION_BIAS?: number, LOSX?: number, LOSY?: number, LOSZ?: number, LOS_UNC?: number, LOSXVEL?: number, LOSYVEL?: number, LOSZVEL?: number, SENLAT?: number, SENLON?: number, SENALT?: number, SENX?: number, SENY?: number, SENZ?: number, FOV_COUNT?: number, FOV_COUNT_UCTS?: number, EXP_DURATION?: number, ZEROPTD?: number, NET_OBJ_SIG?: number, NET_OBJ_SIG_UNC?: number, MAG?: number, MAG_UNC?: number, MAG_NORM_RANGE?: number, GEOLAT?: number, GEOLON?: number, GEOALT?: number, GEORANGE?: number, SKY_BKGRND?: number, PRIMARY_EXTINCTION?: number, PRIMARY_EXTINCTION_UNC?: number, SOLAR_PHASE_ANGLE?: number, SOLAR_EQ_PHASE_ANGLE?: number, SOLAR_DEC_ANGLE?: number, SHUTTER_DELAY?: number, TIMING_BIAS?: number, RAW_FILE_URI?: string | Uint8Array | null, INTENSITY?: number, BG_INTENSITY?: number, DESCRIPTOR?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, ORIGIN?: string | Uint8Array | null, DATA_MODE?: DataMode, CREATED_AT?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, SEN_REFERENCE_FRAME?: RFMT | null, UMBRA?: boolean, PENUMBRA?: boolean, ORIG_NETWORK?: string | Uint8Array | null, SOURCE_DL?: string | Uint8Array | null, TYPE?: DeviceType, AZIMUTH_MEASURED?: boolean, ELEVATION_MEASURED?: boolean, RANGE_MEASURED?: boolean, RANGERATE_MEASURED?: boolean, RA_MEASURED?: boolean, DECLINATION_MEASURED?: boolean, NIIRS?: number, METERS_PER_PIXEL?: number, IMAGE_SNR?: number, IMAGE_BIT_DEPTH?: number, IMAGE_WIDTH?: number, IMAGE_HEIGHT?: number, IMAGE_COMPRESSION?: string | Uint8Array | null, IMAGE_COMPRESSION_RATIO?: number, PROCESSED_IMAGE_URI?: string | Uint8Array | null, IMAGE_AUTO_ENHANCED?: boolean, MULTI_FRAME_STACKED?: boolean, SYNTHETIC_TRACKING_USED?: boolean, IMAGE_SHARPNESS?: number, IMAGE_NOISE_STDDEV?: number, IMAGE_CONTRAST?: number, IMAGE_DYNAMIC_RANGE?: number, IMAGE_ENTROPY?: number, BACKGROUND_UNIFORMITY?: number, BACKGROUND_MEAN_LEVEL?: number, SATURATED_PIXEL_PERCENT?: number, DEAD_PIXEL_PERCENT?: number, PSF_FWHM?: number, CLOUD_COVER_PERCENT?: number, CLOUD_DETECTION_CONFIDENCE?: number, HAZE_PERCENT?: number, AEROSOL_OPTICAL_THICKNESS?: number, WATER_VAPOR_CONTENT?: number, SUN_ELEVATION?: number, SUN_AZIMUTH?: number, VIEW_ZENITH_ANGLE?: number, VIEW_AZIMUTH_ANGLE?: number, OFF_NADIR_ANGLE?: number, SWATH_WIDTH_KM?: number, MEAN_TERRAIN_ELEVATION?: number, TERRAIN_ELEVATION_STDDEV?: number, SHADOW_COVER_PERCENT?: number, SUNGLINT_PRESENT?: boolean, SUNGLINT_PERCENT?: number, SNOW_ICE_COVER_PERCENT?: number, VALID_DATA_AREA_KM2?: number, CORR_MAHALANOBIS_SQ?: number, CORR_DOF?: number, CORR_GATE?: number, CORR_P_VALUE?: number, CORR_AMBIGUOUS?: boolean);
+    PIXEL_X: number;
+    PIXEL_Y: number;
+    PIXEL_UNC: number;
+    SOURCE_IMAGE_ID: string | Uint8Array | null;
+    DEFOCUS_DIAMETER_PIXELS: number;
+    FLUX: number;
+    FLUX_UNITS: string | Uint8Array | null;
+    OBSERVER_CENTER_NAME: string | Uint8Array | null;
+    OBSERVER_REF_FRAME: string | Uint8Array | null;
+    OBSERVER_X_M: number;
+    OBSERVER_Y_M: number;
+    OBSERVER_Z_M: number;
+    OBSERVER_VX_M_PER_S: number;
+    OBSERVER_VY_M_PER_S: number;
+    OBSERVER_VZ_M_PER_S: number;
+    constructor(ID?: string | Uint8Array | null, CLASSIFICATION?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, CORR_QUALITY?: number, ID_ON_ORBIT?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, COLLECT_METHOD?: CollectMethod, NORAD_CAT_ID?: number, TASK_ID?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, IMAGE_SET_ID?: string | Uint8Array | null, IMAGE_SET_LENGTH?: number, SEQUENCE_ID?: number, OB_POSITION?: ObservationPosition, ORIG_OBJECT_ID?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, UCT?: boolean, AZIMUTH?: number, AZIMUTH_UNC?: number, AZIMUTH_BIAS?: number, AZIMUTH_RATE?: number, ELEVATION?: number, ELEVATION_UNC?: number, ELEVATION_BIAS?: number, ELEVATION_RATE?: number, RANGE?: number, RANGE_UNC?: number, RANGE_BIAS?: number, RANGE_RATE?: number, RANGE_RATE_UNC?: number, RA?: number, RA_RATE?: number, RA_UNC?: number, RA_BIAS?: number, DECLINATION?: number, DECLINATION_RATE?: number, DECLINATION_UNC?: number, DECLINATION_BIAS?: number, LOSX?: number, LOSY?: number, LOSZ?: number, LOS_UNC?: number, LOSXVEL?: number, LOSYVEL?: number, LOSZVEL?: number, SENLAT?: number, SENLON?: number, SENALT?: number, SENX?: number, SENY?: number, SENZ?: number, FOV_COUNT?: number, FOV_COUNT_UCTS?: number, EXP_DURATION?: number, ZEROPTD?: number, NET_OBJ_SIG?: number, NET_OBJ_SIG_UNC?: number, MAG?: number, MAG_UNC?: number, MAG_NORM_RANGE?: number, GEOLAT?: number, GEOLON?: number, GEOALT?: number, GEORANGE?: number, SKY_BKGRND?: number, PRIMARY_EXTINCTION?: number, PRIMARY_EXTINCTION_UNC?: number, SOLAR_PHASE_ANGLE?: number, SOLAR_EQ_PHASE_ANGLE?: number, SOLAR_DEC_ANGLE?: number, SHUTTER_DELAY?: number, TIMING_BIAS?: number, RAW_FILE_URI?: string | Uint8Array | null, INTENSITY?: number, BG_INTENSITY?: number, DESCRIPTOR?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, ORIGIN?: string | Uint8Array | null, DATA_MODE?: DataMode, CREATED_AT?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, SEN_REFERENCE_FRAME?: RFMT | null, UMBRA?: boolean, PENUMBRA?: boolean, ORIG_NETWORK?: string | Uint8Array | null, SOURCE_DL?: string | Uint8Array | null, TYPE?: DeviceType, AZIMUTH_MEASURED?: boolean, ELEVATION_MEASURED?: boolean, RANGE_MEASURED?: boolean, RANGERATE_MEASURED?: boolean, RA_MEASURED?: boolean, DECLINATION_MEASURED?: boolean, NIIRS?: number, METERS_PER_PIXEL?: number, IMAGE_SNR?: number, IMAGE_BIT_DEPTH?: number, IMAGE_WIDTH?: number, IMAGE_HEIGHT?: number, IMAGE_COMPRESSION?: string | Uint8Array | null, IMAGE_COMPRESSION_RATIO?: number, PROCESSED_IMAGE_URI?: string | Uint8Array | null, IMAGE_AUTO_ENHANCED?: boolean, MULTI_FRAME_STACKED?: boolean, SYNTHETIC_TRACKING_USED?: boolean, IMAGE_SHARPNESS?: number, IMAGE_NOISE_STDDEV?: number, IMAGE_CONTRAST?: number, IMAGE_DYNAMIC_RANGE?: number, IMAGE_ENTROPY?: number, BACKGROUND_UNIFORMITY?: number, BACKGROUND_MEAN_LEVEL?: number, SATURATED_PIXEL_PERCENT?: number, DEAD_PIXEL_PERCENT?: number, PSF_FWHM?: number, CLOUD_COVER_PERCENT?: number, CLOUD_DETECTION_CONFIDENCE?: number, HAZE_PERCENT?: number, AEROSOL_OPTICAL_THICKNESS?: number, WATER_VAPOR_CONTENT?: number, SUN_ELEVATION?: number, SUN_AZIMUTH?: number, VIEW_ZENITH_ANGLE?: number, VIEW_AZIMUTH_ANGLE?: number, OFF_NADIR_ANGLE?: number, SWATH_WIDTH_KM?: number, MEAN_TERRAIN_ELEVATION?: number, TERRAIN_ELEVATION_STDDEV?: number, SHADOW_COVER_PERCENT?: number, SUNGLINT_PRESENT?: boolean, SUNGLINT_PERCENT?: number, SNOW_ICE_COVER_PERCENT?: number, VALID_DATA_AREA_KM2?: number, CORR_MAHALANOBIS_SQ?: number, CORR_DOF?: number, CORR_GATE?: number, CORR_P_VALUE?: number, CORR_AMBIGUOUS?: boolean, PIXEL_X?: number, PIXEL_Y?: number, PIXEL_UNC?: number, SOURCE_IMAGE_ID?: string | Uint8Array | null, DEFOCUS_DIAMETER_PIXELS?: number, FLUX?: number, FLUX_UNITS?: string | Uint8Array | null, OBSERVER_CENTER_NAME?: string | Uint8Array | null, OBSERVER_REF_FRAME?: string | Uint8Array | null, OBSERVER_X_M?: number, OBSERVER_Y_M?: number, OBSERVER_Z_M?: number, OBSERVER_VX_M_PER_S?: number, OBSERVER_VY_M_PER_S?: number, OBSERVER_VZ_M_PER_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EOO.d.ts.map

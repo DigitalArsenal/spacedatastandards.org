@@ -64,6 +64,18 @@ enum scenarioActionCode:
     scenarioActionCode_CLEAR = 1
     scenarioActionCode_RESET = 2
 
+/// Target console workspace persona when opening a published scenario (#3388).
+/// Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+/// across generated TypeScript, C++, and Swift bindings.
+enum scnPersonaKind:
+    scnPersonaKind_UNSET = 0
+    scnPersonaKind_LEARN = 1
+    scnPersonaKind_LIVE = 2
+    scnPersonaKind_SIM = 3
+    scnPersonaKind_RESEARCH = 4
+    scnPersonaKind_ASTRO = 5
+    scnPersonaKind_DATA = 6
+
 class SCNDisplayStyle
 
 class SCNRicBox
@@ -87,6 +99,10 @@ class SCNPinnedRow
 class SCNBodyDisplay
 
 class SCNSceneSettings
+
+class SCNTourStep
+
+class SCNTrainingVideo
 
 class SCN
 
@@ -1682,6 +1698,171 @@ def SCNSceneSettingsCreateBODIESVector(b_:flatbuffers.builder, v_:[flatbuffers.o
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+class SCNTourStep : flatbuffers.handle
+    /// Stable step identifier within the tour.
+    def STEP_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Short heading displayed in the Educational workspace step card.
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Plain-English narrative text explaining the orbital concept at this step.
+    def NARRATIVE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Optional camera viewpoint keyframe applied when entering this step.
+    def VIEW_STATE() -> VST?:
+        let o = flatbuffers.field_table(buf_, pos_, 10)
+        return if o: VST { buf_, o } else: nil
+    /// Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Optional simulation clock speed multiplier (NaN keeps current rate).
+    def SIM_SPEED() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Reference ids highlighted on the 3D globe during this step.
+    def HIGHLIGHT_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 16) + i * 4)
+    def HIGHLIGHT_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Optional interactive lab objective prompt evaluated against WASM outputs.
+    def OBJECTIVE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// Suggested reading or playback duration in seconds (NaN when untimed).
+    def DURATION_SEC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+
+def GetRootAsSCNTourStep(buf:string): return SCNTourStep { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCNTourStepBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_STEP_ID(STEP_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, STEP_ID)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TITLE)
+        return this
+    def add_NARRATIVE(NARRATIVE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, NARRATIVE)
+        return this
+    def add_VIEW_STATE(VIEW_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, VIEW_STATE)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, EPOCH)
+        return this
+    def add_SIM_SPEED(SIM_SPEED:float):
+        b_.PrependFloat64Slot(5, SIM_SPEED, nan)
+        return this
+    def add_HIGHLIGHT_IDS(HIGHLIGHT_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, HIGHLIGHT_IDS)
+        return this
+    def add_OBJECTIVE(OBJECTIVE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, OBJECTIVE)
+        return this
+    def add_DURATION_SEC(DURATION_SEC:float):
+        b_.PrependFloat64Slot(8, DURATION_SEC, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SCNTourStepStartHIGHLIGHTIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNTourStepCreateHIGHLIGHTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+class SCNTrainingVideo : flatbuffers.handle
+    /// Stable training video identifier.
+    def VIDEO_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Display title shown in the SpaceAware Landing Hub training gallery.
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Concise description of what the walkthrough covers.
+    def DESCRIPTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Target SpaceAware workspace persona for filtering and live launch.
+    def PERSONA() -> scnPersonaKind:
+        return scnPersonaKind(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Provider-relative or Cloudflare-cached artifact path for the video stream.
+    def MEDIA_PATH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Provider-relative or Cloudflare-cached poster image path.
+    def POSTER_PATH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Provider-relative or Cloudflare-cached WebVTT captions track path.
+    def CAPTIONS_PATH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Runtime length of the video in seconds (NaN when unknown).
+    def DURATION_SEC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+    def SCENARIO_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Ordered chapter markers formatted as "MM:SS Chapter Title".
+    def CHAPTERS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 22) + i * 4)
+    def CHAPTERS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 22)
+    /// Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+    def SKILL_LEVEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+
+def GetRootAsSCNTrainingVideo(buf:string): return SCNTrainingVideo { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCNTrainingVideoBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_VIDEO_ID(VIDEO_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, VIDEO_ID)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TITLE)
+        return this
+    def add_DESCRIPTION(DESCRIPTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, DESCRIPTION)
+        return this
+    def add_PERSONA(PERSONA:scnPersonaKind):
+        b_.PrependInt8Slot(3, PERSONA, 0)
+        return this
+    def add_MEDIA_PATH(MEDIA_PATH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, MEDIA_PATH)
+        return this
+    def add_POSTER_PATH(POSTER_PATH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, POSTER_PATH)
+        return this
+    def add_CAPTIONS_PATH(CAPTIONS_PATH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CAPTIONS_PATH)
+        return this
+    def add_DURATION_SEC(DURATION_SEC:float):
+        b_.PrependFloat64Slot(7, DURATION_SEC, nan)
+        return this
+    def add_SCENARIO_CID(SCENARIO_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, SCENARIO_CID)
+        return this
+    def add_CHAPTERS(CHAPTERS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, CHAPTERS)
+        return this
+    def add_SKILL_LEVEL(SKILL_LEVEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, SKILL_LEVEL)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SCNTrainingVideoStartCHAPTERSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNTrainingVideoCreateCHAPTERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -1809,13 +1990,25 @@ class SCN : flatbuffers.handle
     /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
     def SIGNATURE_ALGORITHM() -> string:
         return flatbuffers.field_string(buf_, pos_, 64)
+    /// Default SpaceAware workspace persona when launching this scenario (#3388).
+    def WORKSPACE_MODE() -> scnPersonaKind:
+        return scnPersonaKind(flatbuffers.field_int8(buf_, pos_, 66, 0))
+    /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+    def TOUR_STEPS(i:int) -> SCNTourStep:
+        return SCNTourStep { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 68) + i * 4) }
+    def TOUR_STEPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 68)
+    /// Optional SDN training video metadata bound to this scenario (#3388).
+    def TRAINING_VIDEO() -> SCNTrainingVideo?:
+        let o = flatbuffers.field_table(buf_, pos_, 70)
+        return if o: SCNTrainingVideo { buf_, o } else: nil
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(34)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1910,6 +2103,15 @@ struct SCNBuilder:
     def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, SIGNATURE_ALGORITHM)
         return this
+    def add_WORKSPACE_MODE(WORKSPACE_MODE:scnPersonaKind):
+        b_.PrependInt8Slot(31, WORKSPACE_MODE, 0)
+        return this
+    def add_TOUR_STEPS(TOUR_STEPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, TOUR_STEPS)
+        return this
+    def add_TRAINING_VIDEO(TRAINING_VIDEO:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, TRAINING_VIDEO)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1937,6 +2139,13 @@ def SCNCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
 def SCNStartEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SCNCreateEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SCNStartTOURSTEPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNCreateTOURSTEPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

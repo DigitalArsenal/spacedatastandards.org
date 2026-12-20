@@ -406,8 +406,107 @@ class SDI(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+    # SDI
+    def DETECTOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+    # SDI
+    def FILTER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+    # SDI
+    def POLAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+    # SDI
+    def OBSERVER_REF_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+    # NaN: not stated, never zero.
+    # SDI
+    def OBSERVER_X_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+    # SDI
+    def OBSERVER_Y_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+    # SDI
+    def OBSERVER_Z_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+    # SDI
+    def OBSERVER_VX_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+    # SDI
+    def OBSERVER_VY_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+    # SDI
+    def OBSERVER_VZ_M_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+    # IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+    # SDI
+    def IMAGE_URL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+    # Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+    # SDI
+    def OBSERVER_CENTER_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SDIStart(builder):
-    builder.StartObject(44)
+    builder.StartObject(56)
 
 def Start(builder):
     SDIStart(builder)
@@ -692,6 +791,78 @@ def SDIAddRETRIEVED_AT(builder, RETRIEVED_AT):
 def AddRETRIEVED_AT(builder, RETRIEVED_AT):
     SDIAddRETRIEVED_AT(builder, RETRIEVED_AT)
 
+def SDIAddDETECTOR(builder, DETECTOR):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(DETECTOR), 0)
+
+def AddDETECTOR(builder, DETECTOR):
+    SDIAddDETECTOR(builder, DETECTOR)
+
+def SDIAddFILTER(builder, FILTER):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(FILTER), 0)
+
+def AddFILTER(builder, FILTER):
+    SDIAddFILTER(builder, FILTER)
+
+def SDIAddPOLAR(builder, POLAR):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(POLAR), 0)
+
+def AddPOLAR(builder, POLAR):
+    SDIAddPOLAR(builder, POLAR)
+
+def SDIAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER_REF_FRAME), 0)
+
+def AddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME):
+    SDIAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+
+def SDIAddOBSERVER_X_M(builder, OBSERVER_X_M):
+    builder.PrependFloat64Slot(48, OBSERVER_X_M, float('nan'))
+
+def AddOBSERVER_X_M(builder, OBSERVER_X_M):
+    SDIAddOBSERVER_X_M(builder, OBSERVER_X_M)
+
+def SDIAddOBSERVER_Y_M(builder, OBSERVER_Y_M):
+    builder.PrependFloat64Slot(49, OBSERVER_Y_M, float('nan'))
+
+def AddOBSERVER_Y_M(builder, OBSERVER_Y_M):
+    SDIAddOBSERVER_Y_M(builder, OBSERVER_Y_M)
+
+def SDIAddOBSERVER_Z_M(builder, OBSERVER_Z_M):
+    builder.PrependFloat64Slot(50, OBSERVER_Z_M, float('nan'))
+
+def AddOBSERVER_Z_M(builder, OBSERVER_Z_M):
+    SDIAddOBSERVER_Z_M(builder, OBSERVER_Z_M)
+
+def SDIAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S):
+    builder.PrependFloat64Slot(51, OBSERVER_VX_M_PER_S, float('nan'))
+
+def AddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S):
+    SDIAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S)
+
+def SDIAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S):
+    builder.PrependFloat64Slot(52, OBSERVER_VY_M_PER_S, float('nan'))
+
+def AddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S):
+    SDIAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S)
+
+def SDIAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
+    builder.PrependFloat64Slot(53, OBSERVER_VZ_M_PER_S, float('nan'))
+
+def AddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
+    SDIAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
+
+def SDIAddIMAGE_URL(builder, IMAGE_URL):
+    builder.PrependUOffsetTRelativeSlot(54, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGE_URL), 0)
+
+def AddIMAGE_URL(builder, IMAGE_URL):
+    SDIAddIMAGE_URL(builder, IMAGE_URL)
+
+def SDIAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME):
+    builder.PrependUOffsetTRelativeSlot(55, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER_CENTER_NAME), 0)
+
+def AddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME):
+    SDIAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
+
 def SDIEnd(builder):
     return builder.EndObject()
 
@@ -753,6 +924,18 @@ class SDIT(object):
         SOURCE_CID = None,
         SOURCE_DIGEST = None,
         RETRIEVED_AT = None,
+        DETECTOR = None,
+        FILTER = None,
+        POLAR = None,
+        OBSERVER_REF_FRAME = None,
+        OBSERVER_X_M = float('nan'),
+        OBSERVER_Y_M = float('nan'),
+        OBSERVER_Z_M = float('nan'),
+        OBSERVER_VX_M_PER_S = float('nan'),
+        OBSERVER_VY_M_PER_S = float('nan'),
+        OBSERVER_VZ_M_PER_S = float('nan'),
+        IMAGE_URL = None,
+        OBSERVER_CENTER_NAME = None,
     ):
         self.OBSERVATORY = OBSERVATORY  # type: Optional[str]
         self.INSTRUMENT = INSTRUMENT  # type: Optional[str]
@@ -798,6 +981,18 @@ class SDIT(object):
         self.SOURCE_CID = SOURCE_CID  # type: Optional[str]
         self.SOURCE_DIGEST = SOURCE_DIGEST  # type: Optional[str]
         self.RETRIEVED_AT = RETRIEVED_AT  # type: Optional[str]
+        self.DETECTOR = DETECTOR  # type: Optional[str]
+        self.FILTER = FILTER  # type: Optional[str]
+        self.POLAR = POLAR  # type: Optional[str]
+        self.OBSERVER_REF_FRAME = OBSERVER_REF_FRAME  # type: Optional[str]
+        self.OBSERVER_X_M = OBSERVER_X_M  # type: float
+        self.OBSERVER_Y_M = OBSERVER_Y_M  # type: float
+        self.OBSERVER_Z_M = OBSERVER_Z_M  # type: float
+        self.OBSERVER_VX_M_PER_S = OBSERVER_VX_M_PER_S  # type: float
+        self.OBSERVER_VY_M_PER_S = OBSERVER_VY_M_PER_S  # type: float
+        self.OBSERVER_VZ_M_PER_S = OBSERVER_VZ_M_PER_S  # type: float
+        self.IMAGE_URL = IMAGE_URL  # type: Optional[str]
+        self.OBSERVER_CENTER_NAME = OBSERVER_CENTER_NAME  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -871,6 +1066,18 @@ class SDIT(object):
         self.SOURCE_CID = SDI.SOURCE_CID()
         self.SOURCE_DIGEST = SDI.SOURCE_DIGEST()
         self.RETRIEVED_AT = SDI.RETRIEVED_AT()
+        self.DETECTOR = SDI.DETECTOR()
+        self.FILTER = SDI.FILTER()
+        self.POLAR = SDI.POLAR()
+        self.OBSERVER_REF_FRAME = SDI.OBSERVER_REF_FRAME()
+        self.OBSERVER_X_M = SDI.OBSERVER_X_M()
+        self.OBSERVER_Y_M = SDI.OBSERVER_Y_M()
+        self.OBSERVER_Z_M = SDI.OBSERVER_Z_M()
+        self.OBSERVER_VX_M_PER_S = SDI.OBSERVER_VX_M_PER_S()
+        self.OBSERVER_VY_M_PER_S = SDI.OBSERVER_VY_M_PER_S()
+        self.OBSERVER_VZ_M_PER_S = SDI.OBSERVER_VZ_M_PER_S()
+        self.IMAGE_URL = SDI.IMAGE_URL()
+        self.OBSERVER_CENTER_NAME = SDI.OBSERVER_CENTER_NAME()
 
     # SDIT
     def Pack(self, builder):
@@ -924,6 +1131,18 @@ class SDIT(object):
             SOURCE_DIGEST = builder.CreateString(self.SOURCE_DIGEST)
         if self.RETRIEVED_AT is not None:
             RETRIEVED_AT = builder.CreateString(self.RETRIEVED_AT)
+        if self.DETECTOR is not None:
+            DETECTOR = builder.CreateString(self.DETECTOR)
+        if self.FILTER is not None:
+            FILTER = builder.CreateString(self.FILTER)
+        if self.POLAR is not None:
+            POLAR = builder.CreateString(self.POLAR)
+        if self.OBSERVER_REF_FRAME is not None:
+            OBSERVER_REF_FRAME = builder.CreateString(self.OBSERVER_REF_FRAME)
+        if self.IMAGE_URL is not None:
+            IMAGE_URL = builder.CreateString(self.IMAGE_URL)
+        if self.OBSERVER_CENTER_NAME is not None:
+            OBSERVER_CENTER_NAME = builder.CreateString(self.OBSERVER_CENTER_NAME)
         SDIStart(builder)
         if self.OBSERVATORY is not None:
             SDIAddOBSERVATORY(builder, OBSERVATORY)
@@ -991,5 +1210,23 @@ class SDIT(object):
             SDIAddSOURCE_DIGEST(builder, SOURCE_DIGEST)
         if self.RETRIEVED_AT is not None:
             SDIAddRETRIEVED_AT(builder, RETRIEVED_AT)
+        if self.DETECTOR is not None:
+            SDIAddDETECTOR(builder, DETECTOR)
+        if self.FILTER is not None:
+            SDIAddFILTER(builder, FILTER)
+        if self.POLAR is not None:
+            SDIAddPOLAR(builder, POLAR)
+        if self.OBSERVER_REF_FRAME is not None:
+            SDIAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+        SDIAddOBSERVER_X_M(builder, self.OBSERVER_X_M)
+        SDIAddOBSERVER_Y_M(builder, self.OBSERVER_Y_M)
+        SDIAddOBSERVER_Z_M(builder, self.OBSERVER_Z_M)
+        SDIAddOBSERVER_VX_M_PER_S(builder, self.OBSERVER_VX_M_PER_S)
+        SDIAddOBSERVER_VY_M_PER_S(builder, self.OBSERVER_VY_M_PER_S)
+        SDIAddOBSERVER_VZ_M_PER_S(builder, self.OBSERVER_VZ_M_PER_S)
+        if self.IMAGE_URL is not None:
+            SDIAddIMAGE_URL(builder, IMAGE_URL)
+        if self.OBSERVER_CENTER_NAME is not None:
+            SDIAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
         SDI = SDIEnd(builder)
         return SDI

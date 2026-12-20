@@ -241,6 +241,20 @@ public final class SBM extends com.google.flatbuffers.Table {
    * Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
    */
   public double EXPLOSION_SCALE_FACTOR() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+   * "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+   */
+  public String CENTER_NAME() { int o = __offset(86); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CENTER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(86, 1); }
+  public ByteBuffer CENTER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 86, 1); }
+  /**
+   * Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+   * Empty: REF_FRAME.
+   */
+  public String DELTA_V_REF_FRAME() { int o = __offset(88); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DELTA_V_REF_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(88, 1); }
+  public ByteBuffer DELTA_V_REF_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 1); }
 
   public static int createSBM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -283,8 +297,10 @@ public final class SBM extends com.google.flatbuffers.Table {
       double IMPACTOR_VELOCITY_Z_KM_PER_S,
       byte IMPACTOR_OBJECT_CLASS,
       byte ENFORCE_MASS_CONSERVATION,
-      double EXPLOSION_SCALE_FACTOR) {
-    builder.startTable(41);
+      double EXPLOSION_SCALE_FACTOR,
+      int CENTER_NAMEOffset,
+      int DELTA_V_REF_FRAMEOffset) {
+    builder.startTable(43);
     SBM.addExplosionScaleFactor(builder, EXPLOSION_SCALE_FACTOR);
     SBM.addImpactorVelocityZKmPerS(builder, IMPACTOR_VELOCITY_Z_KM_PER_S);
     SBM.addImpactorVelocityYKmPerS(builder, IMPACTOR_VELOCITY_Y_KM_PER_S);
@@ -303,6 +319,8 @@ public final class SBM extends com.google.flatbuffers.Table {
     SBM.addImpactorMassKg(builder, IMPACTOR_MASS_KG);
     SBM.addTargetLCM(builder, TARGET_L_C_M);
     SBM.addTargetMassKg(builder, TARGET_MASS_KG);
+    SBM.addDeltaVRefFrame(builder, DELTA_V_REF_FRAMEOffset);
+    SBM.addCenterName(builder, CENTER_NAMEOffset);
     SBM.addComment(builder, COMMENTOffset);
     SBM.addAssumptions(builder, ASSUMPTIONSOffset);
     SBM.addFragments(builder, FRAGMENTSOffset);
@@ -329,7 +347,7 @@ public final class SBM extends com.google.flatbuffers.Table {
     return SBM.endSBM(builder);
   }
 
-  public static void startSBM(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startSBM(FlatBufferBuilder builder) { builder.startTable(43); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -375,6 +393,8 @@ public final class SBM extends com.google.flatbuffers.Table {
   public static void addImpactorObjectClass(FlatBufferBuilder builder, byte IMPACTOR_OBJECT_CLASS) { builder.addByte(38, IMPACTOR_OBJECT_CLASS, 0); }
   public static void addEnforceMassConservation(FlatBufferBuilder builder, byte ENFORCE_MASS_CONSERVATION) { builder.addByte(39, ENFORCE_MASS_CONSERVATION, 0); }
   public static void addExplosionScaleFactor(FlatBufferBuilder builder, double EXPLOSION_SCALE_FACTOR) { builder.addDouble(40, EXPLOSION_SCALE_FACTOR, Double.NaN); }
+  public static void addCenterName(FlatBufferBuilder builder, int CENTER_NAMEOffset) { builder.addOffset(41, CENTER_NAMEOffset, 0); }
+  public static void addDeltaVRefFrame(FlatBufferBuilder builder, int DELTA_V_REF_FRAMEOffset) { builder.addOffset(42, DELTA_V_REF_FRAMEOffset, 0); }
   public static int endSBM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

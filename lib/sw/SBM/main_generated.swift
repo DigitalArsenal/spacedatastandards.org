@@ -18,8 +18,12 @@ public enum sbmEventType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case unknown = 0
   case explosion = 1
   case collision = 2
+  ///  A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+  ///  as a natural or intentional release rather than a breakup. The parent is
+  ///  the target object; FRAGMENTS carry the released pieces.
+  case release = 3
 
-  public static var max: sbmEventType { return .collision }
+  public static var max: sbmEventType { return .release }
   public static var min: sbmEventType { return .unknown }
 }
 
@@ -104,6 +108,12 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let VELOCITY_X_KM_PER_S: VOffset = 28
     static let VELOCITY_Y_KM_PER_S: VOffset = 30
     static let VELOCITY_Z_KM_PER_S: VOffset = 32
+    static let SOLAR_RAD_COEFF: VOffset = 34
+    static let SOLAR_RAD_COEFF_UNC: VOffset = 36
+    static let STATE_COVARIANCE: VOffset = 38
+    static let FIT_METHOD: VOffset = 40
+    static let FIT_RMS: VOffset = 42
+    static let FIT_OBS_COUNT: VOffset = 44
   }
 
   ///  Which parent body this fragment came from.
@@ -136,7 +146,24 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public var VELOCITY_Y_KM_PER_S: Double { let o = _accessor.offset(VT.VELOCITY_Y_KM_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Fragment velocity Z component in kilometers per second.
   public var VELOCITY_Z_KM_PER_S: Double { let o = _accessor.offset(VT.VELOCITY_Z_KM_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startsbmFragment(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+  ///  NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+  public var SOLAR_RAD_COEFF: Double { let o = _accessor.offset(VT.SOLAR_RAD_COEFF); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+  public var SOLAR_RAD_COEFF_UNC: Double { let o = _accessor.offset(VT.SOLAR_RAD_COEFF_UNC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+  ///  in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+  public var STATE_COVARIANCE: FlatbufferVector<Double> { return _accessor.vector(at: VT.STATE_COVARIANCE, byteSize: 8) }
+  public func withUnsafePointerToStateCovariance<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.STATE_COVARIANCE, body: body) }
+  ///  How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+  ///  observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+  public var FIT_METHOD: String? { let o = _accessor.offset(VT.FIT_METHOD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FIT_METHODSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FIT_METHOD) }
+  ///  RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+  public var FIT_RMS: Double { let o = _accessor.offset(VT.FIT_RMS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of observations in the fit. 0: not stated.
+  public var FIT_OBS_COUNT: UInt32 { let o = _accessor.offset(VT.FIT_OBS_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startsbmFragment(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
   public static func add(ORIGIN: sbmFragmentOrigin, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORIGIN.rawValue, def: 0, at: VT.ORIGIN) }
   public static func add(L_C_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: L_C_M, def: 0.0, at: VT.L_C_M) }
   public static func add(AM_RATIO_M2_PER_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AM_RATIO_M2_PER_KG, def: 0.0, at: VT.AM_RATIO_M2_PER_KG) }
@@ -152,6 +179,12 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public static func add(VELOCITY_X_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VELOCITY_X_KM_PER_S, def: 0.0, at: VT.VELOCITY_X_KM_PER_S) }
   public static func add(VELOCITY_Y_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VELOCITY_Y_KM_PER_S, def: 0.0, at: VT.VELOCITY_Y_KM_PER_S) }
   public static func add(VELOCITY_Z_KM_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VELOCITY_Z_KM_PER_S, def: 0.0, at: VT.VELOCITY_Z_KM_PER_S) }
+  public static func add(SOLAR_RAD_COEFF: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOLAR_RAD_COEFF, def: .nan, at: VT.SOLAR_RAD_COEFF) }
+  public static func add(SOLAR_RAD_COEFF_UNC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOLAR_RAD_COEFF_UNC, def: .nan, at: VT.SOLAR_RAD_COEFF_UNC) }
+  public static func addVectorOf(STATE_COVARIANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATE_COVARIANCE, at: VT.STATE_COVARIANCE) }
+  public static func add(FIT_METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIT_METHOD, at: VT.FIT_METHOD) }
+  public static func add(FIT_RMS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_RMS, def: .nan, at: VT.FIT_RMS) }
+  public static func add(FIT_OBS_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_OBS_COUNT, def: 0, at: VT.FIT_OBS_COUNT) }
   public static func endsbmFragment(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createsbmFragment(
     _ fbb: inout FlatBufferBuilder,
@@ -169,7 +202,13 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     POSITION_Z_KM: Double = 0.0,
     VELOCITY_X_KM_PER_S: Double = 0.0,
     VELOCITY_Y_KM_PER_S: Double = 0.0,
-    VELOCITY_Z_KM_PER_S: Double = 0.0
+    VELOCITY_Z_KM_PER_S: Double = 0.0,
+    SOLAR_RAD_COEFF: Double = .nan,
+    SOLAR_RAD_COEFF_UNC: Double = .nan,
+    STATE_COVARIANCEVectorOffset STATE_COVARIANCE: Offset = Offset(),
+    FIT_METHODOffset FIT_METHOD: Offset = Offset(),
+    FIT_RMS: Double = .nan,
+    FIT_OBS_COUNT: UInt32 = 0
   ) -> Offset {
     let __start = sbmFragment.startsbmFragment(&fbb)
     sbmFragment.add(ORIGIN: ORIGIN, &fbb)
@@ -187,6 +226,12 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     sbmFragment.add(VELOCITY_X_KM_PER_S: VELOCITY_X_KM_PER_S, &fbb)
     sbmFragment.add(VELOCITY_Y_KM_PER_S: VELOCITY_Y_KM_PER_S, &fbb)
     sbmFragment.add(VELOCITY_Z_KM_PER_S: VELOCITY_Z_KM_PER_S, &fbb)
+    sbmFragment.add(SOLAR_RAD_COEFF: SOLAR_RAD_COEFF, &fbb)
+    sbmFragment.add(SOLAR_RAD_COEFF_UNC: SOLAR_RAD_COEFF_UNC, &fbb)
+    sbmFragment.addVectorOf(STATE_COVARIANCE: STATE_COVARIANCE, &fbb)
+    sbmFragment.add(FIT_METHOD: FIT_METHOD, &fbb)
+    sbmFragment.add(FIT_RMS: FIT_RMS, &fbb)
+    sbmFragment.add(FIT_OBS_COUNT: FIT_OBS_COUNT, &fbb)
     return sbmFragment.endsbmFragment(&fbb, start: __start)
   }
 
@@ -207,6 +252,12 @@ public struct sbmFragment: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.VELOCITY_X_KM_PER_S, fieldName: "VELOCITY_X_KM_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.VELOCITY_Y_KM_PER_S, fieldName: "VELOCITY_Y_KM_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.VELOCITY_Z_KM_PER_S, fieldName: "VELOCITY_Z_KM_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SOLAR_RAD_COEFF, fieldName: "SOLAR_RAD_COEFF", required: false, type: Double.self)
+    try _v.visit(field: VT.SOLAR_RAD_COEFF_UNC, fieldName: "SOLAR_RAD_COEFF_UNC", required: false, type: Double.self)
+    try _v.visit(field: VT.STATE_COVARIANCE, fieldName: "STATE_COVARIANCE", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.FIT_METHOD, fieldName: "FIT_METHOD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FIT_RMS, fieldName: "FIT_RMS", required: false, type: Double.self)
+    try _v.visit(field: VT.FIT_OBS_COUNT, fieldName: "FIT_OBS_COUNT", required: false, type: UInt32.self)
     _v.finish()
   }
 }
@@ -281,6 +332,8 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let IMPACTOR_OBJECT_CLASS: VOffset = 80
     static let ENFORCE_MASS_CONSERVATION: VOffset = 82
     static let EXPLOSION_SCALE_FACTOR: VOffset = 84
+    static let CENTER_NAME: VOffset = 86
+    static let DELTA_V_REF_FRAME: VOffset = 88
   }
 
   ///  Producer-defined message identifier.
@@ -383,7 +436,15 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ENFORCE_MASS_CONSERVATION: sbmMassConservation { let o = _accessor.offset(VT.ENFORCE_MASS_CONSERVATION); return o == 0 ? .unspecified : sbmMassConservation(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
   public var EXPLOSION_SCALE_FACTOR: Double { let o = _accessor.offset(VT.EXPLOSION_SCALE_FACTOR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSBM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+  ///  "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+  public var CENTER_NAME: String? { let o = _accessor.offset(VT.CENTER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CENTER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CENTER_NAME) }
+  ///  Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+  ///  Empty: REF_FRAME.
+  public var DELTA_V_REF_FRAME: String? { let o = _accessor.offset(VT.DELTA_V_REF_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DELTA_V_REF_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DELTA_V_REF_FRAME) }
+  public static func startSBM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
   public static func add(MESSAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE_ID, at: VT.MESSAGE_ID) }
   public static func add(CREATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATION_DATE, at: VT.CREATION_DATE) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -426,6 +487,8 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(IMPACTOR_OBJECT_CLASS: sbmObjectClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACTOR_OBJECT_CLASS.rawValue, def: 0, at: VT.IMPACTOR_OBJECT_CLASS) }
   public static func add(ENFORCE_MASS_CONSERVATION: sbmMassConservation, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENFORCE_MASS_CONSERVATION.rawValue, def: 0, at: VT.ENFORCE_MASS_CONSERVATION) }
   public static func add(EXPLOSION_SCALE_FACTOR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPLOSION_SCALE_FACTOR, def: .nan, at: VT.EXPLOSION_SCALE_FACTOR) }
+  public static func add(CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTER_NAME, at: VT.CENTER_NAME) }
+  public static func add(DELTA_V_REF_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DELTA_V_REF_FRAME, at: VT.DELTA_V_REF_FRAME) }
   public static func endSBM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSBM(
     _ fbb: inout FlatBufferBuilder,
@@ -469,7 +532,9 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IMPACTOR_VELOCITY_Z_KM_PER_S: Double = .nan,
     IMPACTOR_OBJECT_CLASS: sbmObjectClass = .unknown,
     ENFORCE_MASS_CONSERVATION: sbmMassConservation = .unspecified,
-    EXPLOSION_SCALE_FACTOR: Double = .nan
+    EXPLOSION_SCALE_FACTOR: Double = .nan,
+    CENTER_NAMEOffset CENTER_NAME: Offset = Offset(),
+    DELTA_V_REF_FRAMEOffset DELTA_V_REF_FRAME: Offset = Offset()
   ) -> Offset {
     let __start = SBM.startSBM(&fbb)
     SBM.add(MESSAGE_ID: MESSAGE_ID, &fbb)
@@ -513,6 +578,8 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SBM.add(IMPACTOR_OBJECT_CLASS: IMPACTOR_OBJECT_CLASS, &fbb)
     SBM.add(ENFORCE_MASS_CONSERVATION: ENFORCE_MASS_CONSERVATION, &fbb)
     SBM.add(EXPLOSION_SCALE_FACTOR: EXPLOSION_SCALE_FACTOR, &fbb)
+    SBM.add(CENTER_NAME: CENTER_NAME, &fbb)
+    SBM.add(DELTA_V_REF_FRAME: DELTA_V_REF_FRAME, &fbb)
     return SBM.endSBM(&fbb, start: __start)
   }
 
@@ -559,6 +626,8 @@ public struct SBM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.IMPACTOR_OBJECT_CLASS, fieldName: "IMPACTOR_OBJECT_CLASS", required: false, type: sbmObjectClass.self)
     try _v.visit(field: VT.ENFORCE_MASS_CONSERVATION, fieldName: "ENFORCE_MASS_CONSERVATION", required: false, type: sbmMassConservation.self)
     try _v.visit(field: VT.EXPLOSION_SCALE_FACTOR, fieldName: "EXPLOSION_SCALE_FACTOR", required: false, type: Double.self)
+    try _v.visit(field: VT.CENTER_NAME, fieldName: "CENTER_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DELTA_V_REF_FRAME, fieldName: "DELTA_V_REF_FRAME", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

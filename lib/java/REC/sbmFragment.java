@@ -91,6 +91,40 @@ public final class sbmFragment extends com.google.flatbuffers.Table {
    * Fragment velocity Z component in kilometers per second.
    */
   public double VELOCITY_Z_KM_PER_S() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+   * NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+   */
+  public double SOLAR_RAD_COEFF() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+   */
+  public double SOLAR_RAD_COEFF_UNC() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+   * in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+   */
+  public double STATE_COVARIANCE(int j) { int o = __offset(38); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int STATE_COVARIANCELength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector stateCovarianceVector() { return stateCovarianceVector(new DoubleVector()); }
+  public DoubleVector stateCovarianceVector(DoubleVector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer STATE_COVARIANCEAsByteBuffer() { return __vector_as_bytebuffer(38, 8); }
+  public ByteBuffer STATE_COVARIANCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 8); }
+  /**
+   * How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+   * observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+   */
+  public String FIT_METHOD() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FIT_METHODAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer FIT_METHODInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  /**
+   * RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+   */
+  public double FIT_RMS() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Number of observations in the fit. 0: not stated.
+   */
+  public long FIT_OBS_COUNT() { int o = __offset(44); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createsbmFragment(FlatBufferBuilder builder,
       byte ORIGIN,
@@ -107,8 +141,17 @@ public final class sbmFragment extends com.google.flatbuffers.Table {
       double POSITION_Z_KM,
       double VELOCITY_X_KM_PER_S,
       double VELOCITY_Y_KM_PER_S,
-      double VELOCITY_Z_KM_PER_S) {
-    builder.startTable(15);
+      double VELOCITY_Z_KM_PER_S,
+      double SOLAR_RAD_COEFF,
+      double SOLAR_RAD_COEFF_UNC,
+      int STATE_COVARIANCEOffset,
+      int FIT_METHODOffset,
+      double FIT_RMS,
+      long FIT_OBS_COUNT) {
+    builder.startTable(21);
+    sbmFragment.addFitRms(builder, FIT_RMS);
+    sbmFragment.addSolarRadCoeffUnc(builder, SOLAR_RAD_COEFF_UNC);
+    sbmFragment.addSolarRadCoeff(builder, SOLAR_RAD_COEFF);
     sbmFragment.addVelocityZKmPerS(builder, VELOCITY_Z_KM_PER_S);
     sbmFragment.addVelocityYKmPerS(builder, VELOCITY_Y_KM_PER_S);
     sbmFragment.addVelocityXKmPerS(builder, VELOCITY_X_KM_PER_S);
@@ -123,11 +166,14 @@ public final class sbmFragment extends com.google.flatbuffers.Table {
     sbmFragment.addAreaM2(builder, AREA_M2);
     sbmFragment.addAmRatioM2PerKg(builder, AM_RATIO_M2_PER_KG);
     sbmFragment.addLCM(builder, L_C_M);
+    sbmFragment.addFitObsCount(builder, FIT_OBS_COUNT);
+    sbmFragment.addFitMethod(builder, FIT_METHODOffset);
+    sbmFragment.addStateCovariance(builder, STATE_COVARIANCEOffset);
     sbmFragment.addOrigin(builder, ORIGIN);
     return sbmFragment.endsbmFragment(builder);
   }
 
-  public static void startsbmFragment(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startsbmFragment(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addOrigin(FlatBufferBuilder builder, byte ORIGIN) { builder.addByte(0, ORIGIN, 0); }
   public static void addLCM(FlatBufferBuilder builder, double L_C_M) { builder.addDouble(1, L_C_M, 0.0); }
   public static void addAmRatioM2PerKg(FlatBufferBuilder builder, double AM_RATIO_M2_PER_KG) { builder.addDouble(2, AM_RATIO_M2_PER_KG, 0.0); }
@@ -143,6 +189,14 @@ public final class sbmFragment extends com.google.flatbuffers.Table {
   public static void addVelocityXKmPerS(FlatBufferBuilder builder, double VELOCITY_X_KM_PER_S) { builder.addDouble(12, VELOCITY_X_KM_PER_S, 0.0); }
   public static void addVelocityYKmPerS(FlatBufferBuilder builder, double VELOCITY_Y_KM_PER_S) { builder.addDouble(13, VELOCITY_Y_KM_PER_S, 0.0); }
   public static void addVelocityZKmPerS(FlatBufferBuilder builder, double VELOCITY_Z_KM_PER_S) { builder.addDouble(14, VELOCITY_Z_KM_PER_S, 0.0); }
+  public static void addSolarRadCoeff(FlatBufferBuilder builder, double SOLAR_RAD_COEFF) { builder.addDouble(15, SOLAR_RAD_COEFF, Double.NaN); }
+  public static void addSolarRadCoeffUnc(FlatBufferBuilder builder, double SOLAR_RAD_COEFF_UNC) { builder.addDouble(16, SOLAR_RAD_COEFF_UNC, Double.NaN); }
+  public static void addStateCovariance(FlatBufferBuilder builder, int STATE_COVARIANCEOffset) { builder.addOffset(17, STATE_COVARIANCEOffset, 0); }
+  public static int createStateCovarianceVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startStateCovarianceVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addFitMethod(FlatBufferBuilder builder, int FIT_METHODOffset) { builder.addOffset(18, FIT_METHODOffset, 0); }
+  public static void addFitRms(FlatBufferBuilder builder, double FIT_RMS) { builder.addDouble(19, FIT_RMS, Double.NaN); }
+  public static void addFitObsCount(FlatBufferBuilder builder, long FIT_OBS_COUNT) { builder.addInt(20, (int) FIT_OBS_COUNT, (int) 0L); }
   public static int endsbmFragment(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

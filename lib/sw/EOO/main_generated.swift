@@ -190,6 +190,21 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CORR_GATE: VOffset = 276
     static let CORR_P_VALUE: VOffset = 278
     static let CORR_AMBIGUOUS: VOffset = 280
+    static let PIXEL_X: VOffset = 282
+    static let PIXEL_Y: VOffset = 284
+    static let PIXEL_UNC: VOffset = 286
+    static let SOURCE_IMAGE_ID: VOffset = 288
+    static let DEFOCUS_DIAMETER_PIXELS: VOffset = 290
+    static let FLUX: VOffset = 292
+    static let FLUX_UNITS: VOffset = 294
+    static let OBSERVER_CENTER_NAME: VOffset = 296
+    static let OBSERVER_REF_FRAME: VOffset = 298
+    static let OBSERVER_X_M: VOffset = 300
+    static let OBSERVER_Y_M: VOffset = 302
+    static let OBSERVER_Z_M: VOffset = 304
+    static let OBSERVER_VX_M_PER_S: VOffset = 306
+    static let OBSERVER_VY_M_PER_S: VOffset = 308
+    static let OBSERVER_VZ_M_PER_S: VOffset = 310
   }
 
   ///  Unique identifier of the record.
@@ -507,7 +522,43 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CORR_P_VALUE: Double { let o = _accessor.offset(VT.CORR_P_VALUE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Association: true when the assignment was ambiguous.
   public var CORR_AMBIGUOUS: Bool { let o = _accessor.offset(VT.CORR_AMBIGUOUS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startEOO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 139) }
+  ///  Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+  ///  with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+  public var PIXEL_X: Double { let o = _accessor.offset(VT.PIXEL_X); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+  public var PIXEL_Y: Double { let o = _accessor.offset(VT.PIXEL_Y); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+  public var PIXEL_UNC: Double { let o = _accessor.offset(VT.PIXEL_UNC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+  public var SOURCE_IMAGE_ID: String? { let o = _accessor.offset(VT.SOURCE_IMAGE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_IMAGE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_IMAGE_ID) }
+  ///  Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+  public var DEFOCUS_DIAMETER_PIXELS: Double { let o = _accessor.offset(VT.DEFOCUS_DIAMETER_PIXELS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+  public var FLUX: Double { let o = _accessor.offset(VT.FLUX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+  public var FLUX_UNITS: String? { let o = _accessor.offset(VT.FLUX_UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FLUX_UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FLUX_UNITS) }
+  ///  Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+  public var OBSERVER_CENTER_NAME: String? { let o = _accessor.offset(VT.OBSERVER_CENTER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVER_CENTER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER_CENTER_NAME) }
+  ///  Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+  public var OBSERVER_REF_FRAME: String? { let o = _accessor.offset(VT.OBSERVER_REF_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVER_REF_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER_REF_FRAME) }
+  ///  Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+  ///  NaN: not stated, never zero.
+  public var OBSERVER_X_M: Double { let o = _accessor.offset(VT.OBSERVER_X_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer position Y component in meters at OB_TIME. NaN: not stated.
+  public var OBSERVER_Y_M: Double { let o = _accessor.offset(VT.OBSERVER_Y_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer position Z component in meters at OB_TIME. NaN: not stated.
+  public var OBSERVER_Z_M: Double { let o = _accessor.offset(VT.OBSERVER_Z_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+  public var OBSERVER_VX_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VX_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+  public var OBSERVER_VY_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VY_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+  public var OBSERVER_VZ_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VZ_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startEOO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 154) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(CLASSIFICATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CLASSIFICATION, at: VT.CLASSIFICATION) }
   public static func add(OB_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OB_TIME, at: VT.OB_TIME) }
@@ -661,6 +712,21 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CORR_P_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CORR_P_VALUE, def: 0.0, at: VT.CORR_P_VALUE) }
   public static func add(CORR_AMBIGUOUS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CORR_AMBIGUOUS, def: false,
    at: VT.CORR_AMBIGUOUS) }
+  public static func add(PIXEL_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_X, def: .nan, at: VT.PIXEL_X) }
+  public static func add(PIXEL_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_Y, def: .nan, at: VT.PIXEL_Y) }
+  public static func add(PIXEL_UNC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_UNC, def: .nan, at: VT.PIXEL_UNC) }
+  public static func add(SOURCE_IMAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_IMAGE_ID, at: VT.SOURCE_IMAGE_ID) }
+  public static func add(DEFOCUS_DIAMETER_PIXELS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEFOCUS_DIAMETER_PIXELS, def: .nan, at: VT.DEFOCUS_DIAMETER_PIXELS) }
+  public static func add(FLUX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLUX, def: .nan, at: VT.FLUX) }
+  public static func add(FLUX_UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLUX_UNITS, at: VT.FLUX_UNITS) }
+  public static func add(OBSERVER_CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER_CENTER_NAME, at: VT.OBSERVER_CENTER_NAME) }
+  public static func add(OBSERVER_REF_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER_REF_FRAME, at: VT.OBSERVER_REF_FRAME) }
+  public static func add(OBSERVER_X_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_X_M, def: .nan, at: VT.OBSERVER_X_M) }
+  public static func add(OBSERVER_Y_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_Y_M, def: .nan, at: VT.OBSERVER_Y_M) }
+  public static func add(OBSERVER_Z_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_Z_M, def: .nan, at: VT.OBSERVER_Z_M) }
+  public static func add(OBSERVER_VX_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VX_M_PER_S, def: .nan, at: VT.OBSERVER_VX_M_PER_S) }
+  public static func add(OBSERVER_VY_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VY_M_PER_S, def: .nan, at: VT.OBSERVER_VY_M_PER_S) }
+  public static func add(OBSERVER_VZ_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VZ_M_PER_S, def: .nan, at: VT.OBSERVER_VZ_M_PER_S) }
   public static func endEOO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEOO(
     _ fbb: inout FlatBufferBuilder,
@@ -802,7 +868,22 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CORR_DOF: UInt8 = 0,
     CORR_GATE: Double = 0.0,
     CORR_P_VALUE: Double = 0.0,
-    CORR_AMBIGUOUS: Bool = false
+    CORR_AMBIGUOUS: Bool = false,
+    PIXEL_X: Double = .nan,
+    PIXEL_Y: Double = .nan,
+    PIXEL_UNC: Double = .nan,
+    SOURCE_IMAGE_IDOffset SOURCE_IMAGE_ID: Offset = Offset(),
+    DEFOCUS_DIAMETER_PIXELS: Double = .nan,
+    FLUX: Double = .nan,
+    FLUX_UNITSOffset FLUX_UNITS: Offset = Offset(),
+    OBSERVER_CENTER_NAMEOffset OBSERVER_CENTER_NAME: Offset = Offset(),
+    OBSERVER_REF_FRAMEOffset OBSERVER_REF_FRAME: Offset = Offset(),
+    OBSERVER_X_M: Double = .nan,
+    OBSERVER_Y_M: Double = .nan,
+    OBSERVER_Z_M: Double = .nan,
+    OBSERVER_VX_M_PER_S: Double = .nan,
+    OBSERVER_VY_M_PER_S: Double = .nan,
+    OBSERVER_VZ_M_PER_S: Double = .nan
   ) -> Offset {
     let __start = EOO.startEOO(&fbb)
     EOO.add(ID: ID, &fbb)
@@ -944,6 +1025,21 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EOO.add(CORR_GATE: CORR_GATE, &fbb)
     EOO.add(CORR_P_VALUE: CORR_P_VALUE, &fbb)
     EOO.add(CORR_AMBIGUOUS: CORR_AMBIGUOUS, &fbb)
+    EOO.add(PIXEL_X: PIXEL_X, &fbb)
+    EOO.add(PIXEL_Y: PIXEL_Y, &fbb)
+    EOO.add(PIXEL_UNC: PIXEL_UNC, &fbb)
+    EOO.add(SOURCE_IMAGE_ID: SOURCE_IMAGE_ID, &fbb)
+    EOO.add(DEFOCUS_DIAMETER_PIXELS: DEFOCUS_DIAMETER_PIXELS, &fbb)
+    EOO.add(FLUX: FLUX, &fbb)
+    EOO.add(FLUX_UNITS: FLUX_UNITS, &fbb)
+    EOO.add(OBSERVER_CENTER_NAME: OBSERVER_CENTER_NAME, &fbb)
+    EOO.add(OBSERVER_REF_FRAME: OBSERVER_REF_FRAME, &fbb)
+    EOO.add(OBSERVER_X_M: OBSERVER_X_M, &fbb)
+    EOO.add(OBSERVER_Y_M: OBSERVER_Y_M, &fbb)
+    EOO.add(OBSERVER_Z_M: OBSERVER_Z_M, &fbb)
+    EOO.add(OBSERVER_VX_M_PER_S: OBSERVER_VX_M_PER_S, &fbb)
+    EOO.add(OBSERVER_VY_M_PER_S: OBSERVER_VY_M_PER_S, &fbb)
+    EOO.add(OBSERVER_VZ_M_PER_S: OBSERVER_VZ_M_PER_S, &fbb)
     return EOO.endEOO(&fbb, start: __start)
   }
 
@@ -1088,6 +1184,21 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CORR_GATE, fieldName: "CORR_GATE", required: false, type: Double.self)
     try _v.visit(field: VT.CORR_P_VALUE, fieldName: "CORR_P_VALUE", required: false, type: Double.self)
     try _v.visit(field: VT.CORR_AMBIGUOUS, fieldName: "CORR_AMBIGUOUS", required: false, type: Bool.self)
+    try _v.visit(field: VT.PIXEL_X, fieldName: "PIXEL_X", required: false, type: Double.self)
+    try _v.visit(field: VT.PIXEL_Y, fieldName: "PIXEL_Y", required: false, type: Double.self)
+    try _v.visit(field: VT.PIXEL_UNC, fieldName: "PIXEL_UNC", required: false, type: Double.self)
+    try _v.visit(field: VT.SOURCE_IMAGE_ID, fieldName: "SOURCE_IMAGE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DEFOCUS_DIAMETER_PIXELS, fieldName: "DEFOCUS_DIAMETER_PIXELS", required: false, type: Double.self)
+    try _v.visit(field: VT.FLUX, fieldName: "FLUX", required: false, type: Double.self)
+    try _v.visit(field: VT.FLUX_UNITS, fieldName: "FLUX_UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_CENTER_NAME, fieldName: "OBSERVER_CENTER_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_REF_FRAME, fieldName: "OBSERVER_REF_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER_X_M, fieldName: "OBSERVER_X_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_Y_M, fieldName: "OBSERVER_Y_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_Z_M, fieldName: "OBSERVER_Z_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VX_M_PER_S, fieldName: "OBSERVER_VX_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VY_M_PER_S, fieldName: "OBSERVER_VY_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_VZ_M_PER_S, fieldName: "OBSERVER_VZ_M_PER_S", required: false, type: Double.self)
     _v.finish()
   }
 }

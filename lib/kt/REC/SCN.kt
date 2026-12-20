@@ -435,6 +435,42 @@ class SCN : Table() {
         }
     val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
     fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Default SpaceAware workspace persona when launching this scenario (#3388).
+     */
+    val workspaceMode : Byte
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+     */
+    fun tourSteps(j: Int) : SCNTourStep? = tourSteps(SCNTourStep(), j)
+    fun tourSteps(obj: SCNTourStep, j: Int) : SCNTourStep? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val tourStepsLength : Int
+        get() {
+            val o = __offset(68); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Optional SDN training video metadata bound to this scenario (#3388).
+     */
+    val trainingVideo : SCNTrainingVideo? get() = trainingVideo(SCNTrainingVideo())
+    fun trainingVideo(obj: SCNTrainingVideo) : SCNTrainingVideo? {
+        val o = __offset(70)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCN(_bb: ByteBuffer): SCN = getRootAsSCN(_bb, SCN())
@@ -443,10 +479,12 @@ class SCN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SCNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SCN")
-        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong, executionReceiptCidsOffset: Int, signatureAlgorithmOffset: Int) : Int {
-            builder.startTable(31)
+        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong, executionReceiptCidsOffset: Int, signatureAlgorithmOffset: Int, workspaceMode: Byte, tourStepsOffset: Int, trainingVideoOffset: Int) : Int {
+            builder.startTable(34)
             addCREATEDAT(builder, createdAt)
             addSIMSPEED(builder, simSpeed)
+            addTRAININGVIDEO(builder, trainingVideoOffset)
+            addTOURSTEPS(builder, tourStepsOffset)
             addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addEXECUTIONRECEIPTCIDS(builder, executionReceiptCidsOffset)
             addREVISIONSEQ(builder, revisionSeq)
@@ -473,12 +511,13 @@ class SCN : Table() {
             addEVENT(builder, eventOffset)
             addREFERENCES(builder, referencesOffset)
             addSCENARIOID(builder, scenarioIdOffset)
+            addWORKSPACEMODE(builder, workspaceMode)
             addANIMATING(builder, animating)
             addACTION(builder, action)
             addUSEBODYFIXEDFRAME(builder, useBodyFixedFrame)
             return endSCN(builder)
         }
-        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(34)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(1, references, 0)
         fun createReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -543,6 +582,17 @@ class SCN : Table() {
         }
         fun startExecutionReceiptCidsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(30, signatureAlgorithm, 0)
+        fun addWORKSPACEMODE(builder: FlatBufferBuilder, workspaceMode: Byte) = builder.addByte(31, workspaceMode, 0)
+        fun addTOURSTEPS(builder: FlatBufferBuilder, tourSteps: Int) = builder.addOffset(32, tourSteps, 0)
+        fun createTourStepsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTourStepsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addTRAININGVIDEO(builder: FlatBufferBuilder, trainingVideo: Int) = builder.addOffset(33, trainingVideo, 0)
         fun endSCN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

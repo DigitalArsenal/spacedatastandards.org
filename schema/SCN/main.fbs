@@ -1,5 +1,5 @@
-// Hash: f25e9a299b2fd48cc527f44bb142720c7037cd5dcd257c38051be1d9b24e8b40
-// Version: 1.136.16
+// Hash: 8bf06f889f5ab1d2335354d03f344db8a8d306ed99ef8224f7084d2be1dcb127
+// Version: 1.136.17
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -517,6 +517,67 @@ table SCNSceneSettings {
   ORBIT_HIDE_RADII:double = nan;
 }
 
+/// Target console workspace persona when opening a published scenario (#3388).
+/// Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+/// across generated TypeScript, C++, and Swift bindings.
+enum scnPersonaKind : byte {
+  UNSET,
+  LEARN,
+  LIVE,
+  SIM,
+  RESEARCH,
+  ASTRO,
+  DATA
+}
+
+/// One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+table SCNTourStep {
+  /// Stable step identifier within the tour.
+  STEP_ID:string;
+  /// Short heading displayed in the Educational workspace step card.
+  TITLE:string;
+  /// Plain-English narrative text explaining the orbital concept at this step.
+  NARRATIVE:string;
+  /// Optional camera viewpoint keyframe applied when entering this step.
+  VIEW_STATE:VST;
+  /// Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+  EPOCH:string;
+  /// Optional simulation clock speed multiplier (NaN keeps current rate).
+  SIM_SPEED:double = nan;
+  /// Reference ids highlighted on the 3D globe during this step.
+  HIGHLIGHT_IDS:[string];
+  /// Optional interactive lab objective prompt evaluated against WASM outputs.
+  OBJECTIVE:string;
+  /// Suggested reading or playback duration in seconds (NaN when untimed).
+  DURATION_SEC:double = nan;
+}
+
+/// Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+table SCNTrainingVideo {
+  /// Stable training video identifier.
+  VIDEO_ID:string;
+  /// Display title shown in the SpaceAware Landing Hub training gallery.
+  TITLE:string;
+  /// Concise description of what the walkthrough covers.
+  DESCRIPTION:string;
+  /// Target SpaceAware workspace persona for filtering and live launch.
+  PERSONA:scnPersonaKind = UNSET;
+  /// Provider-relative or Cloudflare-cached artifact path for the video stream.
+  MEDIA_PATH:string;
+  /// Provider-relative or Cloudflare-cached poster image path.
+  POSTER_PATH:string;
+  /// Provider-relative or Cloudflare-cached WebVTT captions track path.
+  CAPTIONS_PATH:string;
+  /// Runtime length of the video in seconds (NaN when unknown).
+  DURATION_SEC:double = nan;
+  /// Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+  SCENARIO_CID:string;
+  /// Ordered chapter markers formatted as "MM:SS Chapter Title".
+  CHAPTERS:[string];
+  /// Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+  SKILL_LEVEL:string;
+}
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -599,6 +660,12 @@ table SCN {
   /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
   /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
   SIGNATURE_ALGORITHM:string;
+  /// Default SpaceAware workspace persona when launching this scenario (#3388).
+  WORKSPACE_MODE:scnPersonaKind = UNSET;
+  /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+  TOUR_STEPS:[SCNTourStep];
+  /// Optional SDN training video metadata bound to this scenario (#3388).
+  TRAINING_VIDEO:SCNTrainingVideo;
 }
 
 root_type SCN;

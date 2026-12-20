@@ -12,7 +12,8 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 enum sbmEventType {
   UNKNOWN(0),
   EXPLOSION(1),
-  COLLISION(2);
+  COLLISION(2),
+  RELEASE(3);
 
   final int value;
   const sbmEventType(this.value);
@@ -22,6 +23,7 @@ enum sbmEventType {
       case 0: return sbmEventType.UNKNOWN;
       case 1: return sbmEventType.EXPLOSION;
       case 2: return sbmEventType.COLLISION;
+      case 3: return sbmEventType.RELEASE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -30,7 +32,7 @@ enum sbmEventType {
       value == null ? null : sbmEventType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 3;
   static const fb.Reader<sbmEventType> reader = _sbmEventTypeReader();
 }
 
@@ -222,10 +224,31 @@ class sbmFragment {
   ///  Fragment velocity Z component in kilometers per second.
   double get VELOCITY_Z_KM_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
   double get velocityZKmPerS => VELOCITY_Z_KM_PER_S;
+  ///  Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+  ///  NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+  double get SOLAR_RAD_COEFF => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get solarRadCoeff => SOLAR_RAD_COEFF;
+  ///  One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+  double get SOLAR_RAD_COEFF_UNC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get solarRadCoeffUnc => SOLAR_RAD_COEFF_UNC;
+  ///  Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+  ///  in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+  List<double>? get STATE_COVARIANCE => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 38);
+  List<double>? get stateCovariance => STATE_COVARIANCE;
+  ///  How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+  ///  observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+  String? get FIT_METHOD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  String? get fitMethod => FIT_METHOD;
+  ///  RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+  double get FIT_RMS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get fitRms => FIT_RMS;
+  ///  Number of observations in the fit. 0: not stated.
+  int get FIT_OBS_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 44, 0);
+  int get fitObsCount => FIT_OBS_COUNT;
 
   @override
   String toString() {
-    return 'sbmFragment{ORIGIN: ${ORIGIN}, lCM: ${lCM}, amRatioM2PerKg: ${amRatioM2PerKg}, areaM2: ${areaM2}, massKg: ${massKg}, deltaVMagMPerS: ${deltaVMagMPerS}, deltaVXMPerS: ${deltaVXMPerS}, deltaVYMPerS: ${deltaVYMPerS}, deltaVZMPerS: ${deltaVZMPerS}, positionXKm: ${positionXKm}, positionYKm: ${positionYKm}, positionZKm: ${positionZKm}, velocityXKmPerS: ${velocityXKmPerS}, velocityYKmPerS: ${velocityYKmPerS}, velocityZKmPerS: ${velocityZKmPerS}}';
+    return 'sbmFragment{ORIGIN: ${ORIGIN}, lCM: ${lCM}, amRatioM2PerKg: ${amRatioM2PerKg}, areaM2: ${areaM2}, massKg: ${massKg}, deltaVMagMPerS: ${deltaVMagMPerS}, deltaVXMPerS: ${deltaVXMPerS}, deltaVYMPerS: ${deltaVYMPerS}, deltaVZMPerS: ${deltaVZMPerS}, positionXKm: ${positionXKm}, positionYKm: ${positionYKm}, positionZKm: ${positionZKm}, velocityXKmPerS: ${velocityXKmPerS}, velocityYKmPerS: ${velocityYKmPerS}, velocityZKmPerS: ${velocityZKmPerS}, solarRadCoeff: ${solarRadCoeff}, solarRadCoeffUnc: ${solarRadCoeffUnc}, stateCovariance: ${stateCovariance}, fitMethod: ${fitMethod}, fitRms: ${fitRms}, fitObsCount: ${fitObsCount}}';
   }
 }
 
@@ -243,7 +266,7 @@ class sbmFragmentBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(21);
   }
 
   int addOrigin(sbmFragmentOrigin? ORIGIN) {
@@ -306,6 +329,30 @@ class sbmFragmentBuilder {
     fbBuilder.addFloat64(14, VELOCITY_Z_KM_PER_S);
     return fbBuilder.offset;
   }
+  int addSolarRadCoeff(double? SOLAR_RAD_COEFF) {
+    fbBuilder.addFloat64(15, SOLAR_RAD_COEFF);
+    return fbBuilder.offset;
+  }
+  int addSolarRadCoeffUnc(double? SOLAR_RAD_COEFF_UNC) {
+    fbBuilder.addFloat64(16, SOLAR_RAD_COEFF_UNC);
+    return fbBuilder.offset;
+  }
+  int addStateCovarianceOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addFitMethodOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addFitRms(double? FIT_RMS) {
+    fbBuilder.addFloat64(19, FIT_RMS);
+    return fbBuilder.offset;
+  }
+  int addFitObsCount(int? FIT_OBS_COUNT) {
+    fbBuilder.addUint32(20, FIT_OBS_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -328,6 +375,12 @@ class sbmFragmentObjectBuilder extends fb.ObjectBuilder {
   final double? _VELOCITY_X_KM_PER_S;
   final double? _VELOCITY_Y_KM_PER_S;
   final double? _VELOCITY_Z_KM_PER_S;
+  final double? _SOLAR_RAD_COEFF;
+  final double? _SOLAR_RAD_COEFF_UNC;
+  final List<double>? _STATE_COVARIANCE;
+  final String? _FIT_METHOD;
+  final double? _FIT_RMS;
+  final int? _FIT_OBS_COUNT;
 
   sbmFragmentObjectBuilder({
     sbmFragmentOrigin? ORIGIN,
@@ -359,6 +412,18 @@ class sbmFragmentObjectBuilder extends fb.ObjectBuilder {
     double? velocityYKmPerS,
     double? VELOCITY_Z_KM_PER_S,
     double? velocityZKmPerS,
+    double? SOLAR_RAD_COEFF,
+    double? solarRadCoeff,
+    double? SOLAR_RAD_COEFF_UNC,
+    double? solarRadCoeffUnc,
+    List<double>? STATE_COVARIANCE,
+    List<double>? stateCovariance,
+    String? FIT_METHOD,
+    String? fitMethod,
+    double? FIT_RMS,
+    double? fitRms,
+    int? FIT_OBS_COUNT,
+    int? fitObsCount,
   })
       : _ORIGIN = ORIGIN,
         _L_C_M = lCM ?? L_C_M,
@@ -374,12 +439,22 @@ class sbmFragmentObjectBuilder extends fb.ObjectBuilder {
         _POSITION_Z_KM = positionZKm ?? POSITION_Z_KM,
         _VELOCITY_X_KM_PER_S = velocityXKmPerS ?? VELOCITY_X_KM_PER_S,
         _VELOCITY_Y_KM_PER_S = velocityYKmPerS ?? VELOCITY_Y_KM_PER_S,
-        _VELOCITY_Z_KM_PER_S = velocityZKmPerS ?? VELOCITY_Z_KM_PER_S;
+        _VELOCITY_Z_KM_PER_S = velocityZKmPerS ?? VELOCITY_Z_KM_PER_S,
+        _SOLAR_RAD_COEFF = solarRadCoeff ?? SOLAR_RAD_COEFF,
+        _SOLAR_RAD_COEFF_UNC = solarRadCoeffUnc ?? SOLAR_RAD_COEFF_UNC,
+        _STATE_COVARIANCE = stateCovariance ?? STATE_COVARIANCE,
+        _FIT_METHOD = fitMethod ?? FIT_METHOD,
+        _FIT_RMS = fitRms ?? FIT_RMS,
+        _FIT_OBS_COUNT = fitObsCount ?? FIT_OBS_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(15);
+    final int? STATE_COVARIANCEOffset = _STATE_COVARIANCE == null ? null
+        : fbBuilder.writeListFloat64(_STATE_COVARIANCE!);
+    final int? FIT_METHODOffset = _FIT_METHOD == null ? null
+        : fbBuilder.writeString(_FIT_METHOD!);
+    fbBuilder.startTable(21);
     fbBuilder.addInt8(0, _ORIGIN?.value);
     fbBuilder.addFloat64(1, _L_C_M);
     fbBuilder.addFloat64(2, _AM_RATIO_M2_PER_KG);
@@ -395,6 +470,12 @@ class sbmFragmentObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(12, _VELOCITY_X_KM_PER_S);
     fbBuilder.addFloat64(13, _VELOCITY_Y_KM_PER_S);
     fbBuilder.addFloat64(14, _VELOCITY_Z_KM_PER_S);
+    fbBuilder.addFloat64(15, _SOLAR_RAD_COEFF);
+    fbBuilder.addFloat64(16, _SOLAR_RAD_COEFF_UNC);
+    fbBuilder.addOffset(17, STATE_COVARIANCEOffset);
+    fbBuilder.addOffset(18, FIT_METHODOffset);
+    fbBuilder.addFloat64(19, _FIT_RMS);
+    fbBuilder.addUint32(20, _FIT_OBS_COUNT);
     return fbBuilder.endTable();
   }
 
@@ -557,10 +638,18 @@ class SBM {
   ///  Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
   double get EXPLOSION_SCALE_FACTOR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, double.nan);
   double get explosionScaleFactor => EXPLOSION_SCALE_FACTOR;
+  ///  Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+  ///  "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+  String? get CENTER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 86);
+  String? get centerName => CENTER_NAME;
+  ///  Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+  ///  Empty: REF_FRAME.
+  String? get DELTA_V_REF_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 88);
+  String? get deltaVRefFrame => DELTA_V_REF_FRAME;
 
   @override
   String toString() {
-    return 'SBM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, eventType: ${eventType}, objectClass: ${objectClass}, EPOCH: ${EPOCH}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, impactorObjectName: ${impactorObjectName}, impactorNoradCatId: ${impactorNoradCatId}, targetMassKg: ${targetMassKg}, targetLCM: ${targetLCM}, impactorMassKg: ${impactorMassKg}, impactorLCM: ${impactorLCM}, relativeVelocityMPerS: ${relativeVelocityMPerS}, CATASTROPHIC: ${CATASTROPHIC}, parentPositionXKm: ${parentPositionXKm}, parentPositionYKm: ${parentPositionYKm}, parentPositionZKm: ${parentPositionZKm}, parentVelocityXKmPerS: ${parentVelocityXKmPerS}, parentVelocityYKmPerS: ${parentVelocityYKmPerS}, parentVelocityZKmPerS: ${parentVelocityZKmPerS}, minLcM: ${minLcM}, SEED: ${SEED}, modelName: ${modelName}, modelVersion: ${modelVersion}, fragmentCount: ${fragmentCount}, inputMassKg: ${inputMassKg}, outputMassKg: ${outputMassKg}, FRAGMENTS: ${FRAGMENTS}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, impactorVelocityXKmPerS: ${impactorVelocityXKmPerS}, impactorVelocityYKmPerS: ${impactorVelocityYKmPerS}, impactorVelocityZKmPerS: ${impactorVelocityZKmPerS}, impactorObjectClass: ${impactorObjectClass}, enforceMassConservation: ${enforceMassConservation}, explosionScaleFactor: ${explosionScaleFactor}}';
+    return 'SBM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, eventType: ${eventType}, objectClass: ${objectClass}, EPOCH: ${EPOCH}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, impactorObjectName: ${impactorObjectName}, impactorNoradCatId: ${impactorNoradCatId}, targetMassKg: ${targetMassKg}, targetLCM: ${targetLCM}, impactorMassKg: ${impactorMassKg}, impactorLCM: ${impactorLCM}, relativeVelocityMPerS: ${relativeVelocityMPerS}, CATASTROPHIC: ${CATASTROPHIC}, parentPositionXKm: ${parentPositionXKm}, parentPositionYKm: ${parentPositionYKm}, parentPositionZKm: ${parentPositionZKm}, parentVelocityXKmPerS: ${parentVelocityXKmPerS}, parentVelocityYKmPerS: ${parentVelocityYKmPerS}, parentVelocityZKmPerS: ${parentVelocityZKmPerS}, minLcM: ${minLcM}, SEED: ${SEED}, modelName: ${modelName}, modelVersion: ${modelVersion}, fragmentCount: ${fragmentCount}, inputMassKg: ${inputMassKg}, outputMassKg: ${outputMassKg}, FRAGMENTS: ${FRAGMENTS}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, impactorVelocityXKmPerS: ${impactorVelocityXKmPerS}, impactorVelocityYKmPerS: ${impactorVelocityYKmPerS}, impactorVelocityZKmPerS: ${impactorVelocityZKmPerS}, impactorObjectClass: ${impactorObjectClass}, enforceMassConservation: ${enforceMassConservation}, explosionScaleFactor: ${explosionScaleFactor}, centerName: ${centerName}, deltaVRefFrame: ${deltaVRefFrame}}';
   }
 }
 
@@ -578,7 +667,7 @@ class SBMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(43);
   }
 
   int addMessageIdOffset(int? offset) {
@@ -745,6 +834,14 @@ class SBMBuilder {
     fbBuilder.addFloat64(40, EXPLOSION_SCALE_FACTOR);
     return fbBuilder.offset;
   }
+  int addCenterNameOffset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
+  int addDeltaVRefFrameOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -793,6 +890,8 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
   final sbmObjectClass? _IMPACTOR_OBJECT_CLASS;
   final sbmMassConservation? _ENFORCE_MASS_CONSERVATION;
   final double? _EXPLOSION_SCALE_FACTOR;
+  final String? _CENTER_NAME;
+  final String? _DELTA_V_REF_FRAME;
 
   SBMObjectBuilder({
     String? MESSAGE_ID,
@@ -870,6 +969,10 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
     sbmMassConservation? enforceMassConservation,
     double? EXPLOSION_SCALE_FACTOR,
     double? explosionScaleFactor,
+    String? CENTER_NAME,
+    String? centerName,
+    String? DELTA_V_REF_FRAME,
+    String? deltaVRefFrame,
   })
       : _MESSAGE_ID = messageId ?? MESSAGE_ID,
         _CREATION_DATE = creationDate ?? CREATION_DATE,
@@ -911,7 +1014,9 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
         _IMPACTOR_VELOCITY_Z_KM_PER_S = impactorVelocityZKmPerS ?? IMPACTOR_VELOCITY_Z_KM_PER_S,
         _IMPACTOR_OBJECT_CLASS = impactorObjectClass ?? IMPACTOR_OBJECT_CLASS,
         _ENFORCE_MASS_CONSERVATION = enforceMassConservation ?? ENFORCE_MASS_CONSERVATION,
-        _EXPLOSION_SCALE_FACTOR = explosionScaleFactor ?? EXPLOSION_SCALE_FACTOR;
+        _EXPLOSION_SCALE_FACTOR = explosionScaleFactor ?? EXPLOSION_SCALE_FACTOR,
+        _CENTER_NAME = centerName ?? CENTER_NAME,
+        _DELTA_V_REF_FRAME = deltaVRefFrame ?? DELTA_V_REF_FRAME;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -944,7 +1049,11 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_ASSUMPTIONS!.map(fbBuilder.writeString).toList());
     final int? COMMENTOffset = _COMMENT == null ? null
         : fbBuilder.writeString(_COMMENT!);
-    fbBuilder.startTable(41);
+    final int? CENTER_NAMEOffset = _CENTER_NAME == null ? null
+        : fbBuilder.writeString(_CENTER_NAME!);
+    final int? DELTA_V_REF_FRAMEOffset = _DELTA_V_REF_FRAME == null ? null
+        : fbBuilder.writeString(_DELTA_V_REF_FRAME!);
+    fbBuilder.startTable(43);
     fbBuilder.addOffset(0, MESSAGE_IDOffset);
     fbBuilder.addOffset(1, CREATION_DATEOffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -986,6 +1095,8 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(38, _IMPACTOR_OBJECT_CLASS?.value);
     fbBuilder.addInt8(39, _ENFORCE_MASS_CONSERVATION?.value);
     fbBuilder.addFloat64(40, _EXPLOSION_SCALE_FACTOR);
+    fbBuilder.addOffset(41, CENTER_NAMEOffset);
+    fbBuilder.addOffset(42, DELTA_V_REF_FRAMEOffset);
     return fbBuilder.endTable();
   }
 

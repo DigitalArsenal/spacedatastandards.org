@@ -1384,22 +1384,162 @@ class EOO extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+    /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+    /**
+     * @return double
+     */
+    public function getPIXEL_X()
+    {
+        $o = $this->__offset(282);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getPIXEL_Y()
+    {
+        $o = $this->__offset(284);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getPIXEL_UNC()
+    {
+        $o = $this->__offset(286);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+    public function getSOURCE_IMAGE_ID()
+    {
+        $o = $this->__offset(288);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getDEFOCUS_DIAMETER_PIXELS()
+    {
+        $o = $this->__offset(290);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getFLUX()
+    {
+        $o = $this->__offset(292);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+    public function getFLUX_UNITS()
+    {
+        $o = $this->__offset(294);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+    public function getOBSERVER_CENTER_NAME()
+    {
+        $o = $this->__offset(296);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+    public function getOBSERVER_REF_FRAME()
+    {
+        $o = $this->__offset(298);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_X_M()
+    {
+        $o = $this->__offset(300);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_Y_M()
+    {
+        $o = $this->__offset(302);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_Z_M()
+    {
+        $o = $this->__offset(304);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VX_M_PER_S()
+    {
+        $o = $this->__offset(306);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VY_M_PER_S()
+    {
+        $o = $this->__offset(308);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VZ_M_PER_S()
+    {
+        $o = $this->__offset(310);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEOO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(139);
+        $builder->StartObject(154);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EOO
      */
-    public static function createEOO(FlatBufferBuilder $builder, $ID, $CLASSIFICATION, $OB_TIME, $CORR_QUALITY, $ID_ON_ORBIT, $SENSOR_ID, $COLLECT_METHOD, $NORAD_CAT_ID, $TASK_ID, $TRANSACTION_ID, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $OB_POSITION, $ORIG_OBJECT_ID, $ORIG_SENSOR_ID, $UCT, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RA, $RA_RATE, $RA_UNC, $RA_BIAS, $DECLINATION, $DECLINATION_RATE, $DECLINATION_UNC, $DECLINATION_BIAS, $LOSX, $LOSY, $LOSZ, $LOS_UNC, $LOSXVEL, $LOSYVEL, $LOSZVEL, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $FOV_COUNT, $FOV_COUNT_UCTS, $EXP_DURATION, $ZEROPTD, $NET_OBJ_SIG, $NET_OBJ_SIG_UNC, $MAG, $MAG_UNC, $MAG_NORM_RANGE, $GEOLAT, $GEOLON, $GEOALT, $GEORANGE, $SKY_BKGRND, $PRIMARY_EXTINCTION, $PRIMARY_EXTINCTION_UNC, $SOLAR_PHASE_ANGLE, $SOLAR_EQ_PHASE_ANGLE, $SOLAR_DEC_ANGLE, $SHUTTER_DELAY, $TIMING_BIAS, $RAW_FILE_URI, $INTENSITY, $BG_INTENSITY, $DESCRIPTOR, $SOURCE, $ORIGIN, $DATA_MODE, $CREATED_AT, $CREATED_BY, $REFERENCE_FRAME, $SEN_REFERENCE_FRAME, $UMBRA, $PENUMBRA, $ORIG_NETWORK, $SOURCE_DL, $TYPE, $AZIMUTH_MEASURED, $ELEVATION_MEASURED, $RANGE_MEASURED, $RANGERATE_MEASURED, $RA_MEASURED, $DECLINATION_MEASURED, $NIIRS, $METERS_PER_PIXEL, $IMAGE_SNR, $IMAGE_BIT_DEPTH, $IMAGE_WIDTH, $IMAGE_HEIGHT, $IMAGE_COMPRESSION, $IMAGE_COMPRESSION_RATIO, $PROCESSED_IMAGE_URI, $IMAGE_AUTO_ENHANCED, $MULTI_FRAME_STACKED, $SYNTHETIC_TRACKING_USED, $IMAGE_SHARPNESS, $IMAGE_NOISE_STDDEV, $IMAGE_CONTRAST, $IMAGE_DYNAMIC_RANGE, $IMAGE_ENTROPY, $BACKGROUND_UNIFORMITY, $BACKGROUND_MEAN_LEVEL, $SATURATED_PIXEL_PERCENT, $DEAD_PIXEL_PERCENT, $PSF_FWHM, $CLOUD_COVER_PERCENT, $CLOUD_DETECTION_CONFIDENCE, $HAZE_PERCENT, $AEROSOL_OPTICAL_THICKNESS, $WATER_VAPOR_CONTENT, $SUN_ELEVATION, $SUN_AZIMUTH, $VIEW_ZENITH_ANGLE, $VIEW_AZIMUTH_ANGLE, $OFF_NADIR_ANGLE, $SWATH_WIDTH_KM, $MEAN_TERRAIN_ELEVATION, $TERRAIN_ELEVATION_STDDEV, $SHADOW_COVER_PERCENT, $SUNGLINT_PRESENT, $SUNGLINT_PERCENT, $SNOW_ICE_COVER_PERCENT, $VALID_DATA_AREA_KM2, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS)
+    public static function createEOO(FlatBufferBuilder $builder, $ID, $CLASSIFICATION, $OB_TIME, $CORR_QUALITY, $ID_ON_ORBIT, $SENSOR_ID, $COLLECT_METHOD, $NORAD_CAT_ID, $TASK_ID, $TRANSACTION_ID, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $OB_POSITION, $ORIG_OBJECT_ID, $ORIG_SENSOR_ID, $UCT, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RA, $RA_RATE, $RA_UNC, $RA_BIAS, $DECLINATION, $DECLINATION_RATE, $DECLINATION_UNC, $DECLINATION_BIAS, $LOSX, $LOSY, $LOSZ, $LOS_UNC, $LOSXVEL, $LOSYVEL, $LOSZVEL, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $FOV_COUNT, $FOV_COUNT_UCTS, $EXP_DURATION, $ZEROPTD, $NET_OBJ_SIG, $NET_OBJ_SIG_UNC, $MAG, $MAG_UNC, $MAG_NORM_RANGE, $GEOLAT, $GEOLON, $GEOALT, $GEORANGE, $SKY_BKGRND, $PRIMARY_EXTINCTION, $PRIMARY_EXTINCTION_UNC, $SOLAR_PHASE_ANGLE, $SOLAR_EQ_PHASE_ANGLE, $SOLAR_DEC_ANGLE, $SHUTTER_DELAY, $TIMING_BIAS, $RAW_FILE_URI, $INTENSITY, $BG_INTENSITY, $DESCRIPTOR, $SOURCE, $ORIGIN, $DATA_MODE, $CREATED_AT, $CREATED_BY, $REFERENCE_FRAME, $SEN_REFERENCE_FRAME, $UMBRA, $PENUMBRA, $ORIG_NETWORK, $SOURCE_DL, $TYPE, $AZIMUTH_MEASURED, $ELEVATION_MEASURED, $RANGE_MEASURED, $RANGERATE_MEASURED, $RA_MEASURED, $DECLINATION_MEASURED, $NIIRS, $METERS_PER_PIXEL, $IMAGE_SNR, $IMAGE_BIT_DEPTH, $IMAGE_WIDTH, $IMAGE_HEIGHT, $IMAGE_COMPRESSION, $IMAGE_COMPRESSION_RATIO, $PROCESSED_IMAGE_URI, $IMAGE_AUTO_ENHANCED, $MULTI_FRAME_STACKED, $SYNTHETIC_TRACKING_USED, $IMAGE_SHARPNESS, $IMAGE_NOISE_STDDEV, $IMAGE_CONTRAST, $IMAGE_DYNAMIC_RANGE, $IMAGE_ENTROPY, $BACKGROUND_UNIFORMITY, $BACKGROUND_MEAN_LEVEL, $SATURATED_PIXEL_PERCENT, $DEAD_PIXEL_PERCENT, $PSF_FWHM, $CLOUD_COVER_PERCENT, $CLOUD_DETECTION_CONFIDENCE, $HAZE_PERCENT, $AEROSOL_OPTICAL_THICKNESS, $WATER_VAPOR_CONTENT, $SUN_ELEVATION, $SUN_AZIMUTH, $VIEW_ZENITH_ANGLE, $VIEW_AZIMUTH_ANGLE, $OFF_NADIR_ANGLE, $SWATH_WIDTH_KM, $MEAN_TERRAIN_ELEVATION, $TERRAIN_ELEVATION_STDDEV, $SHADOW_COVER_PERCENT, $SUNGLINT_PRESENT, $SUNGLINT_PERCENT, $SNOW_ICE_COVER_PERCENT, $VALID_DATA_AREA_KM2, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $PIXEL_X, $PIXEL_Y, $PIXEL_UNC, $SOURCE_IMAGE_ID, $DEFOCUS_DIAMETER_PIXELS, $FLUX, $FLUX_UNITS, $OBSERVER_CENTER_NAME, $OBSERVER_REF_FRAME, $OBSERVER_X_M, $OBSERVER_Y_M, $OBSERVER_Z_M, $OBSERVER_VX_M_PER_S, $OBSERVER_VY_M_PER_S, $OBSERVER_VZ_M_PER_S)
     {
-        $builder->startObject(139);
+        $builder->startObject(154);
         self::addID($builder, $ID);
         self::addCLASSIFICATION($builder, $CLASSIFICATION);
         self::addOB_TIME($builder, $OB_TIME);
@@ -1539,6 +1679,21 @@ class EOO extends Table
         self::addCORR_GATE($builder, $CORR_GATE);
         self::addCORR_P_VALUE($builder, $CORR_P_VALUE);
         self::addCORR_AMBIGUOUS($builder, $CORR_AMBIGUOUS);
+        self::addPIXEL_X($builder, $PIXEL_X);
+        self::addPIXEL_Y($builder, $PIXEL_Y);
+        self::addPIXEL_UNC($builder, $PIXEL_UNC);
+        self::addSOURCE_IMAGE_ID($builder, $SOURCE_IMAGE_ID);
+        self::addDEFOCUS_DIAMETER_PIXELS($builder, $DEFOCUS_DIAMETER_PIXELS);
+        self::addFLUX($builder, $FLUX);
+        self::addFLUX_UNITS($builder, $FLUX_UNITS);
+        self::addOBSERVER_CENTER_NAME($builder, $OBSERVER_CENTER_NAME);
+        self::addOBSERVER_REF_FRAME($builder, $OBSERVER_REF_FRAME);
+        self::addOBSERVER_X_M($builder, $OBSERVER_X_M);
+        self::addOBSERVER_Y_M($builder, $OBSERVER_Y_M);
+        self::addOBSERVER_Z_M($builder, $OBSERVER_Z_M);
+        self::addOBSERVER_VX_M_PER_S($builder, $OBSERVER_VX_M_PER_S);
+        self::addOBSERVER_VY_M_PER_S($builder, $OBSERVER_VY_M_PER_S);
+        self::addOBSERVER_VZ_M_PER_S($builder, $OBSERVER_VZ_M_PER_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -2931,6 +3086,156 @@ class EOO extends Table
     public static function addCORR_AMBIGUOUS(FlatBufferBuilder $builder, $CORR_AMBIGUOUS)
     {
         $builder->addBoolX(138, $CORR_AMBIGUOUS, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPIXEL_X(FlatBufferBuilder $builder, $PIXEL_X)
+    {
+        $builder->addDoubleX(139, $PIXEL_X, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPIXEL_Y(FlatBufferBuilder $builder, $PIXEL_Y)
+    {
+        $builder->addDoubleX(140, $PIXEL_Y, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPIXEL_UNC(FlatBufferBuilder $builder, $PIXEL_UNC)
+    {
+        $builder->addDoubleX(141, $PIXEL_UNC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSOURCE_IMAGE_ID(FlatBufferBuilder $builder, $SOURCE_IMAGE_ID)
+    {
+        $builder->addOffsetX(142, $SOURCE_IMAGE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEFOCUS_DIAMETER_PIXELS(FlatBufferBuilder $builder, $DEFOCUS_DIAMETER_PIXELS)
+    {
+        $builder->addDoubleX(143, $DEFOCUS_DIAMETER_PIXELS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFLUX(FlatBufferBuilder $builder, $FLUX)
+    {
+        $builder->addDoubleX(144, $FLUX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFLUX_UNITS(FlatBufferBuilder $builder, $FLUX_UNITS)
+    {
+        $builder->addOffsetX(145, $FLUX_UNITS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER_CENTER_NAME(FlatBufferBuilder $builder, $OBSERVER_CENTER_NAME)
+    {
+        $builder->addOffsetX(146, $OBSERVER_CENTER_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER_REF_FRAME(FlatBufferBuilder $builder, $OBSERVER_REF_FRAME)
+    {
+        $builder->addOffsetX(147, $OBSERVER_REF_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_X_M(FlatBufferBuilder $builder, $OBSERVER_X_M)
+    {
+        $builder->addDoubleX(148, $OBSERVER_X_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_Y_M(FlatBufferBuilder $builder, $OBSERVER_Y_M)
+    {
+        $builder->addDoubleX(149, $OBSERVER_Y_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_Z_M(FlatBufferBuilder $builder, $OBSERVER_Z_M)
+    {
+        $builder->addDoubleX(150, $OBSERVER_Z_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VX_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VX_M_PER_S)
+    {
+        $builder->addDoubleX(151, $OBSERVER_VX_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VY_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VY_M_PER_S)
+    {
+        $builder->addDoubleX(152, $OBSERVER_VY_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VZ_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VZ_M_PER_S)
+    {
+        $builder->addDoubleX(153, $OBSERVER_VZ_M_PER_S, NAN);
     }
 
     /**

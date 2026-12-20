@@ -462,6 +462,36 @@ class SBM : Table() {
             val o = __offset(84)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+     * "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+     */
+    val centerName : String?
+        get() {
+            val o = __offset(86)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val centerNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(86, 1)
+    fun centerNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 86, 1)
+    /**
+     * Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+     * Empty: REF_FRAME.
+     */
+    val deltaVRefFrame : String?
+        get() {
+            val o = __offset(88)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val deltaVRefFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 1)
+    fun deltaVRefFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSBM(_bb: ByteBuffer): SBM = getRootAsSBM(_bb, SBM())
@@ -470,8 +500,8 @@ class SBM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SBMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SBM")
-        fun createSBM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, eventType: Byte, objectClass: Byte, epochOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, impactorObjectNameOffset: Int, impactorNoradCatId: UInt, targetMassKg: Double, targetLCM: Double, impactorMassKg: Double, impactorLCM: Double, relativeVelocityMPerS: Double, catastrophic: Boolean, parentPositionXKm: Double, parentPositionYKm: Double, parentPositionZKm: Double, parentVelocityXKmPerS: Double, parentVelocityYKmPerS: Double, parentVelocityZKmPerS: Double, minLcM: Double, seed: UInt, modelNameOffset: Int, modelVersionOffset: Int, fragmentCount: UInt, inputMassKg: Double, outputMassKg: Double, fragmentsOffset: Int, assumptionsOffset: Int, commentOffset: Int, impactorVelocityXKmPerS: Double, impactorVelocityYKmPerS: Double, impactorVelocityZKmPerS: Double, impactorObjectClass: Byte, enforceMassConservation: Byte, explosionScaleFactor: Double) : Int {
-            builder.startTable(41)
+        fun createSBM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, eventType: Byte, objectClass: Byte, epochOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, impactorObjectNameOffset: Int, impactorNoradCatId: UInt, targetMassKg: Double, targetLCM: Double, impactorMassKg: Double, impactorLCM: Double, relativeVelocityMPerS: Double, catastrophic: Boolean, parentPositionXKm: Double, parentPositionYKm: Double, parentPositionZKm: Double, parentVelocityXKmPerS: Double, parentVelocityYKmPerS: Double, parentVelocityZKmPerS: Double, minLcM: Double, seed: UInt, modelNameOffset: Int, modelVersionOffset: Int, fragmentCount: UInt, inputMassKg: Double, outputMassKg: Double, fragmentsOffset: Int, assumptionsOffset: Int, commentOffset: Int, impactorVelocityXKmPerS: Double, impactorVelocityYKmPerS: Double, impactorVelocityZKmPerS: Double, impactorObjectClass: Byte, enforceMassConservation: Byte, explosionScaleFactor: Double, centerNameOffset: Int, deltaVRefFrameOffset: Int) : Int {
+            builder.startTable(43)
             addEXPLOSIONSCALEFACTOR(builder, explosionScaleFactor)
             addIMPACTORVELOCITYZKMPERS(builder, impactorVelocityZKmPerS)
             addIMPACTORVELOCITYYKMPERS(builder, impactorVelocityYKmPerS)
@@ -490,6 +520,8 @@ class SBM : Table() {
             addIMPACTORMASSKG(builder, impactorMassKg)
             addTARGETLCM(builder, targetLCM)
             addTARGETMASSKG(builder, targetMassKg)
+            addDELTAVREFFRAME(builder, deltaVRefFrameOffset)
+            addCENTERNAME(builder, centerNameOffset)
             addCOMMENT(builder, commentOffset)
             addASSUMPTIONS(builder, assumptionsOffset)
             addFRAGMENTS(builder, fragmentsOffset)
@@ -515,7 +547,7 @@ class SBM : Table() {
             addEVENTTYPE(builder, eventType)
             return endSBM(builder)
         }
-        fun startSBM(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startSBM(builder: FlatBufferBuilder) = builder.startTable(43)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -573,6 +605,8 @@ class SBM : Table() {
         fun addIMPACTOROBJECTCLASS(builder: FlatBufferBuilder, impactorObjectClass: Byte) = builder.addByte(38, impactorObjectClass, 0)
         fun addENFORCEMASSCONSERVATION(builder: FlatBufferBuilder, enforceMassConservation: Byte) = builder.addByte(39, enforceMassConservation, 0)
         fun addEXPLOSIONSCALEFACTOR(builder: FlatBufferBuilder, explosionScaleFactor: Double) = builder.addDouble(40, explosionScaleFactor, Double.NaN)
+        fun addCENTERNAME(builder: FlatBufferBuilder, centerName: Int) = builder.addOffset(41, centerName, 0)
+        fun addDELTAVREFFRAME(builder: FlatBufferBuilder, deltaVRefFrame: Int) = builder.addOffset(42, deltaVRefFrame, 0)
         fun endSBM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

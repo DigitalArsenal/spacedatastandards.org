@@ -10,4 +10,8 @@ public enum sbmEventType : sbyte
   UNKNOWN = 0,
   EXPLOSION = 1,
   COLLISION = 2,
+  /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+  /// as a natural or intentional release rather than a breakup. The parent is
+  /// the target object; FRAGMENTS carry the released pieces.
+  RELEASE = 3,
 };

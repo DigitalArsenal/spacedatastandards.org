@@ -68,7 +68,19 @@ struct SDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PROVENANCE = 84,
     VT_SOURCE_CID = 86,
     VT_SOURCE_DIGEST = 88,
-    VT_RETRIEVED_AT = 90
+    VT_RETRIEVED_AT = 90,
+    VT_DETECTOR = 92,
+    VT_FILTER = 94,
+    VT_POLAR = 96,
+    VT_OBSERVER_REF_FRAME = 98,
+    VT_OBSERVER_X_M = 100,
+    VT_OBSERVER_Y_M = 102,
+    VT_OBSERVER_Z_M = 104,
+    VT_OBSERVER_VX_M_PER_S = 106,
+    VT_OBSERVER_VY_M_PER_S = 108,
+    VT_OBSERVER_VZ_M_PER_S = 110,
+    VT_IMAGE_URL = 112,
+    VT_OBSERVER_CENTER_NAME = 114
   };
   /// Observatory or mission, verbatim (FITS TELESCOP).
   const ::flatbuffers::String *OBSERVATORY() const {
@@ -247,6 +259,57 @@ struct SDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *RETRIEVED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
   }
+  /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+  const ::flatbuffers::String *DETECTOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DETECTOR);
+  }
+  /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+  const ::flatbuffers::String *FILTER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FILTER);
+  }
+  /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+  const ::flatbuffers::String *POLAR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_POLAR);
+  }
+  /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+  const ::flatbuffers::String *OBSERVER_REF_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER_REF_FRAME);
+  }
+  /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  double OBSERVER_X_M() const {
+    return GetField<double>(VT_OBSERVER_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+  double OBSERVER_Y_M() const {
+    return GetField<double>(VT_OBSERVER_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+  double OBSERVER_Z_M() const {
+    return GetField<double>(VT_OBSERVER_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+  double OBSERVER_VX_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VX_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+  double OBSERVER_VY_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VY_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+  double OBSERVER_VZ_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+  /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+  const ::flatbuffers::String *IMAGE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGE_URL);
+  }
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+  /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+  const ::flatbuffers::String *OBSERVER_CENTER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER_CENTER_NAME);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -316,6 +379,24 @@ struct SDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SOURCE_DIGEST()) &&
            VerifyOffset(verifier, VT_RETRIEVED_AT) &&
            verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyOffset(verifier, VT_DETECTOR) &&
+           verifier.VerifyString(DETECTOR()) &&
+           VerifyOffset(verifier, VT_FILTER) &&
+           verifier.VerifyString(FILTER()) &&
+           VerifyOffset(verifier, VT_POLAR) &&
+           verifier.VerifyString(POLAR()) &&
+           VerifyOffset(verifier, VT_OBSERVER_REF_FRAME) &&
+           verifier.VerifyString(OBSERVER_REF_FRAME()) &&
+           VerifyField<double>(verifier, VT_OBSERVER_X_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_Y_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_Z_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VX_M_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VY_M_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VZ_M_PER_S, 8) &&
+           VerifyOffset(verifier, VT_IMAGE_URL) &&
+           verifier.VerifyString(IMAGE_URL()) &&
+           VerifyOffset(verifier, VT_OBSERVER_CENTER_NAME) &&
+           verifier.VerifyString(OBSERVER_CENTER_NAME()) &&
            verifier.EndTable();
   }
 };
@@ -456,6 +537,42 @@ struct SDIBuilder {
   void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
     fbb_.AddOffset(SDI::VT_RETRIEVED_AT, RETRIEVED_AT);
   }
+  void add_DETECTOR(::flatbuffers::Offset<::flatbuffers::String> DETECTOR) {
+    fbb_.AddOffset(SDI::VT_DETECTOR, DETECTOR);
+  }
+  void add_FILTER(::flatbuffers::Offset<::flatbuffers::String> FILTER) {
+    fbb_.AddOffset(SDI::VT_FILTER, FILTER);
+  }
+  void add_POLAR(::flatbuffers::Offset<::flatbuffers::String> POLAR) {
+    fbb_.AddOffset(SDI::VT_POLAR, POLAR);
+  }
+  void add_OBSERVER_REF_FRAME(::flatbuffers::Offset<::flatbuffers::String> OBSERVER_REF_FRAME) {
+    fbb_.AddOffset(SDI::VT_OBSERVER_REF_FRAME, OBSERVER_REF_FRAME);
+  }
+  void add_OBSERVER_X_M(double OBSERVER_X_M) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_X_M, OBSERVER_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_Y_M(double OBSERVER_Y_M) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_Y_M, OBSERVER_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_Z_M(double OBSERVER_Z_M) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_Z_M, OBSERVER_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VX_M_PER_S(double OBSERVER_VX_M_PER_S) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_VX_M_PER_S, OBSERVER_VX_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VY_M_PER_S(double OBSERVER_VY_M_PER_S) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_VY_M_PER_S, OBSERVER_VY_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VZ_M_PER_S(double OBSERVER_VZ_M_PER_S) {
+    fbb_.AddElement<double>(SDI::VT_OBSERVER_VZ_M_PER_S, OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IMAGE_URL(::flatbuffers::Offset<::flatbuffers::String> IMAGE_URL) {
+    fbb_.AddOffset(SDI::VT_IMAGE_URL, IMAGE_URL);
+  }
+  void add_OBSERVER_CENTER_NAME(::flatbuffers::Offset<::flatbuffers::String> OBSERVER_CENTER_NAME) {
+    fbb_.AddOffset(SDI::VT_OBSERVER_CENTER_NAME, OBSERVER_CENTER_NAME);
+  }
   explicit SDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -514,8 +631,26 @@ inline ::flatbuffers::Offset<SDI> CreateSDI(
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_DIGEST = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DETECTOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FILTER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> POLAR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER_REF_FRAME = 0,
+    double OBSERVER_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER_CENTER_NAME = 0) {
   SDIBuilder builder_(_fbb);
+  builder_.add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S);
+  builder_.add_OBSERVER_VY_M_PER_S(OBSERVER_VY_M_PER_S);
+  builder_.add_OBSERVER_VX_M_PER_S(OBSERVER_VX_M_PER_S);
+  builder_.add_OBSERVER_Z_M(OBSERVER_Z_M);
+  builder_.add_OBSERVER_Y_M(OBSERVER_Y_M);
+  builder_.add_OBSERVER_X_M(OBSERVER_X_M);
   builder_.add_QUALITY(QUALITY);
   builder_.add_HGLT_OBS_DEG(HGLT_OBS_DEG);
   builder_.add_HGLN_OBS_DEG(HGLN_OBS_DEG);
@@ -535,6 +670,12 @@ inline ::flatbuffers::Offset<SDI> CreateSDI(
   builder_.add_EXPOSURE_S(EXPOSURE_S);
   builder_.add_CADENCE_S(CADENCE_S);
   builder_.add_WAVELENGTH_NM(WAVELENGTH_NM);
+  builder_.add_OBSERVER_CENTER_NAME(OBSERVER_CENTER_NAME);
+  builder_.add_IMAGE_URL(IMAGE_URL);
+  builder_.add_OBSERVER_REF_FRAME(OBSERVER_REF_FRAME);
+  builder_.add_POLAR(POLAR);
+  builder_.add_FILTER(FILTER);
+  builder_.add_DETECTOR(DETECTOR);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
   builder_.add_SOURCE_DIGEST(SOURCE_DIGEST);
   builder_.add_SOURCE_CID(SOURCE_CID);
@@ -608,7 +749,19 @@ inline ::flatbuffers::Offset<SDI> CreateSDIDirect(
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
     const char *SOURCE_CID = nullptr,
     const char *SOURCE_DIGEST = nullptr,
-    const char *RETRIEVED_AT = nullptr) {
+    const char *RETRIEVED_AT = nullptr,
+    const char *DETECTOR = nullptr,
+    const char *FILTER = nullptr,
+    const char *POLAR = nullptr,
+    const char *OBSERVER_REF_FRAME = nullptr,
+    double OBSERVER_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    const char *IMAGE_URL = nullptr,
+    const char *OBSERVER_CENTER_NAME = nullptr) {
   auto OBSERVATORY__ = OBSERVATORY ? _fbb.CreateString(OBSERVATORY) : 0;
   auto INSTRUMENT__ = INSTRUMENT ? _fbb.CreateString(INSTRUMENT) : 0;
   auto MEASUREMENT__ = MEASUREMENT ? _fbb.CreateString(MEASUREMENT) : 0;
@@ -630,6 +783,12 @@ inline ::flatbuffers::Offset<SDI> CreateSDIDirect(
   auto SOURCE_CID__ = SOURCE_CID ? _fbb.CreateString(SOURCE_CID) : 0;
   auto SOURCE_DIGEST__ = SOURCE_DIGEST ? _fbb.CreateString(SOURCE_DIGEST) : 0;
   auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto DETECTOR__ = DETECTOR ? _fbb.CreateString(DETECTOR) : 0;
+  auto FILTER__ = FILTER ? _fbb.CreateString(FILTER) : 0;
+  auto POLAR__ = POLAR ? _fbb.CreateString(POLAR) : 0;
+  auto OBSERVER_REF_FRAME__ = OBSERVER_REF_FRAME ? _fbb.CreateString(OBSERVER_REF_FRAME) : 0;
+  auto IMAGE_URL__ = IMAGE_URL ? _fbb.CreateString(IMAGE_URL) : 0;
+  auto OBSERVER_CENTER_NAME__ = OBSERVER_CENTER_NAME ? _fbb.CreateString(OBSERVER_CENTER_NAME) : 0;
   return CreateSDI(
       _fbb,
       OBSERVATORY__,
@@ -675,7 +834,19 @@ inline ::flatbuffers::Offset<SDI> CreateSDIDirect(
       PROVENANCE,
       SOURCE_CID__,
       SOURCE_DIGEST__,
-      RETRIEVED_AT__);
+      RETRIEVED_AT__,
+      DETECTOR__,
+      FILTER__,
+      POLAR__,
+      OBSERVER_REF_FRAME__,
+      OBSERVER_X_M,
+      OBSERVER_Y_M,
+      OBSERVER_Z_M,
+      OBSERVER_VX_M_PER_S,
+      OBSERVER_VY_M_PER_S,
+      OBSERVER_VZ_M_PER_S,
+      IMAGE_URL__,
+      OBSERVER_CENTER_NAME__);
 }
 
 struct SDICOLLECTION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

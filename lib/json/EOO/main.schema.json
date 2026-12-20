@@ -1040,6 +1040,66 @@
         "CORR_AMBIGUOUS" : {
                 "type" : "boolean",
                 "description" : "Association: true when the assignment was ambiguous."
+              },
+        "PIXEL_X" : {
+                "type" : "number",
+                "description" : "Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based\nwith the pixel centre at integer + 0.5. NaN: not stated, never zero."
+              },
+        "PIXEL_Y" : {
+                "type" : "number",
+                "description" : "Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated."
+              },
+        "PIXEL_UNC" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated."
+              },
+        "SOURCE_IMAGE_ID" : {
+                "type" : "string",
+                "description" : "The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated."
+              },
+        "DEFOCUS_DIAMETER_PIXELS" : {
+                "type" : "number",
+                "description" : "Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated."
+              },
+        "FLUX" : {
+                "type" : "number",
+                "description" : "Integrated flux of the detection in FLUX_UNITS. NaN: not stated."
+              },
+        "FLUX_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of FLUX, e.g. \"DN\", \"electrons\", \"MSB\" (mean solar brightness). Empty: not stated."
+              },
+        "OBSERVER_CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. \"SUN\", \"EARTH\". Empty: not stated."
+              },
+        "OBSERVER_REF_FRAME" : {
+                "type" : "string",
+                "description" : "Frame of the OBSERVER_* state, e.g. \"HAE\", \"GCRF\". Empty: not stated."
+              },
+        "OBSERVER_X_M" : {
+                "type" : "number",
+                "description" : "Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).\nNaN: not stated, never zero."
+              },
+        "OBSERVER_Y_M" : {
+                "type" : "number",
+                "description" : "Observer position Y component in meters at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_Z_M" : {
+                "type" : "number",
+                "description" : "Observer position Z component in meters at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VX_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity X component in meters per second at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VY_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Y component in meters per second at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VZ_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Z component in meters per second at OB_TIME. NaN: not stated."
               }
       },
       "additionalProperties" : false

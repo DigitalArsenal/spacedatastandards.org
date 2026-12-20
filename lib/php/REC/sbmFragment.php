@@ -195,22 +195,92 @@ class sbmFragment extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+    /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+    /**
+     * @return double
+     */
+    public function getSOLAR_RAD_COEFF()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getSOLAR_RAD_COEFF_UNC()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+    /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getSTATE_COVARIANCE($j)
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSTATE_COVARIANCELength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+    /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+    public function getFIT_METHOD()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getFIT_RMS()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Number of observations in the fit. 0: not stated.
+    /**
+     * @return uint
+     */
+    public function getFIT_OBS_COUNT()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startsbmFragment(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(21);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return sbmFragment
      */
-    public static function createsbmFragment(FlatBufferBuilder $builder, $ORIGIN, $L_C_M, $AM_RATIO_M2_PER_KG, $AREA_M2, $MASS_KG, $DELTA_V_MAG_M_PER_S, $DELTA_V_X_M_PER_S, $DELTA_V_Y_M_PER_S, $DELTA_V_Z_M_PER_S, $POSITION_X_KM, $POSITION_Y_KM, $POSITION_Z_KM, $VELOCITY_X_KM_PER_S, $VELOCITY_Y_KM_PER_S, $VELOCITY_Z_KM_PER_S)
+    public static function createsbmFragment(FlatBufferBuilder $builder, $ORIGIN, $L_C_M, $AM_RATIO_M2_PER_KG, $AREA_M2, $MASS_KG, $DELTA_V_MAG_M_PER_S, $DELTA_V_X_M_PER_S, $DELTA_V_Y_M_PER_S, $DELTA_V_Z_M_PER_S, $POSITION_X_KM, $POSITION_Y_KM, $POSITION_Z_KM, $VELOCITY_X_KM_PER_S, $VELOCITY_Y_KM_PER_S, $VELOCITY_Z_KM_PER_S, $SOLAR_RAD_COEFF, $SOLAR_RAD_COEFF_UNC, $STATE_COVARIANCE, $FIT_METHOD, $FIT_RMS, $FIT_OBS_COUNT)
     {
-        $builder->startObject(15);
+        $builder->startObject(21);
         self::addORIGIN($builder, $ORIGIN);
         self::addL_C_M($builder, $L_C_M);
         self::addAM_RATIO_M2_PER_KG($builder, $AM_RATIO_M2_PER_KG);
@@ -226,6 +296,12 @@ class sbmFragment extends Table
         self::addVELOCITY_X_KM_PER_S($builder, $VELOCITY_X_KM_PER_S);
         self::addVELOCITY_Y_KM_PER_S($builder, $VELOCITY_Y_KM_PER_S);
         self::addVELOCITY_Z_KM_PER_S($builder, $VELOCITY_Z_KM_PER_S);
+        self::addSOLAR_RAD_COEFF($builder, $SOLAR_RAD_COEFF);
+        self::addSOLAR_RAD_COEFF_UNC($builder, $SOLAR_RAD_COEFF_UNC);
+        self::addSTATE_COVARIANCE($builder, $STATE_COVARIANCE);
+        self::addFIT_METHOD($builder, $FIT_METHOD);
+        self::addFIT_RMS($builder, $FIT_RMS);
+        self::addFIT_OBS_COUNT($builder, $FIT_OBS_COUNT);
         $o = $builder->endObject();
         return $o;
     }
@@ -378,6 +454,90 @@ class sbmFragment extends Table
     public static function addVELOCITY_Z_KM_PER_S(FlatBufferBuilder $builder, $VELOCITY_Z_KM_PER_S)
     {
         $builder->addDoubleX(14, $VELOCITY_Z_KM_PER_S, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSOLAR_RAD_COEFF(FlatBufferBuilder $builder, $SOLAR_RAD_COEFF)
+    {
+        $builder->addDoubleX(15, $SOLAR_RAD_COEFF, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSOLAR_RAD_COEFF_UNC(FlatBufferBuilder $builder, $SOLAR_RAD_COEFF_UNC)
+    {
+        $builder->addDoubleX(16, $SOLAR_RAD_COEFF_UNC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTATE_COVARIANCE(FlatBufferBuilder $builder, $STATE_COVARIANCE)
+    {
+        $builder->addOffsetX(17, $STATE_COVARIANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSTATE_COVARIANCEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSTATE_COVARIANCEVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFIT_METHOD(FlatBufferBuilder $builder, $FIT_METHOD)
+    {
+        $builder->addOffsetX(18, $FIT_METHOD, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFIT_RMS(FlatBufferBuilder $builder, $FIT_RMS)
+    {
+        $builder->addDoubleX(19, $FIT_RMS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addFIT_OBS_COUNT(FlatBufferBuilder $builder, $FIT_OBS_COUNT)
+    {
+        $builder->addUintX(20, $FIT_OBS_COUNT, 0);
     }
 
     /**

@@ -235,6 +235,69 @@ public struct SDI : IFlatbufferObject
   public ArraySegment<byte>? GetRETRIEVED_ATBytes() { return __p.__vector_as_arraysegment(90); }
 #endif
   public byte[] GetRETRIEVED_ATArray() { return __p.__vector_as_array<byte>(90); }
+  /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+  public string DETECTOR { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDETECTORBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetDETECTORBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetDETECTORArray() { return __p.__vector_as_array<byte>(92); }
+  /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+  public string FILTER { get { int o = __p.__offset(94); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFILTERBytes() { return __p.__vector_as_span<byte>(94, 1); }
+#else
+  public ArraySegment<byte>? GetFILTERBytes() { return __p.__vector_as_arraysegment(94); }
+#endif
+  public byte[] GetFILTERArray() { return __p.__vector_as_array<byte>(94); }
+  /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+  public string POLAR { get { int o = __p.__offset(96); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPOLARBytes() { return __p.__vector_as_span<byte>(96, 1); }
+#else
+  public ArraySegment<byte>? GetPOLARBytes() { return __p.__vector_as_arraysegment(96); }
+#endif
+  public byte[] GetPOLARArray() { return __p.__vector_as_array<byte>(96); }
+  /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+  public string OBSERVER_REF_FRAME { get { int o = __p.__offset(98); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVER_REF_FRAMEBytes() { return __p.__vector_as_span<byte>(98, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVER_REF_FRAMEBytes() { return __p.__vector_as_arraysegment(98); }
+#endif
+  public byte[] GetOBSERVER_REF_FRAMEArray() { return __p.__vector_as_array<byte>(98); }
+  /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  public double OBSERVER_X_M { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+  public double OBSERVER_Y_M { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+  public double OBSERVER_Z_M { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+  public double OBSERVER_VX_M_PER_S { get { int o = __p.__offset(106); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+  public double OBSERVER_VY_M_PER_S { get { int o = __p.__offset(108); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+  public double OBSERVER_VZ_M_PER_S { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+  /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+  public string IMAGE_URL { get { int o = __p.__offset(112); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetIMAGE_URLBytes() { return __p.__vector_as_span<byte>(112, 1); }
+#else
+  public ArraySegment<byte>? GetIMAGE_URLBytes() { return __p.__vector_as_arraysegment(112); }
+#endif
+  public byte[] GetIMAGE_URLArray() { return __p.__vector_as_array<byte>(112); }
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+  /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+  public string OBSERVER_CENTER_NAME { get { int o = __p.__offset(114); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVER_CENTER_NAMEBytes() { return __p.__vector_as_span<byte>(114, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVER_CENTER_NAMEBytes() { return __p.__vector_as_arraysegment(114); }
+#endif
+  public byte[] GetOBSERVER_CENTER_NAMEArray() { return __p.__vector_as_array<byte>(114); }
 
   public static Offset<SDI> CreateSDI(FlatBufferBuilder builder,
       StringOffset OBSERVATORYOffset = default(StringOffset),
@@ -280,8 +343,26 @@ public struct SDI : IFlatbufferObject
       Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
       StringOffset SOURCE_CIDOffset = default(StringOffset),
       StringOffset SOURCE_DIGESTOffset = default(StringOffset),
-      StringOffset RETRIEVED_ATOffset = default(StringOffset)) {
-    builder.StartTable(44);
+      StringOffset RETRIEVED_ATOffset = default(StringOffset),
+      StringOffset DETECTOROffset = default(StringOffset),
+      StringOffset FILTEROffset = default(StringOffset),
+      StringOffset POLAROffset = default(StringOffset),
+      StringOffset OBSERVER_REF_FRAMEOffset = default(StringOffset),
+      double OBSERVER_X_M = Double.NaN,
+      double OBSERVER_Y_M = Double.NaN,
+      double OBSERVER_Z_M = Double.NaN,
+      double OBSERVER_VX_M_PER_S = Double.NaN,
+      double OBSERVER_VY_M_PER_S = Double.NaN,
+      double OBSERVER_VZ_M_PER_S = Double.NaN,
+      StringOffset IMAGE_URLOffset = default(StringOffset),
+      StringOffset OBSERVER_CENTER_NAMEOffset = default(StringOffset)) {
+    builder.StartTable(56);
+    SDI.AddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S);
+    SDI.AddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S);
+    SDI.AddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S);
+    SDI.AddOBSERVER_Z_M(builder, OBSERVER_Z_M);
+    SDI.AddOBSERVER_Y_M(builder, OBSERVER_Y_M);
+    SDI.AddOBSERVER_X_M(builder, OBSERVER_X_M);
     SDI.AddQUALITY(builder, QUALITY);
     SDI.AddHGLT_OBS_DEG(builder, HGLT_OBS_DEG);
     SDI.AddHGLN_OBS_DEG(builder, HGLN_OBS_DEG);
@@ -301,6 +382,12 @@ public struct SDI : IFlatbufferObject
     SDI.AddEXPOSURE_S(builder, EXPOSURE_S);
     SDI.AddCADENCE_S(builder, CADENCE_S);
     SDI.AddWAVELENGTH_NM(builder, WAVELENGTH_NM);
+    SDI.AddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAMEOffset);
+    SDI.AddIMAGE_URL(builder, IMAGE_URLOffset);
+    SDI.AddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAMEOffset);
+    SDI.AddPOLAR(builder, POLAROffset);
+    SDI.AddFILTER(builder, FILTEROffset);
+    SDI.AddDETECTOR(builder, DETECTOROffset);
     SDI.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
     SDI.AddSOURCE_DIGEST(builder, SOURCE_DIGESTOffset);
     SDI.AddSOURCE_CID(builder, SOURCE_CIDOffset);
@@ -329,7 +416,7 @@ public struct SDI : IFlatbufferObject
     return SDI.EndSDI(builder);
   }
 
-  public static void StartSDI(FlatBufferBuilder builder) { builder.StartTable(44); }
+  public static void StartSDI(FlatBufferBuilder builder) { builder.StartTable(56); }
   public static void AddOBSERVATORY(FlatBufferBuilder builder, StringOffset OBSERVATORYOffset) { builder.AddOffset(0, OBSERVATORYOffset.Value, 0); }
   public static void AddINSTRUMENT(FlatBufferBuilder builder, StringOffset INSTRUMENTOffset) { builder.AddOffset(1, INSTRUMENTOffset.Value, 0); }
   public static void AddMEASUREMENT(FlatBufferBuilder builder, StringOffset MEASUREMENTOffset) { builder.AddOffset(2, MEASUREMENTOffset.Value, 0); }
@@ -379,6 +466,18 @@ public struct SDI : IFlatbufferObject
   public static void AddSOURCE_CID(FlatBufferBuilder builder, StringOffset SOURCE_CIDOffset) { builder.AddOffset(41, SOURCE_CIDOffset.Value, 0); }
   public static void AddSOURCE_DIGEST(FlatBufferBuilder builder, StringOffset SOURCE_DIGESTOffset) { builder.AddOffset(42, SOURCE_DIGESTOffset.Value, 0); }
   public static void AddRETRIEVED_AT(FlatBufferBuilder builder, StringOffset RETRIEVED_ATOffset) { builder.AddOffset(43, RETRIEVED_ATOffset.Value, 0); }
+  public static void AddDETECTOR(FlatBufferBuilder builder, StringOffset DETECTOROffset) { builder.AddOffset(44, DETECTOROffset.Value, 0); }
+  public static void AddFILTER(FlatBufferBuilder builder, StringOffset FILTEROffset) { builder.AddOffset(45, FILTEROffset.Value, 0); }
+  public static void AddPOLAR(FlatBufferBuilder builder, StringOffset POLAROffset) { builder.AddOffset(46, POLAROffset.Value, 0); }
+  public static void AddOBSERVER_REF_FRAME(FlatBufferBuilder builder, StringOffset OBSERVER_REF_FRAMEOffset) { builder.AddOffset(47, OBSERVER_REF_FRAMEOffset.Value, 0); }
+  public static void AddOBSERVER_X_M(FlatBufferBuilder builder, double OBSERVER_X_M) { builder.AddDouble(48, OBSERVER_X_M, Double.NaN); }
+  public static void AddOBSERVER_Y_M(FlatBufferBuilder builder, double OBSERVER_Y_M) { builder.AddDouble(49, OBSERVER_Y_M, Double.NaN); }
+  public static void AddOBSERVER_Z_M(FlatBufferBuilder builder, double OBSERVER_Z_M) { builder.AddDouble(50, OBSERVER_Z_M, Double.NaN); }
+  public static void AddOBSERVER_VX_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.AddDouble(51, OBSERVER_VX_M_PER_S, Double.NaN); }
+  public static void AddOBSERVER_VY_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.AddDouble(52, OBSERVER_VY_M_PER_S, Double.NaN); }
+  public static void AddOBSERVER_VZ_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.AddDouble(53, OBSERVER_VZ_M_PER_S, Double.NaN); }
+  public static void AddIMAGE_URL(FlatBufferBuilder builder, StringOffset IMAGE_URLOffset) { builder.AddOffset(54, IMAGE_URLOffset.Value, 0); }
+  public static void AddOBSERVER_CENTER_NAME(FlatBufferBuilder builder, StringOffset OBSERVER_CENTER_NAMEOffset) { builder.AddOffset(55, OBSERVER_CENTER_NAMEOffset.Value, 0); }
   public static Offset<SDI> EndSDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 16);  // OBSERVED_AT
@@ -438,6 +537,18 @@ public struct SDI : IFlatbufferObject
     _o.SOURCE_CID = this.SOURCE_CID;
     _o.SOURCE_DIGEST = this.SOURCE_DIGEST;
     _o.RETRIEVED_AT = this.RETRIEVED_AT;
+    _o.DETECTOR = this.DETECTOR;
+    _o.FILTER = this.FILTER;
+    _o.POLAR = this.POLAR;
+    _o.OBSERVER_REF_FRAME = this.OBSERVER_REF_FRAME;
+    _o.OBSERVER_X_M = this.OBSERVER_X_M;
+    _o.OBSERVER_Y_M = this.OBSERVER_Y_M;
+    _o.OBSERVER_Z_M = this.OBSERVER_Z_M;
+    _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S;
+    _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S;
+    _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S;
+    _o.IMAGE_URL = this.IMAGE_URL;
+    _o.OBSERVER_CENTER_NAME = this.OBSERVER_CENTER_NAME;
   }
   public static Offset<SDI> Pack(FlatBufferBuilder builder, SDIT _o) {
     if (_o == null) return default(Offset<SDI>);
@@ -467,6 +578,12 @@ public struct SDI : IFlatbufferObject
     var _SOURCE_CID = _o.SOURCE_CID == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_CID);
     var _SOURCE_DIGEST = _o.SOURCE_DIGEST == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_DIGEST);
     var _RETRIEVED_AT = _o.RETRIEVED_AT == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVED_AT);
+    var _DETECTOR = _o.DETECTOR == null ? default(StringOffset) : builder.CreateString(_o.DETECTOR);
+    var _FILTER = _o.FILTER == null ? default(StringOffset) : builder.CreateString(_o.FILTER);
+    var _POLAR = _o.POLAR == null ? default(StringOffset) : builder.CreateString(_o.POLAR);
+    var _OBSERVER_REF_FRAME = _o.OBSERVER_REF_FRAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_REF_FRAME);
+    var _IMAGE_URL = _o.IMAGE_URL == null ? default(StringOffset) : builder.CreateString(_o.IMAGE_URL);
+    var _OBSERVER_CENTER_NAME = _o.OBSERVER_CENTER_NAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_CENTER_NAME);
     return CreateSDI(
       builder,
       _OBSERVATORY,
@@ -512,7 +629,19 @@ public struct SDI : IFlatbufferObject
       _PROVENANCE,
       _SOURCE_CID,
       _SOURCE_DIGEST,
-      _RETRIEVED_AT);
+      _RETRIEVED_AT,
+      _DETECTOR,
+      _FILTER,
+      _POLAR,
+      _OBSERVER_REF_FRAME,
+      _o.OBSERVER_X_M,
+      _o.OBSERVER_Y_M,
+      _o.OBSERVER_Z_M,
+      _o.OBSERVER_VX_M_PER_S,
+      _o.OBSERVER_VY_M_PER_S,
+      _o.OBSERVER_VZ_M_PER_S,
+      _IMAGE_URL,
+      _OBSERVER_CENTER_NAME);
   }
 }
 
@@ -562,6 +691,18 @@ public class SDIT
   public string SOURCE_CID { get; set; }
   public string SOURCE_DIGEST { get; set; }
   public string RETRIEVED_AT { get; set; }
+  public string DETECTOR { get; set; }
+  public string FILTER { get; set; }
+  public string POLAR { get; set; }
+  public string OBSERVER_REF_FRAME { get; set; }
+  public double OBSERVER_X_M { get; set; }
+  public double OBSERVER_Y_M { get; set; }
+  public double OBSERVER_Z_M { get; set; }
+  public double OBSERVER_VX_M_PER_S { get; set; }
+  public double OBSERVER_VY_M_PER_S { get; set; }
+  public double OBSERVER_VZ_M_PER_S { get; set; }
+  public string IMAGE_URL { get; set; }
+  public string OBSERVER_CENTER_NAME { get; set; }
 
   public SDIT() {
     this.OBSERVATORY = null;
@@ -608,6 +749,18 @@ public class SDIT
     this.SOURCE_CID = null;
     this.SOURCE_DIGEST = null;
     this.RETRIEVED_AT = null;
+    this.DETECTOR = null;
+    this.FILTER = null;
+    this.POLAR = null;
+    this.OBSERVER_REF_FRAME = null;
+    this.OBSERVER_X_M = Double.NaN;
+    this.OBSERVER_Y_M = Double.NaN;
+    this.OBSERVER_Z_M = Double.NaN;
+    this.OBSERVER_VX_M_PER_S = Double.NaN;
+    this.OBSERVER_VY_M_PER_S = Double.NaN;
+    this.OBSERVER_VZ_M_PER_S = Double.NaN;
+    this.IMAGE_URL = null;
+    this.OBSERVER_CENTER_NAME = null;
   }
   public static SDIT DeserializeFromBinary(byte[] fbBuffer) {
     return SDI.GetRootAsSDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -669,6 +822,18 @@ static public class SDIVerify
       && verifier.VerifyString(tablePos, 86 /*SOURCE_CID*/, false)
       && verifier.VerifyString(tablePos, 88 /*SOURCE_DIGEST*/, false)
       && verifier.VerifyString(tablePos, 90 /*RETRIEVED_AT*/, false)
+      && verifier.VerifyString(tablePos, 92 /*DETECTOR*/, false)
+      && verifier.VerifyString(tablePos, 94 /*FILTER*/, false)
+      && verifier.VerifyString(tablePos, 96 /*POLAR*/, false)
+      && verifier.VerifyString(tablePos, 98 /*OBSERVER_REF_FRAME*/, false)
+      && verifier.VerifyField(tablePos, 100 /*OBSERVER_X_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 102 /*OBSERVER_Y_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 104 /*OBSERVER_Z_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 106 /*OBSERVER_VX_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 108 /*OBSERVER_VY_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 110 /*OBSERVER_VZ_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 112 /*IMAGE_URL*/, false)
+      && verifier.VerifyString(tablePos, 114 /*OBSERVER_CENTER_NAME*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

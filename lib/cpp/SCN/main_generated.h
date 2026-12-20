@@ -60,6 +60,12 @@ struct SCNBodyDisplayBuilder;
 struct SCNSceneSettings;
 struct SCNSceneSettingsBuilder;
 
+struct SCNTourStep;
+struct SCNTourStepBuilder;
+
+struct SCNTrainingVideo;
+struct SCNTrainingVideoBuilder;
+
 struct SCN;
 struct SCNBuilder;
 
@@ -265,6 +271,54 @@ inline const char *EnumNamescenarioActionCode(scenarioActionCode e) {
   if (::flatbuffers::IsOutRange(e, scenarioActionCode_NONE, scenarioActionCode_RESET)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesscenarioActionCode()[index];
+}
+
+/// Target console workspace persona when opening a published scenario (#3388).
+/// Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+/// across generated TypeScript, C++, and Swift bindings.
+enum scnPersonaKind : int8_t {
+  scnPersonaKind_UNSET = 0,
+  scnPersonaKind_LEARN = 1,
+  scnPersonaKind_LIVE = 2,
+  scnPersonaKind_SIM = 3,
+  scnPersonaKind_RESEARCH = 4,
+  scnPersonaKind_ASTRO = 5,
+  scnPersonaKind_DATA = 6,
+  scnPersonaKind_MIN = scnPersonaKind_UNSET,
+  scnPersonaKind_MAX = scnPersonaKind_DATA
+};
+
+inline const scnPersonaKind (&EnumValuesscnPersonaKind())[7] {
+  static const scnPersonaKind values[] = {
+    scnPersonaKind_UNSET,
+    scnPersonaKind_LEARN,
+    scnPersonaKind_LIVE,
+    scnPersonaKind_SIM,
+    scnPersonaKind_RESEARCH,
+    scnPersonaKind_ASTRO,
+    scnPersonaKind_DATA
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesscnPersonaKind() {
+  static const char * const names[8] = {
+    "UNSET",
+    "LEARN",
+    "LIVE",
+    "SIM",
+    "RESEARCH",
+    "ASTRO",
+    "DATA",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamescnPersonaKind(scnPersonaKind e) {
+  if (::flatbuffers::IsOutRange(e, scnPersonaKind_UNSET, scnPersonaKind_DATA)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesscnPersonaKind()[index];
 }
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -3538,6 +3592,377 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
       ORBIT_HIDE_RADII);
 }
 
+/// One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+struct SCNTourStep FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCNTourStepBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STEP_ID = 4,
+    VT_TITLE = 6,
+    VT_NARRATIVE = 8,
+    VT_VIEW_STATE = 10,
+    VT_EPOCH = 12,
+    VT_SIM_SPEED = 14,
+    VT_HIGHLIGHT_IDS = 16,
+    VT_OBJECTIVE = 18,
+    VT_DURATION_SEC = 20
+  };
+  /// Stable step identifier within the tour.
+  const ::flatbuffers::String *STEP_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STEP_ID);
+  }
+  /// Short heading displayed in the Educational workspace step card.
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Plain-English narrative text explaining the orbital concept at this step.
+  const ::flatbuffers::String *NARRATIVE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NARRATIVE);
+  }
+  /// Optional camera viewpoint keyframe applied when entering this step.
+  const VST *VIEW_STATE() const {
+    return GetPointer<const VST *>(VT_VIEW_STATE);
+  }
+  /// Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Optional simulation clock speed multiplier (NaN keeps current rate).
+  double SIM_SPEED() const {
+    return GetField<double>(VT_SIM_SPEED, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Reference ids highlighted on the 3D globe during this step.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *HIGHLIGHT_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_HIGHLIGHT_IDS);
+  }
+  /// Optional interactive lab objective prompt evaluated against WASM outputs.
+  const ::flatbuffers::String *OBJECTIVE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECTIVE);
+  }
+  /// Suggested reading or playback duration in seconds (NaN when untimed).
+  double DURATION_SEC() const {
+    return GetField<double>(VT_DURATION_SEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_STEP_ID) &&
+           verifier.VerifyString(STEP_ID()) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyOffset(verifier, VT_NARRATIVE) &&
+           verifier.VerifyString(NARRATIVE()) &&
+           VerifyOffset(verifier, VT_VIEW_STATE) &&
+           verifier.VerifyTable(VIEW_STATE()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyField<double>(verifier, VT_SIM_SPEED, 8) &&
+           VerifyOffset(verifier, VT_HIGHLIGHT_IDS) &&
+           verifier.VerifyVector(HIGHLIGHT_IDS()) &&
+           verifier.VerifyVectorOfStrings(HIGHLIGHT_IDS()) &&
+           VerifyOffset(verifier, VT_OBJECTIVE) &&
+           verifier.VerifyString(OBJECTIVE()) &&
+           VerifyField<double>(verifier, VT_DURATION_SEC, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCNTourStepBuilder {
+  typedef SCNTourStep Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STEP_ID(::flatbuffers::Offset<::flatbuffers::String> STEP_ID) {
+    fbb_.AddOffset(SCNTourStep::VT_STEP_ID, STEP_ID);
+  }
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(SCNTourStep::VT_TITLE, TITLE);
+  }
+  void add_NARRATIVE(::flatbuffers::Offset<::flatbuffers::String> NARRATIVE) {
+    fbb_.AddOffset(SCNTourStep::VT_NARRATIVE, NARRATIVE);
+  }
+  void add_VIEW_STATE(::flatbuffers::Offset<VST> VIEW_STATE) {
+    fbb_.AddOffset(SCNTourStep::VT_VIEW_STATE, VIEW_STATE);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(SCNTourStep::VT_EPOCH, EPOCH);
+  }
+  void add_SIM_SPEED(double SIM_SPEED) {
+    fbb_.AddElement<double>(SCNTourStep::VT_SIM_SPEED, SIM_SPEED, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HIGHLIGHT_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HIGHLIGHT_IDS) {
+    fbb_.AddOffset(SCNTourStep::VT_HIGHLIGHT_IDS, HIGHLIGHT_IDS);
+  }
+  void add_OBJECTIVE(::flatbuffers::Offset<::flatbuffers::String> OBJECTIVE) {
+    fbb_.AddOffset(SCNTourStep::VT_OBJECTIVE, OBJECTIVE);
+  }
+  void add_DURATION_SEC(double DURATION_SEC) {
+    fbb_.AddElement<double>(SCNTourStep::VT_DURATION_SEC, DURATION_SEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SCNTourStepBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCNTourStep> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCNTourStep>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCNTourStep> CreateSCNTourStep(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> STEP_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NARRATIVE = 0,
+    ::flatbuffers::Offset<VST> VIEW_STATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    double SIM_SPEED = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HIGHLIGHT_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECTIVE = 0,
+    double DURATION_SEC = std::numeric_limits<double>::quiet_NaN()) {
+  SCNTourStepBuilder builder_(_fbb);
+  builder_.add_DURATION_SEC(DURATION_SEC);
+  builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_OBJECTIVE(OBJECTIVE);
+  builder_.add_HIGHLIGHT_IDS(HIGHLIGHT_IDS);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_VIEW_STATE(VIEW_STATE);
+  builder_.add_NARRATIVE(NARRATIVE);
+  builder_.add_TITLE(TITLE);
+  builder_.add_STEP_ID(STEP_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SCNTourStep> CreateSCNTourStepDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *STEP_ID = nullptr,
+    const char *TITLE = nullptr,
+    const char *NARRATIVE = nullptr,
+    ::flatbuffers::Offset<VST> VIEW_STATE = 0,
+    const char *EPOCH = nullptr,
+    double SIM_SPEED = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *HIGHLIGHT_IDS = nullptr,
+    const char *OBJECTIVE = nullptr,
+    double DURATION_SEC = std::numeric_limits<double>::quiet_NaN()) {
+  auto STEP_ID__ = STEP_ID ? _fbb.CreateString(STEP_ID) : 0;
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto NARRATIVE__ = NARRATIVE ? _fbb.CreateString(NARRATIVE) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto HIGHLIGHT_IDS__ = HIGHLIGHT_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*HIGHLIGHT_IDS) : 0;
+  auto OBJECTIVE__ = OBJECTIVE ? _fbb.CreateString(OBJECTIVE) : 0;
+  return CreateSCNTourStep(
+      _fbb,
+      STEP_ID__,
+      TITLE__,
+      NARRATIVE__,
+      VIEW_STATE,
+      EPOCH__,
+      SIM_SPEED,
+      HIGHLIGHT_IDS__,
+      OBJECTIVE__,
+      DURATION_SEC);
+}
+
+/// Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+struct SCNTrainingVideo FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCNTrainingVideoBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_VIDEO_ID = 4,
+    VT_TITLE = 6,
+    VT_DESCRIPTION = 8,
+    VT_PERSONA = 10,
+    VT_MEDIA_PATH = 12,
+    VT_POSTER_PATH = 14,
+    VT_CAPTIONS_PATH = 16,
+    VT_DURATION_SEC = 18,
+    VT_SCENARIO_CID = 20,
+    VT_CHAPTERS = 22,
+    VT_SKILL_LEVEL = 24
+  };
+  /// Stable training video identifier.
+  const ::flatbuffers::String *VIDEO_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VIDEO_ID);
+  }
+  /// Display title shown in the SpaceAware Landing Hub training gallery.
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Concise description of what the walkthrough covers.
+  const ::flatbuffers::String *DESCRIPTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DESCRIPTION);
+  }
+  /// Target SpaceAware workspace persona for filtering and live launch.
+  scnPersonaKind PERSONA() const {
+    return static_cast<scnPersonaKind>(GetField<int8_t>(VT_PERSONA, 0));
+  }
+  /// Provider-relative or Cloudflare-cached artifact path for the video stream.
+  const ::flatbuffers::String *MEDIA_PATH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MEDIA_PATH);
+  }
+  /// Provider-relative or Cloudflare-cached poster image path.
+  const ::flatbuffers::String *POSTER_PATH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_POSTER_PATH);
+  }
+  /// Provider-relative or Cloudflare-cached WebVTT captions track path.
+  const ::flatbuffers::String *CAPTIONS_PATH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CAPTIONS_PATH);
+  }
+  /// Runtime length of the video in seconds (NaN when unknown).
+  double DURATION_SEC() const {
+    return GetField<double>(VT_DURATION_SEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+  const ::flatbuffers::String *SCENARIO_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCENARIO_CID);
+  }
+  /// Ordered chapter markers formatted as "MM:SS Chapter Title".
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *CHAPTERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_CHAPTERS);
+  }
+  /// Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+  const ::flatbuffers::String *SKILL_LEVEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SKILL_LEVEL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_VIDEO_ID) &&
+           verifier.VerifyString(VIDEO_ID()) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyOffset(verifier, VT_DESCRIPTION) &&
+           verifier.VerifyString(DESCRIPTION()) &&
+           VerifyField<int8_t>(verifier, VT_PERSONA, 1) &&
+           VerifyOffset(verifier, VT_MEDIA_PATH) &&
+           verifier.VerifyString(MEDIA_PATH()) &&
+           VerifyOffset(verifier, VT_POSTER_PATH) &&
+           verifier.VerifyString(POSTER_PATH()) &&
+           VerifyOffset(verifier, VT_CAPTIONS_PATH) &&
+           verifier.VerifyString(CAPTIONS_PATH()) &&
+           VerifyField<double>(verifier, VT_DURATION_SEC, 8) &&
+           VerifyOffset(verifier, VT_SCENARIO_CID) &&
+           verifier.VerifyString(SCENARIO_CID()) &&
+           VerifyOffset(verifier, VT_CHAPTERS) &&
+           verifier.VerifyVector(CHAPTERS()) &&
+           verifier.VerifyVectorOfStrings(CHAPTERS()) &&
+           VerifyOffset(verifier, VT_SKILL_LEVEL) &&
+           verifier.VerifyString(SKILL_LEVEL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCNTrainingVideoBuilder {
+  typedef SCNTrainingVideo Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_VIDEO_ID(::flatbuffers::Offset<::flatbuffers::String> VIDEO_ID) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_VIDEO_ID, VIDEO_ID);
+  }
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_TITLE, TITLE);
+  }
+  void add_DESCRIPTION(::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_DESCRIPTION, DESCRIPTION);
+  }
+  void add_PERSONA(scnPersonaKind PERSONA) {
+    fbb_.AddElement<int8_t>(SCNTrainingVideo::VT_PERSONA, static_cast<int8_t>(PERSONA), 0);
+  }
+  void add_MEDIA_PATH(::flatbuffers::Offset<::flatbuffers::String> MEDIA_PATH) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_MEDIA_PATH, MEDIA_PATH);
+  }
+  void add_POSTER_PATH(::flatbuffers::Offset<::flatbuffers::String> POSTER_PATH) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_POSTER_PATH, POSTER_PATH);
+  }
+  void add_CAPTIONS_PATH(::flatbuffers::Offset<::flatbuffers::String> CAPTIONS_PATH) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_CAPTIONS_PATH, CAPTIONS_PATH);
+  }
+  void add_DURATION_SEC(double DURATION_SEC) {
+    fbb_.AddElement<double>(SCNTrainingVideo::VT_DURATION_SEC, DURATION_SEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SCENARIO_CID(::flatbuffers::Offset<::flatbuffers::String> SCENARIO_CID) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_SCENARIO_CID, SCENARIO_CID);
+  }
+  void add_CHAPTERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CHAPTERS) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_CHAPTERS, CHAPTERS);
+  }
+  void add_SKILL_LEVEL(::flatbuffers::Offset<::flatbuffers::String> SKILL_LEVEL) {
+    fbb_.AddOffset(SCNTrainingVideo::VT_SKILL_LEVEL, SKILL_LEVEL);
+  }
+  explicit SCNTrainingVideoBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCNTrainingVideo> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCNTrainingVideo>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCNTrainingVideo> CreateSCNTrainingVideo(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> VIDEO_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
+    scnPersonaKind PERSONA = scnPersonaKind_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::String> MEDIA_PATH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> POSTER_PATH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CAPTIONS_PATH = 0,
+    double DURATION_SEC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> SCENARIO_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CHAPTERS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SKILL_LEVEL = 0) {
+  SCNTrainingVideoBuilder builder_(_fbb);
+  builder_.add_DURATION_SEC(DURATION_SEC);
+  builder_.add_SKILL_LEVEL(SKILL_LEVEL);
+  builder_.add_CHAPTERS(CHAPTERS);
+  builder_.add_SCENARIO_CID(SCENARIO_CID);
+  builder_.add_CAPTIONS_PATH(CAPTIONS_PATH);
+  builder_.add_POSTER_PATH(POSTER_PATH);
+  builder_.add_MEDIA_PATH(MEDIA_PATH);
+  builder_.add_DESCRIPTION(DESCRIPTION);
+  builder_.add_TITLE(TITLE);
+  builder_.add_VIDEO_ID(VIDEO_ID);
+  builder_.add_PERSONA(PERSONA);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SCNTrainingVideo> CreateSCNTrainingVideoDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *VIDEO_ID = nullptr,
+    const char *TITLE = nullptr,
+    const char *DESCRIPTION = nullptr,
+    scnPersonaKind PERSONA = scnPersonaKind_UNSET,
+    const char *MEDIA_PATH = nullptr,
+    const char *POSTER_PATH = nullptr,
+    const char *CAPTIONS_PATH = nullptr,
+    double DURATION_SEC = std::numeric_limits<double>::quiet_NaN(),
+    const char *SCENARIO_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *CHAPTERS = nullptr,
+    const char *SKILL_LEVEL = nullptr) {
+  auto VIDEO_ID__ = VIDEO_ID ? _fbb.CreateString(VIDEO_ID) : 0;
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
+  auto MEDIA_PATH__ = MEDIA_PATH ? _fbb.CreateString(MEDIA_PATH) : 0;
+  auto POSTER_PATH__ = POSTER_PATH ? _fbb.CreateString(POSTER_PATH) : 0;
+  auto CAPTIONS_PATH__ = CAPTIONS_PATH ? _fbb.CreateString(CAPTIONS_PATH) : 0;
+  auto SCENARIO_CID__ = SCENARIO_CID ? _fbb.CreateString(SCENARIO_CID) : 0;
+  auto CHAPTERS__ = CHAPTERS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*CHAPTERS) : 0;
+  auto SKILL_LEVEL__ = SKILL_LEVEL ? _fbb.CreateString(SKILL_LEVEL) : 0;
+  return CreateSCNTrainingVideo(
+      _fbb,
+      VIDEO_ID__,
+      TITLE__,
+      DESCRIPTION__,
+      PERSONA,
+      MEDIA_PATH__,
+      POSTER_PATH__,
+      CAPTIONS_PATH__,
+      DURATION_SEC,
+      SCENARIO_CID__,
+      CHAPTERS__,
+      SKILL_LEVEL__);
+}
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -3579,7 +4004,10 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REVISION_SEQ = 58,
     VT_CREATED_AT = 60,
     VT_EXECUTION_RECEIPT_CIDS = 62,
-    VT_SIGNATURE_ALGORITHM = 64
+    VT_SIGNATURE_ALGORITHM = 64,
+    VT_WORKSPACE_MODE = 66,
+    VT_TOUR_STEPS = 68,
+    VT_TRAINING_VIDEO = 70
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -3716,6 +4144,18 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
   }
+  /// Default SpaceAware workspace persona when launching this scenario (#3388).
+  scnPersonaKind WORKSPACE_MODE() const {
+    return static_cast<scnPersonaKind>(GetField<int8_t>(VT_WORKSPACE_MODE, 0));
+  }
+  /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SCNTourStep>> *TOUR_STEPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SCNTourStep>> *>(VT_TOUR_STEPS);
+  }
+  /// Optional SDN training video metadata bound to this scenario (#3388).
+  const SCNTrainingVideo *TRAINING_VIDEO() const {
+    return GetPointer<const SCNTrainingVideo *>(VT_TRAINING_VIDEO);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3777,6 +4217,12 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(EXECUTION_RECEIPT_CIDS()) &&
            VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
            verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyField<int8_t>(verifier, VT_WORKSPACE_MODE, 1) &&
+           VerifyOffset(verifier, VT_TOUR_STEPS) &&
+           verifier.VerifyVector(TOUR_STEPS()) &&
+           verifier.VerifyVectorOfTables(TOUR_STEPS()) &&
+           VerifyOffset(verifier, VT_TRAINING_VIDEO) &&
+           verifier.VerifyTable(TRAINING_VIDEO()) &&
            verifier.EndTable();
   }
 };
@@ -3878,6 +4324,15 @@ struct SCNBuilder {
   void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
     fbb_.AddOffset(SCN::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
   }
+  void add_WORKSPACE_MODE(scnPersonaKind WORKSPACE_MODE) {
+    fbb_.AddElement<int8_t>(SCN::VT_WORKSPACE_MODE, static_cast<int8_t>(WORKSPACE_MODE), 0);
+  }
+  void add_TOUR_STEPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNTourStep>>> TOUR_STEPS) {
+    fbb_.AddOffset(SCN::VT_TOUR_STEPS, TOUR_STEPS);
+  }
+  void add_TRAINING_VIDEO(::flatbuffers::Offset<SCNTrainingVideo> TRAINING_VIDEO) {
+    fbb_.AddOffset(SCN::VT_TRAINING_VIDEO, TRAINING_VIDEO);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3921,10 +4376,15 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    scnPersonaKind WORKSPACE_MODE = scnPersonaKind_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNTourStep>>> TOUR_STEPS = 0,
+    ::flatbuffers::Offset<SCNTrainingVideo> TRAINING_VIDEO = 0) {
   SCNBuilder builder_(_fbb);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_TRAINING_VIDEO(TRAINING_VIDEO);
+  builder_.add_TOUR_STEPS(TOUR_STEPS);
   builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
@@ -3951,6 +4411,7 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
   builder_.add_EVENT(EVENT);
   builder_.add_REFERENCES(REFERENCES);
   builder_.add_SCENARIO_ID(SCENARIO_ID);
+  builder_.add_WORKSPACE_MODE(WORKSPACE_MODE);
   builder_.add_ANIMATING(ANIMATING);
   builder_.add_ACTION(ACTION);
   builder_.add_USE_BODY_FIXED_FRAME(USE_BODY_FIXED_FRAME);
@@ -3989,7 +4450,10 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr,
-    const char *SIGNATURE_ALGORITHM = nullptr) {
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    scnPersonaKind WORKSPACE_MODE = scnPersonaKind_UNSET,
+    const std::vector<::flatbuffers::Offset<SCNTourStep>> *TOUR_STEPS = nullptr,
+    ::flatbuffers::Offset<SCNTrainingVideo> TRAINING_VIDEO = 0) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -4008,6 +4472,7 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
   auto REVISION_NOTE__ = REVISION_NOTE ? _fbb.CreateString(REVISION_NOTE) : 0;
   auto EXECUTION_RECEIPT_CIDS__ = EXECUTION_RECEIPT_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*EXECUTION_RECEIPT_CIDS) : 0;
   auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto TOUR_STEPS__ = TOUR_STEPS ? _fbb.CreateVector<::flatbuffers::Offset<SCNTourStep>>(*TOUR_STEPS) : 0;
   return CreateSCN(
       _fbb,
       SCENARIO_ID__,
@@ -4040,7 +4505,10 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       REVISION_SEQ,
       CREATED_AT,
       EXECUTION_RECEIPT_CIDS__,
-      SIGNATURE_ALGORITHM__);
+      SIGNATURE_ALGORITHM__,
+      WORKSPACE_MODE,
+      TOUR_STEPS__,
+      TRAINING_VIDEO);
 }
 
 inline const SCN *GetSCN(const void *buf) {

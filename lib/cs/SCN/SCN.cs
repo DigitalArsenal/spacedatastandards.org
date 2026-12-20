@@ -193,6 +193,13 @@ public struct SCN : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(64); }
 #endif
   public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(64); }
+  /// Default SpaceAware workspace persona when launching this scenario (#3388).
+  public scnPersonaKind WORKSPACE_MODE { get { int o = __p.__offset(66); return o != 0 ? (scnPersonaKind)__p.bb.GetSbyte(o + __p.bb_pos) : scnPersonaKind.UNSET; } }
+  /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+  public SCNTourStep? TOUR_STEPS(int j) { int o = __p.__offset(68); return o != 0 ? (SCNTourStep?)(new SCNTourStep()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int TOUR_STEPSLength { get { int o = __p.__offset(68); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Optional SDN training video metadata bound to this scenario (#3388).
+  public SCNTrainingVideo? TRAINING_VIDEO { get { int o = __p.__offset(70); return o != 0 ? (SCNTrainingVideo?)(new SCNTrainingVideo()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SCN> CreateSCN(FlatBufferBuilder builder,
       StringOffset SCENARIO_IDOffset = default(StringOffset),
@@ -225,10 +232,15 @@ public struct SCN : IFlatbufferObject
       uint REVISION_SEQ = 0,
       ulong CREATED_AT = 0,
       VectorOffset EXECUTION_RECEIPT_CIDSOffset = default(VectorOffset),
-      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset)) {
-    builder.StartTable(31);
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      scnPersonaKind WORKSPACE_MODE = scnPersonaKind.UNSET,
+      VectorOffset TOUR_STEPSOffset = default(VectorOffset),
+      Offset<SCNTrainingVideo> TRAINING_VIDEOOffset = default(Offset<SCNTrainingVideo>)) {
+    builder.StartTable(34);
     SCN.AddCREATED_AT(builder, CREATED_AT);
     SCN.AddSIM_SPEED(builder, SIM_SPEED);
+    SCN.AddTRAINING_VIDEO(builder, TRAINING_VIDEOOffset);
+    SCN.AddTOUR_STEPS(builder, TOUR_STEPSOffset);
     SCN.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     SCN.AddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDSOffset);
     SCN.AddREVISION_SEQ(builder, REVISION_SEQ);
@@ -255,13 +267,14 @@ public struct SCN : IFlatbufferObject
     SCN.AddEVENT(builder, EVENTOffset);
     SCN.AddREFERENCES(builder, REFERENCESOffset);
     SCN.AddSCENARIO_ID(builder, SCENARIO_IDOffset);
+    SCN.AddWORKSPACE_MODE(builder, WORKSPACE_MODE);
     SCN.AddANIMATING(builder, ANIMATING);
     SCN.AddACTION(builder, ACTION);
     SCN.AddUSE_BODY_FIXED_FRAME(builder, USE_BODY_FIXED_FRAME);
     return SCN.EndSCN(builder);
   }
 
-  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddSCENARIO_ID(FlatBufferBuilder builder, StringOffset SCENARIO_IDOffset) { builder.AddOffset(0, SCENARIO_IDOffset.Value, 0); }
   public static void AddREFERENCES(FlatBufferBuilder builder, VectorOffset REFERENCESOffset) { builder.AddOffset(1, REFERENCESOffset.Value, 0); }
   public static VectorOffset CreateREFERENCESVector(FlatBufferBuilder builder, Offset<SCNReference>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -313,6 +326,14 @@ public struct SCN : IFlatbufferObject
   public static VectorOffset CreateEXECUTION_RECEIPT_CIDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartEXECUTION_RECEIPT_CIDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(30, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddWORKSPACE_MODE(FlatBufferBuilder builder, scnPersonaKind WORKSPACE_MODE) { builder.AddSbyte(31, (sbyte)WORKSPACE_MODE, 0); }
+  public static void AddTOUR_STEPS(FlatBufferBuilder builder, VectorOffset TOUR_STEPSOffset) { builder.AddOffset(32, TOUR_STEPSOffset.Value, 0); }
+  public static VectorOffset CreateTOUR_STEPSVector(FlatBufferBuilder builder, Offset<SCNTourStep>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTOUR_STEPSVectorBlock(FlatBufferBuilder builder, Offset<SCNTourStep>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTOUR_STEPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SCNTourStep>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTOUR_STEPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SCNTourStep>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTOUR_STEPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddTRAINING_VIDEO(FlatBufferBuilder builder, Offset<SCNTrainingVideo> TRAINING_VIDEOOffset) { builder.AddOffset(33, TRAINING_VIDEOOffset.Value, 0); }
   public static Offset<SCN> EndSCN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCN>(o);
@@ -360,6 +381,10 @@ public struct SCN : IFlatbufferObject
     _o.EXECUTION_RECEIPT_CIDS = new List<string>();
     for (var _j = 0; _j < this.EXECUTION_RECEIPT_CIDSLength; ++_j) {_o.EXECUTION_RECEIPT_CIDS.Add(this.EXECUTION_RECEIPT_CIDS(_j));}
     _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.WORKSPACE_MODE = this.WORKSPACE_MODE;
+    _o.TOUR_STEPS = new List<SCNTourStepT>();
+    for (var _j = 0; _j < this.TOUR_STEPSLength; ++_j) {_o.TOUR_STEPS.Add(this.TOUR_STEPS(_j).HasValue ? this.TOUR_STEPS(_j).Value.UnPack() : null);}
+    _o.TRAINING_VIDEO = this.TRAINING_VIDEO.HasValue ? this.TRAINING_VIDEO.Value.UnPack() : null;
   }
   public static Offset<SCN> Pack(FlatBufferBuilder builder, SCNT _o) {
     if (_o == null) return default(Offset<SCN>);
@@ -406,6 +431,13 @@ public struct SCN : IFlatbufferObject
       _EXECUTION_RECEIPT_CIDS = CreateEXECUTION_RECEIPT_CIDSVector(builder, __EXECUTION_RECEIPT_CIDS);
     }
     var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _TOUR_STEPS = default(VectorOffset);
+    if (_o.TOUR_STEPS != null) {
+      var __TOUR_STEPS = new Offset<SCNTourStep>[_o.TOUR_STEPS.Count];
+      for (var _j = 0; _j < __TOUR_STEPS.Length; ++_j) { __TOUR_STEPS[_j] = SCNTourStep.Pack(builder, _o.TOUR_STEPS[_j]); }
+      _TOUR_STEPS = CreateTOUR_STEPSVector(builder, __TOUR_STEPS);
+    }
+    var _TRAINING_VIDEO = _o.TRAINING_VIDEO == null ? default(Offset<SCNTrainingVideo>) : SCNTrainingVideo.Pack(builder, _o.TRAINING_VIDEO);
     return CreateSCN(
       builder,
       _SCENARIO_ID,
@@ -438,7 +470,10 @@ public struct SCN : IFlatbufferObject
       _o.REVISION_SEQ,
       _o.CREATED_AT,
       _EXECUTION_RECEIPT_CIDS,
-      _SIGNATURE_ALGORITHM);
+      _SIGNATURE_ALGORITHM,
+      _o.WORKSPACE_MODE,
+      _TOUR_STEPS,
+      _TRAINING_VIDEO);
   }
 }
 
@@ -475,6 +510,9 @@ public class SCNT
   public ulong CREATED_AT { get; set; }
   public List<string> EXECUTION_RECEIPT_CIDS { get; set; }
   public string SIGNATURE_ALGORITHM { get; set; }
+  public scnPersonaKind WORKSPACE_MODE { get; set; }
+  public List<SCNTourStepT> TOUR_STEPS { get; set; }
+  public SCNTrainingVideoT TRAINING_VIDEO { get; set; }
 
   public SCNT() {
     this.SCENARIO_ID = null;
@@ -508,6 +546,9 @@ public class SCNT
     this.CREATED_AT = 0;
     this.EXECUTION_RECEIPT_CIDS = null;
     this.SIGNATURE_ALGORITHM = null;
+    this.WORKSPACE_MODE = scnPersonaKind.UNSET;
+    this.TOUR_STEPS = null;
+    this.TRAINING_VIDEO = null;
   }
   public static SCNT DeserializeFromBinary(byte[] fbBuffer) {
     return SCN.GetRootAsSCN(new ByteBuffer(fbBuffer)).UnPack();
@@ -556,6 +597,9 @@ static public class SCNVerify
       && verifier.VerifyField(tablePos, 60 /*CREATED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyVectorOfStrings(tablePos, 62 /*EXECUTION_RECEIPT_CIDS*/, false)
       && verifier.VerifyString(tablePos, 64 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 66 /*WORKSPACE_MODE*/, 1 /*scnPersonaKind*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 68 /*TOUR_STEPS*/, SCNTourStepVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 70 /*TRAINING_VIDEO*/, SCNTrainingVideoVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

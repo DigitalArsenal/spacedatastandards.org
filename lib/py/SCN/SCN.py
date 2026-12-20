@@ -388,8 +388,54 @@ class SCN(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Default SpaceAware workspace persona when launching this scenario (#3388).
+    # SCN
+    def WORKSPACE_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+    # SCN
+    def TOUR_STEPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SCNTourStep import SCNTourStep
+            obj = SCNTourStep()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SCN
+    def TOUR_STEPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SCN
+    def TOUR_STEPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        return o == 0
+
+    # Optional SDN training video metadata bound to this scenario (#3388).
+    # SCN
+    def TRAINING_VIDEO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SCNTrainingVideo import SCNTrainingVideo
+            obj = SCNTrainingVideo()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SCNStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(34)
 
 def Start(builder):
     SCNStart(builder)
@@ -632,6 +678,36 @@ def SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
 def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
     SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
 
+def SCNAddWORKSPACE_MODE(builder, WORKSPACE_MODE):
+    builder.PrependInt8Slot(31, WORKSPACE_MODE, 0)
+
+def AddWORKSPACE_MODE(builder, WORKSPACE_MODE):
+    SCNAddWORKSPACE_MODE(builder, WORKSPACE_MODE)
+
+def SCNAddTOUR_STEPS(builder, TOUR_STEPS):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(TOUR_STEPS), 0)
+
+def AddTOUR_STEPS(builder, TOUR_STEPS):
+    SCNAddTOUR_STEPS(builder, TOUR_STEPS)
+
+def SCNStartTOUR_STEPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTOUR_STEPSVector(builder, numElems):
+    return SCNStartTOUR_STEPSVector(builder, numElems)
+
+def SCNCreateTOUR_STEPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTOUR_STEPSVector(builder, data):
+    return SCNCreateTOUR_STEPSVector(builder, data)
+
+def SCNAddTRAINING_VIDEO(builder, TRAINING_VIDEO):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(TRAINING_VIDEO), 0)
+
+def AddTRAINING_VIDEO(builder, TRAINING_VIDEO):
+    SCNAddTRAINING_VIDEO(builder, TRAINING_VIDEO)
+
 def SCNEnd(builder):
     return builder.EndObject()
 
@@ -645,6 +721,8 @@ import SCNPinnedRow
 import SCNReference
 import SCNRicBox
 import SCNSceneSettings
+import SCNTourStep
+import SCNTrainingVideo
 import VST
 try:
     from typing import List, Optional
@@ -687,6 +765,9 @@ class SCNT(object):
         CREATED_AT = 0,
         EXECUTION_RECEIPT_CIDS = None,
         SIGNATURE_ALGORITHM = None,
+        WORKSPACE_MODE = 0,
+        TOUR_STEPS = None,
+        TRAINING_VIDEO = None,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.REFERENCES = REFERENCES  # type: Optional[List[SCNReference.SCNReferenceT]]
@@ -719,6 +800,9 @@ class SCNT(object):
         self.CREATED_AT = CREATED_AT  # type: int
         self.EXECUTION_RECEIPT_CIDS = EXECUTION_RECEIPT_CIDS  # type: Optional[List[Optional[str]]]
         self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.WORKSPACE_MODE = WORKSPACE_MODE  # type: int
+        self.TOUR_STEPS = TOUR_STEPS  # type: Optional[List[SCNTourStep.SCNTourStepT]]
+        self.TRAINING_VIDEO = TRAINING_VIDEO  # type: Optional[SCNTrainingVideo.SCNTrainingVideoT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -801,6 +885,17 @@ class SCNT(object):
             for i in range(SCN.EXECUTION_RECEIPT_CIDSLength()):
                 self.EXECUTION_RECEIPT_CIDS.append(SCN.EXECUTION_RECEIPT_CIDS(i))
         self.SIGNATURE_ALGORITHM = SCN.SIGNATURE_ALGORITHM()
+        self.WORKSPACE_MODE = SCN.WORKSPACE_MODE()
+        if not SCN.TOUR_STEPSIsNone():
+            self.TOUR_STEPS = []
+            for i in range(SCN.TOUR_STEPSLength()):
+                if SCN.TOUR_STEPS(i) is None:
+                    self.TOUR_STEPS.append(None)
+                else:
+                    sCNTourStep_ = SCNTourStep.SCNTourStepT.InitFromObj(SCN.TOUR_STEPS(i))
+                    self.TOUR_STEPS.append(sCNTourStep_)
+        if SCN.TRAINING_VIDEO() is not None:
+            self.TRAINING_VIDEO = SCNTrainingVideo.SCNTrainingVideoT.InitFromObj(SCN.TRAINING_VIDEO())
 
     # SCNT
     def Pack(self, builder):
@@ -876,6 +971,16 @@ class SCNT(object):
             EXECUTION_RECEIPT_CIDS = builder.EndVector()
         if self.SIGNATURE_ALGORITHM is not None:
             SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.TOUR_STEPS is not None:
+            TOUR_STEPSlist = []
+            for i in range(len(self.TOUR_STEPS)):
+                TOUR_STEPSlist.append(self.TOUR_STEPS[i].Pack(builder))
+            SCNStartTOUR_STEPSVector(builder, len(self.TOUR_STEPS))
+            for i in reversed(range(len(self.TOUR_STEPS))):
+                builder.PrependUOffsetTRelative(TOUR_STEPSlist[i])
+            TOUR_STEPS = builder.EndVector()
+        if self.TRAINING_VIDEO is not None:
+            TRAINING_VIDEO = self.TRAINING_VIDEO.Pack(builder)
         SCNStart(builder)
         if self.SCENARIO_ID is not None:
             SCNAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -932,5 +1037,10 @@ class SCNT(object):
             SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS)
         if self.SIGNATURE_ALGORITHM is not None:
             SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        SCNAddWORKSPACE_MODE(builder, self.WORKSPACE_MODE)
+        if self.TOUR_STEPS is not None:
+            SCNAddTOUR_STEPS(builder, TOUR_STEPS)
+        if self.TRAINING_VIDEO is not None:
+            SCNAddTRAINING_VIDEO(builder, TRAINING_VIDEO)
         SCN = SCNEnd(builder)
         return SCN

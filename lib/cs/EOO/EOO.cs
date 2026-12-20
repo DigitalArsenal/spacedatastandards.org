@@ -434,8 +434,64 @@ public struct EOO : IFlatbufferObject
   public double CORR_P_VALUE { get { int o = __p.__offset(278); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Association: true when the assignment was ambiguous.
   public bool CORR_AMBIGUOUS { get { int o = __p.__offset(280); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+  /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+  public double PIXEL_X { get { int o = __p.__offset(282); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+  public double PIXEL_Y { get { int o = __p.__offset(284); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+  public double PIXEL_UNC { get { int o = __p.__offset(286); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+  public string SOURCE_IMAGE_ID { get { int o = __p.__offset(288); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSOURCE_IMAGE_IDBytes() { return __p.__vector_as_span<byte>(288, 1); }
+#else
+  public ArraySegment<byte>? GetSOURCE_IMAGE_IDBytes() { return __p.__vector_as_arraysegment(288); }
+#endif
+  public byte[] GetSOURCE_IMAGE_IDArray() { return __p.__vector_as_array<byte>(288); }
+  /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+  public double DEFOCUS_DIAMETER_PIXELS { get { int o = __p.__offset(290); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+  public double FLUX { get { int o = __p.__offset(292); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+  public string FLUX_UNITS { get { int o = __p.__offset(294); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFLUX_UNITSBytes() { return __p.__vector_as_span<byte>(294, 1); }
+#else
+  public ArraySegment<byte>? GetFLUX_UNITSBytes() { return __p.__vector_as_arraysegment(294); }
+#endif
+  public byte[] GetFLUX_UNITSArray() { return __p.__vector_as_array<byte>(294); }
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+  public string OBSERVER_CENTER_NAME { get { int o = __p.__offset(296); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVER_CENTER_NAMEBytes() { return __p.__vector_as_span<byte>(296, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVER_CENTER_NAMEBytes() { return __p.__vector_as_arraysegment(296); }
+#endif
+  public byte[] GetOBSERVER_CENTER_NAMEArray() { return __p.__vector_as_array<byte>(296); }
+  /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+  public string OBSERVER_REF_FRAME { get { int o = __p.__offset(298); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVER_REF_FRAMEBytes() { return __p.__vector_as_span<byte>(298, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVER_REF_FRAMEBytes() { return __p.__vector_as_arraysegment(298); }
+#endif
+  public byte[] GetOBSERVER_REF_FRAMEArray() { return __p.__vector_as_array<byte>(298); }
+  /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  public double OBSERVER_X_M { get { int o = __p.__offset(300); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+  public double OBSERVER_Y_M { get { int o = __p.__offset(302); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+  public double OBSERVER_Z_M { get { int o = __p.__offset(304); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+  public double OBSERVER_VX_M_PER_S { get { int o = __p.__offset(306); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+  public double OBSERVER_VY_M_PER_S { get { int o = __p.__offset(308); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+  public double OBSERVER_VZ_M_PER_S { get { int o = __p.__offset(310); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
-  public static void StartEOO(FlatBufferBuilder builder) { builder.StartTable(139); }
+  public static void StartEOO(FlatBufferBuilder builder) { builder.StartTable(154); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddCLASSIFICATION(FlatBufferBuilder builder, StringOffset CLASSIFICATIONOffset) { builder.AddOffset(1, CLASSIFICATIONOffset.Value, 0); }
   public static void AddOB_TIME(FlatBufferBuilder builder, StringOffset OB_TIMEOffset) { builder.AddOffset(2, OB_TIMEOffset.Value, 0); }
@@ -575,6 +631,21 @@ public struct EOO : IFlatbufferObject
   public static void AddCORR_GATE(FlatBufferBuilder builder, double CORR_GATE) { builder.AddDouble(136, CORR_GATE, 0.0); }
   public static void AddCORR_P_VALUE(FlatBufferBuilder builder, double CORR_P_VALUE) { builder.AddDouble(137, CORR_P_VALUE, 0.0); }
   public static void AddCORR_AMBIGUOUS(FlatBufferBuilder builder, bool CORR_AMBIGUOUS) { builder.AddBool(138, CORR_AMBIGUOUS, false); }
+  public static void AddPIXEL_X(FlatBufferBuilder builder, double PIXEL_X) { builder.AddDouble(139, PIXEL_X, Double.NaN); }
+  public static void AddPIXEL_Y(FlatBufferBuilder builder, double PIXEL_Y) { builder.AddDouble(140, PIXEL_Y, Double.NaN); }
+  public static void AddPIXEL_UNC(FlatBufferBuilder builder, double PIXEL_UNC) { builder.AddDouble(141, PIXEL_UNC, Double.NaN); }
+  public static void AddSOURCE_IMAGE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IMAGE_IDOffset) { builder.AddOffset(142, SOURCE_IMAGE_IDOffset.Value, 0); }
+  public static void AddDEFOCUS_DIAMETER_PIXELS(FlatBufferBuilder builder, double DEFOCUS_DIAMETER_PIXELS) { builder.AddDouble(143, DEFOCUS_DIAMETER_PIXELS, Double.NaN); }
+  public static void AddFLUX(FlatBufferBuilder builder, double FLUX) { builder.AddDouble(144, FLUX, Double.NaN); }
+  public static void AddFLUX_UNITS(FlatBufferBuilder builder, StringOffset FLUX_UNITSOffset) { builder.AddOffset(145, FLUX_UNITSOffset.Value, 0); }
+  public static void AddOBSERVER_CENTER_NAME(FlatBufferBuilder builder, StringOffset OBSERVER_CENTER_NAMEOffset) { builder.AddOffset(146, OBSERVER_CENTER_NAMEOffset.Value, 0); }
+  public static void AddOBSERVER_REF_FRAME(FlatBufferBuilder builder, StringOffset OBSERVER_REF_FRAMEOffset) { builder.AddOffset(147, OBSERVER_REF_FRAMEOffset.Value, 0); }
+  public static void AddOBSERVER_X_M(FlatBufferBuilder builder, double OBSERVER_X_M) { builder.AddDouble(148, OBSERVER_X_M, Double.NaN); }
+  public static void AddOBSERVER_Y_M(FlatBufferBuilder builder, double OBSERVER_Y_M) { builder.AddDouble(149, OBSERVER_Y_M, Double.NaN); }
+  public static void AddOBSERVER_Z_M(FlatBufferBuilder builder, double OBSERVER_Z_M) { builder.AddDouble(150, OBSERVER_Z_M, Double.NaN); }
+  public static void AddOBSERVER_VX_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.AddDouble(151, OBSERVER_VX_M_PER_S, Double.NaN); }
+  public static void AddOBSERVER_VY_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.AddDouble(152, OBSERVER_VY_M_PER_S, Double.NaN); }
+  public static void AddOBSERVER_VZ_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.AddDouble(153, OBSERVER_VZ_M_PER_S, Double.NaN); }
   public static Offset<EOO> EndEOO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EOO>(o);
@@ -726,6 +797,21 @@ public struct EOO : IFlatbufferObject
     _o.CORR_GATE = this.CORR_GATE;
     _o.CORR_P_VALUE = this.CORR_P_VALUE;
     _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS;
+    _o.PIXEL_X = this.PIXEL_X;
+    _o.PIXEL_Y = this.PIXEL_Y;
+    _o.PIXEL_UNC = this.PIXEL_UNC;
+    _o.SOURCE_IMAGE_ID = this.SOURCE_IMAGE_ID;
+    _o.DEFOCUS_DIAMETER_PIXELS = this.DEFOCUS_DIAMETER_PIXELS;
+    _o.FLUX = this.FLUX;
+    _o.FLUX_UNITS = this.FLUX_UNITS;
+    _o.OBSERVER_CENTER_NAME = this.OBSERVER_CENTER_NAME;
+    _o.OBSERVER_REF_FRAME = this.OBSERVER_REF_FRAME;
+    _o.OBSERVER_X_M = this.OBSERVER_X_M;
+    _o.OBSERVER_Y_M = this.OBSERVER_Y_M;
+    _o.OBSERVER_Z_M = this.OBSERVER_Z_M;
+    _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S;
+    _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S;
+    _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S;
   }
   public static Offset<EOO> Pack(FlatBufferBuilder builder, EOOT _o) {
     if (_o == null) return default(Offset<EOO>);
@@ -751,6 +837,10 @@ public struct EOO : IFlatbufferObject
     var _SOURCE_DL = _o.SOURCE_DL == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_DL);
     var _IMAGE_COMPRESSION = _o.IMAGE_COMPRESSION == null ? default(StringOffset) : builder.CreateString(_o.IMAGE_COMPRESSION);
     var _PROCESSED_IMAGE_URI = _o.PROCESSED_IMAGE_URI == null ? default(StringOffset) : builder.CreateString(_o.PROCESSED_IMAGE_URI);
+    var _SOURCE_IMAGE_ID = _o.SOURCE_IMAGE_ID == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_IMAGE_ID);
+    var _FLUX_UNITS = _o.FLUX_UNITS == null ? default(StringOffset) : builder.CreateString(_o.FLUX_UNITS);
+    var _OBSERVER_CENTER_NAME = _o.OBSERVER_CENTER_NAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_CENTER_NAME);
+    var _OBSERVER_REF_FRAME = _o.OBSERVER_REF_FRAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_REF_FRAME);
     StartEOO(builder);
     AddID(builder, _ID);
     AddCLASSIFICATION(builder, _CLASSIFICATION);
@@ -891,6 +981,21 @@ public struct EOO : IFlatbufferObject
     AddCORR_GATE(builder, _o.CORR_GATE);
     AddCORR_P_VALUE(builder, _o.CORR_P_VALUE);
     AddCORR_AMBIGUOUS(builder, _o.CORR_AMBIGUOUS);
+    AddPIXEL_X(builder, _o.PIXEL_X);
+    AddPIXEL_Y(builder, _o.PIXEL_Y);
+    AddPIXEL_UNC(builder, _o.PIXEL_UNC);
+    AddSOURCE_IMAGE_ID(builder, _SOURCE_IMAGE_ID);
+    AddDEFOCUS_DIAMETER_PIXELS(builder, _o.DEFOCUS_DIAMETER_PIXELS);
+    AddFLUX(builder, _o.FLUX);
+    AddFLUX_UNITS(builder, _FLUX_UNITS);
+    AddOBSERVER_CENTER_NAME(builder, _OBSERVER_CENTER_NAME);
+    AddOBSERVER_REF_FRAME(builder, _OBSERVER_REF_FRAME);
+    AddOBSERVER_X_M(builder, _o.OBSERVER_X_M);
+    AddOBSERVER_Y_M(builder, _o.OBSERVER_Y_M);
+    AddOBSERVER_Z_M(builder, _o.OBSERVER_Z_M);
+    AddOBSERVER_VX_M_PER_S(builder, _o.OBSERVER_VX_M_PER_S);
+    AddOBSERVER_VY_M_PER_S(builder, _o.OBSERVER_VY_M_PER_S);
+    AddOBSERVER_VZ_M_PER_S(builder, _o.OBSERVER_VZ_M_PER_S);
     return EndEOO(builder);
   }
 }
@@ -1036,6 +1141,21 @@ public class EOOT
   public double CORR_GATE { get; set; }
   public double CORR_P_VALUE { get; set; }
   public bool CORR_AMBIGUOUS { get; set; }
+  public double PIXEL_X { get; set; }
+  public double PIXEL_Y { get; set; }
+  public double PIXEL_UNC { get; set; }
+  public string SOURCE_IMAGE_ID { get; set; }
+  public double DEFOCUS_DIAMETER_PIXELS { get; set; }
+  public double FLUX { get; set; }
+  public string FLUX_UNITS { get; set; }
+  public string OBSERVER_CENTER_NAME { get; set; }
+  public string OBSERVER_REF_FRAME { get; set; }
+  public double OBSERVER_X_M { get; set; }
+  public double OBSERVER_Y_M { get; set; }
+  public double OBSERVER_Z_M { get; set; }
+  public double OBSERVER_VX_M_PER_S { get; set; }
+  public double OBSERVER_VY_M_PER_S { get; set; }
+  public double OBSERVER_VZ_M_PER_S { get; set; }
 
   public EOOT() {
     this.ID = null;
@@ -1177,6 +1297,21 @@ public class EOOT
     this.CORR_GATE = 0.0;
     this.CORR_P_VALUE = 0.0;
     this.CORR_AMBIGUOUS = false;
+    this.PIXEL_X = Double.NaN;
+    this.PIXEL_Y = Double.NaN;
+    this.PIXEL_UNC = Double.NaN;
+    this.SOURCE_IMAGE_ID = null;
+    this.DEFOCUS_DIAMETER_PIXELS = Double.NaN;
+    this.FLUX = Double.NaN;
+    this.FLUX_UNITS = null;
+    this.OBSERVER_CENTER_NAME = null;
+    this.OBSERVER_REF_FRAME = null;
+    this.OBSERVER_X_M = Double.NaN;
+    this.OBSERVER_Y_M = Double.NaN;
+    this.OBSERVER_Z_M = Double.NaN;
+    this.OBSERVER_VX_M_PER_S = Double.NaN;
+    this.OBSERVER_VY_M_PER_S = Double.NaN;
+    this.OBSERVER_VZ_M_PER_S = Double.NaN;
   }
   public static EOOT DeserializeFromBinary(byte[] fbBuffer) {
     return EOO.GetRootAsEOO(new ByteBuffer(fbBuffer)).UnPack();
@@ -1333,6 +1468,21 @@ static public class EOOVerify
       && verifier.VerifyField(tablePos, 276 /*CORR_GATE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 278 /*CORR_P_VALUE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 280 /*CORR_AMBIGUOUS*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 282 /*PIXEL_X*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 284 /*PIXEL_Y*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 286 /*PIXEL_UNC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 288 /*SOURCE_IMAGE_ID*/, false)
+      && verifier.VerifyField(tablePos, 290 /*DEFOCUS_DIAMETER_PIXELS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 292 /*FLUX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 294 /*FLUX_UNITS*/, false)
+      && verifier.VerifyString(tablePos, 296 /*OBSERVER_CENTER_NAME*/, false)
+      && verifier.VerifyString(tablePos, 298 /*OBSERVER_REF_FRAME*/, false)
+      && verifier.VerifyField(tablePos, 300 /*OBSERVER_X_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 302 /*OBSERVER_Y_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 304 /*OBSERVER_Z_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 306 /*OBSERVER_VX_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 308 /*OBSERVER_VY_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 310 /*OBSERVER_VZ_M_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

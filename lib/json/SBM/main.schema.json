@@ -3,7 +3,7 @@
   "definitions": {
     "sbmEventType" : {
       "type" : "string",
-      "enum": ["UNKNOWN", "EXPLOSION", "COLLISION"]
+      "enum": ["UNKNOWN", "EXPLOSION", "COLLISION", "RELEASE"]
     },
     "sbmObjectClass" : {
       "type" : "string",
@@ -80,6 +80,30 @@
         "VELOCITY_Z_KM_PER_S" : {
                 "type" : "number",
                 "description" : "Fragment velocity Z component in kilometers per second."
+              },
+        "SOLAR_RAD_COEFF" : {
+                "type" : "number",
+                "description" : "Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).\nNaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment."
+              },
+        "SOLAR_RAD_COEFF_UNC" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated."
+              },
+        "STATE_COVARIANCE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,\nin REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated."
+              },
+        "FIT_METHOD" : {
+                "type" : "string",
+                "description" : "How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to\nobservations, e.g. \"batch least squares\". Empty: not fitted, or not stated."
+              },
+        "FIT_RMS" : {
+                "type" : "number",
+                "description" : "RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated."
+              },
+        "FIT_OBS_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of observations in the fit. 0: not stated."
               }
       },
       "additionalProperties" : false
@@ -249,6 +273,14 @@
         "EXPLOSION_SCALE_FACTOR" : {
                 "type" : "number",
                 "description" : "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value."
+              },
+        "CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. \"EARTH\", \"SUN\",\n\"SUN-EARTH L1\". Empty: not stated, Earth for a record written before this field existed."
+              },
+        "DELTA_V_REF_FRAME" : {
+                "type" : "string",
+                "description" : "Frame the delta-V components of the fragments are expressed in, e.g. \"RTN\" of the parent at EPOCH.\nEmpty: REF_FRAME."
               }
       },
       "additionalProperties" : false
