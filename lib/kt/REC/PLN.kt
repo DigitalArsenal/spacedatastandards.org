@@ -175,6 +175,22 @@ class PLN : Table() {
         get() {
             val o = __offset(26); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+     */
+    fun decisionPoints(j: Int) : PLNDecisionPoint? = decisionPoints(PLNDecisionPoint(), j)
+    fun decisionPoints(obj: PLNDecisionPoint, j: Int) : PLNDecisionPoint? {
+        val o = __offset(28)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val decisionPointsLength : Int
+        get() {
+            val o = __offset(28); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLN(_bb: ByteBuffer): PLN = getRootAsPLN(_bb, PLN())
@@ -183,8 +199,9 @@ class PLN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PLNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PLN")
-        fun createPLN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, notional: Boolean, objectiveOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, scenarioIdOffset: Int, scenarioCidOffset: Int, phasesOffset: Int, tasksOffset: Int, variantsOffset: Int, degradationsOffset: Int) : Int {
-            builder.startTable(12)
+        fun createPLN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, notional: Boolean, objectiveOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, scenarioIdOffset: Int, scenarioCidOffset: Int, phasesOffset: Int, tasksOffset: Int, variantsOffset: Int, degradationsOffset: Int, decisionPointsOffset: Int) : Int {
+            builder.startTable(13)
+            addDECISIONPOINTS(builder, decisionPointsOffset)
             addDEGRADATIONS(builder, degradationsOffset)
             addVARIANTS(builder, variantsOffset)
             addTASKS(builder, tasksOffset)
@@ -199,7 +216,7 @@ class PLN : Table() {
             addNOTIONAL(builder, notional)
             return endPLN(builder)
         }
-        fun startPLN(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startPLN(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addNOTIONAL(builder: FlatBufferBuilder, notional: Boolean) = builder.addBoolean(2, notional, true)
@@ -244,6 +261,15 @@ class PLN : Table() {
             return builder.endVector()
         }
         fun startDegradationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addDECISIONPOINTS(builder: FlatBufferBuilder, decisionPoints: Int) = builder.addOffset(12, decisionPoints, 0)
+        fun createDecisionPointsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startDecisionPointsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPLN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

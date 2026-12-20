@@ -17,6 +17,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "REMOVE_ENTITY", "REMOVE_SITE", "REMOVE_LINK", "ADD_JAMMER", "ADD_WEATHER"]
     },
+    "plnChangeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ADD_ENTITY", "REMOVE_ENTITY", "ADD_SITE", "REMOVE_SITE", "ADD_LINK", "REMOVE_LINK"]
+    },
     "xrcStepKind" : {
       "type" : "string",
       "enum": ["UNKNOWN", "API", "TOOL", "MODULE", "MODEL", "SOLVER", "DECISION"]
@@ -376,9 +380,42 @@
       },
       "additionalProperties" : false
     },
+    "PLNVariantChange" : {
+      "type" : "object",
+      "description" : "One change a course of action makes to the scenario it is measured in.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/plnChangeKind"
+              },
+        "TASK_ID" : {
+                "type" : "string",
+                "description" : "PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan."
+              },
+        "TARGET_ID" : {
+                "type" : "string",
+                "description" : "The entity, $SIT site or link added or taken out."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The catalog object added or taken out. 0: none."
+              },
+        "RECORD_STANDARD" : {
+                "type" : "string",
+                "description" : "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"OMM\" or \"SIT\", and its CID."
+              },
+        "RECORD_CID" : {
+                "type" : "string"
+              },
+        "NOTE" : {
+                "type" : "string",
+                "description" : "The change as the planner words it."
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLNVariant" : {
       "type" : "object",
-      "description" : "A course of action: a branch of the plan's scenario.",
+      "description" : "A course of action other than the plan's own. The plan's own course of action is the plan\nitself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant\nstates a branch scenario, a change list, or both; a reader refuses a variant with neither.",
       "properties" : {
         "ID" : {
                 "type" : "string",
@@ -397,6 +434,10 @@
               },
         "DECISION_POINTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PLNDecisionPoint"}
+              },
+        "CHANGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PLNVariantChange"},
+                "description" : "The changes, applied in order over the variant's scenario: the branch $SCN when stated,\notherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a\nbranch $SCN."
               }
       },
       "required" : ["ID"],
@@ -479,6 +520,10 @@
               },
         "DEGRADATIONS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PLNDegradation"}
+              },
+        "DECISION_POINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PLNDecisionPoint"},
+                "description" : "Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS."
               }
       },
       "required" : ["ID"],

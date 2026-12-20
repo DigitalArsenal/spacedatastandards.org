@@ -49,7 +49,10 @@ public struct SITCitation : IFlatbufferObject
   /// vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
   /// "description", "class:<QID>", "status" (a registry's status column),
   /// "units" (a tracker's unit statuses), "register:<id>" (a row of the
-  /// provider's reviewed register). Never free text.
+  /// provider's reviewed register), "map:<file>" (a gridded map, by the file
+  /// name its source publishes, read at the site as the source prescribes),
+  /// "series:<id>" (a measured series at the site, by the source's id). Never
+  /// free text.
   public string SOURCE_FIELD { get { int o = __p.__offset(12); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetSOURCE_FIELDBytes() { return __p.__vector_as_span<byte>(12, 1); }

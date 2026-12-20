@@ -49,5 +49,17 @@ class rflConstraint private constructor() {
          * verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
          */
         const val OTHER: Byte = 27
+        /**
+         * Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+         * the term as ionospheric uses this value; SCINTILLATION stays the
+         * tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+         */
+        const val IONOSPHERIC_SCINTILLATION: Byte = 28
+        /**
+         * Ionospheric absorption: D-region absorption during a solar X-ray flare
+         * (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+         * from solar protons (NOAA S scale).
+         */
+        const val IONOSPHERIC_ABSORPTION: Byte = 29
     }
 }

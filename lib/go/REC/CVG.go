@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Coverage Grid Figure-of-Merit
@@ -82,7 +83,10 @@ func (rcv *CVG) Name() []byte {
 }
 
 /// Display name
-/// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+/// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+/// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+/// spaced on a local east-north plane, each cell's centre stated in
+/// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
 func (rcv *CVG) GRID_SCHEME() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
 	if o != 0 {
@@ -95,7 +99,10 @@ func (rcv *CVG) GridScheme() []byte {
 	return rcv.GRID_SCHEME()
 }
 
-/// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+/// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+/// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+/// spaced on a local east-north plane, each cell's centre stated in
+/// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
 /// Grid resolution (H3 resolution 0-15)
 func (rcv *CVG) GRID_RESOLUTION() byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
@@ -118,7 +125,8 @@ func (rcv *CVG) MutateGridResolution(n byte) bool {
 	return rcv.MutateGRID_RESOLUTION(n)
 }
 
-/// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+/// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+/// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
 func (rcv *CVG) CELL_INDEXES(j int) uint64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -144,7 +152,8 @@ func (rcv *CVG) CellIndexesLength() int {
 	return rcv.CELL_INDEXESLength()
 }
 
-/// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+/// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+/// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
 func (rcv *CVG) MutateCELL_INDEXES(j int, n uint64) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -676,8 +685,407 @@ func (rcv *CVG) MutateSignature(j int, n byte) bool {
 	return rcv.MutateSIGNATURE(j, n)
 }
 
+/// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+/// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+/// UNSPECIFIED: the record carries no metric field.
+func (rcv *CVG) METRIC() rflBudgetTerm {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rflBudgetTerm(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CVG) Metric() rflBudgetTerm {
+	return rcv.METRIC()
+}
+
+/// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+/// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+/// UNSPECIFIED: the record carries no metric field.
+func (rcv *CVG) MutateMETRIC(n rflBudgetTerm) bool {
+	return rcv._tab.MutateInt8Slot(44, int8(n))
+}
+
+func (rcv *CVG) MutateMetric(n rflBudgetTerm) bool {
+	return rcv.MutateMETRIC(n)
+}
+
+/// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+/// A metric field without a unit MUST be refused.
+func (rcv *CVG) METRIC_UNITS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CVG) MetricUnits() []byte {
+	return rcv.METRIC_UNITS()
+}
+
+/// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+/// A metric field without a unit MUST be refused.
+/// The metric at each cell, in the grid's cell order. NaN: not evaluated
+/// at that cell, never zero; 0 dB is a real value.
+func (rcv *CVG) METRIC_VALUES(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CVG) MetricValues(j int) float64 {
+	return rcv.METRIC_VALUES(j)
+}
+
+func (rcv *CVG) METRIC_VALUESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) MetricValuesLength() int {
+	return rcv.METRIC_VALUESLength()
+}
+
+/// The metric at each cell, in the grid's cell order. NaN: not evaluated
+/// at that cell, never zero; 0 dB is a real value.
+func (rcv *CVG) MutateMETRIC_VALUES(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CVG) MutateMetricValues(j int, n float64) bool {
+	return rcv.MutateMETRIC_VALUES(j, n)
+}
+
+/// Columns of an ENU_RASTER: column x runs east from the west edge.
+/// 0 for an indexed scheme.
+func (rcv *CVG) GRID_WIDTH() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *CVG) GridWidth() uint32 {
+	return rcv.GRID_WIDTH()
+}
+
+/// Columns of an ENU_RASTER: column x runs east from the west edge.
+/// 0 for an indexed scheme.
+func (rcv *CVG) MutateGRID_WIDTH(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(50, n)
+}
+
+func (rcv *CVG) MutateGridWidth(n uint32) bool {
+	return rcv.MutateGRID_WIDTH(n)
+}
+
+/// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+/// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+func (rcv *CVG) GRID_HEIGHT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *CVG) GridHeight() uint32 {
+	return rcv.GRID_HEIGHT()
+}
+
+/// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+/// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+func (rcv *CVG) MutateGRID_HEIGHT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(52, n)
+}
+
+func (rcv *CVG) MutateGridHeight(n uint32) bool {
+	return rcv.MutateGRID_HEIGHT(n)
+}
+
+/// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+/// the grid's cell order.
+func (rcv *CVG) CELL_LONGITUDE_DEG(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CVG) CellLongitudeDeg(j int) float64 {
+	return rcv.CELL_LONGITUDE_DEG(j)
+}
+
+func (rcv *CVG) CELL_LONGITUDE_DEGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) CellLongitudeDegLength() int {
+	return rcv.CELL_LONGITUDE_DEGLength()
+}
+
+/// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+/// the grid's cell order.
+func (rcv *CVG) MutateCELL_LONGITUDE_DEG(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CVG) MutateCellLongitudeDeg(j int, n float64) bool {
+	return rcv.MutateCELL_LONGITUDE_DEG(j, n)
+}
+
+/// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+/// length as CELL_LONGITUDE_DEG.
+func (rcv *CVG) CELL_LATITUDE_DEG(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CVG) CellLatitudeDeg(j int) float64 {
+	return rcv.CELL_LATITUDE_DEG(j)
+}
+
+func (rcv *CVG) CELL_LATITUDE_DEGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) CellLatitudeDegLength() int {
+	return rcv.CELL_LATITUDE_DEGLength()
+}
+
+/// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+/// length as CELL_LONGITUDE_DEG.
+func (rcv *CVG) MutateCELL_LATITUDE_DEG(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CVG) MutateCellLatitudeDeg(j int, n float64) bool {
+	return rcv.MutateCELL_LATITUDE_DEG(j, n)
+}
+
+/// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+/// (with TERRAIN, a receiving antenna's height above the ground). Absent
+/// when the samples lie on the reference surface.
+func (rcv *CVG) CELL_ALTITUDE_M(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CVG) CellAltitudeM(j int) float64 {
+	return rcv.CELL_ALTITUDE_M(j)
+}
+
+func (rcv *CVG) CELL_ALTITUDE_MLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) CellAltitudeMLength() int {
+	return rcv.CELL_ALTITUDE_MLength()
+}
+
+/// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+/// (with TERRAIN, a receiving antenna's height above the ground). Absent
+/// when the samples lie on the reference surface.
+func (rcv *CVG) MutateCELL_ALTITUDE_M(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CVG) MutateCellAltitudeM(j int, n float64) bool {
+	return rcv.MutateCELL_ALTITUDE_M(j, n)
+}
+
+/// The surface the cell altitudes are referenced to, as `$CVP` states it.
+func (rcv *CVG) ALTITUDE_REFERENCE() cvpAltitudeReference {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return cvpAltitudeReference(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CVG) AltitudeReference() cvpAltitudeReference {
+	return rcv.ALTITUDE_REFERENCE()
+}
+
+/// The surface the cell altitudes are referenced to, as `$CVP` states it.
+func (rcv *CVG) MutateALTITUDE_REFERENCE(n cvpAltitudeReference) bool {
+	return rcv._tab.MutateInt8Slot(60, int8(n))
+}
+
+func (rcv *CVG) MutateAltitudeReference(n cvpAltitudeReference) bool {
+	return rcv.MutateALTITUDE_REFERENCE(n)
+}
+
+/// The constant altitude, metres, when ALTITUDE_REFERENCE is
+/// FIXED_ALTITUDE. NaN: not stated.
+func (rcv *CVG) FIXED_ALTITUDE_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *CVG) FixedAltitudeM() float64 {
+	return rcv.FIXED_ALTITUDE_M()
+}
+
+/// The constant altitude, metres, when ALTITUDE_REFERENCE is
+/// FIXED_ALTITUDE. NaN: not stated.
+func (rcv *CVG) MutateFIXED_ALTITUDE_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *CVG) MutateFixedAltitudeM(n float64) bool {
+	return rcv.MutateFIXED_ALTITUDE_M(n)
+}
+
+/// Emitters behind the field, each with its role (for J/S: the jammer
+/// INTERFERER, the wanted signal WANTED).
+func (rcv *CVG) CONTRIBUTING_EMITTERS(obj *CVPEmitterRef, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(CVPEmitterRef)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *CVG) ContributingEmitters(obj *CVPEmitterRef, j int) bool {
+	return rcv.CONTRIBUTING_EMITTERS(obj, j)
+}
+
+func (rcv *CVG) CONTRIBUTING_EMITTERSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) ContributingEmittersLength() int {
+	return rcv.CONTRIBUTING_EMITTERSLength()
+}
+
+/// Emitters behind the field, each with its role (for J/S: the jammer
+/// INTERFERER, the wanted signal WANTED).
+/// Receivers the field is evaluated for (for J/S: the victim receiver).
+func (rcv *CVG) RECEIVERS(obj *CVPReceiverRef, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(CVPReceiverRef)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *CVG) Receivers(obj *CVPReceiverRef, j int) bool {
+	return rcv.RECEIVERS(obj, j)
+}
+
+func (rcv *CVG) RECEIVERSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVG) ReceiversLength() int {
+	return rcv.RECEIVERSLength()
+}
+
+/// Receivers the field is evaluated for (for J/S: the victim receiver).
+/// How the field was computed: method, module, terrain dataset, and each
+/// model with its parameters and units (for J/S, the wanted signal's
+/// received power in dBW is a RECEIVED_POWER model binding naming its
+/// source). A metric field without PROVENANCE MUST be refused.
+func (rcv *CVG) PROVENANCE(obj *CVPProvenance) *CVPProvenance {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(CVPProvenance)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *CVG) Provenance(obj *CVPProvenance) *CVPProvenance {
+	return rcv.PROVENANCE(obj)
+}
+
+/// How the field was computed: method, module, terrain dataset, and each
+/// model with its parameters and units (for J/S, the wanted signal's
+/// received power in dBW is a RECEIVED_POWER model binding naming its
+/// source). A metric field without PROVENANCE MUST be refused.
 func CVGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(33)
 }
 func CVGAddCOVERAGE_ID(builder *flatbuffers.Builder, COVERAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COVERAGE_ID), 0)
@@ -870,6 +1278,120 @@ func CVGStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuf
 }
 func CVGStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return CVGStartSIGNATUREVector(builder, numElems)
+}
+func CVGAddMETRIC(builder *flatbuffers.Builder, METRIC rflBudgetTerm) {
+	builder.PrependInt8Slot(20, int8(METRIC), 0)
+}
+func CVGAddMetric(builder *flatbuffers.Builder, METRIC rflBudgetTerm) {
+	CVGAddMETRIC(builder, METRIC)
+}
+func CVGAddMETRIC_UNITS(builder *flatbuffers.Builder, METRIC_UNITS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(METRIC_UNITS), 0)
+}
+func CVGAddMetricUnits(builder *flatbuffers.Builder, METRIC_UNITS flatbuffers.UOffsetT) {
+	CVGAddMETRIC_UNITS(builder, METRIC_UNITS)
+}
+func CVGAddMETRIC_VALUES(builder *flatbuffers.Builder, METRIC_VALUES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(METRIC_VALUES), 0)
+}
+func CVGAddMetricValues(builder *flatbuffers.Builder, METRIC_VALUES flatbuffers.UOffsetT) {
+	CVGAddMETRIC_VALUES(builder, METRIC_VALUES)
+}
+func CVGStartMETRIC_VALUESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CVGStartMetricValuesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartMETRIC_VALUESVector(builder, numElems)
+}
+func CVGAddGRID_WIDTH(builder *flatbuffers.Builder, GRID_WIDTH uint32) {
+	builder.PrependUint32Slot(23, GRID_WIDTH, 0)
+}
+func CVGAddGridWidth(builder *flatbuffers.Builder, GRID_WIDTH uint32) {
+	CVGAddGRID_WIDTH(builder, GRID_WIDTH)
+}
+func CVGAddGRID_HEIGHT(builder *flatbuffers.Builder, GRID_HEIGHT uint32) {
+	builder.PrependUint32Slot(24, GRID_HEIGHT, 0)
+}
+func CVGAddGridHeight(builder *flatbuffers.Builder, GRID_HEIGHT uint32) {
+	CVGAddGRID_HEIGHT(builder, GRID_HEIGHT)
+}
+func CVGAddCELL_LONGITUDE_DEG(builder *flatbuffers.Builder, CELL_LONGITUDE_DEG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(CELL_LONGITUDE_DEG), 0)
+}
+func CVGAddCellLongitudeDeg(builder *flatbuffers.Builder, CELL_LONGITUDE_DEG flatbuffers.UOffsetT) {
+	CVGAddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEG)
+}
+func CVGStartCELL_LONGITUDE_DEGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CVGStartCellLongitudeDegVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartCELL_LONGITUDE_DEGVector(builder, numElems)
+}
+func CVGAddCELL_LATITUDE_DEG(builder *flatbuffers.Builder, CELL_LATITUDE_DEG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(CELL_LATITUDE_DEG), 0)
+}
+func CVGAddCellLatitudeDeg(builder *flatbuffers.Builder, CELL_LATITUDE_DEG flatbuffers.UOffsetT) {
+	CVGAddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEG)
+}
+func CVGStartCELL_LATITUDE_DEGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CVGStartCellLatitudeDegVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartCELL_LATITUDE_DEGVector(builder, numElems)
+}
+func CVGAddCELL_ALTITUDE_M(builder *flatbuffers.Builder, CELL_ALTITUDE_M flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(CELL_ALTITUDE_M), 0)
+}
+func CVGAddCellAltitudeM(builder *flatbuffers.Builder, CELL_ALTITUDE_M flatbuffers.UOffsetT) {
+	CVGAddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_M)
+}
+func CVGStartCELL_ALTITUDE_MVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CVGStartCellAltitudeMVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartCELL_ALTITUDE_MVector(builder, numElems)
+}
+func CVGAddALTITUDE_REFERENCE(builder *flatbuffers.Builder, ALTITUDE_REFERENCE cvpAltitudeReference) {
+	builder.PrependInt8Slot(28, int8(ALTITUDE_REFERENCE), 0)
+}
+func CVGAddAltitudeReference(builder *flatbuffers.Builder, ALTITUDE_REFERENCE cvpAltitudeReference) {
+	CVGAddALTITUDE_REFERENCE(builder, ALTITUDE_REFERENCE)
+}
+func CVGAddFIXED_ALTITUDE_M(builder *flatbuffers.Builder, FIXED_ALTITUDE_M float64) {
+	builder.PrependFloat64Slot(29, FIXED_ALTITUDE_M, float64(math.NaN()))
+}
+func CVGAddFixedAltitudeM(builder *flatbuffers.Builder, FIXED_ALTITUDE_M float64) {
+	CVGAddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M)
+}
+func CVGAddCONTRIBUTING_EMITTERS(builder *flatbuffers.Builder, CONTRIBUTING_EMITTERS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(CONTRIBUTING_EMITTERS), 0)
+}
+func CVGAddContributingEmitters(builder *flatbuffers.Builder, CONTRIBUTING_EMITTERS flatbuffers.UOffsetT) {
+	CVGAddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERS)
+}
+func CVGStartCONTRIBUTING_EMITTERSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func CVGStartContributingEmittersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartCONTRIBUTING_EMITTERSVector(builder, numElems)
+}
+func CVGAddRECEIVERS(builder *flatbuffers.Builder, RECEIVERS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(RECEIVERS), 0)
+}
+func CVGAddReceivers(builder *flatbuffers.Builder, RECEIVERS flatbuffers.UOffsetT) {
+	CVGAddRECEIVERS(builder, RECEIVERS)
+}
+func CVGStartRECEIVERSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func CVGStartReceiversVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVGStartRECEIVERSVector(builder, numElems)
+}
+func CVGAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(PROVENANCE), 0)
+}
+func CVGAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	CVGAddPROVENANCE(builder, PROVENANCE)
 }
 func CVGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

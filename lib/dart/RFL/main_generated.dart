@@ -199,7 +199,9 @@ enum rflConstraint {
   SCHEDULE_CONFLICT(24),
   CHANNEL_CAPACITY_LIMIT(25),
   EMITTER_UNAVAILABLE(26),
-  OTHER(27);
+  OTHER(27),
+  IONOSPHERIC_SCINTILLATION(28),
+  IONOSPHERIC_ABSORPTION(29);
 
   final int value;
   const rflConstraint(this.value);
@@ -234,6 +236,8 @@ enum rflConstraint {
       case 25: return rflConstraint.CHANNEL_CAPACITY_LIMIT;
       case 26: return rflConstraint.EMITTER_UNAVAILABLE;
       case 27: return rflConstraint.OTHER;
+      case 28: return rflConstraint.IONOSPHERIC_SCINTILLATION;
+      case 29: return rflConstraint.IONOSPHERIC_ABSORPTION;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -242,7 +246,7 @@ enum rflConstraint {
       value == null ? null : rflConstraint.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 27;
+  static const int maxValue = 29;
   static const fb.Reader<rflConstraint> reader = _rflConstraintReader();
 }
 

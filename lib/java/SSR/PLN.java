@@ -82,6 +82,14 @@ public final class PLN extends com.google.flatbuffers.Table {
   public int DEGRADATIONSLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public PLNDegradation.Vector degradationsVector() { return degradationsVector(new PLNDegradation.Vector()); }
   public PLNDegradation.Vector degradationsVector(PLNDegradation.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+   */
+  public PLNDecisionPoint DECISION_POINTS(int j) { return DECISION_POINTS(new PLNDecisionPoint(), j); }
+  public PLNDecisionPoint DECISION_POINTS(PLNDecisionPoint obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int DECISION_POINTSLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public PLNDecisionPoint.Vector decisionPointsVector() { return decisionPointsVector(new PLNDecisionPoint.Vector()); }
+  public PLNDecisionPoint.Vector decisionPointsVector(PLNDecisionPoint.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPLN(FlatBufferBuilder builder,
       int IDOffset,
@@ -95,8 +103,10 @@ public final class PLN extends com.google.flatbuffers.Table {
       int PHASESOffset,
       int TASKSOffset,
       int VARIANTSOffset,
-      int DEGRADATIONSOffset) {
-    builder.startTable(12);
+      int DEGRADATIONSOffset,
+      int DECISION_POINTSOffset) {
+    builder.startTable(13);
+    PLN.addDecisionPoints(builder, DECISION_POINTSOffset);
     PLN.addDegradations(builder, DEGRADATIONSOffset);
     PLN.addVariants(builder, VARIANTSOffset);
     PLN.addTasks(builder, TASKSOffset);
@@ -112,7 +122,7 @@ public final class PLN extends com.google.flatbuffers.Table {
     return PLN.endPLN(builder);
   }
 
-  public static void startPLN(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startPLN(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addNotional(FlatBufferBuilder builder, boolean NOTIONAL) { builder.addBoolean(2, NOTIONAL, true); }
@@ -133,6 +143,9 @@ public final class PLN extends com.google.flatbuffers.Table {
   public static void addDegradations(FlatBufferBuilder builder, int DEGRADATIONSOffset) { builder.addOffset(11, DEGRADATIONSOffset, 0); }
   public static int createDegradationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startDegradationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addDecisionPoints(FlatBufferBuilder builder, int DECISION_POINTSOffset) { builder.addOffset(12, DECISION_POINTSOffset, 0); }
+  public static int createDecisionPointsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startDecisionPointsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPLN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

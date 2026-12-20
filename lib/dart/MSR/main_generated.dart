@@ -5,6 +5,10 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../LKS/main_generated.dart';
+import '../RFB/main_generated.dart';
+import '../RFL/main_generated.dart';
+import '../TIM/main_generated.dart';
 import '../TMX/main_generated.dart';
 import '../XRC/main_generated.dart';
 
@@ -123,6 +127,169 @@ class _msrAreaPartReader extends fb.Reader<msrAreaPart> {
       msrAreaPart.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Which space weather a value used, by the records among INPUTS. Append new values only; never
+///  reorder or reuse a value.
+enum msrSpaceWeatherSource {
+  UNSPECIFIED(0),
+  NONE(1),
+  SWS_SERIES(2),
+  SWA_MESSAGE(3),
+  SPW_INDICES(4),
+  ION_OBSERVATION(5),
+  CLIMATOLOGY(6);
+
+  final int value;
+  const msrSpaceWeatherSource(this.value);
+
+  factory msrSpaceWeatherSource.fromValue(int value) {
+    switch (value) {
+      case 0: return msrSpaceWeatherSource.UNSPECIFIED;
+      case 1: return msrSpaceWeatherSource.NONE;
+      case 2: return msrSpaceWeatherSource.SWS_SERIES;
+      case 3: return msrSpaceWeatherSource.SWA_MESSAGE;
+      case 4: return msrSpaceWeatherSource.SPW_INDICES;
+      case 5: return msrSpaceWeatherSource.ION_OBSERVATION;
+      case 6: return msrSpaceWeatherSource.CLIMATOLOGY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static msrSpaceWeatherSource? _createOrNull(int? value) =>
+      value == null ? null : msrSpaceWeatherSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<msrSpaceWeatherSource> reader = _msrSpaceWeatherSourceReader();
+}
+
+class _msrSpaceWeatherSourceReader extends fb.Reader<msrSpaceWeatherSource> {
+  const _msrSpaceWeatherSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  msrSpaceWeatherSource read(fb.BufferContext bc, int offset) =>
+      msrSpaceWeatherSource.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One condition that bound a link or path in the steps of the block in which the measure's
+///  condition did not hold.
+class MSROutageCause {
+  MSROutageCause._(this._bc, this._bcOffset);
+  factory MSROutageCause(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSROutageCause> reader = _MSROutageCauseReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in
+  ///  dB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,
+  ///  RANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never
+  ///  UNSPECIFIED.
+  rflConstraint get LIMITING_CONSTRAINT => rflConstraint.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  rflConstraint get limitingConstraint => LIMITING_CONSTRAINT;
+  ///  Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.
+  String? get LIMITING_CONSTRAINT_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get limitingConstraintNote => LIMITING_CONSTRAINT_NOTE;
+  ///  Seconds of the block in which it bound. NaN: not stated, never zero.
+  double get OUTAGE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get outageS => OUTAGE_S;
+  ///  The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.
+  double get MAX_LOSS_DB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxLossDb => MAX_LOSS_DB;
+
+  @override
+  String toString() {
+    return 'MSROutageCause{limitingConstraint: ${limitingConstraint}, limitingConstraintNote: ${limitingConstraintNote}, outageS: ${outageS}, maxLossDb: ${maxLossDb}}';
+  }
+}
+
+class _MSROutageCauseReader extends fb.TableReader<MSROutageCause> {
+  const _MSROutageCauseReader();
+
+  @override
+  MSROutageCause createObject(fb.BufferContext bc, int offset) =>
+    MSROutageCause._(bc, offset);
+}
+
+class MSROutageCauseBuilder {
+  MSROutageCauseBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addLimitingConstraint(rflConstraint? LIMITING_CONSTRAINT) {
+    fbBuilder.addInt8(0, LIMITING_CONSTRAINT?.value);
+    return fbBuilder.offset;
+  }
+  int addLimitingConstraintNoteOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addOutageS(double? OUTAGE_S) {
+    fbBuilder.addFloat64(2, OUTAGE_S);
+    return fbBuilder.offset;
+  }
+  int addMaxLossDb(double? MAX_LOSS_DB) {
+    fbBuilder.addFloat64(3, MAX_LOSS_DB);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSROutageCauseObjectBuilder extends fb.ObjectBuilder {
+  final rflConstraint? _LIMITING_CONSTRAINT;
+  final String? _LIMITING_CONSTRAINT_NOTE;
+  final double? _OUTAGE_S;
+  final double? _MAX_LOSS_DB;
+
+  MSROutageCauseObjectBuilder({
+    rflConstraint? LIMITING_CONSTRAINT,
+    rflConstraint? limitingConstraint,
+    String? LIMITING_CONSTRAINT_NOTE,
+    String? limitingConstraintNote,
+    double? OUTAGE_S,
+    double? outageS,
+    double? MAX_LOSS_DB,
+    double? maxLossDb,
+  })
+      : _LIMITING_CONSTRAINT = limitingConstraint ?? LIMITING_CONSTRAINT,
+        _LIMITING_CONSTRAINT_NOTE = limitingConstraintNote ?? LIMITING_CONSTRAINT_NOTE,
+        _OUTAGE_S = outageS ?? OUTAGE_S,
+        _MAX_LOSS_DB = maxLossDb ?? MAX_LOSS_DB;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LIMITING_CONSTRAINT_NOTEOffset = _LIMITING_CONSTRAINT_NOTE == null ? null
+        : fbBuilder.writeString(_LIMITING_CONSTRAINT_NOTE!);
+    fbBuilder.startTable(4);
+    fbBuilder.addInt8(0, _LIMITING_CONSTRAINT?.value);
+    fbBuilder.addOffset(1, LIMITING_CONSTRAINT_NOTEOffset);
+    fbBuilder.addFloat64(2, _OUTAGE_S);
+    fbBuilder.addFloat64(3, _MAX_LOSS_DB);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  One member of the task's set that counted toward the condition in the block.
 class MSRProvider {
   MSRProvider._(this._bc, this._bcOffset);
@@ -338,10 +505,22 @@ class MSR {
   ///  Sampled points in the part the row covers. -1: not stated.
   int get POINT_COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 74, -1);
   int get pointCount => POINT_COUNT;
+  ///  Which space weather the value used, each source once, in value order; [NONE] when no
+  ///  space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+  ///  of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+  ///  stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+  List<msrSpaceWeatherSource>? get SPACE_WEATHER_SOURCES => const fb.ListReader<msrSpaceWeatherSource>(msrSpaceWeatherSource.reader).vTableGetNullable(_bc, _bcOffset, 76);
+  List<msrSpaceWeatherSource>? get spaceWeatherSources => SPACE_WEATHER_SOURCES;
+  ///  For a link or path measure, what cost the block its time: one entry per condition that bound a
+  ///  step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+  ///  LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+  ///  did not hold. Absent or empty: not stated, or no such time in the block.
+  List<MSROutageCause>? get OUTAGE_CAUSES => const fb.ListReader<MSROutageCause>(MSROutageCause.reader).vTableGetNullable(_bc, _bcOffset, 78);
+  List<MSROutageCause>? get outageCauses => OUTAGE_CAUSES;
 
   @override
   String toString() {
-    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}, minInView: ${minInView}, gdopMax: ${gdopMax}, pdopMax: ${pdopMax}, hdopMax: ${hdopMax}, vdopMax: ${vdopMax}, gdopMean: ${gdopMean}, pdopMean: ${pdopMean}, hdopMean: ${hdopMean}, vdopMean: ${vdopMean}, noFixS: ${noFixS}, areaPart: ${areaPart}, pointCount: ${pointCount}}';
+    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}, minInView: ${minInView}, gdopMax: ${gdopMax}, pdopMax: ${pdopMax}, hdopMax: ${hdopMax}, vdopMax: ${vdopMax}, gdopMean: ${gdopMean}, pdopMean: ${pdopMean}, hdopMean: ${hdopMean}, vdopMean: ${vdopMean}, noFixS: ${noFixS}, areaPart: ${areaPart}, pointCount: ${pointCount}, spaceWeatherSources: ${spaceWeatherSources}, outageCauses: ${outageCauses}}';
   }
 }
 
@@ -359,7 +538,7 @@ class MSRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(38);
   }
 
   int addPlanIdOffset(int? offset) {
@@ -502,6 +681,14 @@ class MSRBuilder {
     fbBuilder.addInt32(35, POINT_COUNT);
     return fbBuilder.offset;
   }
+  int addSpaceWeatherSourcesOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addOutageCausesOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -544,6 +731,8 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final double? _NO_FIX_S;
   final msrAreaPart? _AREA_PART;
   final int? _POINT_COUNT;
+  final List<msrSpaceWeatherSource>? _SPACE_WEATHER_SOURCES;
+  final List<MSROutageCauseObjectBuilder>? _OUTAGE_CAUSES;
 
   MSRObjectBuilder({
     String? PLAN_ID,
@@ -610,6 +799,10 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     msrAreaPart? areaPart,
     int? POINT_COUNT,
     int? pointCount,
+    List<msrSpaceWeatherSource>? SPACE_WEATHER_SOURCES,
+    List<msrSpaceWeatherSource>? spaceWeatherSources,
+    List<MSROutageCauseObjectBuilder>? OUTAGE_CAUSES,
+    List<MSROutageCauseObjectBuilder>? outageCauses,
   })
       : _PLAN_ID = planId ?? PLAN_ID,
         _TASK_ID = taskId ?? TASK_ID,
@@ -645,7 +838,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _VDOP_MEAN = vdopMean ?? VDOP_MEAN,
         _NO_FIX_S = noFixS ?? NO_FIX_S,
         _AREA_PART = areaPart ?? AREA_PART,
-        _POINT_COUNT = pointCount ?? POINT_COUNT;
+        _POINT_COUNT = pointCount ?? POINT_COUNT,
+        _SPACE_WEATHER_SOURCES = spaceWeatherSources ?? SPACE_WEATHER_SOURCES,
+        _OUTAGE_CAUSES = outageCauses ?? OUTAGE_CAUSES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -676,7 +871,11 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PROVIDERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? BASELINE_VARIANT_IDOffset = _BASELINE_VARIANT_ID == null ? null
         : fbBuilder.writeString(_BASELINE_VARIANT_ID!);
-    fbBuilder.startTable(36);
+    final int? SPACE_WEATHER_SOURCESOffset = _SPACE_WEATHER_SOURCES == null ? null
+        : fbBuilder.writeListInt8(_SPACE_WEATHER_SOURCES!.map((f) => f.value).toList());
+    final int? OUTAGE_CAUSESOffset = _OUTAGE_CAUSES == null ? null
+        : fbBuilder.writeList(_OUTAGE_CAUSES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(38);
     fbBuilder.addOffset(0, PLAN_IDOffset);
     fbBuilder.addOffset(1, TASK_IDOffset);
     fbBuilder.addOffset(2, VARIANT_IDOffset);
@@ -712,6 +911,8 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(33, _NO_FIX_S);
     fbBuilder.addInt8(34, _AREA_PART?.value);
     fbBuilder.addInt32(35, _POINT_COUNT);
+    fbBuilder.addOffset(36, SPACE_WEATHER_SOURCESOffset);
+    fbBuilder.addOffset(37, OUTAGE_CAUSESOffset);
     return fbBuilder.endTable();
   }
 

@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PLNDecisionPoint, PLNDecisionPointT } from './PLNDecisionPoint.js';
 import { PLNDegradation, PLNDegradationT } from './PLNDegradation.js';
 import { PLNPhase, PLNPhaseT } from './PLNPhase.js';
 import { PLNTask, PLNTaskT } from './PLNTask.js';
@@ -141,8 +142,21 @@ degradationsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+ */
+DECISION_POINTS(index: number, obj?:PLNDecisionPoint):PLNDecisionPoint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? (obj || new PLNDecisionPoint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+decisionPointsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPLN(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(13);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -241,6 +255,22 @@ static startDegradationsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addDecisionPoints(builder:flatbuffers.Builder, DECISION_POINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, DECISION_POINTSOffset, 0);
+}
+
+static createDecisionPointsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startDecisionPointsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPLN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -255,7 +285,7 @@ static finishSizePrefixedPLNBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PLN', true);
 }
 
-static createPLN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, NOTIONAL:boolean, OBJECTIVEOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, SCENARIO_IDOffset:flatbuffers.Offset, SCENARIO_CIDOffset:flatbuffers.Offset, PHASESOffset:flatbuffers.Offset, TASKSOffset:flatbuffers.Offset, VARIANTSOffset:flatbuffers.Offset, DEGRADATIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createPLN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, NOTIONAL:boolean, OBJECTIVEOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, SCENARIO_IDOffset:flatbuffers.Offset, SCENARIO_CIDOffset:flatbuffers.Offset, PHASESOffset:flatbuffers.Offset, TASKSOffset:flatbuffers.Offset, VARIANTSOffset:flatbuffers.Offset, DEGRADATIONSOffset:flatbuffers.Offset, DECISION_POINTSOffset:flatbuffers.Offset):flatbuffers.Offset {
   PLN.startPLN(builder);
   PLN.addId(builder, IDOffset);
   PLN.addName(builder, NAMEOffset);
@@ -269,6 +299,7 @@ static createPLN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEO
   PLN.addTasks(builder, TASKSOffset);
   PLN.addVariants(builder, VARIANTSOffset);
   PLN.addDegradations(builder, DEGRADATIONSOffset);
+  PLN.addDecisionPoints(builder, DECISION_POINTSOffset);
   return PLN.endPLN(builder);
 }
 
@@ -285,7 +316,8 @@ unpack(): PLNT {
     this.bb!.createObjList<PLNPhase, PLNPhaseT>(this.PHASES.bind(this), this.phasesLength()),
     this.bb!.createObjList<PLNTask, PLNTaskT>(this.TASKS.bind(this), this.tasksLength()),
     this.bb!.createObjList<PLNVariant, PLNVariantT>(this.VARIANTS.bind(this), this.variantsLength()),
-    this.bb!.createObjList<PLNDegradation, PLNDegradationT>(this.DEGRADATIONS.bind(this), this.degradationsLength())
+    this.bb!.createObjList<PLNDegradation, PLNDegradationT>(this.DEGRADATIONS.bind(this), this.degradationsLength()),
+    this.bb!.createObjList<PLNDecisionPoint, PLNDecisionPointT>(this.DECISION_POINTS.bind(this), this.decisionPointsLength())
   );
 }
 
@@ -303,6 +335,7 @@ unpackTo(_o: PLNT): void {
   _o.TASKS = this.bb!.createObjList<PLNTask, PLNTaskT>(this.TASKS.bind(this), this.tasksLength());
   _o.VARIANTS = this.bb!.createObjList<PLNVariant, PLNVariantT>(this.VARIANTS.bind(this), this.variantsLength());
   _o.DEGRADATIONS = this.bb!.createObjList<PLNDegradation, PLNDegradationT>(this.DEGRADATIONS.bind(this), this.degradationsLength());
+  _o.DECISION_POINTS = this.bb!.createObjList<PLNDecisionPoint, PLNDecisionPointT>(this.DECISION_POINTS.bind(this), this.decisionPointsLength());
 }
 }
 
@@ -319,7 +352,8 @@ constructor(
   public PHASES: (PLNPhaseT)[] = [],
   public TASKS: (PLNTaskT)[] = [],
   public VARIANTS: (PLNVariantT)[] = [],
-  public DEGRADATIONS: (PLNDegradationT)[] = []
+  public DEGRADATIONS: (PLNDegradationT)[] = [],
+  public DECISION_POINTS: (PLNDecisionPointT)[] = []
 ){}
 
 
@@ -335,6 +369,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TASKS = PLN.createTasksVector(builder, builder.createObjectOffsetList(this.TASKS));
   const VARIANTS = PLN.createVariantsVector(builder, builder.createObjectOffsetList(this.VARIANTS));
   const DEGRADATIONS = PLN.createDegradationsVector(builder, builder.createObjectOffsetList(this.DEGRADATIONS));
+  const DECISION_POINTS = PLN.createDecisionPointsVector(builder, builder.createObjectOffsetList(this.DECISION_POINTS));
 
   return PLN.createPLN(builder,
     ID,
@@ -348,7 +383,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     PHASES,
     TASKS,
     VARIANTS,
-    DEGRADATIONS
+    DEGRADATIONS,
+    DECISION_POINTS
   );
 }
 }

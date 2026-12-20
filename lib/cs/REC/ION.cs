@@ -105,6 +105,33 @@ public struct ION : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(50); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(50); }
+  /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+  /// NaN: not stated, never zero.
+  public double S4_FREQUENCY_HZ { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+  /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+  /// other rays are other records. NaN: not stated.
+  public double RAY_ELEVATION_DEG { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+  public double RAY_AZIMUTH_DEG { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+  /// latitude, degrees. NaN: not stated.
+  public double IPP_LATITUDE_DEG { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Its geodetic longitude, degrees east. NaN: not stated.
+  public double IPP_LONGITUDE_DEG { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+  public double IPP_HEIGHT_KM { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Which system sent the signal
+  public ionoSignalSystem SIGNAL_SYSTEM { get { int o = __p.__offset(64); return o != 0 ? (ionoSignalSystem)__p.bb.GetSbyte(o + __p.bb_pos) : ionoSignalSystem.UNSPECIFIED; } }
+  /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+  /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+  public string SIGNAL_CODE { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNAL_CODEBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNAL_CODEBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetSIGNAL_CODEArray() { return __p.__vector_as_array<byte>(66); }
 
   public static Offset<ION> CreateION(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -130,8 +157,22 @@ public struct ION : IFlatbufferObject
       VectorOffset DATA_POINTSOffset = default(VectorOffset),
       VectorOffset DENSITY_PROFILESOffset = default(VectorOffset),
       byte QUALITY = 0,
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(24);
+      StringOffset NOTESOffset = default(StringOffset),
+      double S4_FREQUENCY_HZ = Double.NaN,
+      double RAY_ELEVATION_DEG = Double.NaN,
+      double RAY_AZIMUTH_DEG = Double.NaN,
+      double IPP_LATITUDE_DEG = Double.NaN,
+      double IPP_LONGITUDE_DEG = Double.NaN,
+      double IPP_HEIGHT_KM = Double.NaN,
+      ionoSignalSystem SIGNAL_SYSTEM = ionoSignalSystem.UNSPECIFIED,
+      StringOffset SIGNAL_CODEOffset = default(StringOffset)) {
+    builder.StartTable(32);
+    ION.AddIPP_HEIGHT_KM(builder, IPP_HEIGHT_KM);
+    ION.AddIPP_LONGITUDE_DEG(builder, IPP_LONGITUDE_DEG);
+    ION.AddIPP_LATITUDE_DEG(builder, IPP_LATITUDE_DEG);
+    ION.AddRAY_AZIMUTH_DEG(builder, RAY_AZIMUTH_DEG);
+    ION.AddRAY_ELEVATION_DEG(builder, RAY_ELEVATION_DEG);
+    ION.AddS4_FREQUENCY_HZ(builder, S4_FREQUENCY_HZ);
     ION.AddS4(builder, S4);
     ION.AddSTEC(builder, STEC);
     ION.AddVTEC(builder, VTEC);
@@ -146,6 +187,7 @@ public struct ION : IFlatbufferObject
     ION.AddALTITUDE(builder, ALTITUDE);
     ION.AddLONGITUDE(builder, LONGITUDE);
     ION.AddLATITUDE(builder, LATITUDE);
+    ION.AddSIGNAL_CODE(builder, SIGNAL_CODEOffset);
     ION.AddNOTES(builder, NOTESOffset);
     ION.AddDENSITY_PROFILES(builder, DENSITY_PROFILESOffset);
     ION.AddDATA_POINTS(builder, DATA_POINTSOffset);
@@ -154,12 +196,13 @@ public struct ION : IFlatbufferObject
     ION.AddSTATION_NAME(builder, STATION_NAMEOffset);
     ION.AddSTATION_ID(builder, STATION_IDOffset);
     ION.AddID(builder, IDOffset);
+    ION.AddSIGNAL_SYSTEM(builder, SIGNAL_SYSTEM);
     ION.AddQUALITY(builder, QUALITY);
     ION.AddSOURCE(builder, SOURCE);
     return ION.EndION(builder);
   }
 
-  public static void StartION(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartION(FlatBufferBuilder builder) { builder.StartTable(32); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSOURCE(FlatBufferBuilder builder, ionoSource SOURCE) { builder.AddSbyte(1, (sbyte)SOURCE, 0); }
   public static void AddSTATION_ID(FlatBufferBuilder builder, StringOffset STATION_IDOffset) { builder.AddOffset(2, STATION_IDOffset.Value, 0); }
@@ -194,6 +237,14 @@ public struct ION : IFlatbufferObject
   public static void StartDENSITY_PROFILESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddQUALITY(FlatBufferBuilder builder, byte QUALITY) { builder.AddByte(22, QUALITY, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(23, NOTESOffset.Value, 0); }
+  public static void AddS4_FREQUENCY_HZ(FlatBufferBuilder builder, double S4_FREQUENCY_HZ) { builder.AddDouble(24, S4_FREQUENCY_HZ, Double.NaN); }
+  public static void AddRAY_ELEVATION_DEG(FlatBufferBuilder builder, double RAY_ELEVATION_DEG) { builder.AddDouble(25, RAY_ELEVATION_DEG, Double.NaN); }
+  public static void AddRAY_AZIMUTH_DEG(FlatBufferBuilder builder, double RAY_AZIMUTH_DEG) { builder.AddDouble(26, RAY_AZIMUTH_DEG, Double.NaN); }
+  public static void AddIPP_LATITUDE_DEG(FlatBufferBuilder builder, double IPP_LATITUDE_DEG) { builder.AddDouble(27, IPP_LATITUDE_DEG, Double.NaN); }
+  public static void AddIPP_LONGITUDE_DEG(FlatBufferBuilder builder, double IPP_LONGITUDE_DEG) { builder.AddDouble(28, IPP_LONGITUDE_DEG, Double.NaN); }
+  public static void AddIPP_HEIGHT_KM(FlatBufferBuilder builder, double IPP_HEIGHT_KM) { builder.AddDouble(29, IPP_HEIGHT_KM, Double.NaN); }
+  public static void AddSIGNAL_SYSTEM(FlatBufferBuilder builder, ionoSignalSystem SIGNAL_SYSTEM) { builder.AddSbyte(30, (sbyte)SIGNAL_SYSTEM, 0); }
+  public static void AddSIGNAL_CODE(FlatBufferBuilder builder, StringOffset SIGNAL_CODEOffset) { builder.AddOffset(31, SIGNAL_CODEOffset.Value, 0); }
   public static Offset<ION> EndION(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ION>(o);
@@ -232,6 +283,14 @@ public struct ION : IFlatbufferObject
     for (var _j = 0; _j < this.DENSITY_PROFILESLength; ++_j) {_o.DENSITY_PROFILES.Add(this.DENSITY_PROFILES(_j).HasValue ? this.DENSITY_PROFILES(_j).Value.UnPack() : null);}
     _o.QUALITY = this.QUALITY;
     _o.NOTES = this.NOTES;
+    _o.S4_FREQUENCY_HZ = this.S4_FREQUENCY_HZ;
+    _o.RAY_ELEVATION_DEG = this.RAY_ELEVATION_DEG;
+    _o.RAY_AZIMUTH_DEG = this.RAY_AZIMUTH_DEG;
+    _o.IPP_LATITUDE_DEG = this.IPP_LATITUDE_DEG;
+    _o.IPP_LONGITUDE_DEG = this.IPP_LONGITUDE_DEG;
+    _o.IPP_HEIGHT_KM = this.IPP_HEIGHT_KM;
+    _o.SIGNAL_SYSTEM = this.SIGNAL_SYSTEM;
+    _o.SIGNAL_CODE = this.SIGNAL_CODE;
   }
   public static Offset<ION> Pack(FlatBufferBuilder builder, IONT _o) {
     if (_o == null) return default(Offset<ION>);
@@ -253,6 +312,7 @@ public struct ION : IFlatbufferObject
       _DENSITY_PROFILES = CreateDENSITY_PROFILESVector(builder, __DENSITY_PROFILES);
     }
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _SIGNAL_CODE = _o.SIGNAL_CODE == null ? default(StringOffset) : builder.CreateString(_o.SIGNAL_CODE);
     return CreateION(
       builder,
       _ID,
@@ -278,7 +338,15 @@ public struct ION : IFlatbufferObject
       _DATA_POINTS,
       _DENSITY_PROFILES,
       _o.QUALITY,
-      _NOTES);
+      _NOTES,
+      _o.S4_FREQUENCY_HZ,
+      _o.RAY_ELEVATION_DEG,
+      _o.RAY_AZIMUTH_DEG,
+      _o.IPP_LATITUDE_DEG,
+      _o.IPP_LONGITUDE_DEG,
+      _o.IPP_HEIGHT_KM,
+      _o.SIGNAL_SYSTEM,
+      _SIGNAL_CODE);
   }
 }
 
@@ -308,6 +376,14 @@ public class IONT
   public List<ionoDensityProfileT> DENSITY_PROFILES { get; set; }
   public byte QUALITY { get; set; }
   public string NOTES { get; set; }
+  public double S4_FREQUENCY_HZ { get; set; }
+  public double RAY_ELEVATION_DEG { get; set; }
+  public double RAY_AZIMUTH_DEG { get; set; }
+  public double IPP_LATITUDE_DEG { get; set; }
+  public double IPP_LONGITUDE_DEG { get; set; }
+  public double IPP_HEIGHT_KM { get; set; }
+  public ionoSignalSystem SIGNAL_SYSTEM { get; set; }
+  public string SIGNAL_CODE { get; set; }
 
   public IONT() {
     this.ID = null;
@@ -334,6 +410,14 @@ public class IONT
     this.DENSITY_PROFILES = null;
     this.QUALITY = 0;
     this.NOTES = null;
+    this.S4_FREQUENCY_HZ = Double.NaN;
+    this.RAY_ELEVATION_DEG = Double.NaN;
+    this.RAY_AZIMUTH_DEG = Double.NaN;
+    this.IPP_LATITUDE_DEG = Double.NaN;
+    this.IPP_LONGITUDE_DEG = Double.NaN;
+    this.IPP_HEIGHT_KM = Double.NaN;
+    this.SIGNAL_SYSTEM = ionoSignalSystem.UNSPECIFIED;
+    this.SIGNAL_CODE = null;
   }
   public static IONT DeserializeFromBinary(byte[] fbBuffer) {
     return ION.GetRootAsION(new ByteBuffer(fbBuffer)).UnPack();
@@ -375,6 +459,14 @@ static public class IONVerify
       && verifier.VerifyVectorOfTables(tablePos, 46 /*DENSITY_PROFILES*/, ionoDensityProfileVerify.Verify, false)
       && verifier.VerifyField(tablePos, 48 /*QUALITY*/, 1 /*byte*/, 1, false)
       && verifier.VerifyString(tablePos, 50 /*NOTES*/, false)
+      && verifier.VerifyField(tablePos, 52 /*S4_FREQUENCY_HZ*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 54 /*RAY_ELEVATION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*RAY_AZIMUTH_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*IPP_LATITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*IPP_LONGITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*IPP_HEIGHT_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*SIGNAL_SYSTEM*/, 1 /*ionoSignalSystem*/, 1, false)
+      && verifier.VerifyString(tablePos, 66 /*SIGNAL_CODE*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

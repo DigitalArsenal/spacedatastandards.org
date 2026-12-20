@@ -26,8 +26,17 @@ public final class sitQuantityKind {
    * Height above mean sea level, m
    */
   public static final byte ELEVATION = 4;
+  /**
+   * Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+   * attenuation), mm/h
+   */
+  public static final byte RAIN_RATE_0_01_PERCENT = 5;
+  /**
+   * Mean annual rain height above mean sea level (ITU-R P.839), km
+   */
+  public static final byte RAIN_HEIGHT = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", };
+  public static final String[] names = { "UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", "RAIN_RATE_0_01_PERCENT", "RAIN_HEIGHT", };
 
   public static String name(int e) { return names[e]; }
 }

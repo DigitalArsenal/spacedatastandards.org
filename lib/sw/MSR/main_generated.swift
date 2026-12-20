@@ -65,6 +65,96 @@ public enum msrAreaPart: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
 }
 
 
+///  Which space weather a value used, by the records among INPUTS. Append new values only; never
+///  reorder or reuse a value.
+public enum msrSpaceWeatherSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. Never written in SPACE_WEATHER_SOURCES; a reader refuses a list that holds it.
+  case unspecified = 0
+  ///  No space-weather term applied. Written alone.
+  case none_ = 1
+  ///  Published $SWS series (X-ray flux, proton flux, Kp, F10.7; observed or a model run).
+  case swsSeries = 2
+  ///  Issued $SWA messages (alerts, warnings, watches, with their NOAA scale level).
+  case swaMessage = 3
+  ///  Published $SPW indices (Kp, Ap, F10.7).
+  case spwIndices = 4
+  ///  Published $ION observations (S4, TEC).
+  case ionObservation = 5
+  ///  A climatological model of the ionosphere (the method in METHOD_ID) with no record of the
+  ///  block's period among INPUTS.
+  case climatology = 6
+
+  public static var max: msrSpaceWeatherSource { return .climatology }
+  public static var min: msrSpaceWeatherSource { return .unspecified }
+}
+
+
+///  One condition that bound a link or path in the steps of the block in which the measure's
+///  condition did not hold.
+public struct MSROutageCause: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSROutageCause.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LIMITING_CONSTRAINT: VOffset = 4
+    static let LIMITING_CONSTRAINT_NOTE: VOffset = 6
+    static let OUTAGE_S: VOffset = 8
+    static let MAX_LOSS_DB: VOffset = 10
+  }
+
+  ///  The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in
+  ///  dB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,
+  ///  RANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never
+  ///  UNSPECIFIED.
+  public var LIMITING_CONSTRAINT: rflConstraint { let o = _accessor.offset(VT.LIMITING_CONSTRAINT); return o == 0 ? .unspecified : rflConstraint(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER.
+  public var LIMITING_CONSTRAINT_NOTE: String? { let o = _accessor.offset(VT.LIMITING_CONSTRAINT_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LIMITING_CONSTRAINT_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LIMITING_CONSTRAINT_NOTE) }
+  ///  Seconds of the block in which it bound. NaN: not stated, never zero.
+  public var OUTAGE_S: Double { let o = _accessor.offset(VT.OUTAGE_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated.
+  public var MAX_LOSS_DB: Double { let o = _accessor.offset(VT.MAX_LOSS_DB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMSROutageCause(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(LIMITING_CONSTRAINT: rflConstraint, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIMITING_CONSTRAINT.rawValue, def: 0, at: VT.LIMITING_CONSTRAINT) }
+  public static func add(LIMITING_CONSTRAINT_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LIMITING_CONSTRAINT_NOTE, at: VT.LIMITING_CONSTRAINT_NOTE) }
+  public static func add(OUTAGE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTAGE_S, def: .nan, at: VT.OUTAGE_S) }
+  public static func add(MAX_LOSS_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_LOSS_DB, def: .nan, at: VT.MAX_LOSS_DB) }
+  public static func endMSROutageCause(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMSROutageCause(
+    _ fbb: inout FlatBufferBuilder,
+    LIMITING_CONSTRAINT: rflConstraint = .unspecified,
+    LIMITING_CONSTRAINT_NOTEOffset LIMITING_CONSTRAINT_NOTE: Offset = Offset(),
+    OUTAGE_S: Double = .nan,
+    MAX_LOSS_DB: Double = .nan
+  ) -> Offset {
+    let __start = MSROutageCause.startMSROutageCause(&fbb)
+    MSROutageCause.add(LIMITING_CONSTRAINT: LIMITING_CONSTRAINT, &fbb)
+    MSROutageCause.add(LIMITING_CONSTRAINT_NOTE: LIMITING_CONSTRAINT_NOTE, &fbb)
+    MSROutageCause.add(OUTAGE_S: OUTAGE_S, &fbb)
+    MSROutageCause.add(MAX_LOSS_DB: MAX_LOSS_DB, &fbb)
+    return MSROutageCause.endMSROutageCause(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LIMITING_CONSTRAINT, fieldName: "LIMITING_CONSTRAINT", required: false, type: rflConstraint.self)
+    try _v.visit(field: VT.LIMITING_CONSTRAINT_NOTE, fieldName: "LIMITING_CONSTRAINT_NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OUTAGE_S, fieldName: "OUTAGE_S", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_LOSS_DB, fieldName: "MAX_LOSS_DB", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  One member of the task's set that counted toward the condition in the block.
 public struct MSRProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -167,6 +257,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let NO_FIX_S: VOffset = 70
     static let AREA_PART: VOffset = 72
     static let POINT_COUNT: VOffset = 74
+    static let SPACE_WEATHER_SOURCES: VOffset = 76
+    static let OUTAGE_CAUSES: VOffset = 78
   }
 
   ///  $PLN.ID of the plan.
@@ -253,7 +345,17 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var AREA_PART: msrAreaPart { let o = _accessor.offset(VT.AREA_PART); return o == 0 ? .unspecified : msrAreaPart(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  Sampled points in the part the row covers. -1: not stated.
   public var POINT_COUNT: Int32 { let o = _accessor.offset(VT.POINT_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
+  ///  Which space weather the value used, each source once, in value order; [NONE] when no
+  ///  space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+  ///  of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+  ///  stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+  public var SPACE_WEATHER_SOURCES: FlatbufferVector<msrSpaceWeatherSource> { return _accessor.vector(at: VT.SPACE_WEATHER_SOURCES, byteSize: 1) }
+  ///  For a link or path measure, what cost the block its time: one entry per condition that bound a
+  ///  step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+  ///  LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+  ///  did not hold. Absent or empty: not stated, or no such time in the block.
+  public var OUTAGE_CAUSES: FlatbufferVector<MSROutageCause> { return _accessor.vector(at: VT.OUTAGE_CAUSES, byteSize: 4) }
+  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
   public static func add(VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT_ID, at: VT.VARIANT_ID) }
@@ -289,6 +391,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(NO_FIX_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NO_FIX_S, def: .nan, at: VT.NO_FIX_S) }
   public static func add(AREA_PART: msrAreaPart, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_PART.rawValue, def: 0, at: VT.AREA_PART) }
   public static func add(POINT_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POINT_COUNT, def: -1, at: VT.POINT_COUNT) }
+  public static func addVectorOf(SPACE_WEATHER_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER_SOURCES, at: VT.SPACE_WEATHER_SOURCES) }
+  public static func addVectorOf(OUTAGE_CAUSES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTAGE_CAUSES, at: VT.OUTAGE_CAUSES) }
   public static func endMSR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createMSR(
     _ fbb: inout FlatBufferBuilder,
@@ -326,7 +430,9 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     VDOP_MEAN: Double = .nan,
     NO_FIX_S: Double = .nan,
     AREA_PART: msrAreaPart = .unspecified,
-    POINT_COUNT: Int32 = -1
+    POINT_COUNT: Int32 = -1,
+    SPACE_WEATHER_SOURCESVectorOffset SPACE_WEATHER_SOURCES: Offset = Offset(),
+    OUTAGE_CAUSESVectorOffset OUTAGE_CAUSES: Offset = Offset()
   ) -> Offset {
     let __start = MSR.startMSR(&fbb)
     MSR.add(PLAN_ID: PLAN_ID, &fbb)
@@ -364,6 +470,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.add(NO_FIX_S: NO_FIX_S, &fbb)
     MSR.add(AREA_PART: AREA_PART, &fbb)
     MSR.add(POINT_COUNT: POINT_COUNT, &fbb)
+    MSR.addVectorOf(SPACE_WEATHER_SOURCES: SPACE_WEATHER_SOURCES, &fbb)
+    MSR.addVectorOf(OUTAGE_CAUSES: OUTAGE_CAUSES, &fbb)
     return MSR.endMSR(&fbb, start: __start)
   }
 
@@ -404,6 +512,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.NO_FIX_S, fieldName: "NO_FIX_S", required: false, type: Double.self)
     try _v.visit(field: VT.AREA_PART, fieldName: "AREA_PART", required: false, type: msrAreaPart.self)
     try _v.visit(field: VT.POINT_COUNT, fieldName: "POINT_COUNT", required: false, type: Int32.self)
+    try _v.visit(field: VT.SPACE_WEATHER_SOURCES, fieldName: "SPACE_WEATHER_SOURCES", required: false, type: ForwardOffset<Vector<msrSpaceWeatherSource, msrSpaceWeatherSource>>.self)
+    try _v.visit(field: VT.OUTAGE_CAUSES, fieldName: "OUTAGE_CAUSES", required: false, type: ForwardOffset<Vector<ForwardOffset<MSROutageCause>, MSROutageCause>>.self)
     _v.finish()
   }
 }

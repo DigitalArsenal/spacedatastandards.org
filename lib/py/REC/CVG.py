@@ -45,7 +45,10 @@ class CVG(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+    # Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+    # "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+    # spaced on a local east-north plane, each cell's centre stated in
+    # CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
     # CVG
     def GRID_SCHEME(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
@@ -61,7 +64,8 @@ class CVG(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
-    # Grid cell indexes (H3 cell ids); all metric arrays align to this order
+    # Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+    # Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
     # CVG
     def CELL_INDEXES(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
@@ -417,8 +421,247 @@ class CVG(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
         return o == 0
 
+    # The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+    # vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+    # UNSPECIFIED: the record carries no metric field.
+    # CVG
+    def METRIC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+    # A metric field without a unit MUST be refused.
+    # CVG
+    def METRIC_UNITS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The metric at each cell, in the grid's cell order. NaN: not evaluated
+    # at that cell, never zero; 0 dB is a real value.
+    # CVG
+    def METRIC_VALUES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CVG
+    def METRIC_VALUESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CVG
+    def METRIC_VALUESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def METRIC_VALUESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # Columns of an ENU_RASTER: column x runs east from the west edge.
+    # 0 for an indexed scheme.
+    # CVG
+    def GRID_WIDTH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+    # at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+    # CVG
+    def GRID_HEIGHT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+    # the grid's cell order.
+    # CVG
+    def CELL_LONGITUDE_DEG(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CVG
+    def CELL_LONGITUDE_DEGAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CVG
+    def CELL_LONGITUDE_DEGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def CELL_LONGITUDE_DEGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
+    # Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+    # length as CELL_LONGITUDE_DEG.
+    # CVG
+    def CELL_LATITUDE_DEG(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CVG
+    def CELL_LATITUDE_DEGAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CVG
+    def CELL_LATITUDE_DEGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def CELL_LATITUDE_DEGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        return o == 0
+
+    # Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+    # (with TERRAIN, a receiving antenna's height above the ground). Absent
+    # when the samples lie on the reference surface.
+    # CVG
+    def CELL_ALTITUDE_M(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CVG
+    def CELL_ALTITUDE_MAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CVG
+    def CELL_ALTITUDE_MLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def CELL_ALTITUDE_MIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        return o == 0
+
+    # The surface the cell altitudes are referenced to, as `$CVP` states it.
+    # CVG
+    def ALTITUDE_REFERENCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # The constant altitude, metres, when ALTITUDE_REFERENCE is
+    # FIXED_ALTITUDE. NaN: not stated.
+    # CVG
+    def FIXED_ALTITUDE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Emitters behind the field, each with its role (for J/S: the jammer
+    # INTERFERER, the wanted signal WANTED).
+    # CVG
+    def CONTRIBUTING_EMITTERS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from CVPEmitterRef import CVPEmitterRef
+            obj = CVPEmitterRef()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CVG
+    def CONTRIBUTING_EMITTERSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def CONTRIBUTING_EMITTERSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        return o == 0
+
+    # Receivers the field is evaluated for (for J/S: the victim receiver).
+    # CVG
+    def RECEIVERS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from CVPReceiverRef import CVPReceiverRef
+            obj = CVPReceiverRef()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CVG
+    def RECEIVERSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVG
+    def RECEIVERSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        return o == 0
+
+    # How the field was computed: method, module, terrain dataset, and each
+    # model with its parameters and units (for J/S, the wanted signal's
+    # received power in dBW is a RECEIVED_POWER model binding naming its
+    # source). A metric field without PROVENANCE MUST be refused.
+    # CVG
+    def PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from CVPProvenance import CVPProvenance
+            obj = CVPProvenance()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def CVGStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(33)
 
 def Start(builder):
     CVGStart(builder)
@@ -727,14 +970,183 @@ def CVGCreateSIGNATUREVector(builder, data):
 def CreateSIGNATUREVector(builder, data):
     return CVGCreateSIGNATUREVector(builder, data)
 
+def CVGAddMETRIC(builder, METRIC):
+    builder.PrependInt8Slot(20, METRIC, 0)
+
+def AddMETRIC(builder, METRIC):
+    CVGAddMETRIC(builder, METRIC)
+
+def CVGAddMETRIC_UNITS(builder, METRIC_UNITS):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(METRIC_UNITS), 0)
+
+def AddMETRIC_UNITS(builder, METRIC_UNITS):
+    CVGAddMETRIC_UNITS(builder, METRIC_UNITS)
+
+def CVGAddMETRIC_VALUES(builder, METRIC_VALUES):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(METRIC_VALUES), 0)
+
+def AddMETRIC_VALUES(builder, METRIC_VALUES):
+    CVGAddMETRIC_VALUES(builder, METRIC_VALUES)
+
+def CVGStartMETRIC_VALUESVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartMETRIC_VALUESVector(builder, numElems):
+    return CVGStartMETRIC_VALUESVector(builder, numElems)
+
+def CVGCreateMETRIC_VALUESVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateMETRIC_VALUESVector(builder, data):
+    return CVGCreateMETRIC_VALUESVector(builder, data)
+
+def CVGAddGRID_WIDTH(builder, GRID_WIDTH):
+    builder.PrependUint32Slot(23, GRID_WIDTH, 0)
+
+def AddGRID_WIDTH(builder, GRID_WIDTH):
+    CVGAddGRID_WIDTH(builder, GRID_WIDTH)
+
+def CVGAddGRID_HEIGHT(builder, GRID_HEIGHT):
+    builder.PrependUint32Slot(24, GRID_HEIGHT, 0)
+
+def AddGRID_HEIGHT(builder, GRID_HEIGHT):
+    CVGAddGRID_HEIGHT(builder, GRID_HEIGHT)
+
+def CVGAddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEG):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(CELL_LONGITUDE_DEG), 0)
+
+def AddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEG):
+    CVGAddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEG)
+
+def CVGStartCELL_LONGITUDE_DEGVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartCELL_LONGITUDE_DEGVector(builder, numElems):
+    return CVGStartCELL_LONGITUDE_DEGVector(builder, numElems)
+
+def CVGCreateCELL_LONGITUDE_DEGVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateCELL_LONGITUDE_DEGVector(builder, data):
+    return CVGCreateCELL_LONGITUDE_DEGVector(builder, data)
+
+def CVGAddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEG):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(CELL_LATITUDE_DEG), 0)
+
+def AddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEG):
+    CVGAddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEG)
+
+def CVGStartCELL_LATITUDE_DEGVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartCELL_LATITUDE_DEGVector(builder, numElems):
+    return CVGStartCELL_LATITUDE_DEGVector(builder, numElems)
+
+def CVGCreateCELL_LATITUDE_DEGVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateCELL_LATITUDE_DEGVector(builder, data):
+    return CVGCreateCELL_LATITUDE_DEGVector(builder, data)
+
+def CVGAddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_M):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(CELL_ALTITUDE_M), 0)
+
+def AddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_M):
+    CVGAddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_M)
+
+def CVGStartCELL_ALTITUDE_MVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartCELL_ALTITUDE_MVector(builder, numElems):
+    return CVGStartCELL_ALTITUDE_MVector(builder, numElems)
+
+def CVGCreateCELL_ALTITUDE_MVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateCELL_ALTITUDE_MVector(builder, data):
+    return CVGCreateCELL_ALTITUDE_MVector(builder, data)
+
+def CVGAddALTITUDE_REFERENCE(builder, ALTITUDE_REFERENCE):
+    builder.PrependInt8Slot(28, ALTITUDE_REFERENCE, 0)
+
+def AddALTITUDE_REFERENCE(builder, ALTITUDE_REFERENCE):
+    CVGAddALTITUDE_REFERENCE(builder, ALTITUDE_REFERENCE)
+
+def CVGAddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M):
+    builder.PrependFloat64Slot(29, FIXED_ALTITUDE_M, float('nan'))
+
+def AddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M):
+    CVGAddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M)
+
+def CVGAddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERS):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(CONTRIBUTING_EMITTERS), 0)
+
+def AddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERS):
+    CVGAddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERS)
+
+def CVGStartCONTRIBUTING_EMITTERSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCONTRIBUTING_EMITTERSVector(builder, numElems):
+    return CVGStartCONTRIBUTING_EMITTERSVector(builder, numElems)
+
+def CVGCreateCONTRIBUTING_EMITTERSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCONTRIBUTING_EMITTERSVector(builder, data):
+    return CVGCreateCONTRIBUTING_EMITTERSVector(builder, data)
+
+def CVGAddRECEIVERS(builder, RECEIVERS):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(RECEIVERS), 0)
+
+def AddRECEIVERS(builder, RECEIVERS):
+    CVGAddRECEIVERS(builder, RECEIVERS)
+
+def CVGStartRECEIVERSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartRECEIVERSVector(builder, numElems):
+    return CVGStartRECEIVERSVector(builder, numElems)
+
+def CVGCreateRECEIVERSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateRECEIVERSVector(builder, data):
+    return CVGCreateRECEIVERSVector(builder, data)
+
+def CVGAddPROVENANCE(builder, PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(PROVENANCE), 0)
+
+def AddPROVENANCE(builder, PROVENANCE):
+    CVGAddPROVENANCE(builder, PROVENANCE)
+
 def CVGEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return CVGEnd(builder)
 
+import CVPEmitterRef
+import CVPProvenance
+import CVPReceiverRef
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -763,6 +1175,19 @@ class CVGT(object):
         COVERAGE_FRACTION = None,
         COMPUTED_AT = 0,
         SIGNATURE = None,
+        METRIC = 0,
+        METRIC_UNITS = None,
+        METRIC_VALUES = None,
+        GRID_WIDTH = 0,
+        GRID_HEIGHT = 0,
+        CELL_LONGITUDE_DEG = None,
+        CELL_LATITUDE_DEG = None,
+        CELL_ALTITUDE_M = None,
+        ALTITUDE_REFERENCE = 0,
+        FIXED_ALTITUDE_M = float('nan'),
+        CONTRIBUTING_EMITTERS = None,
+        RECEIVERS = None,
+        PROVENANCE = None,
     ):
         self.COVERAGE_ID = COVERAGE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -784,6 +1209,19 @@ class CVGT(object):
         self.COVERAGE_FRACTION = COVERAGE_FRACTION  # type: Optional[List[float]]
         self.COMPUTED_AT = COMPUTED_AT  # type: int
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
+        self.METRIC = METRIC  # type: int
+        self.METRIC_UNITS = METRIC_UNITS  # type: Optional[str]
+        self.METRIC_VALUES = METRIC_VALUES  # type: Optional[List[float]]
+        self.GRID_WIDTH = GRID_WIDTH  # type: int
+        self.GRID_HEIGHT = GRID_HEIGHT  # type: int
+        self.CELL_LONGITUDE_DEG = CELL_LONGITUDE_DEG  # type: Optional[List[float]]
+        self.CELL_LATITUDE_DEG = CELL_LATITUDE_DEG  # type: Optional[List[float]]
+        self.CELL_ALTITUDE_M = CELL_ALTITUDE_M  # type: Optional[List[float]]
+        self.ALTITUDE_REFERENCE = ALTITUDE_REFERENCE  # type: int
+        self.FIXED_ALTITUDE_M = FIXED_ALTITUDE_M  # type: float
+        self.CONTRIBUTING_EMITTERS = CONTRIBUTING_EMITTERS  # type: Optional[List[CVPEmitterRef.CVPEmitterRefT]]
+        self.RECEIVERS = RECEIVERS  # type: Optional[List[CVPReceiverRef.CVPReceiverRefT]]
+        self.PROVENANCE = PROVENANCE  # type: Optional[CVPProvenance.CVPProvenanceT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -892,6 +1330,58 @@ class CVGT(object):
                     self.SIGNATURE.append(CVG.SIGNATURE(i))
             else:
                 self.SIGNATURE = CVG.SIGNATUREAsNumpy()
+        self.METRIC = CVG.METRIC()
+        self.METRIC_UNITS = CVG.METRIC_UNITS()
+        if not CVG.METRIC_VALUESIsNone():
+            if np is None:
+                self.METRIC_VALUES = []
+                for i in range(CVG.METRIC_VALUESLength()):
+                    self.METRIC_VALUES.append(CVG.METRIC_VALUES(i))
+            else:
+                self.METRIC_VALUES = CVG.METRIC_VALUESAsNumpy()
+        self.GRID_WIDTH = CVG.GRID_WIDTH()
+        self.GRID_HEIGHT = CVG.GRID_HEIGHT()
+        if not CVG.CELL_LONGITUDE_DEGIsNone():
+            if np is None:
+                self.CELL_LONGITUDE_DEG = []
+                for i in range(CVG.CELL_LONGITUDE_DEGLength()):
+                    self.CELL_LONGITUDE_DEG.append(CVG.CELL_LONGITUDE_DEG(i))
+            else:
+                self.CELL_LONGITUDE_DEG = CVG.CELL_LONGITUDE_DEGAsNumpy()
+        if not CVG.CELL_LATITUDE_DEGIsNone():
+            if np is None:
+                self.CELL_LATITUDE_DEG = []
+                for i in range(CVG.CELL_LATITUDE_DEGLength()):
+                    self.CELL_LATITUDE_DEG.append(CVG.CELL_LATITUDE_DEG(i))
+            else:
+                self.CELL_LATITUDE_DEG = CVG.CELL_LATITUDE_DEGAsNumpy()
+        if not CVG.CELL_ALTITUDE_MIsNone():
+            if np is None:
+                self.CELL_ALTITUDE_M = []
+                for i in range(CVG.CELL_ALTITUDE_MLength()):
+                    self.CELL_ALTITUDE_M.append(CVG.CELL_ALTITUDE_M(i))
+            else:
+                self.CELL_ALTITUDE_M = CVG.CELL_ALTITUDE_MAsNumpy()
+        self.ALTITUDE_REFERENCE = CVG.ALTITUDE_REFERENCE()
+        self.FIXED_ALTITUDE_M = CVG.FIXED_ALTITUDE_M()
+        if not CVG.CONTRIBUTING_EMITTERSIsNone():
+            self.CONTRIBUTING_EMITTERS = []
+            for i in range(CVG.CONTRIBUTING_EMITTERSLength()):
+                if CVG.CONTRIBUTING_EMITTERS(i) is None:
+                    self.CONTRIBUTING_EMITTERS.append(None)
+                else:
+                    cVPEmitterRef_ = CVPEmitterRef.CVPEmitterRefT.InitFromObj(CVG.CONTRIBUTING_EMITTERS(i))
+                    self.CONTRIBUTING_EMITTERS.append(cVPEmitterRef_)
+        if not CVG.RECEIVERSIsNone():
+            self.RECEIVERS = []
+            for i in range(CVG.RECEIVERSLength()):
+                if CVG.RECEIVERS(i) is None:
+                    self.RECEIVERS.append(None)
+                else:
+                    cVPReceiverRef_ = CVPReceiverRef.CVPReceiverRefT.InitFromObj(CVG.RECEIVERS(i))
+                    self.RECEIVERS.append(cVPReceiverRef_)
+        if CVG.PROVENANCE() is not None:
+            self.PROVENANCE = CVPProvenance.CVPProvenanceT.InitFromObj(CVG.PROVENANCE())
 
     # CVGT
     def Pack(self, builder):
@@ -997,6 +1487,58 @@ class CVGT(object):
                 for i in reversed(range(len(self.SIGNATURE))):
                     builder.PrependUint8(self.SIGNATURE[i])
                 SIGNATURE = builder.EndVector()
+        if self.METRIC_UNITS is not None:
+            METRIC_UNITS = builder.CreateString(self.METRIC_UNITS)
+        if self.METRIC_VALUES is not None:
+            if np is not None and type(self.METRIC_VALUES) is np.ndarray:
+                METRIC_VALUES = builder.CreateNumpyVector(self.METRIC_VALUES)
+            else:
+                CVGStartMETRIC_VALUESVector(builder, len(self.METRIC_VALUES))
+                for i in reversed(range(len(self.METRIC_VALUES))):
+                    builder.PrependFloat64(self.METRIC_VALUES[i])
+                METRIC_VALUES = builder.EndVector()
+        if self.CELL_LONGITUDE_DEG is not None:
+            if np is not None and type(self.CELL_LONGITUDE_DEG) is np.ndarray:
+                CELL_LONGITUDE_DEG = builder.CreateNumpyVector(self.CELL_LONGITUDE_DEG)
+            else:
+                CVGStartCELL_LONGITUDE_DEGVector(builder, len(self.CELL_LONGITUDE_DEG))
+                for i in reversed(range(len(self.CELL_LONGITUDE_DEG))):
+                    builder.PrependFloat64(self.CELL_LONGITUDE_DEG[i])
+                CELL_LONGITUDE_DEG = builder.EndVector()
+        if self.CELL_LATITUDE_DEG is not None:
+            if np is not None and type(self.CELL_LATITUDE_DEG) is np.ndarray:
+                CELL_LATITUDE_DEG = builder.CreateNumpyVector(self.CELL_LATITUDE_DEG)
+            else:
+                CVGStartCELL_LATITUDE_DEGVector(builder, len(self.CELL_LATITUDE_DEG))
+                for i in reversed(range(len(self.CELL_LATITUDE_DEG))):
+                    builder.PrependFloat64(self.CELL_LATITUDE_DEG[i])
+                CELL_LATITUDE_DEG = builder.EndVector()
+        if self.CELL_ALTITUDE_M is not None:
+            if np is not None and type(self.CELL_ALTITUDE_M) is np.ndarray:
+                CELL_ALTITUDE_M = builder.CreateNumpyVector(self.CELL_ALTITUDE_M)
+            else:
+                CVGStartCELL_ALTITUDE_MVector(builder, len(self.CELL_ALTITUDE_M))
+                for i in reversed(range(len(self.CELL_ALTITUDE_M))):
+                    builder.PrependFloat64(self.CELL_ALTITUDE_M[i])
+                CELL_ALTITUDE_M = builder.EndVector()
+        if self.CONTRIBUTING_EMITTERS is not None:
+            CONTRIBUTING_EMITTERSlist = []
+            for i in range(len(self.CONTRIBUTING_EMITTERS)):
+                CONTRIBUTING_EMITTERSlist.append(self.CONTRIBUTING_EMITTERS[i].Pack(builder))
+            CVGStartCONTRIBUTING_EMITTERSVector(builder, len(self.CONTRIBUTING_EMITTERS))
+            for i in reversed(range(len(self.CONTRIBUTING_EMITTERS))):
+                builder.PrependUOffsetTRelative(CONTRIBUTING_EMITTERSlist[i])
+            CONTRIBUTING_EMITTERS = builder.EndVector()
+        if self.RECEIVERS is not None:
+            RECEIVERSlist = []
+            for i in range(len(self.RECEIVERS)):
+                RECEIVERSlist.append(self.RECEIVERS[i].Pack(builder))
+            CVGStartRECEIVERSVector(builder, len(self.RECEIVERS))
+            for i in reversed(range(len(self.RECEIVERS))):
+                builder.PrependUOffsetTRelative(RECEIVERSlist[i])
+            RECEIVERS = builder.EndVector()
+        if self.PROVENANCE is not None:
+            PROVENANCE = self.PROVENANCE.Pack(builder)
         CVGStart(builder)
         if self.COVERAGE_ID is not None:
             CVGAddCOVERAGE_ID(builder, COVERAGE_ID)
@@ -1033,5 +1575,26 @@ class CVGT(object):
         CVGAddCOMPUTED_AT(builder, self.COMPUTED_AT)
         if self.SIGNATURE is not None:
             CVGAddSIGNATURE(builder, SIGNATURE)
+        CVGAddMETRIC(builder, self.METRIC)
+        if self.METRIC_UNITS is not None:
+            CVGAddMETRIC_UNITS(builder, METRIC_UNITS)
+        if self.METRIC_VALUES is not None:
+            CVGAddMETRIC_VALUES(builder, METRIC_VALUES)
+        CVGAddGRID_WIDTH(builder, self.GRID_WIDTH)
+        CVGAddGRID_HEIGHT(builder, self.GRID_HEIGHT)
+        if self.CELL_LONGITUDE_DEG is not None:
+            CVGAddCELL_LONGITUDE_DEG(builder, CELL_LONGITUDE_DEG)
+        if self.CELL_LATITUDE_DEG is not None:
+            CVGAddCELL_LATITUDE_DEG(builder, CELL_LATITUDE_DEG)
+        if self.CELL_ALTITUDE_M is not None:
+            CVGAddCELL_ALTITUDE_M(builder, CELL_ALTITUDE_M)
+        CVGAddALTITUDE_REFERENCE(builder, self.ALTITUDE_REFERENCE)
+        CVGAddFIXED_ALTITUDE_M(builder, self.FIXED_ALTITUDE_M)
+        if self.CONTRIBUTING_EMITTERS is not None:
+            CVGAddCONTRIBUTING_EMITTERS(builder, CONTRIBUTING_EMITTERS)
+        if self.RECEIVERS is not None:
+            CVGAddRECEIVERS(builder, RECEIVERS)
+        if self.PROVENANCE is not None:
+            CVGAddPROVENANCE(builder, PROVENANCE)
         CVG = CVGEnd(builder)
         return CVG

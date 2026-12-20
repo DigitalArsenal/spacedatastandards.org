@@ -12,6 +12,7 @@ import EVL.main_generated
 import FRM.main_generated
 import IDM.main_generated
 import LCC.main_generated
+import LKS.main_generated
 import MET.main_generated
 import MSR.main_generated
 import NCD.main_generated
@@ -25,6 +26,8 @@ import PNM.main_generated
 import PPE.main_generated
 import PRW.main_generated
 import PVN.main_generated
+import RFB.main_generated
+import RFL.main_generated
 import RFM.main_generated
 import SPW.main_generated
 import TIM.main_generated

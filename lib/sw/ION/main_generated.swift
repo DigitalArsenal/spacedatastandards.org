@@ -42,6 +42,31 @@ public enum ionoSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Which system sent the signal S4 and STEC were measured on. Append new values only; never
+///  reorder or reuse a value.
+public enum ionoSignalSystem: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  case gps = 1
+  case glonass = 2
+  case galileo = 3
+  case beidou = 4
+  case qzss = 5
+  case irnss = 6
+  case sbas = 7
+  ///  A beacon transmitter carried for ionospheric measurement
+  case beacon = 8
+  ///  A communications satellite's carrier
+  case satcom = 9
+
+  public static var max: ionoSignalSystem { return .satcom }
+  public static var min: ionoSignalSystem { return .unspecified }
+}
+
+
 ///  Ionospheric Observation Data Point
 public struct ionoDataPoint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -220,6 +245,14 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DENSITY_PROFILES: VOffset = 46
     static let QUALITY: VOffset = 48
     static let NOTES: VOffset = 50
+    static let S4_FREQUENCY_HZ: VOffset = 52
+    static let RAY_ELEVATION_DEG: VOffset = 54
+    static let RAY_AZIMUTH_DEG: VOffset = 56
+    static let IPP_LATITUDE_DEG: VOffset = 58
+    static let IPP_LONGITUDE_DEG: VOffset = 60
+    static let IPP_HEIGHT_KM: VOffset = 62
+    static let SIGNAL_SYSTEM: VOffset = 64
+    static let SIGNAL_CODE: VOffset = 66
   }
 
   ///  Unique identifier
@@ -276,7 +309,29 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startION(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+  ///  NaN: not stated, never zero.
+  public var S4_FREQUENCY_HZ: Double { let o = _accessor.offset(VT.S4_FREQUENCY_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+  ///  START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+  ///  other rays are other records. NaN: not stated.
+  public var RAY_ELEVATION_DEG: Double { let o = _accessor.offset(VT.RAY_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+  public var RAY_AZIMUTH_DEG: Double { let o = _accessor.offset(VT.RAY_AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+  ///  latitude, degrees. NaN: not stated.
+  public var IPP_LATITUDE_DEG: Double { let o = _accessor.offset(VT.IPP_LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Its geodetic longitude, degrees east. NaN: not stated.
+  public var IPP_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.IPP_LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+  public var IPP_HEIGHT_KM: Double { let o = _accessor.offset(VT.IPP_HEIGHT_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Which system sent the signal
+  public var SIGNAL_SYSTEM: ionoSignalSystem { let o = _accessor.offset(VT.SIGNAL_SYSTEM); return o == 0 ? .unspecified : ionoSignalSystem(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+  ///  ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+  public var SIGNAL_CODE: String? { let o = _accessor.offset(VT.SIGNAL_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNAL_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNAL_CODE) }
+  public static func startION(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SOURCE: ionoSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE.rawValue, def: 0, at: VT.SOURCE) }
   public static func add(STATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATION_ID, at: VT.STATION_ID) }
@@ -301,6 +356,14 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(DENSITY_PROFILES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_PROFILES, at: VT.DENSITY_PROFILES) }
   public static func add(QUALITY: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: QUALITY, def: 0, at: VT.QUALITY) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(S4_FREQUENCY_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S4_FREQUENCY_HZ, def: .nan, at: VT.S4_FREQUENCY_HZ) }
+  public static func add(RAY_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RAY_ELEVATION_DEG, def: .nan, at: VT.RAY_ELEVATION_DEG) }
+  public static func add(RAY_AZIMUTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RAY_AZIMUTH_DEG, def: .nan, at: VT.RAY_AZIMUTH_DEG) }
+  public static func add(IPP_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IPP_LATITUDE_DEG, def: .nan, at: VT.IPP_LATITUDE_DEG) }
+  public static func add(IPP_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IPP_LONGITUDE_DEG, def: .nan, at: VT.IPP_LONGITUDE_DEG) }
+  public static func add(IPP_HEIGHT_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IPP_HEIGHT_KM, def: .nan, at: VT.IPP_HEIGHT_KM) }
+  public static func add(SIGNAL_SYSTEM: ionoSignalSystem, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGNAL_SYSTEM.rawValue, def: 0, at: VT.SIGNAL_SYSTEM) }
+  public static func add(SIGNAL_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNAL_CODE, at: VT.SIGNAL_CODE) }
   public static func endION(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createION(
     _ fbb: inout FlatBufferBuilder,
@@ -327,7 +390,15 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DATA_POINTSVectorOffset DATA_POINTS: Offset = Offset(),
     DENSITY_PROFILESVectorOffset DENSITY_PROFILES: Offset = Offset(),
     QUALITY: UInt8 = 0,
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    S4_FREQUENCY_HZ: Double = .nan,
+    RAY_ELEVATION_DEG: Double = .nan,
+    RAY_AZIMUTH_DEG: Double = .nan,
+    IPP_LATITUDE_DEG: Double = .nan,
+    IPP_LONGITUDE_DEG: Double = .nan,
+    IPP_HEIGHT_KM: Double = .nan,
+    SIGNAL_SYSTEM: ionoSignalSystem = .unspecified,
+    SIGNAL_CODEOffset SIGNAL_CODE: Offset = Offset()
   ) -> Offset {
     let __start = ION.startION(&fbb)
     ION.add(ID: ID, &fbb)
@@ -354,6 +425,14 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ION.addVectorOf(DENSITY_PROFILES: DENSITY_PROFILES, &fbb)
     ION.add(QUALITY: QUALITY, &fbb)
     ION.add(NOTES: NOTES, &fbb)
+    ION.add(S4_FREQUENCY_HZ: S4_FREQUENCY_HZ, &fbb)
+    ION.add(RAY_ELEVATION_DEG: RAY_ELEVATION_DEG, &fbb)
+    ION.add(RAY_AZIMUTH_DEG: RAY_AZIMUTH_DEG, &fbb)
+    ION.add(IPP_LATITUDE_DEG: IPP_LATITUDE_DEG, &fbb)
+    ION.add(IPP_LONGITUDE_DEG: IPP_LONGITUDE_DEG, &fbb)
+    ION.add(IPP_HEIGHT_KM: IPP_HEIGHT_KM, &fbb)
+    ION.add(SIGNAL_SYSTEM: SIGNAL_SYSTEM, &fbb)
+    ION.add(SIGNAL_CODE: SIGNAL_CODE, &fbb)
     return ION.endION(&fbb, start: __start)
   }
 
@@ -383,6 +462,14 @@ public struct ION: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DENSITY_PROFILES, fieldName: "DENSITY_PROFILES", required: false, type: ForwardOffset<Vector<ForwardOffset<ionoDensityProfile>, ionoDensityProfile>>.self)
     try _v.visit(field: VT.QUALITY, fieldName: "QUALITY", required: false, type: UInt8.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.S4_FREQUENCY_HZ, fieldName: "S4_FREQUENCY_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.RAY_ELEVATION_DEG, fieldName: "RAY_ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.RAY_AZIMUTH_DEG, fieldName: "RAY_AZIMUTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.IPP_LATITUDE_DEG, fieldName: "IPP_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.IPP_LONGITUDE_DEG, fieldName: "IPP_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.IPP_HEIGHT_KM, fieldName: "IPP_HEIGHT_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGNAL_SYSTEM, fieldName: "SIGNAL_SYSTEM", required: false, type: ionoSignalSystem.self)
+    try _v.visit(field: VT.SIGNAL_CODE, fieldName: "SIGNAL_CODE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

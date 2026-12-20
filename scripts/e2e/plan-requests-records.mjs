@@ -264,7 +264,7 @@ try {
     const definitions = JSON.parse(fs.readFileSync(path.join(root, `lib/fbjson/${code}/main.fb.schema.json`), 'utf8')).definitions;
     for (const [name, t] of models[code].tables) for (const f of t.fields) assert.ok(definitions[name]?.properties?.[f.name], `fbjson ${name} defines ${f.name}`);
   }
-  console.log(`PASS: $SSR, $SPE, $CTE, $TLN 0.0.1 added (wide ordinals CTE 341, SPE 342, SSR 343, TLN 344), ${unchanged} standards byte-identical to 1.356.0; `
+  console.log(`PASS: $SSR, $SPE, $CTE, $TLN added at 0.0.1 ($CTE 0.0.2 from 1.361.0; wide ordinals CTE 341, SPE 342, SSR 343, TLN 344), ${unchanged} standards byte-identical to 1.356.0; `
     + 'an SSR with an assumed part, an SPE, a TLN, a CTE with legal review unset (reads NOT_REVIEWED) and a populated record of each are byte-equal JS -> C++ -> Go -> JS; '
     + `references are by CID, no field names a weapon or authority, dropped ASSUMED (C++) caught; ${keys} JSON keys are IDL names and JSON -> binary round-trips; `
     + '1.356.0 $REC bindings carry the new records; fbjson defines every field');

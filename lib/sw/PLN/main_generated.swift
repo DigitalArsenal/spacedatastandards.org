@@ -99,6 +99,36 @@ public enum plnDegradationKind: Int8, FlatbuffersVectorInitializable, Enum, Veri
 }
 
 
+///  What one change of a course of action does. Append new values only; never reorder or reuse a
+///  value.
+public enum plnChangeKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. A reader refuses a change whose KIND is UNSPECIFIED.
+  case unspecified = 0
+  ///  An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity
+  ///  TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as "OMM" for a planned
+  ///  satellite).
+  case addEntity = 1
+  ///  An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise
+  ///  TARGET_ID.
+  case removeEntity = 2
+  ///  A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD "SIT" and RECORD_CID its
+  ///  revision.
+  case addSite = 3
+  ///  A ground site is taken out: TARGET_ID is its $SIT ID.
+  case removeSite = 4
+  ///  A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID.
+  case addLink = 5
+  ///  A link is taken out: TARGET_ID is the link's ID in the scenario.
+  case removeLink = 6
+
+  public static var max: plnChangeKind { return .removeLink }
+  public static var min: plnChangeKind { return .unspecified }
+}
+
+
 ///  The minimum essential level of one capability in one phase.
 public struct PLNCapabilityLevel: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -430,7 +460,92 @@ public struct PLNDecisionPoint: FlatBufferVerifiableTable, FlatbuffersVectorInit
   }
 }
 
-///  A course of action: a branch of the plan's scenario.
+///  One change a course of action makes to the scenario it is measured in.
+public struct PLNVariantChange: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PLN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PLNVariantChange.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let KIND: VOffset = 4
+    static let TASK_ID: VOffset = 6
+    static let TARGET_ID: VOffset = 8
+    static let NORAD_CAT_ID: VOffset = 10
+    static let RECORD_STANDARD: VOffset = 12
+    static let RECORD_CID: VOffset = 14
+    static let NOTE: VOffset = 16
+  }
+
+  public var KIND: plnChangeKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : plnChangeKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+  public var TASK_ID: String? { let o = _accessor.offset(VT.TASK_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TASK_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TASK_ID) }
+  ///  The entity, $SIT site or link added or taken out.
+  public var TARGET_ID: String? { let o = _accessor.offset(VT.TARGET_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ID) }
+  ///  The catalog object added or taken out. 0: none.
+  public var NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  The record that describes what is added: its three-letter SDS code without the dollar sign,
+  ///  such as "OMM" or "SIT", and its CID.
+  public var RECORD_STANDARD: String? { let o = _accessor.offset(VT.RECORD_STANDARD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECORD_STANDARDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECORD_STANDARD) }
+  public var RECORD_CID: String? { let o = _accessor.offset(VT.RECORD_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECORD_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECORD_CID) }
+  ///  The change as the planner words it.
+  public var NOTE: String? { let o = _accessor.offset(VT.NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTE) }
+  public static func startPLNVariantChange(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(KIND: plnChangeKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
+  public static func add(TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ID, at: VT.TARGET_ID) }
+  public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
+  public static func add(RECORD_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_STANDARD, at: VT.RECORD_STANDARD) }
+  public static func add(RECORD_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_CID, at: VT.RECORD_CID) }
+  public static func add(NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTE, at: VT.NOTE) }
+  public static func endPLNVariantChange(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPLNVariantChange(
+    _ fbb: inout FlatBufferBuilder,
+    KIND: plnChangeKind = .unspecified,
+    TASK_IDOffset TASK_ID: Offset = Offset(),
+    TARGET_IDOffset TARGET_ID: Offset = Offset(),
+    NORAD_CAT_ID: UInt32 = 0,
+    RECORD_STANDARDOffset RECORD_STANDARD: Offset = Offset(),
+    RECORD_CIDOffset RECORD_CID: Offset = Offset(),
+    NOTEOffset NOTE: Offset = Offset()
+  ) -> Offset {
+    let __start = PLNVariantChange.startPLNVariantChange(&fbb)
+    PLNVariantChange.add(KIND: KIND, &fbb)
+    PLNVariantChange.add(TASK_ID: TASK_ID, &fbb)
+    PLNVariantChange.add(TARGET_ID: TARGET_ID, &fbb)
+    PLNVariantChange.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
+    PLNVariantChange.add(RECORD_STANDARD: RECORD_STANDARD, &fbb)
+    PLNVariantChange.add(RECORD_CID: RECORD_CID, &fbb)
+    PLNVariantChange.add(NOTE: NOTE, &fbb)
+    return PLNVariantChange.endPLNVariantChange(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: plnChangeKind.self)
+    try _v.visit(field: VT.TASK_ID, fieldName: "TASK_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ID, fieldName: "TARGET_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NORAD_CAT_ID, fieldName: "NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RECORD_STANDARD, fieldName: "RECORD_STANDARD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD_CID, fieldName: "RECORD_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NOTE, fieldName: "NOTE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  A course of action other than the plan's own. The plan's own course of action is the plan
+///  itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+///  states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -448,6 +563,7 @@ public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let SCENARIO_ID: VOffset = 8
     static let SCENARIO_CID: VOffset = 10
     static let DECISION_POINTS: VOffset = 12
+    static let CHANGES: VOffset = 14
   }
 
   ///  Unique within the plan; $MSR.VARIANT_ID refers to it.
@@ -462,12 +578,17 @@ public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var SCENARIO_CID: String? { let o = _accessor.offset(VT.SCENARIO_CID); return o == 0 ? nil : _accessor.string(at: o) }
   public var SCENARIO_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCENARIO_CID) }
   public var DECISION_POINTS: FlatbufferVector<PLNDecisionPoint> { return _accessor.vector(at: VT.DECISION_POINTS, byteSize: 4) }
-  public static func startPLNVariant(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+  ///  otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+  ///  branch $SCN.
+  public var CHANGES: FlatbufferVector<PLNVariantChange> { return _accessor.vector(at: VT.CHANGES, byteSize: 4) }
+  public static func startPLNVariant(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func add(SCENARIO_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_CID, at: VT.SCENARIO_CID) }
   public static func addVectorOf(DECISION_POINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECISION_POINTS, at: VT.DECISION_POINTS) }
+  public static func addVectorOf(CHANGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHANGES, at: VT.CHANGES) }
   public static func endPLNVariant(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPLNVariant(
     _ fbb: inout FlatBufferBuilder,
@@ -475,7 +596,8 @@ public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     NAMEOffset NAME: Offset = Offset(),
     SCENARIO_IDOffset SCENARIO_ID: Offset = Offset(),
     SCENARIO_CIDOffset SCENARIO_CID: Offset = Offset(),
-    DECISION_POINTSVectorOffset DECISION_POINTS: Offset = Offset()
+    DECISION_POINTSVectorOffset DECISION_POINTS: Offset = Offset(),
+    CHANGESVectorOffset CHANGES: Offset = Offset()
   ) -> Offset {
     let __start = PLNVariant.startPLNVariant(&fbb)
     PLNVariant.add(ID: ID, &fbb)
@@ -483,6 +605,7 @@ public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PLNVariant.add(SCENARIO_ID: SCENARIO_ID, &fbb)
     PLNVariant.add(SCENARIO_CID: SCENARIO_CID, &fbb)
     PLNVariant.addVectorOf(DECISION_POINTS: DECISION_POINTS, &fbb)
+    PLNVariant.addVectorOf(CHANGES: CHANGES, &fbb)
     return PLNVariant.endPLNVariant(&fbb, start: __start)
   }
 
@@ -493,6 +616,7 @@ public struct PLNVariant: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.SCENARIO_ID, fieldName: "SCENARIO_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SCENARIO_CID, fieldName: "SCENARIO_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DECISION_POINTS, fieldName: "DECISION_POINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNDecisionPoint>, PLNDecisionPoint>>.self)
+    try _v.visit(field: VT.CHANGES, fieldName: "CHANGES", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNVariantChange>, PLNVariantChange>>.self)
     _v.finish()
   }
 }
@@ -606,6 +730,7 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TASKS: VOffset = 22
     static let VARIANTS: VOffset = 24
     static let DEGRADATIONS: VOffset = 26
+    static let DECISION_POINTS: VOffset = 28
   }
 
   ///  Stable across revisions.
@@ -631,7 +756,9 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var TASKS: FlatbufferVector<PLNTask> { return _accessor.vector(at: VT.TASKS, byteSize: 4) }
   public var VARIANTS: FlatbufferVector<PLNVariant> { return _accessor.vector(at: VT.VARIANTS, byteSize: 4) }
   public var DEGRADATIONS: FlatbufferVector<PLNDegradation> { return _accessor.vector(at: VT.DEGRADATIONS, byteSize: 4) }
-  public static func startPLN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+  public var DECISION_POINTS: FlatbufferVector<PLNDecisionPoint> { return _accessor.vector(at: VT.DECISION_POINTS, byteSize: 4) }
+  public static func startPLN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(NOTIONAL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOTIONAL, def: true,
@@ -645,6 +772,7 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(TASKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASKS, at: VT.TASKS) }
   public static func addVectorOf(VARIANTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANTS, at: VT.VARIANTS) }
   public static func addVectorOf(DEGRADATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEGRADATIONS, at: VT.DEGRADATIONS) }
+  public static func addVectorOf(DECISION_POINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECISION_POINTS, at: VT.DECISION_POINTS) }
   public static func endPLN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPLN(
     _ fbb: inout FlatBufferBuilder,
@@ -659,7 +787,8 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PHASESVectorOffset PHASES: Offset = Offset(),
     TASKSVectorOffset TASKS: Offset = Offset(),
     VARIANTSVectorOffset VARIANTS: Offset = Offset(),
-    DEGRADATIONSVectorOffset DEGRADATIONS: Offset = Offset()
+    DEGRADATIONSVectorOffset DEGRADATIONS: Offset = Offset(),
+    DECISION_POINTSVectorOffset DECISION_POINTS: Offset = Offset()
   ) -> Offset {
     let __start = PLN.startPLN(&fbb)
     PLN.add(ID: ID, &fbb)
@@ -674,6 +803,7 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLN.addVectorOf(TASKS: TASKS, &fbb)
     PLN.addVectorOf(VARIANTS: VARIANTS, &fbb)
     PLN.addVectorOf(DEGRADATIONS: DEGRADATIONS, &fbb)
+    PLN.addVectorOf(DECISION_POINTS: DECISION_POINTS, &fbb)
     return PLN.endPLN(&fbb, start: __start)
   }
 
@@ -691,6 +821,7 @@ public struct PLN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TASKS, fieldName: "TASKS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNTask>, PLNTask>>.self)
     try _v.visit(field: VT.VARIANTS, fieldName: "VARIANTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNVariant>, PLNVariant>>.self)
     try _v.visit(field: VT.DEGRADATIONS, fieldName: "DEGRADATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNDegradation>, PLNDegradation>>.self)
+    try _v.visit(field: VT.DECISION_POINTS, fieldName: "DECISION_POINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLNDecisionPoint>, PLNDecisionPoint>>.self)
     _v.finish()
   }
 }

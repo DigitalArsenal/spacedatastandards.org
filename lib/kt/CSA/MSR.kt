@@ -372,6 +372,45 @@ class MSR : Table() {
             val o = __offset(74)
             return if(o != 0) bb.getInt(o + bb_pos) else -1
         }
+    /**
+     * Which space weather the value used, each source once, in value order; [NONE] when no
+     * space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+     * of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+     * stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+     */
+    fun spaceWeatherSources(j: Int) : Byte {
+        val o = __offset(76)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val spaceWeatherSourcesLength : Int
+        get() {
+            val o = __offset(76); return if (o != 0) __vector_len(o) else 0
+        }
+    val spaceWeatherSourcesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun spaceWeatherSourcesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * For a link or path measure, what cost the block its time: one entry per condition that bound a
+     * step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+     * LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+     * did not hold. Absent or empty: not stated, or no such time in the block.
+     */
+    fun outageCauses(j: Int) : MSROutageCause? = outageCauses(MSROutageCause(), j)
+    fun outageCauses(obj: MSROutageCause, j: Int) : MSROutageCause? {
+        val o = __offset(78)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val outageCausesLength : Int
+        get() {
+            val o = __offset(78); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSR(_bb: ByteBuffer): MSR = getRootAsMSR(_bb, MSR())
@@ -380,8 +419,8 @@ class MSR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSR")
-        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt, minInView: Int, gdopMax: Double, pdopMax: Double, hdopMax: Double, vdopMax: Double, gdopMean: Double, pdopMean: Double, hdopMean: Double, vdopMean: Double, noFixS: Double, areaPart: Byte, pointCount: Int) : Int {
-            builder.startTable(36)
+        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt, minInView: Int, gdopMax: Double, pdopMax: Double, hdopMax: Double, vdopMax: Double, gdopMean: Double, pdopMean: Double, hdopMean: Double, vdopMean: Double, noFixS: Double, areaPart: Byte, pointCount: Int, spaceWeatherSourcesOffset: Int, outageCausesOffset: Int) : Int {
+            builder.startTable(38)
             addNOFIXS(builder, noFixS)
             addVDOPMEAN(builder, vdopMean)
             addHDOPMEAN(builder, hdopMean)
@@ -397,6 +436,8 @@ class MSR : Table() {
             addSTEPS(builder, stepS)
             addLONGESTGAPS(builder, longestGapS)
             addVALUE(builder, value)
+            addOUTAGECAUSES(builder, outageCausesOffset)
+            addSPACEWEATHERSOURCES(builder, spaceWeatherSourcesOffset)
             addPOINTCOUNT(builder, pointCount)
             addMININVIEW(builder, minInView)
             addRANK(builder, rank)
@@ -419,7 +460,7 @@ class MSR : Table() {
             addBASIS(builder, basis)
             return endMSR(builder)
         }
-        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(36)
+        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(0, planId, 0)
         fun addTASKID(builder: FlatBufferBuilder, taskId: Int) = builder.addOffset(1, taskId, 0)
         fun addVARIANTID(builder: FlatBufferBuilder, variantId: Int) = builder.addOffset(2, variantId, 0)
@@ -479,6 +520,24 @@ class MSR : Table() {
         fun addNOFIXS(builder: FlatBufferBuilder, noFixS: Double) = builder.addDouble(33, noFixS, Double.NaN)
         fun addAREAPART(builder: FlatBufferBuilder, areaPart: Byte) = builder.addByte(34, areaPart, 0)
         fun addPOINTCOUNT(builder: FlatBufferBuilder, pointCount: Int) = builder.addInt(35, pointCount, -1)
+        fun addSPACEWEATHERSOURCES(builder: FlatBufferBuilder, spaceWeatherSources: Int) = builder.addOffset(36, spaceWeatherSources, 0)
+        fun createSpaceWeatherSourcesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSpaceWeatherSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addOUTAGECAUSES(builder: FlatBufferBuilder, outageCauses: Int) = builder.addOffset(37, outageCauses, 0)
+        fun createOutageCausesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startOutageCausesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endMSR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

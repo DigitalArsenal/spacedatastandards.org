@@ -155,6 +155,50 @@
         }
       }
     },
+    "plnChangeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ADD_ENTITY",
+        "REMOVE_ENTITY",
+        "ADD_SITE",
+        "REMOVE_SITE",
+        "ADD_LINK",
+        "REMOVE_LINK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader refuses a change whose KIND is UNSPECIFIED."
+        },
+        "ADD_ENTITY": {
+          "value": 1,
+          "description": "An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as \"OMM\" for a planned satellite)."
+        },
+        "REMOVE_ENTITY": {
+          "value": 2,
+          "description": "An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise TARGET_ID."
+        },
+        "ADD_SITE": {
+          "value": 3,
+          "description": "A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD \"SIT\" and RECORD_CID its revision."
+        },
+        "REMOVE_SITE": {
+          "value": 4,
+          "description": "A ground site is taken out: TARGET_ID is its $SIT ID."
+        },
+        "ADD_LINK": {
+          "value": 5,
+          "description": "A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID."
+        },
+        "REMOVE_LINK": {
+          "value": 6,
+          "description": "A link is taken out: TARGET_ID is the link's ID in the scenario."
+        }
+      }
+    },
     "xrcStepKind": {
       "type": "string",
       "enum": [
@@ -840,9 +884,83 @@
       },
       "additionalProperties": false
     },
+    "PLNVariantChange": {
+      "type": "object",
+      "description": "One change a course of action makes to the scenario it is measured in.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/plnChangeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. A reader refuses a change whose KIND is UNSPECIFIED."
+            },
+            "ADD_ENTITY": {
+              "value": 1,
+              "description": "An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as \"OMM\" for a planned satellite)."
+            },
+            "REMOVE_ENTITY": {
+              "value": 2,
+              "description": "An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise TARGET_ID."
+            },
+            "ADD_SITE": {
+              "value": 3,
+              "description": "A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD \"SIT\" and RECORD_CID its revision."
+            },
+            "REMOVE_SITE": {
+              "value": 4,
+              "description": "A ground site is taken out: TARGET_ID is its $SIT ID."
+            },
+            "ADD_LINK": {
+              "value": 5,
+              "description": "A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID."
+            },
+            "REMOVE_LINK": {
+              "value": 6,
+              "description": "A link is taken out: TARGET_ID is the link's ID in the scenario."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TASK_ID": {
+          "type": "string",
+          "description": "PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "The entity, $SIT site or link added or taken out.",
+          "x-flatbuffer-type": "string"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The catalog object added or taken out. 0: none.",
+          "x-flatbuffer-type": "uint"
+        },
+        "RECORD_STANDARD": {
+          "type": "string",
+          "description": "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"OMM\" or \"SIT\", and its CID.",
+          "x-flatbuffer-type": "string"
+        },
+        "RECORD_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTE": {
+          "type": "string",
+          "description": "The change as the planner words it.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLNVariant": {
       "type": "object",
-      "description": "A course of action: a branch of the plan's scenario.",
+      "description": "A course of action other than the plan's own. The plan's own course of action is the plan\nitself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant\nstates a branch scenario, a change list, or both; a reader refuses a variant with neither.",
       "properties": {
         "ID": {
           "type": "string",
@@ -870,6 +988,14 @@
             "$ref": "#/definitions/PLNDecisionPoint"
           },
           "x-flatbuffer-type": "[PLNDecisionPoint]"
+        },
+        "CHANGES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PLNVariantChange"
+          },
+          "description": "The changes, applied in order over the variant's scenario: the branch $SCN when stated,\notherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a\nbranch $SCN.",
+          "x-flatbuffer-type": "[PLNVariantChange]"
         }
       },
       "required": [
@@ -1020,6 +1146,14 @@
             "$ref": "#/definitions/PLNDegradation"
           },
           "x-flatbuffer-type": "[PLNDegradation]"
+        },
+        "DECISION_POINTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PLNDecisionPoint"
+          },
+          "description": "Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.",
+          "x-flatbuffer-type": "[PLNDecisionPoint]"
         }
       },
       "required": [

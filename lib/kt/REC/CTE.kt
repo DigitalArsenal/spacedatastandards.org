@@ -210,6 +210,14 @@ class CTE : Table() {
         }
     val preparedAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
     fun preparedAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+     */
+    val desiredEffectReversibility : Byte
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCTE(_bb: ByteBuffer): CTE = getRootAsCTE(_bb, CTE())
@@ -218,8 +226,8 @@ class CTE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CTEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CTE")
-        fun createCTE(builder: FlatBufferBuilder, idOffset: Int, planIdOffset: Int, planCidOffset: Int, taskIdOffset: Int, notional: Boolean, objectiveOffset: Int, desiredEffectTextOffset: Int, windowRefsOffset: Int, moeTextOffset: Int, consequencesOffset: Int, legalReview: Byte, legalReviewerOffset: Int, legalReviewedAtOffset: Int, legalNoteOffset: Int, preparedAtOffset: Int) : Int {
-            builder.startTable(15)
+        fun createCTE(builder: FlatBufferBuilder, idOffset: Int, planIdOffset: Int, planCidOffset: Int, taskIdOffset: Int, notional: Boolean, objectiveOffset: Int, desiredEffectTextOffset: Int, windowRefsOffset: Int, moeTextOffset: Int, consequencesOffset: Int, legalReview: Byte, legalReviewerOffset: Int, legalReviewedAtOffset: Int, legalNoteOffset: Int, preparedAtOffset: Int, desiredEffectReversibility: Byte) : Int {
+            builder.startTable(16)
             addPREPAREDAT(builder, preparedAtOffset)
             addLEGALNOTE(builder, legalNoteOffset)
             addLEGALREVIEWEDAT(builder, legalReviewedAtOffset)
@@ -233,11 +241,12 @@ class CTE : Table() {
             addPLANCID(builder, planCidOffset)
             addPLANID(builder, planIdOffset)
             addID(builder, idOffset)
+            addDESIREDEFFECTREVERSIBILITY(builder, desiredEffectReversibility)
             addLEGALREVIEW(builder, legalReview)
             addNOTIONAL(builder, notional)
             return endCTE(builder)
         }
-        fun startCTE(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startCTE(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(1, planId, 0)
         fun addPLANCID(builder: FlatBufferBuilder, planCid: Int) = builder.addOffset(2, planCid, 0)
@@ -261,6 +270,7 @@ class CTE : Table() {
         fun addLEGALREVIEWEDAT(builder: FlatBufferBuilder, legalReviewedAt: Int) = builder.addOffset(12, legalReviewedAt, 0)
         fun addLEGALNOTE(builder: FlatBufferBuilder, legalNote: Int) = builder.addOffset(13, legalNote, 0)
         fun addPREPAREDAT(builder: FlatBufferBuilder, preparedAt: Int) = builder.addOffset(14, preparedAt, 0)
+        fun addDESIREDEFFECTREVERSIBILITY(builder: FlatBufferBuilder, desiredEffectReversibility: Byte) = builder.addByte(15, desiredEffectReversibility, 0)
         fun endCTE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

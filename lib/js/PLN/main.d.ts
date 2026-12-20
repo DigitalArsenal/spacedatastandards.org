@@ -10,6 +10,7 @@ export * from './GJNProperty.js';
 export * from './PLN.js';
 export * from './plnCapability.js';
 export * from './PLNCapabilityLevel.js';
+export * from './plnChangeKind.js';
 export * from './PLNDecisionPoint.js';
 export * from './PLNDegradation.js';
 export * from './plnDegradationKind.js';
@@ -17,4 +18,5 @@ export * from './plnMeasureKind.js';
 export * from './PLNPhase.js';
 export * from './PLNTask.js';
 export * from './PLNVariant.js';
+export * from './PLNVariantChange.js';
 //# sourceMappingURL=main.d.ts.map

@@ -6,7 +6,9 @@ import (
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
-/// A course of action: a branch of the plan's scenario.
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 type PLNVariant struct {
 	_tab flatbuffers.Table
 }
@@ -127,8 +129,45 @@ func (rcv *PLNVariant) DecisionPointsLength() int {
 	return rcv.DECISION_POINTSLength()
 }
 
+/// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+/// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+/// branch $SCN.
+func (rcv *PLNVariant) CHANGES(obj *PLNVariantChange, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PLNVariantChange)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PLNVariant) Changes(obj *PLNVariantChange, j int) bool {
+	return rcv.CHANGES(obj, j)
+}
+
+func (rcv *PLNVariant) CHANGESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PLNVariant) ChangesLength() int {
+	return rcv.CHANGESLength()
+}
+
+/// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+/// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+/// branch $SCN.
 func PLNVariantStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(6)
 }
 func PLNVariantAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -165,6 +204,18 @@ func PLNVariantStartDECISION_POINTSVector(builder *flatbuffers.Builder, numElems
 }
 func PLNVariantStartDecisionPointsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PLNVariantStartDECISION_POINTSVector(builder, numElems)
+}
+func PLNVariantAddCHANGES(builder *flatbuffers.Builder, CHANGES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(5, flatbuffers.UOffsetT(CHANGES), 0)
+}
+func PLNVariantAddChanges(builder *flatbuffers.Builder, CHANGES flatbuffers.UOffsetT) {
+	PLNVariantAddCHANGES(builder, CHANGES)
+}
+func PLNVariantStartCHANGESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PLNVariantStartChangesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PLNVariantStartCHANGESVector(builder, numElems)
 }
 func PLNVariantEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

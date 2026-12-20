@@ -139,6 +139,52 @@ class _plnDegradationKindReader extends fb.Reader<plnDegradationKind> {
       plnDegradationKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What one change of a course of action does. Append new values only; never reorder or reuse a
+///  value.
+enum plnChangeKind {
+  UNSPECIFIED(0),
+  ADD_ENTITY(1),
+  REMOVE_ENTITY(2),
+  ADD_SITE(3),
+  REMOVE_SITE(4),
+  ADD_LINK(5),
+  REMOVE_LINK(6);
+
+  final int value;
+  const plnChangeKind(this.value);
+
+  factory plnChangeKind.fromValue(int value) {
+    switch (value) {
+      case 0: return plnChangeKind.UNSPECIFIED;
+      case 1: return plnChangeKind.ADD_ENTITY;
+      case 2: return plnChangeKind.REMOVE_ENTITY;
+      case 3: return plnChangeKind.ADD_SITE;
+      case 4: return plnChangeKind.REMOVE_SITE;
+      case 5: return plnChangeKind.ADD_LINK;
+      case 6: return plnChangeKind.REMOVE_LINK;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static plnChangeKind? _createOrNull(int? value) =>
+      value == null ? null : plnChangeKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<plnChangeKind> reader = _plnChangeKindReader();
+}
+
+class _plnChangeKindReader extends fb.Reader<plnChangeKind> {
+  const _plnChangeKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  plnChangeKind read(fb.BufferContext bc, int offset) =>
+      plnChangeKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  The minimum essential level of one capability in one phase.
 class PLNCapabilityLevel {
   PLNCapabilityLevel._(this._bc, this._bcOffset);
@@ -742,7 +788,161 @@ class PLNDecisionPointObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
-///  A course of action: a branch of the plan's scenario.
+///  One change a course of action makes to the scenario it is measured in.
+class PLNVariantChange {
+  PLNVariantChange._(this._bc, this._bcOffset);
+  factory PLNVariantChange(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PLNVariantChange> reader = _PLNVariantChangeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  plnChangeKind get KIND => plnChangeKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+  String? get TASK_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get taskId => TASK_ID;
+  ///  The entity, $SIT site or link added or taken out.
+  String? get TARGET_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get targetId => TARGET_ID;
+  ///  The catalog object added or taken out. 0: none.
+  int get NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get noradCatId => NORAD_CAT_ID;
+  ///  The record that describes what is added: its three-letter SDS code without the dollar sign,
+  ///  such as "OMM" or "SIT", and its CID.
+  String? get RECORD_STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get recordStandard => RECORD_STANDARD;
+  String? get RECORD_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get recordCid => RECORD_CID;
+  ///  The change as the planner words it.
+  String? get NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+
+  @override
+  String toString() {
+    return 'PLNVariantChange{KIND: ${KIND}, taskId: ${taskId}, targetId: ${targetId}, noradCatId: ${noradCatId}, recordStandard: ${recordStandard}, recordCid: ${recordCid}, NOTE: ${NOTE}}';
+  }
+}
+
+class _PLNVariantChangeReader extends fb.TableReader<PLNVariantChange> {
+  const _PLNVariantChangeReader();
+
+  @override
+  PLNVariantChange createObject(fb.BufferContext bc, int offset) =>
+    PLNVariantChange._(bc, offset);
+}
+
+class PLNVariantChangeBuilder {
+  PLNVariantChangeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addKind(plnChangeKind? KIND) {
+    fbBuilder.addInt8(0, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addTaskIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addNoradCatId(int? NORAD_CAT_ID) {
+    fbBuilder.addUint32(3, NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addRecordStandardOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addRecordCidOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addNoteOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PLNVariantChangeObjectBuilder extends fb.ObjectBuilder {
+  final plnChangeKind? _KIND;
+  final String? _TASK_ID;
+  final String? _TARGET_ID;
+  final int? _NORAD_CAT_ID;
+  final String? _RECORD_STANDARD;
+  final String? _RECORD_CID;
+  final String? _NOTE;
+
+  PLNVariantChangeObjectBuilder({
+    plnChangeKind? KIND,
+    String? TASK_ID,
+    String? taskId,
+    String? TARGET_ID,
+    String? targetId,
+    int? NORAD_CAT_ID,
+    int? noradCatId,
+    String? RECORD_STANDARD,
+    String? recordStandard,
+    String? RECORD_CID,
+    String? recordCid,
+    String? NOTE,
+  })
+      : _KIND = KIND,
+        _TASK_ID = taskId ?? TASK_ID,
+        _TARGET_ID = targetId ?? TARGET_ID,
+        _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
+        _RECORD_STANDARD = recordStandard ?? RECORD_STANDARD,
+        _RECORD_CID = recordCid ?? RECORD_CID,
+        _NOTE = NOTE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TASK_IDOffset = _TASK_ID == null ? null
+        : fbBuilder.writeString(_TASK_ID!);
+    final int? TARGET_IDOffset = _TARGET_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ID!);
+    final int? RECORD_STANDARDOffset = _RECORD_STANDARD == null ? null
+        : fbBuilder.writeString(_RECORD_STANDARD!);
+    final int? RECORD_CIDOffset = _RECORD_CID == null ? null
+        : fbBuilder.writeString(_RECORD_CID!);
+    final int? NOTEOffset = _NOTE == null ? null
+        : fbBuilder.writeString(_NOTE!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _KIND?.value);
+    fbBuilder.addOffset(1, TASK_IDOffset);
+    fbBuilder.addOffset(2, TARGET_IDOffset);
+    fbBuilder.addUint32(3, _NORAD_CAT_ID);
+    fbBuilder.addOffset(4, RECORD_STANDARDOffset);
+    fbBuilder.addOffset(5, RECORD_CIDOffset);
+    fbBuilder.addOffset(6, NOTEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A course of action other than the plan's own. The plan's own course of action is the plan
+///  itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+///  states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 class PLNVariant {
   PLNVariant._(this._bc, this._bcOffset);
   factory PLNVariant(List<int> bytes) {
@@ -766,10 +966,14 @@ class PLNVariant {
   String? get scenarioCid => SCENARIO_CID;
   List<PLNDecisionPoint>? get DECISION_POINTS => const fb.ListReader<PLNDecisionPoint>(PLNDecisionPoint.reader).vTableGetNullable(_bc, _bcOffset, 12);
   List<PLNDecisionPoint>? get decisionPoints => DECISION_POINTS;
+  ///  The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+  ///  otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+  ///  branch $SCN.
+  List<PLNVariantChange>? get CHANGES => const fb.ListReader<PLNVariantChange>(PLNVariantChange.reader).vTableGetNullable(_bc, _bcOffset, 14);
 
   @override
   String toString() {
-    return 'PLNVariant{ID: ${ID}, NAME: ${NAME}, scenarioId: ${scenarioId}, scenarioCid: ${scenarioCid}, decisionPoints: ${decisionPoints}}';
+    return 'PLNVariant{ID: ${ID}, NAME: ${NAME}, scenarioId: ${scenarioId}, scenarioCid: ${scenarioCid}, decisionPoints: ${decisionPoints}, CHANGES: ${CHANGES}}';
   }
 }
 
@@ -787,7 +991,7 @@ class PLNVariantBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
   }
 
   int addIdOffset(int? offset) {
@@ -810,6 +1014,10 @@ class PLNVariantBuilder {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
   }
+  int addChangesOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -822,6 +1030,7 @@ class PLNVariantObjectBuilder extends fb.ObjectBuilder {
   final String? _SCENARIO_ID;
   final String? _SCENARIO_CID;
   final List<PLNDecisionPointObjectBuilder>? _DECISION_POINTS;
+  final List<PLNVariantChangeObjectBuilder>? _CHANGES;
 
   PLNVariantObjectBuilder({
     String? ID,
@@ -832,12 +1041,14 @@ class PLNVariantObjectBuilder extends fb.ObjectBuilder {
     String? scenarioCid,
     List<PLNDecisionPointObjectBuilder>? DECISION_POINTS,
     List<PLNDecisionPointObjectBuilder>? decisionPoints,
+    List<PLNVariantChangeObjectBuilder>? CHANGES,
   })
       : _ID = ID,
         _NAME = NAME,
         _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _SCENARIO_CID = scenarioCid ?? SCENARIO_CID,
-        _DECISION_POINTS = decisionPoints ?? DECISION_POINTS;
+        _DECISION_POINTS = decisionPoints ?? DECISION_POINTS,
+        _CHANGES = CHANGES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -852,12 +1063,15 @@ class PLNVariantObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SCENARIO_CID!);
     final int? DECISION_POINTSOffset = _DECISION_POINTS == null ? null
         : fbBuilder.writeList(_DECISION_POINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(5);
+    final int? CHANGESOffset = _CHANGES == null ? null
+        : fbBuilder.writeList(_CHANGES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(6);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, SCENARIO_IDOffset);
     fbBuilder.addOffset(3, SCENARIO_CIDOffset);
     fbBuilder.addOffset(4, DECISION_POINTSOffset);
+    fbBuilder.addOffset(5, CHANGESOffset);
     return fbBuilder.endTable();
   }
 
@@ -1053,10 +1267,13 @@ class PLN {
   List<PLNTask>? get TASKS => const fb.ListReader<PLNTask>(PLNTask.reader).vTableGetNullable(_bc, _bcOffset, 22);
   List<PLNVariant>? get VARIANTS => const fb.ListReader<PLNVariant>(PLNVariant.reader).vTableGetNullable(_bc, _bcOffset, 24);
   List<PLNDegradation>? get DEGRADATIONS => const fb.ListReader<PLNDegradation>(PLNDegradation.reader).vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+  List<PLNDecisionPoint>? get DECISION_POINTS => const fb.ListReader<PLNDecisionPoint>(PLNDecisionPoint.reader).vTableGetNullable(_bc, _bcOffset, 28);
+  List<PLNDecisionPoint>? get decisionPoints => DECISION_POINTS;
 
   @override
   String toString() {
-    return 'PLN{ID: ${ID}, NAME: ${NAME}, NOTIONAL: ${NOTIONAL}, OBJECTIVE: ${OBJECTIVE}, startTime: ${startTime}, stopTime: ${stopTime}, scenarioId: ${scenarioId}, scenarioCid: ${scenarioCid}, PHASES: ${PHASES}, TASKS: ${TASKS}, VARIANTS: ${VARIANTS}, DEGRADATIONS: ${DEGRADATIONS}}';
+    return 'PLN{ID: ${ID}, NAME: ${NAME}, NOTIONAL: ${NOTIONAL}, OBJECTIVE: ${OBJECTIVE}, startTime: ${startTime}, stopTime: ${stopTime}, scenarioId: ${scenarioId}, scenarioCid: ${scenarioCid}, PHASES: ${PHASES}, TASKS: ${TASKS}, VARIANTS: ${VARIANTS}, DEGRADATIONS: ${DEGRADATIONS}, decisionPoints: ${decisionPoints}}';
   }
 }
 
@@ -1074,7 +1291,7 @@ class PLNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(13);
   }
 
   int addIdOffset(int? offset) {
@@ -1125,6 +1342,10 @@ class PLNBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addDecisionPointsOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1144,6 +1365,7 @@ class PLNObjectBuilder extends fb.ObjectBuilder {
   final List<PLNTaskObjectBuilder>? _TASKS;
   final List<PLNVariantObjectBuilder>? _VARIANTS;
   final List<PLNDegradationObjectBuilder>? _DEGRADATIONS;
+  final List<PLNDecisionPointObjectBuilder>? _DECISION_POINTS;
 
   PLNObjectBuilder({
     String? ID,
@@ -1162,6 +1384,8 @@ class PLNObjectBuilder extends fb.ObjectBuilder {
     List<PLNTaskObjectBuilder>? TASKS,
     List<PLNVariantObjectBuilder>? VARIANTS,
     List<PLNDegradationObjectBuilder>? DEGRADATIONS,
+    List<PLNDecisionPointObjectBuilder>? DECISION_POINTS,
+    List<PLNDecisionPointObjectBuilder>? decisionPoints,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -1174,7 +1398,8 @@ class PLNObjectBuilder extends fb.ObjectBuilder {
         _PHASES = PHASES,
         _TASKS = TASKS,
         _VARIANTS = VARIANTS,
-        _DEGRADATIONS = DEGRADATIONS;
+        _DEGRADATIONS = DEGRADATIONS,
+        _DECISION_POINTS = decisionPoints ?? DECISION_POINTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1201,7 +1426,9 @@ class PLNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_VARIANTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? DEGRADATIONSOffset = _DEGRADATIONS == null ? null
         : fbBuilder.writeList(_DEGRADATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(12);
+    final int? DECISION_POINTSOffset = _DECISION_POINTS == null ? null
+        : fbBuilder.writeList(_DECISION_POINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(13);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addBool(2, _NOTIONAL);
@@ -1214,6 +1441,7 @@ class PLNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, TASKSOffset);
     fbBuilder.addOffset(10, VARIANTSOffset);
     fbBuilder.addOffset(11, DEGRADATIONSOffset);
+    fbBuilder.addOffset(12, DECISION_POINTSOffset);
     return fbBuilder.endTable();
   }
 

@@ -294,8 +294,30 @@ func (rcv *CTE) PreparedAt() []byte {
 }
 
 /// When the entry was prepared.
+/// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+func (rcv *CTE) DESIRED_EFFECT_REVERSIBILITY() cteEffectReversibility {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return cteEffectReversibility(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CTE) DesiredEffectReversibility() cteEffectReversibility {
+	return rcv.DESIRED_EFFECT_REVERSIBILITY()
+}
+
+/// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+func (rcv *CTE) MutateDESIRED_EFFECT_REVERSIBILITY(n cteEffectReversibility) bool {
+	return rcv._tab.MutateInt8Slot(34, int8(n))
+}
+
+func (rcv *CTE) MutateDesiredEffectReversibility(n cteEffectReversibility) bool {
+	return rcv.MutateDESIRED_EFFECT_REVERSIBILITY(n)
+}
+
 func CTEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(16)
 }
 func CTEAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -392,6 +414,12 @@ func CTEAddPREPARED_AT(builder *flatbuffers.Builder, PREPARED_AT flatbuffers.UOf
 }
 func CTEAddPreparedAt(builder *flatbuffers.Builder, PREPARED_AT flatbuffers.UOffsetT) {
 	CTEAddPREPARED_AT(builder, PREPARED_AT)
+}
+func CTEAddDESIRED_EFFECT_REVERSIBILITY(builder *flatbuffers.Builder, DESIRED_EFFECT_REVERSIBILITY cteEffectReversibility) {
+	builder.PrependInt8Slot(15, int8(DESIRED_EFFECT_REVERSIBILITY), 0)
+}
+func CTEAddDesiredEffectReversibility(builder *flatbuffers.Builder, DESIRED_EFFECT_REVERSIBILITY cteEffectReversibility) {
+	CTEAddDESIRED_EFFECT_REVERSIBILITY(builder, DESIRED_EFFECT_REVERSIBILITY)
 }
 func CTEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

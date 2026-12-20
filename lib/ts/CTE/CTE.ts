@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { CTEConsequences, CTEConsequencesT } from './CTEConsequences.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
+import { cteEffectReversibility } from './cteEffectReversibility.js';
 import { cteLegalReview } from './cteLegalReview.js';
 
 
@@ -164,8 +165,16 @@ PREPARED_AT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+ */
+DESIRED_EFFECT_REVERSIBILITY():cteEffectReversibility {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : cteEffectReversibility.UNSPECIFIED;
+}
+
 static startCTE(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(16);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -240,6 +249,10 @@ static addPreparedAt(builder:flatbuffers.Builder, PREPARED_ATOffset:flatbuffers.
   builder.addFieldOffset(14, PREPARED_ATOffset, 0);
 }
 
+static addDesiredEffectReversibility(builder:flatbuffers.Builder, DESIRED_EFFECT_REVERSIBILITY:cteEffectReversibility) {
+  builder.addFieldInt8(15, DESIRED_EFFECT_REVERSIBILITY, cteEffectReversibility.UNSPECIFIED);
+}
+
 static endCTE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -272,7 +285,8 @@ unpack(): CTET {
     this.LEGAL_REVIEWER(),
     this.LEGAL_REVIEWED_AT(),
     this.LEGAL_NOTE(),
-    this.PREPARED_AT()
+    this.PREPARED_AT(),
+    this.DESIRED_EFFECT_REVERSIBILITY()
   );
 }
 
@@ -293,6 +307,7 @@ unpackTo(_o: CTET): void {
   _o.LEGAL_REVIEWED_AT = this.LEGAL_REVIEWED_AT();
   _o.LEGAL_NOTE = this.LEGAL_NOTE();
   _o.PREPARED_AT = this.PREPARED_AT();
+  _o.DESIRED_EFFECT_REVERSIBILITY = this.DESIRED_EFFECT_REVERSIBILITY();
 }
 }
 
@@ -312,7 +327,8 @@ constructor(
   public LEGAL_REVIEWER: string|Uint8Array|null = null,
   public LEGAL_REVIEWED_AT: string|Uint8Array|null = null,
   public LEGAL_NOTE: string|Uint8Array|null = null,
-  public PREPARED_AT: string|Uint8Array|null = null
+  public PREPARED_AT: string|Uint8Array|null = null,
+  public DESIRED_EFFECT_REVERSIBILITY: cteEffectReversibility = cteEffectReversibility.UNSPECIFIED
 ){}
 
 
@@ -347,6 +363,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CTE.addLegalReviewedAt(builder, LEGAL_REVIEWED_AT);
   CTE.addLegalNote(builder, LEGAL_NOTE);
   CTE.addPreparedAt(builder, PREPARED_AT);
+  CTE.addDesiredEffectReversibility(builder, this.DESIRED_EFFECT_REVERSIBILITY);
 
   return CTE.endCTE(builder);
 }

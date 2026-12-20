@@ -362,8 +362,68 @@ class MSR(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return -1
 
+    # Which space weather the value used, each source once, in value order; [NONE] when no
+    # space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+    # of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+    # stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+    # MSR
+    def SPACE_WEATHER_SOURCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # MSR
+    def SPACE_WEATHER_SOURCESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # MSR
+    def SPACE_WEATHER_SOURCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # MSR
+    def SPACE_WEATHER_SOURCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        return o == 0
+
+    # For a link or path measure, what cost the block its time: one entry per condition that bound a
+    # step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+    # LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+    # did not hold. Absent or empty: not stated, or no such time in the block.
+    # MSR
+    def OUTAGE_CAUSES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MSROutageCause import MSROutageCause
+            obj = MSROutageCause()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # MSR
+    def OUTAGE_CAUSESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # MSR
+    def OUTAGE_CAUSESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        return o == 0
+
 def MSRStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(38)
 
 def Start(builder):
     MSRStart(builder)
@@ -614,12 +674,53 @@ def MSRAddPOINT_COUNT(builder, POINT_COUNT):
 def AddPOINT_COUNT(builder, POINT_COUNT):
     MSRAddPOINT_COUNT(builder, POINT_COUNT)
 
+def MSRAddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(SPACE_WEATHER_SOURCES), 0)
+
+def AddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES):
+    MSRAddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES)
+
+def MSRStartSPACE_WEATHER_SOURCESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartSPACE_WEATHER_SOURCESVector(builder, numElems):
+    return MSRStartSPACE_WEATHER_SOURCESVector(builder, numElems)
+
+def MSRCreateSPACE_WEATHER_SOURCESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateSPACE_WEATHER_SOURCESVector(builder, data):
+    return MSRCreateSPACE_WEATHER_SOURCESVector(builder, data)
+
+def MSRAddOUTAGE_CAUSES(builder, OUTAGE_CAUSES):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(OUTAGE_CAUSES), 0)
+
+def AddOUTAGE_CAUSES(builder, OUTAGE_CAUSES):
+    MSRAddOUTAGE_CAUSES(builder, OUTAGE_CAUSES)
+
+def MSRStartOUTAGE_CAUSESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartOUTAGE_CAUSESVector(builder, numElems):
+    return MSRStartOUTAGE_CAUSESVector(builder, numElems)
+
+def MSRCreateOUTAGE_CAUSESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateOUTAGE_CAUSESVector(builder, data):
+    return MSRCreateOUTAGE_CAUSESVector(builder, data)
+
 def MSREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MSREnd(builder)
 
+import MSROutageCause
 import MSRProvider
 import XRCArtifact
 try:
@@ -667,6 +768,8 @@ class MSRT(object):
         NO_FIX_S = float('nan'),
         AREA_PART = 0,
         POINT_COUNT = -1,
+        SPACE_WEATHER_SOURCES = None,
+        OUTAGE_CAUSES = None,
     ):
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
         self.TASK_ID = TASK_ID  # type: Optional[str]
@@ -703,6 +806,8 @@ class MSRT(object):
         self.NO_FIX_S = NO_FIX_S  # type: float
         self.AREA_PART = AREA_PART  # type: int
         self.POINT_COUNT = POINT_COUNT  # type: int
+        self.SPACE_WEATHER_SOURCES = SPACE_WEATHER_SOURCES  # type: Optional[List[int]]
+        self.OUTAGE_CAUSES = OUTAGE_CAUSES  # type: Optional[List[MSROutageCause.MSROutageCauseT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -777,6 +882,21 @@ class MSRT(object):
         self.NO_FIX_S = MSR.NO_FIX_S()
         self.AREA_PART = MSR.AREA_PART()
         self.POINT_COUNT = MSR.POINT_COUNT()
+        if not MSR.SPACE_WEATHER_SOURCESIsNone():
+            if np is None:
+                self.SPACE_WEATHER_SOURCES = []
+                for i in range(MSR.SPACE_WEATHER_SOURCESLength()):
+                    self.SPACE_WEATHER_SOURCES.append(MSR.SPACE_WEATHER_SOURCES(i))
+            else:
+                self.SPACE_WEATHER_SOURCES = MSR.SPACE_WEATHER_SOURCESAsNumpy()
+        if not MSR.OUTAGE_CAUSESIsNone():
+            self.OUTAGE_CAUSES = []
+            for i in range(MSR.OUTAGE_CAUSESLength()):
+                if MSR.OUTAGE_CAUSES(i) is None:
+                    self.OUTAGE_CAUSES.append(None)
+                else:
+                    mSROutageCause_ = MSROutageCause.MSROutageCauseT.InitFromObj(MSR.OUTAGE_CAUSES(i))
+                    self.OUTAGE_CAUSES.append(mSROutageCause_)
 
     # MSRT
     def Pack(self, builder):
@@ -824,6 +944,22 @@ class MSRT(object):
             PROVIDERS = builder.EndVector()
         if self.BASELINE_VARIANT_ID is not None:
             BASELINE_VARIANT_ID = builder.CreateString(self.BASELINE_VARIANT_ID)
+        if self.SPACE_WEATHER_SOURCES is not None:
+            if np is not None and type(self.SPACE_WEATHER_SOURCES) is np.ndarray:
+                SPACE_WEATHER_SOURCES = builder.CreateNumpyVector(self.SPACE_WEATHER_SOURCES)
+            else:
+                MSRStartSPACE_WEATHER_SOURCESVector(builder, len(self.SPACE_WEATHER_SOURCES))
+                for i in reversed(range(len(self.SPACE_WEATHER_SOURCES))):
+                    builder.PrependByte(self.SPACE_WEATHER_SOURCES[i])
+                SPACE_WEATHER_SOURCES = builder.EndVector()
+        if self.OUTAGE_CAUSES is not None:
+            OUTAGE_CAUSESlist = []
+            for i in range(len(self.OUTAGE_CAUSES)):
+                OUTAGE_CAUSESlist.append(self.OUTAGE_CAUSES[i].Pack(builder))
+            MSRStartOUTAGE_CAUSESVector(builder, len(self.OUTAGE_CAUSES))
+            for i in reversed(range(len(self.OUTAGE_CAUSES))):
+                builder.PrependUOffsetTRelative(OUTAGE_CAUSESlist[i])
+            OUTAGE_CAUSES = builder.EndVector()
         MSRStart(builder)
         if self.PLAN_ID is not None:
             MSRAddPLAN_ID(builder, PLAN_ID)
@@ -873,5 +1009,9 @@ class MSRT(object):
         MSRAddNO_FIX_S(builder, self.NO_FIX_S)
         MSRAddAREA_PART(builder, self.AREA_PART)
         MSRAddPOINT_COUNT(builder, self.POINT_COUNT)
+        if self.SPACE_WEATHER_SOURCES is not None:
+            MSRAddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES)
+        if self.OUTAGE_CAUSES is not None:
+            MSRAddOUTAGE_CAUSES(builder, OUTAGE_CAUSES)
         MSR = MSREnd(builder)
         return MSR

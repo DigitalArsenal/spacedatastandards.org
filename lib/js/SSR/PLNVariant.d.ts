@@ -1,7 +1,10 @@
 import * as flatbuffers from 'flatbuffers';
 import { PLNDecisionPoint, PLNDecisionPointT } from './PLNDecisionPoint.js';
+import { PLNVariantChange, PLNVariantChangeT } from './PLNVariantChange.js';
 /**
- * A course of action: a branch of the plan's scenario.
+ * A course of action other than the plan's own. The plan's own course of action is the plan
+ * itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+ * states a branch scenario, a change list, or both; a reader refuses a variant with neither.
  */
 export declare class PLNVariant implements flatbuffers.IUnpackableObject<PLNVariantT> {
     bb: flatbuffers.ByteBuffer | null;
@@ -28,6 +31,13 @@ export declare class PLNVariant implements flatbuffers.IUnpackableObject<PLNVari
     SCENARIO_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     DECISION_POINTS(index: number, obj?: PLNDecisionPoint): PLNDecisionPoint | null;
     decisionPointsLength(): number;
+    /**
+     * The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+     * otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+     * branch $SCN.
+     */
+    CHANGES(index: number, obj?: PLNVariantChange): PLNVariantChange | null;
+    changesLength(): number;
     static startPLNVariant(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -36,8 +46,11 @@ export declare class PLNVariant implements flatbuffers.IUnpackableObject<PLNVari
     static addDecisionPoints(builder: flatbuffers.Builder, DECISION_POINTSOffset: flatbuffers.Offset): void;
     static createDecisionPointsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startDecisionPointsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addChanges(builder: flatbuffers.Builder, CHANGESOffset: flatbuffers.Offset): void;
+    static createChangesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startChangesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPLNVariant(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPLNVariant(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, SCENARIO_IDOffset: flatbuffers.Offset, SCENARIO_CIDOffset: flatbuffers.Offset, DECISION_POINTSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createPLNVariant(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, SCENARIO_IDOffset: flatbuffers.Offset, SCENARIO_CIDOffset: flatbuffers.Offset, DECISION_POINTSOffset: flatbuffers.Offset, CHANGESOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): PLNVariantT;
     unpackTo(_o: PLNVariantT): void;
 }
@@ -47,7 +60,8 @@ export declare class PLNVariantT implements flatbuffers.IGeneratedObject {
     SCENARIO_ID: string | Uint8Array | null;
     SCENARIO_CID: string | Uint8Array | null;
     DECISION_POINTS: (PLNDecisionPointT)[];
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, SCENARIO_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, DECISION_POINTS?: (PLNDecisionPointT)[]);
+    CHANGES: (PLNVariantChangeT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, SCENARIO_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, DECISION_POINTS?: (PLNDecisionPointT)[], CHANGES?: (PLNVariantChangeT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PLNVariant.d.ts.map

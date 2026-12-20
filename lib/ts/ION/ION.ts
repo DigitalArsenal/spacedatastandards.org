@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ionoDataPoint, ionoDataPointT } from './ionoDataPoint.js';
 import { ionoDensityProfile, ionoDensityProfileT } from './ionoDensityProfile.js';
+import { ionoSignalSystem } from './ionoSignalSystem.js';
 import { ionoSource } from './ionoSource.js';
 
 
@@ -248,8 +249,79 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+ * NaN: not stated, never zero.
+ */
+S4_FREQUENCY_HZ():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+ * START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+ * other rays are other records. NaN: not stated.
+ */
+RAY_ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+ */
+RAY_AZIMUTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+ * latitude, degrees. NaN: not stated.
+ */
+IPP_LATITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Its geodetic longitude, degrees east. NaN: not stated.
+ */
+IPP_LONGITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+ */
+IPP_HEIGHT_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Which system sent the signal
+ */
+SIGNAL_SYSTEM():ionoSignalSystem {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ionoSignalSystem.UNSPECIFIED;
+}
+
+/**
+ * The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+ * ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+ */
+SIGNAL_CODE():string|null
+SIGNAL_CODE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNAL_CODE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startION(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(32);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -372,6 +444,38 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(23, NOTESOffset, 0);
 }
 
+static addS4FrequencyHz(builder:flatbuffers.Builder, S4_FREQUENCY_HZ:number) {
+  builder.addFieldFloat64(24, S4_FREQUENCY_HZ, NaN);
+}
+
+static addRayElevationDeg(builder:flatbuffers.Builder, RAY_ELEVATION_DEG:number) {
+  builder.addFieldFloat64(25, RAY_ELEVATION_DEG, NaN);
+}
+
+static addRayAzimuthDeg(builder:flatbuffers.Builder, RAY_AZIMUTH_DEG:number) {
+  builder.addFieldFloat64(26, RAY_AZIMUTH_DEG, NaN);
+}
+
+static addIppLatitudeDeg(builder:flatbuffers.Builder, IPP_LATITUDE_DEG:number) {
+  builder.addFieldFloat64(27, IPP_LATITUDE_DEG, NaN);
+}
+
+static addIppLongitudeDeg(builder:flatbuffers.Builder, IPP_LONGITUDE_DEG:number) {
+  builder.addFieldFloat64(28, IPP_LONGITUDE_DEG, NaN);
+}
+
+static addIppHeightKm(builder:flatbuffers.Builder, IPP_HEIGHT_KM:number) {
+  builder.addFieldFloat64(29, IPP_HEIGHT_KM, NaN);
+}
+
+static addSignalSystem(builder:flatbuffers.Builder, SIGNAL_SYSTEM:ionoSignalSystem) {
+  builder.addFieldInt8(30, SIGNAL_SYSTEM, ionoSignalSystem.UNSPECIFIED);
+}
+
+static addSignalCode(builder:flatbuffers.Builder, SIGNAL_CODEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, SIGNAL_CODEOffset, 0);
+}
+
 static endION(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -385,7 +489,7 @@ static finishSizePrefixedIONBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ION', true);
 }
 
-static createION(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURCE:ionoSource, STATION_IDOffset:flatbuffers.Offset, STATION_NAMEOffset:flatbuffers.Offset, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, FOF2:number, FOF1:number, FOE:number, FOES:number, HMF2:number, HMF1:number, HME:number, NMF2:number, VTEC:number, STEC:number, S4:number, DATA_POINTSOffset:flatbuffers.Offset, DENSITY_PROFILESOffset:flatbuffers.Offset, QUALITY:number, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createION(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURCE:ionoSource, STATION_IDOffset:flatbuffers.Offset, STATION_NAMEOffset:flatbuffers.Offset, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, FOF2:number, FOF1:number, FOE:number, FOES:number, HMF2:number, HMF1:number, HME:number, NMF2:number, VTEC:number, STEC:number, S4:number, DATA_POINTSOffset:flatbuffers.Offset, DENSITY_PROFILESOffset:flatbuffers.Offset, QUALITY:number, NOTESOffset:flatbuffers.Offset, S4_FREQUENCY_HZ:number, RAY_ELEVATION_DEG:number, RAY_AZIMUTH_DEG:number, IPP_LATITUDE_DEG:number, IPP_LONGITUDE_DEG:number, IPP_HEIGHT_KM:number, SIGNAL_SYSTEM:ionoSignalSystem, SIGNAL_CODEOffset:flatbuffers.Offset):flatbuffers.Offset {
   ION.startION(builder);
   ION.addId(builder, IDOffset);
   ION.addSource(builder, SOURCE);
@@ -411,6 +515,14 @@ static createION(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURC
   ION.addDensityProfiles(builder, DENSITY_PROFILESOffset);
   ION.addQuality(builder, QUALITY);
   ION.addNotes(builder, NOTESOffset);
+  ION.addS4FrequencyHz(builder, S4_FREQUENCY_HZ);
+  ION.addRayElevationDeg(builder, RAY_ELEVATION_DEG);
+  ION.addRayAzimuthDeg(builder, RAY_AZIMUTH_DEG);
+  ION.addIppLatitudeDeg(builder, IPP_LATITUDE_DEG);
+  ION.addIppLongitudeDeg(builder, IPP_LONGITUDE_DEG);
+  ION.addIppHeightKm(builder, IPP_HEIGHT_KM);
+  ION.addSignalSystem(builder, SIGNAL_SYSTEM);
+  ION.addSignalCode(builder, SIGNAL_CODEOffset);
   return ION.endION(builder);
 }
 
@@ -439,7 +551,15 @@ unpack(): IONT {
     this.bb!.createObjList<ionoDataPoint, ionoDataPointT>(this.DATA_POINTS.bind(this), this.dataPointsLength()),
     this.bb!.createObjList<ionoDensityProfile, ionoDensityProfileT>(this.DENSITY_PROFILES.bind(this), this.densityProfilesLength()),
     this.QUALITY(),
-    this.NOTES()
+    this.NOTES(),
+    this.S4_FREQUENCY_HZ(),
+    this.RAY_ELEVATION_DEG(),
+    this.RAY_AZIMUTH_DEG(),
+    this.IPP_LATITUDE_DEG(),
+    this.IPP_LONGITUDE_DEG(),
+    this.IPP_HEIGHT_KM(),
+    this.SIGNAL_SYSTEM(),
+    this.SIGNAL_CODE()
   );
 }
 
@@ -469,6 +589,14 @@ unpackTo(_o: IONT): void {
   _o.DENSITY_PROFILES = this.bb!.createObjList<ionoDensityProfile, ionoDensityProfileT>(this.DENSITY_PROFILES.bind(this), this.densityProfilesLength());
   _o.QUALITY = this.QUALITY();
   _o.NOTES = this.NOTES();
+  _o.S4_FREQUENCY_HZ = this.S4_FREQUENCY_HZ();
+  _o.RAY_ELEVATION_DEG = this.RAY_ELEVATION_DEG();
+  _o.RAY_AZIMUTH_DEG = this.RAY_AZIMUTH_DEG();
+  _o.IPP_LATITUDE_DEG = this.IPP_LATITUDE_DEG();
+  _o.IPP_LONGITUDE_DEG = this.IPP_LONGITUDE_DEG();
+  _o.IPP_HEIGHT_KM = this.IPP_HEIGHT_KM();
+  _o.SIGNAL_SYSTEM = this.SIGNAL_SYSTEM();
+  _o.SIGNAL_CODE = this.SIGNAL_CODE();
 }
 }
 
@@ -497,7 +625,15 @@ constructor(
   public DATA_POINTS: (ionoDataPointT)[] = [],
   public DENSITY_PROFILES: (ionoDensityProfileT)[] = [],
   public QUALITY: number = 0,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public S4_FREQUENCY_HZ: number = NaN,
+  public RAY_ELEVATION_DEG: number = NaN,
+  public RAY_AZIMUTH_DEG: number = NaN,
+  public IPP_LATITUDE_DEG: number = NaN,
+  public IPP_LONGITUDE_DEG: number = NaN,
+  public IPP_HEIGHT_KM: number = NaN,
+  public SIGNAL_SYSTEM: ionoSignalSystem = ionoSignalSystem.UNSPECIFIED,
+  public SIGNAL_CODE: string|Uint8Array|null = null
 ){}
 
 
@@ -510,6 +646,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DATA_POINTS = ION.createDataPointsVector(builder, builder.createObjectOffsetList(this.DATA_POINTS));
   const DENSITY_PROFILES = ION.createDensityProfilesVector(builder, builder.createObjectOffsetList(this.DENSITY_PROFILES));
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const SIGNAL_CODE = (this.SIGNAL_CODE !== null ? builder.createString(this.SIGNAL_CODE!) : 0);
 
   return ION.createION(builder,
     ID,
@@ -535,7 +672,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     DATA_POINTS,
     DENSITY_PROFILES,
     this.QUALITY,
-    NOTES
+    NOTES,
+    this.S4_FREQUENCY_HZ,
+    this.RAY_ELEVATION_DEG,
+    this.RAY_AZIMUTH_DEG,
+    this.IPP_LATITUDE_DEG,
+    this.IPP_LONGITUDE_DEG,
+    this.IPP_HEIGHT_KM,
+    this.SIGNAL_SYSTEM,
+    SIGNAL_CODE
   );
 }
 }

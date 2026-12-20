@@ -290,8 +290,41 @@ func (rcv *PLN) DegradationsLength() int {
 	return rcv.DEGRADATIONSLength()
 }
 
+/// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+func (rcv *PLN) DECISION_POINTS(obj *PLNDecisionPoint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PLNDecisionPoint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PLN) DecisionPoints(obj *PLNDecisionPoint, j int) bool {
+	return rcv.DECISION_POINTS(obj, j)
+}
+
+func (rcv *PLN) DECISION_POINTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PLN) DecisionPointsLength() int {
+	return rcv.DECISION_POINTSLength()
+}
+
+/// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
 func PLNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(13)
 }
 func PLNAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -388,6 +421,18 @@ func PLNStartDEGRADATIONSVector(builder *flatbuffers.Builder, numElems int) flat
 }
 func PLNStartDegradationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PLNStartDEGRADATIONSVector(builder, numElems)
+}
+func PLNAddDECISION_POINTS(builder *flatbuffers.Builder, DECISION_POINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(DECISION_POINTS), 0)
+}
+func PLNAddDecisionPoints(builder *flatbuffers.Builder, DECISION_POINTS flatbuffers.UOffsetT) {
+	PLNAddDECISION_POINTS(builder, DECISION_POINTS)
+}
+func PLNStartDECISION_POINTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PLNStartDecisionPointsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PLNStartDECISION_POINTSVector(builder, numElems)
 }
 func PLNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

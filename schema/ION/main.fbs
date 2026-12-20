@@ -1,5 +1,5 @@
-// Hash: 8b945cee612de621000076f040c74695517eee3b78ac9b1f069256090711dfb4
-// Version: 0.0.2
+// Hash: e580a522cd0313db1779f5d751177248c0feeb028c31ed6b1593c0b7e5e62a67
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum ionoLayer : byte {
   D,

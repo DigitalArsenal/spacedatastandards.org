@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Ionospheric Observation
@@ -548,8 +549,186 @@ func (rcv *ION) Notes() []byte {
 }
 
 /// Additional notes
+/// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+/// NaN: not stated, never zero.
+func (rcv *ION) S4_FREQUENCY_HZ() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) S4FrequencyHz() float64 {
+	return rcv.S4_FREQUENCY_HZ()
+}
+
+/// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+/// NaN: not stated, never zero.
+func (rcv *ION) MutateS4_FREQUENCY_HZ(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(52, n)
+}
+
+func (rcv *ION) MutateS4FrequencyHz(n float64) bool {
+	return rcv.MutateS4_FREQUENCY_HZ(n)
+}
+
+/// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+/// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+/// other rays are other records. NaN: not stated.
+func (rcv *ION) RAY_ELEVATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) RayElevationDeg() float64 {
+	return rcv.RAY_ELEVATION_DEG()
+}
+
+/// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+/// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+/// other rays are other records. NaN: not stated.
+func (rcv *ION) MutateRAY_ELEVATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *ION) MutateRayElevationDeg(n float64) bool {
+	return rcv.MutateRAY_ELEVATION_DEG(n)
+}
+
+/// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+func (rcv *ION) RAY_AZIMUTH_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) RayAzimuthDeg() float64 {
+	return rcv.RAY_AZIMUTH_DEG()
+}
+
+/// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+func (rcv *ION) MutateRAY_AZIMUTH_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *ION) MutateRayAzimuthDeg(n float64) bool {
+	return rcv.MutateRAY_AZIMUTH_DEG(n)
+}
+
+/// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+/// latitude, degrees. NaN: not stated.
+func (rcv *ION) IPP_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) IppLatitudeDeg() float64 {
+	return rcv.IPP_LATITUDE_DEG()
+}
+
+/// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+/// latitude, degrees. NaN: not stated.
+func (rcv *ION) MutateIPP_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *ION) MutateIppLatitudeDeg(n float64) bool {
+	return rcv.MutateIPP_LATITUDE_DEG(n)
+}
+
+/// Its geodetic longitude, degrees east. NaN: not stated.
+func (rcv *ION) IPP_LONGITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) IppLongitudeDeg() float64 {
+	return rcv.IPP_LONGITUDE_DEG()
+}
+
+/// Its geodetic longitude, degrees east. NaN: not stated.
+func (rcv *ION) MutateIPP_LONGITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *ION) MutateIppLongitudeDeg(n float64) bool {
+	return rcv.MutateIPP_LONGITUDE_DEG(n)
+}
+
+/// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+func (rcv *ION) IPP_HEIGHT_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ION) IppHeightKm() float64 {
+	return rcv.IPP_HEIGHT_KM()
+}
+
+/// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+func (rcv *ION) MutateIPP_HEIGHT_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *ION) MutateIppHeightKm(n float64) bool {
+	return rcv.MutateIPP_HEIGHT_KM(n)
+}
+
+/// Which system sent the signal
+func (rcv *ION) SIGNAL_SYSTEM() ionoSignalSystem {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return ionoSignalSystem(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ION) SignalSystem() ionoSignalSystem {
+	return rcv.SIGNAL_SYSTEM()
+}
+
+/// Which system sent the signal
+func (rcv *ION) MutateSIGNAL_SYSTEM(n ionoSignalSystem) bool {
+	return rcv._tab.MutateInt8Slot(64, int8(n))
+}
+
+func (rcv *ION) MutateSignalSystem(n ionoSignalSystem) bool {
+	return rcv.MutateSIGNAL_SYSTEM(n)
+}
+
+/// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+/// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+func (rcv *ION) SIGNAL_CODE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ION) SignalCode() []byte {
+	return rcv.SIGNAL_CODE()
+}
+
+/// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+/// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
 func IONStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(32)
 }
 func IONAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -703,6 +882,54 @@ func IONAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func IONAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	IONAddNOTES(builder, NOTES)
+}
+func IONAddS4_FREQUENCY_HZ(builder *flatbuffers.Builder, S4_FREQUENCY_HZ float64) {
+	builder.PrependFloat64Slot(24, S4_FREQUENCY_HZ, float64(math.NaN()))
+}
+func IONAddS4FrequencyHz(builder *flatbuffers.Builder, S4_FREQUENCY_HZ float64) {
+	IONAddS4_FREQUENCY_HZ(builder, S4_FREQUENCY_HZ)
+}
+func IONAddRAY_ELEVATION_DEG(builder *flatbuffers.Builder, RAY_ELEVATION_DEG float64) {
+	builder.PrependFloat64Slot(25, RAY_ELEVATION_DEG, float64(math.NaN()))
+}
+func IONAddRayElevationDeg(builder *flatbuffers.Builder, RAY_ELEVATION_DEG float64) {
+	IONAddRAY_ELEVATION_DEG(builder, RAY_ELEVATION_DEG)
+}
+func IONAddRAY_AZIMUTH_DEG(builder *flatbuffers.Builder, RAY_AZIMUTH_DEG float64) {
+	builder.PrependFloat64Slot(26, RAY_AZIMUTH_DEG, float64(math.NaN()))
+}
+func IONAddRayAzimuthDeg(builder *flatbuffers.Builder, RAY_AZIMUTH_DEG float64) {
+	IONAddRAY_AZIMUTH_DEG(builder, RAY_AZIMUTH_DEG)
+}
+func IONAddIPP_LATITUDE_DEG(builder *flatbuffers.Builder, IPP_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(27, IPP_LATITUDE_DEG, float64(math.NaN()))
+}
+func IONAddIppLatitudeDeg(builder *flatbuffers.Builder, IPP_LATITUDE_DEG float64) {
+	IONAddIPP_LATITUDE_DEG(builder, IPP_LATITUDE_DEG)
+}
+func IONAddIPP_LONGITUDE_DEG(builder *flatbuffers.Builder, IPP_LONGITUDE_DEG float64) {
+	builder.PrependFloat64Slot(28, IPP_LONGITUDE_DEG, float64(math.NaN()))
+}
+func IONAddIppLongitudeDeg(builder *flatbuffers.Builder, IPP_LONGITUDE_DEG float64) {
+	IONAddIPP_LONGITUDE_DEG(builder, IPP_LONGITUDE_DEG)
+}
+func IONAddIPP_HEIGHT_KM(builder *flatbuffers.Builder, IPP_HEIGHT_KM float64) {
+	builder.PrependFloat64Slot(29, IPP_HEIGHT_KM, float64(math.NaN()))
+}
+func IONAddIppHeightKm(builder *flatbuffers.Builder, IPP_HEIGHT_KM float64) {
+	IONAddIPP_HEIGHT_KM(builder, IPP_HEIGHT_KM)
+}
+func IONAddSIGNAL_SYSTEM(builder *flatbuffers.Builder, SIGNAL_SYSTEM ionoSignalSystem) {
+	builder.PrependInt8Slot(30, int8(SIGNAL_SYSTEM), 0)
+}
+func IONAddSignalSystem(builder *flatbuffers.Builder, SIGNAL_SYSTEM ionoSignalSystem) {
+	IONAddSIGNAL_SYSTEM(builder, SIGNAL_SYSTEM)
+}
+func IONAddSIGNAL_CODE(builder *flatbuffers.Builder, SIGNAL_CODE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(SIGNAL_CODE), 0)
+}
+func IONAddSignalCode(builder *flatbuffers.Builder, SIGNAL_CODE flatbuffers.UOffsetT) {
+	IONAddSIGNAL_CODE(builder, SIGNAL_CODE)
 }
 func IONEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

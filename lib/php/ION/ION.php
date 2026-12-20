@@ -283,22 +283,104 @@ class ION extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+    /// NaN: not stated, never zero.
+    /**
+     * @return double
+     */
+    public function getS4_FREQUENCY_HZ()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+    /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+    /// other rays are other records. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getRAY_ELEVATION_DEG()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getRAY_AZIMUTH_DEG()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+    /// latitude, degrees. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getIPP_LATITUDE_DEG()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Its geodetic longitude, degrees east. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getIPP_LONGITUDE_DEG()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getIPP_HEIGHT_KM()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Which system sent the signal
+    /**
+     * @return sbyte
+     */
+    public function getSIGNAL_SYSTEM()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ionoSignalSystem::UNSPECIFIED;
+    }
+
+    /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+    /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+    public function getSIGNAL_CODE()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startION(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(32);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ION
      */
-    public static function createION(FlatBufferBuilder $builder, $ID, $SOURCE, $STATION_ID, $STATION_NAME, $LATITUDE, $LONGITUDE, $ALTITUDE, $START_TIME, $STOP_TIME, $FOF2, $FOF1, $FOE, $FOES, $HMF2, $HMF1, $HME, $NMF2, $VTEC, $STEC, $S4, $DATA_POINTS, $DENSITY_PROFILES, $QUALITY, $NOTES)
+    public static function createION(FlatBufferBuilder $builder, $ID, $SOURCE, $STATION_ID, $STATION_NAME, $LATITUDE, $LONGITUDE, $ALTITUDE, $START_TIME, $STOP_TIME, $FOF2, $FOF1, $FOE, $FOES, $HMF2, $HMF1, $HME, $NMF2, $VTEC, $STEC, $S4, $DATA_POINTS, $DENSITY_PROFILES, $QUALITY, $NOTES, $S4_FREQUENCY_HZ, $RAY_ELEVATION_DEG, $RAY_AZIMUTH_DEG, $IPP_LATITUDE_DEG, $IPP_LONGITUDE_DEG, $IPP_HEIGHT_KM, $SIGNAL_SYSTEM, $SIGNAL_CODE)
     {
-        $builder->startObject(24);
+        $builder->startObject(32);
         self::addID($builder, $ID);
         self::addSOURCE($builder, $SOURCE);
         self::addSTATION_ID($builder, $STATION_ID);
@@ -323,6 +405,14 @@ class ION extends Table
         self::addDENSITY_PROFILES($builder, $DENSITY_PROFILES);
         self::addQUALITY($builder, $QUALITY);
         self::addNOTES($builder, $NOTES);
+        self::addS4_FREQUENCY_HZ($builder, $S4_FREQUENCY_HZ);
+        self::addRAY_ELEVATION_DEG($builder, $RAY_ELEVATION_DEG);
+        self::addRAY_AZIMUTH_DEG($builder, $RAY_AZIMUTH_DEG);
+        self::addIPP_LATITUDE_DEG($builder, $IPP_LATITUDE_DEG);
+        self::addIPP_LONGITUDE_DEG($builder, $IPP_LONGITUDE_DEG);
+        self::addIPP_HEIGHT_KM($builder, $IPP_HEIGHT_KM);
+        self::addSIGNAL_SYSTEM($builder, $SIGNAL_SYSTEM);
+        self::addSIGNAL_CODE($builder, $SIGNAL_CODE);
         $o = $builder->endObject();
         return $o;
     }
@@ -613,6 +703,86 @@ class ION extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(23, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addS4_FREQUENCY_HZ(FlatBufferBuilder $builder, $S4_FREQUENCY_HZ)
+    {
+        $builder->addDoubleX(24, $S4_FREQUENCY_HZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRAY_ELEVATION_DEG(FlatBufferBuilder $builder, $RAY_ELEVATION_DEG)
+    {
+        $builder->addDoubleX(25, $RAY_ELEVATION_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRAY_AZIMUTH_DEG(FlatBufferBuilder $builder, $RAY_AZIMUTH_DEG)
+    {
+        $builder->addDoubleX(26, $RAY_AZIMUTH_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIPP_LATITUDE_DEG(FlatBufferBuilder $builder, $IPP_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(27, $IPP_LATITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIPP_LONGITUDE_DEG(FlatBufferBuilder $builder, $IPP_LONGITUDE_DEG)
+    {
+        $builder->addDoubleX(28, $IPP_LONGITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIPP_HEIGHT_KM(FlatBufferBuilder $builder, $IPP_HEIGHT_KM)
+    {
+        $builder->addDoubleX(29, $IPP_HEIGHT_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSIGNAL_SYSTEM(FlatBufferBuilder $builder, $SIGNAL_SYSTEM)
+    {
+        $builder->addSbyteX(30, $SIGNAL_SYSTEM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNAL_CODE(FlatBufferBuilder $builder, $SIGNAL_CODE)
+    {
+        $builder->addOffsetX(31, $SIGNAL_CODE, 0);
     }
 
     /**

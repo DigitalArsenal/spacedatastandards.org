@@ -19,6 +19,23 @@ enum ionoSource:
     ionoSource_RADIO_OCCULTATION = 5
     ionoSource_MODEL = 6
 
+/// Which system sent the signal S4 and STEC were measured on. Append new values only; never
+/// reorder or reuse a value.
+enum ionoSignalSystem:
+    /// Not stated
+    ionoSignalSystem_UNSPECIFIED = 0
+    ionoSignalSystem_GPS = 1
+    ionoSignalSystem_GLONASS = 2
+    ionoSignalSystem_GALILEO = 3
+    ionoSignalSystem_BEIDOU = 4
+    ionoSignalSystem_QZSS = 5
+    ionoSignalSystem_IRNSS = 6
+    ionoSignalSystem_SBAS = 7
+    /// A beacon transmitter carried for ionospheric measurement
+    ionoSignalSystem_BEACON = 8
+    /// A communications satellite's carrier
+    ionoSignalSystem_SATCOM = 9
+
 class ionoDataPoint
 
 class ionoDensityProfile
@@ -213,13 +230,42 @@ class ION : flatbuffers.handle
     /// Additional notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 50)
+    /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+    /// NaN: not stated, never zero.
+    def S4_FREQUENCY_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+    /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+    /// other rays are other records. NaN: not stated.
+    def RAY_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
+    /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+    def RAY_AZIMUTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+    /// latitude, degrees. NaN: not stated.
+    def IPP_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Its geodetic longitude, degrees east. NaN: not stated.
+    def IPP_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+    def IPP_HEIGHT_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    /// Which system sent the signal
+    def SIGNAL_SYSTEM() -> ionoSignalSystem:
+        return ionoSignalSystem(flatbuffers.field_int8(buf_, pos_, 64, 0))
+    /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+    /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+    def SIGNAL_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
 
 def GetRootAsION(buf:string): return ION { buf, flatbuffers.indirect(buf, 0) }
 
 struct IONBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(32)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -292,6 +338,30 @@ struct IONBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, NOTES)
+        return this
+    def add_S4_FREQUENCY_HZ(S4_FREQUENCY_HZ:float):
+        b_.PrependFloat64Slot(24, S4_FREQUENCY_HZ, nan)
+        return this
+    def add_RAY_ELEVATION_DEG(RAY_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(25, RAY_ELEVATION_DEG, nan)
+        return this
+    def add_RAY_AZIMUTH_DEG(RAY_AZIMUTH_DEG:float):
+        b_.PrependFloat64Slot(26, RAY_AZIMUTH_DEG, nan)
+        return this
+    def add_IPP_LATITUDE_DEG(IPP_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(27, IPP_LATITUDE_DEG, nan)
+        return this
+    def add_IPP_LONGITUDE_DEG(IPP_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(28, IPP_LONGITUDE_DEG, nan)
+        return this
+    def add_IPP_HEIGHT_KM(IPP_HEIGHT_KM:float):
+        b_.PrependFloat64Slot(29, IPP_HEIGHT_KM, nan)
+        return this
+    def add_SIGNAL_SYSTEM(SIGNAL_SYSTEM:ionoSignalSystem):
+        b_.PrependInt8Slot(30, SIGNAL_SYSTEM, 0)
+        return this
+    def add_SIGNAL_CODE(SIGNAL_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, SIGNAL_CODE)
         return this
     def end():
         return b_.EndObject()

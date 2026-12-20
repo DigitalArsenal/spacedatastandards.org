@@ -5,6 +5,11 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../CVP/main_generated.dart';
+import '../LKS/main_generated.dart';
+import '../RFB/main_generated.dart';
+import '../RFL/main_generated.dart';
+import '../TIM/main_generated.dart';
 
 ///  Coverage Grid Figure-of-Merit
 class CVG {
@@ -24,13 +29,17 @@ class CVG {
   String? get coverageId => COVERAGE_ID;
   ///  Display name
   String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  ///  Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+  ///  Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+  ///  "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+  ///  spaced on a local east-north plane, each cell's centre stated in
+  ///  CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
   String? get GRID_SCHEME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
   String? get gridScheme => GRID_SCHEME;
   ///  Grid resolution (H3 resolution 0-15)
   int get GRID_RESOLUTION => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 10, 0);
   int get gridResolution => GRID_RESOLUTION;
-  ///  Grid cell indexes (H3 cell ids); all metric arrays align to this order
+  ///  Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+  ///  Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
   List<int>? get CELL_INDEXES => const fb.ListReader<int>(fb.Uint64Reader()).vTableGetNullable(_bc, _bcOffset, 12);
   List<int>? get cellIndexes => CELL_INDEXES;
   ///  Epoch window start (UNIX timestamp) [numeric seconds since
@@ -79,10 +88,61 @@ class CVG {
   int get computedAt => COMPUTED_AT;
   ///  Ed25519 signature by the producing `$EPM`
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 42);
+  ///  The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+  ///  vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+  ///  UNSPECIFIED: the record carries no metric field.
+  rflBudgetTerm get METRIC => rflBudgetTerm.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 44, 0));
+  ///  Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+  ///  A metric field without a unit MUST be refused.
+  String? get METRIC_UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get metricUnits => METRIC_UNITS;
+  ///  The metric at each cell, in the grid's cell order. NaN: not evaluated
+  ///  at that cell, never zero; 0 dB is a real value.
+  List<double>? get METRIC_VALUES => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 48);
+  List<double>? get metricValues => METRIC_VALUES;
+  ///  Columns of an ENU_RASTER: column x runs east from the west edge.
+  ///  0 for an indexed scheme.
+  int get GRID_WIDTH => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 50, 0);
+  int get gridWidth => GRID_WIDTH;
+  ///  Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+  ///  at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+  int get GRID_HEIGHT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 52, 0);
+  int get gridHeight => GRID_HEIGHT;
+  ///  Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+  ///  the grid's cell order.
+  List<double>? get CELL_LONGITUDE_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 54);
+  List<double>? get cellLongitudeDeg => CELL_LONGITUDE_DEG;
+  ///  Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+  ///  length as CELL_LONGITUDE_DEG.
+  List<double>? get CELL_LATITUDE_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 56);
+  List<double>? get cellLatitudeDeg => CELL_LATITUDE_DEG;
+  ///  Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+  ///  (with TERRAIN, a receiving antenna's height above the ground). Absent
+  ///  when the samples lie on the reference surface.
+  List<double>? get CELL_ALTITUDE_M => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 58);
+  List<double>? get cellAltitudeM => CELL_ALTITUDE_M;
+  ///  The surface the cell altitudes are referenced to, as `$CVP` states it.
+  cvpAltitudeReference get ALTITUDE_REFERENCE => cvpAltitudeReference.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 60, 0));
+  cvpAltitudeReference get altitudeReference => ALTITUDE_REFERENCE;
+  ///  The constant altitude, metres, when ALTITUDE_REFERENCE is
+  ///  FIXED_ALTITUDE. NaN: not stated.
+  double get FIXED_ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get fixedAltitudeM => FIXED_ALTITUDE_M;
+  ///  Emitters behind the field, each with its role (for J/S: the jammer
+  ///  INTERFERER, the wanted signal WANTED).
+  List<CVPEmitterRef>? get CONTRIBUTING_EMITTERS => const fb.ListReader<CVPEmitterRef>(CVPEmitterRef.reader).vTableGetNullable(_bc, _bcOffset, 64);
+  List<CVPEmitterRef>? get contributingEmitters => CONTRIBUTING_EMITTERS;
+  ///  Receivers the field is evaluated for (for J/S: the victim receiver).
+  List<CVPReceiverRef>? get RECEIVERS => const fb.ListReader<CVPReceiverRef>(CVPReceiverRef.reader).vTableGetNullable(_bc, _bcOffset, 66);
+  ///  How the field was computed: method, module, terrain dataset, and each
+  ///  model with its parameters and units (for J/S, the wanted signal's
+  ///  received power in dBW is a RECEIVED_POWER model binding naming its
+  ///  source). A metric field without PROVENANCE MUST be refused.
+  CVPProvenance? get PROVENANCE => CVPProvenance.reader.vTableGetNullable(_bc, _bcOffset, 68);
 
   @override
   String toString() {
-    return 'CVG{coverageId: ${coverageId}, NAME: ${NAME}, gridScheme: ${gridScheme}, gridResolution: ${gridResolution}, cellIndexes: ${cellIndexes}, windowStart: ${windowStart}, windowStop: ${windowStop}, stepSize: ${stepSize}, sensorIds: ${sensorIds}, assetIds: ${assetIds}, accessCounts: ${accessCounts}, accessTotalS: ${accessTotalS}, revisitMeanS: ${revisitMeanS}, revisitMaxS: ${revisitMaxS}, responseMeanS: ${responseMeanS}, responseMaxS: ${responseMaxS}, gapMaxS: ${gapMaxS}, coverageFraction: ${coverageFraction}, computedAt: ${computedAt}, SIGNATURE: ${SIGNATURE}}';
+    return 'CVG{coverageId: ${coverageId}, NAME: ${NAME}, gridScheme: ${gridScheme}, gridResolution: ${gridResolution}, cellIndexes: ${cellIndexes}, windowStart: ${windowStart}, windowStop: ${windowStop}, stepSize: ${stepSize}, sensorIds: ${sensorIds}, assetIds: ${assetIds}, accessCounts: ${accessCounts}, accessTotalS: ${accessTotalS}, revisitMeanS: ${revisitMeanS}, revisitMaxS: ${revisitMaxS}, responseMeanS: ${responseMeanS}, responseMaxS: ${responseMaxS}, gapMaxS: ${gapMaxS}, coverageFraction: ${coverageFraction}, computedAt: ${computedAt}, SIGNATURE: ${SIGNATURE}, METRIC: ${METRIC}, metricUnits: ${metricUnits}, metricValues: ${metricValues}, gridWidth: ${gridWidth}, gridHeight: ${gridHeight}, cellLongitudeDeg: ${cellLongitudeDeg}, cellLatitudeDeg: ${cellLatitudeDeg}, cellAltitudeM: ${cellAltitudeM}, altitudeReference: ${altitudeReference}, fixedAltitudeM: ${fixedAltitudeM}, contributingEmitters: ${contributingEmitters}, RECEIVERS: ${RECEIVERS}, PROVENANCE: ${PROVENANCE}}';
   }
 }
 
@@ -100,7 +160,7 @@ class CVGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(33);
   }
 
   int addCoverageIdOffset(int? offset) {
@@ -183,6 +243,58 @@ class CVGBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addMetric(rflBudgetTerm? METRIC) {
+    fbBuilder.addInt8(20, METRIC?.value);
+    return fbBuilder.offset;
+  }
+  int addMetricUnitsOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addMetricValuesOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addGridWidth(int? GRID_WIDTH) {
+    fbBuilder.addUint32(23, GRID_WIDTH);
+    return fbBuilder.offset;
+  }
+  int addGridHeight(int? GRID_HEIGHT) {
+    fbBuilder.addUint32(24, GRID_HEIGHT);
+    return fbBuilder.offset;
+  }
+  int addCellLongitudeDegOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addCellLatitudeDegOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addCellAltitudeMOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addAltitudeReference(cvpAltitudeReference? ALTITUDE_REFERENCE) {
+    fbBuilder.addInt8(28, ALTITUDE_REFERENCE?.value);
+    return fbBuilder.offset;
+  }
+  int addFixedAltitudeM(double? FIXED_ALTITUDE_M) {
+    fbBuilder.addFloat64(29, FIXED_ALTITUDE_M);
+    return fbBuilder.offset;
+  }
+  int addContributingEmittersOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addReceiversOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -210,6 +322,19 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _COVERAGE_FRACTION;
   final int? _COMPUTED_AT;
   final List<int>? _SIGNATURE;
+  final rflBudgetTerm? _METRIC;
+  final String? _METRIC_UNITS;
+  final List<double>? _METRIC_VALUES;
+  final int? _GRID_WIDTH;
+  final int? _GRID_HEIGHT;
+  final List<double>? _CELL_LONGITUDE_DEG;
+  final List<double>? _CELL_LATITUDE_DEG;
+  final List<double>? _CELL_ALTITUDE_M;
+  final cvpAltitudeReference? _ALTITUDE_REFERENCE;
+  final double? _FIXED_ALTITUDE_M;
+  final List<CVPEmitterRefObjectBuilder>? _CONTRIBUTING_EMITTERS;
+  final List<CVPReceiverRefObjectBuilder>? _RECEIVERS;
+  final CVPProvenanceObjectBuilder? _PROVENANCE;
 
   CVGObjectBuilder({
     String? COVERAGE_ID,
@@ -250,6 +375,29 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
     int? COMPUTED_AT,
     int? computedAt,
     List<int>? SIGNATURE,
+    rflBudgetTerm? METRIC,
+    String? METRIC_UNITS,
+    String? metricUnits,
+    List<double>? METRIC_VALUES,
+    List<double>? metricValues,
+    int? GRID_WIDTH,
+    int? gridWidth,
+    int? GRID_HEIGHT,
+    int? gridHeight,
+    List<double>? CELL_LONGITUDE_DEG,
+    List<double>? cellLongitudeDeg,
+    List<double>? CELL_LATITUDE_DEG,
+    List<double>? cellLatitudeDeg,
+    List<double>? CELL_ALTITUDE_M,
+    List<double>? cellAltitudeM,
+    cvpAltitudeReference? ALTITUDE_REFERENCE,
+    cvpAltitudeReference? altitudeReference,
+    double? FIXED_ALTITUDE_M,
+    double? fixedAltitudeM,
+    List<CVPEmitterRefObjectBuilder>? CONTRIBUTING_EMITTERS,
+    List<CVPEmitterRefObjectBuilder>? contributingEmitters,
+    List<CVPReceiverRefObjectBuilder>? RECEIVERS,
+    CVPProvenanceObjectBuilder? PROVENANCE,
   })
       : _COVERAGE_ID = coverageId ?? COVERAGE_ID,
         _NAME = NAME,
@@ -270,7 +418,20 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
         _GAP_MAX_S = gapMaxS ?? GAP_MAX_S,
         _COVERAGE_FRACTION = coverageFraction ?? COVERAGE_FRACTION,
         _COMPUTED_AT = computedAt ?? COMPUTED_AT,
-        _SIGNATURE = SIGNATURE;
+        _SIGNATURE = SIGNATURE,
+        _METRIC = METRIC,
+        _METRIC_UNITS = metricUnits ?? METRIC_UNITS,
+        _METRIC_VALUES = metricValues ?? METRIC_VALUES,
+        _GRID_WIDTH = gridWidth ?? GRID_WIDTH,
+        _GRID_HEIGHT = gridHeight ?? GRID_HEIGHT,
+        _CELL_LONGITUDE_DEG = cellLongitudeDeg ?? CELL_LONGITUDE_DEG,
+        _CELL_LATITUDE_DEG = cellLatitudeDeg ?? CELL_LATITUDE_DEG,
+        _CELL_ALTITUDE_M = cellAltitudeM ?? CELL_ALTITUDE_M,
+        _ALTITUDE_REFERENCE = altitudeReference ?? ALTITUDE_REFERENCE,
+        _FIXED_ALTITUDE_M = fixedAltitudeM ?? FIXED_ALTITUDE_M,
+        _CONTRIBUTING_EMITTERS = contributingEmitters ?? CONTRIBUTING_EMITTERS,
+        _RECEIVERS = RECEIVERS,
+        _PROVENANCE = PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -305,7 +466,22 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_COVERAGE_FRACTION!);
     final int? SIGNATUREOffset = _SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_SIGNATURE!);
-    fbBuilder.startTable(20);
+    final int? METRIC_UNITSOffset = _METRIC_UNITS == null ? null
+        : fbBuilder.writeString(_METRIC_UNITS!);
+    final int? METRIC_VALUESOffset = _METRIC_VALUES == null ? null
+        : fbBuilder.writeListFloat64(_METRIC_VALUES!);
+    final int? CELL_LONGITUDE_DEGOffset = _CELL_LONGITUDE_DEG == null ? null
+        : fbBuilder.writeListFloat64(_CELL_LONGITUDE_DEG!);
+    final int? CELL_LATITUDE_DEGOffset = _CELL_LATITUDE_DEG == null ? null
+        : fbBuilder.writeListFloat64(_CELL_LATITUDE_DEG!);
+    final int? CELL_ALTITUDE_MOffset = _CELL_ALTITUDE_M == null ? null
+        : fbBuilder.writeListFloat64(_CELL_ALTITUDE_M!);
+    final int? CONTRIBUTING_EMITTERSOffset = _CONTRIBUTING_EMITTERS == null ? null
+        : fbBuilder.writeList(_CONTRIBUTING_EMITTERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? RECEIVERSOffset = _RECEIVERS == null ? null
+        : fbBuilder.writeList(_RECEIVERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(33);
     fbBuilder.addOffset(0, COVERAGE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, GRID_SCHEMEOffset);
@@ -326,6 +502,19 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(17, COVERAGE_FRACTIONOffset);
     fbBuilder.addUint64(18, _COMPUTED_AT);
     fbBuilder.addOffset(19, SIGNATUREOffset);
+    fbBuilder.addInt8(20, _METRIC?.value);
+    fbBuilder.addOffset(21, METRIC_UNITSOffset);
+    fbBuilder.addOffset(22, METRIC_VALUESOffset);
+    fbBuilder.addUint32(23, _GRID_WIDTH);
+    fbBuilder.addUint32(24, _GRID_HEIGHT);
+    fbBuilder.addOffset(25, CELL_LONGITUDE_DEGOffset);
+    fbBuilder.addOffset(26, CELL_LATITUDE_DEGOffset);
+    fbBuilder.addOffset(27, CELL_ALTITUDE_MOffset);
+    fbBuilder.addInt8(28, _ALTITUDE_REFERENCE?.value);
+    fbBuilder.addFloat64(29, _FIXED_ALTITUDE_M);
+    fbBuilder.addOffset(30, CONTRIBUTING_EMITTERSOffset);
+    fbBuilder.addOffset(31, RECEIVERSOffset);
+    fbBuilder.addOffset(32, PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 

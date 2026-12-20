@@ -257,8 +257,77 @@ class ION(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+    # NaN: not stated, never zero.
+    # ION
+    def S4_FREQUENCY_HZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+    # START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+    # other rays are other records. NaN: not stated.
+    # ION
+    def RAY_ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+    # ION
+    def RAY_AZIMUTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+    # latitude, degrees. NaN: not stated.
+    # ION
+    def IPP_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Its geodetic longitude, degrees east. NaN: not stated.
+    # ION
+    def IPP_LONGITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+    # ION
+    def IPP_HEIGHT_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Which system sent the signal
+    # ION
+    def SIGNAL_SYSTEM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+    # ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+    # ION
+    def SIGNAL_CODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def IONStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(32)
 
 def Start(builder):
     IONStart(builder)
@@ -431,6 +500,54 @@ def IONAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     IONAddNOTES(builder, NOTES)
 
+def IONAddS4_FREQUENCY_HZ(builder, S4_FREQUENCY_HZ):
+    builder.PrependFloat64Slot(24, S4_FREQUENCY_HZ, float('nan'))
+
+def AddS4_FREQUENCY_HZ(builder, S4_FREQUENCY_HZ):
+    IONAddS4_FREQUENCY_HZ(builder, S4_FREQUENCY_HZ)
+
+def IONAddRAY_ELEVATION_DEG(builder, RAY_ELEVATION_DEG):
+    builder.PrependFloat64Slot(25, RAY_ELEVATION_DEG, float('nan'))
+
+def AddRAY_ELEVATION_DEG(builder, RAY_ELEVATION_DEG):
+    IONAddRAY_ELEVATION_DEG(builder, RAY_ELEVATION_DEG)
+
+def IONAddRAY_AZIMUTH_DEG(builder, RAY_AZIMUTH_DEG):
+    builder.PrependFloat64Slot(26, RAY_AZIMUTH_DEG, float('nan'))
+
+def AddRAY_AZIMUTH_DEG(builder, RAY_AZIMUTH_DEG):
+    IONAddRAY_AZIMUTH_DEG(builder, RAY_AZIMUTH_DEG)
+
+def IONAddIPP_LATITUDE_DEG(builder, IPP_LATITUDE_DEG):
+    builder.PrependFloat64Slot(27, IPP_LATITUDE_DEG, float('nan'))
+
+def AddIPP_LATITUDE_DEG(builder, IPP_LATITUDE_DEG):
+    IONAddIPP_LATITUDE_DEG(builder, IPP_LATITUDE_DEG)
+
+def IONAddIPP_LONGITUDE_DEG(builder, IPP_LONGITUDE_DEG):
+    builder.PrependFloat64Slot(28, IPP_LONGITUDE_DEG, float('nan'))
+
+def AddIPP_LONGITUDE_DEG(builder, IPP_LONGITUDE_DEG):
+    IONAddIPP_LONGITUDE_DEG(builder, IPP_LONGITUDE_DEG)
+
+def IONAddIPP_HEIGHT_KM(builder, IPP_HEIGHT_KM):
+    builder.PrependFloat64Slot(29, IPP_HEIGHT_KM, float('nan'))
+
+def AddIPP_HEIGHT_KM(builder, IPP_HEIGHT_KM):
+    IONAddIPP_HEIGHT_KM(builder, IPP_HEIGHT_KM)
+
+def IONAddSIGNAL_SYSTEM(builder, SIGNAL_SYSTEM):
+    builder.PrependInt8Slot(30, SIGNAL_SYSTEM, 0)
+
+def AddSIGNAL_SYSTEM(builder, SIGNAL_SYSTEM):
+    IONAddSIGNAL_SYSTEM(builder, SIGNAL_SYSTEM)
+
+def IONAddSIGNAL_CODE(builder, SIGNAL_CODE):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNAL_CODE), 0)
+
+def AddSIGNAL_CODE(builder, SIGNAL_CODE):
+    IONAddSIGNAL_CODE(builder, SIGNAL_CODE)
+
 def IONEnd(builder):
     return builder.EndObject()
 
@@ -473,6 +590,14 @@ class IONT(object):
         DENSITY_PROFILES = None,
         QUALITY = 0,
         NOTES = None,
+        S4_FREQUENCY_HZ = float('nan'),
+        RAY_ELEVATION_DEG = float('nan'),
+        RAY_AZIMUTH_DEG = float('nan'),
+        IPP_LATITUDE_DEG = float('nan'),
+        IPP_LONGITUDE_DEG = float('nan'),
+        IPP_HEIGHT_KM = float('nan'),
+        SIGNAL_SYSTEM = 0,
+        SIGNAL_CODE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SOURCE = SOURCE  # type: int
@@ -498,6 +623,14 @@ class IONT(object):
         self.DENSITY_PROFILES = DENSITY_PROFILES  # type: Optional[List[ionoDensityProfile.ionoDensityProfileT]]
         self.QUALITY = QUALITY  # type: int
         self.NOTES = NOTES  # type: Optional[str]
+        self.S4_FREQUENCY_HZ = S4_FREQUENCY_HZ  # type: float
+        self.RAY_ELEVATION_DEG = RAY_ELEVATION_DEG  # type: float
+        self.RAY_AZIMUTH_DEG = RAY_AZIMUTH_DEG  # type: float
+        self.IPP_LATITUDE_DEG = IPP_LATITUDE_DEG  # type: float
+        self.IPP_LONGITUDE_DEG = IPP_LONGITUDE_DEG  # type: float
+        self.IPP_HEIGHT_KM = IPP_HEIGHT_KM  # type: float
+        self.SIGNAL_SYSTEM = SIGNAL_SYSTEM  # type: int
+        self.SIGNAL_CODE = SIGNAL_CODE  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -558,6 +691,14 @@ class IONT(object):
                     self.DENSITY_PROFILES.append(ionoDensityProfile_)
         self.QUALITY = ION.QUALITY()
         self.NOTES = ION.NOTES()
+        self.S4_FREQUENCY_HZ = ION.S4_FREQUENCY_HZ()
+        self.RAY_ELEVATION_DEG = ION.RAY_ELEVATION_DEG()
+        self.RAY_AZIMUTH_DEG = ION.RAY_AZIMUTH_DEG()
+        self.IPP_LATITUDE_DEG = ION.IPP_LATITUDE_DEG()
+        self.IPP_LONGITUDE_DEG = ION.IPP_LONGITUDE_DEG()
+        self.IPP_HEIGHT_KM = ION.IPP_HEIGHT_KM()
+        self.SIGNAL_SYSTEM = ION.SIGNAL_SYSTEM()
+        self.SIGNAL_CODE = ION.SIGNAL_CODE()
 
     # IONT
     def Pack(self, builder):
@@ -589,6 +730,8 @@ class IONT(object):
             DENSITY_PROFILES = builder.EndVector()
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.SIGNAL_CODE is not None:
+            SIGNAL_CODE = builder.CreateString(self.SIGNAL_CODE)
         IONStart(builder)
         if self.ID is not None:
             IONAddID(builder, ID)
@@ -622,5 +765,14 @@ class IONT(object):
         IONAddQUALITY(builder, self.QUALITY)
         if self.NOTES is not None:
             IONAddNOTES(builder, NOTES)
+        IONAddS4_FREQUENCY_HZ(builder, self.S4_FREQUENCY_HZ)
+        IONAddRAY_ELEVATION_DEG(builder, self.RAY_ELEVATION_DEG)
+        IONAddRAY_AZIMUTH_DEG(builder, self.RAY_AZIMUTH_DEG)
+        IONAddIPP_LATITUDE_DEG(builder, self.IPP_LATITUDE_DEG)
+        IONAddIPP_LONGITUDE_DEG(builder, self.IPP_LONGITUDE_DEG)
+        IONAddIPP_HEIGHT_KM(builder, self.IPP_HEIGHT_KM)
+        IONAddSIGNAL_SYSTEM(builder, self.SIGNAL_SYSTEM)
+        if self.SIGNAL_CODE is not None:
+            IONAddSIGNAL_CODE(builder, SIGNAL_CODE)
         ION = IONEnd(builder)
         return ION

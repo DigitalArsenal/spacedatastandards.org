@@ -4,10 +4,12 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MSROutageCause, MSROutageCauseT } from './MSROutageCause.js';
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { msrAreaPart } from './msrAreaPart.js';
 import { msrBasis } from './msrBasis.js';
+import { msrSpaceWeatherSource } from './msrSpaceWeatherSource.js';
 import { msrWeatherSource } from './msrWeatherSource.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
 
@@ -334,8 +336,45 @@ POINT_COUNT():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
 }
 
+/**
+ * Which space weather the value used, each source once, in value order; [NONE] when no
+ * space-weather term applied. Absent or empty: not stated. A reader refuses to present the figure
+ * of a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not
+ * stated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather.
+ */
+SPACE_WEATHER_SOURCES(index: number):msrSpaceWeatherSource|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+spaceWeatherSourcesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+spaceWeatherSourcesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * For a link or path measure, what cost the block its time: one entry per condition that bound a
+ * step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
+ * LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
+ * did not hold. Absent or empty: not stated, or no such time in the block.
+ */
+OUTAGE_CAUSES(index: number, obj?:MSROutageCause):MSROutageCause|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? (obj || new MSROutageCause()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+outageCausesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startMSR(builder:flatbuffers.Builder) {
-  builder.startObject(36);
+  builder.startObject(38);
 }
 
 static addPlanId(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset) {
@@ -514,6 +553,38 @@ static addPointCount(builder:flatbuffers.Builder, POINT_COUNT:number) {
   builder.addFieldInt32(35, POINT_COUNT, -1);
 }
 
+static addSpaceWeatherSources(builder:flatbuffers.Builder, SPACE_WEATHER_SOURCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, SPACE_WEATHER_SOURCESOffset, 0);
+}
+
+static createSpaceWeatherSourcesVector(builder:flatbuffers.Builder, data:msrSpaceWeatherSource[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSpaceWeatherSourcesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addOutageCauses(builder:flatbuffers.Builder, OUTAGE_CAUSESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, OUTAGE_CAUSESOffset, 0);
+}
+
+static createOutageCausesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startOutageCausesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endMSR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PLAN_ID
@@ -529,7 +600,7 @@ static finishSizePrefixedMSRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSR', true);
 }
 
-static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number, MIN_IN_VIEW:number, GDOP_MAX:number, PDOP_MAX:number, HDOP_MAX:number, VDOP_MAX:number, GDOP_MEAN:number, PDOP_MEAN:number, HDOP_MEAN:number, VDOP_MEAN:number, NO_FIX_S:number, AREA_PART:msrAreaPart, POINT_COUNT:number):flatbuffers.Offset {
+static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number, MIN_IN_VIEW:number, GDOP_MAX:number, PDOP_MAX:number, HDOP_MAX:number, VDOP_MAX:number, GDOP_MEAN:number, PDOP_MEAN:number, HDOP_MEAN:number, VDOP_MEAN:number, NO_FIX_S:number, AREA_PART:msrAreaPart, POINT_COUNT:number, SPACE_WEATHER_SOURCESOffset:flatbuffers.Offset, OUTAGE_CAUSESOffset:flatbuffers.Offset):flatbuffers.Offset {
   MSR.startMSR(builder);
   MSR.addPlanId(builder, PLAN_IDOffset);
   MSR.addTaskId(builder, TASK_IDOffset);
@@ -566,6 +637,8 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addNoFixS(builder, NO_FIX_S);
   MSR.addAreaPart(builder, AREA_PART);
   MSR.addPointCount(builder, POINT_COUNT);
+  MSR.addSpaceWeatherSources(builder, SPACE_WEATHER_SOURCESOffset);
+  MSR.addOutageCauses(builder, OUTAGE_CAUSESOffset);
   return MSR.endMSR(builder);
 }
 
@@ -605,7 +678,9 @@ unpack(): MSRT {
     this.VDOP_MEAN(),
     this.NO_FIX_S(),
     this.AREA_PART(),
-    this.POINT_COUNT()
+    this.POINT_COUNT(),
+    this.bb!.createScalarList<msrSpaceWeatherSource>(this.SPACE_WEATHER_SOURCES.bind(this), this.spaceWeatherSourcesLength()),
+    this.bb!.createObjList<MSROutageCause, MSROutageCauseT>(this.OUTAGE_CAUSES.bind(this), this.outageCausesLength())
   );
 }
 
@@ -646,6 +721,8 @@ unpackTo(_o: MSRT): void {
   _o.NO_FIX_S = this.NO_FIX_S();
   _o.AREA_PART = this.AREA_PART();
   _o.POINT_COUNT = this.POINT_COUNT();
+  _o.SPACE_WEATHER_SOURCES = this.bb!.createScalarList<msrSpaceWeatherSource>(this.SPACE_WEATHER_SOURCES.bind(this), this.spaceWeatherSourcesLength());
+  _o.OUTAGE_CAUSES = this.bb!.createObjList<MSROutageCause, MSROutageCauseT>(this.OUTAGE_CAUSES.bind(this), this.outageCausesLength());
 }
 }
 
@@ -685,7 +762,9 @@ constructor(
   public VDOP_MEAN: number = NaN,
   public NO_FIX_S: number = NaN,
   public AREA_PART: msrAreaPart = msrAreaPart.UNSPECIFIED,
-  public POINT_COUNT: number = -1
+  public POINT_COUNT: number = -1,
+  public SPACE_WEATHER_SOURCES: (msrSpaceWeatherSource)[] = [],
+  public OUTAGE_CAUSES: (MSROutageCauseT)[] = []
 ){}
 
 
@@ -703,6 +782,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const COMPUTED_AT = (this.COMPUTED_AT !== null ? builder.createString(this.COMPUTED_AT!) : 0);
   const PROVIDERS = MSR.createProvidersVector(builder, builder.createObjectOffsetList(this.PROVIDERS));
   const BASELINE_VARIANT_ID = (this.BASELINE_VARIANT_ID !== null ? builder.createString(this.BASELINE_VARIANT_ID!) : 0);
+  const SPACE_WEATHER_SOURCES = MSR.createSpaceWeatherSourcesVector(builder, this.SPACE_WEATHER_SOURCES);
+  const OUTAGE_CAUSES = MSR.createOutageCausesVector(builder, builder.createObjectOffsetList(this.OUTAGE_CAUSES));
 
   return MSR.createMSR(builder,
     PLAN_ID,
@@ -739,7 +820,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.VDOP_MEAN,
     this.NO_FIX_S,
     this.AREA_PART,
-    this.POINT_COUNT
+    this.POINT_COUNT,
+    SPACE_WEATHER_SOURCES,
+    OUTAGE_CAUSES
   );
 }
 }

@@ -71,7 +71,7 @@
     },
     "rflConstraint" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ELEVATION_MASK", "TERRAIN_BLOCKAGE", "OBSTACLE_BLOCKAGE", "MATERIAL_PENETRATION", "RANGE_LIMIT", "BEAM_EDGE", "SLEW_RATE", "ANTENNA_KEYHOLE", "TRANSMIT_POWER_LIMIT", "REGULATORY_POWER_LIMIT", "GASEOUS_ABSORPTION", "RAIN_ATTENUATION", "CLOUD_FOG_ATTENUATION", "SCINTILLATION", "POLARIZATION_MISMATCH", "POINTING_ERROR", "RECEIVER_SENSITIVITY", "NOISE_TEMPERATURE", "INTERFERENCE", "SUN_OUTAGE", "BANDWIDTH_LIMIT", "MODULATION_THRESHOLD", "CODING_THRESHOLD", "SCHEDULE_CONFLICT", "CHANNEL_CAPACITY_LIMIT", "EMITTER_UNAVAILABLE", "OTHER"]
+      "enum": ["UNSPECIFIED", "ELEVATION_MASK", "TERRAIN_BLOCKAGE", "OBSTACLE_BLOCKAGE", "MATERIAL_PENETRATION", "RANGE_LIMIT", "BEAM_EDGE", "SLEW_RATE", "ANTENNA_KEYHOLE", "TRANSMIT_POWER_LIMIT", "REGULATORY_POWER_LIMIT", "GASEOUS_ABSORPTION", "RAIN_ATTENUATION", "CLOUD_FOG_ATTENUATION", "SCINTILLATION", "POLARIZATION_MISMATCH", "POINTING_ERROR", "RECEIVER_SENSITIVITY", "NOISE_TEMPERATURE", "INTERFERENCE", "SUN_OUTAGE", "BANDWIDTH_LIMIT", "MODULATION_THRESHOLD", "CODING_THRESHOLD", "SCHEDULE_CONFLICT", "CHANNEL_CAPACITY_LIMIT", "EMITTER_UNAVAILABLE", "OTHER", "IONOSPHERIC_SCINTILLATION", "IONOSPHERIC_ABSORPTION"]
     },
     "rflComparison" : {
       "type" : "string",
@@ -1325,6 +1325,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "INSIDE_DENIAL", "OUTSIDE_DENIAL"]
     },
+    "msrSpaceWeatherSource" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NONE", "SWS_SERIES", "SWA_MESSAGE", "SPW_INDICES", "ION_OBSERVATION", "CLIMATOLOGY"]
+    },
     "csaEventKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA"]
@@ -1376,6 +1380,10 @@
     "cteLegalReview" : {
       "type" : "string",
       "enum": ["NOT_REVIEWED", "IN_REVIEW", "COMPLETED_NO_OBJECTION", "COMPLETED_OBJECTION"]
+    },
+    "cteEffectReversibility" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REVERSIBLE", "IRREVERSIBLE"]
     },
     "cvpRingRole" : {
       "type" : "string",
@@ -2057,6 +2065,10 @@
       "type" : "string",
       "enum": ["IONOSONDE", "GPS_TEC", "BEACON", "ISR", "ALTIMETER", "RADIO_OCCULTATION", "MODEL"]
     },
+    "ionoSignalSystem" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "BEACON", "SATCOM"]
+    },
     "iqcPayloadRole" : {
       "type" : "string",
       "enum": ["DATA", "METADATA", "ARCHIVE", "PREVIEW", "OTHER"]
@@ -2167,7 +2179,7 @@
     },
     "sitQuantityKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION"]
+      "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", "RAIN_RATE_0_01_PERCENT", "RAIN_HEIGHT"]
     },
     "ENGINE_TYPE" : {
       "type" : "string",
@@ -2680,6 +2692,10 @@
     "plnDegradationKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "REMOVE_ENTITY", "REMOVE_SITE", "REMOVE_LINK", "ADD_JAMMER", "ADD_WEATHER"]
+    },
+    "plnChangeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ADD_ENTITY", "REMOVE_ENTITY", "ADD_SITE", "REMOVE_SITE", "ADD_LINK", "REMOVE_LINK"]
     },
     "pmmTrustTier" : {
       "type" : "string",
@@ -27129,6 +27145,29 @@
       "required" : ["RUN_ID", "CREATED_UTC", "WINDOW_START", "WINDOW_END"],
       "additionalProperties" : false
     },
+    "MSROutageCause" : {
+      "type" : "object",
+      "description" : "One condition that bound a link or path in the steps of the block in which the measure's\ncondition did not hold.",
+      "properties" : {
+        "LIMITING_CONSTRAINT" : {
+                "$ref" : "#/definitions/rflConstraint",
+                "description" : "The condition, in $RFL's vocabulary: at each such step, the loss term with the largest loss in\ndB (on the hop that broke a path), or the geometric or budget condition (ELEVATION_MASK,\nRANGE_LIMIT, RECEIVER_SENSITIVITY) when the clear-sky budget alone fails the condition. Never\nUNSPECIFIED."
+              },
+        "LIMITING_CONSTRAINT_NOTE" : {
+                "type" : "string",
+                "description" : "Verbatim description of the condition; required when LIMITING_CONSTRAINT is OTHER."
+              },
+        "OUTAGE_S" : {
+                "type" : "number",
+                "description" : "Seconds of the block in which it bound. NaN: not stated, never zero."
+              },
+        "MAX_LOSS_DB" : {
+                "type" : "number",
+                "description" : "The largest loss of this term, dB, at any step it bound. NaN: not a loss term, or not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
     "MSRProvider" : {
       "type" : "object",
       "description" : "One member of the task's set that counted toward the condition in the block.",
@@ -27285,6 +27324,14 @@
         "POINT_COUNT" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Sampled points in the part the row covers. -1: not stated."
+              },
+        "SPACE_WEATHER_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/msrSpaceWeatherSource"},
+                "description" : "Which space weather the value used, each source once, in value order; [NONE] when no\nspace-weather term applied. Absent or empty: not stated. A reader refuses to present the figure\nof a PERCENT_PATH_AVAILABILITY row, or of a task with MOP_MIN_LINK_MARGIN_DB, with this not\nstated or holding UNSPECIFIED. WEATHER_SOURCE keeps the tropospheric weather."
+              },
+        "OUTAGE_CAUSES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSROutageCause"},
+                "description" : "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
               }
       },
       "required" : ["PLAN_ID", "TASK_ID"],
@@ -27815,6 +27862,10 @@
         "PREPARED_AT" : {
                 "type" : "string",
                 "description" : "When the entry was prepared."
+              },
+        "DESIRED_EFFECT_REVERSIBILITY" : {
+                "$ref" : "#/definitions/cteEffectReversibility",
+                "description" : "Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated."
               }
       },
       "required" : ["ID", "PLAN_ID"],
@@ -27857,94 +27908,6 @@
                 "description" : "Additional comments"
               }
       },
-      "additionalProperties" : false
-    },
-    "CVG" : {
-      "type" : "object",
-      "description" : "Coverage Grid Figure-of-Merit",
-      "properties" : {
-        "COVERAGE_ID" : {
-                "type" : "string",
-                "description" : "Stable identifier of this coverage computation"
-              },
-        "NAME" : {
-                "type" : "string",
-                "description" : "Display name"
-              },
-        "GRID_SCHEME" : {
-                "type" : "string",
-                "description" : "Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid"
-              },
-        "GRID_RESOLUTION" : {
-                "type" : "integer", "minimum" : 0, "maximum" :255,
-                "description" : "Grid resolution (H3 resolution 0-15)"
-              },
-        "CELL_INDEXES" : {
-                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615},
-                "description" : "Grid cell indexes (H3 cell ids); all metric arrays align to this order"
-              },
-        "WINDOW_START" : {
-                "type" : "number",
-                "description" : "Epoch window start (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]"
-              },
-        "WINDOW_STOP" : {
-                "type" : "number",
-                "description" : "Epoch window stop (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]"
-              },
-        "STEP_SIZE" : {
-                "type" : "number",
-                "description" : "Sampling step in seconds used to compute access intervals"
-              },
-        "SENSOR_IDS" : {
-                "type" : "array", "items" : {"type" : "string"},
-                "description" : "Sensor identifiers contributing to the coverage set"
-              },
-        "ASSET_IDS" : {
-                "type" : "array", "items" : {"type" : "string"},
-                "description" : "Asset (satellite) identifiers contributing to the coverage set"
-              },
-        "ACCESS_COUNTS" : {
-                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 4294967295},
-                "description" : "Per-cell number of access intervals in the window"
-              },
-        "ACCESS_TOTAL_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell total access duration in seconds"
-              },
-        "REVISIT_MEAN_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell mean revisit interval in seconds"
-              },
-        "REVISIT_MAX_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell maximum revisit interval in seconds"
-              },
-        "RESPONSE_MEAN_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell mean response time in seconds"
-              },
-        "RESPONSE_MAX_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell maximum response time in seconds"
-              },
-        "GAP_MAX_S" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell maximum coverage gap in seconds"
-              },
-        "COVERAGE_FRACTION" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Per-cell fraction of the window with at least one access [0-1]"
-              },
-        "COMPUTED_AT" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
-                "description" : "Unix ms this coverage set was computed"
-              },
-        "SIGNATURE" : {
-                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
-                "description" : "Ed25519 signature by the producing `$EPM`"
-              }
-      },
-      "required" : ["COVERAGE_ID"],
       "additionalProperties" : false
     },
     "CVPEmitterRef" : {
@@ -28416,6 +28379,146 @@
               }
       },
       "required" : ["COVERAGE_ID", "VERTEX_LONGITUDE_DEG", "VERTEX_LATITUDE_DEG", "RING_OFFSETS", "RING_POLYGON_INDEXES", "RING_ROLES", "CONTRIBUTING_EMITTERS", "PROVENANCE"],
+      "additionalProperties" : false
+    },
+    "CVG" : {
+      "type" : "object",
+      "description" : "Coverage Grid Figure-of-Merit",
+      "properties" : {
+        "COVERAGE_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of this coverage computation"
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Display name"
+              },
+        "GRID_SCHEME" : {
+                "type" : "string",
+                "description" : "Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid,\n\"ENU_RASTER\" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly\nspaced on a local east-north plane, each cell's centre stated in\nCELL_LONGITUDE_DEG / CELL_LATITUDE_DEG"
+              },
+        "GRID_RESOLUTION" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Grid resolution (H3 resolution 0-15)"
+              },
+        "CELL_INDEXES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615},
+                "description" : "Grid cell indexes (H3 cell ids); all metric arrays align to this order.\nAbsent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)"
+              },
+        "WINDOW_START" : {
+                "type" : "number",
+                "description" : "Epoch window start (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]"
+              },
+        "WINDOW_STOP" : {
+                "type" : "number",
+                "description" : "Epoch window stop (UNIX timestamp) [numeric seconds since\n1970-01-01T00:00:00 UTC]"
+              },
+        "STEP_SIZE" : {
+                "type" : "number",
+                "description" : "Sampling step in seconds used to compute access intervals"
+              },
+        "SENSOR_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Sensor identifiers contributing to the coverage set"
+              },
+        "ASSET_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Asset (satellite) identifiers contributing to the coverage set"
+              },
+        "ACCESS_COUNTS" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 4294967295},
+                "description" : "Per-cell number of access intervals in the window"
+              },
+        "ACCESS_TOTAL_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell total access duration in seconds"
+              },
+        "REVISIT_MEAN_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell mean revisit interval in seconds"
+              },
+        "REVISIT_MAX_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell maximum revisit interval in seconds"
+              },
+        "RESPONSE_MEAN_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell mean response time in seconds"
+              },
+        "RESPONSE_MAX_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell maximum response time in seconds"
+              },
+        "GAP_MAX_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell maximum coverage gap in seconds"
+              },
+        "COVERAGE_FRACTION" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-cell fraction of the window with at least one access [0-1]"
+              },
+        "COMPUTED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix ms this coverage set was computed"
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Ed25519 signature by the producing `$EPM`"
+              },
+        "METRIC" : {
+                "$ref" : "#/definitions/rflBudgetTerm",
+                "description" : "The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s\nvocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.\nUNSPECIFIED: the record carries no metric field."
+              },
+        "METRIC_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of METRIC_VALUES as the producer states it (\"dB\" for J/S).\nA metric field without a unit MUST be refused."
+              },
+        "METRIC_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "The metric at each cell, in the grid's cell order. NaN: not evaluated\nat that cell, never zero; 0 dB is a real value."
+              },
+        "GRID_WIDTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Columns of an ENU_RASTER: column x runs east from the west edge.\n0 for an indexed scheme."
+              },
+        "GRID_HEIGHT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Rows of an ENU_RASTER: row y runs north from the south edge; the cell\nat column x, row y is entry y * GRID_WIDTH + x of every per-cell array."
+              },
+        "CELL_LONGITUDE_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Geodetic longitude of each cell's centre, degrees in [-180, 180], in\nthe grid's cell order."
+              },
+        "CELL_LATITUDE_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same\nlength as CELL_LONGITUDE_DEG."
+              },
+        "CELL_ALTITUDE_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE\n(with TERRAIN, a receiving antenna's height above the ground). Absent\nwhen the samples lie on the reference surface."
+              },
+        "ALTITUDE_REFERENCE" : {
+                "$ref" : "#/definitions/cvpAltitudeReference",
+                "description" : "The surface the cell altitudes are referenced to, as `$CVP` states it."
+              },
+        "FIXED_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "The constant altitude, metres, when ALTITUDE_REFERENCE is\nFIXED_ALTITUDE. NaN: not stated."
+              },
+        "CONTRIBUTING_EMITTERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CVPEmitterRef"},
+                "description" : "Emitters behind the field, each with its role (for J/S: the jammer\nINTERFERER, the wanted signal WANTED)."
+              },
+        "RECEIVERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CVPReceiverRef"},
+                "description" : "Receivers the field is evaluated for (for J/S: the victim receiver)."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/CVPProvenance",
+                "description" : "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused."
+              }
+      },
+      "required" : ["COVERAGE_ID"],
       "additionalProperties" : false
     },
     "CZMInterval" : {
@@ -43019,6 +43122,38 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "S4_FREQUENCY_HZ" : {
+                "type" : "number",
+                "description" : "Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).\nNaN: not stated, never zero."
+              },
+        "RAY_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of\nSTART_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's\nother rays are other records. NaN: not stated."
+              },
+        "RAY_AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated."
+              },
+        "IPP_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic\nlatitude, degrees. NaN: not stated."
+              },
+        "IPP_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Its geodetic longitude, degrees east. NaN: not stated."
+              },
+        "IPP_HEIGHT_KM" : {
+                "type" : "number",
+                "description" : "Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated."
+              },
+        "SIGNAL_SYSTEM" : {
+                "$ref" : "#/definitions/ionoSignalSystem",
+                "description" : "Which system sent the signal"
+              },
+        "SIGNAL_CODE" : {
+                "type" : "string",
+                "description" : "The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM\n(\"S1C\" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal."
               }
       },
       "additionalProperties" : false
@@ -45605,7 +45740,7 @@
               },
         "SOURCE_FIELD" : {
                 "type" : "string",
-                "description" : "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register). Never free text."
+                "description" : "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register), \"map:<file>\" (a gridded map, by the file\nname its source publishes, read at the site as the source prescribes),\n\"series:<id>\" (a measured series at the site, by the source's id). Never\nfree text."
               },
         "RETRIEVED_AT" : {
                 "type" : "string",
@@ -45875,7 +46010,7 @@
               },
         "QUANTITIES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SITQuantity"},
-                "description" : "Stated quantities (capacity, power, units, elevation)"
+                "description" : "Stated quantities (capacity, power, units, elevation, rain climate)"
               },
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
@@ -57472,9 +57607,42 @@
       },
       "additionalProperties" : false
     },
+    "PLNVariantChange" : {
+      "type" : "object",
+      "description" : "One change a course of action makes to the scenario it is measured in.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/plnChangeKind"
+              },
+        "TASK_ID" : {
+                "type" : "string",
+                "description" : "PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan."
+              },
+        "TARGET_ID" : {
+                "type" : "string",
+                "description" : "The entity, $SIT site or link added or taken out."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The catalog object added or taken out. 0: none."
+              },
+        "RECORD_STANDARD" : {
+                "type" : "string",
+                "description" : "The record that describes what is added: its three-letter SDS code without the dollar sign,\nsuch as \"OMM\" or \"SIT\", and its CID."
+              },
+        "RECORD_CID" : {
+                "type" : "string"
+              },
+        "NOTE" : {
+                "type" : "string",
+                "description" : "The change as the planner words it."
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLNVariant" : {
       "type" : "object",
-      "description" : "A course of action: a branch of the plan's scenario.",
+      "description" : "A course of action other than the plan's own. The plan's own course of action is the plan\nitself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant\nstates a branch scenario, a change list, or both; a reader refuses a variant with neither.",
       "properties" : {
         "ID" : {
                 "type" : "string",
@@ -57493,6 +57661,10 @@
               },
         "DECISION_POINTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PLNDecisionPoint"}
+              },
+        "CHANGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PLNVariantChange"},
+                "description" : "The changes, applied in order over the variant's scenario: the branch $SCN when stated,\notherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a\nbranch $SCN."
               }
       },
       "required" : ["ID"],
@@ -57575,6 +57747,10 @@
               },
         "DEGRADATIONS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PLNDegradation"}
+              },
+        "DECISION_POINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PLNDecisionPoint"},
+                "description" : "Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS."
               }
       },
       "required" : ["ID"],

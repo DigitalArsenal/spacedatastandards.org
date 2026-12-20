@@ -242,7 +242,9 @@ enum sitQuantityKind {
   ELECTRICAL_CAPACITY(1),
   THERMAL_POWER(2),
   REACTOR_UNITS(3),
-  ELEVATION(4);
+  ELEVATION(4),
+  RAIN_RATE_0_01_PERCENT(5),
+  RAIN_HEIGHT(6);
 
   final int value;
   const sitQuantityKind(this.value);
@@ -254,6 +256,8 @@ enum sitQuantityKind {
       case 2: return sitQuantityKind.THERMAL_POWER;
       case 3: return sitQuantityKind.REACTOR_UNITS;
       case 4: return sitQuantityKind.ELEVATION;
+      case 5: return sitQuantityKind.RAIN_RATE_0_01_PERCENT;
+      case 6: return sitQuantityKind.RAIN_HEIGHT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -262,7 +266,7 @@ enum sitQuantityKind {
       value == null ? null : sitQuantityKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<sitQuantityKind> reader = _sitQuantityKindReader();
 }
 
@@ -307,7 +311,10 @@ class SITCitation {
   ///  vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
   ///  "description", "class:<QID>", "status" (a registry's status column),
   ///  "units" (a tracker's unit statuses), "register:<id>" (a row of the
-  ///  provider's reviewed register). Never free text.
+  ///  provider's reviewed register), "map:<file>" (a gridded map, by the file
+  ///  name its source publishes, read at the site as the source prescribes),
+  ///  "series:<id>" (a measured series at the site, by the source's id). Never
+  ///  free text.
   String? get SOURCE_FIELD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
   String? get sourceField => SOURCE_FIELD;
   ///  When the record was read, RFC 3339 UTC
@@ -1102,7 +1109,7 @@ class SIT {
   List<SITReference>? get externalReferences => EXTERNAL_REFERENCES;
   ///  Operators, owners and regulators
   List<SITParty>? get PARTIES => const fb.ListReader<SITParty>(SITParty.reader).vTableGetNullable(_bc, _bcOffset, 70);
-  ///  Stated quantities (capacity, power, units, elevation)
+  ///  Stated quantities (capacity, power, units, elevation, rain climate)
   List<SITQuantity>? get QUANTITIES => const fb.ListReader<SITQuantity>(SITQuantity.reader).vTableGetNullable(_bc, _bcOffset, 72);
   ///  The record's provider and producer, and the terms of the content the
   ///  record reproduces (each citation carries its own source's terms)

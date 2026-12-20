@@ -82,17 +82,21 @@ try {
     model[code] = parseIdl(schemaRoot, code); modelWas[code] = parseIdl(priorRoot, code);
     assert.equal(model[code].root, code, `${code}: root type`);
     assert.match(fs.readFileSync(now(code), 'utf8'), new RegExp(`^file_identifier "\\$${code}";$`, 'm'), `${code}: file identifier`);
+    // The standard's own types; the standards it includes are checked by their own E2Es.
+    const ownText = fs.readFileSync(now(code), 'utf8').replace(/\/\/[^\n]*/g, '');
+    const own = new Set([...ownText.matchAll(/^\s*(?:table|enum)\s+(\w+)/gm)].map((m) => m[1]));
     for (const [name, t] of modelWas[code].tables) {
+      if (!own.has(name)) continue;
       const extra = APPENDED[name];
       if (!extra) { assert.deepEqual(model[code].tables.get(name), t, `${code}: table ${name} as released`); kept += 1; continue; }
       const w = declared(was(code), name), n = declared(now(code), name);
       assert.deepEqual(n.slice(0, w.length), w, `${name}: every 1.360.0 slot unchanged, in place`);
       assert.deepEqual(n.slice(w.length), extra, `${name}: exactly ${extra.join(', ')} appended, last`);
     }
-    const added = [...model[code].tables.keys()].filter((n) => !modelWas[code].tables.has(n));
+    const added = [...model[code].tables.keys()].filter((n) => own.has(n) && !modelWas[code].tables.has(n));
     assert.deepEqual(added, NEW_TABLES[code], `${code}: new tables`);
-    for (const [name, e] of modelWas[code].enums) { assert.deepEqual(model[code].enums.get(name), e, `${code}: enum ${name} as released`); kept += 1; }
-    for (const name of [...model[code].enums.keys()].filter((n) => !modelWas[code].enums.has(n))) {
+    for (const [name, e] of modelWas[code].enums) if (own.has(name)) { assert.deepEqual(model[code].enums.get(name), e, `${code}: enum ${name} as released`); kept += 1; }
+    for (const name of [...model[code].enums.keys()].filter((n) => own.has(n) && !modelWas[code].enums.has(n))) {
       assert.deepEqual(model[code].enums.get(name).members.map((m) => `${m.name}=${m.value}`), NEW_ENUMS[name], `${code}: new enum ${name}, exactly these values`);
     }
     for (const [table, t] of model[code].tables) {
@@ -146,10 +150,18 @@ try {
     }
     return back;
   };
+  // Every table and field populated. GJNGeometry nests itself (GEOMETRIES), so it is built one level deep by hand.
   const populated = {};
   for (const code of ['PLN', 'CTE']) {
+    const cut = { ...model[code], tables: new Map(model[code].tables) };
+    if (cut.tables.has('GJNGeometry')) {
+      const g = cut.tables.get('GJNGeometry');
+      cut.tables.set('GJNGeometry', { ...g, fields: g.fields.filter((f) => f.name !== 'GEOMETRIES') });
+    }
     const visited = new Set();
-    populated[code] = populate(model[code], lib[code], code, visited, { n: 1 });
+    const seed = { n: 1 };
+    populated[code] = populate(cut, lib[code], code, visited, seed);
+    if (code === 'PLN') for (const task of populated[code].TASKS) task.AREA.GEOMETRIES = [populate(cut, lib.PLN, 'GJNGeometry', visited, seed)];
     assert.deepEqual([...visited].sort(), closure(model[code], code).sort(), `${code}: every table and field populated`);
   }
 
@@ -203,8 +215,8 @@ try {
   // Controls: a copy that drops a field is caught.
   const cppDropped = wire('PLN', [['plan', plan]], { cppDrop: '  if (s->CHANGES()) x.add_CHANGES(v_CHANGES);' });
   assert.ok(cppDropped.plan.cpp.VARIANTS.every((v) => v.CHANGES.length === 0) && cppDropped.plan.first.VARIANTS[0].CHANGES.length === 3, 'a C++ copy without CHANGES is caught');
-  const goDropped = wire('PLN', [['plan', plan]], { goDrop: '  if v_DECISION_POINTS != 0 { PLNAddDECISION_POINTS(b, v_DECISION_POINTS) }' });
-  assert.ok(goDropped.plan.go.DECISION_POINTS.length === 0 && goDropped.plan.go.VARIANTS[0].DECISION_POINTS.length === 1, 'a Go copy without PLN.DECISION_POINTS is caught');
+  const goDropped = wire('PLN', [['plan', plan]], { goDrop: '  PLNVariantChangeAddKIND(b, s.KIND())' });
+  assert.ok(goDropped.plan.go.VARIANTS[0].CHANGES.every((c) => c.KIND === K.UNSPECIFIED) && goDropped.plan.first.VARIANTS[0].CHANGES[0].KIND === K.ADD_ENTITY, 'a Go copy without a change\'s KIND is caught');
   const cteCppDropped = wire('CTE', [['irr', cteIrr]], { cppDrop: '  x.add_DESIRED_EFFECT_REVERSIBILITY(s->DESIRED_EFFECT_REVERSIBILITY());' });
   assert.equal(cteCppDropped.irr.cpp.DESIRED_EFFECT_REVERSIBILITY, R.UNSPECIFIED, 'a C++ copy without DESIRED_EFFECT_REVERSIBILITY reads not stated, and is caught');
   const cteGoDropped = wire('CTE', [['rev', cteRev]], { goDrop: '  CTEAddDESIRED_EFFECT_REVERSIBILITY(b, s.DESIRED_EFFECT_REVERSIBILITY())' });
@@ -288,7 +300,7 @@ try {
   }
   console.log(`PASS: $PLN and $CTE appended to only (PLNVariant.CHANGES, PLN.DECISION_POINTS, CTE.DESIRED_EFFECT_REVERSIBILITY last; PLNVariantChange, plnChangeKind and `
     + `cteEffectReversibility new; ${kept} released tables and enums as in 1.360.0); a plan with two courses of action and their change lists, a 1.360.0-shaped plan, `
-    + `three candidate entries and populated records are byte-equal JS -> C++ -> Go -> JS; dropped CHANGES (C++), PLN.DECISION_POINTS (Go) and DESIRED_EFFECT_REVERSIBILITY `
+    + `three candidate entries and populated records are byte-equal JS -> C++ -> Go -> JS; dropped CHANGES (C++), a change's KIND (Go) and DESIRED_EFFECT_REVERSIBILITY `
     + `(C++, Go) caught; ${sets} course-of-action sets read back as written; a bare variant refused; ${keys} JSON keys are IDL names and JSON -> binary round-trips; `
     + `1.360.0 bindings read ${oldKeys} fields unchanged; fbjson defines every appended field`);
 } catch (error) {

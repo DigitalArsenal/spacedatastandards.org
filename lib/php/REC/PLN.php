@@ -172,22 +172,42 @@ class PLN extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+    /**
+     * @returnVectorOffset
+     */
+    public function getDECISION_POINTS($j)
+    {
+        $o = $this->__offset(28);
+        $obj = new PLNDecisionPoint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getDECISION_POINTSLength()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLN
      */
-    public static function createPLN(FlatBufferBuilder $builder, $ID, $NAME, $NOTIONAL, $OBJECTIVE, $START_TIME, $STOP_TIME, $SCENARIO_ID, $SCENARIO_CID, $PHASES, $TASKS, $VARIANTS, $DEGRADATIONS)
+    public static function createPLN(FlatBufferBuilder $builder, $ID, $NAME, $NOTIONAL, $OBJECTIVE, $START_TIME, $STOP_TIME, $SCENARIO_ID, $SCENARIO_CID, $PHASES, $TASKS, $VARIANTS, $DEGRADATIONS, $DECISION_POINTS)
     {
-        $builder->startObject(12);
+        $builder->startObject(13);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addNOTIONAL($builder, $NOTIONAL);
@@ -200,6 +220,7 @@ class PLN extends Table
         self::addTASKS($builder, $TASKS);
         self::addVARIANTS($builder, $VARIANTS);
         self::addDEGRADATIONS($builder, $DEGRADATIONS);
+        self::addDECISION_POINTS($builder, $DECISION_POINTS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -417,6 +438,40 @@ class PLN extends Table
      * @return void
      */
     public static function startDEGRADATIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDECISION_POINTS(FlatBufferBuilder $builder, $DECISION_POINTS)
+    {
+        $builder->addOffsetX(12, $DECISION_POINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createDECISION_POINTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startDECISION_POINTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

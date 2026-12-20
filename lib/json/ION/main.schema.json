@@ -9,6 +9,10 @@
       "type" : "string",
       "enum": ["IONOSONDE", "GPS_TEC", "BEACON", "ISR", "ALTIMETER", "RADIO_OCCULTATION", "MODEL"]
     },
+    "ionoSignalSystem" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "BEACON", "SATCOM"]
+    },
     "ionoDataPoint" : {
       "type" : "object",
       "description" : "Ionospheric Observation Data Point",
@@ -166,6 +170,38 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "S4_FREQUENCY_HZ" : {
+                "type" : "number",
+                "description" : "Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).\nNaN: not stated, never zero."
+              },
+        "RAY_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of\nSTART_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's\nother rays are other records. NaN: not stated."
+              },
+        "RAY_AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated."
+              },
+        "IPP_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic\nlatitude, degrees. NaN: not stated."
+              },
+        "IPP_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Its geodetic longitude, degrees east. NaN: not stated."
+              },
+        "IPP_HEIGHT_KM" : {
+                "type" : "number",
+                "description" : "Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated."
+              },
+        "SIGNAL_SYSTEM" : {
+                "$ref" : "#/definitions/ionoSignalSystem",
+                "description" : "Which system sent the signal"
+              },
+        "SIGNAL_CODE" : {
+                "type" : "string",
+                "description" : "The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM\n(\"S1C\" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal."
               }
       },
       "additionalProperties" : false

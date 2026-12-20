@@ -41,6 +41,14 @@ class rflConstraint
     /// The producer states a binding condition this enum cannot express. The
     /// verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
     const OTHER = 27;
+    /// Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+    /// the term as ionospheric uses this value; SCINTILLATION stays the
+    /// tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+    const IONOSPHERIC_SCINTILLATION = 28;
+    /// Ionospheric absorption: D-region absorption during a solar X-ray flare
+    /// (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+    /// from solar protons (NOAA S scale).
+    const IONOSPHERIC_ABSORPTION = 29;
 
     private static $names = array(
         rflConstraint::UNSPECIFIED=>"UNSPECIFIED",
@@ -71,6 +79,8 @@ class rflConstraint
         rflConstraint::CHANNEL_CAPACITY_LIMIT=>"CHANNEL_CAPACITY_LIMIT",
         rflConstraint::EMITTER_UNAVAILABLE=>"EMITTER_UNAVAILABLE",
         rflConstraint::OTHER=>"OTHER",
+        rflConstraint::IONOSPHERIC_SCINTILLATION=>"IONOSPHERIC_SCINTILLATION",
+        rflConstraint::IONOSPHERIC_ABSORPTION=>"IONOSPHERIC_ABSORPTION",
     );
 
     public static function Name($e)

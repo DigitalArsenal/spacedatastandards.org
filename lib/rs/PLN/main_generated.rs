@@ -379,6 +379,134 @@ impl<'a> ::flatbuffers::Verifiable for plnDegradationKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for plnDegradationKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLN_CHANGE_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLN_CHANGE_KIND: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLN_CHANGE_KIND: [plnChangeKind; 7] = [
+    plnChangeKind::UNSPECIFIED,
+    plnChangeKind::ADD_ENTITY,
+    plnChangeKind::REMOVE_ENTITY,
+    plnChangeKind::ADD_SITE,
+    plnChangeKind::REMOVE_SITE,
+    plnChangeKind::ADD_LINK,
+    plnChangeKind::REMOVE_LINK,
+];
+
+/// What one change of a course of action does. Append new values only; never reorder or reuse a
+/// value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct plnChangeKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl plnChangeKind {
+    /// Not stated. A reader refuses a change whose KIND is UNSPECIFIED.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// An object is added to the task's set: a catalog object by NORAD_CAT_ID, otherwise the entity
+    /// TARGET_ID described by the record RECORD_STANDARD / RECORD_CID (such as "OMM" for a planned
+    /// satellite).
+    pub const ADD_ENTITY: Self = Self(1);
+    /// An object is taken out of the task's set: NORAD_CAT_ID for a catalog object, otherwise
+    /// TARGET_ID.
+    pub const REMOVE_ENTITY: Self = Self(2);
+    /// A ground site is added: TARGET_ID is its $SIT ID, RECORD_STANDARD "SIT" and RECORD_CID its
+    /// revision.
+    pub const ADD_SITE: Self = Self(3);
+    /// A ground site is taken out: TARGET_ID is its $SIT ID.
+    pub const REMOVE_SITE: Self = Self(4);
+    /// A link is added: TARGET_ID is its ID, described by the record RECORD_STANDARD / RECORD_CID.
+    pub const ADD_LINK: Self = Self(5);
+    /// A link is taken out: TARGET_ID is the link's ID in the scenario.
+    pub const REMOVE_LINK: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ADD_ENTITY,
+        Self::REMOVE_ENTITY,
+        Self::ADD_SITE,
+        Self::REMOVE_SITE,
+        Self::ADD_LINK,
+        Self::REMOVE_LINK,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ADD_ENTITY => Some("ADD_ENTITY"),
+            Self::REMOVE_ENTITY => Some("REMOVE_ENTITY"),
+            Self::ADD_SITE => Some("ADD_SITE"),
+            Self::REMOVE_SITE => Some("REMOVE_SITE"),
+            Self::ADD_LINK => Some("ADD_LINK"),
+            Self::REMOVE_LINK => Some("REMOVE_LINK"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for plnChangeKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for plnChangeKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for plnChangeKind {
+    type Output = plnChangeKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for plnChangeKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for plnChangeKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for plnChangeKind {}
+
 pub enum PLNCapabilityLevelOffset {}
 
 /// The minimum essential level of one capability in one phase.
@@ -1624,9 +1752,324 @@ impl PLNDecisionPointT {
     }
 }
 
+pub enum PLNVariantChangeOffset {}
+
+/// One change a course of action makes to the scenario it is measured in.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PLNVariantChange<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PLNVariantChange<'a> {
+    type Inner = PLNVariantChange<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PLNVariantChange<'a> {
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TASK_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TARGET_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RECORD_STANDARD: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RECORD_CID: ::flatbuffers::VOffsetT = 14;
+    pub const VT_NOTE: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PLNVariantChange { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PLNVariantChangeArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PLNVariantChange<'bldr>> {
+        let mut builder = PLNVariantChangeBuilder::new(_fbb);
+        if let Some(x) = args.NOTE { builder.add_NOTE(x); }
+        if let Some(x) = args.RECORD_CID { builder.add_RECORD_CID(x); }
+        if let Some(x) = args.RECORD_STANDARD { builder.add_RECORD_STANDARD(x); }
+        builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        if let Some(x) = args.TARGET_ID { builder.add_TARGET_ID(x); }
+        if let Some(x) = args.TASK_ID { builder.add_TASK_ID(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PLNVariantChangeT {
+        let KIND = self.KIND();
+        let TASK_ID = self.TASK_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ID = self.TARGET_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NORAD_CAT_ID = self.NORAD_CAT_ID();
+        let RECORD_STANDARD = self.RECORD_STANDARD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RECORD_CID = self.RECORD_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NOTE = self.NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        PLNVariantChangeT {
+            KIND,
+            TASK_ID,
+            TARGET_ID,
+            NORAD_CAT_ID,
+            RECORD_STANDARD,
+            RECORD_CID,
+            NOTE,
+        }
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> plnChangeKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<plnChangeKind>(PLNVariantChange::VT_KIND, Some(plnChangeKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// PLNTask.ID of the task whose set an entity change applies to. Empty: every task of the plan.
+    #[inline]
+    pub fn TASK_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNVariantChange::VT_TASK_ID, None)}
+    }
+
+    /// The entity, $SIT site or link added or taken out.
+    #[inline]
+    pub fn TARGET_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNVariantChange::VT_TARGET_ID, None)}
+    }
+
+    /// The catalog object added or taken out. 0: none.
+    #[inline]
+    pub fn NORAD_CAT_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PLNVariantChange::VT_NORAD_CAT_ID, Some(0)).unwrap()}
+    }
+
+    /// The record that describes what is added: its three-letter SDS code without the dollar sign,
+    /// such as "OMM" or "SIT", and its CID.
+    #[inline]
+    pub fn RECORD_STANDARD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNVariantChange::VT_RECORD_STANDARD, None)}
+    }
+
+    #[inline]
+    pub fn RECORD_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNVariantChange::VT_RECORD_CID, None)}
+    }
+
+    /// The change as the planner words it.
+    #[inline]
+    pub fn NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNVariantChange::VT_NOTE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PLNVariantChange<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<plnChangeKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TASK_ID", Self::VT_TASK_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ID", Self::VT_TARGET_ID, false)?
+            .visit_field::<u32>("NORAD_CAT_ID", Self::VT_NORAD_CAT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_STANDARD", Self::VT_RECORD_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_CID", Self::VT_RECORD_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTE", Self::VT_NOTE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PLNVariantChangeArgs<'a> {
+    pub KIND: plnChangeKind,
+    pub TASK_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NORAD_CAT_ID: u32,
+    pub RECORD_STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECORD_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for PLNVariantChangeArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PLNVariantChangeArgs {
+            KIND: plnChangeKind::UNSPECIFIED,
+            TASK_ID: None,
+            TARGET_ID: None,
+            NORAD_CAT_ID: 0,
+            RECORD_STANDARD: None,
+            RECORD_CID: None,
+            NOTE: None,
+        }
+    }
+}
+
+pub struct PLNVariantChangeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNVariantChangeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: plnChangeKind) {
+        self.fbb_.push_slot::<plnChangeKind>(PLNVariantChange::VT_KIND, KIND, plnChangeKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_TASK_ID(&mut self, TASK_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariantChange::VT_TASK_ID, TASK_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ID(&mut self, TARGET_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariantChange::VT_TARGET_ID, TARGET_ID);
+    }
+
+    #[inline]
+    pub fn add_NORAD_CAT_ID(&mut self, NORAD_CAT_ID: u32) {
+        self.fbb_.push_slot::<u32>(PLNVariantChange::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_RECORD_STANDARD(&mut self, RECORD_STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariantChange::VT_RECORD_STANDARD, RECORD_STANDARD);
+    }
+
+    #[inline]
+    pub fn add_RECORD_CID(&mut self, RECORD_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariantChange::VT_RECORD_CID, RECORD_CID);
+    }
+
+    #[inline]
+    pub fn add_NOTE(&mut self, NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariantChange::VT_NOTE, NOTE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNVariantChangeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PLNVariantChangeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PLNVariantChange<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PLNVariantChange<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PLNVariantChange");
+        ds.field("KIND", &self.KIND());
+        ds.field("TASK_ID", &self.TASK_ID());
+        ds.field("TARGET_ID", &self.TARGET_ID());
+        ds.field("NORAD_CAT_ID", &self.NORAD_CAT_ID());
+        ds.field("RECORD_STANDARD", &self.RECORD_STANDARD());
+        ds.field("RECORD_CID", &self.RECORD_CID());
+        ds.field("NOTE", &self.NOTE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PLNVariantChangeT {
+    pub KIND: plnChangeKind,
+    pub TASK_ID: Option<alloc::string::String>,
+    pub TARGET_ID: Option<alloc::string::String>,
+    pub NORAD_CAT_ID: u32,
+    pub RECORD_STANDARD: Option<alloc::string::String>,
+    pub RECORD_CID: Option<alloc::string::String>,
+    pub NOTE: Option<alloc::string::String>,
+}
+
+impl Default for PLNVariantChangeT {
+    fn default() -> Self {
+        Self {
+            KIND: plnChangeKind::UNSPECIFIED,
+            TASK_ID: None,
+            TARGET_ID: None,
+            NORAD_CAT_ID: 0,
+            RECORD_STANDARD: None,
+            RECORD_CID: None,
+            NOTE: None,
+        }
+    }
+}
+
+impl PLNVariantChangeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PLNVariantChange<'b>> {
+        let KIND = self.KIND;
+        let TASK_ID = self.TASK_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ID = self.TARGET_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NORAD_CAT_ID = self.NORAD_CAT_ID;
+        let RECORD_STANDARD = self.RECORD_STANDARD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RECORD_CID = self.RECORD_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NOTE = self.NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        PLNVariantChange::create(_fbb, &PLNVariantChangeArgs{
+            KIND,
+            TASK_ID,
+            TARGET_ID,
+            NORAD_CAT_ID,
+            RECORD_STANDARD,
+            RECORD_CID,
+            NOTE,
+        })
+    }
+}
+
 pub enum PLNVariantOffset {}
 
-/// A course of action: a branch of the plan's scenario.
+/// A course of action other than the plan's own. The plan's own course of action is the plan
+/// itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+/// states a branch scenario, a change list, or both; a reader refuses a variant with neither.
 #[derive(Copy, Clone, PartialEq)]
 pub struct PLNVariant<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -1647,6 +2090,7 @@ impl<'a> PLNVariant<'a> {
     pub const VT_SCENARIO_ID: ::flatbuffers::VOffsetT = 8;
     pub const VT_SCENARIO_CID: ::flatbuffers::VOffsetT = 10;
     pub const VT_DECISION_POINTS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CHANGES: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1659,6 +2103,7 @@ impl<'a> PLNVariant<'a> {
         args: &'args PLNVariantArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLNVariant<'bldr>> {
         let mut builder = PLNVariantBuilder::new(_fbb);
+        if let Some(x) = args.CHANGES { builder.add_CHANGES(x); }
         if let Some(x) = args.DECISION_POINTS { builder.add_DECISION_POINTS(x); }
         if let Some(x) = args.SCENARIO_CID { builder.add_SCENARIO_CID(x); }
         if let Some(x) = args.SCENARIO_ID { builder.add_SCENARIO_ID(x); }
@@ -1684,12 +2129,16 @@ impl<'a> PLNVariant<'a> {
         let DECISION_POINTS = self.DECISION_POINTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let CHANGES = self.CHANGES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PLNVariantT {
             ID,
             NAME,
             SCENARIO_ID,
             SCENARIO_CID,
             DECISION_POINTS,
+            CHANGES,
         }
     }
 
@@ -1735,6 +2184,17 @@ impl<'a> PLNVariant<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint>>>>(PLNVariant::VT_DECISION_POINTS, None)}
     }
+
+    /// The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+    /// otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+    /// branch $SCN.
+    #[inline]
+    pub fn CHANGES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNVariantChange<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNVariantChange>>>>(PLNVariant::VT_CHANGES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLNVariant<'_> {
@@ -1748,6 +2208,7 @@ impl ::flatbuffers::Verifiable for PLNVariant<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCENARIO_ID", Self::VT_SCENARIO_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCENARIO_CID", Self::VT_SCENARIO_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint>>>>("DECISION_POINTS", Self::VT_DECISION_POINTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNVariantChange>>>>("CHANGES", Self::VT_CHANGES, false)?
             .finish();
         Ok(())
     }
@@ -1759,6 +2220,7 @@ pub struct PLNVariantArgs<'a> {
     pub SCENARIO_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SCENARIO_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DECISION_POINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint<'a>>>>>,
+    pub CHANGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNVariantChange<'a>>>>>,
 }
 
 impl<'a> Default for PLNVariantArgs<'a> {
@@ -1770,6 +2232,7 @@ impl<'a> Default for PLNVariantArgs<'a> {
             SCENARIO_ID: None,
             SCENARIO_CID: None,
             DECISION_POINTS: None,
+            CHANGES: None,
         }
     }
 }
@@ -1806,6 +2269,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNVariantBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_CHANGES(&mut self, CHANGES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PLNVariantChange<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLNVariant::VT_CHANGES, CHANGES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNVariantBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLNVariantBuilder {
@@ -1830,6 +2298,7 @@ impl ::core::fmt::Debug for PLNVariant<'_> {
         ds.field("SCENARIO_ID", &self.SCENARIO_ID());
         ds.field("SCENARIO_CID", &self.SCENARIO_CID());
         ds.field("DECISION_POINTS", &self.DECISION_POINTS());
+        ds.field("CHANGES", &self.CHANGES());
         ds.finish()
     }
 }
@@ -1842,6 +2311,7 @@ pub struct PLNVariantT {
     pub SCENARIO_ID: Option<alloc::string::String>,
     pub SCENARIO_CID: Option<alloc::string::String>,
     pub DECISION_POINTS: Option<alloc::vec::Vec<PLNDecisionPointT>>,
+    pub CHANGES: Option<alloc::vec::Vec<PLNVariantChangeT>>,
 }
 
 impl Default for PLNVariantT {
@@ -1852,6 +2322,7 @@ impl Default for PLNVariantT {
             SCENARIO_ID: None,
             SCENARIO_CID: None,
             DECISION_POINTS: None,
+            CHANGES: None,
         }
     }
 }
@@ -1877,12 +2348,16 @@ impl PLNVariantT {
         let DECISION_POINTS = self.DECISION_POINTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let CHANGES = self.CHANGES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PLNVariant::create(_fbb, &PLNVariantArgs{
             ID,
             NAME,
             SCENARIO_ID,
             SCENARIO_CID,
             DECISION_POINTS,
+            CHANGES,
         })
     }
 }
@@ -2234,6 +2709,7 @@ impl<'a> PLN<'a> {
     pub const VT_TASKS: ::flatbuffers::VOffsetT = 22;
     pub const VT_VARIANTS: ::flatbuffers::VOffsetT = 24;
     pub const VT_DEGRADATIONS: ::flatbuffers::VOffsetT = 26;
+    pub const VT_DECISION_POINTS: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2246,6 +2722,7 @@ impl<'a> PLN<'a> {
         args: &'args PLNArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLN<'bldr>> {
         let mut builder = PLNBuilder::new(_fbb);
+        if let Some(x) = args.DECISION_POINTS { builder.add_DECISION_POINTS(x); }
         if let Some(x) = args.DEGRADATIONS { builder.add_DEGRADATIONS(x); }
         if let Some(x) = args.VARIANTS { builder.add_VARIANTS(x); }
         if let Some(x) = args.TASKS { builder.add_TASKS(x); }
@@ -2297,6 +2774,9 @@ impl<'a> PLN<'a> {
         let DEGRADATIONS = self.DEGRADATIONS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let DECISION_POINTS = self.DECISION_POINTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PLNT {
             ID,
             NAME,
@@ -2310,6 +2790,7 @@ impl<'a> PLN<'a> {
             TASKS,
             VARIANTS,
             DEGRADATIONS,
+            DECISION_POINTS,
         }
     }
 
@@ -2412,6 +2893,15 @@ impl<'a> PLN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDegradation>>>>(PLN::VT_DEGRADATIONS, None)}
     }
+
+    /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+    #[inline]
+    pub fn DECISION_POINTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint>>>>(PLN::VT_DECISION_POINTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLN<'_> {
@@ -2432,6 +2922,7 @@ impl ::flatbuffers::Verifiable for PLN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNTask>>>>("TASKS", Self::VT_TASKS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNVariant>>>>("VARIANTS", Self::VT_VARIANTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNDegradation>>>>("DEGRADATIONS", Self::VT_DEGRADATIONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint>>>>("DECISION_POINTS", Self::VT_DECISION_POINTS, false)?
             .finish();
         Ok(())
     }
@@ -2450,6 +2941,7 @@ pub struct PLNArgs<'a> {
     pub TASKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNTask<'a>>>>>,
     pub VARIANTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNVariant<'a>>>>>,
     pub DEGRADATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDegradation<'a>>>>>,
+    pub DECISION_POINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLNDecisionPoint<'a>>>>>,
 }
 
 impl<'a> Default for PLNArgs<'a> {
@@ -2468,6 +2960,7 @@ impl<'a> Default for PLNArgs<'a> {
             TASKS: None,
             VARIANTS: None,
             DEGRADATIONS: None,
+            DECISION_POINTS: None,
         }
     }
 }
@@ -2539,6 +3032,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DECISION_POINTS(&mut self, DECISION_POINTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PLNDecisionPoint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLN::VT_DECISION_POINTS, DECISION_POINTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLNBuilder {
@@ -2570,6 +3068,7 @@ impl ::core::fmt::Debug for PLN<'_> {
         ds.field("TASKS", &self.TASKS());
         ds.field("VARIANTS", &self.VARIANTS());
         ds.field("DEGRADATIONS", &self.DEGRADATIONS());
+        ds.field("DECISION_POINTS", &self.DECISION_POINTS());
         ds.finish()
     }
 }
@@ -2589,6 +3088,7 @@ pub struct PLNT {
     pub TASKS: Option<alloc::vec::Vec<PLNTaskT>>,
     pub VARIANTS: Option<alloc::vec::Vec<PLNVariantT>>,
     pub DEGRADATIONS: Option<alloc::vec::Vec<PLNDegradationT>>,
+    pub DECISION_POINTS: Option<alloc::vec::Vec<PLNDecisionPointT>>,
 }
 
 impl Default for PLNT {
@@ -2606,6 +3106,7 @@ impl Default for PLNT {
             TASKS: None,
             VARIANTS: None,
             DEGRADATIONS: None,
+            DECISION_POINTS: None,
         }
     }
 }
@@ -2650,6 +3151,9 @@ impl PLNT {
         let DEGRADATIONS = self.DEGRADATIONS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let DECISION_POINTS = self.DECISION_POINTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PLN::create(_fbb, &PLNArgs{
             ID,
             NAME,
@@ -2663,6 +3167,7 @@ impl PLNT {
             TASKS,
             VARIANTS,
             DEGRADATIONS,
+            DECISION_POINTS,
         })
     }
 }

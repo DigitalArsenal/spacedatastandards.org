@@ -41,7 +41,10 @@ public final class CVG extends com.google.flatbuffers.Table {
   public ByteBuffer NAMEAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   /**
-   * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+   * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+   * "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+   * spaced on a local east-north plane, each cell's centre stated in
+   * CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
    */
   public String GRID_SCHEME() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer GRID_SCHEMEAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
@@ -51,7 +54,8 @@ public final class CVG extends com.google.flatbuffers.Table {
    */
   public int GRID_RESOLUTION() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   /**
-   * Grid cell indexes (H3 cell ids); all metric arrays align to this order
+   * Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+   * Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
    */
   public long CELL_INDEXES(int j) { int o = __offset(12); return o != 0 ? bb.getLong(__vector(o) + j * 8) : 0; }
   public int CELL_INDEXESLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
@@ -172,6 +176,104 @@ public final class CVG extends com.google.flatbuffers.Table {
   public ByteVector signatureVector(ByteVector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
   public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+   * vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+   * UNSPECIFIED: the record carries no metric field.
+   */
+  public byte METRIC() { int o = __offset(44); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+   * A metric field without a unit MUST be refused.
+   */
+  public String METRIC_UNITS() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer METRIC_UNITSAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer METRIC_UNITSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * The metric at each cell, in the grid's cell order. NaN: not evaluated
+   * at that cell, never zero; 0 dB is a real value.
+   */
+  public double METRIC_VALUES(int j) { int o = __offset(48); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int METRIC_VALUESLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector metricValuesVector() { return metricValuesVector(new DoubleVector()); }
+  public DoubleVector metricValuesVector(DoubleVector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer METRIC_VALUESAsByteBuffer() { return __vector_as_bytebuffer(48, 8); }
+  public ByteBuffer METRIC_VALUESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 8); }
+  /**
+   * Columns of an ENU_RASTER: column x runs east from the west edge.
+   * 0 for an indexed scheme.
+   */
+  public long GRID_WIDTH() { int o = __offset(50); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+   * at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+   */
+  public long GRID_HEIGHT() { int o = __offset(52); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+   * the grid's cell order.
+   */
+  public double CELL_LONGITUDE_DEG(int j) { int o = __offset(54); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int CELL_LONGITUDE_DEGLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector cellLongitudeDegVector() { return cellLongitudeDegVector(new DoubleVector()); }
+  public DoubleVector cellLongitudeDegVector(DoubleVector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CELL_LONGITUDE_DEGAsByteBuffer() { return __vector_as_bytebuffer(54, 8); }
+  public ByteBuffer CELL_LONGITUDE_DEGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 8); }
+  /**
+   * Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+   * length as CELL_LONGITUDE_DEG.
+   */
+  public double CELL_LATITUDE_DEG(int j) { int o = __offset(56); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int CELL_LATITUDE_DEGLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector cellLatitudeDegVector() { return cellLatitudeDegVector(new DoubleVector()); }
+  public DoubleVector cellLatitudeDegVector(DoubleVector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CELL_LATITUDE_DEGAsByteBuffer() { return __vector_as_bytebuffer(56, 8); }
+  public ByteBuffer CELL_LATITUDE_DEGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 8); }
+  /**
+   * Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+   * (with TERRAIN, a receiving antenna's height above the ground). Absent
+   * when the samples lie on the reference surface.
+   */
+  public double CELL_ALTITUDE_M(int j) { int o = __offset(58); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int CELL_ALTITUDE_MLength() { int o = __offset(58); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector cellAltitudeMVector() { return cellAltitudeMVector(new DoubleVector()); }
+  public DoubleVector cellAltitudeMVector(DoubleVector obj) { int o = __offset(58); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CELL_ALTITUDE_MAsByteBuffer() { return __vector_as_bytebuffer(58, 8); }
+  public ByteBuffer CELL_ALTITUDE_MInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 8); }
+  /**
+   * The surface the cell altitudes are referenced to, as `$CVP` states it.
+   */
+  public byte ALTITUDE_REFERENCE() { int o = __offset(60); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * The constant altitude, metres, when ALTITUDE_REFERENCE is
+   * FIXED_ALTITUDE. NaN: not stated.
+   */
+  public double FIXED_ALTITUDE_M() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Emitters behind the field, each with its role (for J/S: the jammer
+   * INTERFERER, the wanted signal WANTED).
+   */
+  public CVPEmitterRef CONTRIBUTING_EMITTERS(int j) { return CONTRIBUTING_EMITTERS(new CVPEmitterRef(), j); }
+  public CVPEmitterRef CONTRIBUTING_EMITTERS(CVPEmitterRef obj, int j) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CONTRIBUTING_EMITTERSLength() { int o = __offset(64); return o != 0 ? __vector_len(o) : 0; }
+  public CVPEmitterRef.Vector contributingEmittersVector() { return contributingEmittersVector(new CVPEmitterRef.Vector()); }
+  public CVPEmitterRef.Vector contributingEmittersVector(CVPEmitterRef.Vector obj) { int o = __offset(64); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Receivers the field is evaluated for (for J/S: the victim receiver).
+   */
+  public CVPReceiverRef RECEIVERS(int j) { return RECEIVERS(new CVPReceiverRef(), j); }
+  public CVPReceiverRef RECEIVERS(CVPReceiverRef obj, int j) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int RECEIVERSLength() { int o = __offset(66); return o != 0 ? __vector_len(o) : 0; }
+  public CVPReceiverRef.Vector receiversVector() { return receiversVector(new CVPReceiverRef.Vector()); }
+  public CVPReceiverRef.Vector receiversVector(CVPReceiverRef.Vector obj) { int o = __offset(66); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * How the field was computed: method, module, terrain dataset, and each
+   * model with its parameters and units (for J/S, the wanted signal's
+   * received power in dBW is a RECEIVED_POWER model binding naming its
+   * source). A metric field without PROVENANCE MUST be refused.
+   */
+  public CVPProvenance PROVENANCE() { return PROVENANCE(new CVPProvenance()); }
+  public CVPProvenance PROVENANCE(CVPProvenance obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createCVG(FlatBufferBuilder builder,
       int COVERAGE_IDOffset,
@@ -193,12 +295,36 @@ public final class CVG extends com.google.flatbuffers.Table {
       int GAP_MAX_SOffset,
       int COVERAGE_FRACTIONOffset,
       long COMPUTED_AT,
-      int SIGNATUREOffset) {
-    builder.startTable(20);
+      int SIGNATUREOffset,
+      byte METRIC,
+      int METRIC_UNITSOffset,
+      int METRIC_VALUESOffset,
+      long GRID_WIDTH,
+      long GRID_HEIGHT,
+      int CELL_LONGITUDE_DEGOffset,
+      int CELL_LATITUDE_DEGOffset,
+      int CELL_ALTITUDE_MOffset,
+      byte ALTITUDE_REFERENCE,
+      double FIXED_ALTITUDE_M,
+      int CONTRIBUTING_EMITTERSOffset,
+      int RECEIVERSOffset,
+      int PROVENANCEOffset) {
+    builder.startTable(33);
+    CVG.addFixedAltitudeM(builder, FIXED_ALTITUDE_M);
     CVG.addComputedAt(builder, COMPUTED_AT);
     CVG.addStepSize(builder, STEP_SIZE);
     CVG.addWindowStop(builder, WINDOW_STOP);
     CVG.addWindowStart(builder, WINDOW_START);
+    CVG.addProvenance(builder, PROVENANCEOffset);
+    CVG.addReceivers(builder, RECEIVERSOffset);
+    CVG.addContributingEmitters(builder, CONTRIBUTING_EMITTERSOffset);
+    CVG.addCellAltitudeM(builder, CELL_ALTITUDE_MOffset);
+    CVG.addCellLatitudeDeg(builder, CELL_LATITUDE_DEGOffset);
+    CVG.addCellLongitudeDeg(builder, CELL_LONGITUDE_DEGOffset);
+    CVG.addGridHeight(builder, GRID_HEIGHT);
+    CVG.addGridWidth(builder, GRID_WIDTH);
+    CVG.addMetricValues(builder, METRIC_VALUESOffset);
+    CVG.addMetricUnits(builder, METRIC_UNITSOffset);
     CVG.addSignature(builder, SIGNATUREOffset);
     CVG.addCoverageFraction(builder, COVERAGE_FRACTIONOffset);
     CVG.addGapMaxS(builder, GAP_MAX_SOffset);
@@ -214,11 +340,13 @@ public final class CVG extends com.google.flatbuffers.Table {
     CVG.addGridScheme(builder, GRID_SCHEMEOffset);
     CVG.addName(builder, NAMEOffset);
     CVG.addCoverageId(builder, COVERAGE_IDOffset);
+    CVG.addAltitudeReference(builder, ALTITUDE_REFERENCE);
+    CVG.addMetric(builder, METRIC);
     CVG.addGridResolution(builder, GRID_RESOLUTION);
     return CVG.endCVG(builder);
   }
 
-  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addCoverageId(FlatBufferBuilder builder, int COVERAGE_IDOffset) { builder.addOffset(0, COVERAGE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addGridScheme(FlatBufferBuilder builder, int GRID_SCHEMEOffset) { builder.addOffset(2, GRID_SCHEMEOffset, 0); }
@@ -264,6 +392,31 @@ public final class CVG extends com.google.flatbuffers.Table {
   public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addMetric(FlatBufferBuilder builder, byte METRIC) { builder.addByte(20, METRIC, 0); }
+  public static void addMetricUnits(FlatBufferBuilder builder, int METRIC_UNITSOffset) { builder.addOffset(21, METRIC_UNITSOffset, 0); }
+  public static void addMetricValues(FlatBufferBuilder builder, int METRIC_VALUESOffset) { builder.addOffset(22, METRIC_VALUESOffset, 0); }
+  public static int createMetricValuesVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startMetricValuesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addGridWidth(FlatBufferBuilder builder, long GRID_WIDTH) { builder.addInt(23, (int) GRID_WIDTH, (int) 0L); }
+  public static void addGridHeight(FlatBufferBuilder builder, long GRID_HEIGHT) { builder.addInt(24, (int) GRID_HEIGHT, (int) 0L); }
+  public static void addCellLongitudeDeg(FlatBufferBuilder builder, int CELL_LONGITUDE_DEGOffset) { builder.addOffset(25, CELL_LONGITUDE_DEGOffset, 0); }
+  public static int createCellLongitudeDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startCellLongitudeDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCellLatitudeDeg(FlatBufferBuilder builder, int CELL_LATITUDE_DEGOffset) { builder.addOffset(26, CELL_LATITUDE_DEGOffset, 0); }
+  public static int createCellLatitudeDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startCellLatitudeDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCellAltitudeM(FlatBufferBuilder builder, int CELL_ALTITUDE_MOffset) { builder.addOffset(27, CELL_ALTITUDE_MOffset, 0); }
+  public static int createCellAltitudeMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startCellAltitudeMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addAltitudeReference(FlatBufferBuilder builder, byte ALTITUDE_REFERENCE) { builder.addByte(28, ALTITUDE_REFERENCE, 0); }
+  public static void addFixedAltitudeM(FlatBufferBuilder builder, double FIXED_ALTITUDE_M) { builder.addDouble(29, FIXED_ALTITUDE_M, Double.NaN); }
+  public static void addContributingEmitters(FlatBufferBuilder builder, int CONTRIBUTING_EMITTERSOffset) { builder.addOffset(30, CONTRIBUTING_EMITTERSOffset, 0); }
+  public static int createContributingEmittersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startContributingEmittersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addReceivers(FlatBufferBuilder builder, int RECEIVERSOffset) { builder.addOffset(31, RECEIVERSOffset, 0); }
+  public static int createReceiversVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startReceiversVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(32, PROVENANCEOffset, 0); }
   public static int endCVG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // COVERAGE_ID

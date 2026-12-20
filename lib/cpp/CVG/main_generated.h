@@ -13,6 +13,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../CVP/main_generated.h"
+
 struct CVG;
 struct CVGBuilder;
 
@@ -39,7 +41,20 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_GAP_MAX_S = 36,
     VT_COVERAGE_FRACTION = 38,
     VT_COMPUTED_AT = 40,
-    VT_SIGNATURE = 42
+    VT_SIGNATURE = 42,
+    VT_METRIC = 44,
+    VT_METRIC_UNITS = 46,
+    VT_METRIC_VALUES = 48,
+    VT_GRID_WIDTH = 50,
+    VT_GRID_HEIGHT = 52,
+    VT_CELL_LONGITUDE_DEG = 54,
+    VT_CELL_LATITUDE_DEG = 56,
+    VT_CELL_ALTITUDE_M = 58,
+    VT_ALTITUDE_REFERENCE = 60,
+    VT_FIXED_ALTITUDE_M = 62,
+    VT_CONTRIBUTING_EMITTERS = 64,
+    VT_RECEIVERS = 66,
+    VT_PROVENANCE = 68
   };
   /// Stable identifier of this coverage computation
   const ::flatbuffers::String *COVERAGE_ID() const {
@@ -49,7 +64,10 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NAME);
   }
-  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+  /// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+  /// spaced on a local east-north plane, each cell's centre stated in
+  /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
   const ::flatbuffers::String *GRID_SCHEME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_GRID_SCHEME);
   }
@@ -57,7 +75,8 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint8_t GRID_RESOLUTION() const {
     return GetField<uint8_t>(VT_GRID_RESOLUTION, 0);
   }
-  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+  /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
   const ::flatbuffers::Vector<uint64_t> *CELL_INDEXES() const {
     return GetPointer<const ::flatbuffers::Vector<uint64_t> *>(VT_CELL_INDEXES);
   }
@@ -123,6 +142,73 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
+  /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+  /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+  /// UNSPECIFIED: the record carries no metric field.
+  rflBudgetTerm METRIC() const {
+    return static_cast<rflBudgetTerm>(GetField<int8_t>(VT_METRIC, 0));
+  }
+  /// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+  /// A metric field without a unit MUST be refused.
+  const ::flatbuffers::String *METRIC_UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_METRIC_UNITS);
+  }
+  /// The metric at each cell, in the grid's cell order. NaN: not evaluated
+  /// at that cell, never zero; 0 dB is a real value.
+  const ::flatbuffers::Vector<double> *METRIC_VALUES() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_METRIC_VALUES);
+  }
+  /// Columns of an ENU_RASTER: column x runs east from the west edge.
+  /// 0 for an indexed scheme.
+  uint32_t GRID_WIDTH() const {
+    return GetField<uint32_t>(VT_GRID_WIDTH, 0);
+  }
+  /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+  /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+  uint32_t GRID_HEIGHT() const {
+    return GetField<uint32_t>(VT_GRID_HEIGHT, 0);
+  }
+  /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+  /// the grid's cell order.
+  const ::flatbuffers::Vector<double> *CELL_LONGITUDE_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_CELL_LONGITUDE_DEG);
+  }
+  /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+  /// length as CELL_LONGITUDE_DEG.
+  const ::flatbuffers::Vector<double> *CELL_LATITUDE_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_CELL_LATITUDE_DEG);
+  }
+  /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+  /// (with TERRAIN, a receiving antenna's height above the ground). Absent
+  /// when the samples lie on the reference surface.
+  const ::flatbuffers::Vector<double> *CELL_ALTITUDE_M() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_CELL_ALTITUDE_M);
+  }
+  /// The surface the cell altitudes are referenced to, as `$CVP` states it.
+  cvpAltitudeReference ALTITUDE_REFERENCE() const {
+    return static_cast<cvpAltitudeReference>(GetField<int8_t>(VT_ALTITUDE_REFERENCE, 0));
+  }
+  /// The constant altitude, metres, when ALTITUDE_REFERENCE is
+  /// FIXED_ALTITUDE. NaN: not stated.
+  double FIXED_ALTITUDE_M() const {
+    return GetField<double>(VT_FIXED_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Emitters behind the field, each with its role (for J/S: the jammer
+  /// INTERFERER, the wanted signal WANTED).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<CVPEmitterRef>> *CONTRIBUTING_EMITTERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CVPEmitterRef>> *>(VT_CONTRIBUTING_EMITTERS);
+  }
+  /// Receivers the field is evaluated for (for J/S: the victim receiver).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<CVPReceiverRef>> *RECEIVERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CVPReceiverRef>> *>(VT_RECEIVERS);
+  }
+  /// How the field was computed: method, module, terrain dataset, and each
+  /// model with its parameters and units (for J/S, the wanted signal's
+  /// received power in dBW is a RECEIVED_POWER model binding naming its
+  /// source). A metric field without PROVENANCE MUST be refused.
+  const CVPProvenance *PROVENANCE() const {
+    return GetPointer<const CVPProvenance *>(VT_PROVENANCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -163,6 +249,29 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint64_t>(verifier, VT_COMPUTED_AT, 8) &&
            VerifyOffset(verifier, VT_SIGNATURE) &&
            verifier.VerifyVector(SIGNATURE()) &&
+           VerifyField<int8_t>(verifier, VT_METRIC, 1) &&
+           VerifyOffset(verifier, VT_METRIC_UNITS) &&
+           verifier.VerifyString(METRIC_UNITS()) &&
+           VerifyOffset(verifier, VT_METRIC_VALUES) &&
+           verifier.VerifyVector(METRIC_VALUES()) &&
+           VerifyField<uint32_t>(verifier, VT_GRID_WIDTH, 4) &&
+           VerifyField<uint32_t>(verifier, VT_GRID_HEIGHT, 4) &&
+           VerifyOffset(verifier, VT_CELL_LONGITUDE_DEG) &&
+           verifier.VerifyVector(CELL_LONGITUDE_DEG()) &&
+           VerifyOffset(verifier, VT_CELL_LATITUDE_DEG) &&
+           verifier.VerifyVector(CELL_LATITUDE_DEG()) &&
+           VerifyOffset(verifier, VT_CELL_ALTITUDE_M) &&
+           verifier.VerifyVector(CELL_ALTITUDE_M()) &&
+           VerifyField<int8_t>(verifier, VT_ALTITUDE_REFERENCE, 1) &&
+           VerifyField<double>(verifier, VT_FIXED_ALTITUDE_M, 8) &&
+           VerifyOffset(verifier, VT_CONTRIBUTING_EMITTERS) &&
+           verifier.VerifyVector(CONTRIBUTING_EMITTERS()) &&
+           verifier.VerifyVectorOfTables(CONTRIBUTING_EMITTERS()) &&
+           VerifyOffset(verifier, VT_RECEIVERS) &&
+           verifier.VerifyVector(RECEIVERS()) &&
+           verifier.VerifyVectorOfTables(RECEIVERS()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
            verifier.EndTable();
   }
 };
@@ -231,6 +340,45 @@ struct CVGBuilder {
   void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
     fbb_.AddOffset(CVG::VT_SIGNATURE, SIGNATURE);
   }
+  void add_METRIC(rflBudgetTerm METRIC) {
+    fbb_.AddElement<int8_t>(CVG::VT_METRIC, static_cast<int8_t>(METRIC), 0);
+  }
+  void add_METRIC_UNITS(::flatbuffers::Offset<::flatbuffers::String> METRIC_UNITS) {
+    fbb_.AddOffset(CVG::VT_METRIC_UNITS, METRIC_UNITS);
+  }
+  void add_METRIC_VALUES(::flatbuffers::Offset<::flatbuffers::Vector<double>> METRIC_VALUES) {
+    fbb_.AddOffset(CVG::VT_METRIC_VALUES, METRIC_VALUES);
+  }
+  void add_GRID_WIDTH(uint32_t GRID_WIDTH) {
+    fbb_.AddElement<uint32_t>(CVG::VT_GRID_WIDTH, GRID_WIDTH, 0);
+  }
+  void add_GRID_HEIGHT(uint32_t GRID_HEIGHT) {
+    fbb_.AddElement<uint32_t>(CVG::VT_GRID_HEIGHT, GRID_HEIGHT, 0);
+  }
+  void add_CELL_LONGITUDE_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_LONGITUDE_DEG) {
+    fbb_.AddOffset(CVG::VT_CELL_LONGITUDE_DEG, CELL_LONGITUDE_DEG);
+  }
+  void add_CELL_LATITUDE_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_LATITUDE_DEG) {
+    fbb_.AddOffset(CVG::VT_CELL_LATITUDE_DEG, CELL_LATITUDE_DEG);
+  }
+  void add_CELL_ALTITUDE_M(::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_ALTITUDE_M) {
+    fbb_.AddOffset(CVG::VT_CELL_ALTITUDE_M, CELL_ALTITUDE_M);
+  }
+  void add_ALTITUDE_REFERENCE(cvpAltitudeReference ALTITUDE_REFERENCE) {
+    fbb_.AddElement<int8_t>(CVG::VT_ALTITUDE_REFERENCE, static_cast<int8_t>(ALTITUDE_REFERENCE), 0);
+  }
+  void add_FIXED_ALTITUDE_M(double FIXED_ALTITUDE_M) {
+    fbb_.AddElement<double>(CVG::VT_FIXED_ALTITUDE_M, FIXED_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CONTRIBUTING_EMITTERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPEmitterRef>>> CONTRIBUTING_EMITTERS) {
+    fbb_.AddOffset(CVG::VT_CONTRIBUTING_EMITTERS, CONTRIBUTING_EMITTERS);
+  }
+  void add_RECEIVERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPReceiverRef>>> RECEIVERS) {
+    fbb_.AddOffset(CVG::VT_RECEIVERS, RECEIVERS);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<CVPProvenance> PROVENANCE) {
+    fbb_.AddOffset(CVG::VT_PROVENANCE, PROVENANCE);
+  }
   explicit CVGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -264,12 +412,36 @@ inline ::flatbuffers::Offset<CVG> CreateCVG(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> GAP_MAX_S = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> COVERAGE_FRACTION = 0,
     uint64_t COMPUTED_AT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
+    rflBudgetTerm METRIC = rflBudgetTerm_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> METRIC_UNITS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> METRIC_VALUES = 0,
+    uint32_t GRID_WIDTH = 0,
+    uint32_t GRID_HEIGHT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_LONGITUDE_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_LATITUDE_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> CELL_ALTITUDE_M = 0,
+    cvpAltitudeReference ALTITUDE_REFERENCE = cvpAltitudeReference_UNSPECIFIED,
+    double FIXED_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPEmitterRef>>> CONTRIBUTING_EMITTERS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPReceiverRef>>> RECEIVERS = 0,
+    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0) {
   CVGBuilder builder_(_fbb);
+  builder_.add_FIXED_ALTITUDE_M(FIXED_ALTITUDE_M);
   builder_.add_COMPUTED_AT(COMPUTED_AT);
   builder_.add_STEP_SIZE(STEP_SIZE);
   builder_.add_WINDOW_STOP(WINDOW_STOP);
   builder_.add_WINDOW_START(WINDOW_START);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_RECEIVERS(RECEIVERS);
+  builder_.add_CONTRIBUTING_EMITTERS(CONTRIBUTING_EMITTERS);
+  builder_.add_CELL_ALTITUDE_M(CELL_ALTITUDE_M);
+  builder_.add_CELL_LATITUDE_DEG(CELL_LATITUDE_DEG);
+  builder_.add_CELL_LONGITUDE_DEG(CELL_LONGITUDE_DEG);
+  builder_.add_GRID_HEIGHT(GRID_HEIGHT);
+  builder_.add_GRID_WIDTH(GRID_WIDTH);
+  builder_.add_METRIC_VALUES(METRIC_VALUES);
+  builder_.add_METRIC_UNITS(METRIC_UNITS);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_COVERAGE_FRACTION(COVERAGE_FRACTION);
   builder_.add_GAP_MAX_S(GAP_MAX_S);
@@ -285,6 +457,8 @@ inline ::flatbuffers::Offset<CVG> CreateCVG(
   builder_.add_GRID_SCHEME(GRID_SCHEME);
   builder_.add_NAME(NAME);
   builder_.add_COVERAGE_ID(COVERAGE_ID);
+  builder_.add_ALTITUDE_REFERENCE(ALTITUDE_REFERENCE);
+  builder_.add_METRIC(METRIC);
   builder_.add_GRID_RESOLUTION(GRID_RESOLUTION);
   return builder_.Finish();
 }
@@ -310,7 +484,20 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
     const std::vector<double> *GAP_MAX_S = nullptr,
     const std::vector<double> *COVERAGE_FRACTION = nullptr,
     uint64_t COMPUTED_AT = 0,
-    const std::vector<uint8_t> *SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *SIGNATURE = nullptr,
+    rflBudgetTerm METRIC = rflBudgetTerm_UNSPECIFIED,
+    const char *METRIC_UNITS = nullptr,
+    const std::vector<double> *METRIC_VALUES = nullptr,
+    uint32_t GRID_WIDTH = 0,
+    uint32_t GRID_HEIGHT = 0,
+    const std::vector<double> *CELL_LONGITUDE_DEG = nullptr,
+    const std::vector<double> *CELL_LATITUDE_DEG = nullptr,
+    const std::vector<double> *CELL_ALTITUDE_M = nullptr,
+    cvpAltitudeReference ALTITUDE_REFERENCE = cvpAltitudeReference_UNSPECIFIED,
+    double FIXED_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<CVPEmitterRef>> *CONTRIBUTING_EMITTERS = nullptr,
+    const std::vector<::flatbuffers::Offset<CVPReceiverRef>> *RECEIVERS = nullptr,
+    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0) {
   auto COVERAGE_ID__ = COVERAGE_ID ? _fbb.CreateString(COVERAGE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto GRID_SCHEME__ = GRID_SCHEME ? _fbb.CreateString(GRID_SCHEME) : 0;
@@ -326,6 +513,13 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
   auto GAP_MAX_S__ = GAP_MAX_S ? _fbb.CreateVector<double>(*GAP_MAX_S) : 0;
   auto COVERAGE_FRACTION__ = COVERAGE_FRACTION ? _fbb.CreateVector<double>(*COVERAGE_FRACTION) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
+  auto METRIC_UNITS__ = METRIC_UNITS ? _fbb.CreateString(METRIC_UNITS) : 0;
+  auto METRIC_VALUES__ = METRIC_VALUES ? _fbb.CreateVector<double>(*METRIC_VALUES) : 0;
+  auto CELL_LONGITUDE_DEG__ = CELL_LONGITUDE_DEG ? _fbb.CreateVector<double>(*CELL_LONGITUDE_DEG) : 0;
+  auto CELL_LATITUDE_DEG__ = CELL_LATITUDE_DEG ? _fbb.CreateVector<double>(*CELL_LATITUDE_DEG) : 0;
+  auto CELL_ALTITUDE_M__ = CELL_ALTITUDE_M ? _fbb.CreateVector<double>(*CELL_ALTITUDE_M) : 0;
+  auto CONTRIBUTING_EMITTERS__ = CONTRIBUTING_EMITTERS ? _fbb.CreateVector<::flatbuffers::Offset<CVPEmitterRef>>(*CONTRIBUTING_EMITTERS) : 0;
+  auto RECEIVERS__ = RECEIVERS ? _fbb.CreateVector<::flatbuffers::Offset<CVPReceiverRef>>(*RECEIVERS) : 0;
   return CreateCVG(
       _fbb,
       COVERAGE_ID__,
@@ -347,7 +541,20 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
       GAP_MAX_S__,
       COVERAGE_FRACTION__,
       COMPUTED_AT,
-      SIGNATURE__);
+      SIGNATURE__,
+      METRIC,
+      METRIC_UNITS__,
+      METRIC_VALUES__,
+      GRID_WIDTH,
+      GRID_HEIGHT,
+      CELL_LONGITUDE_DEG__,
+      CELL_LATITUDE_DEG__,
+      CELL_ALTITUDE_M__,
+      ALTITUDE_REFERENCE,
+      FIXED_ALTITUDE_M,
+      CONTRIBUTING_EMITTERS__,
+      RECEIVERS__,
+      PROVENANCE);
 }
 
 inline const CVG *GetCVG(const void *buf) {

@@ -62,6 +62,43 @@ inline const char *EnumNamecteLegalReview(cteLegalReview e) {
   return EnumNamescteLegalReview()[index];
 }
 
+/// Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+enum cteEffectReversibility : int8_t {
+  /// Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE.
+  cteEffectReversibility_UNSPECIFIED = 0,
+  /// The capability or function returns once the effect stops.
+  cteEffectReversibility_REVERSIBLE = 1,
+  /// The capability or function does not return once the effect stops.
+  cteEffectReversibility_IRREVERSIBLE = 2,
+  cteEffectReversibility_MIN = cteEffectReversibility_UNSPECIFIED,
+  cteEffectReversibility_MAX = cteEffectReversibility_IRREVERSIBLE
+};
+
+inline const cteEffectReversibility (&EnumValuescteEffectReversibility())[3] {
+  static const cteEffectReversibility values[] = {
+    cteEffectReversibility_UNSPECIFIED,
+    cteEffectReversibility_REVERSIBLE,
+    cteEffectReversibility_IRREVERSIBLE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamescteEffectReversibility() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "REVERSIBLE",
+    "IRREVERSIBLE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamecteEffectReversibility(cteEffectReversibility e) {
+  if (::flatbuffers::IsOutRange(e, cteEffectReversibility_UNSPECIFIED, cteEffectReversibility_IRREVERSIBLE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamescteEffectReversibility()[index];
+}
+
 /// What the entry may cost others.
 struct CTEConsequences FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef CTEConsequencesBuilder Builder;
@@ -194,7 +231,8 @@ struct CTE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LEGAL_REVIEWER = 26,
     VT_LEGAL_REVIEWED_AT = 28,
     VT_LEGAL_NOTE = 30,
-    VT_PREPARED_AT = 32
+    VT_PREPARED_AT = 32,
+    VT_DESIRED_EFFECT_REVERSIBILITY = 34
   };
   /// Stable across revisions.
   const ::flatbuffers::String *ID() const {
@@ -251,6 +289,10 @@ struct CTE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *PREPARED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PREPARED_AT);
   }
+  /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY() const {
+    return static_cast<cteEffectReversibility>(GetField<int8_t>(VT_DESIRED_EFFECT_REVERSIBILITY, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -283,6 +325,7 @@ struct CTE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(LEGAL_NOTE()) &&
            VerifyOffset(verifier, VT_PREPARED_AT) &&
            verifier.VerifyString(PREPARED_AT()) &&
+           VerifyField<int8_t>(verifier, VT_DESIRED_EFFECT_REVERSIBILITY, 1) &&
            verifier.EndTable();
   }
 };
@@ -336,6 +379,9 @@ struct CTEBuilder {
   void add_PREPARED_AT(::flatbuffers::Offset<::flatbuffers::String> PREPARED_AT) {
     fbb_.AddOffset(CTE::VT_PREPARED_AT, PREPARED_AT);
   }
+  void add_DESIRED_EFFECT_REVERSIBILITY(cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY) {
+    fbb_.AddElement<int8_t>(CTE::VT_DESIRED_EFFECT_REVERSIBILITY, static_cast<int8_t>(DESIRED_EFFECT_REVERSIBILITY), 0);
+  }
   explicit CTEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -365,7 +411,8 @@ inline ::flatbuffers::Offset<CTE> CreateCTE(
     ::flatbuffers::Offset<::flatbuffers::String> LEGAL_REVIEWER = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LEGAL_REVIEWED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LEGAL_NOTE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> PREPARED_AT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PREPARED_AT = 0,
+    cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY = cteEffectReversibility_UNSPECIFIED) {
   CTEBuilder builder_(_fbb);
   builder_.add_PREPARED_AT(PREPARED_AT);
   builder_.add_LEGAL_NOTE(LEGAL_NOTE);
@@ -380,6 +427,7 @@ inline ::flatbuffers::Offset<CTE> CreateCTE(
   builder_.add_PLAN_CID(PLAN_CID);
   builder_.add_PLAN_ID(PLAN_ID);
   builder_.add_ID(ID);
+  builder_.add_DESIRED_EFFECT_REVERSIBILITY(DESIRED_EFFECT_REVERSIBILITY);
   builder_.add_LEGAL_REVIEW(LEGAL_REVIEW);
   builder_.add_NOTIONAL(NOTIONAL);
   return builder_.Finish();
@@ -401,7 +449,8 @@ inline ::flatbuffers::Offset<CTE> CreateCTEDirect(
     const char *LEGAL_REVIEWER = nullptr,
     const char *LEGAL_REVIEWED_AT = nullptr,
     const char *LEGAL_NOTE = nullptr,
-    const char *PREPARED_AT = nullptr) {
+    const char *PREPARED_AT = nullptr,
+    cteEffectReversibility DESIRED_EFFECT_REVERSIBILITY = cteEffectReversibility_UNSPECIFIED) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto PLAN_CID__ = PLAN_CID ? _fbb.CreateString(PLAN_CID) : 0;
@@ -430,7 +479,8 @@ inline ::flatbuffers::Offset<CTE> CreateCTEDirect(
       LEGAL_REVIEWER__,
       LEGAL_REVIEWED_AT__,
       LEGAL_NOTE__,
-      PREPARED_AT__);
+      PREPARED_AT__,
+      DESIRED_EFFECT_REVERSIBILITY);
 }
 
 inline const CTE *GetCTE(const void *buf) {

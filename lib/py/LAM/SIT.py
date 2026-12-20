@@ -410,7 +410,7 @@ class SIT(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
         return o == 0
 
-    # Stated quantities (capacity, power, units, elevation)
+    # Stated quantities (capacity, power, units, elevation, rain climate)
     # SIT
     def QUANTITIES(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))

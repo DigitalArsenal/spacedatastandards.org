@@ -17,7 +17,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * A course of action: a branch of the plan's scenario.
+ * A course of action other than the plan's own. The plan's own course of action is the plan
+ * itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+ * states a branch scenario, a change list, or both; a reader refuses a variant with neither.
  */
 @SuppressWarnings("unused")
 public final class PLNVariant extends com.google.flatbuffers.Table {
@@ -53,14 +55,26 @@ public final class PLNVariant extends com.google.flatbuffers.Table {
   public int DECISION_POINTSLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public PLNDecisionPoint.Vector decisionPointsVector() { return decisionPointsVector(new PLNDecisionPoint.Vector()); }
   public PLNDecisionPoint.Vector decisionPointsVector(PLNDecisionPoint.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+   * otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+   * branch $SCN.
+   */
+  public PLNVariantChange CHANGES(int j) { return CHANGES(new PLNVariantChange(), j); }
+  public PLNVariantChange CHANGES(PLNVariantChange obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CHANGESLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public PLNVariantChange.Vector changesVector() { return changesVector(new PLNVariantChange.Vector()); }
+  public PLNVariantChange.Vector changesVector(PLNVariantChange.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPLNVariant(FlatBufferBuilder builder,
       int IDOffset,
       int NAMEOffset,
       int SCENARIO_IDOffset,
       int SCENARIO_CIDOffset,
-      int DECISION_POINTSOffset) {
-    builder.startTable(5);
+      int DECISION_POINTSOffset,
+      int CHANGESOffset) {
+    builder.startTable(6);
+    PLNVariant.addChanges(builder, CHANGESOffset);
     PLNVariant.addDecisionPoints(builder, DECISION_POINTSOffset);
     PLNVariant.addScenarioCid(builder, SCENARIO_CIDOffset);
     PLNVariant.addScenarioId(builder, SCENARIO_IDOffset);
@@ -69,7 +83,7 @@ public final class PLNVariant extends com.google.flatbuffers.Table {
     return PLNVariant.endPLNVariant(builder);
   }
 
-  public static void startPLNVariant(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startPLNVariant(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(2, SCENARIO_IDOffset, 0); }
@@ -77,6 +91,9 @@ public final class PLNVariant extends com.google.flatbuffers.Table {
   public static void addDecisionPoints(FlatBufferBuilder builder, int DECISION_POINTSOffset) { builder.addOffset(4, DECISION_POINTSOffset, 0); }
   public static int createDecisionPointsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startDecisionPointsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addChanges(FlatBufferBuilder builder, int CHANGESOffset) { builder.addOffset(5, CHANGESOffset, 0); }
+  public static int createChangesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startChangesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPLNVariant(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

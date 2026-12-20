@@ -1,4 +1,9 @@
 import * as flatbuffers from 'flatbuffers';
+import { CVPEmitterRef, CVPEmitterRefT } from './CVPEmitterRef.js';
+import { CVPProvenance, CVPProvenanceT } from './CVPProvenance.js';
+import { CVPReceiverRef, CVPReceiverRefT } from './CVPReceiverRef.js';
+import { cvpAltitudeReference } from './cvpAltitudeReference.js';
+import { rflBudgetTerm } from './rflBudgetTerm.js';
 /**
  * Coverage Grid Figure-of-Merit
  */
@@ -20,7 +25,10 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
     NAME(): string | null;
     NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
-     * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+     * Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+     * "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+     * spaced on a local east-north plane, each cell's centre stated in
+     * CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
      */
     GRID_SCHEME(): string | null;
     GRID_SCHEME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
@@ -29,7 +37,8 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
      */
     GRID_RESOLUTION(): number;
     /**
-     * Grid cell indexes (H3 cell ids); all metric arrays align to this order
+     * Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+     * Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
      */
     CELL_INDEXES(index: number): bigint | null;
     cellIndexesLength(): number;
@@ -117,6 +126,84 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
     SIGNATURE(index: number): number | null;
     signatureLength(): number;
     signatureArray(): Uint8Array | null;
+    /**
+     * The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+     * vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+     * UNSPECIFIED: the record carries no metric field.
+     */
+    METRIC(): rflBudgetTerm;
+    /**
+     * Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+     * A metric field without a unit MUST be refused.
+     */
+    METRIC_UNITS(): string | null;
+    METRIC_UNITS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The metric at each cell, in the grid's cell order. NaN: not evaluated
+     * at that cell, never zero; 0 dB is a real value.
+     */
+    METRIC_VALUES(index: number): number | null;
+    metricValuesLength(): number;
+    metricValuesArray(): Float64Array | null;
+    /**
+     * Columns of an ENU_RASTER: column x runs east from the west edge.
+     * 0 for an indexed scheme.
+     */
+    GRID_WIDTH(): number;
+    /**
+     * Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+     * at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+     */
+    GRID_HEIGHT(): number;
+    /**
+     * Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+     * the grid's cell order.
+     */
+    CELL_LONGITUDE_DEG(index: number): number | null;
+    cellLongitudeDegLength(): number;
+    cellLongitudeDegArray(): Float64Array | null;
+    /**
+     * Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+     * length as CELL_LONGITUDE_DEG.
+     */
+    CELL_LATITUDE_DEG(index: number): number | null;
+    cellLatitudeDegLength(): number;
+    cellLatitudeDegArray(): Float64Array | null;
+    /**
+     * Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+     * (with TERRAIN, a receiving antenna's height above the ground). Absent
+     * when the samples lie on the reference surface.
+     */
+    CELL_ALTITUDE_M(index: number): number | null;
+    cellAltitudeMLength(): number;
+    cellAltitudeMArray(): Float64Array | null;
+    /**
+     * The surface the cell altitudes are referenced to, as `$CVP` states it.
+     */
+    ALTITUDE_REFERENCE(): cvpAltitudeReference;
+    /**
+     * The constant altitude, metres, when ALTITUDE_REFERENCE is
+     * FIXED_ALTITUDE. NaN: not stated.
+     */
+    FIXED_ALTITUDE_M(): number;
+    /**
+     * Emitters behind the field, each with its role (for J/S: the jammer
+     * INTERFERER, the wanted signal WANTED).
+     */
+    CONTRIBUTING_EMITTERS(index: number, obj?: CVPEmitterRef): CVPEmitterRef | null;
+    contributingEmittersLength(): number;
+    /**
+     * Receivers the field is evaluated for (for J/S: the victim receiver).
+     */
+    RECEIVERS(index: number, obj?: CVPReceiverRef): CVPReceiverRef | null;
+    receiversLength(): number;
+    /**
+     * How the field was computed: method, module, terrain dataset, and each
+     * model with its parameters and units (for J/S, the wanted signal's
+     * received power in dBW is a RECEIVED_POWER model binding naming its
+     * source). A metric field without PROVENANCE MUST be refused.
+     */
+    PROVENANCE(obj?: CVPProvenance): CVPProvenance | null;
     static startCVG(builder: flatbuffers.Builder): void;
     static addCoverageId(builder: flatbuffers.Builder, COVERAGE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -194,10 +281,50 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
     static addSignature(builder: flatbuffers.Builder, SIGNATUREOffset: flatbuffers.Offset): void;
     static createSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addMetric(builder: flatbuffers.Builder, METRIC: rflBudgetTerm): void;
+    static addMetricUnits(builder: flatbuffers.Builder, METRIC_UNITSOffset: flatbuffers.Offset): void;
+    static addMetricValues(builder: flatbuffers.Builder, METRIC_VALUESOffset: flatbuffers.Offset): void;
+    static createMetricValuesVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createMetricValuesVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startMetricValuesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addGridWidth(builder: flatbuffers.Builder, GRID_WIDTH: number): void;
+    static addGridHeight(builder: flatbuffers.Builder, GRID_HEIGHT: number): void;
+    static addCellLongitudeDeg(builder: flatbuffers.Builder, CELL_LONGITUDE_DEGOffset: flatbuffers.Offset): void;
+    static createCellLongitudeDegVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createCellLongitudeDegVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startCellLongitudeDegVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCellLatitudeDeg(builder: flatbuffers.Builder, CELL_LATITUDE_DEGOffset: flatbuffers.Offset): void;
+    static createCellLatitudeDegVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createCellLatitudeDegVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startCellLatitudeDegVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCellAltitudeM(builder: flatbuffers.Builder, CELL_ALTITUDE_MOffset: flatbuffers.Offset): void;
+    static createCellAltitudeMVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createCellAltitudeMVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startCellAltitudeMVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAltitudeReference(builder: flatbuffers.Builder, ALTITUDE_REFERENCE: cvpAltitudeReference): void;
+    static addFixedAltitudeM(builder: flatbuffers.Builder, FIXED_ALTITUDE_M: number): void;
+    static addContributingEmitters(builder: flatbuffers.Builder, CONTRIBUTING_EMITTERSOffset: flatbuffers.Offset): void;
+    static createContributingEmittersVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startContributingEmittersVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addReceivers(builder: flatbuffers.Builder, RECEIVERSOffset: flatbuffers.Offset): void;
+    static createReceiversVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startReceiversVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
     static endCVG(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCVGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCVGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createCVG(builder: flatbuffers.Builder, COVERAGE_IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, GRID_SCHEMEOffset: flatbuffers.Offset, GRID_RESOLUTION: number, CELL_INDEXESOffset: flatbuffers.Offset, WINDOW_START: number, WINDOW_STOP: number, STEP_SIZE: number, SENSOR_IDSOffset: flatbuffers.Offset, ASSET_IDSOffset: flatbuffers.Offset, ACCESS_COUNTSOffset: flatbuffers.Offset, ACCESS_TOTAL_SOffset: flatbuffers.Offset, REVISIT_MEAN_SOffset: flatbuffers.Offset, REVISIT_MAX_SOffset: flatbuffers.Offset, RESPONSE_MEAN_SOffset: flatbuffers.Offset, RESPONSE_MAX_SOffset: flatbuffers.Offset, GAP_MAX_SOffset: flatbuffers.Offset, COVERAGE_FRACTIONOffset: flatbuffers.Offset, COMPUTED_AT: bigint, SIGNATUREOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): CVGT;
     unpackTo(_o: CVGT): void;
 }
@@ -222,7 +349,20 @@ export declare class CVGT implements flatbuffers.IGeneratedObject {
     COVERAGE_FRACTION: (number)[];
     COMPUTED_AT: bigint;
     SIGNATURE: (number)[];
-    constructor(COVERAGE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, GRID_SCHEME?: string | Uint8Array | null, GRID_RESOLUTION?: number, CELL_INDEXES?: (bigint)[], WINDOW_START?: number, WINDOW_STOP?: number, STEP_SIZE?: number, SENSOR_IDS?: (string)[], ASSET_IDS?: (string)[], ACCESS_COUNTS?: (number)[], ACCESS_TOTAL_S?: (number)[], REVISIT_MEAN_S?: (number)[], REVISIT_MAX_S?: (number)[], RESPONSE_MEAN_S?: (number)[], RESPONSE_MAX_S?: (number)[], GAP_MAX_S?: (number)[], COVERAGE_FRACTION?: (number)[], COMPUTED_AT?: bigint, SIGNATURE?: (number)[]);
+    METRIC: rflBudgetTerm;
+    METRIC_UNITS: string | Uint8Array | null;
+    METRIC_VALUES: (number)[];
+    GRID_WIDTH: number;
+    GRID_HEIGHT: number;
+    CELL_LONGITUDE_DEG: (number)[];
+    CELL_LATITUDE_DEG: (number)[];
+    CELL_ALTITUDE_M: (number)[];
+    ALTITUDE_REFERENCE: cvpAltitudeReference;
+    FIXED_ALTITUDE_M: number;
+    CONTRIBUTING_EMITTERS: (CVPEmitterRefT)[];
+    RECEIVERS: (CVPReceiverRefT)[];
+    PROVENANCE: CVPProvenanceT | null;
+    constructor(COVERAGE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, GRID_SCHEME?: string | Uint8Array | null, GRID_RESOLUTION?: number, CELL_INDEXES?: (bigint)[], WINDOW_START?: number, WINDOW_STOP?: number, STEP_SIZE?: number, SENSOR_IDS?: (string)[], ASSET_IDS?: (string)[], ACCESS_COUNTS?: (number)[], ACCESS_TOTAL_S?: (number)[], REVISIT_MEAN_S?: (number)[], REVISIT_MAX_S?: (number)[], RESPONSE_MEAN_S?: (number)[], RESPONSE_MAX_S?: (number)[], GAP_MAX_S?: (number)[], COVERAGE_FRACTION?: (number)[], COMPUTED_AT?: bigint, SIGNATURE?: (number)[], METRIC?: rflBudgetTerm, METRIC_UNITS?: string | Uint8Array | null, METRIC_VALUES?: (number)[], GRID_WIDTH?: number, GRID_HEIGHT?: number, CELL_LONGITUDE_DEG?: (number)[], CELL_LATITUDE_DEG?: (number)[], CELL_ALTITUDE_M?: (number)[], ALTITUDE_REFERENCE?: cvpAltitudeReference, FIXED_ALTITUDE_M?: number, CONTRIBUTING_EMITTERS?: (CVPEmitterRefT)[], RECEIVERS?: (CVPReceiverRefT)[], PROVENANCE?: CVPProvenanceT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CVG.d.ts.map

@@ -471,7 +471,7 @@
     },
     "sitQuantityKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION"]
+      "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", "RAIN_RATE_0_01_PERCENT", "RAIN_HEIGHT"]
     },
     "KeyType" : {
       "type" : "string",
@@ -8104,7 +8104,7 @@
               },
         "SOURCE_FIELD" : {
                 "type" : "string",
-                "description" : "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register). Never free text."
+                "description" : "The field of the record the statement was read from, from a closed\nvocabulary: a Wikidata property (\"P5817\", \"P576\"), \"infobox:<parameter>\",\n\"description\", \"class:<QID>\", \"status\" (a registry's status column),\n\"units\" (a tracker's unit statuses), \"register:<id>\" (a row of the\nprovider's reviewed register), \"map:<file>\" (a gridded map, by the file\nname its source publishes, read at the site as the source prescribes),\n\"series:<id>\" (a measured series at the site, by the source's id). Never\nfree text."
               },
         "RETRIEVED_AT" : {
                 "type" : "string",
@@ -8374,7 +8374,7 @@
               },
         "QUANTITIES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SITQuantity"},
-                "description" : "Stated quantities (capacity, power, units, elevation)"
+                "description" : "Stated quantities (capacity, power, units, elevation, rain climate)"
               },
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",

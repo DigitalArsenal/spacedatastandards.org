@@ -112,6 +112,65 @@ inline const char *EnumNameionoSource(ionoSource e) {
   return EnumNamesionoSource()[index];
 }
 
+/// Which system sent the signal S4 and STEC were measured on. Append new values only; never
+/// reorder or reuse a value.
+enum ionoSignalSystem : int8_t {
+  /// Not stated
+  ionoSignalSystem_UNSPECIFIED = 0,
+  ionoSignalSystem_GPS = 1,
+  ionoSignalSystem_GLONASS = 2,
+  ionoSignalSystem_GALILEO = 3,
+  ionoSignalSystem_BEIDOU = 4,
+  ionoSignalSystem_QZSS = 5,
+  ionoSignalSystem_IRNSS = 6,
+  ionoSignalSystem_SBAS = 7,
+  /// A beacon transmitter carried for ionospheric measurement
+  ionoSignalSystem_BEACON = 8,
+  /// A communications satellite's carrier
+  ionoSignalSystem_SATCOM = 9,
+  ionoSignalSystem_MIN = ionoSignalSystem_UNSPECIFIED,
+  ionoSignalSystem_MAX = ionoSignalSystem_SATCOM
+};
+
+inline const ionoSignalSystem (&EnumValuesionoSignalSystem())[10] {
+  static const ionoSignalSystem values[] = {
+    ionoSignalSystem_UNSPECIFIED,
+    ionoSignalSystem_GPS,
+    ionoSignalSystem_GLONASS,
+    ionoSignalSystem_GALILEO,
+    ionoSignalSystem_BEIDOU,
+    ionoSignalSystem_QZSS,
+    ionoSignalSystem_IRNSS,
+    ionoSignalSystem_SBAS,
+    ionoSignalSystem_BEACON,
+    ionoSignalSystem_SATCOM
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesionoSignalSystem() {
+  static const char * const names[11] = {
+    "UNSPECIFIED",
+    "GPS",
+    "GLONASS",
+    "GALILEO",
+    "BEIDOU",
+    "QZSS",
+    "IRNSS",
+    "SBAS",
+    "BEACON",
+    "SATCOM",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameionoSignalSystem(ionoSignalSystem e) {
+  if (::flatbuffers::IsOutRange(e, ionoSignalSystem_UNSPECIFIED, ionoSignalSystem_SATCOM)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesionoSignalSystem()[index];
+}
+
 /// Ionospheric Observation Data Point
 struct ionoDataPoint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ionoDataPointBuilder Builder;
@@ -368,7 +427,15 @@ struct ION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DATA_POINTS = 44,
     VT_DENSITY_PROFILES = 46,
     VT_QUALITY = 48,
-    VT_NOTES = 50
+    VT_NOTES = 50,
+    VT_S4_FREQUENCY_HZ = 52,
+    VT_RAY_ELEVATION_DEG = 54,
+    VT_RAY_AZIMUTH_DEG = 56,
+    VT_IPP_LATITUDE_DEG = 58,
+    VT_IPP_LONGITUDE_DEG = 60,
+    VT_IPP_HEIGHT_KM = 62,
+    VT_SIGNAL_SYSTEM = 64,
+    VT_SIGNAL_CODE = 66
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -466,6 +533,43 @@ struct ION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+  /// NaN: not stated, never zero.
+  double S4_FREQUENCY_HZ() const {
+    return GetField<double>(VT_S4_FREQUENCY_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+  /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+  /// other rays are other records. NaN: not stated.
+  double RAY_ELEVATION_DEG() const {
+    return GetField<double>(VT_RAY_ELEVATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+  double RAY_AZIMUTH_DEG() const {
+    return GetField<double>(VT_RAY_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+  /// latitude, degrees. NaN: not stated.
+  double IPP_LATITUDE_DEG() const {
+    return GetField<double>(VT_IPP_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Its geodetic longitude, degrees east. NaN: not stated.
+  double IPP_LONGITUDE_DEG() const {
+    return GetField<double>(VT_IPP_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+  double IPP_HEIGHT_KM() const {
+    return GetField<double>(VT_IPP_HEIGHT_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Which system sent the signal
+  ionoSignalSystem SIGNAL_SYSTEM() const {
+    return static_cast<ionoSignalSystem>(GetField<int8_t>(VT_SIGNAL_SYSTEM, 0));
+  }
+  /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+  /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+  const ::flatbuffers::String *SIGNAL_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNAL_CODE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -503,6 +607,15 @@ struct ION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_QUALITY, 1) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyField<double>(verifier, VT_S4_FREQUENCY_HZ, 8) &&
+           VerifyField<double>(verifier, VT_RAY_ELEVATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_RAY_AZIMUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_IPP_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_IPP_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_IPP_HEIGHT_KM, 8) &&
+           VerifyField<int8_t>(verifier, VT_SIGNAL_SYSTEM, 1) &&
+           VerifyOffset(verifier, VT_SIGNAL_CODE) &&
+           verifier.VerifyString(SIGNAL_CODE()) &&
            verifier.EndTable();
   }
 };
@@ -583,6 +696,30 @@ struct IONBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(ION::VT_NOTES, NOTES);
   }
+  void add_S4_FREQUENCY_HZ(double S4_FREQUENCY_HZ) {
+    fbb_.AddElement<double>(ION::VT_S4_FREQUENCY_HZ, S4_FREQUENCY_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RAY_ELEVATION_DEG(double RAY_ELEVATION_DEG) {
+    fbb_.AddElement<double>(ION::VT_RAY_ELEVATION_DEG, RAY_ELEVATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RAY_AZIMUTH_DEG(double RAY_AZIMUTH_DEG) {
+    fbb_.AddElement<double>(ION::VT_RAY_AZIMUTH_DEG, RAY_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IPP_LATITUDE_DEG(double IPP_LATITUDE_DEG) {
+    fbb_.AddElement<double>(ION::VT_IPP_LATITUDE_DEG, IPP_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IPP_LONGITUDE_DEG(double IPP_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(ION::VT_IPP_LONGITUDE_DEG, IPP_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IPP_HEIGHT_KM(double IPP_HEIGHT_KM) {
+    fbb_.AddElement<double>(ION::VT_IPP_HEIGHT_KM, IPP_HEIGHT_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SIGNAL_SYSTEM(ionoSignalSystem SIGNAL_SYSTEM) {
+    fbb_.AddElement<int8_t>(ION::VT_SIGNAL_SYSTEM, static_cast<int8_t>(SIGNAL_SYSTEM), 0);
+  }
+  void add_SIGNAL_CODE(::flatbuffers::Offset<::flatbuffers::String> SIGNAL_CODE) {
+    fbb_.AddOffset(ION::VT_SIGNAL_CODE, SIGNAL_CODE);
+  }
   explicit IONBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -619,8 +756,22 @@ inline ::flatbuffers::Offset<ION> CreateION(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ionoDataPoint>>> DATA_POINTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ionoDensityProfile>>> DENSITY_PROFILES = 0,
     uint8_t QUALITY = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    double S4_FREQUENCY_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double RAY_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double RAY_AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_HEIGHT_KM = std::numeric_limits<double>::quiet_NaN(),
+    ionoSignalSystem SIGNAL_SYSTEM = ionoSignalSystem_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNAL_CODE = 0) {
   IONBuilder builder_(_fbb);
+  builder_.add_IPP_HEIGHT_KM(IPP_HEIGHT_KM);
+  builder_.add_IPP_LONGITUDE_DEG(IPP_LONGITUDE_DEG);
+  builder_.add_IPP_LATITUDE_DEG(IPP_LATITUDE_DEG);
+  builder_.add_RAY_AZIMUTH_DEG(RAY_AZIMUTH_DEG);
+  builder_.add_RAY_ELEVATION_DEG(RAY_ELEVATION_DEG);
+  builder_.add_S4_FREQUENCY_HZ(S4_FREQUENCY_HZ);
   builder_.add_S4(S4);
   builder_.add_STEC(STEC);
   builder_.add_VTEC(VTEC);
@@ -635,6 +786,7 @@ inline ::flatbuffers::Offset<ION> CreateION(
   builder_.add_ALTITUDE(ALTITUDE);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
+  builder_.add_SIGNAL_CODE(SIGNAL_CODE);
   builder_.add_NOTES(NOTES);
   builder_.add_DENSITY_PROFILES(DENSITY_PROFILES);
   builder_.add_DATA_POINTS(DATA_POINTS);
@@ -643,6 +795,7 @@ inline ::flatbuffers::Offset<ION> CreateION(
   builder_.add_STATION_NAME(STATION_NAME);
   builder_.add_STATION_ID(STATION_ID);
   builder_.add_ID(ID);
+  builder_.add_SIGNAL_SYSTEM(SIGNAL_SYSTEM);
   builder_.add_QUALITY(QUALITY);
   builder_.add_SOURCE(SOURCE);
   return builder_.Finish();
@@ -673,7 +826,15 @@ inline ::flatbuffers::Offset<ION> CreateIONDirect(
     const std::vector<::flatbuffers::Offset<ionoDataPoint>> *DATA_POINTS = nullptr,
     const std::vector<::flatbuffers::Offset<ionoDensityProfile>> *DENSITY_PROFILES = nullptr,
     uint8_t QUALITY = 0,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    double S4_FREQUENCY_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double RAY_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double RAY_AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double IPP_HEIGHT_KM = std::numeric_limits<double>::quiet_NaN(),
+    ionoSignalSystem SIGNAL_SYSTEM = ionoSignalSystem_UNSPECIFIED,
+    const char *SIGNAL_CODE = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto STATION_ID__ = STATION_ID ? _fbb.CreateString(STATION_ID) : 0;
   auto STATION_NAME__ = STATION_NAME ? _fbb.CreateString(STATION_NAME) : 0;
@@ -682,6 +843,7 @@ inline ::flatbuffers::Offset<ION> CreateIONDirect(
   auto DATA_POINTS__ = DATA_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<ionoDataPoint>>(*DATA_POINTS) : 0;
   auto DENSITY_PROFILES__ = DENSITY_PROFILES ? _fbb.CreateVector<::flatbuffers::Offset<ionoDensityProfile>>(*DENSITY_PROFILES) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto SIGNAL_CODE__ = SIGNAL_CODE ? _fbb.CreateString(SIGNAL_CODE) : 0;
   return CreateION(
       _fbb,
       ID__,
@@ -707,7 +869,15 @@ inline ::flatbuffers::Offset<ION> CreateIONDirect(
       DATA_POINTS__,
       DENSITY_PROFILES__,
       QUALITY,
-      NOTES__);
+      NOTES__,
+      S4_FREQUENCY_HZ,
+      RAY_ELEVATION_DEG,
+      RAY_AZIMUTH_DEG,
+      IPP_LATITUDE_DEG,
+      IPP_LONGITUDE_DEG,
+      IPP_HEIGHT_KM,
+      SIGNAL_SYSTEM,
+      SIGNAL_CODE__);
 }
 
 inline const ION *GetION(const void *buf) {

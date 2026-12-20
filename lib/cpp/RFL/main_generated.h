@@ -295,11 +295,19 @@ enum rflConstraint : int8_t {
   /// The producer states a binding condition this enum cannot express. The
   /// verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
   rflConstraint_OTHER = 27,
+  /// Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+  /// the term as ionospheric uses this value; SCINTILLATION stays the
+  /// tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+  rflConstraint_IONOSPHERIC_SCINTILLATION = 28,
+  /// Ionospheric absorption: D-region absorption during a solar X-ray flare
+  /// (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+  /// from solar protons (NOAA S scale).
+  rflConstraint_IONOSPHERIC_ABSORPTION = 29,
   rflConstraint_MIN = rflConstraint_UNSPECIFIED,
-  rflConstraint_MAX = rflConstraint_OTHER
+  rflConstraint_MAX = rflConstraint_IONOSPHERIC_ABSORPTION
 };
 
-inline const rflConstraint (&EnumValuesrflConstraint())[28] {
+inline const rflConstraint (&EnumValuesrflConstraint())[30] {
   static const rflConstraint values[] = {
     rflConstraint_UNSPECIFIED,
     rflConstraint_ELEVATION_MASK,
@@ -328,13 +336,15 @@ inline const rflConstraint (&EnumValuesrflConstraint())[28] {
     rflConstraint_SCHEDULE_CONFLICT,
     rflConstraint_CHANNEL_CAPACITY_LIMIT,
     rflConstraint_EMITTER_UNAVAILABLE,
-    rflConstraint_OTHER
+    rflConstraint_OTHER,
+    rflConstraint_IONOSPHERIC_SCINTILLATION,
+    rflConstraint_IONOSPHERIC_ABSORPTION
   };
   return values;
 }
 
 inline const char * const *EnumNamesrflConstraint() {
-  static const char * const names[29] = {
+  static const char * const names[31] = {
     "UNSPECIFIED",
     "ELEVATION_MASK",
     "TERRAIN_BLOCKAGE",
@@ -363,13 +373,15 @@ inline const char * const *EnumNamesrflConstraint() {
     "CHANNEL_CAPACITY_LIMIT",
     "EMITTER_UNAVAILABLE",
     "OTHER",
+    "IONOSPHERIC_SCINTILLATION",
+    "IONOSPHERIC_ABSORPTION",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamerflConstraint(rflConstraint e) {
-  if (::flatbuffers::IsOutRange(e, rflConstraint_UNSPECIFIED, rflConstraint_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, rflConstraint_UNSPECIFIED, rflConstraint_IONOSPHERIC_ABSORPTION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrflConstraint()[index];
 }

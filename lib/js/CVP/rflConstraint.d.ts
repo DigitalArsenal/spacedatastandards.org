@@ -44,6 +44,18 @@ export declare enum rflConstraint {
      * The producer states a binding condition this enum cannot express. The
      * verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE.
      */
-    OTHER = 27
+    OTHER = 27,
+    /**
+     * Ionospheric amplitude scintillation (ITU-R P.531). A writer that states
+     * the term as ionospheric uses this value; SCINTILLATION stays the
+     * tropospheric term (ITU-R P.618) or a term not stated as ionospheric.
+     */
+    IONOSPHERIC_SCINTILLATION = 28,
+    /**
+     * Ionospheric absorption: D-region absorption during a solar X-ray flare
+     * (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption
+     * from solar protons (NOAA S scale).
+     */
+    IONOSPHERIC_ABSORPTION = 29
 }
 //# sourceMappingURL=rflConstraint.d.ts.map

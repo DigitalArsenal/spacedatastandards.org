@@ -599,16 +599,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for sitPartyRole {}
 pub const ENUM_MIN_SIT_QUANTITY_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SIT_QUANTITY_KIND: i8 = 4;
+pub const ENUM_MAX_SIT_QUANTITY_KIND: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SIT_QUANTITY_KIND: [sitQuantityKind; 5] = [
+pub const ENUM_VALUES_SIT_QUANTITY_KIND: [sitQuantityKind; 7] = [
     sitQuantityKind::UNSPECIFIED,
     sitQuantityKind::ELECTRICAL_CAPACITY,
     sitQuantityKind::THERMAL_POWER,
     sitQuantityKind::REACTOR_UNITS,
     sitQuantityKind::ELEVATION,
+    sitQuantityKind::RAIN_RATE_0_01_PERCENT,
+    sitQuantityKind::RAIN_HEIGHT,
 ];
 
 /// What a quantity of a site measures. Ordinals are wire values: append only.
@@ -628,15 +630,22 @@ impl sitQuantityKind {
     pub const REACTOR_UNITS: Self = Self(3);
     /// Height above mean sea level, m
     pub const ELEVATION: Self = Self(4);
+    /// Rain rate exceeded for 0.01 % of an average year (R0.01, the input of ITU-R P.618 rain
+    /// attenuation), mm/h
+    pub const RAIN_RATE_0_01_PERCENT: Self = Self(5);
+    /// Mean annual rain height above mean sea level (ITU-R P.839), km
+    pub const RAIN_HEIGHT: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ELECTRICAL_CAPACITY,
         Self::THERMAL_POWER,
         Self::REACTOR_UNITS,
         Self::ELEVATION,
+        Self::RAIN_RATE_0_01_PERCENT,
+        Self::RAIN_HEIGHT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -647,6 +656,8 @@ impl sitQuantityKind {
             Self::THERMAL_POWER => Some("THERMAL_POWER"),
             Self::REACTOR_UNITS => Some("REACTOR_UNITS"),
             Self::ELEVATION => Some("ELEVATION"),
+            Self::RAIN_RATE_0_01_PERCENT => Some("RAIN_RATE_0_01_PERCENT"),
+            Self::RAIN_HEIGHT => Some("RAIN_HEIGHT"),
             _ => None,
         }
     }
@@ -824,7 +835,10 @@ impl<'a> SITCitation<'a> {
     /// vocabulary: a Wikidata property ("P5817", "P576"), "infobox:<parameter>",
     /// "description", "class:<QID>", "status" (a registry's status column),
     /// "units" (a tracker's unit statuses), "register:<id>" (a row of the
-    /// provider's reviewed register). Never free text.
+    /// provider's reviewed register), "map:<file>" (a gridded map, by the file
+    /// name its source publishes, read at the site as the source prescribes),
+    /// "series:<id>" (a measured series at the site, by the source's id). Never
+    /// free text.
     #[inline]
     pub fn SOURCE_FIELD(&self) -> Option<&'a str> {
         // Safety:
@@ -2758,7 +2772,7 @@ impl<'a> SIT<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITParty>>>>(SIT::VT_PARTIES, None)}
     }
 
-    /// Stated quantities (capacity, power, units, elevation)
+    /// Stated quantities (capacity, power, units, elevation, rain climate)
     #[inline]
     pub fn QUANTITIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITQuantity<'a>>>> {
         // Safety:

@@ -709,7 +709,9 @@
         "SCHEDULE_CONFLICT",
         "CHANNEL_CAPACITY_LIMIT",
         "EMITTER_UNAVAILABLE",
-        "OTHER"
+        "OTHER",
+        "IONOSPHERIC_SCINTILLATION",
+        "IONOSPHERIC_ABSORPTION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -800,6 +802,14 @@
         "OTHER": {
           "value": 27,
           "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+        },
+        "IONOSPHERIC_SCINTILLATION": {
+          "value": 28,
+          "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+        },
+        "IONOSPHERIC_ABSORPTION": {
+          "value": 29,
+          "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
         }
       }
     },
@@ -5024,6 +5034,14 @@
             "OTHER": {
               "value": 27,
               "description": "The producer states a binding condition this enum cannot express. The verbatim description MUST be preserved in LIMITING_CONSTRAINT_NOTE."
+            },
+            "IONOSPHERIC_SCINTILLATION": {
+              "value": 28,
+              "description": "Ionospheric amplitude scintillation (ITU-R P.531). A writer that states the term as ionospheric uses this value; SCINTILLATION stays the tropospheric term (ITU-R P.618) or a term not stated as ionospheric."
+            },
+            "IONOSPHERIC_ABSORPTION": {
+              "value": 29,
+              "description": "Ionospheric absorption: D-region absorption during a solar X-ray flare (shortwave fade, radio blackout, NOAA R scale) or polar cap absorption from solar protons (NOAA S scale)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

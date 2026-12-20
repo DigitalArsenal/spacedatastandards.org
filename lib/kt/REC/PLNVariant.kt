@@ -17,7 +17,9 @@ import java.nio.ByteOrder
 import kotlin.math.sign
 
 /**
- * A course of action: a branch of the plan's scenario.
+ * A course of action other than the plan's own. The plan's own course of action is the plan
+ * itself ($MSR.VARIANT_ID empty), with its decision points in PLN.DECISION_POINTS. A variant
+ * states a branch scenario, a change list, or both; a reader refuses a variant with neither.
  */
 @Suppress("unused")
 class PLNVariant : Table() {
@@ -95,6 +97,24 @@ class PLNVariant : Table() {
         get() {
             val o = __offset(12); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The changes, applied in order over the variant's scenario: the branch $SCN when stated,
+     * otherwise the plan's. A few satellites or sites more or fewer; a whole other scenario is a
+     * branch $SCN.
+     */
+    fun changes(j: Int) : PLNVariantChange? = changes(PLNVariantChange(), j)
+    fun changes(obj: PLNVariantChange, j: Int) : PLNVariantChange? {
+        val o = __offset(14)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val changesLength : Int
+        get() {
+            val o = __offset(14); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLNVariant(_bb: ByteBuffer): PLNVariant = getRootAsPLNVariant(_bb, PLNVariant())
@@ -102,8 +122,9 @@ class PLNVariant : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPLNVariant(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, scenarioIdOffset: Int, scenarioCidOffset: Int, decisionPointsOffset: Int) : Int {
-            builder.startTable(5)
+        fun createPLNVariant(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, scenarioIdOffset: Int, scenarioCidOffset: Int, decisionPointsOffset: Int, changesOffset: Int) : Int {
+            builder.startTable(6)
+            addCHANGES(builder, changesOffset)
             addDECISIONPOINTS(builder, decisionPointsOffset)
             addSCENARIOCID(builder, scenarioCidOffset)
             addSCENARIOID(builder, scenarioIdOffset)
@@ -111,7 +132,7 @@ class PLNVariant : Table() {
             addID(builder, idOffset)
             return endPLNVariant(builder)
         }
-        fun startPLNVariant(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startPLNVariant(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(2, scenarioId, 0)
@@ -125,6 +146,15 @@ class PLNVariant : Table() {
             return builder.endVector()
         }
         fun startDecisionPointsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addCHANGES(builder: FlatBufferBuilder, changes: Int) = builder.addOffset(5, changes, 0)
+        fun createChangesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startChangesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPLNVariant(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

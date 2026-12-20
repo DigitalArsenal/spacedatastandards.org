@@ -81,6 +81,9 @@ public struct PLN : IFlatbufferObject
   public int VARIANTSLength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
   public PLNDegradation? DEGRADATIONS(int j) { int o = __p.__offset(26); return o != 0 ? (PLNDegradation?)(new PLNDegradation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int DEGRADATIONSLength { get { int o = __p.__offset(26); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Decision points of the plan's own course of action. A variant's are in its DECISION_POINTS.
+  public PLNDecisionPoint? DECISION_POINTS(int j) { int o = __p.__offset(28); return o != 0 ? (PLNDecisionPoint?)(new PLNDecisionPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int DECISION_POINTSLength { get { int o = __p.__offset(28); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PLN> CreatePLN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -94,8 +97,10 @@ public struct PLN : IFlatbufferObject
       VectorOffset PHASESOffset = default(VectorOffset),
       VectorOffset TASKSOffset = default(VectorOffset),
       VectorOffset VARIANTSOffset = default(VectorOffset),
-      VectorOffset DEGRADATIONSOffset = default(VectorOffset)) {
-    builder.StartTable(12);
+      VectorOffset DEGRADATIONSOffset = default(VectorOffset),
+      VectorOffset DECISION_POINTSOffset = default(VectorOffset)) {
+    builder.StartTable(13);
+    PLN.AddDECISION_POINTS(builder, DECISION_POINTSOffset);
     PLN.AddDEGRADATIONS(builder, DEGRADATIONSOffset);
     PLN.AddVARIANTS(builder, VARIANTSOffset);
     PLN.AddTASKS(builder, TASKSOffset);
@@ -111,7 +116,7 @@ public struct PLN : IFlatbufferObject
     return PLN.EndPLN(builder);
   }
 
-  public static void StartPLN(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartPLN(FlatBufferBuilder builder) { builder.StartTable(13); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddNOTIONAL(FlatBufferBuilder builder, bool NOTIONAL) { builder.AddBool(2, NOTIONAL, true); }
@@ -144,6 +149,12 @@ public struct PLN : IFlatbufferObject
   public static VectorOffset CreateDEGRADATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PLNDegradation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDEGRADATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PLNDegradation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDEGRADATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddDECISION_POINTS(FlatBufferBuilder builder, VectorOffset DECISION_POINTSOffset) { builder.AddOffset(12, DECISION_POINTSOffset.Value, 0); }
+  public static VectorOffset CreateDECISION_POINTSVector(FlatBufferBuilder builder, Offset<PLNDecisionPoint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateDECISION_POINTSVectorBlock(FlatBufferBuilder builder, Offset<PLNDecisionPoint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDECISION_POINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PLNDecisionPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDECISION_POINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PLNDecisionPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartDECISION_POINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PLN> EndPLN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -173,6 +184,8 @@ public struct PLN : IFlatbufferObject
     for (var _j = 0; _j < this.VARIANTSLength; ++_j) {_o.VARIANTS.Add(this.VARIANTS(_j).HasValue ? this.VARIANTS(_j).Value.UnPack() : null);}
     _o.DEGRADATIONS = new List<PLNDegradationT>();
     for (var _j = 0; _j < this.DEGRADATIONSLength; ++_j) {_o.DEGRADATIONS.Add(this.DEGRADATIONS(_j).HasValue ? this.DEGRADATIONS(_j).Value.UnPack() : null);}
+    _o.DECISION_POINTS = new List<PLNDecisionPointT>();
+    for (var _j = 0; _j < this.DECISION_POINTSLength; ++_j) {_o.DECISION_POINTS.Add(this.DECISION_POINTS(_j).HasValue ? this.DECISION_POINTS(_j).Value.UnPack() : null);}
   }
   public static Offset<PLN> Pack(FlatBufferBuilder builder, PLNT _o) {
     if (_o == null) return default(Offset<PLN>);
@@ -207,6 +220,12 @@ public struct PLN : IFlatbufferObject
       for (var _j = 0; _j < __DEGRADATIONS.Length; ++_j) { __DEGRADATIONS[_j] = PLNDegradation.Pack(builder, _o.DEGRADATIONS[_j]); }
       _DEGRADATIONS = CreateDEGRADATIONSVector(builder, __DEGRADATIONS);
     }
+    var _DECISION_POINTS = default(VectorOffset);
+    if (_o.DECISION_POINTS != null) {
+      var __DECISION_POINTS = new Offset<PLNDecisionPoint>[_o.DECISION_POINTS.Count];
+      for (var _j = 0; _j < __DECISION_POINTS.Length; ++_j) { __DECISION_POINTS[_j] = PLNDecisionPoint.Pack(builder, _o.DECISION_POINTS[_j]); }
+      _DECISION_POINTS = CreateDECISION_POINTSVector(builder, __DECISION_POINTS);
+    }
     return CreatePLN(
       builder,
       _ID,
@@ -220,7 +239,8 @@ public struct PLN : IFlatbufferObject
       _PHASES,
       _TASKS,
       _VARIANTS,
-      _DEGRADATIONS);
+      _DEGRADATIONS,
+      _DECISION_POINTS);
   }
 }
 
@@ -238,6 +258,7 @@ public class PLNT
   public List<PLNTaskT> TASKS { get; set; }
   public List<PLNVariantT> VARIANTS { get; set; }
   public List<PLNDegradationT> DEGRADATIONS { get; set; }
+  public List<PLNDecisionPointT> DECISION_POINTS { get; set; }
 
   public PLNT() {
     this.ID = null;
@@ -252,6 +273,7 @@ public class PLNT
     this.TASKS = null;
     this.VARIANTS = null;
     this.DEGRADATIONS = null;
+    this.DECISION_POINTS = null;
   }
   public static PLNT DeserializeFromBinary(byte[] fbBuffer) {
     return PLN.GetRootAsPLN(new ByteBuffer(fbBuffer)).UnPack();
@@ -281,6 +303,7 @@ static public class PLNVerify
       && verifier.VerifyVectorOfTables(tablePos, 22 /*TASKS*/, PLNTaskVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 24 /*VARIANTS*/, PLNVariantVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 26 /*DEGRADATIONS*/, PLNDegradationVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 28 /*DECISION_POINTS*/, PLNDecisionPointVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

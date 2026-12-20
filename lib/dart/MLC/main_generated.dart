@@ -5,7 +5,11 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../LKS/main_generated.dart';
 import '../MSR/main_generated.dart';
+import '../RFB/main_generated.dart';
+import '../RFL/main_generated.dart';
+import '../TIM/main_generated.dart';
 import '../TMX/main_generated.dart';
 import '../XRC/main_generated.dart';
 
