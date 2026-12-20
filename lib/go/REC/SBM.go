@@ -905,8 +905,40 @@ func (rcv *SBM) MutateExplosionScaleFactor(n float64) bool {
 	return rcv.MutateEXPLOSION_SCALE_FACTOR(n)
 }
 
+/// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+/// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+func (rcv *SBM) CENTER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SBM) CenterName() []byte {
+	return rcv.CENTER_NAME()
+}
+
+/// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+/// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+/// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+/// Empty: REF_FRAME.
+func (rcv *SBM) DELTA_V_REF_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SBM) DeltaVRefFrame() []byte {
+	return rcv.DELTA_V_REF_FRAME()
+}
+
+/// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+/// Empty: REF_FRAME.
 func SBMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(43)
 }
 func SBMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -1165,6 +1197,18 @@ func SBMAddEXPLOSION_SCALE_FACTOR(builder *flatbuffers.Builder, EXPLOSION_SCALE_
 }
 func SBMAddExplosionScaleFactor(builder *flatbuffers.Builder, EXPLOSION_SCALE_FACTOR float64) {
 	SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR)
+}
+func SBMAddCENTER_NAME(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(CENTER_NAME), 0)
+}
+func SBMAddCenterName(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	SBMAddCENTER_NAME(builder, CENTER_NAME)
+}
+func SBMAddDELTA_V_REF_FRAME(builder *flatbuffers.Builder, DELTA_V_REF_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(DELTA_V_REF_FRAME), 0)
+}
+func SBMAddDeltaVRefFrame(builder *flatbuffers.Builder, DELTA_V_REF_FRAME flatbuffers.UOffsetT) {
+	SBMAddDELTA_V_REF_FRAME(builder, DELTA_V_REF_FRAME)
 }
 func SBMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

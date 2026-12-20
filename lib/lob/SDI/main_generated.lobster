@@ -144,13 +144,52 @@ class SDI : flatbuffers.handle
     /// When the source bytes were retrieved, RFC 3339 UTC.
     def RETRIEVED_AT() -> string:
         return flatbuffers.field_string(buf_, pos_, 90)
+    /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+    def DETECTOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
+    /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+    def FILTER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 94)
+    /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+    def POLAR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 96)
+    /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+    def OBSERVER_REF_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 98)
+    /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    def OBSERVER_X_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 100, nan)
+    /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+    def OBSERVER_Y_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 102, nan)
+    /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+    def OBSERVER_Z_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 104, nan)
+    /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+    def OBSERVER_VX_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 106, nan)
+    /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+    def OBSERVER_VY_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 108, nan)
+    /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+    def OBSERVER_VZ_M_PER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 110, nan)
+    /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+    /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+    def IMAGE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 112)
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+    /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+    def OBSERVER_CENTER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 114)
 
 def GetRootAsSDI(buf:string): return SDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct SDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(44)
+        b_.StartObject(56)
         return this
     def add_OBSERVATORY(OBSERVATORY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBSERVATORY)
@@ -283,6 +322,42 @@ struct SDIBuilder:
         return this
     def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(43, RETRIEVED_AT)
+        return this
+    def add_DETECTOR(DETECTOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, DETECTOR)
+        return this
+    def add_FILTER(FILTER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(45, FILTER)
+        return this
+    def add_POLAR(POLAR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, POLAR)
+        return this
+    def add_OBSERVER_REF_FRAME(OBSERVER_REF_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, OBSERVER_REF_FRAME)
+        return this
+    def add_OBSERVER_X_M(OBSERVER_X_M:float):
+        b_.PrependFloat64Slot(48, OBSERVER_X_M, nan)
+        return this
+    def add_OBSERVER_Y_M(OBSERVER_Y_M:float):
+        b_.PrependFloat64Slot(49, OBSERVER_Y_M, nan)
+        return this
+    def add_OBSERVER_Z_M(OBSERVER_Z_M:float):
+        b_.PrependFloat64Slot(50, OBSERVER_Z_M, nan)
+        return this
+    def add_OBSERVER_VX_M_PER_S(OBSERVER_VX_M_PER_S:float):
+        b_.PrependFloat64Slot(51, OBSERVER_VX_M_PER_S, nan)
+        return this
+    def add_OBSERVER_VY_M_PER_S(OBSERVER_VY_M_PER_S:float):
+        b_.PrependFloat64Slot(52, OBSERVER_VY_M_PER_S, nan)
+        return this
+    def add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S:float):
+        b_.PrependFloat64Slot(53, OBSERVER_VZ_M_PER_S, nan)
+        return this
+    def add_IMAGE_URL(IMAGE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(54, IMAGE_URL)
+        return this
+    def add_OBSERVER_CENTER_NAME(OBSERVER_CENTER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(55, OBSERVER_CENTER_NAME)
         return this
     def end():
         return b_.EndObject()

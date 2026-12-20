@@ -8,6 +8,10 @@ enum sbmEventType:
     sbmEventType_UNKNOWN = 0
     sbmEventType_EXPLOSION = 1
     sbmEventType_COLLISION = 2
+    /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+    /// as a natural or intentional release rather than a breakup. The parent is
+    /// the target object; FRAGMENTS carry the released pieces.
+    sbmEventType_RELEASE = 3
 
 /// Parent object class. Selects the SSBM characteristic-length distribution
 /// coefficients; spacecraft and rocket bodies fragment differently.
@@ -88,13 +92,36 @@ class sbmFragment : flatbuffers.handle
     /// Fragment velocity Z component in kilometers per second.
     def VELOCITY_Z_KM_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+    /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+    def SOLAR_RAD_COEFF() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+    def SOLAR_RAD_COEFF_UNC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+    /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+    def STATE_COVARIANCE(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 38) + i * 8)
+    def STATE_COVARIANCE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
+    /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+    /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+    def FIT_METHOD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 40)
+    /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+    def FIT_RMS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
+    /// Number of observations in the fit. 0: not stated.
+    def FIT_OBS_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 44, 0)
 
 def GetRootAssbmFragment(buf:string): return sbmFragment { buf, flatbuffers.indirect(buf, 0) }
 
 struct sbmFragmentBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(15)
+        b_.StartObject(21)
         return this
     def add_ORIGIN(ORIGIN:sbmFragmentOrigin):
         b_.PrependInt8Slot(0, ORIGIN, 0)
@@ -141,8 +168,33 @@ struct sbmFragmentBuilder:
     def add_VELOCITY_Z_KM_PER_S(VELOCITY_Z_KM_PER_S:float):
         b_.PrependFloat64Slot(14, VELOCITY_Z_KM_PER_S, 0.0)
         return this
+    def add_SOLAR_RAD_COEFF(SOLAR_RAD_COEFF:float):
+        b_.PrependFloat64Slot(15, SOLAR_RAD_COEFF, nan)
+        return this
+    def add_SOLAR_RAD_COEFF_UNC(SOLAR_RAD_COEFF_UNC:float):
+        b_.PrependFloat64Slot(16, SOLAR_RAD_COEFF_UNC, nan)
+        return this
+    def add_STATE_COVARIANCE(STATE_COVARIANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, STATE_COVARIANCE)
+        return this
+    def add_FIT_METHOD(FIT_METHOD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, FIT_METHOD)
+        return this
+    def add_FIT_RMS(FIT_RMS:float):
+        b_.PrependFloat64Slot(19, FIT_RMS, nan)
+        return this
+    def add_FIT_OBS_COUNT(FIT_OBS_COUNT:int):
+        b_.PrependUint32Slot(20, FIT_OBS_COUNT, 0)
+        return this
     def end():
         return b_.EndObject()
+
+def sbmFragmentStartSTATECOVARIANCEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def sbmFragmentCreateSTATECOVARIANCEVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
 
 /// Satellite Breakup Model
 ///
@@ -295,13 +347,21 @@ class SBM : flatbuffers.handle
     /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
     def EXPLOSION_SCALE_FACTOR() -> float:
         return flatbuffers.field_float64(buf_, pos_, 84, nan)
+    /// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+    /// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+    def CENTER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 86)
+    /// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+    /// Empty: REF_FRAME.
+    def DELTA_V_REF_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 88)
 
 def GetRootAsSBM(buf:string): return SBM { buf, flatbuffers.indirect(buf, 0) }
 
 struct SBMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(43)
         return this
     def add_MESSAGE_ID(MESSAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MESSAGE_ID)
@@ -425,6 +485,12 @@ struct SBMBuilder:
         return this
     def add_EXPLOSION_SCALE_FACTOR(EXPLOSION_SCALE_FACTOR:float):
         b_.PrependFloat64Slot(40, EXPLOSION_SCALE_FACTOR, nan)
+        return this
+    def add_CENTER_NAME(CENTER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, CENTER_NAME)
+        return this
+    def add_DELTA_V_REF_FRAME(DELTA_V_REF_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, DELTA_V_REF_FRAME)
         return this
     def end():
         return b_.EndObject()

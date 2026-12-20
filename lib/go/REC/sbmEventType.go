@@ -13,18 +13,24 @@ const (
 	sbmEventTypeUNKNOWN   sbmEventType = 0
 	sbmEventTypeEXPLOSION sbmEventType = 1
 	sbmEventTypeCOLLISION sbmEventType = 2
+	/// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+	/// as a natural or intentional release rather than a breakup. The parent is
+	/// the target object; FRAGMENTS carry the released pieces.
+	sbmEventTypeRELEASE   sbmEventType = 3
 )
 
 var EnumNamessbmEventType = map[sbmEventType]string{
 	sbmEventTypeUNKNOWN:   "UNKNOWN",
 	sbmEventTypeEXPLOSION: "EXPLOSION",
 	sbmEventTypeCOLLISION: "COLLISION",
+	sbmEventTypeRELEASE:   "RELEASE",
 }
 
 var EnumValuessbmEventType = map[string]sbmEventType{
 	"UNKNOWN":   sbmEventTypeUNKNOWN,
 	"EXPLOSION": sbmEventTypeEXPLOSION,
 	"COLLISION": sbmEventTypeCOLLISION,
+	"RELEASE":   sbmEventTypeRELEASE,
 }
 
 func (v sbmEventType) String() string {

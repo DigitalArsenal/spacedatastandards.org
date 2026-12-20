@@ -153,8 +153,79 @@ class sbmFragment(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+    # NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+    # sbmFragment
+    def SOLAR_RAD_COEFF(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+    # sbmFragment
+    def SOLAR_RAD_COEFF_UNC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+    # in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+    # sbmFragment
+    def STATE_COVARIANCE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # sbmFragment
+    def STATE_COVARIANCEAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # sbmFragment
+    def STATE_COVARIANCELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # sbmFragment
+    def STATE_COVARIANCEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
+    # How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+    # observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+    # sbmFragment
+    def FIT_METHOD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+    # sbmFragment
+    def FIT_RMS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Number of observations in the fit. 0: not stated.
+    # sbmFragment
+    def FIT_OBS_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def sbmFragmentStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(21)
 
 def Start(builder):
     sbmFragmentStart(builder)
@@ -249,12 +320,68 @@ def sbmFragmentAddVELOCITY_Z_KM_PER_S(builder, VELOCITY_Z_KM_PER_S):
 def AddVELOCITY_Z_KM_PER_S(builder, VELOCITY_Z_KM_PER_S):
     sbmFragmentAddVELOCITY_Z_KM_PER_S(builder, VELOCITY_Z_KM_PER_S)
 
+def sbmFragmentAddSOLAR_RAD_COEFF(builder, SOLAR_RAD_COEFF):
+    builder.PrependFloat64Slot(15, SOLAR_RAD_COEFF, float('nan'))
+
+def AddSOLAR_RAD_COEFF(builder, SOLAR_RAD_COEFF):
+    sbmFragmentAddSOLAR_RAD_COEFF(builder, SOLAR_RAD_COEFF)
+
+def sbmFragmentAddSOLAR_RAD_COEFF_UNC(builder, SOLAR_RAD_COEFF_UNC):
+    builder.PrependFloat64Slot(16, SOLAR_RAD_COEFF_UNC, float('nan'))
+
+def AddSOLAR_RAD_COEFF_UNC(builder, SOLAR_RAD_COEFF_UNC):
+    sbmFragmentAddSOLAR_RAD_COEFF_UNC(builder, SOLAR_RAD_COEFF_UNC)
+
+def sbmFragmentAddSTATE_COVARIANCE(builder, STATE_COVARIANCE):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(STATE_COVARIANCE), 0)
+
+def AddSTATE_COVARIANCE(builder, STATE_COVARIANCE):
+    sbmFragmentAddSTATE_COVARIANCE(builder, STATE_COVARIANCE)
+
+def sbmFragmentStartSTATE_COVARIANCEVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartSTATE_COVARIANCEVector(builder, numElems):
+    return sbmFragmentStartSTATE_COVARIANCEVector(builder, numElems)
+
+def sbmFragmentCreateSTATE_COVARIANCEVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateSTATE_COVARIANCEVector(builder, data):
+    return sbmFragmentCreateSTATE_COVARIANCEVector(builder, data)
+
+def sbmFragmentAddFIT_METHOD(builder, FIT_METHOD):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(FIT_METHOD), 0)
+
+def AddFIT_METHOD(builder, FIT_METHOD):
+    sbmFragmentAddFIT_METHOD(builder, FIT_METHOD)
+
+def sbmFragmentAddFIT_RMS(builder, FIT_RMS):
+    builder.PrependFloat64Slot(19, FIT_RMS, float('nan'))
+
+def AddFIT_RMS(builder, FIT_RMS):
+    sbmFragmentAddFIT_RMS(builder, FIT_RMS)
+
+def sbmFragmentAddFIT_OBS_COUNT(builder, FIT_OBS_COUNT):
+    builder.PrependUint32Slot(20, FIT_OBS_COUNT, 0)
+
+def AddFIT_OBS_COUNT(builder, FIT_OBS_COUNT):
+    sbmFragmentAddFIT_OBS_COUNT(builder, FIT_OBS_COUNT)
+
 def sbmFragmentEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return sbmFragmentEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class sbmFragmentT(object):
 
@@ -276,6 +403,12 @@ class sbmFragmentT(object):
         VELOCITY_X_KM_PER_S = 0.0,
         VELOCITY_Y_KM_PER_S = 0.0,
         VELOCITY_Z_KM_PER_S = 0.0,
+        SOLAR_RAD_COEFF = float('nan'),
+        SOLAR_RAD_COEFF_UNC = float('nan'),
+        STATE_COVARIANCE = None,
+        FIT_METHOD = None,
+        FIT_RMS = float('nan'),
+        FIT_OBS_COUNT = 0,
     ):
         self.ORIGIN = ORIGIN  # type: int
         self.L_C_M = L_C_M  # type: float
@@ -292,6 +425,12 @@ class sbmFragmentT(object):
         self.VELOCITY_X_KM_PER_S = VELOCITY_X_KM_PER_S  # type: float
         self.VELOCITY_Y_KM_PER_S = VELOCITY_Y_KM_PER_S  # type: float
         self.VELOCITY_Z_KM_PER_S = VELOCITY_Z_KM_PER_S  # type: float
+        self.SOLAR_RAD_COEFF = SOLAR_RAD_COEFF  # type: float
+        self.SOLAR_RAD_COEFF_UNC = SOLAR_RAD_COEFF_UNC  # type: float
+        self.STATE_COVARIANCE = STATE_COVARIANCE  # type: Optional[List[float]]
+        self.FIT_METHOD = FIT_METHOD  # type: Optional[str]
+        self.FIT_RMS = FIT_RMS  # type: float
+        self.FIT_OBS_COUNT = FIT_OBS_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -329,9 +468,31 @@ class sbmFragmentT(object):
         self.VELOCITY_X_KM_PER_S = sbmFragment.VELOCITY_X_KM_PER_S()
         self.VELOCITY_Y_KM_PER_S = sbmFragment.VELOCITY_Y_KM_PER_S()
         self.VELOCITY_Z_KM_PER_S = sbmFragment.VELOCITY_Z_KM_PER_S()
+        self.SOLAR_RAD_COEFF = sbmFragment.SOLAR_RAD_COEFF()
+        self.SOLAR_RAD_COEFF_UNC = sbmFragment.SOLAR_RAD_COEFF_UNC()
+        if not sbmFragment.STATE_COVARIANCEIsNone():
+            if np is None:
+                self.STATE_COVARIANCE = []
+                for i in range(sbmFragment.STATE_COVARIANCELength()):
+                    self.STATE_COVARIANCE.append(sbmFragment.STATE_COVARIANCE(i))
+            else:
+                self.STATE_COVARIANCE = sbmFragment.STATE_COVARIANCEAsNumpy()
+        self.FIT_METHOD = sbmFragment.FIT_METHOD()
+        self.FIT_RMS = sbmFragment.FIT_RMS()
+        self.FIT_OBS_COUNT = sbmFragment.FIT_OBS_COUNT()
 
     # sbmFragmentT
     def Pack(self, builder):
+        if self.STATE_COVARIANCE is not None:
+            if np is not None and type(self.STATE_COVARIANCE) is np.ndarray:
+                STATE_COVARIANCE = builder.CreateNumpyVector(self.STATE_COVARIANCE)
+            else:
+                sbmFragmentStartSTATE_COVARIANCEVector(builder, len(self.STATE_COVARIANCE))
+                for i in reversed(range(len(self.STATE_COVARIANCE))):
+                    builder.PrependFloat64(self.STATE_COVARIANCE[i])
+                STATE_COVARIANCE = builder.EndVector()
+        if self.FIT_METHOD is not None:
+            FIT_METHOD = builder.CreateString(self.FIT_METHOD)
         sbmFragmentStart(builder)
         sbmFragmentAddORIGIN(builder, self.ORIGIN)
         sbmFragmentAddL_C_M(builder, self.L_C_M)
@@ -348,5 +509,13 @@ class sbmFragmentT(object):
         sbmFragmentAddVELOCITY_X_KM_PER_S(builder, self.VELOCITY_X_KM_PER_S)
         sbmFragmentAddVELOCITY_Y_KM_PER_S(builder, self.VELOCITY_Y_KM_PER_S)
         sbmFragmentAddVELOCITY_Z_KM_PER_S(builder, self.VELOCITY_Z_KM_PER_S)
+        sbmFragmentAddSOLAR_RAD_COEFF(builder, self.SOLAR_RAD_COEFF)
+        sbmFragmentAddSOLAR_RAD_COEFF_UNC(builder, self.SOLAR_RAD_COEFF_UNC)
+        if self.STATE_COVARIANCE is not None:
+            sbmFragmentAddSTATE_COVARIANCE(builder, STATE_COVARIANCE)
+        if self.FIT_METHOD is not None:
+            sbmFragmentAddFIT_METHOD(builder, FIT_METHOD)
+        sbmFragmentAddFIT_RMS(builder, self.FIT_RMS)
+        sbmFragmentAddFIT_OBS_COUNT(builder, self.FIT_OBS_COUNT)
         sbmFragment = sbmFragmentEnd(builder)
         return sbmFragment

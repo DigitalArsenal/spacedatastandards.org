@@ -237,7 +237,22 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CORR_DOF = 274,
     VT_CORR_GATE = 276,
     VT_CORR_P_VALUE = 278,
-    VT_CORR_AMBIGUOUS = 280
+    VT_CORR_AMBIGUOUS = 280,
+    VT_PIXEL_X = 282,
+    VT_PIXEL_Y = 284,
+    VT_PIXEL_UNC = 286,
+    VT_SOURCE_IMAGE_ID = 288,
+    VT_DEFOCUS_DIAMETER_PIXELS = 290,
+    VT_FLUX = 292,
+    VT_FLUX_UNITS = 294,
+    VT_OBSERVER_CENTER_NAME = 296,
+    VT_OBSERVER_REF_FRAME = 298,
+    VT_OBSERVER_X_M = 300,
+    VT_OBSERVER_Y_M = 302,
+    VT_OBSERVER_Z_M = 304,
+    VT_OBSERVER_VX_M_PER_S = 306,
+    VT_OBSERVER_VY_M_PER_S = 308,
+    VT_OBSERVER_VZ_M_PER_S = 310
   };
   /// Unique identifier of the record.
   const ::flatbuffers::String *ID() const {
@@ -812,6 +827,68 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool CORR_AMBIGUOUS() const {
     return GetField<uint8_t>(VT_CORR_AMBIGUOUS, 0) != 0;
   }
+  /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+  /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+  double PIXEL_X() const {
+    return GetField<double>(VT_PIXEL_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+  double PIXEL_Y() const {
+    return GetField<double>(VT_PIXEL_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+  double PIXEL_UNC() const {
+    return GetField<double>(VT_PIXEL_UNC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+  const ::flatbuffers::String *SOURCE_IMAGE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_IMAGE_ID);
+  }
+  /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+  double DEFOCUS_DIAMETER_PIXELS() const {
+    return GetField<double>(VT_DEFOCUS_DIAMETER_PIXELS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+  double FLUX() const {
+    return GetField<double>(VT_FLUX, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+  const ::flatbuffers::String *FLUX_UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FLUX_UNITS);
+  }
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+  const ::flatbuffers::String *OBSERVER_CENTER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER_CENTER_NAME);
+  }
+  /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+  const ::flatbuffers::String *OBSERVER_REF_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER_REF_FRAME);
+  }
+  /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+  /// NaN: not stated, never zero.
+  double OBSERVER_X_M() const {
+    return GetField<double>(VT_OBSERVER_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+  double OBSERVER_Y_M() const {
+    return GetField<double>(VT_OBSERVER_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+  double OBSERVER_Z_M() const {
+    return GetField<double>(VT_OBSERVER_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+  double OBSERVER_VX_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VX_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+  double OBSERVER_VY_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VY_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+  double OBSERVER_VZ_M_PER_S() const {
+    return GetField<double>(VT_OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -976,6 +1053,25 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_CORR_GATE, 8) &&
            VerifyField<double>(verifier, VT_CORR_P_VALUE, 8) &&
            VerifyField<uint8_t>(verifier, VT_CORR_AMBIGUOUS, 1) &&
+           VerifyField<double>(verifier, VT_PIXEL_X, 8) &&
+           VerifyField<double>(verifier, VT_PIXEL_Y, 8) &&
+           VerifyField<double>(verifier, VT_PIXEL_UNC, 8) &&
+           VerifyOffset(verifier, VT_SOURCE_IMAGE_ID) &&
+           verifier.VerifyString(SOURCE_IMAGE_ID()) &&
+           VerifyField<double>(verifier, VT_DEFOCUS_DIAMETER_PIXELS, 8) &&
+           VerifyField<double>(verifier, VT_FLUX, 8) &&
+           VerifyOffset(verifier, VT_FLUX_UNITS) &&
+           verifier.VerifyString(FLUX_UNITS()) &&
+           VerifyOffset(verifier, VT_OBSERVER_CENTER_NAME) &&
+           verifier.VerifyString(OBSERVER_CENTER_NAME()) &&
+           VerifyOffset(verifier, VT_OBSERVER_REF_FRAME) &&
+           verifier.VerifyString(OBSERVER_REF_FRAME()) &&
+           VerifyField<double>(verifier, VT_OBSERVER_X_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_Y_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_Z_M, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VX_M_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VY_M_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_OBSERVER_VZ_M_PER_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -1401,6 +1497,51 @@ struct EOOBuilder {
   void add_CORR_AMBIGUOUS(bool CORR_AMBIGUOUS) {
     fbb_.AddElement<uint8_t>(EOO::VT_CORR_AMBIGUOUS, static_cast<uint8_t>(CORR_AMBIGUOUS), 0);
   }
+  void add_PIXEL_X(double PIXEL_X) {
+    fbb_.AddElement<double>(EOO::VT_PIXEL_X, PIXEL_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PIXEL_Y(double PIXEL_Y) {
+    fbb_.AddElement<double>(EOO::VT_PIXEL_Y, PIXEL_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PIXEL_UNC(double PIXEL_UNC) {
+    fbb_.AddElement<double>(EOO::VT_PIXEL_UNC, PIXEL_UNC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SOURCE_IMAGE_ID(::flatbuffers::Offset<::flatbuffers::String> SOURCE_IMAGE_ID) {
+    fbb_.AddOffset(EOO::VT_SOURCE_IMAGE_ID, SOURCE_IMAGE_ID);
+  }
+  void add_DEFOCUS_DIAMETER_PIXELS(double DEFOCUS_DIAMETER_PIXELS) {
+    fbb_.AddElement<double>(EOO::VT_DEFOCUS_DIAMETER_PIXELS, DEFOCUS_DIAMETER_PIXELS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FLUX(double FLUX) {
+    fbb_.AddElement<double>(EOO::VT_FLUX, FLUX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FLUX_UNITS(::flatbuffers::Offset<::flatbuffers::String> FLUX_UNITS) {
+    fbb_.AddOffset(EOO::VT_FLUX_UNITS, FLUX_UNITS);
+  }
+  void add_OBSERVER_CENTER_NAME(::flatbuffers::Offset<::flatbuffers::String> OBSERVER_CENTER_NAME) {
+    fbb_.AddOffset(EOO::VT_OBSERVER_CENTER_NAME, OBSERVER_CENTER_NAME);
+  }
+  void add_OBSERVER_REF_FRAME(::flatbuffers::Offset<::flatbuffers::String> OBSERVER_REF_FRAME) {
+    fbb_.AddOffset(EOO::VT_OBSERVER_REF_FRAME, OBSERVER_REF_FRAME);
+  }
+  void add_OBSERVER_X_M(double OBSERVER_X_M) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_X_M, OBSERVER_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_Y_M(double OBSERVER_Y_M) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_Y_M, OBSERVER_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_Z_M(double OBSERVER_Z_M) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_Z_M, OBSERVER_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VX_M_PER_S(double OBSERVER_VX_M_PER_S) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_VX_M_PER_S, OBSERVER_VX_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VY_M_PER_S(double OBSERVER_VY_M_PER_S) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_VY_M_PER_S, OBSERVER_VY_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_VZ_M_PER_S(double OBSERVER_VZ_M_PER_S) {
+    fbb_.AddElement<double>(EOO::VT_OBSERVER_VZ_M_PER_S, OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit EOOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1552,11 +1693,41 @@ inline ::flatbuffers::Offset<EOO> CreateEOO(
     uint8_t CORR_DOF = 0,
     double CORR_GATE = 0.0,
     double CORR_P_VALUE = 0.0,
-    bool CORR_AMBIGUOUS = false) {
+    bool CORR_AMBIGUOUS = false,
+    double PIXEL_X = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_Y = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_UNC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_IMAGE_ID = 0,
+    double DEFOCUS_DIAMETER_PIXELS = std::numeric_limits<double>::quiet_NaN(),
+    double FLUX = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> FLUX_UNITS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER_CENTER_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER_REF_FRAME = 0,
+    double OBSERVER_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN()) {
   EOOBuilder builder_(_fbb);
+  builder_.add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S);
+  builder_.add_OBSERVER_VY_M_PER_S(OBSERVER_VY_M_PER_S);
+  builder_.add_OBSERVER_VX_M_PER_S(OBSERVER_VX_M_PER_S);
+  builder_.add_OBSERVER_Z_M(OBSERVER_Z_M);
+  builder_.add_OBSERVER_Y_M(OBSERVER_Y_M);
+  builder_.add_OBSERVER_X_M(OBSERVER_X_M);
+  builder_.add_FLUX(FLUX);
+  builder_.add_DEFOCUS_DIAMETER_PIXELS(DEFOCUS_DIAMETER_PIXELS);
+  builder_.add_PIXEL_UNC(PIXEL_UNC);
+  builder_.add_PIXEL_Y(PIXEL_Y);
+  builder_.add_PIXEL_X(PIXEL_X);
   builder_.add_CORR_P_VALUE(CORR_P_VALUE);
   builder_.add_CORR_GATE(CORR_GATE);
   builder_.add_CORR_MAHALANOBIS_SQ(CORR_MAHALANOBIS_SQ);
+  builder_.add_OBSERVER_REF_FRAME(OBSERVER_REF_FRAME);
+  builder_.add_OBSERVER_CENTER_NAME(OBSERVER_CENTER_NAME);
+  builder_.add_FLUX_UNITS(FLUX_UNITS);
+  builder_.add_SOURCE_IMAGE_ID(SOURCE_IMAGE_ID);
   builder_.add_VALID_DATA_AREA_KM2(VALID_DATA_AREA_KM2);
   builder_.add_SNOW_ICE_COVER_PERCENT(SNOW_ICE_COVER_PERCENT);
   builder_.add_SUNGLINT_PERCENT(SUNGLINT_PERCENT);
@@ -1836,7 +2007,22 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
     uint8_t CORR_DOF = 0,
     double CORR_GATE = 0.0,
     double CORR_P_VALUE = 0.0,
-    bool CORR_AMBIGUOUS = false) {
+    bool CORR_AMBIGUOUS = false,
+    double PIXEL_X = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_Y = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_UNC = std::numeric_limits<double>::quiet_NaN(),
+    const char *SOURCE_IMAGE_ID = nullptr,
+    double DEFOCUS_DIAMETER_PIXELS = std::numeric_limits<double>::quiet_NaN(),
+    double FLUX = std::numeric_limits<double>::quiet_NaN(),
+    const char *FLUX_UNITS = nullptr,
+    const char *OBSERVER_CENTER_NAME = nullptr,
+    const char *OBSERVER_REF_FRAME = nullptr,
+    double OBSERVER_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CLASSIFICATION__ = CLASSIFICATION ? _fbb.CreateString(CLASSIFICATION) : 0;
   auto OB_TIME__ = OB_TIME ? _fbb.CreateString(OB_TIME) : 0;
@@ -1857,6 +2043,10 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
   auto SOURCE_DL__ = SOURCE_DL ? _fbb.CreateString(SOURCE_DL) : 0;
   auto IMAGE_COMPRESSION__ = IMAGE_COMPRESSION ? _fbb.CreateString(IMAGE_COMPRESSION) : 0;
   auto PROCESSED_IMAGE_URI__ = PROCESSED_IMAGE_URI ? _fbb.CreateString(PROCESSED_IMAGE_URI) : 0;
+  auto SOURCE_IMAGE_ID__ = SOURCE_IMAGE_ID ? _fbb.CreateString(SOURCE_IMAGE_ID) : 0;
+  auto FLUX_UNITS__ = FLUX_UNITS ? _fbb.CreateString(FLUX_UNITS) : 0;
+  auto OBSERVER_CENTER_NAME__ = OBSERVER_CENTER_NAME ? _fbb.CreateString(OBSERVER_CENTER_NAME) : 0;
+  auto OBSERVER_REF_FRAME__ = OBSERVER_REF_FRAME ? _fbb.CreateString(OBSERVER_REF_FRAME) : 0;
   return CreateEOO(
       _fbb,
       ID__,
@@ -1997,7 +2187,22 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
       CORR_DOF,
       CORR_GATE,
       CORR_P_VALUE,
-      CORR_AMBIGUOUS);
+      CORR_AMBIGUOUS,
+      PIXEL_X,
+      PIXEL_Y,
+      PIXEL_UNC,
+      SOURCE_IMAGE_ID__,
+      DEFOCUS_DIAMETER_PIXELS,
+      FLUX,
+      FLUX_UNITS__,
+      OBSERVER_CENTER_NAME__,
+      OBSERVER_REF_FRAME__,
+      OBSERVER_X_M,
+      OBSERVER_Y_M,
+      OBSERVER_Z_M,
+      OBSERVER_VX_M_PER_S,
+      OBSERVER_VY_M_PER_S,
+      OBSERVER_VZ_M_PER_S);
 }
 
 inline const EOO *GetEOO(const void *buf) {

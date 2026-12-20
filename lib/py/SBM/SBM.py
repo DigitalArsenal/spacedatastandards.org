@@ -410,8 +410,26 @@ class SBM(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+    # "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+    # SBM
+    def CENTER_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+    # Empty: REF_FRAME.
+    # SBM
+    def DELTA_V_REF_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SBMStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(43)
 
 def Start(builder):
     SBMStart(builder)
@@ -686,6 +704,18 @@ def SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR):
 def AddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR):
     SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR)
 
+def SBMAddCENTER_NAME(builder, CENTER_NAME):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(CENTER_NAME), 0)
+
+def AddCENTER_NAME(builder, CENTER_NAME):
+    SBMAddCENTER_NAME(builder, CENTER_NAME)
+
+def SBMAddDELTA_V_REF_FRAME(builder, DELTA_V_REF_FRAME):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(DELTA_V_REF_FRAME), 0)
+
+def AddDELTA_V_REF_FRAME(builder, DELTA_V_REF_FRAME):
+    SBMAddDELTA_V_REF_FRAME(builder, DELTA_V_REF_FRAME)
+
 def SBMEnd(builder):
     return builder.EndObject()
 
@@ -744,6 +774,8 @@ class SBMT(object):
         IMPACTOR_OBJECT_CLASS = 0,
         ENFORCE_MASS_CONSERVATION = 0,
         EXPLOSION_SCALE_FACTOR = float('nan'),
+        CENTER_NAME = None,
+        DELTA_V_REF_FRAME = None,
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -786,6 +818,8 @@ class SBMT(object):
         self.IMPACTOR_OBJECT_CLASS = IMPACTOR_OBJECT_CLASS  # type: int
         self.ENFORCE_MASS_CONSERVATION = ENFORCE_MASS_CONSERVATION  # type: int
         self.EXPLOSION_SCALE_FACTOR = EXPLOSION_SCALE_FACTOR  # type: float
+        self.CENTER_NAME = CENTER_NAME  # type: Optional[str]
+        self.DELTA_V_REF_FRAME = DELTA_V_REF_FRAME  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -859,6 +893,8 @@ class SBMT(object):
         self.IMPACTOR_OBJECT_CLASS = SBM.IMPACTOR_OBJECT_CLASS()
         self.ENFORCE_MASS_CONSERVATION = SBM.ENFORCE_MASS_CONSERVATION()
         self.EXPLOSION_SCALE_FACTOR = SBM.EXPLOSION_SCALE_FACTOR()
+        self.CENTER_NAME = SBM.CENTER_NAME()
+        self.DELTA_V_REF_FRAME = SBM.DELTA_V_REF_FRAME()
 
     # SBMT
     def Pack(self, builder):
@@ -902,6 +938,10 @@ class SBMT(object):
             ASSUMPTIONS = builder.EndVector()
         if self.COMMENT is not None:
             COMMENT = builder.CreateString(self.COMMENT)
+        if self.CENTER_NAME is not None:
+            CENTER_NAME = builder.CreateString(self.CENTER_NAME)
+        if self.DELTA_V_REF_FRAME is not None:
+            DELTA_V_REF_FRAME = builder.CreateString(self.DELTA_V_REF_FRAME)
         SBMStart(builder)
         if self.MESSAGE_ID is not None:
             SBMAddMESSAGE_ID(builder, MESSAGE_ID)
@@ -958,5 +998,9 @@ class SBMT(object):
         SBMAddIMPACTOR_OBJECT_CLASS(builder, self.IMPACTOR_OBJECT_CLASS)
         SBMAddENFORCE_MASS_CONSERVATION(builder, self.ENFORCE_MASS_CONSERVATION)
         SBMAddEXPLOSION_SCALE_FACTOR(builder, self.EXPLOSION_SCALE_FACTOR)
+        if self.CENTER_NAME is not None:
+            SBMAddCENTER_NAME(builder, CENTER_NAME)
+        if self.DELTA_V_REF_FRAME is not None:
+            SBMAddDELTA_V_REF_FRAME(builder, DELTA_V_REF_FRAME)
         SBM = SBMEnd(builder)
         return SBM

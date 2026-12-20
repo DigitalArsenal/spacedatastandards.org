@@ -692,8 +692,82 @@ func (rcv *SCN) SignatureAlgorithm() []byte {
 
 /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
 /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+/// Default SpaceAware workspace persona when launching this scenario (#3388).
+func (rcv *SCN) WORKSPACE_MODE() scnPersonaKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return scnPersonaKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCN) WorkspaceMode() scnPersonaKind {
+	return rcv.WORKSPACE_MODE()
+}
+
+/// Default SpaceAware workspace persona when launching this scenario (#3388).
+func (rcv *SCN) MutateWORKSPACE_MODE(n scnPersonaKind) bool {
+	return rcv._tab.MutateInt8Slot(66, int8(n))
+}
+
+func (rcv *SCN) MutateWorkspaceMode(n scnPersonaKind) bool {
+	return rcv.MutateWORKSPACE_MODE(n)
+}
+
+/// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+func (rcv *SCN) TOUR_STEPS(obj *SCNTourStep, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SCNTourStep)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SCN) TourSteps(obj *SCNTourStep, j int) bool {
+	return rcv.TOUR_STEPS(obj, j)
+}
+
+func (rcv *SCN) TOUR_STEPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SCN) TourStepsLength() int {
+	return rcv.TOUR_STEPSLength()
+}
+
+/// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+/// Optional SDN training video metadata bound to this scenario (#3388).
+func (rcv *SCN) TRAINING_VIDEO(obj *SCNTrainingVideo) *SCNTrainingVideo {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SCNTrainingVideo)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SCN) TrainingVideo(obj *SCNTrainingVideo) *SCNTrainingVideo {
+	return rcv.TRAINING_VIDEO(obj)
+}
+
+/// Optional SDN training video metadata bound to this scenario (#3388).
 func SCNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(34)
 }
 func SCNAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -904,6 +978,30 @@ func SCNAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM
 }
 func SCNAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
 	SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func SCNAddWORKSPACE_MODE(builder *flatbuffers.Builder, WORKSPACE_MODE scnPersonaKind) {
+	builder.PrependInt8Slot(31, int8(WORKSPACE_MODE), 0)
+}
+func SCNAddWorkspaceMode(builder *flatbuffers.Builder, WORKSPACE_MODE scnPersonaKind) {
+	SCNAddWORKSPACE_MODE(builder, WORKSPACE_MODE)
+}
+func SCNAddTOUR_STEPS(builder *flatbuffers.Builder, TOUR_STEPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(TOUR_STEPS), 0)
+}
+func SCNAddTourSteps(builder *flatbuffers.Builder, TOUR_STEPS flatbuffers.UOffsetT) {
+	SCNAddTOUR_STEPS(builder, TOUR_STEPS)
+}
+func SCNStartTOUR_STEPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SCNStartTourStepsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SCNStartTOUR_STEPSVector(builder, numElems)
+}
+func SCNAddTRAINING_VIDEO(builder *flatbuffers.Builder, TRAINING_VIDEO flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(TRAINING_VIDEO), 0)
+}
+func SCNAddTrainingVideo(builder *flatbuffers.Builder, TRAINING_VIDEO flatbuffers.UOffsetT) {
+	SCNAddTRAINING_VIDEO(builder, TRAINING_VIDEO)
 }
 func SCNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

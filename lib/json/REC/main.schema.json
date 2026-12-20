@@ -2935,7 +2935,7 @@
     },
     "sbmEventType" : {
       "type" : "string",
-      "enum": ["UNKNOWN", "EXPLOSION", "COLLISION"]
+      "enum": ["UNKNOWN", "EXPLOSION", "COLLISION", "RELEASE"]
     },
     "sbmObjectClass" : {
       "type" : "string",
@@ -2980,6 +2980,10 @@
     "scenarioActionCode" : {
       "type" : "string",
       "enum": ["NONE", "CLEAR", "RESET"]
+    },
+    "scnPersonaKind" : {
+      "type" : "string",
+      "enum": ["UNSET", "LEARN", "LIVE", "SIM", "RESEARCH", "ASTRO", "DATA"]
     },
     "controlMessageKind" : {
       "type" : "string",
@@ -34460,6 +34464,66 @@
         "CORR_AMBIGUOUS" : {
                 "type" : "boolean",
                 "description" : "Association: true when the assignment was ambiguous."
+              },
+        "PIXEL_X" : {
+                "type" : "number",
+                "description" : "Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based\nwith the pixel centre at integer + 0.5. NaN: not stated, never zero."
+              },
+        "PIXEL_Y" : {
+                "type" : "number",
+                "description" : "Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated."
+              },
+        "PIXEL_UNC" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated."
+              },
+        "SOURCE_IMAGE_ID" : {
+                "type" : "string",
+                "description" : "The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated."
+              },
+        "DEFOCUS_DIAMETER_PIXELS" : {
+                "type" : "number",
+                "description" : "Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated."
+              },
+        "FLUX" : {
+                "type" : "number",
+                "description" : "Integrated flux of the detection in FLUX_UNITS. NaN: not stated."
+              },
+        "FLUX_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of FLUX, e.g. \"DN\", \"electrons\", \"MSB\" (mean solar brightness). Empty: not stated."
+              },
+        "OBSERVER_CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. \"SUN\", \"EARTH\". Empty: not stated."
+              },
+        "OBSERVER_REF_FRAME" : {
+                "type" : "string",
+                "description" : "Frame of the OBSERVER_* state, e.g. \"HAE\", \"GCRF\". Empty: not stated."
+              },
+        "OBSERVER_X_M" : {
+                "type" : "number",
+                "description" : "Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).\nNaN: not stated, never zero."
+              },
+        "OBSERVER_Y_M" : {
+                "type" : "number",
+                "description" : "Observer position Y component in meters at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_Z_M" : {
+                "type" : "number",
+                "description" : "Observer position Z component in meters at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VX_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity X component in meters per second at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VY_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Y component in meters per second at OB_TIME. NaN: not stated."
+              },
+        "OBSERVER_VZ_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Z component in meters per second at OB_TIME. NaN: not stated."
               }
       },
       "additionalProperties" : false
@@ -63012,6 +63076,30 @@
         "VELOCITY_Z_KM_PER_S" : {
                 "type" : "number",
                 "description" : "Fragment velocity Z component in kilometers per second."
+              },
+        "SOLAR_RAD_COEFF" : {
+                "type" : "number",
+                "description" : "Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).\nNaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment."
+              },
+        "SOLAR_RAD_COEFF_UNC" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated."
+              },
+        "STATE_COVARIANCE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,\nin REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated."
+              },
+        "FIT_METHOD" : {
+                "type" : "string",
+                "description" : "How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to\nobservations, e.g. \"batch least squares\". Empty: not fitted, or not stated."
+              },
+        "FIT_RMS" : {
+                "type" : "number",
+                "description" : "RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated."
+              },
+        "FIT_OBS_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of observations in the fit. 0: not stated."
               }
       },
       "additionalProperties" : false
@@ -63181,6 +63269,14 @@
         "EXPLOSION_SCALE_FACTOR" : {
                 "type" : "number",
                 "description" : "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value."
+              },
+        "CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. \"EARTH\", \"SUN\",\n\"SUN-EARTH L1\". Empty: not stated, Earth for a record written before this field existed."
+              },
+        "DELTA_V_REF_FRAME" : {
+                "type" : "string",
+                "description" : "Frame the delta-V components of the fragments are expressed in, e.g. \"RTN\" of the parent at EPOCH.\nEmpty: REF_FRAME."
               }
       },
       "additionalProperties" : false
@@ -64375,6 +64471,100 @@
       },
       "additionalProperties" : false
     },
+    "SCNTourStep" : {
+      "type" : "object",
+      "description" : "One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).",
+      "properties" : {
+        "STEP_ID" : {
+                "type" : "string",
+                "description" : "Stable step identifier within the tour."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Short heading displayed in the Educational workspace step card."
+              },
+        "NARRATIVE" : {
+                "type" : "string",
+                "description" : "Plain-English narrative text explaining the orbital concept at this step."
+              },
+        "VIEW_STATE" : {
+                "$ref" : "#/definitions/VST",
+                "description" : "Optional camera viewpoint keyframe applied when entering this step."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Optional ISO-8601 UTC simulation epoch jumped to when entering this step."
+              },
+        "SIM_SPEED" : {
+                "type" : "number",
+                "description" : "Optional simulation clock speed multiplier (NaN keeps current rate)."
+              },
+        "HIGHLIGHT_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Reference ids highlighted on the 3D globe during this step."
+              },
+        "OBJECTIVE" : {
+                "type" : "string",
+                "description" : "Optional interactive lab objective prompt evaluated against WASM outputs."
+              },
+        "DURATION_SEC" : {
+                "type" : "number",
+                "description" : "Suggested reading or playback duration in seconds (NaN when untimed)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SCNTrainingVideo" : {
+      "type" : "object",
+      "description" : "Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).",
+      "properties" : {
+        "VIDEO_ID" : {
+                "type" : "string",
+                "description" : "Stable training video identifier."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Display title shown in the SpaceAware Landing Hub training gallery."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Concise description of what the walkthrough covers."
+              },
+        "PERSONA" : {
+                "$ref" : "#/definitions/scnPersonaKind",
+                "description" : "Target SpaceAware workspace persona for filtering and live launch."
+              },
+        "MEDIA_PATH" : {
+                "type" : "string",
+                "description" : "Provider-relative or Cloudflare-cached artifact path for the video stream."
+              },
+        "POSTER_PATH" : {
+                "type" : "string",
+                "description" : "Provider-relative or Cloudflare-cached poster image path."
+              },
+        "CAPTIONS_PATH" : {
+                "type" : "string",
+                "description" : "Provider-relative or Cloudflare-cached WebVTT captions track path."
+              },
+        "DURATION_SEC" : {
+                "type" : "number",
+                "description" : "Runtime length of the video in seconds (NaN when unknown)."
+              },
+        "SCENARIO_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of a companion signed $SCN scenario for 1-click \"Try Live\"."
+              },
+        "CHAPTERS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Ordered chapter markers formatted as \"MM:SS Chapter Title\"."
+              },
+        "SKILL_LEVEL" : {
+                "type" : "string",
+                "description" : "Track or difficulty tag (e.g. \"Quick Start\", \"Deep Dive\", \"Workflow\")."
+              }
+      },
+      "additionalProperties" : false
+    },
     "SCN" : {
       "type" : "object",
       "description" : "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records remain in their native SDS\nschemas and are referenced or embedded here only as scenario content.\n\nA scenario that carries other records is one $REC whose first record is\nthis $SCN; the other records follow under their own standards. A stored\nrequest carries only its request arm, with derived fields left empty to be\ncomputed again.",
@@ -64502,6 +64692,18 @@
         "SIGNATURE_ALGORITHM" : {
                 "type" : "string",
                 "description" : "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").\nEmpty defaults to the verifier's active profile (\"ml-dsa-65\" in spaceaware-scenario/2)."
+              },
+        "WORKSPACE_MODE" : {
+                "$ref" : "#/definitions/scnPersonaKind",
+                "description" : "Default SpaceAware workspace persona when launching this scenario (#3388)."
+              },
+        "TOUR_STEPS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SCNTourStep"},
+                "description" : "Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388)."
+              },
+        "TRAINING_VIDEO" : {
+                "$ref" : "#/definitions/SCNTrainingVideo",
+                "description" : "Optional SDN training video metadata bound to this scenario (#3388)."
               }
       },
       "additionalProperties" : false
@@ -66465,6 +66667,54 @@
         "RETRIEVED_AT" : {
                 "type" : "string",
                 "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "DETECTOR" : {
+                "type" : "string",
+                "description" : "Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated."
+              },
+        "FILTER" : {
+                "type" : "string",
+                "description" : "Filter in the beam, verbatim (FITS FILTER), e.g. \"Orange\" or \"Clear\". Empty: not stated."
+              },
+        "POLAR" : {
+                "type" : "string",
+                "description" : "Polarizer setting, verbatim (FITS POLAR), e.g. \"+60 Deg\" or \"Clear\". Empty: not stated."
+              },
+        "OBSERVER_REF_FRAME" : {
+                "type" : "string",
+                "description" : "Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. \"HAE\" (FITS HAEX_OBS family) or \"GSE\". Empty: not stated."
+              },
+        "OBSERVER_X_M" : {
+                "type" : "number",
+                "description" : "Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).\nNaN: not stated, never zero."
+              },
+        "OBSERVER_Y_M" : {
+                "type" : "number",
+                "description" : "Observer position Y component in meters at OBSERVED_AT. NaN: not stated."
+              },
+        "OBSERVER_Z_M" : {
+                "type" : "number",
+                "description" : "Observer position Z component in meters at OBSERVED_AT. NaN: not stated."
+              },
+        "OBSERVER_VX_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated."
+              },
+        "OBSERVER_VY_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated."
+              },
+        "OBSERVER_VZ_M_PER_S" : {
+                "type" : "number",
+                "description" : "Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated."
+              },
+        "IMAGE_URL" : {
+                "type" : "string",
+                "description" : "Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).\nIMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID."
+              },
+        "OBSERVER_CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. \"SUN\", \"EARTH\" (as in $EOO).\nEmpty: not stated; then the center is the one OBSERVER_REF_FRAME implies."
               }
       },
       "required" : ["OBSERVED_AT", "PROVENANCE"],

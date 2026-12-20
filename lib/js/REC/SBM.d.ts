@@ -210,6 +210,18 @@ export declare class SBM implements flatbuffers.IUnpackableObject<SBMT> {
      * Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
      */
     EXPLOSION_SCALE_FACTOR(): number;
+    /**
+     * Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+     * "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+     */
+    CENTER_NAME(): string | null;
+    CENTER_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+     * Empty: REF_FRAME.
+     */
+    DELTA_V_REF_FRAME(): string | null;
+    DELTA_V_REF_FRAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSBM(builder: flatbuffers.Builder): void;
     static addMessageId(builder: flatbuffers.Builder, MESSAGE_IDOffset: flatbuffers.Offset): void;
     static addCreationDate(builder: flatbuffers.Builder, CREATION_DATEOffset: flatbuffers.Offset): void;
@@ -256,10 +268,12 @@ export declare class SBM implements flatbuffers.IUnpackableObject<SBMT> {
     static addImpactorObjectClass(builder: flatbuffers.Builder, IMPACTOR_OBJECT_CLASS: sbmObjectClass): void;
     static addEnforceMassConservation(builder: flatbuffers.Builder, ENFORCE_MASS_CONSERVATION: sbmMassConservation): void;
     static addExplosionScaleFactor(builder: flatbuffers.Builder, EXPLOSION_SCALE_FACTOR: number): void;
+    static addCenterName(builder: flatbuffers.Builder, CENTER_NAMEOffset: flatbuffers.Offset): void;
+    static addDeltaVRefFrame(builder: flatbuffers.Builder, DELTA_V_REF_FRAMEOffset: flatbuffers.Offset): void;
     static endSBM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSBMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSBMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSBM(builder: flatbuffers.Builder, MESSAGE_IDOffset: flatbuffers.Offset, CREATION_DATEOffset: flatbuffers.Offset, ORIGINATOROffset: flatbuffers.Offset, EVENT_TYPE: sbmEventType, OBJECT_CLASS: sbmObjectClass, EPOCHOffset: flatbuffers.Offset, TIME_SYSTEMOffset: flatbuffers.Offset, REF_FRAMEOffset: flatbuffers.Offset, OBJECT_NAMEOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, NORAD_CAT_ID: number, IMPACTOR_OBJECT_NAMEOffset: flatbuffers.Offset, IMPACTOR_NORAD_CAT_ID: number, TARGET_MASS_KG: number, TARGET_L_C_M: number, IMPACTOR_MASS_KG: number, IMPACTOR_L_C_M: number, RELATIVE_VELOCITY_M_PER_S: number, CATASTROPHIC: boolean, PARENT_POSITION_X_KM: number, PARENT_POSITION_Y_KM: number, PARENT_POSITION_Z_KM: number, PARENT_VELOCITY_X_KM_PER_S: number, PARENT_VELOCITY_Y_KM_PER_S: number, PARENT_VELOCITY_Z_KM_PER_S: number, MIN_LC_M: number, SEED: number, MODEL_NAMEOffset: flatbuffers.Offset, MODEL_VERSIONOffset: flatbuffers.Offset, FRAGMENT_COUNT: number, INPUT_MASS_KG: number, OUTPUT_MASS_KG: number, FRAGMENTSOffset: flatbuffers.Offset, ASSUMPTIONSOffset: flatbuffers.Offset, COMMENTOffset: flatbuffers.Offset, IMPACTOR_VELOCITY_X_KM_PER_S: number, IMPACTOR_VELOCITY_Y_KM_PER_S: number, IMPACTOR_VELOCITY_Z_KM_PER_S: number, IMPACTOR_OBJECT_CLASS: sbmObjectClass, ENFORCE_MASS_CONSERVATION: sbmMassConservation, EXPLOSION_SCALE_FACTOR: number): flatbuffers.Offset;
+    static createSBM(builder: flatbuffers.Builder, MESSAGE_IDOffset: flatbuffers.Offset, CREATION_DATEOffset: flatbuffers.Offset, ORIGINATOROffset: flatbuffers.Offset, EVENT_TYPE: sbmEventType, OBJECT_CLASS: sbmObjectClass, EPOCHOffset: flatbuffers.Offset, TIME_SYSTEMOffset: flatbuffers.Offset, REF_FRAMEOffset: flatbuffers.Offset, OBJECT_NAMEOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, NORAD_CAT_ID: number, IMPACTOR_OBJECT_NAMEOffset: flatbuffers.Offset, IMPACTOR_NORAD_CAT_ID: number, TARGET_MASS_KG: number, TARGET_L_C_M: number, IMPACTOR_MASS_KG: number, IMPACTOR_L_C_M: number, RELATIVE_VELOCITY_M_PER_S: number, CATASTROPHIC: boolean, PARENT_POSITION_X_KM: number, PARENT_POSITION_Y_KM: number, PARENT_POSITION_Z_KM: number, PARENT_VELOCITY_X_KM_PER_S: number, PARENT_VELOCITY_Y_KM_PER_S: number, PARENT_VELOCITY_Z_KM_PER_S: number, MIN_LC_M: number, SEED: number, MODEL_NAMEOffset: flatbuffers.Offset, MODEL_VERSIONOffset: flatbuffers.Offset, FRAGMENT_COUNT: number, INPUT_MASS_KG: number, OUTPUT_MASS_KG: number, FRAGMENTSOffset: flatbuffers.Offset, ASSUMPTIONSOffset: flatbuffers.Offset, COMMENTOffset: flatbuffers.Offset, IMPACTOR_VELOCITY_X_KM_PER_S: number, IMPACTOR_VELOCITY_Y_KM_PER_S: number, IMPACTOR_VELOCITY_Z_KM_PER_S: number, IMPACTOR_OBJECT_CLASS: sbmObjectClass, ENFORCE_MASS_CONSERVATION: sbmMassConservation, EXPLOSION_SCALE_FACTOR: number, CENTER_NAMEOffset: flatbuffers.Offset, DELTA_V_REF_FRAMEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): SBMT;
     unpackTo(_o: SBMT): void;
 }
@@ -305,7 +319,9 @@ export declare class SBMT implements flatbuffers.IGeneratedObject {
     IMPACTOR_OBJECT_CLASS: sbmObjectClass;
     ENFORCE_MASS_CONSERVATION: sbmMassConservation;
     EXPLOSION_SCALE_FACTOR: number;
-    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, EVENT_TYPE?: sbmEventType, OBJECT_CLASS?: sbmObjectClass, EPOCH?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, NORAD_CAT_ID?: number, IMPACTOR_OBJECT_NAME?: string | Uint8Array | null, IMPACTOR_NORAD_CAT_ID?: number, TARGET_MASS_KG?: number, TARGET_L_C_M?: number, IMPACTOR_MASS_KG?: number, IMPACTOR_L_C_M?: number, RELATIVE_VELOCITY_M_PER_S?: number, CATASTROPHIC?: boolean, PARENT_POSITION_X_KM?: number, PARENT_POSITION_Y_KM?: number, PARENT_POSITION_Z_KM?: number, PARENT_VELOCITY_X_KM_PER_S?: number, PARENT_VELOCITY_Y_KM_PER_S?: number, PARENT_VELOCITY_Z_KM_PER_S?: number, MIN_LC_M?: number, SEED?: number, MODEL_NAME?: string | Uint8Array | null, MODEL_VERSION?: string | Uint8Array | null, FRAGMENT_COUNT?: number, INPUT_MASS_KG?: number, OUTPUT_MASS_KG?: number, FRAGMENTS?: (sbmFragmentT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, IMPACTOR_VELOCITY_X_KM_PER_S?: number, IMPACTOR_VELOCITY_Y_KM_PER_S?: number, IMPACTOR_VELOCITY_Z_KM_PER_S?: number, IMPACTOR_OBJECT_CLASS?: sbmObjectClass, ENFORCE_MASS_CONSERVATION?: sbmMassConservation, EXPLOSION_SCALE_FACTOR?: number);
+    CENTER_NAME: string | Uint8Array | null;
+    DELTA_V_REF_FRAME: string | Uint8Array | null;
+    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, EVENT_TYPE?: sbmEventType, OBJECT_CLASS?: sbmObjectClass, EPOCH?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, NORAD_CAT_ID?: number, IMPACTOR_OBJECT_NAME?: string | Uint8Array | null, IMPACTOR_NORAD_CAT_ID?: number, TARGET_MASS_KG?: number, TARGET_L_C_M?: number, IMPACTOR_MASS_KG?: number, IMPACTOR_L_C_M?: number, RELATIVE_VELOCITY_M_PER_S?: number, CATASTROPHIC?: boolean, PARENT_POSITION_X_KM?: number, PARENT_POSITION_Y_KM?: number, PARENT_POSITION_Z_KM?: number, PARENT_VELOCITY_X_KM_PER_S?: number, PARENT_VELOCITY_Y_KM_PER_S?: number, PARENT_VELOCITY_Z_KM_PER_S?: number, MIN_LC_M?: number, SEED?: number, MODEL_NAME?: string | Uint8Array | null, MODEL_VERSION?: string | Uint8Array | null, FRAGMENT_COUNT?: number, INPUT_MASS_KG?: number, OUTPUT_MASS_KG?: number, FRAGMENTS?: (sbmFragmentT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, IMPACTOR_VELOCITY_X_KM_PER_S?: number, IMPACTOR_VELOCITY_Y_KM_PER_S?: number, IMPACTOR_VELOCITY_Z_KM_PER_S?: number, IMPACTOR_OBJECT_CLASS?: sbmObjectClass, ENFORCE_MASS_CONSERVATION?: sbmMassConservation, EXPLOSION_SCALE_FACTOR?: number, CENTER_NAME?: string | Uint8Array | null, DELTA_V_REF_FRAME?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SBM.d.ts.map

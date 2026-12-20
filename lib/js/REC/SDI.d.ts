@@ -209,6 +209,63 @@ export declare class SDI implements flatbuffers.IUnpackableObject<SDIT> {
      */
     RETRIEVED_AT(): string | null;
     RETRIEVED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+     */
+    DETECTOR(): string | null;
+    DETECTOR(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+     */
+    FILTER(): string | null;
+    FILTER(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+     */
+    POLAR(): string | null;
+    POLAR(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+     */
+    OBSERVER_REF_FRAME(): string | null;
+    OBSERVER_REF_FRAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+     * NaN: not stated, never zero.
+     */
+    OBSERVER_X_M(): number;
+    /**
+     * Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+     */
+    OBSERVER_Y_M(): number;
+    /**
+     * Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+     */
+    OBSERVER_Z_M(): number;
+    /**
+     * Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    OBSERVER_VX_M_PER_S(): number;
+    /**
+     * Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    OBSERVER_VY_M_PER_S(): number;
+    /**
+     * Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+     */
+    OBSERVER_VZ_M_PER_S(): number;
+    /**
+     * Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+     * IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+     */
+    IMAGE_URL(): string | null;
+    IMAGE_URL(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+     * Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+     */
+    OBSERVER_CENTER_NAME(): string | null;
+    OBSERVER_CENTER_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSDI(builder: flatbuffers.Builder): void;
     static addObservatory(builder: flatbuffers.Builder, OBSERVATORYOffset: flatbuffers.Offset): void;
     static addInstrument(builder: flatbuffers.Builder, INSTRUMENTOffset: flatbuffers.Offset): void;
@@ -260,6 +317,18 @@ export declare class SDI implements flatbuffers.IUnpackableObject<SDIT> {
     static addSourceCid(builder: flatbuffers.Builder, SOURCE_CIDOffset: flatbuffers.Offset): void;
     static addSourceDigest(builder: flatbuffers.Builder, SOURCE_DIGESTOffset: flatbuffers.Offset): void;
     static addRetrievedAt(builder: flatbuffers.Builder, RETRIEVED_ATOffset: flatbuffers.Offset): void;
+    static addDetector(builder: flatbuffers.Builder, DETECTOROffset: flatbuffers.Offset): void;
+    static addFilter(builder: flatbuffers.Builder, FILTEROffset: flatbuffers.Offset): void;
+    static addPolar(builder: flatbuffers.Builder, POLAROffset: flatbuffers.Offset): void;
+    static addObserverRefFrame(builder: flatbuffers.Builder, OBSERVER_REF_FRAMEOffset: flatbuffers.Offset): void;
+    static addObserverXM(builder: flatbuffers.Builder, OBSERVER_X_M: number): void;
+    static addObserverYM(builder: flatbuffers.Builder, OBSERVER_Y_M: number): void;
+    static addObserverZM(builder: flatbuffers.Builder, OBSERVER_Z_M: number): void;
+    static addObserverVxMPerS(builder: flatbuffers.Builder, OBSERVER_VX_M_PER_S: number): void;
+    static addObserverVyMPerS(builder: flatbuffers.Builder, OBSERVER_VY_M_PER_S: number): void;
+    static addObserverVzMPerS(builder: flatbuffers.Builder, OBSERVER_VZ_M_PER_S: number): void;
+    static addImageUrl(builder: flatbuffers.Builder, IMAGE_URLOffset: flatbuffers.Offset): void;
+    static addObserverCenterName(builder: flatbuffers.Builder, OBSERVER_CENTER_NAMEOffset: flatbuffers.Offset): void;
     static endSDI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -311,7 +380,19 @@ export declare class SDIT implements flatbuffers.IGeneratedObject {
     SOURCE_CID: string | Uint8Array | null;
     SOURCE_DIGEST: string | Uint8Array | null;
     RETRIEVED_AT: string | Uint8Array | null;
-    constructor(OBSERVATORY?: string | Uint8Array | null, INSTRUMENT?: string | Uint8Array | null, MEASUREMENT?: string | Uint8Array | null, WAVELENGTH_NM?: number, IMAGE_ID?: string | Uint8Array | null, REQUESTED_AT?: string | Uint8Array | null, OBSERVED_AT?: string | Uint8Array | null, DATE_OBS?: string | Uint8Array | null, TIME_SCALE?: string | Uint8Array | null, CADENCE_S?: number, EXPOSURE_S?: number, IMAGE_CID?: string | Uint8Array | null, IMAGE_MEDIA_TYPE?: string | Uint8Array | null, IMAGE_DIGEST?: string | Uint8Array | null, IMAGE_SIZE_BYTES?: bigint, HEADER_CID?: string | Uint8Array | null, WIDTH?: number, HEIGHT?: number, CTYPE1?: string | Uint8Array | null, CTYPE2?: string | Uint8Array | null, CUNIT1?: string | Uint8Array | null, CUNIT2?: string | Uint8Array | null, CRPIX1?: number, CRPIX2?: number, CRVAL1?: number, CRVAL2?: number, CDELT1?: number, CDELT2?: number, CROTA2?: number, PC?: (number)[], RSUN_OBS_ARCSEC?: number, RSUN_REF_M?: number, DSUN_OBS_M?: number, CRLN_OBS_DEG?: number, CRLT_OBS_DEG?: number, HGLN_OBS_DEG?: number, HGLT_OBS_DEG?: number, QUALITY?: bigint, HAS_QUALITY?: boolean, PROCESSING?: string | Uint8Array | null, PROVENANCE?: PVNT | null, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null);
+    DETECTOR: string | Uint8Array | null;
+    FILTER: string | Uint8Array | null;
+    POLAR: string | Uint8Array | null;
+    OBSERVER_REF_FRAME: string | Uint8Array | null;
+    OBSERVER_X_M: number;
+    OBSERVER_Y_M: number;
+    OBSERVER_Z_M: number;
+    OBSERVER_VX_M_PER_S: number;
+    OBSERVER_VY_M_PER_S: number;
+    OBSERVER_VZ_M_PER_S: number;
+    IMAGE_URL: string | Uint8Array | null;
+    OBSERVER_CENTER_NAME: string | Uint8Array | null;
+    constructor(OBSERVATORY?: string | Uint8Array | null, INSTRUMENT?: string | Uint8Array | null, MEASUREMENT?: string | Uint8Array | null, WAVELENGTH_NM?: number, IMAGE_ID?: string | Uint8Array | null, REQUESTED_AT?: string | Uint8Array | null, OBSERVED_AT?: string | Uint8Array | null, DATE_OBS?: string | Uint8Array | null, TIME_SCALE?: string | Uint8Array | null, CADENCE_S?: number, EXPOSURE_S?: number, IMAGE_CID?: string | Uint8Array | null, IMAGE_MEDIA_TYPE?: string | Uint8Array | null, IMAGE_DIGEST?: string | Uint8Array | null, IMAGE_SIZE_BYTES?: bigint, HEADER_CID?: string | Uint8Array | null, WIDTH?: number, HEIGHT?: number, CTYPE1?: string | Uint8Array | null, CTYPE2?: string | Uint8Array | null, CUNIT1?: string | Uint8Array | null, CUNIT2?: string | Uint8Array | null, CRPIX1?: number, CRPIX2?: number, CRVAL1?: number, CRVAL2?: number, CDELT1?: number, CDELT2?: number, CROTA2?: number, PC?: (number)[], RSUN_OBS_ARCSEC?: number, RSUN_REF_M?: number, DSUN_OBS_M?: number, CRLN_OBS_DEG?: number, CRLT_OBS_DEG?: number, HGLN_OBS_DEG?: number, HGLT_OBS_DEG?: number, QUALITY?: bigint, HAS_QUALITY?: boolean, PROCESSING?: string | Uint8Array | null, PROVENANCE?: PVNT | null, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, DETECTOR?: string | Uint8Array | null, FILTER?: string | Uint8Array | null, POLAR?: string | Uint8Array | null, OBSERVER_REF_FRAME?: string | Uint8Array | null, OBSERVER_X_M?: number, OBSERVER_Y_M?: number, OBSERVER_Z_M?: number, OBSERVER_VX_M_PER_S?: number, OBSERVER_VY_M_PER_S?: number, OBSERVER_VZ_M_PER_S?: number, IMAGE_URL?: string | Uint8Array | null, OBSERVER_CENTER_NAME?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SDI.d.ts.map

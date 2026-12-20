@@ -559,6 +559,124 @@ impl<'a> ::flatbuffers::Verifiable for scenarioActionCode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for scenarioActionCode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SCN_PERSONA_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SCN_PERSONA_KIND: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SCN_PERSONA_KIND: [scnPersonaKind; 7] = [
+    scnPersonaKind::UNSET,
+    scnPersonaKind::LEARN,
+    scnPersonaKind::LIVE,
+    scnPersonaKind::SIM,
+    scnPersonaKind::RESEARCH,
+    scnPersonaKind::ASTRO,
+    scnPersonaKind::DATA,
+];
+
+/// Target console workspace persona when opening a published scenario (#3388).
+/// Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+/// across generated TypeScript, C++, and Swift bindings.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct scnPersonaKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl scnPersonaKind {
+    pub const UNSET: Self = Self(0);
+    pub const LEARN: Self = Self(1);
+    pub const LIVE: Self = Self(2);
+    pub const SIM: Self = Self(3);
+    pub const RESEARCH: Self = Self(4);
+    pub const ASTRO: Self = Self(5);
+    pub const DATA: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSET,
+        Self::LEARN,
+        Self::LIVE,
+        Self::SIM,
+        Self::RESEARCH,
+        Self::ASTRO,
+        Self::DATA,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSET => Some("UNSET"),
+            Self::LEARN => Some("LEARN"),
+            Self::LIVE => Some("LIVE"),
+            Self::SIM => Some("SIM"),
+            Self::RESEARCH => Some("RESEARCH"),
+            Self::ASTRO => Some("ASTRO"),
+            Self::DATA => Some("DATA"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for scnPersonaKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for scnPersonaKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for scnPersonaKind {
+    type Output = scnPersonaKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for scnPersonaKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for scnPersonaKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for scnPersonaKind {}
+
 pub enum SCNDisplayStyleOffset {}
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -7475,6 +7593,814 @@ impl SCNSceneSettingsT {
     }
 }
 
+pub enum SCNTourStepOffset {}
+
+/// One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCNTourStep<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCNTourStep<'a> {
+    type Inner = SCNTourStep<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCNTourStep<'a> {
+    pub const VT_STEP_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_NARRATIVE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_VIEW_STATE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SIM_SPEED: ::flatbuffers::VOffsetT = 14;
+    pub const VT_HIGHLIGHT_IDS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_OBJECTIVE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DURATION_SEC: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCNTourStep { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCNTourStepArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SCNTourStep<'bldr>> {
+        let mut builder = SCNTourStepBuilder::new(_fbb);
+        builder.add_DURATION_SEC(args.DURATION_SEC);
+        builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.OBJECTIVE { builder.add_OBJECTIVE(x); }
+        if let Some(x) = args.HIGHLIGHT_IDS { builder.add_HIGHLIGHT_IDS(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.VIEW_STATE { builder.add_VIEW_STATE(x); }
+        if let Some(x) = args.NARRATIVE { builder.add_NARRATIVE(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        if let Some(x) = args.STEP_ID { builder.add_STEP_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCNTourStepT {
+        let STEP_ID = self.STEP_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NARRATIVE = self.NARRATIVE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VIEW_STATE = self.VIEW_STATE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SIM_SPEED = self.SIM_SPEED();
+        let HIGHLIGHT_IDS = self.HIGHLIGHT_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let OBJECTIVE = self.OBJECTIVE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DURATION_SEC = self.DURATION_SEC();
+        SCNTourStepT {
+            STEP_ID,
+            TITLE,
+            NARRATIVE,
+            VIEW_STATE,
+            EPOCH,
+            SIM_SPEED,
+            HIGHLIGHT_IDS,
+            OBJECTIVE,
+            DURATION_SEC,
+        }
+    }
+
+    /// Stable step identifier within the tour.
+    #[inline]
+    pub fn STEP_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTourStep::VT_STEP_ID, None)}
+    }
+
+    /// Short heading displayed in the Educational workspace step card.
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTourStep::VT_TITLE, None)}
+    }
+
+    /// Plain-English narrative text explaining the orbital concept at this step.
+    #[inline]
+    pub fn NARRATIVE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTourStep::VT_NARRATIVE, None)}
+    }
+
+    /// Optional camera viewpoint keyframe applied when entering this step.
+    #[inline]
+    pub fn VIEW_STATE(&self) -> Option<VST<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VST>>(SCNTourStep::VT_VIEW_STATE, None)}
+    }
+
+    /// Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTourStep::VT_EPOCH, None)}
+    }
+
+    /// Optional simulation clock speed multiplier (NaN keeps current rate).
+    #[inline]
+    pub fn SIM_SPEED(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNTourStep::VT_SIM_SPEED, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Reference ids highlighted on the 3D globe during this step.
+    #[inline]
+    pub fn HIGHLIGHT_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCNTourStep::VT_HIGHLIGHT_IDS, None)}
+    }
+
+    /// Optional interactive lab objective prompt evaluated against WASM outputs.
+    #[inline]
+    pub fn OBJECTIVE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTourStep::VT_OBJECTIVE, None)}
+    }
+
+    /// Suggested reading or playback duration in seconds (NaN when untimed).
+    #[inline]
+    pub fn DURATION_SEC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNTourStep::VT_DURATION_SEC, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCNTourStep<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STEP_ID", Self::VT_STEP_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NARRATIVE", Self::VT_NARRATIVE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VST>>("VIEW_STATE", Self::VT_VIEW_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<f64>("SIM_SPEED", Self::VT_SIM_SPEED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("HIGHLIGHT_IDS", Self::VT_HIGHLIGHT_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECTIVE", Self::VT_OBJECTIVE, false)?
+            .visit_field::<f64>("DURATION_SEC", Self::VT_DURATION_SEC, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCNTourStepArgs<'a> {
+    pub STEP_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NARRATIVE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VIEW_STATE: Option<::flatbuffers::WIPOffset<VST<'a>>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIM_SPEED: f64,
+    pub HIGHLIGHT_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub OBJECTIVE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DURATION_SEC: f64,
+}
+
+impl<'a> Default for SCNTourStepArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SCNTourStepArgs {
+            STEP_ID: None,
+            TITLE: None,
+            NARRATIVE: None,
+            VIEW_STATE: None,
+            EPOCH: None,
+            SIM_SPEED: f64::NAN,
+            HIGHLIGHT_IDS: None,
+            OBJECTIVE: None,
+            DURATION_SEC: f64::NAN,
+        }
+    }
+}
+
+pub struct SCNTourStepBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNTourStepBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STEP_ID(&mut self, STEP_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_STEP_ID, STEP_ID);
+    }
+
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_NARRATIVE(&mut self, NARRATIVE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_NARRATIVE, NARRATIVE);
+    }
+
+    #[inline]
+    pub fn add_VIEW_STATE(&mut self, VIEW_STATE: ::flatbuffers::WIPOffset<VST<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VST>>(SCNTourStep::VT_VIEW_STATE, VIEW_STATE);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SIM_SPEED(&mut self, SIM_SPEED: f64) {
+        self.fbb_.push_slot::<f64>(SCNTourStep::VT_SIM_SPEED, SIM_SPEED, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HIGHLIGHT_IDS(&mut self, HIGHLIGHT_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_HIGHLIGHT_IDS, HIGHLIGHT_IDS);
+    }
+
+    #[inline]
+    pub fn add_OBJECTIVE(&mut self, OBJECTIVE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTourStep::VT_OBJECTIVE, OBJECTIVE);
+    }
+
+    #[inline]
+    pub fn add_DURATION_SEC(&mut self, DURATION_SEC: f64) {
+        self.fbb_.push_slot::<f64>(SCNTourStep::VT_DURATION_SEC, DURATION_SEC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNTourStepBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCNTourStepBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCNTourStep<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCNTourStep<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCNTourStep");
+        ds.field("STEP_ID", &self.STEP_ID());
+        ds.field("TITLE", &self.TITLE());
+        ds.field("NARRATIVE", &self.NARRATIVE());
+        ds.field("VIEW_STATE", &self.VIEW_STATE());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("SIM_SPEED", &self.SIM_SPEED());
+        ds.field("HIGHLIGHT_IDS", &self.HIGHLIGHT_IDS());
+        ds.field("OBJECTIVE", &self.OBJECTIVE());
+        ds.field("DURATION_SEC", &self.DURATION_SEC());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCNTourStepT {
+    pub STEP_ID: Option<alloc::string::String>,
+    pub TITLE: Option<alloc::string::String>,
+    pub NARRATIVE: Option<alloc::string::String>,
+    pub VIEW_STATE: Option<alloc::boxed::Box<VSTT>>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub SIM_SPEED: f64,
+    pub HIGHLIGHT_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub OBJECTIVE: Option<alloc::string::String>,
+    pub DURATION_SEC: f64,
+}
+
+impl Default for SCNTourStepT {
+    fn default() -> Self {
+        Self {
+            STEP_ID: None,
+            TITLE: None,
+            NARRATIVE: None,
+            VIEW_STATE: None,
+            EPOCH: None,
+            SIM_SPEED: f64::NAN,
+            HIGHLIGHT_IDS: None,
+            OBJECTIVE: None,
+            DURATION_SEC: f64::NAN,
+        }
+    }
+}
+
+impl SCNTourStepT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCNTourStep<'b>> {
+        let STEP_ID = self.STEP_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NARRATIVE = self.NARRATIVE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VIEW_STATE = self.VIEW_STATE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SIM_SPEED = self.SIM_SPEED;
+        let HIGHLIGHT_IDS = self.HIGHLIGHT_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let OBJECTIVE = self.OBJECTIVE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DURATION_SEC = self.DURATION_SEC;
+        SCNTourStep::create(_fbb, &SCNTourStepArgs{
+            STEP_ID,
+            TITLE,
+            NARRATIVE,
+            VIEW_STATE,
+            EPOCH,
+            SIM_SPEED,
+            HIGHLIGHT_IDS,
+            OBJECTIVE,
+            DURATION_SEC,
+        })
+    }
+}
+
+pub enum SCNTrainingVideoOffset {}
+
+/// Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCNTrainingVideo<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCNTrainingVideo<'a> {
+    type Inner = SCNTrainingVideo<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCNTrainingVideo<'a> {
+    pub const VT_VIDEO_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PERSONA: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MEDIA_PATH: ::flatbuffers::VOffsetT = 12;
+    pub const VT_POSTER_PATH: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CAPTIONS_PATH: ::flatbuffers::VOffsetT = 16;
+    pub const VT_DURATION_SEC: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SCENARIO_CID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CHAPTERS: ::flatbuffers::VOffsetT = 22;
+    pub const VT_SKILL_LEVEL: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCNTrainingVideo { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCNTrainingVideoArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SCNTrainingVideo<'bldr>> {
+        let mut builder = SCNTrainingVideoBuilder::new(_fbb);
+        builder.add_DURATION_SEC(args.DURATION_SEC);
+        if let Some(x) = args.SKILL_LEVEL { builder.add_SKILL_LEVEL(x); }
+        if let Some(x) = args.CHAPTERS { builder.add_CHAPTERS(x); }
+        if let Some(x) = args.SCENARIO_CID { builder.add_SCENARIO_CID(x); }
+        if let Some(x) = args.CAPTIONS_PATH { builder.add_CAPTIONS_PATH(x); }
+        if let Some(x) = args.POSTER_PATH { builder.add_POSTER_PATH(x); }
+        if let Some(x) = args.MEDIA_PATH { builder.add_MEDIA_PATH(x); }
+        if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        if let Some(x) = args.VIDEO_ID { builder.add_VIDEO_ID(x); }
+        builder.add_PERSONA(args.PERSONA);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCNTrainingVideoT {
+        let VIDEO_ID = self.VIDEO_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DESCRIPTION = self.DESCRIPTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PERSONA = self.PERSONA();
+        let MEDIA_PATH = self.MEDIA_PATH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POSTER_PATH = self.POSTER_PATH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CAPTIONS_PATH = self.CAPTIONS_PATH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DURATION_SEC = self.DURATION_SEC();
+        let SCENARIO_CID = self.SCENARIO_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CHAPTERS = self.CHAPTERS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SKILL_LEVEL = self.SKILL_LEVEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        SCNTrainingVideoT {
+            VIDEO_ID,
+            TITLE,
+            DESCRIPTION,
+            PERSONA,
+            MEDIA_PATH,
+            POSTER_PATH,
+            CAPTIONS_PATH,
+            DURATION_SEC,
+            SCENARIO_CID,
+            CHAPTERS,
+            SKILL_LEVEL,
+        }
+    }
+
+    /// Stable training video identifier.
+    #[inline]
+    pub fn VIDEO_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_VIDEO_ID, None)}
+    }
+
+    /// Display title shown in the SpaceAware Landing Hub training gallery.
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_TITLE, None)}
+    }
+
+    /// Concise description of what the walkthrough covers.
+    #[inline]
+    pub fn DESCRIPTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_DESCRIPTION, None)}
+    }
+
+    /// Target SpaceAware workspace persona for filtering and live launch.
+    #[inline]
+    pub fn PERSONA(&self) -> scnPersonaKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnPersonaKind>(SCNTrainingVideo::VT_PERSONA, Some(scnPersonaKind::UNSET)).unwrap()}
+    }
+
+    /// Provider-relative or Cloudflare-cached artifact path for the video stream.
+    #[inline]
+    pub fn MEDIA_PATH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_MEDIA_PATH, None)}
+    }
+
+    /// Provider-relative or Cloudflare-cached poster image path.
+    #[inline]
+    pub fn POSTER_PATH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_POSTER_PATH, None)}
+    }
+
+    /// Provider-relative or Cloudflare-cached WebVTT captions track path.
+    #[inline]
+    pub fn CAPTIONS_PATH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_CAPTIONS_PATH, None)}
+    }
+
+    /// Runtime length of the video in seconds (NaN when unknown).
+    #[inline]
+    pub fn DURATION_SEC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNTrainingVideo::VT_DURATION_SEC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+    #[inline]
+    pub fn SCENARIO_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_SCENARIO_CID, None)}
+    }
+
+    /// Ordered chapter markers formatted as "MM:SS Chapter Title".
+    #[inline]
+    pub fn CHAPTERS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCNTrainingVideo::VT_CHAPTERS, None)}
+    }
+
+    /// Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+    #[inline]
+    pub fn SKILL_LEVEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNTrainingVideo::VT_SKILL_LEVEL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCNTrainingVideo<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VIDEO_ID", Self::VT_VIDEO_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
+            .visit_field::<scnPersonaKind>("PERSONA", Self::VT_PERSONA, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MEDIA_PATH", Self::VT_MEDIA_PATH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("POSTER_PATH", Self::VT_POSTER_PATH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CAPTIONS_PATH", Self::VT_CAPTIONS_PATH, false)?
+            .visit_field::<f64>("DURATION_SEC", Self::VT_DURATION_SEC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCENARIO_CID", Self::VT_SCENARIO_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("CHAPTERS", Self::VT_CHAPTERS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SKILL_LEVEL", Self::VT_SKILL_LEVEL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCNTrainingVideoArgs<'a> {
+    pub VIDEO_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PERSONA: scnPersonaKind,
+    pub MEDIA_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POSTER_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CAPTIONS_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DURATION_SEC: f64,
+    pub SCENARIO_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CHAPTERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SKILL_LEVEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SCNTrainingVideoArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SCNTrainingVideoArgs {
+            VIDEO_ID: None,
+            TITLE: None,
+            DESCRIPTION: None,
+            PERSONA: scnPersonaKind::UNSET,
+            MEDIA_PATH: None,
+            POSTER_PATH: None,
+            CAPTIONS_PATH: None,
+            DURATION_SEC: f64::NAN,
+            SCENARIO_CID: None,
+            CHAPTERS: None,
+            SKILL_LEVEL: None,
+        }
+    }
+}
+
+pub struct SCNTrainingVideoBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNTrainingVideoBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_VIDEO_ID(&mut self, VIDEO_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_VIDEO_ID, VIDEO_ID);
+    }
+
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_DESCRIPTION(&mut self, DESCRIPTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_DESCRIPTION, DESCRIPTION);
+    }
+
+    #[inline]
+    pub fn add_PERSONA(&mut self, PERSONA: scnPersonaKind) {
+        self.fbb_.push_slot::<scnPersonaKind>(SCNTrainingVideo::VT_PERSONA, PERSONA, scnPersonaKind::UNSET);
+    }
+
+    #[inline]
+    pub fn add_MEDIA_PATH(&mut self, MEDIA_PATH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_MEDIA_PATH, MEDIA_PATH);
+    }
+
+    #[inline]
+    pub fn add_POSTER_PATH(&mut self, POSTER_PATH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_POSTER_PATH, POSTER_PATH);
+    }
+
+    #[inline]
+    pub fn add_CAPTIONS_PATH(&mut self, CAPTIONS_PATH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_CAPTIONS_PATH, CAPTIONS_PATH);
+    }
+
+    #[inline]
+    pub fn add_DURATION_SEC(&mut self, DURATION_SEC: f64) {
+        self.fbb_.push_slot::<f64>(SCNTrainingVideo::VT_DURATION_SEC, DURATION_SEC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SCENARIO_CID(&mut self, SCENARIO_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_SCENARIO_CID, SCENARIO_CID);
+    }
+
+    #[inline]
+    pub fn add_CHAPTERS(&mut self, CHAPTERS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_CHAPTERS, CHAPTERS);
+    }
+
+    #[inline]
+    pub fn add_SKILL_LEVEL(&mut self, SKILL_LEVEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNTrainingVideo::VT_SKILL_LEVEL, SKILL_LEVEL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNTrainingVideoBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCNTrainingVideoBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCNTrainingVideo<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCNTrainingVideo<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCNTrainingVideo");
+        ds.field("VIDEO_ID", &self.VIDEO_ID());
+        ds.field("TITLE", &self.TITLE());
+        ds.field("DESCRIPTION", &self.DESCRIPTION());
+        ds.field("PERSONA", &self.PERSONA());
+        ds.field("MEDIA_PATH", &self.MEDIA_PATH());
+        ds.field("POSTER_PATH", &self.POSTER_PATH());
+        ds.field("CAPTIONS_PATH", &self.CAPTIONS_PATH());
+        ds.field("DURATION_SEC", &self.DURATION_SEC());
+        ds.field("SCENARIO_CID", &self.SCENARIO_CID());
+        ds.field("CHAPTERS", &self.CHAPTERS());
+        ds.field("SKILL_LEVEL", &self.SKILL_LEVEL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCNTrainingVideoT {
+    pub VIDEO_ID: Option<alloc::string::String>,
+    pub TITLE: Option<alloc::string::String>,
+    pub DESCRIPTION: Option<alloc::string::String>,
+    pub PERSONA: scnPersonaKind,
+    pub MEDIA_PATH: Option<alloc::string::String>,
+    pub POSTER_PATH: Option<alloc::string::String>,
+    pub CAPTIONS_PATH: Option<alloc::string::String>,
+    pub DURATION_SEC: f64,
+    pub SCENARIO_CID: Option<alloc::string::String>,
+    pub CHAPTERS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SKILL_LEVEL: Option<alloc::string::String>,
+}
+
+impl Default for SCNTrainingVideoT {
+    fn default() -> Self {
+        Self {
+            VIDEO_ID: None,
+            TITLE: None,
+            DESCRIPTION: None,
+            PERSONA: scnPersonaKind::UNSET,
+            MEDIA_PATH: None,
+            POSTER_PATH: None,
+            CAPTIONS_PATH: None,
+            DURATION_SEC: f64::NAN,
+            SCENARIO_CID: None,
+            CHAPTERS: None,
+            SKILL_LEVEL: None,
+        }
+    }
+}
+
+impl SCNTrainingVideoT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCNTrainingVideo<'b>> {
+        let VIDEO_ID = self.VIDEO_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DESCRIPTION = self.DESCRIPTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PERSONA = self.PERSONA;
+        let MEDIA_PATH = self.MEDIA_PATH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POSTER_PATH = self.POSTER_PATH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CAPTIONS_PATH = self.CAPTIONS_PATH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DURATION_SEC = self.DURATION_SEC;
+        let SCENARIO_CID = self.SCENARIO_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CHAPTERS = self.CHAPTERS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SKILL_LEVEL = self.SKILL_LEVEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        SCNTrainingVideo::create(_fbb, &SCNTrainingVideoArgs{
+            VIDEO_ID,
+            TITLE,
+            DESCRIPTION,
+            PERSONA,
+            MEDIA_PATH,
+            POSTER_PATH,
+            CAPTIONS_PATH,
+            DURATION_SEC,
+            SCENARIO_CID,
+            CHAPTERS,
+            SKILL_LEVEL,
+        })
+    }
+}
+
 pub enum SCNOffset {}
 
 /// Scenario - canonical scene composition and simulation state for external
@@ -7531,6 +8457,9 @@ impl<'a> SCN<'a> {
     pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 60;
     pub const VT_EXECUTION_RECEIPT_CIDS: ::flatbuffers::VOffsetT = 62;
     pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 64;
+    pub const VT_WORKSPACE_MODE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_TOUR_STEPS: ::flatbuffers::VOffsetT = 68;
+    pub const VT_TRAINING_VIDEO: ::flatbuffers::VOffsetT = 70;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7545,6 +8474,8 @@ impl<'a> SCN<'a> {
         let mut builder = SCNBuilder::new(_fbb);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.TRAINING_VIDEO { builder.add_TRAINING_VIDEO(x); }
+        if let Some(x) = args.TOUR_STEPS { builder.add_TOUR_STEPS(x); }
         if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.EXECUTION_RECEIPT_CIDS { builder.add_EXECUTION_RECEIPT_CIDS(x); }
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
@@ -7571,6 +8502,7 @@ impl<'a> SCN<'a> {
         if let Some(x) = args.EVENT { builder.add_EVENT(x); }
         if let Some(x) = args.REFERENCES { builder.add_REFERENCES(x); }
         if let Some(x) = args.SCENARIO_ID { builder.add_SCENARIO_ID(x); }
+        builder.add_WORKSPACE_MODE(args.WORKSPACE_MODE);
         builder.add_ANIMATING(args.ANIMATING);
         builder.add_ACTION(args.ACTION);
         builder.add_USE_BODY_FIXED_FRAME(args.USE_BODY_FIXED_FRAME);
@@ -7657,6 +8589,13 @@ impl<'a> SCN<'a> {
         let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let WORKSPACE_MODE = self.WORKSPACE_MODE();
+        let TOUR_STEPS = self.TOUR_STEPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let TRAINING_VIDEO = self.TRAINING_VIDEO().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -7689,6 +8628,9 @@ impl<'a> SCN<'a> {
             CREATED_AT,
             EXECUTION_RECEIPT_CIDS,
             SIGNATURE_ALGORITHM,
+            WORKSPACE_MODE,
+            TOUR_STEPS,
+            TRAINING_VIDEO,
         }
     }
 
@@ -7981,6 +8923,33 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_SIGNATURE_ALGORITHM, None)}
     }
+
+    /// Default SpaceAware workspace persona when launching this scenario (#3388).
+    #[inline]
+    pub fn WORKSPACE_MODE(&self) -> scnPersonaKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnPersonaKind>(SCN::VT_WORKSPACE_MODE, Some(scnPersonaKind::UNSET)).unwrap()}
+    }
+
+    /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+    #[inline]
+    pub fn TOUR_STEPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNTourStep<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNTourStep>>>>(SCN::VT_TOUR_STEPS, None)}
+    }
+
+    /// Optional SDN training video metadata bound to this scenario (#3388).
+    #[inline]
+    pub fn TRAINING_VIDEO(&self) -> Option<SCNTrainingVideo<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SCNTrainingVideo>>(SCN::VT_TRAINING_VIDEO, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -8020,6 +8989,9 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("EXECUTION_RECEIPT_CIDS", Self::VT_EXECUTION_RECEIPT_CIDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<scnPersonaKind>("WORKSPACE_MODE", Self::VT_WORKSPACE_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNTourStep>>>>("TOUR_STEPS", Self::VT_TOUR_STEPS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SCNTrainingVideo>>("TRAINING_VIDEO", Self::VT_TRAINING_VIDEO, false)?
             .finish();
         Ok(())
     }
@@ -8057,6 +9029,9 @@ pub struct SCNArgs<'a> {
     pub CREATED_AT: u64,
     pub EXECUTION_RECEIPT_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WORKSPACE_MODE: scnPersonaKind,
+    pub TOUR_STEPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNTourStep<'a>>>>>,
+    pub TRAINING_VIDEO: Option<::flatbuffers::WIPOffset<SCNTrainingVideo<'a>>>,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -8094,6 +9069,9 @@ impl<'a> Default for SCNArgs<'a> {
             CREATED_AT: 0,
             EXECUTION_RECEIPT_CIDS: None,
             SIGNATURE_ALGORITHM: None,
+            WORKSPACE_MODE: scnPersonaKind::UNSET,
+            TOUR_STEPS: None,
+            TRAINING_VIDEO: None,
         }
     }
 }
@@ -8260,6 +9238,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WORKSPACE_MODE(&mut self, WORKSPACE_MODE: scnPersonaKind) {
+        self.fbb_.push_slot::<scnPersonaKind>(SCN::VT_WORKSPACE_MODE, WORKSPACE_MODE, scnPersonaKind::UNSET);
+    }
+
+    #[inline]
+    pub fn add_TOUR_STEPS(&mut self, TOUR_STEPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SCNTourStep<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_TOUR_STEPS, TOUR_STEPS);
+    }
+
+    #[inline]
+    pub fn add_TRAINING_VIDEO(&mut self, TRAINING_VIDEO: ::flatbuffers::WIPOffset<SCNTrainingVideo<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SCNTrainingVideo>>(SCN::VT_TRAINING_VIDEO, TRAINING_VIDEO);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -8309,6 +9302,9 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("CREATED_AT", &self.CREATED_AT());
         ds.field("EXECUTION_RECEIPT_CIDS", &self.EXECUTION_RECEIPT_CIDS());
         ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("WORKSPACE_MODE", &self.WORKSPACE_MODE());
+        ds.field("TOUR_STEPS", &self.TOUR_STEPS());
+        ds.field("TRAINING_VIDEO", &self.TRAINING_VIDEO());
         ds.finish()
     }
 }
@@ -8347,6 +9343,9 @@ pub struct SCNT {
     pub CREATED_AT: u64,
     pub EXECUTION_RECEIPT_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub WORKSPACE_MODE: scnPersonaKind,
+    pub TOUR_STEPS: Option<alloc::vec::Vec<SCNTourStepT>>,
+    pub TRAINING_VIDEO: Option<alloc::boxed::Box<SCNTrainingVideoT>>,
 }
 
 impl Default for SCNT {
@@ -8383,6 +9382,9 @@ impl Default for SCNT {
             CREATED_AT: 0,
             EXECUTION_RECEIPT_CIDS: None,
             SIGNATURE_ALGORITHM: None,
+            WORKSPACE_MODE: scnPersonaKind::UNSET,
+            TOUR_STEPS: None,
+            TRAINING_VIDEO: None,
         }
     }
 }
@@ -8471,6 +9473,13 @@ impl SCNT {
         let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let WORKSPACE_MODE = self.WORKSPACE_MODE;
+        let TOUR_STEPS = self.TOUR_STEPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let TRAINING_VIDEO = self.TRAINING_VIDEO.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -8503,6 +9512,9 @@ impl SCNT {
             CREATED_AT,
             EXECUTION_RECEIPT_CIDS,
             SIGNATURE_ALGORITHM,
+            WORKSPACE_MODE,
+            TOUR_STEPS,
+            TRAINING_VIDEO,
         })
     }
 }

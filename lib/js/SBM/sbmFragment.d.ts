@@ -73,6 +73,36 @@ export declare class sbmFragment implements flatbuffers.IUnpackableObject<sbmFra
      * Fragment velocity Z component in kilometers per second.
      */
     VELOCITY_Z_KM_PER_S(): number;
+    /**
+     * Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+     * NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+     */
+    SOLAR_RAD_COEFF(): number;
+    /**
+     * One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+     */
+    SOLAR_RAD_COEFF_UNC(): number;
+    /**
+     * Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+     * in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+     */
+    STATE_COVARIANCE(index: number): number | null;
+    stateCovarianceLength(): number;
+    stateCovarianceArray(): Float64Array | null;
+    /**
+     * How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+     * observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+     */
+    FIT_METHOD(): string | null;
+    FIT_METHOD(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+     */
+    FIT_RMS(): number;
+    /**
+     * Number of observations in the fit. 0: not stated.
+     */
+    FIT_OBS_COUNT(): number;
     static startsbmFragment(builder: flatbuffers.Builder): void;
     static addOrigin(builder: flatbuffers.Builder, ORIGIN: sbmFragmentOrigin): void;
     static addLCM(builder: flatbuffers.Builder, L_C_M: number): void;
@@ -89,8 +119,20 @@ export declare class sbmFragment implements flatbuffers.IUnpackableObject<sbmFra
     static addVelocityXKmPerS(builder: flatbuffers.Builder, VELOCITY_X_KM_PER_S: number): void;
     static addVelocityYKmPerS(builder: flatbuffers.Builder, VELOCITY_Y_KM_PER_S: number): void;
     static addVelocityZKmPerS(builder: flatbuffers.Builder, VELOCITY_Z_KM_PER_S: number): void;
+    static addSolarRadCoeff(builder: flatbuffers.Builder, SOLAR_RAD_COEFF: number): void;
+    static addSolarRadCoeffUnc(builder: flatbuffers.Builder, SOLAR_RAD_COEFF_UNC: number): void;
+    static addStateCovariance(builder: flatbuffers.Builder, STATE_COVARIANCEOffset: flatbuffers.Offset): void;
+    static createStateCovarianceVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createStateCovarianceVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startStateCovarianceVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addFitMethod(builder: flatbuffers.Builder, FIT_METHODOffset: flatbuffers.Offset): void;
+    static addFitRms(builder: flatbuffers.Builder, FIT_RMS: number): void;
+    static addFitObsCount(builder: flatbuffers.Builder, FIT_OBS_COUNT: number): void;
     static endsbmFragment(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createsbmFragment(builder: flatbuffers.Builder, ORIGIN: sbmFragmentOrigin, L_C_M: number, AM_RATIO_M2_PER_KG: number, AREA_M2: number, MASS_KG: number, DELTA_V_MAG_M_PER_S: number, DELTA_V_X_M_PER_S: number, DELTA_V_Y_M_PER_S: number, DELTA_V_Z_M_PER_S: number, POSITION_X_KM: number, POSITION_Y_KM: number, POSITION_Z_KM: number, VELOCITY_X_KM_PER_S: number, VELOCITY_Y_KM_PER_S: number, VELOCITY_Z_KM_PER_S: number): flatbuffers.Offset;
+    static createsbmFragment(builder: flatbuffers.Builder, ORIGIN: sbmFragmentOrigin, L_C_M: number, AM_RATIO_M2_PER_KG: number, AREA_M2: number, MASS_KG: number, DELTA_V_MAG_M_PER_S: number, DELTA_V_X_M_PER_S: number, DELTA_V_Y_M_PER_S: number, DELTA_V_Z_M_PER_S: number, POSITION_X_KM: number, POSITION_Y_KM: number, POSITION_Z_KM: number, VELOCITY_X_KM_PER_S: number, VELOCITY_Y_KM_PER_S: number, VELOCITY_Z_KM_PER_S: number, SOLAR_RAD_COEFF: number, SOLAR_RAD_COEFF_UNC: number, STATE_COVARIANCEOffset: flatbuffers.Offset, FIT_METHODOffset: flatbuffers.Offset, FIT_RMS: number, FIT_OBS_COUNT: number): flatbuffers.Offset;
     unpack(): sbmFragmentT;
     unpackTo(_o: sbmFragmentT): void;
 }
@@ -110,7 +152,13 @@ export declare class sbmFragmentT implements flatbuffers.IGeneratedObject {
     VELOCITY_X_KM_PER_S: number;
     VELOCITY_Y_KM_PER_S: number;
     VELOCITY_Z_KM_PER_S: number;
-    constructor(ORIGIN?: sbmFragmentOrigin, L_C_M?: number, AM_RATIO_M2_PER_KG?: number, AREA_M2?: number, MASS_KG?: number, DELTA_V_MAG_M_PER_S?: number, DELTA_V_X_M_PER_S?: number, DELTA_V_Y_M_PER_S?: number, DELTA_V_Z_M_PER_S?: number, POSITION_X_KM?: number, POSITION_Y_KM?: number, POSITION_Z_KM?: number, VELOCITY_X_KM_PER_S?: number, VELOCITY_Y_KM_PER_S?: number, VELOCITY_Z_KM_PER_S?: number);
+    SOLAR_RAD_COEFF: number;
+    SOLAR_RAD_COEFF_UNC: number;
+    STATE_COVARIANCE: (number)[];
+    FIT_METHOD: string | Uint8Array | null;
+    FIT_RMS: number;
+    FIT_OBS_COUNT: number;
+    constructor(ORIGIN?: sbmFragmentOrigin, L_C_M?: number, AM_RATIO_M2_PER_KG?: number, AREA_M2?: number, MASS_KG?: number, DELTA_V_MAG_M_PER_S?: number, DELTA_V_X_M_PER_S?: number, DELTA_V_Y_M_PER_S?: number, DELTA_V_Z_M_PER_S?: number, POSITION_X_KM?: number, POSITION_Y_KM?: number, POSITION_Z_KM?: number, VELOCITY_X_KM_PER_S?: number, VELOCITY_Y_KM_PER_S?: number, VELOCITY_Z_KM_PER_S?: number, SOLAR_RAD_COEFF?: number, SOLAR_RAD_COEFF_UNC?: number, STATE_COVARIANCE?: (number)[], FIT_METHOD?: string | Uint8Array | null, FIT_RMS?: number, FIT_OBS_COUNT?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=sbmFragment.d.ts.map

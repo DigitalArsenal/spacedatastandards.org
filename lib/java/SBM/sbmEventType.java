@@ -11,8 +11,14 @@ public final class sbmEventType {
   public static final byte UNKNOWN = 0;
   public static final byte EXPLOSION = 1;
   public static final byte COLLISION = 2;
+  /**
+   * A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+   * as a natural or intentional release rather than a breakup. The parent is
+   * the target object; FRAGMENTS carry the released pieces.
+   */
+  public static final byte RELEASE = 3;
 
-  public static final String[] names = { "UNKNOWN", "EXPLOSION", "COLLISION", };
+  public static final String[] names = { "UNKNOWN", "EXPLOSION", "COLLISION", "RELEASE", };
 
   public static String name(int e) { return names[e]; }
 }

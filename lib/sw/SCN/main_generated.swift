@@ -96,6 +96,26 @@ public enum scenarioActionCode: Int8, FlatbuffersVectorInitializable, Enum, Veri
 }
 
 
+///  Target console workspace persona when opening a published scenario (#3388).
+///  Distinct enum identifier (`scnPersonaKind`) avoids field-parameter shadowing
+///  across generated TypeScript, C++, and Swift bindings.
+public enum scnPersonaKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unset = 0
+  case learn = 1
+  case live = 2
+  case sim = 3
+  case research = 4
+  case astro = 5
+  case data = 6
+
+  public static var max: scnPersonaKind { return .data }
+  public static var min: scnPersonaKind { return .unset }
+}
+
+
 ///  Typed display customization for a scenario reference (object, group, or
 ///  top-level folder). Unset strings are null, unset numeric fields are NaN,
 ///  and unset switches are UNSET.
@@ -1923,6 +1943,219 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   }
 }
 
+///  One guided tour or interactive lesson checkpoint embedded in a scenario (#3388).
+public struct SCNTourStep: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCNTourStep.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STEP_ID: VOffset = 4
+    static let TITLE: VOffset = 6
+    static let NARRATIVE: VOffset = 8
+    static let VIEW_STATE: VOffset = 10
+    static let EPOCH: VOffset = 12
+    static let SIM_SPEED: VOffset = 14
+    static let HIGHLIGHT_IDS: VOffset = 16
+    static let OBJECTIVE: VOffset = 18
+    static let DURATION_SEC: VOffset = 20
+  }
+
+  ///  Stable step identifier within the tour.
+  public var STEP_ID: String? { let o = _accessor.offset(VT.STEP_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STEP_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STEP_ID) }
+  ///  Short heading displayed in the Educational workspace step card.
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Plain-English narrative text explaining the orbital concept at this step.
+  public var NARRATIVE: String? { let o = _accessor.offset(VT.NARRATIVE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NARRATIVESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NARRATIVE) }
+  ///  Optional camera viewpoint keyframe applied when entering this step.
+  public var VIEW_STATE: VST? { let o = _accessor.offset(VT.VIEW_STATE); return o == 0 ? nil : VST(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Optional ISO-8601 UTC simulation epoch jumped to when entering this step.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Optional simulation clock speed multiplier (NaN keeps current rate).
+  public var SIM_SPEED: Double { let o = _accessor.offset(VT.SIM_SPEED); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference ids highlighted on the 3D globe during this step.
+  public var HIGHLIGHT_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.HIGHLIGHT_IDS, byteSize: 4) }
+  ///  Optional interactive lab objective prompt evaluated against WASM outputs.
+  public var OBJECTIVE: String? { let o = _accessor.offset(VT.OBJECTIVE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECTIVESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECTIVE) }
+  ///  Suggested reading or playback duration in seconds (NaN when untimed).
+  public var DURATION_SEC: Double { let o = _accessor.offset(VT.DURATION_SEC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNTourStep(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(STEP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STEP_ID, at: VT.STEP_ID) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(NARRATIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NARRATIVE, at: VT.NARRATIVE) }
+  public static func add(VIEW_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEW_STATE, at: VT.VIEW_STATE) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(SIM_SPEED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_SPEED, def: .nan, at: VT.SIM_SPEED) }
+  public static func addVectorOf(HIGHLIGHT_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HIGHLIGHT_IDS, at: VT.HIGHLIGHT_IDS) }
+  public static func add(OBJECTIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE, at: VT.OBJECTIVE) }
+  public static func add(DURATION_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_SEC, def: .nan, at: VT.DURATION_SEC) }
+  public static func endSCNTourStep(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSCNTourStep(
+    _ fbb: inout FlatBufferBuilder,
+    STEP_IDOffset STEP_ID: Offset = Offset(),
+    TITLEOffset TITLE: Offset = Offset(),
+    NARRATIVEOffset NARRATIVE: Offset = Offset(),
+    VIEW_STATEOffset VIEW_STATE: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    SIM_SPEED: Double = .nan,
+    HIGHLIGHT_IDSVectorOffset HIGHLIGHT_IDS: Offset = Offset(),
+    OBJECTIVEOffset OBJECTIVE: Offset = Offset(),
+    DURATION_SEC: Double = .nan
+  ) -> Offset {
+    let __start = SCNTourStep.startSCNTourStep(&fbb)
+    SCNTourStep.add(STEP_ID: STEP_ID, &fbb)
+    SCNTourStep.add(TITLE: TITLE, &fbb)
+    SCNTourStep.add(NARRATIVE: NARRATIVE, &fbb)
+    SCNTourStep.add(VIEW_STATE: VIEW_STATE, &fbb)
+    SCNTourStep.add(EPOCH: EPOCH, &fbb)
+    SCNTourStep.add(SIM_SPEED: SIM_SPEED, &fbb)
+    SCNTourStep.addVectorOf(HIGHLIGHT_IDS: HIGHLIGHT_IDS, &fbb)
+    SCNTourStep.add(OBJECTIVE: OBJECTIVE, &fbb)
+    SCNTourStep.add(DURATION_SEC: DURATION_SEC, &fbb)
+    return SCNTourStep.endSCNTourStep(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STEP_ID, fieldName: "STEP_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NARRATIVE, fieldName: "NARRATIVE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VIEW_STATE, fieldName: "VIEW_STATE", required: false, type: ForwardOffset<VST>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIM_SPEED, fieldName: "SIM_SPEED", required: false, type: Double.self)
+    try _v.visit(field: VT.HIGHLIGHT_IDS, fieldName: "HIGHLIGHT_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.OBJECTIVE, fieldName: "OBJECTIVE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DURATION_SEC, fieldName: "DURATION_SEC", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Metadata entry for a persona-tagged SDN training video linked to a live scenario (#3388).
+public struct SCNTrainingVideo: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCNTrainingVideo.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let VIDEO_ID: VOffset = 4
+    static let TITLE: VOffset = 6
+    static let DESCRIPTION: VOffset = 8
+    static let PERSONA: VOffset = 10
+    static let MEDIA_PATH: VOffset = 12
+    static let POSTER_PATH: VOffset = 14
+    static let CAPTIONS_PATH: VOffset = 16
+    static let DURATION_SEC: VOffset = 18
+    static let SCENARIO_CID: VOffset = 20
+    static let CHAPTERS: VOffset = 22
+    static let SKILL_LEVEL: VOffset = 24
+  }
+
+  ///  Stable training video identifier.
+  public var VIDEO_ID: String? { let o = _accessor.offset(VT.VIDEO_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VIDEO_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VIDEO_ID) }
+  ///  Display title shown in the SpaceAware Landing Hub training gallery.
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Concise description of what the walkthrough covers.
+  public var DESCRIPTION: String? { let o = _accessor.offset(VT.DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
+  ///  Target SpaceAware workspace persona for filtering and live launch.
+  public var PERSONA: scnPersonaKind { let o = _accessor.offset(VT.PERSONA); return o == 0 ? .unset : scnPersonaKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Provider-relative or Cloudflare-cached artifact path for the video stream.
+  public var MEDIA_PATH: String? { let o = _accessor.offset(VT.MEDIA_PATH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MEDIA_PATHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MEDIA_PATH) }
+  ///  Provider-relative or Cloudflare-cached poster image path.
+  public var POSTER_PATH: String? { let o = _accessor.offset(VT.POSTER_PATH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var POSTER_PATHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.POSTER_PATH) }
+  ///  Provider-relative or Cloudflare-cached WebVTT captions track path.
+  public var CAPTIONS_PATH: String? { let o = _accessor.offset(VT.CAPTIONS_PATH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CAPTIONS_PATHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CAPTIONS_PATH) }
+  ///  Runtime length of the video in seconds (NaN when unknown).
+  public var DURATION_SEC: Double { let o = _accessor.offset(VT.DURATION_SEC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional CIDv1 of a companion signed $SCN scenario for 1-click "Try Live".
+  public var SCENARIO_CID: String? { let o = _accessor.offset(VT.SCENARIO_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCENARIO_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCENARIO_CID) }
+  ///  Ordered chapter markers formatted as "MM:SS Chapter Title".
+  public var CHAPTERS: FlatbufferVector<String?> { return _accessor.vector(at: VT.CHAPTERS, byteSize: 4) }
+  ///  Track or difficulty tag (e.g. "Quick Start", "Deep Dive", "Workflow").
+  public var SKILL_LEVEL: String? { let o = _accessor.offset(VT.SKILL_LEVEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SKILL_LEVELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SKILL_LEVEL) }
+  public static func startSCNTrainingVideo(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(VIDEO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIDEO_ID, at: VT.VIDEO_ID) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
+  public static func add(PERSONA: scnPersonaKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERSONA.rawValue, def: 0, at: VT.PERSONA) }
+  public static func add(MEDIA_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEDIA_PATH, at: VT.MEDIA_PATH) }
+  public static func add(POSTER_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSTER_PATH, at: VT.POSTER_PATH) }
+  public static func add(CAPTIONS_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAPTIONS_PATH, at: VT.CAPTIONS_PATH) }
+  public static func add(DURATION_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_SEC, def: .nan, at: VT.DURATION_SEC) }
+  public static func add(SCENARIO_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_CID, at: VT.SCENARIO_CID) }
+  public static func addVectorOf(CHAPTERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHAPTERS, at: VT.CHAPTERS) }
+  public static func add(SKILL_LEVEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SKILL_LEVEL, at: VT.SKILL_LEVEL) }
+  public static func endSCNTrainingVideo(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSCNTrainingVideo(
+    _ fbb: inout FlatBufferBuilder,
+    VIDEO_IDOffset VIDEO_ID: Offset = Offset(),
+    TITLEOffset TITLE: Offset = Offset(),
+    DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
+    PERSONA: scnPersonaKind = .unset,
+    MEDIA_PATHOffset MEDIA_PATH: Offset = Offset(),
+    POSTER_PATHOffset POSTER_PATH: Offset = Offset(),
+    CAPTIONS_PATHOffset CAPTIONS_PATH: Offset = Offset(),
+    DURATION_SEC: Double = .nan,
+    SCENARIO_CIDOffset SCENARIO_CID: Offset = Offset(),
+    CHAPTERSVectorOffset CHAPTERS: Offset = Offset(),
+    SKILL_LEVELOffset SKILL_LEVEL: Offset = Offset()
+  ) -> Offset {
+    let __start = SCNTrainingVideo.startSCNTrainingVideo(&fbb)
+    SCNTrainingVideo.add(VIDEO_ID: VIDEO_ID, &fbb)
+    SCNTrainingVideo.add(TITLE: TITLE, &fbb)
+    SCNTrainingVideo.add(DESCRIPTION: DESCRIPTION, &fbb)
+    SCNTrainingVideo.add(PERSONA: PERSONA, &fbb)
+    SCNTrainingVideo.add(MEDIA_PATH: MEDIA_PATH, &fbb)
+    SCNTrainingVideo.add(POSTER_PATH: POSTER_PATH, &fbb)
+    SCNTrainingVideo.add(CAPTIONS_PATH: CAPTIONS_PATH, &fbb)
+    SCNTrainingVideo.add(DURATION_SEC: DURATION_SEC, &fbb)
+    SCNTrainingVideo.add(SCENARIO_CID: SCENARIO_CID, &fbb)
+    SCNTrainingVideo.addVectorOf(CHAPTERS: CHAPTERS, &fbb)
+    SCNTrainingVideo.add(SKILL_LEVEL: SKILL_LEVEL, &fbb)
+    return SCNTrainingVideo.endSCNTrainingVideo(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.VIDEO_ID, fieldName: "VIDEO_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PERSONA, fieldName: "PERSONA", required: false, type: scnPersonaKind.self)
+    try _v.visit(field: VT.MEDIA_PATH, fieldName: "MEDIA_PATH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POSTER_PATH, fieldName: "POSTER_PATH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CAPTIONS_PATH, fieldName: "CAPTIONS_PATH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DURATION_SEC, fieldName: "DURATION_SEC", required: false, type: Double.self)
+    try _v.visit(field: VT.SCENARIO_CID, fieldName: "SCENARIO_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CHAPTERS, fieldName: "CHAPTERS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SKILL_LEVEL, fieldName: "SKILL_LEVEL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Scenario - canonical scene composition and simulation state for external
 ///  scenario controls integrations. Domain records remain in their native SDS
 ///  schemas and are referenced or embedded here only as scenario content.
@@ -1974,6 +2207,9 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CREATED_AT: VOffset = 60
     static let EXECUTION_RECEIPT_CIDS: VOffset = 62
     static let SIGNATURE_ALGORITHM: VOffset = 64
+    static let WORKSPACE_MODE: VOffset = 66
+    static let TOUR_STEPS: VOffset = 68
+    static let TRAINING_VIDEO: VOffset = 70
   }
 
   ///  Stable id for the scenario.
@@ -2064,7 +2300,13 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
   public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
   public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Default SpaceAware workspace persona when launching this scenario (#3388).
+  public var WORKSPACE_MODE: scnPersonaKind { let o = _accessor.offset(VT.WORKSPACE_MODE); return o == 0 ? .unset : scnPersonaKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+  public var TOUR_STEPS: FlatbufferVector<SCNTourStep> { return _accessor.vector(at: VT.TOUR_STEPS, byteSize: 4) }
+  ///  Optional SDN training video metadata bound to this scenario (#3388).
+  public var TRAINING_VIDEO: SCNTrainingVideo? { let o = _accessor.offset(VT.TRAINING_VIDEO); return o == 0 ? nil : SCNTrainingVideo(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -2098,6 +2340,9 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
   public static func addVectorOf(EXECUTION_RECEIPT_CIDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXECUTION_RECEIPT_CIDS, at: VT.EXECUTION_RECEIPT_CIDS) }
   public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func add(WORKSPACE_MODE: scnPersonaKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WORKSPACE_MODE.rawValue, def: 0, at: VT.WORKSPACE_MODE) }
+  public static func addVectorOf(TOUR_STEPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TOUR_STEPS, at: VT.TOUR_STEPS) }
+  public static func add(TRAINING_VIDEO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAINING_VIDEO, at: VT.TRAINING_VIDEO) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -2131,7 +2376,10 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REVISION_SEQ: UInt32 = 0,
     CREATED_AT: UInt64 = 0,
     EXECUTION_RECEIPT_CIDSVectorOffset EXECUTION_RECEIPT_CIDS: Offset = Offset(),
-    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset()
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    WORKSPACE_MODE: scnPersonaKind = .unset,
+    TOUR_STEPSVectorOffset TOUR_STEPS: Offset = Offset(),
+    TRAINING_VIDEOOffset TRAINING_VIDEO: Offset = Offset()
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -2165,6 +2413,9 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.add(CREATED_AT: CREATED_AT, &fbb)
     SCN.addVectorOf(EXECUTION_RECEIPT_CIDS: EXECUTION_RECEIPT_CIDS, &fbb)
     SCN.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    SCN.add(WORKSPACE_MODE: WORKSPACE_MODE, &fbb)
+    SCN.addVectorOf(TOUR_STEPS: TOUR_STEPS, &fbb)
+    SCN.add(TRAINING_VIDEO: TRAINING_VIDEO, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -2201,6 +2452,9 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
     try _v.visit(field: VT.EXECUTION_RECEIPT_CIDS, fieldName: "EXECUTION_RECEIPT_CIDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WORKSPACE_MODE, fieldName: "WORKSPACE_MODE", required: false, type: scnPersonaKind.self)
+    try _v.visit(field: VT.TOUR_STEPS, fieldName: "TOUR_STEPS", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNTourStep>, SCNTourStep>>.self)
+    try _v.visit(field: VT.TRAINING_VIDEO, fieldName: "TRAINING_VIDEO", required: false, type: ForwardOffset<SCNTrainingVideo>.self)
     _v.finish()
   }
 }

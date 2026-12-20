@@ -1286,6 +1286,152 @@ class EOO : Table() {
             val o = __offset(280)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+     * with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+     */
+    val pixelX : Double
+        get() {
+            val o = __offset(282)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+     */
+    val pixelY : Double
+        get() {
+            val o = __offset(284)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+     */
+    val pixelUnc : Double
+        get() {
+            val o = __offset(286)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+     */
+    val sourceImageId : String?
+        get() {
+            val o = __offset(288)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sourceImageIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(288, 1)
+    fun sourceImageIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 288, 1)
+    /**
+     * Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+     */
+    val defocusDiameterPixels : Double
+        get() {
+            val o = __offset(290)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+     */
+    val flux : Double
+        get() {
+            val o = __offset(292)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+     */
+    val fluxUnits : String?
+        get() {
+            val o = __offset(294)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val fluxUnitsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(294, 1)
+    fun fluxUnitsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 294, 1)
+    /**
+     * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+     */
+    val observerCenterName : String?
+        get() {
+            val o = __offset(296)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerCenterNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(296, 1)
+    fun observerCenterNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 296, 1)
+    /**
+     * Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+     */
+    val observerRefFrame : String?
+        get() {
+            val o = __offset(298)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerRefFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(298, 1)
+    fun observerRefFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 298, 1)
+    /**
+     * Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+     * NaN: not stated, never zero.
+     */
+    val observerXM : Double
+        get() {
+            val o = __offset(300)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer position Y component in meters at OB_TIME. NaN: not stated.
+     */
+    val observerYM : Double
+        get() {
+            val o = __offset(302)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer position Z component in meters at OB_TIME. NaN: not stated.
+     */
+    val observerZM : Double
+        get() {
+            val o = __offset(304)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+     */
+    val observerVxMPerS : Double
+        get() {
+            val o = __offset(306)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+     */
+    val observerVyMPerS : Double
+        get() {
+            val o = __offset(308)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+     */
+    val observerVzMPerS : Double
+        get() {
+            val o = __offset(310)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEOO(_bb: ByteBuffer): EOO = getRootAsEOO(_bb, EOO())
@@ -1294,7 +1440,7 @@ class EOO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EOOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EOO")
-        fun startEOO(builder: FlatBufferBuilder) = builder.startTable(139)
+        fun startEOO(builder: FlatBufferBuilder) = builder.startTable(154)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addCLASSIFICATION(builder: FlatBufferBuilder, classification: Int) = builder.addOffset(1, classification, 0)
         fun addOBTIME(builder: FlatBufferBuilder, obTime: Int) = builder.addOffset(2, obTime, 0)
@@ -1434,6 +1580,21 @@ class EOO : Table() {
         fun addCORRGATE(builder: FlatBufferBuilder, corrGate: Double) = builder.addDouble(136, corrGate, 0.0)
         fun addCORRPVALUE(builder: FlatBufferBuilder, corrPValue: Double) = builder.addDouble(137, corrPValue, 0.0)
         fun addCORRAMBIGUOUS(builder: FlatBufferBuilder, corrAmbiguous: Boolean) = builder.addBoolean(138, corrAmbiguous, false)
+        fun addPIXELX(builder: FlatBufferBuilder, pixelX: Double) = builder.addDouble(139, pixelX, Double.NaN)
+        fun addPIXELY(builder: FlatBufferBuilder, pixelY: Double) = builder.addDouble(140, pixelY, Double.NaN)
+        fun addPIXELUNC(builder: FlatBufferBuilder, pixelUnc: Double) = builder.addDouble(141, pixelUnc, Double.NaN)
+        fun addSOURCEIMAGEID(builder: FlatBufferBuilder, sourceImageId: Int) = builder.addOffset(142, sourceImageId, 0)
+        fun addDEFOCUSDIAMETERPIXELS(builder: FlatBufferBuilder, defocusDiameterPixels: Double) = builder.addDouble(143, defocusDiameterPixels, Double.NaN)
+        fun addFLUX(builder: FlatBufferBuilder, flux: Double) = builder.addDouble(144, flux, Double.NaN)
+        fun addFLUXUNITS(builder: FlatBufferBuilder, fluxUnits: Int) = builder.addOffset(145, fluxUnits, 0)
+        fun addOBSERVERCENTERNAME(builder: FlatBufferBuilder, observerCenterName: Int) = builder.addOffset(146, observerCenterName, 0)
+        fun addOBSERVERREFFRAME(builder: FlatBufferBuilder, observerRefFrame: Int) = builder.addOffset(147, observerRefFrame, 0)
+        fun addOBSERVERXM(builder: FlatBufferBuilder, observerXM: Double) = builder.addDouble(148, observerXM, Double.NaN)
+        fun addOBSERVERYM(builder: FlatBufferBuilder, observerYM: Double) = builder.addDouble(149, observerYM, Double.NaN)
+        fun addOBSERVERZM(builder: FlatBufferBuilder, observerZM: Double) = builder.addDouble(150, observerZM, Double.NaN)
+        fun addOBSERVERVXMPERS(builder: FlatBufferBuilder, observerVxMPerS: Double) = builder.addDouble(151, observerVxMPerS, Double.NaN)
+        fun addOBSERVERVYMPERS(builder: FlatBufferBuilder, observerVyMPerS: Double) = builder.addDouble(152, observerVyMPerS, Double.NaN)
+        fun addOBSERVERVZMPERS(builder: FlatBufferBuilder, observerVzMPerS: Double) = builder.addDouble(153, observerVzMPerS, Double.NaN)
         fun endEOO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

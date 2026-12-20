@@ -372,6 +372,21 @@ impl<'a> EOO<'a> {
     pub const VT_CORR_GATE: ::flatbuffers::VOffsetT = 276;
     pub const VT_CORR_P_VALUE: ::flatbuffers::VOffsetT = 278;
     pub const VT_CORR_AMBIGUOUS: ::flatbuffers::VOffsetT = 280;
+    pub const VT_PIXEL_X: ::flatbuffers::VOffsetT = 282;
+    pub const VT_PIXEL_Y: ::flatbuffers::VOffsetT = 284;
+    pub const VT_PIXEL_UNC: ::flatbuffers::VOffsetT = 286;
+    pub const VT_SOURCE_IMAGE_ID: ::flatbuffers::VOffsetT = 288;
+    pub const VT_DEFOCUS_DIAMETER_PIXELS: ::flatbuffers::VOffsetT = 290;
+    pub const VT_FLUX: ::flatbuffers::VOffsetT = 292;
+    pub const VT_FLUX_UNITS: ::flatbuffers::VOffsetT = 294;
+    pub const VT_OBSERVER_CENTER_NAME: ::flatbuffers::VOffsetT = 296;
+    pub const VT_OBSERVER_REF_FRAME: ::flatbuffers::VOffsetT = 298;
+    pub const VT_OBSERVER_X_M: ::flatbuffers::VOffsetT = 300;
+    pub const VT_OBSERVER_Y_M: ::flatbuffers::VOffsetT = 302;
+    pub const VT_OBSERVER_Z_M: ::flatbuffers::VOffsetT = 304;
+    pub const VT_OBSERVER_VX_M_PER_S: ::flatbuffers::VOffsetT = 306;
+    pub const VT_OBSERVER_VY_M_PER_S: ::flatbuffers::VOffsetT = 308;
+    pub const VT_OBSERVER_VZ_M_PER_S: ::flatbuffers::VOffsetT = 310;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -384,9 +399,24 @@ impl<'a> EOO<'a> {
         args: &'args EOOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EOO<'bldr>> {
         let mut builder = EOOBuilder::new(_fbb);
+        builder.add_OBSERVER_VZ_M_PER_S(args.OBSERVER_VZ_M_PER_S);
+        builder.add_OBSERVER_VY_M_PER_S(args.OBSERVER_VY_M_PER_S);
+        builder.add_OBSERVER_VX_M_PER_S(args.OBSERVER_VX_M_PER_S);
+        builder.add_OBSERVER_Z_M(args.OBSERVER_Z_M);
+        builder.add_OBSERVER_Y_M(args.OBSERVER_Y_M);
+        builder.add_OBSERVER_X_M(args.OBSERVER_X_M);
+        builder.add_FLUX(args.FLUX);
+        builder.add_DEFOCUS_DIAMETER_PIXELS(args.DEFOCUS_DIAMETER_PIXELS);
+        builder.add_PIXEL_UNC(args.PIXEL_UNC);
+        builder.add_PIXEL_Y(args.PIXEL_Y);
+        builder.add_PIXEL_X(args.PIXEL_X);
         builder.add_CORR_P_VALUE(args.CORR_P_VALUE);
         builder.add_CORR_GATE(args.CORR_GATE);
         builder.add_CORR_MAHALANOBIS_SQ(args.CORR_MAHALANOBIS_SQ);
+        if let Some(x) = args.OBSERVER_REF_FRAME { builder.add_OBSERVER_REF_FRAME(x); }
+        if let Some(x) = args.OBSERVER_CENTER_NAME { builder.add_OBSERVER_CENTER_NAME(x); }
+        if let Some(x) = args.FLUX_UNITS { builder.add_FLUX_UNITS(x); }
+        if let Some(x) = args.SOURCE_IMAGE_ID { builder.add_SOURCE_IMAGE_ID(x); }
         builder.add_VALID_DATA_AREA_KM2(args.VALID_DATA_AREA_KM2);
         builder.add_SNOW_ICE_COVER_PERCENT(args.SNOW_ICE_COVER_PERCENT);
         builder.add_SUNGLINT_PERCENT(args.SUNGLINT_PERCENT);
@@ -710,6 +740,29 @@ impl<'a> EOO<'a> {
         let CORR_GATE = self.CORR_GATE();
         let CORR_P_VALUE = self.CORR_P_VALUE();
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS();
+        let PIXEL_X = self.PIXEL_X();
+        let PIXEL_Y = self.PIXEL_Y();
+        let PIXEL_UNC = self.PIXEL_UNC();
+        let SOURCE_IMAGE_ID = self.SOURCE_IMAGE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DEFOCUS_DIAMETER_PIXELS = self.DEFOCUS_DIAMETER_PIXELS();
+        let FLUX = self.FLUX();
+        let FLUX_UNITS = self.FLUX_UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_CENTER_NAME = self.OBSERVER_CENTER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_REF_FRAME = self.OBSERVER_REF_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER_X_M = self.OBSERVER_X_M();
+        let OBSERVER_Y_M = self.OBSERVER_Y_M();
+        let OBSERVER_Z_M = self.OBSERVER_Z_M();
+        let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S();
+        let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S();
+        let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S();
         EOOT {
             ID,
             CLASSIFICATION,
@@ -850,6 +903,21 @@ impl<'a> EOO<'a> {
             CORR_GATE,
             CORR_P_VALUE,
             CORR_AMBIGUOUS,
+            PIXEL_X,
+            PIXEL_Y,
+            PIXEL_UNC,
+            SOURCE_IMAGE_ID,
+            DEFOCUS_DIAMETER_PIXELS,
+            FLUX,
+            FLUX_UNITS,
+            OBSERVER_CENTER_NAME,
+            OBSERVER_REF_FRAME,
+            OBSERVER_X_M,
+            OBSERVER_Y_M,
+            OBSERVER_Z_M,
+            OBSERVER_VX_M_PER_S,
+            OBSERVER_VY_M_PER_S,
+            OBSERVER_VZ_M_PER_S,
         }
     }
 
@@ -2120,6 +2188,143 @@ impl<'a> EOO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(EOO::VT_CORR_AMBIGUOUS, Some(false)).unwrap()}
     }
+
+    /// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+    /// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+    #[inline]
+    pub fn PIXEL_X(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_PIXEL_X, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+    #[inline]
+    pub fn PIXEL_Y(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_PIXEL_Y, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+    #[inline]
+    pub fn PIXEL_UNC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_PIXEL_UNC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+    #[inline]
+    pub fn SOURCE_IMAGE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_SOURCE_IMAGE_ID, None)}
+    }
+
+    /// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+    #[inline]
+    pub fn DEFOCUS_DIAMETER_PIXELS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_DEFOCUS_DIAMETER_PIXELS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+    #[inline]
+    pub fn FLUX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_FLUX, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+    #[inline]
+    pub fn FLUX_UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_FLUX_UNITS, None)}
+    }
+
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+    #[inline]
+    pub fn OBSERVER_CENTER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_OBSERVER_CENTER_NAME, None)}
+    }
+
+    /// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+    #[inline]
+    pub fn OBSERVER_REF_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_OBSERVER_REF_FRAME, None)}
+    }
+
+    /// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    #[inline]
+    pub fn OBSERVER_X_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_X_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer position Y component in meters at OB_TIME. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_Y_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_Y_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer position Z component in meters at OB_TIME. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_Z_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_Z_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VX_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_VX_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VY_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_VY_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+    #[inline]
+    pub fn OBSERVER_VZ_M_PER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_VZ_M_PER_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EOO<'_> {
@@ -2267,6 +2472,21 @@ impl ::flatbuffers::Verifiable for EOO<'_> {
             .visit_field::<f64>("CORR_GATE", Self::VT_CORR_GATE, false)?
             .visit_field::<f64>("CORR_P_VALUE", Self::VT_CORR_P_VALUE, false)?
             .visit_field::<bool>("CORR_AMBIGUOUS", Self::VT_CORR_AMBIGUOUS, false)?
+            .visit_field::<f64>("PIXEL_X", Self::VT_PIXEL_X, false)?
+            .visit_field::<f64>("PIXEL_Y", Self::VT_PIXEL_Y, false)?
+            .visit_field::<f64>("PIXEL_UNC", Self::VT_PIXEL_UNC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_IMAGE_ID", Self::VT_SOURCE_IMAGE_ID, false)?
+            .visit_field::<f64>("DEFOCUS_DIAMETER_PIXELS", Self::VT_DEFOCUS_DIAMETER_PIXELS, false)?
+            .visit_field::<f64>("FLUX", Self::VT_FLUX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FLUX_UNITS", Self::VT_FLUX_UNITS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER_CENTER_NAME", Self::VT_OBSERVER_CENTER_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER_REF_FRAME", Self::VT_OBSERVER_REF_FRAME, false)?
+            .visit_field::<f64>("OBSERVER_X_M", Self::VT_OBSERVER_X_M, false)?
+            .visit_field::<f64>("OBSERVER_Y_M", Self::VT_OBSERVER_Y_M, false)?
+            .visit_field::<f64>("OBSERVER_Z_M", Self::VT_OBSERVER_Z_M, false)?
+            .visit_field::<f64>("OBSERVER_VX_M_PER_S", Self::VT_OBSERVER_VX_M_PER_S, false)?
+            .visit_field::<f64>("OBSERVER_VY_M_PER_S", Self::VT_OBSERVER_VY_M_PER_S, false)?
+            .visit_field::<f64>("OBSERVER_VZ_M_PER_S", Self::VT_OBSERVER_VZ_M_PER_S, false)?
             .finish();
         Ok(())
     }
@@ -2412,6 +2632,21 @@ pub struct EOOArgs<'a> {
     pub CORR_GATE: f64,
     pub CORR_P_VALUE: f64,
     pub CORR_AMBIGUOUS: bool,
+    pub PIXEL_X: f64,
+    pub PIXEL_Y: f64,
+    pub PIXEL_UNC: f64,
+    pub SOURCE_IMAGE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DEFOCUS_DIAMETER_PIXELS: f64,
+    pub FLUX: f64,
+    pub FLUX_UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_CENTER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_REF_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER_X_M: f64,
+    pub OBSERVER_Y_M: f64,
+    pub OBSERVER_Z_M: f64,
+    pub OBSERVER_VX_M_PER_S: f64,
+    pub OBSERVER_VY_M_PER_S: f64,
+    pub OBSERVER_VZ_M_PER_S: f64,
 }
 
 impl<'a> Default for EOOArgs<'a> {
@@ -2557,6 +2792,21 @@ impl<'a> Default for EOOArgs<'a> {
             CORR_GATE: 0.0,
             CORR_P_VALUE: 0.0,
             CORR_AMBIGUOUS: false,
+            PIXEL_X: f64::NAN,
+            PIXEL_Y: f64::NAN,
+            PIXEL_UNC: f64::NAN,
+            SOURCE_IMAGE_ID: None,
+            DEFOCUS_DIAMETER_PIXELS: f64::NAN,
+            FLUX: f64::NAN,
+            FLUX_UNITS: None,
+            OBSERVER_CENTER_NAME: None,
+            OBSERVER_REF_FRAME: None,
+            OBSERVER_X_M: f64::NAN,
+            OBSERVER_Y_M: f64::NAN,
+            OBSERVER_Z_M: f64::NAN,
+            OBSERVER_VX_M_PER_S: f64::NAN,
+            OBSERVER_VY_M_PER_S: f64::NAN,
+            OBSERVER_VZ_M_PER_S: f64::NAN,
         }
     }
 }
@@ -3263,6 +3513,81 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EOOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PIXEL_X(&mut self, PIXEL_X: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_PIXEL_X, PIXEL_X, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PIXEL_Y(&mut self, PIXEL_Y: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_PIXEL_Y, PIXEL_Y, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PIXEL_UNC(&mut self, PIXEL_UNC: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_PIXEL_UNC, PIXEL_UNC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_IMAGE_ID(&mut self, SOURCE_IMAGE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_SOURCE_IMAGE_ID, SOURCE_IMAGE_ID);
+    }
+
+    #[inline]
+    pub fn add_DEFOCUS_DIAMETER_PIXELS(&mut self, DEFOCUS_DIAMETER_PIXELS: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_DEFOCUS_DIAMETER_PIXELS, DEFOCUS_DIAMETER_PIXELS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FLUX(&mut self, FLUX: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_FLUX, FLUX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FLUX_UNITS(&mut self, FLUX_UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_FLUX_UNITS, FLUX_UNITS);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_CENTER_NAME(&mut self, OBSERVER_CENTER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_OBSERVER_CENTER_NAME, OBSERVER_CENTER_NAME);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_REF_FRAME(&mut self, OBSERVER_REF_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_OBSERVER_REF_FRAME, OBSERVER_REF_FRAME);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_X_M(&mut self, OBSERVER_X_M: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_X_M, OBSERVER_X_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_Y_M(&mut self, OBSERVER_Y_M: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_Y_M, OBSERVER_Y_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_Z_M(&mut self, OBSERVER_Z_M: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_Z_M, OBSERVER_Z_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VX_M_PER_S(&mut self, OBSERVER_VX_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_VX_M_PER_S, OBSERVER_VX_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VY_M_PER_S(&mut self, OBSERVER_VY_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_VY_M_PER_S, OBSERVER_VY_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_VZ_M_PER_S(&mut self, OBSERVER_VZ_M_PER_S: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OBSERVER_VZ_M_PER_S, OBSERVER_VZ_M_PER_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EOOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EOOBuilder {
@@ -3420,6 +3745,21 @@ impl ::core::fmt::Debug for EOO<'_> {
         ds.field("CORR_GATE", &self.CORR_GATE());
         ds.field("CORR_P_VALUE", &self.CORR_P_VALUE());
         ds.field("CORR_AMBIGUOUS", &self.CORR_AMBIGUOUS());
+        ds.field("PIXEL_X", &self.PIXEL_X());
+        ds.field("PIXEL_Y", &self.PIXEL_Y());
+        ds.field("PIXEL_UNC", &self.PIXEL_UNC());
+        ds.field("SOURCE_IMAGE_ID", &self.SOURCE_IMAGE_ID());
+        ds.field("DEFOCUS_DIAMETER_PIXELS", &self.DEFOCUS_DIAMETER_PIXELS());
+        ds.field("FLUX", &self.FLUX());
+        ds.field("FLUX_UNITS", &self.FLUX_UNITS());
+        ds.field("OBSERVER_CENTER_NAME", &self.OBSERVER_CENTER_NAME());
+        ds.field("OBSERVER_REF_FRAME", &self.OBSERVER_REF_FRAME());
+        ds.field("OBSERVER_X_M", &self.OBSERVER_X_M());
+        ds.field("OBSERVER_Y_M", &self.OBSERVER_Y_M());
+        ds.field("OBSERVER_Z_M", &self.OBSERVER_Z_M());
+        ds.field("OBSERVER_VX_M_PER_S", &self.OBSERVER_VX_M_PER_S());
+        ds.field("OBSERVER_VY_M_PER_S", &self.OBSERVER_VY_M_PER_S());
+        ds.field("OBSERVER_VZ_M_PER_S", &self.OBSERVER_VZ_M_PER_S());
         ds.finish()
     }
 }
@@ -3566,6 +3906,21 @@ pub struct EOOT {
     pub CORR_GATE: f64,
     pub CORR_P_VALUE: f64,
     pub CORR_AMBIGUOUS: bool,
+    pub PIXEL_X: f64,
+    pub PIXEL_Y: f64,
+    pub PIXEL_UNC: f64,
+    pub SOURCE_IMAGE_ID: Option<alloc::string::String>,
+    pub DEFOCUS_DIAMETER_PIXELS: f64,
+    pub FLUX: f64,
+    pub FLUX_UNITS: Option<alloc::string::String>,
+    pub OBSERVER_CENTER_NAME: Option<alloc::string::String>,
+    pub OBSERVER_REF_FRAME: Option<alloc::string::String>,
+    pub OBSERVER_X_M: f64,
+    pub OBSERVER_Y_M: f64,
+    pub OBSERVER_Z_M: f64,
+    pub OBSERVER_VX_M_PER_S: f64,
+    pub OBSERVER_VY_M_PER_S: f64,
+    pub OBSERVER_VZ_M_PER_S: f64,
 }
 
 impl Default for EOOT {
@@ -3710,6 +4065,21 @@ impl Default for EOOT {
             CORR_GATE: 0.0,
             CORR_P_VALUE: 0.0,
             CORR_AMBIGUOUS: false,
+            PIXEL_X: f64::NAN,
+            PIXEL_Y: f64::NAN,
+            PIXEL_UNC: f64::NAN,
+            SOURCE_IMAGE_ID: None,
+            DEFOCUS_DIAMETER_PIXELS: f64::NAN,
+            FLUX: f64::NAN,
+            FLUX_UNITS: None,
+            OBSERVER_CENTER_NAME: None,
+            OBSERVER_REF_FRAME: None,
+            OBSERVER_X_M: f64::NAN,
+            OBSERVER_Y_M: f64::NAN,
+            OBSERVER_Z_M: f64::NAN,
+            OBSERVER_VX_M_PER_S: f64::NAN,
+            OBSERVER_VY_M_PER_S: f64::NAN,
+            OBSERVER_VZ_M_PER_S: f64::NAN,
         }
     }
 }
@@ -3902,6 +4272,29 @@ impl EOOT {
         let CORR_GATE = self.CORR_GATE;
         let CORR_P_VALUE = self.CORR_P_VALUE;
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS;
+        let PIXEL_X = self.PIXEL_X;
+        let PIXEL_Y = self.PIXEL_Y;
+        let PIXEL_UNC = self.PIXEL_UNC;
+        let SOURCE_IMAGE_ID = self.SOURCE_IMAGE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DEFOCUS_DIAMETER_PIXELS = self.DEFOCUS_DIAMETER_PIXELS;
+        let FLUX = self.FLUX;
+        let FLUX_UNITS = self.FLUX_UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_CENTER_NAME = self.OBSERVER_CENTER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_REF_FRAME = self.OBSERVER_REF_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER_X_M = self.OBSERVER_X_M;
+        let OBSERVER_Y_M = self.OBSERVER_Y_M;
+        let OBSERVER_Z_M = self.OBSERVER_Z_M;
+        let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S;
+        let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S;
+        let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S;
         EOO::create(_fbb, &EOOArgs{
             ID,
             CLASSIFICATION,
@@ -4042,6 +4435,21 @@ impl EOOT {
             CORR_GATE,
             CORR_P_VALUE,
             CORR_AMBIGUOUS,
+            PIXEL_X,
+            PIXEL_Y,
+            PIXEL_UNC,
+            SOURCE_IMAGE_ID,
+            DEFOCUS_DIAMETER_PIXELS,
+            FLUX,
+            FLUX_UNITS,
+            OBSERVER_CENTER_NAME,
+            OBSERVER_REF_FRAME,
+            OBSERVER_X_M,
+            OBSERVER_Y_M,
+            OBSERVER_Z_M,
+            OBSERVER_VX_M_PER_S,
+            OBSERVER_VY_M_PER_S,
+            OBSERVER_VZ_M_PER_S,
         })
     }
 }

@@ -492,6 +492,72 @@
           "type": "string",
           "description": "When the source bytes were retrieved, RFC 3339 UTC.",
           "x-flatbuffer-type": "string"
+        },
+        "DETECTOR": {
+          "type": "string",
+          "description": "Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "FILTER": {
+          "type": "string",
+          "description": "Filter in the beam, verbatim (FITS FILTER), e.g. \"Orange\" or \"Clear\". Empty: not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "POLAR": {
+          "type": "string",
+          "description": "Polarizer setting, verbatim (FITS POLAR), e.g. \"+60 Deg\" or \"Clear\". Empty: not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "OBSERVER_REF_FRAME": {
+          "type": "string",
+          "description": "Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. \"HAE\" (FITS HAEX_OBS family) or \"GSE\". Empty: not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "OBSERVER_X_M": {
+          "type": "number",
+          "description": "Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).\nNaN: not stated, never zero.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_Y_M": {
+          "type": "number",
+          "description": "Observer position Y component in meters at OBSERVED_AT. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_Z_M": {
+          "type": "number",
+          "description": "Observer position Z component in meters at OBSERVED_AT. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_VX_M_PER_S": {
+          "type": "number",
+          "description": "Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_VY_M_PER_S": {
+          "type": "number",
+          "description": "Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_VZ_M_PER_S": {
+          "type": "number",
+          "description": "Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMAGE_URL": {
+          "type": "string",
+          "description": "Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).\nIMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.",
+          "x-flatbuffer-type": "string"
+        },
+        "OBSERVER_CENTER_NAME": {
+          "type": "string",
+          "description": "Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. \"SUN\", \"EARTH\" (as in $EOO).\nEmpty: not stated; then the center is the one OBSERVER_REF_FRAME implies.",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [

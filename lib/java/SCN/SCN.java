@@ -220,6 +220,23 @@ public final class SCN extends com.google.flatbuffers.Table {
   public String SIGNATURE_ALGORITHM() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
   public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Default SpaceAware workspace persona when launching this scenario (#3388).
+   */
+  public byte WORKSPACE_MODE() { int o = __offset(66); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+   */
+  public SCNTourStep TOUR_STEPS(int j) { return TOUR_STEPS(new SCNTourStep(), j); }
+  public SCNTourStep TOUR_STEPS(SCNTourStep obj, int j) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int TOUR_STEPSLength() { int o = __offset(68); return o != 0 ? __vector_len(o) : 0; }
+  public SCNTourStep.Vector tourStepsVector() { return tourStepsVector(new SCNTourStep.Vector()); }
+  public SCNTourStep.Vector tourStepsVector(SCNTourStep.Vector obj) { int o = __offset(68); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Optional SDN training video metadata bound to this scenario (#3388).
+   */
+  public SCNTrainingVideo TRAINING_VIDEO() { return TRAINING_VIDEO(new SCNTrainingVideo()); }
+  public SCNTrainingVideo TRAINING_VIDEO(SCNTrainingVideo obj) { int o = __offset(70); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSCN(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -252,10 +269,15 @@ public final class SCN extends com.google.flatbuffers.Table {
       long REVISION_SEQ,
       long CREATED_AT,
       int EXECUTION_RECEIPT_CIDSOffset,
-      int SIGNATURE_ALGORITHMOffset) {
-    builder.startTable(31);
+      int SIGNATURE_ALGORITHMOffset,
+      byte WORKSPACE_MODE,
+      int TOUR_STEPSOffset,
+      int TRAINING_VIDEOOffset) {
+    builder.startTable(34);
     SCN.addCreatedAt(builder, CREATED_AT);
     SCN.addSimSpeed(builder, SIM_SPEED);
+    SCN.addTrainingVideo(builder, TRAINING_VIDEOOffset);
+    SCN.addTourSteps(builder, TOUR_STEPSOffset);
     SCN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDSOffset);
     SCN.addRevisionSeq(builder, REVISION_SEQ);
@@ -282,13 +304,14 @@ public final class SCN extends com.google.flatbuffers.Table {
     SCN.addEvent(builder, EVENTOffset);
     SCN.addReferences(builder, REFERENCESOffset);
     SCN.addScenarioId(builder, SCENARIO_IDOffset);
+    SCN.addWorkspaceMode(builder, WORKSPACE_MODE);
     SCN.addAnimating(builder, ANIMATING);
     SCN.addAction(builder, ACTION);
     SCN.addUseBodyFixedFrame(builder, USE_BODY_FIXED_FRAME);
     return SCN.endSCN(builder);
   }
 
-  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(1, REFERENCESOffset, 0); }
   public static int createReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -329,6 +352,11 @@ public final class SCN extends com.google.flatbuffers.Table {
   public static int createExecutionReceiptCidsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startExecutionReceiptCidsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(30, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addWorkspaceMode(FlatBufferBuilder builder, byte WORKSPACE_MODE) { builder.addByte(31, WORKSPACE_MODE, 0); }
+  public static void addTourSteps(FlatBufferBuilder builder, int TOUR_STEPSOffset) { builder.addOffset(32, TOUR_STEPSOffset, 0); }
+  public static int createTourStepsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTourStepsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTrainingVideo(FlatBufferBuilder builder, int TRAINING_VIDEOOffset) { builder.addOffset(33, TRAINING_VIDEOOffset, 0); }
   public static int endSCN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

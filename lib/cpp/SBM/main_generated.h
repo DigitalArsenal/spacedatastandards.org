@@ -26,31 +26,37 @@ enum sbmEventType : int8_t {
   sbmEventType_UNKNOWN = 0,
   sbmEventType_EXPLOSION = 1,
   sbmEventType_COLLISION = 2,
+  /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+  /// as a natural or intentional release rather than a breakup. The parent is
+  /// the target object; FRAGMENTS carry the released pieces.
+  sbmEventType_RELEASE = 3,
   sbmEventType_MIN = sbmEventType_UNKNOWN,
-  sbmEventType_MAX = sbmEventType_COLLISION
+  sbmEventType_MAX = sbmEventType_RELEASE
 };
 
-inline const sbmEventType (&EnumValuessbmEventType())[3] {
+inline const sbmEventType (&EnumValuessbmEventType())[4] {
   static const sbmEventType values[] = {
     sbmEventType_UNKNOWN,
     sbmEventType_EXPLOSION,
-    sbmEventType_COLLISION
+    sbmEventType_COLLISION,
+    sbmEventType_RELEASE
   };
   return values;
 }
 
 inline const char * const *EnumNamessbmEventType() {
-  static const char * const names[4] = {
+  static const char * const names[5] = {
     "UNKNOWN",
     "EXPLOSION",
     "COLLISION",
+    "RELEASE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamesbmEventType(sbmEventType e) {
-  if (::flatbuffers::IsOutRange(e, sbmEventType_UNKNOWN, sbmEventType_COLLISION)) return "";
+  if (::flatbuffers::IsOutRange(e, sbmEventType_UNKNOWN, sbmEventType_RELEASE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessbmEventType()[index];
 }
@@ -185,7 +191,13 @@ struct sbmFragment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_POSITION_Z_KM = 26,
     VT_VELOCITY_X_KM_PER_S = 28,
     VT_VELOCITY_Y_KM_PER_S = 30,
-    VT_VELOCITY_Z_KM_PER_S = 32
+    VT_VELOCITY_Z_KM_PER_S = 32,
+    VT_SOLAR_RAD_COEFF = 34,
+    VT_SOLAR_RAD_COEFF_UNC = 36,
+    VT_STATE_COVARIANCE = 38,
+    VT_FIT_METHOD = 40,
+    VT_FIT_RMS = 42,
+    VT_FIT_OBS_COUNT = 44
   };
   /// Which parent body this fragment came from.
   sbmFragmentOrigin ORIGIN() const {
@@ -247,6 +259,33 @@ struct sbmFragment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double VELOCITY_Z_KM_PER_S() const {
     return GetField<double>(VT_VELOCITY_Z_KM_PER_S, 0.0);
   }
+  /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+  /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+  double SOLAR_RAD_COEFF() const {
+    return GetField<double>(VT_SOLAR_RAD_COEFF, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+  double SOLAR_RAD_COEFF_UNC() const {
+    return GetField<double>(VT_SOLAR_RAD_COEFF_UNC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+  /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+  const ::flatbuffers::Vector<double> *STATE_COVARIANCE() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_STATE_COVARIANCE);
+  }
+  /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+  /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+  const ::flatbuffers::String *FIT_METHOD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FIT_METHOD);
+  }
+  /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+  double FIT_RMS() const {
+    return GetField<double>(VT_FIT_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of observations in the fit. 0: not stated.
+  uint32_t FIT_OBS_COUNT() const {
+    return GetField<uint32_t>(VT_FIT_OBS_COUNT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -265,6 +304,14 @@ struct sbmFragment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_VELOCITY_X_KM_PER_S, 8) &&
            VerifyField<double>(verifier, VT_VELOCITY_Y_KM_PER_S, 8) &&
            VerifyField<double>(verifier, VT_VELOCITY_Z_KM_PER_S, 8) &&
+           VerifyField<double>(verifier, VT_SOLAR_RAD_COEFF, 8) &&
+           VerifyField<double>(verifier, VT_SOLAR_RAD_COEFF_UNC, 8) &&
+           VerifyOffset(verifier, VT_STATE_COVARIANCE) &&
+           verifier.VerifyVector(STATE_COVARIANCE()) &&
+           VerifyOffset(verifier, VT_FIT_METHOD) &&
+           verifier.VerifyString(FIT_METHOD()) &&
+           VerifyField<double>(verifier, VT_FIT_RMS, 8) &&
+           VerifyField<uint32_t>(verifier, VT_FIT_OBS_COUNT, 4) &&
            verifier.EndTable();
   }
 };
@@ -318,6 +365,24 @@ struct sbmFragmentBuilder {
   void add_VELOCITY_Z_KM_PER_S(double VELOCITY_Z_KM_PER_S) {
     fbb_.AddElement<double>(sbmFragment::VT_VELOCITY_Z_KM_PER_S, VELOCITY_Z_KM_PER_S, 0.0);
   }
+  void add_SOLAR_RAD_COEFF(double SOLAR_RAD_COEFF) {
+    fbb_.AddElement<double>(sbmFragment::VT_SOLAR_RAD_COEFF, SOLAR_RAD_COEFF, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SOLAR_RAD_COEFF_UNC(double SOLAR_RAD_COEFF_UNC) {
+    fbb_.AddElement<double>(sbmFragment::VT_SOLAR_RAD_COEFF_UNC, SOLAR_RAD_COEFF_UNC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STATE_COVARIANCE(::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_COVARIANCE) {
+    fbb_.AddOffset(sbmFragment::VT_STATE_COVARIANCE, STATE_COVARIANCE);
+  }
+  void add_FIT_METHOD(::flatbuffers::Offset<::flatbuffers::String> FIT_METHOD) {
+    fbb_.AddOffset(sbmFragment::VT_FIT_METHOD, FIT_METHOD);
+  }
+  void add_FIT_RMS(double FIT_RMS) {
+    fbb_.AddElement<double>(sbmFragment::VT_FIT_RMS, FIT_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FIT_OBS_COUNT(uint32_t FIT_OBS_COUNT) {
+    fbb_.AddElement<uint32_t>(sbmFragment::VT_FIT_OBS_COUNT, FIT_OBS_COUNT, 0);
+  }
   explicit sbmFragmentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -345,8 +410,17 @@ inline ::flatbuffers::Offset<sbmFragment> CreatesbmFragment(
     double POSITION_Z_KM = 0.0,
     double VELOCITY_X_KM_PER_S = 0.0,
     double VELOCITY_Y_KM_PER_S = 0.0,
-    double VELOCITY_Z_KM_PER_S = 0.0) {
+    double VELOCITY_Z_KM_PER_S = 0.0,
+    double SOLAR_RAD_COEFF = std::numeric_limits<double>::quiet_NaN(),
+    double SOLAR_RAD_COEFF_UNC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_COVARIANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FIT_METHOD = 0,
+    double FIT_RMS = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t FIT_OBS_COUNT = 0) {
   sbmFragmentBuilder builder_(_fbb);
+  builder_.add_FIT_RMS(FIT_RMS);
+  builder_.add_SOLAR_RAD_COEFF_UNC(SOLAR_RAD_COEFF_UNC);
+  builder_.add_SOLAR_RAD_COEFF(SOLAR_RAD_COEFF);
   builder_.add_VELOCITY_Z_KM_PER_S(VELOCITY_Z_KM_PER_S);
   builder_.add_VELOCITY_Y_KM_PER_S(VELOCITY_Y_KM_PER_S);
   builder_.add_VELOCITY_X_KM_PER_S(VELOCITY_X_KM_PER_S);
@@ -361,8 +435,61 @@ inline ::flatbuffers::Offset<sbmFragment> CreatesbmFragment(
   builder_.add_AREA_M2(AREA_M2);
   builder_.add_AM_RATIO_M2_PER_KG(AM_RATIO_M2_PER_KG);
   builder_.add_L_C_M(L_C_M);
+  builder_.add_FIT_OBS_COUNT(FIT_OBS_COUNT);
+  builder_.add_FIT_METHOD(FIT_METHOD);
+  builder_.add_STATE_COVARIANCE(STATE_COVARIANCE);
   builder_.add_ORIGIN(ORIGIN);
   return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<sbmFragment> CreatesbmFragmentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    sbmFragmentOrigin ORIGIN = sbmFragmentOrigin_UNKNOWN,
+    double L_C_M = 0.0,
+    double AM_RATIO_M2_PER_KG = 0.0,
+    double AREA_M2 = 0.0,
+    double MASS_KG = 0.0,
+    double DELTA_V_MAG_M_PER_S = 0.0,
+    double DELTA_V_X_M_PER_S = 0.0,
+    double DELTA_V_Y_M_PER_S = 0.0,
+    double DELTA_V_Z_M_PER_S = 0.0,
+    double POSITION_X_KM = 0.0,
+    double POSITION_Y_KM = 0.0,
+    double POSITION_Z_KM = 0.0,
+    double VELOCITY_X_KM_PER_S = 0.0,
+    double VELOCITY_Y_KM_PER_S = 0.0,
+    double VELOCITY_Z_KM_PER_S = 0.0,
+    double SOLAR_RAD_COEFF = std::numeric_limits<double>::quiet_NaN(),
+    double SOLAR_RAD_COEFF_UNC = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<double> *STATE_COVARIANCE = nullptr,
+    const char *FIT_METHOD = nullptr,
+    double FIT_RMS = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t FIT_OBS_COUNT = 0) {
+  auto STATE_COVARIANCE__ = STATE_COVARIANCE ? _fbb.CreateVector<double>(*STATE_COVARIANCE) : 0;
+  auto FIT_METHOD__ = FIT_METHOD ? _fbb.CreateString(FIT_METHOD) : 0;
+  return CreatesbmFragment(
+      _fbb,
+      ORIGIN,
+      L_C_M,
+      AM_RATIO_M2_PER_KG,
+      AREA_M2,
+      MASS_KG,
+      DELTA_V_MAG_M_PER_S,
+      DELTA_V_X_M_PER_S,
+      DELTA_V_Y_M_PER_S,
+      DELTA_V_Z_M_PER_S,
+      POSITION_X_KM,
+      POSITION_Y_KM,
+      POSITION_Z_KM,
+      VELOCITY_X_KM_PER_S,
+      VELOCITY_Y_KM_PER_S,
+      VELOCITY_Z_KM_PER_S,
+      SOLAR_RAD_COEFF,
+      SOLAR_RAD_COEFF_UNC,
+      STATE_COVARIANCE__,
+      FIT_METHOD__,
+      FIT_RMS,
+      FIT_OBS_COUNT);
 }
 
 /// Satellite Breakup Model
@@ -425,7 +552,9 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IMPACTOR_VELOCITY_Z_KM_PER_S = 78,
     VT_IMPACTOR_OBJECT_CLASS = 80,
     VT_ENFORCE_MASS_CONSERVATION = 82,
-    VT_EXPLOSION_SCALE_FACTOR = 84
+    VT_EXPLOSION_SCALE_FACTOR = 84,
+    VT_CENTER_NAME = 86,
+    VT_DELTA_V_REF_FRAME = 88
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -597,6 +726,16 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double EXPLOSION_SCALE_FACTOR() const {
     return GetField<double>(VT_EXPLOSION_SCALE_FACTOR, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+  /// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+  const ::flatbuffers::String *CENTER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CENTER_NAME);
+  }
+  /// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+  /// Empty: REF_FRAME.
+  const ::flatbuffers::String *DELTA_V_REF_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DELTA_V_REF_FRAME);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -657,6 +796,10 @@ struct SBM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<int8_t>(verifier, VT_IMPACTOR_OBJECT_CLASS, 1) &&
            VerifyField<int8_t>(verifier, VT_ENFORCE_MASS_CONSERVATION, 1) &&
            VerifyField<double>(verifier, VT_EXPLOSION_SCALE_FACTOR, 8) &&
+           VerifyOffset(verifier, VT_CENTER_NAME) &&
+           verifier.VerifyString(CENTER_NAME()) &&
+           VerifyOffset(verifier, VT_DELTA_V_REF_FRAME) &&
+           verifier.VerifyString(DELTA_V_REF_FRAME()) &&
            verifier.EndTable();
   }
 };
@@ -788,6 +931,12 @@ struct SBMBuilder {
   void add_EXPLOSION_SCALE_FACTOR(double EXPLOSION_SCALE_FACTOR) {
     fbb_.AddElement<double>(SBM::VT_EXPLOSION_SCALE_FACTOR, EXPLOSION_SCALE_FACTOR, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_CENTER_NAME(::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME) {
+    fbb_.AddOffset(SBM::VT_CENTER_NAME, CENTER_NAME);
+  }
+  void add_DELTA_V_REF_FRAME(::flatbuffers::Offset<::flatbuffers::String> DELTA_V_REF_FRAME) {
+    fbb_.AddOffset(SBM::VT_DELTA_V_REF_FRAME, DELTA_V_REF_FRAME);
+  }
   explicit SBMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -841,7 +990,9 @@ inline ::flatbuffers::Offset<SBM> CreateSBM(
     double IMPACTOR_VELOCITY_Z_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
     sbmObjectClass IMPACTOR_OBJECT_CLASS = sbmObjectClass_UNKNOWN,
     sbmMassConservation ENFORCE_MASS_CONSERVATION = sbmMassConservation_UNSPECIFIED,
-    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN()) {
+    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_REF_FRAME = 0) {
   SBMBuilder builder_(_fbb);
   builder_.add_EXPLOSION_SCALE_FACTOR(EXPLOSION_SCALE_FACTOR);
   builder_.add_IMPACTOR_VELOCITY_Z_KM_PER_S(IMPACTOR_VELOCITY_Z_KM_PER_S);
@@ -861,6 +1012,8 @@ inline ::flatbuffers::Offset<SBM> CreateSBM(
   builder_.add_IMPACTOR_MASS_KG(IMPACTOR_MASS_KG);
   builder_.add_TARGET_L_C_M(TARGET_L_C_M);
   builder_.add_TARGET_MASS_KG(TARGET_MASS_KG);
+  builder_.add_DELTA_V_REF_FRAME(DELTA_V_REF_FRAME);
+  builder_.add_CENTER_NAME(CENTER_NAME);
   builder_.add_COMMENT(COMMENT);
   builder_.add_ASSUMPTIONS(ASSUMPTIONS);
   builder_.add_FRAGMENTS(FRAGMENTS);
@@ -929,7 +1082,9 @@ inline ::flatbuffers::Offset<SBM> CreateSBMDirect(
     double IMPACTOR_VELOCITY_Z_KM_PER_S = std::numeric_limits<double>::quiet_NaN(),
     sbmObjectClass IMPACTOR_OBJECT_CLASS = sbmObjectClass_UNKNOWN,
     sbmMassConservation ENFORCE_MASS_CONSERVATION = sbmMassConservation_UNSPECIFIED,
-    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN()) {
+    double EXPLOSION_SCALE_FACTOR = std::numeric_limits<double>::quiet_NaN(),
+    const char *CENTER_NAME = nullptr,
+    const char *DELTA_V_REF_FRAME = nullptr) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -944,6 +1099,8 @@ inline ::flatbuffers::Offset<SBM> CreateSBMDirect(
   auto FRAGMENTS__ = FRAGMENTS ? _fbb.CreateVector<::flatbuffers::Offset<sbmFragment>>(*FRAGMENTS) : 0;
   auto ASSUMPTIONS__ = ASSUMPTIONS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ASSUMPTIONS) : 0;
   auto COMMENT__ = COMMENT ? _fbb.CreateString(COMMENT) : 0;
+  auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
+  auto DELTA_V_REF_FRAME__ = DELTA_V_REF_FRAME ? _fbb.CreateString(DELTA_V_REF_FRAME) : 0;
   return CreateSBM(
       _fbb,
       MESSAGE_ID__,
@@ -986,7 +1143,9 @@ inline ::flatbuffers::Offset<SBM> CreateSBMDirect(
       IMPACTOR_VELOCITY_Z_KM_PER_S,
       IMPACTOR_OBJECT_CLASS,
       ENFORCE_MASS_CONSERVATION,
-      EXPLOSION_SCALE_FACTOR);
+      EXPLOSION_SCALE_FACTOR,
+      CENTER_NAME__,
+      DELTA_V_REF_FRAME__);
 }
 
 inline const SBM *GetSBM(const void *buf) {

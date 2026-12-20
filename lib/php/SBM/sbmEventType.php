@@ -9,11 +9,16 @@ class sbmEventType
     const UNKNOWN = 0;
     const EXPLOSION = 1;
     const COLLISION = 2;
+    /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+    /// as a natural or intentional release rather than a breakup. The parent is
+    /// the target object; FRAGMENTS carry the released pieces.
+    const RELEASE = 3;
 
     private static $names = array(
         sbmEventType::UNKNOWN=>"UNKNOWN",
         sbmEventType::EXPLOSION=>"EXPLOSION",
         sbmEventType::COLLISION=>"COLLISION",
+        sbmEventType::RELEASE=>"RELEASE",
     );
 
     public static function Name($e)

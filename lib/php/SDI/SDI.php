@@ -430,22 +430,127 @@ class SDI extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+    public function getDETECTOR()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+    public function getFILTER()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+    public function getPOLAR()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+    public function getOBSERVER_REF_FRAME()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+    /// NaN: not stated, never zero.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_X_M()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_Y_M()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_Z_M()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VX_M_PER_S()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VY_M_PER_S()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getOBSERVER_VZ_M_PER_S()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+    /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+    public function getIMAGE_URL()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+    /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+    public function getOBSERVER_CENTER_NAME()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(44);
+        $builder->StartObject(56);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SDI
      */
-    public static function createSDI(FlatBufferBuilder $builder, $OBSERVATORY, $INSTRUMENT, $MEASUREMENT, $WAVELENGTH_NM, $IMAGE_ID, $REQUESTED_AT, $OBSERVED_AT, $DATE_OBS, $TIME_SCALE, $CADENCE_S, $EXPOSURE_S, $IMAGE_CID, $IMAGE_MEDIA_TYPE, $IMAGE_DIGEST, $IMAGE_SIZE_BYTES, $HEADER_CID, $WIDTH, $HEIGHT, $CTYPE1, $CTYPE2, $CUNIT1, $CUNIT2, $CRPIX1, $CRPIX2, $CRVAL1, $CRVAL2, $CDELT1, $CDELT2, $CROTA2, $PC, $RSUN_OBS_ARCSEC, $RSUN_REF_M, $DSUN_OBS_M, $CRLN_OBS_DEG, $CRLT_OBS_DEG, $HGLN_OBS_DEG, $HGLT_OBS_DEG, $QUALITY, $HAS_QUALITY, $PROCESSING, $PROVENANCE, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT)
+    public static function createSDI(FlatBufferBuilder $builder, $OBSERVATORY, $INSTRUMENT, $MEASUREMENT, $WAVELENGTH_NM, $IMAGE_ID, $REQUESTED_AT, $OBSERVED_AT, $DATE_OBS, $TIME_SCALE, $CADENCE_S, $EXPOSURE_S, $IMAGE_CID, $IMAGE_MEDIA_TYPE, $IMAGE_DIGEST, $IMAGE_SIZE_BYTES, $HEADER_CID, $WIDTH, $HEIGHT, $CTYPE1, $CTYPE2, $CUNIT1, $CUNIT2, $CRPIX1, $CRPIX2, $CRVAL1, $CRVAL2, $CDELT1, $CDELT2, $CROTA2, $PC, $RSUN_OBS_ARCSEC, $RSUN_REF_M, $DSUN_OBS_M, $CRLN_OBS_DEG, $CRLT_OBS_DEG, $HGLN_OBS_DEG, $HGLT_OBS_DEG, $QUALITY, $HAS_QUALITY, $PROCESSING, $PROVENANCE, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT, $DETECTOR, $FILTER, $POLAR, $OBSERVER_REF_FRAME, $OBSERVER_X_M, $OBSERVER_Y_M, $OBSERVER_Z_M, $OBSERVER_VX_M_PER_S, $OBSERVER_VY_M_PER_S, $OBSERVER_VZ_M_PER_S, $IMAGE_URL, $OBSERVER_CENTER_NAME)
     {
-        $builder->startObject(44);
+        $builder->startObject(56);
         self::addOBSERVATORY($builder, $OBSERVATORY);
         self::addINSTRUMENT($builder, $INSTRUMENT);
         self::addMEASUREMENT($builder, $MEASUREMENT);
@@ -490,6 +595,18 @@ class SDI extends Table
         self::addSOURCE_CID($builder, $SOURCE_CID);
         self::addSOURCE_DIGEST($builder, $SOURCE_DIGEST);
         self::addRETRIEVED_AT($builder, $RETRIEVED_AT);
+        self::addDETECTOR($builder, $DETECTOR);
+        self::addFILTER($builder, $FILTER);
+        self::addPOLAR($builder, $POLAR);
+        self::addOBSERVER_REF_FRAME($builder, $OBSERVER_REF_FRAME);
+        self::addOBSERVER_X_M($builder, $OBSERVER_X_M);
+        self::addOBSERVER_Y_M($builder, $OBSERVER_Y_M);
+        self::addOBSERVER_Z_M($builder, $OBSERVER_Z_M);
+        self::addOBSERVER_VX_M_PER_S($builder, $OBSERVER_VX_M_PER_S);
+        self::addOBSERVER_VY_M_PER_S($builder, $OBSERVER_VY_M_PER_S);
+        self::addOBSERVER_VZ_M_PER_S($builder, $OBSERVER_VZ_M_PER_S);
+        self::addIMAGE_URL($builder, $IMAGE_URL);
+        self::addOBSERVER_CENTER_NAME($builder, $OBSERVER_CENTER_NAME);
         $o = $builder->endObject();
         $builder->required($o, 16);  // OBSERVED_AT
         $builder->required($o, 84);  // PROVENANCE
@@ -958,6 +1075,126 @@ class SDI extends Table
     public static function addRETRIEVED_AT(FlatBufferBuilder $builder, $RETRIEVED_AT)
     {
         $builder->addOffsetX(43, $RETRIEVED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDETECTOR(FlatBufferBuilder $builder, $DETECTOR)
+    {
+        $builder->addOffsetX(44, $DETECTOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFILTER(FlatBufferBuilder $builder, $FILTER)
+    {
+        $builder->addOffsetX(45, $FILTER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPOLAR(FlatBufferBuilder $builder, $POLAR)
+    {
+        $builder->addOffsetX(46, $POLAR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER_REF_FRAME(FlatBufferBuilder $builder, $OBSERVER_REF_FRAME)
+    {
+        $builder->addOffsetX(47, $OBSERVER_REF_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_X_M(FlatBufferBuilder $builder, $OBSERVER_X_M)
+    {
+        $builder->addDoubleX(48, $OBSERVER_X_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_Y_M(FlatBufferBuilder $builder, $OBSERVER_Y_M)
+    {
+        $builder->addDoubleX(49, $OBSERVER_Y_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_Z_M(FlatBufferBuilder $builder, $OBSERVER_Z_M)
+    {
+        $builder->addDoubleX(50, $OBSERVER_Z_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VX_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VX_M_PER_S)
+    {
+        $builder->addDoubleX(51, $OBSERVER_VX_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VY_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VY_M_PER_S)
+    {
+        $builder->addDoubleX(52, $OBSERVER_VY_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOBSERVER_VZ_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VZ_M_PER_S)
+    {
+        $builder->addDoubleX(53, $OBSERVER_VZ_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addIMAGE_URL(FlatBufferBuilder $builder, $IMAGE_URL)
+    {
+        $builder->addOffsetX(54, $IMAGE_URL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER_CENTER_NAME(FlatBufferBuilder $builder, $OBSERVER_CENTER_NAME)
+    {
+        $builder->addOffsetX(55, $OBSERVER_CENTER_NAME, 0);
     }
 
     /**

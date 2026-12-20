@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// One debris fragment produced by a breakup event.
@@ -376,8 +377,156 @@ func (rcv *sbmFragment) MutateVelocityZKmPerS(n float64) bool {
 	return rcv.MutateVELOCITY_Z_KM_PER_S(n)
 }
 
+/// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+/// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+func (rcv *sbmFragment) SOLAR_RAD_COEFF() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *sbmFragment) SolarRadCoeff() float64 {
+	return rcv.SOLAR_RAD_COEFF()
+}
+
+/// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+/// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+func (rcv *sbmFragment) MutateSOLAR_RAD_COEFF(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *sbmFragment) MutateSolarRadCoeff(n float64) bool {
+	return rcv.MutateSOLAR_RAD_COEFF(n)
+}
+
+/// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+func (rcv *sbmFragment) SOLAR_RAD_COEFF_UNC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *sbmFragment) SolarRadCoeffUnc() float64 {
+	return rcv.SOLAR_RAD_COEFF_UNC()
+}
+
+/// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+func (rcv *sbmFragment) MutateSOLAR_RAD_COEFF_UNC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *sbmFragment) MutateSolarRadCoeffUnc(n float64) bool {
+	return rcv.MutateSOLAR_RAD_COEFF_UNC(n)
+}
+
+/// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+/// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+func (rcv *sbmFragment) STATE_COVARIANCE(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *sbmFragment) StateCovariance(j int) float64 {
+	return rcv.STATE_COVARIANCE(j)
+}
+
+func (rcv *sbmFragment) STATE_COVARIANCELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *sbmFragment) StateCovarianceLength() int {
+	return rcv.STATE_COVARIANCELength()
+}
+
+/// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+/// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+func (rcv *sbmFragment) MutateSTATE_COVARIANCE(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *sbmFragment) MutateStateCovariance(j int, n float64) bool {
+	return rcv.MutateSTATE_COVARIANCE(j, n)
+}
+
+/// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+/// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+func (rcv *sbmFragment) FIT_METHOD() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *sbmFragment) FitMethod() []byte {
+	return rcv.FIT_METHOD()
+}
+
+/// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+/// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+/// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+func (rcv *sbmFragment) FIT_RMS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *sbmFragment) FitRms() float64 {
+	return rcv.FIT_RMS()
+}
+
+/// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+func (rcv *sbmFragment) MutateFIT_RMS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *sbmFragment) MutateFitRms(n float64) bool {
+	return rcv.MutateFIT_RMS(n)
+}
+
+/// Number of observations in the fit. 0: not stated.
+func (rcv *sbmFragment) FIT_OBS_COUNT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *sbmFragment) FitObsCount() uint32 {
+	return rcv.FIT_OBS_COUNT()
+}
+
+/// Number of observations in the fit. 0: not stated.
+func (rcv *sbmFragment) MutateFIT_OBS_COUNT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(44, n)
+}
+
+func (rcv *sbmFragment) MutateFitObsCount(n uint32) bool {
+	return rcv.MutateFIT_OBS_COUNT(n)
+}
+
 func sbmFragmentStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(21)
 }
 func sbmFragmentAddORIGIN(builder *flatbuffers.Builder, ORIGIN sbmFragmentOrigin) {
 	builder.PrependInt8Slot(0, int8(ORIGIN), 0)
@@ -468,6 +617,48 @@ func sbmFragmentAddVELOCITY_Z_KM_PER_S(builder *flatbuffers.Builder, VELOCITY_Z_
 }
 func sbmFragmentAddVelocityZKmPerS(builder *flatbuffers.Builder, VELOCITY_Z_KM_PER_S float64) {
 	sbmFragmentAddVELOCITY_Z_KM_PER_S(builder, VELOCITY_Z_KM_PER_S)
+}
+func sbmFragmentAddSOLAR_RAD_COEFF(builder *flatbuffers.Builder, SOLAR_RAD_COEFF float64) {
+	builder.PrependFloat64Slot(15, SOLAR_RAD_COEFF, float64(math.NaN()))
+}
+func sbmFragmentAddSolarRadCoeff(builder *flatbuffers.Builder, SOLAR_RAD_COEFF float64) {
+	sbmFragmentAddSOLAR_RAD_COEFF(builder, SOLAR_RAD_COEFF)
+}
+func sbmFragmentAddSOLAR_RAD_COEFF_UNC(builder *flatbuffers.Builder, SOLAR_RAD_COEFF_UNC float64) {
+	builder.PrependFloat64Slot(16, SOLAR_RAD_COEFF_UNC, float64(math.NaN()))
+}
+func sbmFragmentAddSolarRadCoeffUnc(builder *flatbuffers.Builder, SOLAR_RAD_COEFF_UNC float64) {
+	sbmFragmentAddSOLAR_RAD_COEFF_UNC(builder, SOLAR_RAD_COEFF_UNC)
+}
+func sbmFragmentAddSTATE_COVARIANCE(builder *flatbuffers.Builder, STATE_COVARIANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(STATE_COVARIANCE), 0)
+}
+func sbmFragmentAddStateCovariance(builder *flatbuffers.Builder, STATE_COVARIANCE flatbuffers.UOffsetT) {
+	sbmFragmentAddSTATE_COVARIANCE(builder, STATE_COVARIANCE)
+}
+func sbmFragmentStartSTATE_COVARIANCEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func sbmFragmentStartStateCovarianceVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return sbmFragmentStartSTATE_COVARIANCEVector(builder, numElems)
+}
+func sbmFragmentAddFIT_METHOD(builder *flatbuffers.Builder, FIT_METHOD flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(FIT_METHOD), 0)
+}
+func sbmFragmentAddFitMethod(builder *flatbuffers.Builder, FIT_METHOD flatbuffers.UOffsetT) {
+	sbmFragmentAddFIT_METHOD(builder, FIT_METHOD)
+}
+func sbmFragmentAddFIT_RMS(builder *flatbuffers.Builder, FIT_RMS float64) {
+	builder.PrependFloat64Slot(19, FIT_RMS, float64(math.NaN()))
+}
+func sbmFragmentAddFitRms(builder *flatbuffers.Builder, FIT_RMS float64) {
+	sbmFragmentAddFIT_RMS(builder, FIT_RMS)
+}
+func sbmFragmentAddFIT_OBS_COUNT(builder *flatbuffers.Builder, FIT_OBS_COUNT uint32) {
+	builder.PrependUint32Slot(20, FIT_OBS_COUNT, 0)
+}
+func sbmFragmentAddFitObsCount(builder *flatbuffers.Builder, FIT_OBS_COUNT uint32) {
+	sbmFragmentAddFIT_OBS_COUNT(builder, FIT_OBS_COUNT)
 }
 func sbmFragmentEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

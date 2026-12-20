@@ -363,22 +363,60 @@ class SCN extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Default SpaceAware workspace persona when launching this scenario (#3388).
+    /**
+     * @return sbyte
+     */
+    public function getWORKSPACE_MODE()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnPersonaKind::UNSET;
+    }
+
+    /// Optional ordered guided tour checkpoints for Educational (LEARN) stories (#3388).
+    /**
+     * @returnVectorOffset
+     */
+    public function getTOUR_STEPS($j)
+    {
+        $o = $this->__offset(68);
+        $obj = new SCNTourStep();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTOUR_STEPSLength()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Optional SDN training video metadata bound to this scenario (#3388).
+    public function getTRAINING_VIDEO()
+    {
+        $obj = new SCNTrainingVideo();
+        $o = $this->__offset(70);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCN
      */
-    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT, $EXECUTION_RECEIPT_CIDS, $SIGNATURE_ALGORITHM)
+    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT, $EXECUTION_RECEIPT_CIDS, $SIGNATURE_ALGORITHM, $WORKSPACE_MODE, $TOUR_STEPS, $TRAINING_VIDEO)
     {
-        $builder->startObject(31);
+        $builder->startObject(34);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addREFERENCES($builder, $REFERENCES);
         self::addEVENT($builder, $EVENT);
@@ -410,6 +448,9 @@ class SCN extends Table
         self::addCREATED_AT($builder, $CREATED_AT);
         self::addEXECUTION_RECEIPT_CIDS($builder, $EXECUTION_RECEIPT_CIDS);
         self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addWORKSPACE_MODE($builder, $WORKSPACE_MODE);
+        self::addTOUR_STEPS($builder, $TOUR_STEPS);
+        self::addTRAINING_VIDEO($builder, $TRAINING_VIDEO);
         $o = $builder->endObject();
         return $o;
     }
@@ -818,6 +859,60 @@ class SCN extends Table
     public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
     {
         $builder->addOffsetX(30, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addWORKSPACE_MODE(FlatBufferBuilder $builder, $WORKSPACE_MODE)
+    {
+        $builder->addSbyteX(31, $WORKSPACE_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTOUR_STEPS(FlatBufferBuilder $builder, $TOUR_STEPS)
+    {
+        $builder->addOffsetX(32, $TOUR_STEPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTOUR_STEPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTOUR_STEPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTRAINING_VIDEO(FlatBufferBuilder $builder, $TRAINING_VIDEO)
+    {
+        $builder->addOffsetX(33, $TRAINING_VIDEO, 0);
     }
 
     /**

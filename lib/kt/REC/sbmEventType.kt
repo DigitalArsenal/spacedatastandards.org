@@ -11,5 +11,11 @@ class sbmEventType private constructor() {
         const val UNKNOWN: Byte = 0
         const val EXPLOSION: Byte = 1
         const val COLLISION: Byte = 2
+        /**
+         * A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+         * as a natural or intentional release rather than a breakup. The parent is
+         * the target object; FRAGMENTS carry the released pieces.
+         */
+        const val RELEASE: Byte = 3
     }
 }

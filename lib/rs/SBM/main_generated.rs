@@ -6,14 +6,15 @@ extern crate alloc;
 pub const ENUM_MIN_SBM_EVENT_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SBM_EVENT_TYPE: i8 = 2;
+pub const ENUM_MAX_SBM_EVENT_TYPE: i8 = 3;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SBM_EVENT_TYPE: [sbmEventType; 3] = [
+pub const ENUM_VALUES_SBM_EVENT_TYPE: [sbmEventType; 4] = [
     sbmEventType::UNKNOWN,
     sbmEventType::EXPLOSION,
     sbmEventType::COLLISION,
+    sbmEventType::RELEASE,
 ];
 
 /// Breakup event type. Selects the NASA Standard Satellite Breakup Model
@@ -28,13 +29,18 @@ impl sbmEventType {
     pub const UNKNOWN: Self = Self(0);
     pub const EXPLOSION: Self = Self(1);
     pub const COLLISION: Self = Self(2);
+    /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+    /// as a natural or intentional release rather than a breakup. The parent is
+    /// the target object; FRAGMENTS carry the released pieces.
+    pub const RELEASE: Self = Self(3);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_MAX: i8 = 3;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNKNOWN,
         Self::EXPLOSION,
         Self::COLLISION,
+        Self::RELEASE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -43,6 +49,7 @@ impl sbmEventType {
             Self::UNKNOWN => Some("UNKNOWN"),
             Self::EXPLOSION => Some("EXPLOSION"),
             Self::COLLISION => Some("COLLISION"),
+            Self::RELEASE => Some("RELEASE"),
             _ => None,
         }
     }
@@ -447,6 +454,12 @@ impl<'a> sbmFragment<'a> {
     pub const VT_VELOCITY_X_KM_PER_S: ::flatbuffers::VOffsetT = 28;
     pub const VT_VELOCITY_Y_KM_PER_S: ::flatbuffers::VOffsetT = 30;
     pub const VT_VELOCITY_Z_KM_PER_S: ::flatbuffers::VOffsetT = 32;
+    pub const VT_SOLAR_RAD_COEFF: ::flatbuffers::VOffsetT = 34;
+    pub const VT_SOLAR_RAD_COEFF_UNC: ::flatbuffers::VOffsetT = 36;
+    pub const VT_STATE_COVARIANCE: ::flatbuffers::VOffsetT = 38;
+    pub const VT_FIT_METHOD: ::flatbuffers::VOffsetT = 40;
+    pub const VT_FIT_RMS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_FIT_OBS_COUNT: ::flatbuffers::VOffsetT = 44;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -456,9 +469,12 @@ impl<'a> sbmFragment<'a> {
     #[allow(unused_mut)]
     pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
         _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
-        args: &'args sbmFragmentArgs
+        args: &'args sbmFragmentArgs<'args>
     ) -> ::flatbuffers::WIPOffset<sbmFragment<'bldr>> {
         let mut builder = sbmFragmentBuilder::new(_fbb);
+        builder.add_FIT_RMS(args.FIT_RMS);
+        builder.add_SOLAR_RAD_COEFF_UNC(args.SOLAR_RAD_COEFF_UNC);
+        builder.add_SOLAR_RAD_COEFF(args.SOLAR_RAD_COEFF);
         builder.add_VELOCITY_Z_KM_PER_S(args.VELOCITY_Z_KM_PER_S);
         builder.add_VELOCITY_Y_KM_PER_S(args.VELOCITY_Y_KM_PER_S);
         builder.add_VELOCITY_X_KM_PER_S(args.VELOCITY_X_KM_PER_S);
@@ -473,6 +489,9 @@ impl<'a> sbmFragment<'a> {
         builder.add_AREA_M2(args.AREA_M2);
         builder.add_AM_RATIO_M2_PER_KG(args.AM_RATIO_M2_PER_KG);
         builder.add_L_C_M(args.L_C_M);
+        builder.add_FIT_OBS_COUNT(args.FIT_OBS_COUNT);
+        if let Some(x) = args.FIT_METHOD { builder.add_FIT_METHOD(x); }
+        if let Some(x) = args.STATE_COVARIANCE { builder.add_STATE_COVARIANCE(x); }
         builder.add_ORIGIN(args.ORIGIN);
         builder.finish()
     }
@@ -493,6 +512,16 @@ impl<'a> sbmFragment<'a> {
         let VELOCITY_X_KM_PER_S = self.VELOCITY_X_KM_PER_S();
         let VELOCITY_Y_KM_PER_S = self.VELOCITY_Y_KM_PER_S();
         let VELOCITY_Z_KM_PER_S = self.VELOCITY_Z_KM_PER_S();
+        let SOLAR_RAD_COEFF = self.SOLAR_RAD_COEFF();
+        let SOLAR_RAD_COEFF_UNC = self.SOLAR_RAD_COEFF_UNC();
+        let STATE_COVARIANCE = self.STATE_COVARIANCE().map(|x| {
+            x.into_iter().collect()
+        });
+        let FIT_METHOD = self.FIT_METHOD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FIT_RMS = self.FIT_RMS();
+        let FIT_OBS_COUNT = self.FIT_OBS_COUNT();
         sbmFragmentT {
             ORIGIN,
             L_C_M,
@@ -509,6 +538,12 @@ impl<'a> sbmFragment<'a> {
             VELOCITY_X_KM_PER_S,
             VELOCITY_Y_KM_PER_S,
             VELOCITY_Z_KM_PER_S,
+            SOLAR_RAD_COEFF,
+            SOLAR_RAD_COEFF_UNC,
+            STATE_COVARIANCE,
+            FIT_METHOD,
+            FIT_RMS,
+            FIT_OBS_COUNT,
         }
     }
 
@@ -646,6 +681,63 @@ impl<'a> sbmFragment<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(sbmFragment::VT_VELOCITY_Z_KM_PER_S, Some(0.0)).unwrap()}
     }
+
+    /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+    /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+    #[inline]
+    pub fn SOLAR_RAD_COEFF(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(sbmFragment::VT_SOLAR_RAD_COEFF, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+    #[inline]
+    pub fn SOLAR_RAD_COEFF_UNC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(sbmFragment::VT_SOLAR_RAD_COEFF_UNC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+    /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+    #[inline]
+    pub fn STATE_COVARIANCE(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(sbmFragment::VT_STATE_COVARIANCE, None)}
+    }
+
+    /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+    /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+    #[inline]
+    pub fn FIT_METHOD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(sbmFragment::VT_FIT_METHOD, None)}
+    }
+
+    /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+    #[inline]
+    pub fn FIT_RMS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(sbmFragment::VT_FIT_RMS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of observations in the fit. 0: not stated.
+    #[inline]
+    pub fn FIT_OBS_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(sbmFragment::VT_FIT_OBS_COUNT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for sbmFragment<'_> {
@@ -669,12 +761,18 @@ impl ::flatbuffers::Verifiable for sbmFragment<'_> {
             .visit_field::<f64>("VELOCITY_X_KM_PER_S", Self::VT_VELOCITY_X_KM_PER_S, false)?
             .visit_field::<f64>("VELOCITY_Y_KM_PER_S", Self::VT_VELOCITY_Y_KM_PER_S, false)?
             .visit_field::<f64>("VELOCITY_Z_KM_PER_S", Self::VT_VELOCITY_Z_KM_PER_S, false)?
+            .visit_field::<f64>("SOLAR_RAD_COEFF", Self::VT_SOLAR_RAD_COEFF, false)?
+            .visit_field::<f64>("SOLAR_RAD_COEFF_UNC", Self::VT_SOLAR_RAD_COEFF_UNC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("STATE_COVARIANCE", Self::VT_STATE_COVARIANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FIT_METHOD", Self::VT_FIT_METHOD, false)?
+            .visit_field::<f64>("FIT_RMS", Self::VT_FIT_RMS, false)?
+            .visit_field::<u32>("FIT_OBS_COUNT", Self::VT_FIT_OBS_COUNT, false)?
             .finish();
         Ok(())
     }
 }
 
-pub struct sbmFragmentArgs {
+pub struct sbmFragmentArgs<'a> {
     pub ORIGIN: sbmFragmentOrigin,
     pub L_C_M: f64,
     pub AM_RATIO_M2_PER_KG: f64,
@@ -690,9 +788,15 @@ pub struct sbmFragmentArgs {
     pub VELOCITY_X_KM_PER_S: f64,
     pub VELOCITY_Y_KM_PER_S: f64,
     pub VELOCITY_Z_KM_PER_S: f64,
+    pub SOLAR_RAD_COEFF: f64,
+    pub SOLAR_RAD_COEFF_UNC: f64,
+    pub STATE_COVARIANCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub FIT_METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FIT_RMS: f64,
+    pub FIT_OBS_COUNT: u32,
 }
 
-impl<'a> Default for sbmFragmentArgs {
+impl<'a> Default for sbmFragmentArgs<'a> {
     #[inline]
     fn default() -> Self {
         sbmFragmentArgs {
@@ -711,6 +815,12 @@ impl<'a> Default for sbmFragmentArgs {
             VELOCITY_X_KM_PER_S: 0.0,
             VELOCITY_Y_KM_PER_S: 0.0,
             VELOCITY_Z_KM_PER_S: 0.0,
+            SOLAR_RAD_COEFF: f64::NAN,
+            SOLAR_RAD_COEFF_UNC: f64::NAN,
+            STATE_COVARIANCE: None,
+            FIT_METHOD: None,
+            FIT_RMS: f64::NAN,
+            FIT_OBS_COUNT: 0,
         }
     }
 }
@@ -797,6 +907,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> sbmFragmentBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_SOLAR_RAD_COEFF(&mut self, SOLAR_RAD_COEFF: f64) {
+        self.fbb_.push_slot::<f64>(sbmFragment::VT_SOLAR_RAD_COEFF, SOLAR_RAD_COEFF, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SOLAR_RAD_COEFF_UNC(&mut self, SOLAR_RAD_COEFF_UNC: f64) {
+        self.fbb_.push_slot::<f64>(sbmFragment::VT_SOLAR_RAD_COEFF_UNC, SOLAR_RAD_COEFF_UNC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STATE_COVARIANCE(&mut self, STATE_COVARIANCE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(sbmFragment::VT_STATE_COVARIANCE, STATE_COVARIANCE);
+    }
+
+    #[inline]
+    pub fn add_FIT_METHOD(&mut self, FIT_METHOD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(sbmFragment::VT_FIT_METHOD, FIT_METHOD);
+    }
+
+    #[inline]
+    pub fn add_FIT_RMS(&mut self, FIT_RMS: f64) {
+        self.fbb_.push_slot::<f64>(sbmFragment::VT_FIT_RMS, FIT_RMS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIT_OBS_COUNT(&mut self, FIT_OBS_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(sbmFragment::VT_FIT_OBS_COUNT, FIT_OBS_COUNT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> sbmFragmentBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         sbmFragmentBuilder {
@@ -830,6 +970,12 @@ impl ::core::fmt::Debug for sbmFragment<'_> {
         ds.field("VELOCITY_X_KM_PER_S", &self.VELOCITY_X_KM_PER_S());
         ds.field("VELOCITY_Y_KM_PER_S", &self.VELOCITY_Y_KM_PER_S());
         ds.field("VELOCITY_Z_KM_PER_S", &self.VELOCITY_Z_KM_PER_S());
+        ds.field("SOLAR_RAD_COEFF", &self.SOLAR_RAD_COEFF());
+        ds.field("SOLAR_RAD_COEFF_UNC", &self.SOLAR_RAD_COEFF_UNC());
+        ds.field("STATE_COVARIANCE", &self.STATE_COVARIANCE());
+        ds.field("FIT_METHOD", &self.FIT_METHOD());
+        ds.field("FIT_RMS", &self.FIT_RMS());
+        ds.field("FIT_OBS_COUNT", &self.FIT_OBS_COUNT());
         ds.finish()
     }
 }
@@ -852,6 +998,12 @@ pub struct sbmFragmentT {
     pub VELOCITY_X_KM_PER_S: f64,
     pub VELOCITY_Y_KM_PER_S: f64,
     pub VELOCITY_Z_KM_PER_S: f64,
+    pub SOLAR_RAD_COEFF: f64,
+    pub SOLAR_RAD_COEFF_UNC: f64,
+    pub STATE_COVARIANCE: Option<alloc::vec::Vec<f64>>,
+    pub FIT_METHOD: Option<alloc::string::String>,
+    pub FIT_RMS: f64,
+    pub FIT_OBS_COUNT: u32,
 }
 
 impl Default for sbmFragmentT {
@@ -872,6 +1024,12 @@ impl Default for sbmFragmentT {
             VELOCITY_X_KM_PER_S: 0.0,
             VELOCITY_Y_KM_PER_S: 0.0,
             VELOCITY_Z_KM_PER_S: 0.0,
+            SOLAR_RAD_COEFF: f64::NAN,
+            SOLAR_RAD_COEFF_UNC: f64::NAN,
+            STATE_COVARIANCE: None,
+            FIT_METHOD: None,
+            FIT_RMS: f64::NAN,
+            FIT_OBS_COUNT: 0,
         }
     }
 }
@@ -896,6 +1054,16 @@ impl sbmFragmentT {
         let VELOCITY_X_KM_PER_S = self.VELOCITY_X_KM_PER_S;
         let VELOCITY_Y_KM_PER_S = self.VELOCITY_Y_KM_PER_S;
         let VELOCITY_Z_KM_PER_S = self.VELOCITY_Z_KM_PER_S;
+        let SOLAR_RAD_COEFF = self.SOLAR_RAD_COEFF;
+        let SOLAR_RAD_COEFF_UNC = self.SOLAR_RAD_COEFF_UNC;
+        let STATE_COVARIANCE = self.STATE_COVARIANCE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let FIT_METHOD = self.FIT_METHOD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FIT_RMS = self.FIT_RMS;
+        let FIT_OBS_COUNT = self.FIT_OBS_COUNT;
         sbmFragment::create(_fbb, &sbmFragmentArgs{
             ORIGIN,
             L_C_M,
@@ -912,6 +1080,12 @@ impl sbmFragmentT {
             VELOCITY_X_KM_PER_S,
             VELOCITY_Y_KM_PER_S,
             VELOCITY_Z_KM_PER_S,
+            SOLAR_RAD_COEFF,
+            SOLAR_RAD_COEFF_UNC,
+            STATE_COVARIANCE,
+            FIT_METHOD,
+            FIT_RMS,
+            FIT_OBS_COUNT,
         })
     }
 }
@@ -991,6 +1165,8 @@ impl<'a> SBM<'a> {
     pub const VT_IMPACTOR_OBJECT_CLASS: ::flatbuffers::VOffsetT = 80;
     pub const VT_ENFORCE_MASS_CONSERVATION: ::flatbuffers::VOffsetT = 82;
     pub const VT_EXPLOSION_SCALE_FACTOR: ::flatbuffers::VOffsetT = 84;
+    pub const VT_CENTER_NAME: ::flatbuffers::VOffsetT = 86;
+    pub const VT_DELTA_V_REF_FRAME: ::flatbuffers::VOffsetT = 88;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1021,6 +1197,8 @@ impl<'a> SBM<'a> {
         builder.add_IMPACTOR_MASS_KG(args.IMPACTOR_MASS_KG);
         builder.add_TARGET_L_C_M(args.TARGET_L_C_M);
         builder.add_TARGET_MASS_KG(args.TARGET_MASS_KG);
+        if let Some(x) = args.DELTA_V_REF_FRAME { builder.add_DELTA_V_REF_FRAME(x); }
+        if let Some(x) = args.CENTER_NAME { builder.add_CENTER_NAME(x); }
         if let Some(x) = args.COMMENT { builder.add_COMMENT(x); }
         if let Some(x) = args.ASSUMPTIONS { builder.add_ASSUMPTIONS(x); }
         if let Some(x) = args.FRAGMENTS { builder.add_FRAGMENTS(x); }
@@ -1117,6 +1295,12 @@ impl<'a> SBM<'a> {
         let IMPACTOR_OBJECT_CLASS = self.IMPACTOR_OBJECT_CLASS();
         let ENFORCE_MASS_CONSERVATION = self.ENFORCE_MASS_CONSERVATION();
         let EXPLOSION_SCALE_FACTOR = self.EXPLOSION_SCALE_FACTOR();
+        let CENTER_NAME = self.CENTER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DELTA_V_REF_FRAME = self.DELTA_V_REF_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SBMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -1159,6 +1343,8 @@ impl<'a> SBM<'a> {
             IMPACTOR_OBJECT_CLASS,
             ENFORCE_MASS_CONSERVATION,
             EXPLOSION_SCALE_FACTOR,
+            CENTER_NAME,
+            DELTA_V_REF_FRAME,
         }
     }
 
@@ -1536,6 +1722,26 @@ impl<'a> SBM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SBM::VT_EXPLOSION_SCALE_FACTOR, Some(f64::NAN)).unwrap()}
     }
+
+    /// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+    /// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+    #[inline]
+    pub fn CENTER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SBM::VT_CENTER_NAME, None)}
+    }
+
+    /// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+    /// Empty: REF_FRAME.
+    #[inline]
+    pub fn DELTA_V_REF_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SBM::VT_DELTA_V_REF_FRAME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SBM<'_> {
@@ -1585,6 +1791,8 @@ impl ::flatbuffers::Verifiable for SBM<'_> {
             .visit_field::<sbmObjectClass>("IMPACTOR_OBJECT_CLASS", Self::VT_IMPACTOR_OBJECT_CLASS, false)?
             .visit_field::<sbmMassConservation>("ENFORCE_MASS_CONSERVATION", Self::VT_ENFORCE_MASS_CONSERVATION, false)?
             .visit_field::<f64>("EXPLOSION_SCALE_FACTOR", Self::VT_EXPLOSION_SCALE_FACTOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CENTER_NAME", Self::VT_CENTER_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DELTA_V_REF_FRAME", Self::VT_DELTA_V_REF_FRAME, false)?
             .finish();
         Ok(())
     }
@@ -1632,6 +1840,8 @@ pub struct SBMArgs<'a> {
     pub IMPACTOR_OBJECT_CLASS: sbmObjectClass,
     pub ENFORCE_MASS_CONSERVATION: sbmMassConservation,
     pub EXPLOSION_SCALE_FACTOR: f64,
+    pub CENTER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DELTA_V_REF_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SBMArgs<'a> {
@@ -1679,6 +1889,8 @@ impl<'a> Default for SBMArgs<'a> {
             IMPACTOR_OBJECT_CLASS: sbmObjectClass::UNKNOWN,
             ENFORCE_MASS_CONSERVATION: sbmMassConservation::UNSPECIFIED,
             EXPLOSION_SCALE_FACTOR: f64::NAN,
+            CENTER_NAME: None,
+            DELTA_V_REF_FRAME: None,
         }
     }
 }
@@ -1895,6 +2107,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SBMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTER_NAME(&mut self, CENTER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SBM::VT_CENTER_NAME, CENTER_NAME);
+    }
+
+    #[inline]
+    pub fn add_DELTA_V_REF_FRAME(&mut self, DELTA_V_REF_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SBM::VT_DELTA_V_REF_FRAME, DELTA_V_REF_FRAME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SBMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SBMBuilder {
@@ -1954,6 +2176,8 @@ impl ::core::fmt::Debug for SBM<'_> {
         ds.field("IMPACTOR_OBJECT_CLASS", &self.IMPACTOR_OBJECT_CLASS());
         ds.field("ENFORCE_MASS_CONSERVATION", &self.ENFORCE_MASS_CONSERVATION());
         ds.field("EXPLOSION_SCALE_FACTOR", &self.EXPLOSION_SCALE_FACTOR());
+        ds.field("CENTER_NAME", &self.CENTER_NAME());
+        ds.field("DELTA_V_REF_FRAME", &self.DELTA_V_REF_FRAME());
         ds.finish()
     }
 }
@@ -2002,6 +2226,8 @@ pub struct SBMT {
     pub IMPACTOR_OBJECT_CLASS: sbmObjectClass,
     pub ENFORCE_MASS_CONSERVATION: sbmMassConservation,
     pub EXPLOSION_SCALE_FACTOR: f64,
+    pub CENTER_NAME: Option<alloc::string::String>,
+    pub DELTA_V_REF_FRAME: Option<alloc::string::String>,
 }
 
 impl Default for SBMT {
@@ -2048,6 +2274,8 @@ impl Default for SBMT {
             IMPACTOR_OBJECT_CLASS: sbmObjectClass::UNKNOWN,
             ENFORCE_MASS_CONSERVATION: sbmMassConservation::UNSPECIFIED,
             EXPLOSION_SCALE_FACTOR: f64::NAN,
+            CENTER_NAME: None,
+            DELTA_V_REF_FRAME: None,
         }
     }
 }
@@ -2126,6 +2354,12 @@ impl SBMT {
         let IMPACTOR_OBJECT_CLASS = self.IMPACTOR_OBJECT_CLASS;
         let ENFORCE_MASS_CONSERVATION = self.ENFORCE_MASS_CONSERVATION;
         let EXPLOSION_SCALE_FACTOR = self.EXPLOSION_SCALE_FACTOR;
+        let CENTER_NAME = self.CENTER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DELTA_V_REF_FRAME = self.DELTA_V_REF_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SBM::create(_fbb, &SBMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -2168,6 +2402,8 @@ impl SBMT {
             IMPACTOR_OBJECT_CLASS,
             ENFORCE_MASS_CONSERVATION,
             EXPLOSION_SCALE_FACTOR,
+            CENTER_NAME,
+            DELTA_V_REF_FRAME,
         })
     }
 }

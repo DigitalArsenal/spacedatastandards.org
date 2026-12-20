@@ -4,6 +4,7 @@ package EOO
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Electro-Optical Observation
@@ -2980,8 +2981,310 @@ func (rcv *EOO) MutateCorrAmbiguous(n bool) bool {
 	return rcv.MutateCORR_AMBIGUOUS(n)
 }
 
+/// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+/// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+func (rcv *EOO) PIXEL_X() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(282))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) PixelX() float64 {
+	return rcv.PIXEL_X()
+}
+
+/// Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+/// with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+func (rcv *EOO) MutatePIXEL_X(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(282, n)
+}
+
+func (rcv *EOO) MutatePixelX(n float64) bool {
+	return rcv.MutatePIXEL_X(n)
+}
+
+/// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+func (rcv *EOO) PIXEL_Y() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(284))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) PixelY() float64 {
+	return rcv.PIXEL_Y()
+}
+
+/// Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+func (rcv *EOO) MutatePIXEL_Y(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(284, n)
+}
+
+func (rcv *EOO) MutatePixelY(n float64) bool {
+	return rcv.MutatePIXEL_Y(n)
+}
+
+/// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+func (rcv *EOO) PIXEL_UNC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(286))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) PixelUnc() float64 {
+	return rcv.PIXEL_UNC()
+}
+
+/// One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+func (rcv *EOO) MutatePIXEL_UNC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(286, n)
+}
+
+func (rcv *EOO) MutatePixelUnc(n float64) bool {
+	return rcv.MutatePIXEL_UNC(n)
+}
+
+/// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+func (rcv *EOO) SOURCE_IMAGE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(288))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) SourceImageId() []byte {
+	return rcv.SOURCE_IMAGE_ID()
+}
+
+/// The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+/// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+func (rcv *EOO) DEFOCUS_DIAMETER_PIXELS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(290))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) DefocusDiameterPixels() float64 {
+	return rcv.DEFOCUS_DIAMETER_PIXELS()
+}
+
+/// Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+func (rcv *EOO) MutateDEFOCUS_DIAMETER_PIXELS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(290, n)
+}
+
+func (rcv *EOO) MutateDefocusDiameterPixels(n float64) bool {
+	return rcv.MutateDEFOCUS_DIAMETER_PIXELS(n)
+}
+
+/// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+func (rcv *EOO) FLUX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(292))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) Flux() float64 {
+	return rcv.FLUX()
+}
+
+/// Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+func (rcv *EOO) MutateFLUX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(292, n)
+}
+
+func (rcv *EOO) MutateFlux(n float64) bool {
+	return rcv.MutateFLUX(n)
+}
+
+/// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+func (rcv *EOO) FLUX_UNITS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(294))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) FluxUnits() []byte {
+	return rcv.FLUX_UNITS()
+}
+
+/// Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+/// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+func (rcv *EOO) OBSERVER_CENTER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(296))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) ObserverCenterName() []byte {
+	return rcv.OBSERVER_CENTER_NAME()
+}
+
+/// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+/// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+func (rcv *EOO) OBSERVER_REF_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(298))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) ObserverRefFrame() []byte {
+	return rcv.OBSERVER_REF_FRAME()
+}
+
+/// Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+/// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+/// NaN: not stated, never zero.
+func (rcv *EOO) OBSERVER_X_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(300))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverXM() float64 {
+	return rcv.OBSERVER_X_M()
+}
+
+/// Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+/// NaN: not stated, never zero.
+func (rcv *EOO) MutateOBSERVER_X_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(300, n)
+}
+
+func (rcv *EOO) MutateObserverXM(n float64) bool {
+	return rcv.MutateOBSERVER_X_M(n)
+}
+
+/// Observer position Y component in meters at OB_TIME. NaN: not stated.
+func (rcv *EOO) OBSERVER_Y_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(302))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverYM() float64 {
+	return rcv.OBSERVER_Y_M()
+}
+
+/// Observer position Y component in meters at OB_TIME. NaN: not stated.
+func (rcv *EOO) MutateOBSERVER_Y_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(302, n)
+}
+
+func (rcv *EOO) MutateObserverYM(n float64) bool {
+	return rcv.MutateOBSERVER_Y_M(n)
+}
+
+/// Observer position Z component in meters at OB_TIME. NaN: not stated.
+func (rcv *EOO) OBSERVER_Z_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(304))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverZM() float64 {
+	return rcv.OBSERVER_Z_M()
+}
+
+/// Observer position Z component in meters at OB_TIME. NaN: not stated.
+func (rcv *EOO) MutateOBSERVER_Z_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(304, n)
+}
+
+func (rcv *EOO) MutateObserverZM(n float64) bool {
+	return rcv.MutateOBSERVER_Z_M(n)
+}
+
+/// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) OBSERVER_VX_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(306))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverVxMPerS() float64 {
+	return rcv.OBSERVER_VX_M_PER_S()
+}
+
+/// Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) MutateOBSERVER_VX_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(306, n)
+}
+
+func (rcv *EOO) MutateObserverVxMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VX_M_PER_S(n)
+}
+
+/// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) OBSERVER_VY_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(308))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverVyMPerS() float64 {
+	return rcv.OBSERVER_VY_M_PER_S()
+}
+
+/// Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) MutateOBSERVER_VY_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(308, n)
+}
+
+func (rcv *EOO) MutateObserverVyMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VY_M_PER_S(n)
+}
+
+/// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) OBSERVER_VZ_M_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(310))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) ObserverVzMPerS() float64 {
+	return rcv.OBSERVER_VZ_M_PER_S()
+}
+
+/// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+func (rcv *EOO) MutateOBSERVER_VZ_M_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(310, n)
+}
+
+func (rcv *EOO) MutateObserverVzMPerS(n float64) bool {
+	return rcv.MutateOBSERVER_VZ_M_PER_S(n)
+}
+
 func EOOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(139)
+	builder.StartObject(154)
 }
 func EOOAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -3816,6 +4119,96 @@ func EOOAddCORR_AMBIGUOUS(builder *flatbuffers.Builder, CORR_AMBIGUOUS bool) {
 }
 func EOOAddCorrAmbiguous(builder *flatbuffers.Builder, CORR_AMBIGUOUS bool) {
 	EOOAddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS)
+}
+func EOOAddPIXEL_X(builder *flatbuffers.Builder, PIXEL_X float64) {
+	builder.PrependFloat64Slot(139, PIXEL_X, float64(math.NaN()))
+}
+func EOOAddPixelX(builder *flatbuffers.Builder, PIXEL_X float64) {
+	EOOAddPIXEL_X(builder, PIXEL_X)
+}
+func EOOAddPIXEL_Y(builder *flatbuffers.Builder, PIXEL_Y float64) {
+	builder.PrependFloat64Slot(140, PIXEL_Y, float64(math.NaN()))
+}
+func EOOAddPixelY(builder *flatbuffers.Builder, PIXEL_Y float64) {
+	EOOAddPIXEL_Y(builder, PIXEL_Y)
+}
+func EOOAddPIXEL_UNC(builder *flatbuffers.Builder, PIXEL_UNC float64) {
+	builder.PrependFloat64Slot(141, PIXEL_UNC, float64(math.NaN()))
+}
+func EOOAddPixelUnc(builder *flatbuffers.Builder, PIXEL_UNC float64) {
+	EOOAddPIXEL_UNC(builder, PIXEL_UNC)
+}
+func EOOAddSOURCE_IMAGE_ID(builder *flatbuffers.Builder, SOURCE_IMAGE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(142, flatbuffers.UOffsetT(SOURCE_IMAGE_ID), 0)
+}
+func EOOAddSourceImageId(builder *flatbuffers.Builder, SOURCE_IMAGE_ID flatbuffers.UOffsetT) {
+	EOOAddSOURCE_IMAGE_ID(builder, SOURCE_IMAGE_ID)
+}
+func EOOAddDEFOCUS_DIAMETER_PIXELS(builder *flatbuffers.Builder, DEFOCUS_DIAMETER_PIXELS float64) {
+	builder.PrependFloat64Slot(143, DEFOCUS_DIAMETER_PIXELS, float64(math.NaN()))
+}
+func EOOAddDefocusDiameterPixels(builder *flatbuffers.Builder, DEFOCUS_DIAMETER_PIXELS float64) {
+	EOOAddDEFOCUS_DIAMETER_PIXELS(builder, DEFOCUS_DIAMETER_PIXELS)
+}
+func EOOAddFLUX(builder *flatbuffers.Builder, FLUX float64) {
+	builder.PrependFloat64Slot(144, FLUX, float64(math.NaN()))
+}
+func EOOAddFlux(builder *flatbuffers.Builder, FLUX float64) {
+	EOOAddFLUX(builder, FLUX)
+}
+func EOOAddFLUX_UNITS(builder *flatbuffers.Builder, FLUX_UNITS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(145, flatbuffers.UOffsetT(FLUX_UNITS), 0)
+}
+func EOOAddFluxUnits(builder *flatbuffers.Builder, FLUX_UNITS flatbuffers.UOffsetT) {
+	EOOAddFLUX_UNITS(builder, FLUX_UNITS)
+}
+func EOOAddOBSERVER_CENTER_NAME(builder *flatbuffers.Builder, OBSERVER_CENTER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(146, flatbuffers.UOffsetT(OBSERVER_CENTER_NAME), 0)
+}
+func EOOAddObserverCenterName(builder *flatbuffers.Builder, OBSERVER_CENTER_NAME flatbuffers.UOffsetT) {
+	EOOAddOBSERVER_CENTER_NAME(builder, OBSERVER_CENTER_NAME)
+}
+func EOOAddOBSERVER_REF_FRAME(builder *flatbuffers.Builder, OBSERVER_REF_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(147, flatbuffers.UOffsetT(OBSERVER_REF_FRAME), 0)
+}
+func EOOAddObserverRefFrame(builder *flatbuffers.Builder, OBSERVER_REF_FRAME flatbuffers.UOffsetT) {
+	EOOAddOBSERVER_REF_FRAME(builder, OBSERVER_REF_FRAME)
+}
+func EOOAddOBSERVER_X_M(builder *flatbuffers.Builder, OBSERVER_X_M float64) {
+	builder.PrependFloat64Slot(148, OBSERVER_X_M, float64(math.NaN()))
+}
+func EOOAddObserverXM(builder *flatbuffers.Builder, OBSERVER_X_M float64) {
+	EOOAddOBSERVER_X_M(builder, OBSERVER_X_M)
+}
+func EOOAddOBSERVER_Y_M(builder *flatbuffers.Builder, OBSERVER_Y_M float64) {
+	builder.PrependFloat64Slot(149, OBSERVER_Y_M, float64(math.NaN()))
+}
+func EOOAddObserverYM(builder *flatbuffers.Builder, OBSERVER_Y_M float64) {
+	EOOAddOBSERVER_Y_M(builder, OBSERVER_Y_M)
+}
+func EOOAddOBSERVER_Z_M(builder *flatbuffers.Builder, OBSERVER_Z_M float64) {
+	builder.PrependFloat64Slot(150, OBSERVER_Z_M, float64(math.NaN()))
+}
+func EOOAddObserverZM(builder *flatbuffers.Builder, OBSERVER_Z_M float64) {
+	EOOAddOBSERVER_Z_M(builder, OBSERVER_Z_M)
+}
+func EOOAddOBSERVER_VX_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VX_M_PER_S float64) {
+	builder.PrependFloat64Slot(151, OBSERVER_VX_M_PER_S, float64(math.NaN()))
+}
+func EOOAddObserverVxMPerS(builder *flatbuffers.Builder, OBSERVER_VX_M_PER_S float64) {
+	EOOAddOBSERVER_VX_M_PER_S(builder, OBSERVER_VX_M_PER_S)
+}
+func EOOAddOBSERVER_VY_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VY_M_PER_S float64) {
+	builder.PrependFloat64Slot(152, OBSERVER_VY_M_PER_S, float64(math.NaN()))
+}
+func EOOAddObserverVyMPerS(builder *flatbuffers.Builder, OBSERVER_VY_M_PER_S float64) {
+	EOOAddOBSERVER_VY_M_PER_S(builder, OBSERVER_VY_M_PER_S)
+}
+func EOOAddOBSERVER_VZ_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S float64) {
+	builder.PrependFloat64Slot(153, OBSERVER_VZ_M_PER_S, float64(math.NaN()))
+}
+func EOOAddObserverVzMPerS(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S float64) {
+	EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
 }
 func EOOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

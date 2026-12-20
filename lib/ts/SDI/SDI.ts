@@ -435,8 +435,119 @@ RETRIEVED_AT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+ */
+DETECTOR():string|null
+DETECTOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DETECTOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+ */
+FILTER():string|null
+FILTER(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FILTER(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+ */
+POLAR():string|null
+POLAR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+POLAR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+ */
+OBSERVER_REF_FRAME():string|null
+OBSERVER_REF_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER_REF_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+ * NaN: not stated, never zero.
+ */
+OBSERVER_X_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+ */
+OBSERVER_Y_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+ */
+OBSERVER_Z_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+ */
+OBSERVER_VX_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+ */
+OBSERVER_VY_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+ */
+OBSERVER_VZ_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+ * IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+ */
+IMAGE_URL():string|null
+IMAGE_URL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+IMAGE_URL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+ * Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+ */
+OBSERVER_CENTER_NAME():string|null
+OBSERVER_CENTER_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER_CENTER_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSDI(builder:flatbuffers.Builder) {
-  builder.startObject(44);
+  builder.startObject(56);
 }
 
 static addObservatory(builder:flatbuffers.Builder, OBSERVATORYOffset:flatbuffers.Offset) {
@@ -632,6 +743,54 @@ static addRetrievedAt(builder:flatbuffers.Builder, RETRIEVED_ATOffset:flatbuffer
   builder.addFieldOffset(43, RETRIEVED_ATOffset, 0);
 }
 
+static addDetector(builder:flatbuffers.Builder, DETECTOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, DETECTOROffset, 0);
+}
+
+static addFilter(builder:flatbuffers.Builder, FILTEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(45, FILTEROffset, 0);
+}
+
+static addPolar(builder:flatbuffers.Builder, POLAROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, POLAROffset, 0);
+}
+
+static addObserverRefFrame(builder:flatbuffers.Builder, OBSERVER_REF_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, OBSERVER_REF_FRAMEOffset, 0);
+}
+
+static addObserverXM(builder:flatbuffers.Builder, OBSERVER_X_M:number) {
+  builder.addFieldFloat64(48, OBSERVER_X_M, NaN);
+}
+
+static addObserverYM(builder:flatbuffers.Builder, OBSERVER_Y_M:number) {
+  builder.addFieldFloat64(49, OBSERVER_Y_M, NaN);
+}
+
+static addObserverZM(builder:flatbuffers.Builder, OBSERVER_Z_M:number) {
+  builder.addFieldFloat64(50, OBSERVER_Z_M, NaN);
+}
+
+static addObserverVxMPerS(builder:flatbuffers.Builder, OBSERVER_VX_M_PER_S:number) {
+  builder.addFieldFloat64(51, OBSERVER_VX_M_PER_S, NaN);
+}
+
+static addObserverVyMPerS(builder:flatbuffers.Builder, OBSERVER_VY_M_PER_S:number) {
+  builder.addFieldFloat64(52, OBSERVER_VY_M_PER_S, NaN);
+}
+
+static addObserverVzMPerS(builder:flatbuffers.Builder, OBSERVER_VZ_M_PER_S:number) {
+  builder.addFieldFloat64(53, OBSERVER_VZ_M_PER_S, NaN);
+}
+
+static addImageUrl(builder:flatbuffers.Builder, IMAGE_URLOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(54, IMAGE_URLOffset, 0);
+}
+
+static addObserverCenterName(builder:flatbuffers.Builder, OBSERVER_CENTER_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(55, OBSERVER_CENTER_NAMEOffset, 0);
+}
+
 static endSDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 16) // OBSERVED_AT
@@ -693,7 +852,19 @@ unpack(): SDIT {
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
     this.SOURCE_CID(),
     this.SOURCE_DIGEST(),
-    this.RETRIEVED_AT()
+    this.RETRIEVED_AT(),
+    this.DETECTOR(),
+    this.FILTER(),
+    this.POLAR(),
+    this.OBSERVER_REF_FRAME(),
+    this.OBSERVER_X_M(),
+    this.OBSERVER_Y_M(),
+    this.OBSERVER_Z_M(),
+    this.OBSERVER_VX_M_PER_S(),
+    this.OBSERVER_VY_M_PER_S(),
+    this.OBSERVER_VZ_M_PER_S(),
+    this.IMAGE_URL(),
+    this.OBSERVER_CENTER_NAME()
   );
 }
 
@@ -743,6 +914,18 @@ unpackTo(_o: SDIT): void {
   _o.SOURCE_CID = this.SOURCE_CID();
   _o.SOURCE_DIGEST = this.SOURCE_DIGEST();
   _o.RETRIEVED_AT = this.RETRIEVED_AT();
+  _o.DETECTOR = this.DETECTOR();
+  _o.FILTER = this.FILTER();
+  _o.POLAR = this.POLAR();
+  _o.OBSERVER_REF_FRAME = this.OBSERVER_REF_FRAME();
+  _o.OBSERVER_X_M = this.OBSERVER_X_M();
+  _o.OBSERVER_Y_M = this.OBSERVER_Y_M();
+  _o.OBSERVER_Z_M = this.OBSERVER_Z_M();
+  _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S();
+  _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S();
+  _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S();
+  _o.IMAGE_URL = this.IMAGE_URL();
+  _o.OBSERVER_CENTER_NAME = this.OBSERVER_CENTER_NAME();
 }
 }
 
@@ -791,7 +974,19 @@ constructor(
   public PROVENANCE: PVNT|null = null,
   public SOURCE_CID: string|Uint8Array|null = null,
   public SOURCE_DIGEST: string|Uint8Array|null = null,
-  public RETRIEVED_AT: string|Uint8Array|null = null
+  public RETRIEVED_AT: string|Uint8Array|null = null,
+  public DETECTOR: string|Uint8Array|null = null,
+  public FILTER: string|Uint8Array|null = null,
+  public POLAR: string|Uint8Array|null = null,
+  public OBSERVER_REF_FRAME: string|Uint8Array|null = null,
+  public OBSERVER_X_M: number = NaN,
+  public OBSERVER_Y_M: number = NaN,
+  public OBSERVER_Z_M: number = NaN,
+  public OBSERVER_VX_M_PER_S: number = NaN,
+  public OBSERVER_VY_M_PER_S: number = NaN,
+  public OBSERVER_VZ_M_PER_S: number = NaN,
+  public IMAGE_URL: string|Uint8Array|null = null,
+  public OBSERVER_CENTER_NAME: string|Uint8Array|null = null
 ){}
 
 
@@ -818,6 +1013,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_CID = (this.SOURCE_CID !== null ? builder.createString(this.SOURCE_CID!) : 0);
   const SOURCE_DIGEST = (this.SOURCE_DIGEST !== null ? builder.createString(this.SOURCE_DIGEST!) : 0);
   const RETRIEVED_AT = (this.RETRIEVED_AT !== null ? builder.createString(this.RETRIEVED_AT!) : 0);
+  const DETECTOR = (this.DETECTOR !== null ? builder.createString(this.DETECTOR!) : 0);
+  const FILTER = (this.FILTER !== null ? builder.createString(this.FILTER!) : 0);
+  const POLAR = (this.POLAR !== null ? builder.createString(this.POLAR!) : 0);
+  const OBSERVER_REF_FRAME = (this.OBSERVER_REF_FRAME !== null ? builder.createString(this.OBSERVER_REF_FRAME!) : 0);
+  const IMAGE_URL = (this.IMAGE_URL !== null ? builder.createString(this.IMAGE_URL!) : 0);
+  const OBSERVER_CENTER_NAME = (this.OBSERVER_CENTER_NAME !== null ? builder.createString(this.OBSERVER_CENTER_NAME!) : 0);
 
   SDI.startSDI(builder);
   SDI.addObservatory(builder, OBSERVATORY);
@@ -864,6 +1065,18 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SDI.addSourceCid(builder, SOURCE_CID);
   SDI.addSourceDigest(builder, SOURCE_DIGEST);
   SDI.addRetrievedAt(builder, RETRIEVED_AT);
+  SDI.addDetector(builder, DETECTOR);
+  SDI.addFilter(builder, FILTER);
+  SDI.addPolar(builder, POLAR);
+  SDI.addObserverRefFrame(builder, OBSERVER_REF_FRAME);
+  SDI.addObserverXM(builder, this.OBSERVER_X_M);
+  SDI.addObserverYM(builder, this.OBSERVER_Y_M);
+  SDI.addObserverZM(builder, this.OBSERVER_Z_M);
+  SDI.addObserverVxMPerS(builder, this.OBSERVER_VX_M_PER_S);
+  SDI.addObserverVyMPerS(builder, this.OBSERVER_VY_M_PER_S);
+  SDI.addObserverVzMPerS(builder, this.OBSERVER_VZ_M_PER_S);
+  SDI.addImageUrl(builder, IMAGE_URL);
+  SDI.addObserverCenterName(builder, OBSERVER_CENTER_NAME);
 
   return SDI.endSDI(builder);
 }

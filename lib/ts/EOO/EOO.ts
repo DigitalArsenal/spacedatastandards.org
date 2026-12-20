@@ -1205,8 +1205,138 @@ CORR_AMBIGUOUS():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Image measurement: detection centroid column in pixels of the source frame, double precision, zero-based
+ * with the pixel centre at integer + 0.5. NaN: not stated, never zero.
+ */
+PIXEL_X():number {
+  const offset = this.bb!.__offset(this.bb_pos, 282);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Image measurement: detection centroid row in pixels of the source frame, same convention as PIXEL_X. NaN: not stated.
+ */
+PIXEL_Y():number {
+  const offset = this.bb!.__offset(this.bb_pos, 284);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * One-sigma uncertainty of the centroid in pixels, applied to PIXEL_X and PIXEL_Y. NaN: not stated.
+ */
+PIXEL_UNC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 286);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The frame this detection was measured in: the IMAGE_ID (or IMAGE_CID) of the $SDI or image record. Empty: not stated.
+ */
+SOURCE_IMAGE_ID():string|null
+SOURCE_IMAGE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SOURCE_IMAGE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 288);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Diameter of the detection's defocus (blur) disc in pixels, a range cue for a near-field object. NaN: not stated.
+ */
+DEFOCUS_DIAMETER_PIXELS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 290);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Integrated flux of the detection in FLUX_UNITS. NaN: not stated.
+ */
+FLUX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 292);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Unit of FLUX, e.g. "DN", "electrons", "MSB" (mean solar brightness). Empty: not stated.
+ */
+FLUX_UNITS():string|null
+FLUX_UNITS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FLUX_UNITS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 294);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH". Empty: not stated.
+ */
+OBSERVER_CENTER_NAME():string|null
+OBSERVER_CENTER_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER_CENTER_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 296);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Frame of the OBSERVER_* state, e.g. "HAE", "GCRF". Empty: not stated.
+ */
+OBSERVER_REF_FRAME():string|null
+OBSERVER_REF_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER_REF_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 298);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Observer position X component in meters at OB_TIME, double precision (SENX is float32 km, 0.125 km resolution at 1.5e6 km).
+ * NaN: not stated, never zero.
+ */
+OBSERVER_X_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 300);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer position Y component in meters at OB_TIME. NaN: not stated.
+ */
+OBSERVER_Y_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 302);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer position Z component in meters at OB_TIME. NaN: not stated.
+ */
+OBSERVER_Z_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 304);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity X component in meters per second at OB_TIME. NaN: not stated.
+ */
+OBSERVER_VX_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 306);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity Y component in meters per second at OB_TIME. NaN: not stated.
+ */
+OBSERVER_VY_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 308);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
+ */
+OBSERVER_VZ_M_PER_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 310);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startEOO(builder:flatbuffers.Builder) {
-  builder.startObject(139);
+  builder.startObject(154);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -1765,6 +1895,66 @@ static addCorrAmbiguous(builder:flatbuffers.Builder, CORR_AMBIGUOUS:boolean) {
   builder.addFieldInt8(138, +CORR_AMBIGUOUS, +false);
 }
 
+static addPixelX(builder:flatbuffers.Builder, PIXEL_X:number) {
+  builder.addFieldFloat64(139, PIXEL_X, NaN);
+}
+
+static addPixelY(builder:flatbuffers.Builder, PIXEL_Y:number) {
+  builder.addFieldFloat64(140, PIXEL_Y, NaN);
+}
+
+static addPixelUnc(builder:flatbuffers.Builder, PIXEL_UNC:number) {
+  builder.addFieldFloat64(141, PIXEL_UNC, NaN);
+}
+
+static addSourceImageId(builder:flatbuffers.Builder, SOURCE_IMAGE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(142, SOURCE_IMAGE_IDOffset, 0);
+}
+
+static addDefocusDiameterPixels(builder:flatbuffers.Builder, DEFOCUS_DIAMETER_PIXELS:number) {
+  builder.addFieldFloat64(143, DEFOCUS_DIAMETER_PIXELS, NaN);
+}
+
+static addFlux(builder:flatbuffers.Builder, FLUX:number) {
+  builder.addFieldFloat64(144, FLUX, NaN);
+}
+
+static addFluxUnits(builder:flatbuffers.Builder, FLUX_UNITSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(145, FLUX_UNITSOffset, 0);
+}
+
+static addObserverCenterName(builder:flatbuffers.Builder, OBSERVER_CENTER_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(146, OBSERVER_CENTER_NAMEOffset, 0);
+}
+
+static addObserverRefFrame(builder:flatbuffers.Builder, OBSERVER_REF_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(147, OBSERVER_REF_FRAMEOffset, 0);
+}
+
+static addObserverXM(builder:flatbuffers.Builder, OBSERVER_X_M:number) {
+  builder.addFieldFloat64(148, OBSERVER_X_M, NaN);
+}
+
+static addObserverYM(builder:flatbuffers.Builder, OBSERVER_Y_M:number) {
+  builder.addFieldFloat64(149, OBSERVER_Y_M, NaN);
+}
+
+static addObserverZM(builder:flatbuffers.Builder, OBSERVER_Z_M:number) {
+  builder.addFieldFloat64(150, OBSERVER_Z_M, NaN);
+}
+
+static addObserverVxMPerS(builder:flatbuffers.Builder, OBSERVER_VX_M_PER_S:number) {
+  builder.addFieldFloat64(151, OBSERVER_VX_M_PER_S, NaN);
+}
+
+static addObserverVyMPerS(builder:flatbuffers.Builder, OBSERVER_VY_M_PER_S:number) {
+  builder.addFieldFloat64(152, OBSERVER_VY_M_PER_S, NaN);
+}
+
+static addObserverVzMPerS(builder:flatbuffers.Builder, OBSERVER_VZ_M_PER_S:number) {
+  builder.addFieldFloat64(153, OBSERVER_VZ_M_PER_S, NaN);
+}
+
 static endEOO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1919,7 +2109,22 @@ unpack(): EOOT {
     this.CORR_DOF(),
     this.CORR_GATE(),
     this.CORR_P_VALUE(),
-    this.CORR_AMBIGUOUS()
+    this.CORR_AMBIGUOUS(),
+    this.PIXEL_X(),
+    this.PIXEL_Y(),
+    this.PIXEL_UNC(),
+    this.SOURCE_IMAGE_ID(),
+    this.DEFOCUS_DIAMETER_PIXELS(),
+    this.FLUX(),
+    this.FLUX_UNITS(),
+    this.OBSERVER_CENTER_NAME(),
+    this.OBSERVER_REF_FRAME(),
+    this.OBSERVER_X_M(),
+    this.OBSERVER_Y_M(),
+    this.OBSERVER_Z_M(),
+    this.OBSERVER_VX_M_PER_S(),
+    this.OBSERVER_VY_M_PER_S(),
+    this.OBSERVER_VZ_M_PER_S()
   );
 }
 
@@ -2064,6 +2269,21 @@ unpackTo(_o: EOOT): void {
   _o.CORR_GATE = this.CORR_GATE();
   _o.CORR_P_VALUE = this.CORR_P_VALUE();
   _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS();
+  _o.PIXEL_X = this.PIXEL_X();
+  _o.PIXEL_Y = this.PIXEL_Y();
+  _o.PIXEL_UNC = this.PIXEL_UNC();
+  _o.SOURCE_IMAGE_ID = this.SOURCE_IMAGE_ID();
+  _o.DEFOCUS_DIAMETER_PIXELS = this.DEFOCUS_DIAMETER_PIXELS();
+  _o.FLUX = this.FLUX();
+  _o.FLUX_UNITS = this.FLUX_UNITS();
+  _o.OBSERVER_CENTER_NAME = this.OBSERVER_CENTER_NAME();
+  _o.OBSERVER_REF_FRAME = this.OBSERVER_REF_FRAME();
+  _o.OBSERVER_X_M = this.OBSERVER_X_M();
+  _o.OBSERVER_Y_M = this.OBSERVER_Y_M();
+  _o.OBSERVER_Z_M = this.OBSERVER_Z_M();
+  _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S();
+  _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S();
+  _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S();
 }
 }
 
@@ -2207,7 +2427,22 @@ constructor(
   public CORR_DOF: number = 0,
   public CORR_GATE: number = 0.0,
   public CORR_P_VALUE: number = 0.0,
-  public CORR_AMBIGUOUS: boolean = false
+  public CORR_AMBIGUOUS: boolean = false,
+  public PIXEL_X: number = NaN,
+  public PIXEL_Y: number = NaN,
+  public PIXEL_UNC: number = NaN,
+  public SOURCE_IMAGE_ID: string|Uint8Array|null = null,
+  public DEFOCUS_DIAMETER_PIXELS: number = NaN,
+  public FLUX: number = NaN,
+  public FLUX_UNITS: string|Uint8Array|null = null,
+  public OBSERVER_CENTER_NAME: string|Uint8Array|null = null,
+  public OBSERVER_REF_FRAME: string|Uint8Array|null = null,
+  public OBSERVER_X_M: number = NaN,
+  public OBSERVER_Y_M: number = NaN,
+  public OBSERVER_Z_M: number = NaN,
+  public OBSERVER_VX_M_PER_S: number = NaN,
+  public OBSERVER_VY_M_PER_S: number = NaN,
+  public OBSERVER_VZ_M_PER_S: number = NaN
 ){}
 
 
@@ -2234,6 +2469,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_DL = (this.SOURCE_DL !== null ? builder.createString(this.SOURCE_DL!) : 0);
   const IMAGE_COMPRESSION = (this.IMAGE_COMPRESSION !== null ? builder.createString(this.IMAGE_COMPRESSION!) : 0);
   const PROCESSED_IMAGE_URI = (this.PROCESSED_IMAGE_URI !== null ? builder.createString(this.PROCESSED_IMAGE_URI!) : 0);
+  const SOURCE_IMAGE_ID = (this.SOURCE_IMAGE_ID !== null ? builder.createString(this.SOURCE_IMAGE_ID!) : 0);
+  const FLUX_UNITS = (this.FLUX_UNITS !== null ? builder.createString(this.FLUX_UNITS!) : 0);
+  const OBSERVER_CENTER_NAME = (this.OBSERVER_CENTER_NAME !== null ? builder.createString(this.OBSERVER_CENTER_NAME!) : 0);
+  const OBSERVER_REF_FRAME = (this.OBSERVER_REF_FRAME !== null ? builder.createString(this.OBSERVER_REF_FRAME!) : 0);
 
   EOO.startEOO(builder);
   EOO.addId(builder, ID);
@@ -2375,6 +2614,21 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EOO.addCorrGate(builder, this.CORR_GATE);
   EOO.addCorrPValue(builder, this.CORR_P_VALUE);
   EOO.addCorrAmbiguous(builder, this.CORR_AMBIGUOUS);
+  EOO.addPixelX(builder, this.PIXEL_X);
+  EOO.addPixelY(builder, this.PIXEL_Y);
+  EOO.addPixelUnc(builder, this.PIXEL_UNC);
+  EOO.addSourceImageId(builder, SOURCE_IMAGE_ID);
+  EOO.addDefocusDiameterPixels(builder, this.DEFOCUS_DIAMETER_PIXELS);
+  EOO.addFlux(builder, this.FLUX);
+  EOO.addFluxUnits(builder, FLUX_UNITS);
+  EOO.addObserverCenterName(builder, OBSERVER_CENTER_NAME);
+  EOO.addObserverRefFrame(builder, OBSERVER_REF_FRAME);
+  EOO.addObserverXM(builder, this.OBSERVER_X_M);
+  EOO.addObserverYM(builder, this.OBSERVER_Y_M);
+  EOO.addObserverZM(builder, this.OBSERVER_Z_M);
+  EOO.addObserverVxMPerS(builder, this.OBSERVER_VX_M_PER_S);
+  EOO.addObserverVyMPerS(builder, this.OBSERVER_VY_M_PER_S);
+  EOO.addObserverVzMPerS(builder, this.OBSERVER_VZ_M_PER_S);
 
   return EOO.endEOO(builder);
 }

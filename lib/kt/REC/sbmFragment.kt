@@ -153,6 +153,72 @@ class sbmFragment : Table() {
             val o = __offset(32)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+     * NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+     */
+    val solarRadCoeff : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+     */
+    val solarRadCoeffUnc : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+     * in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+     */
+    fun stateCovariance(j: Int) : Double {
+        val o = __offset(38)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val stateCovarianceLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    val stateCovarianceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 8)
+    fun stateCovarianceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 8)
+    /**
+     * How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+     * observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+     */
+    val fitMethod : String?
+        get() {
+            val o = __offset(40)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val fitMethodAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
+    fun fitMethodInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
+    /**
+     * RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+     */
+    val fitRms : Double
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Number of observations in the fit. 0: not stated.
+     */
+    val fitObsCount : UInt
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAssbmFragment(_bb: ByteBuffer): sbmFragment = getRootAssbmFragment(_bb, sbmFragment())
@@ -160,8 +226,11 @@ class sbmFragment : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createsbmFragment(builder: FlatBufferBuilder, origin: Byte, lCM: Double, amRatioM2PerKg: Double, areaM2: Double, massKg: Double, deltaVMagMPerS: Double, deltaVXMPerS: Double, deltaVYMPerS: Double, deltaVZMPerS: Double, positionXKm: Double, positionYKm: Double, positionZKm: Double, velocityXKmPerS: Double, velocityYKmPerS: Double, velocityZKmPerS: Double) : Int {
-            builder.startTable(15)
+        fun createsbmFragment(builder: FlatBufferBuilder, origin: Byte, lCM: Double, amRatioM2PerKg: Double, areaM2: Double, massKg: Double, deltaVMagMPerS: Double, deltaVXMPerS: Double, deltaVYMPerS: Double, deltaVZMPerS: Double, positionXKm: Double, positionYKm: Double, positionZKm: Double, velocityXKmPerS: Double, velocityYKmPerS: Double, velocityZKmPerS: Double, solarRadCoeff: Double, solarRadCoeffUnc: Double, stateCovarianceOffset: Int, fitMethodOffset: Int, fitRms: Double, fitObsCount: UInt) : Int {
+            builder.startTable(21)
+            addFITRMS(builder, fitRms)
+            addSOLARRADCOEFFUNC(builder, solarRadCoeffUnc)
+            addSOLARRADCOEFF(builder, solarRadCoeff)
             addVELOCITYZKMPERS(builder, velocityZKmPerS)
             addVELOCITYYKMPERS(builder, velocityYKmPerS)
             addVELOCITYXKMPERS(builder, velocityXKmPerS)
@@ -176,10 +245,13 @@ class sbmFragment : Table() {
             addAREAM2(builder, areaM2)
             addAMRATIOM2PERKG(builder, amRatioM2PerKg)
             addLCM(builder, lCM)
+            addFITOBSCOUNT(builder, fitObsCount)
+            addFITMETHOD(builder, fitMethodOffset)
+            addSTATECOVARIANCE(builder, stateCovarianceOffset)
             addORIGIN(builder, origin)
             return endsbmFragment(builder)
         }
-        fun startsbmFragment(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startsbmFragment(builder: FlatBufferBuilder) = builder.startTable(21)
         fun addORIGIN(builder: FlatBufferBuilder, origin: Byte) = builder.addByte(0, origin, 0)
         fun addLCM(builder: FlatBufferBuilder, lCM: Double) = builder.addDouble(1, lCM, 0.0)
         fun addAMRATIOM2PERKG(builder: FlatBufferBuilder, amRatioM2PerKg: Double) = builder.addDouble(2, amRatioM2PerKg, 0.0)
@@ -195,6 +267,20 @@ class sbmFragment : Table() {
         fun addVELOCITYXKMPERS(builder: FlatBufferBuilder, velocityXKmPerS: Double) = builder.addDouble(12, velocityXKmPerS, 0.0)
         fun addVELOCITYYKMPERS(builder: FlatBufferBuilder, velocityYKmPerS: Double) = builder.addDouble(13, velocityYKmPerS, 0.0)
         fun addVELOCITYZKMPERS(builder: FlatBufferBuilder, velocityZKmPerS: Double) = builder.addDouble(14, velocityZKmPerS, 0.0)
+        fun addSOLARRADCOEFF(builder: FlatBufferBuilder, solarRadCoeff: Double) = builder.addDouble(15, solarRadCoeff, Double.NaN)
+        fun addSOLARRADCOEFFUNC(builder: FlatBufferBuilder, solarRadCoeffUnc: Double) = builder.addDouble(16, solarRadCoeffUnc, Double.NaN)
+        fun addSTATECOVARIANCE(builder: FlatBufferBuilder, stateCovariance: Int) = builder.addOffset(17, stateCovariance, 0)
+        fun createStateCovarianceVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startStateCovarianceVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addFITMETHOD(builder: FlatBufferBuilder, fitMethod: Int) = builder.addOffset(18, fitMethod, 0)
+        fun addFITRMS(builder: FlatBufferBuilder, fitRms: Double) = builder.addDouble(19, fitRms, Double.NaN)
+        fun addFITOBSCOUNT(builder: FlatBufferBuilder, fitObsCount: UInt) = builder.addInt(20, fitObsCount.toInt(), 0)
         fun endsbmFragment(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

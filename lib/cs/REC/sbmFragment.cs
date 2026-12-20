@@ -51,6 +51,34 @@ public struct sbmFragment : IFlatbufferObject
   public double VELOCITY_Y_KM_PER_S { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Fragment velocity Z component in kilometers per second.
   public double VELOCITY_Z_KM_PER_S { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+  /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+  public double SOLAR_RAD_COEFF { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+  public double SOLAR_RAD_COEFF_UNC { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+  /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+  public double STATE_COVARIANCE(int j) { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int STATE_COVARIANCELength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetSTATE_COVARIANCEBytes() { return __p.__vector_as_span<double>(38, 8); }
+#else
+  public ArraySegment<byte>? GetSTATE_COVARIANCEBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public double[] GetSTATE_COVARIANCEArray() { return __p.__vector_as_array<double>(38); }
+  /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+  /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+  public string FIT_METHOD { get { int o = __p.__offset(40); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFIT_METHODBytes() { return __p.__vector_as_span<byte>(40, 1); }
+#else
+  public ArraySegment<byte>? GetFIT_METHODBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public byte[] GetFIT_METHODArray() { return __p.__vector_as_array<byte>(40); }
+  /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+  public double FIT_RMS { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Number of observations in the fit. 0: not stated.
+  public uint FIT_OBS_COUNT { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<sbmFragment> CreatesbmFragment(FlatBufferBuilder builder,
       sbmFragmentOrigin ORIGIN = sbmFragmentOrigin.UNKNOWN,
@@ -67,8 +95,17 @@ public struct sbmFragment : IFlatbufferObject
       double POSITION_Z_KM = 0.0,
       double VELOCITY_X_KM_PER_S = 0.0,
       double VELOCITY_Y_KM_PER_S = 0.0,
-      double VELOCITY_Z_KM_PER_S = 0.0) {
-    builder.StartTable(15);
+      double VELOCITY_Z_KM_PER_S = 0.0,
+      double SOLAR_RAD_COEFF = Double.NaN,
+      double SOLAR_RAD_COEFF_UNC = Double.NaN,
+      VectorOffset STATE_COVARIANCEOffset = default(VectorOffset),
+      StringOffset FIT_METHODOffset = default(StringOffset),
+      double FIT_RMS = Double.NaN,
+      uint FIT_OBS_COUNT = 0) {
+    builder.StartTable(21);
+    sbmFragment.AddFIT_RMS(builder, FIT_RMS);
+    sbmFragment.AddSOLAR_RAD_COEFF_UNC(builder, SOLAR_RAD_COEFF_UNC);
+    sbmFragment.AddSOLAR_RAD_COEFF(builder, SOLAR_RAD_COEFF);
     sbmFragment.AddVELOCITY_Z_KM_PER_S(builder, VELOCITY_Z_KM_PER_S);
     sbmFragment.AddVELOCITY_Y_KM_PER_S(builder, VELOCITY_Y_KM_PER_S);
     sbmFragment.AddVELOCITY_X_KM_PER_S(builder, VELOCITY_X_KM_PER_S);
@@ -83,11 +120,14 @@ public struct sbmFragment : IFlatbufferObject
     sbmFragment.AddAREA_M2(builder, AREA_M2);
     sbmFragment.AddAM_RATIO_M2_PER_KG(builder, AM_RATIO_M2_PER_KG);
     sbmFragment.AddL_C_M(builder, L_C_M);
+    sbmFragment.AddFIT_OBS_COUNT(builder, FIT_OBS_COUNT);
+    sbmFragment.AddFIT_METHOD(builder, FIT_METHODOffset);
+    sbmFragment.AddSTATE_COVARIANCE(builder, STATE_COVARIANCEOffset);
     sbmFragment.AddORIGIN(builder, ORIGIN);
     return sbmFragment.EndsbmFragment(builder);
   }
 
-  public static void StartsbmFragment(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartsbmFragment(FlatBufferBuilder builder) { builder.StartTable(21); }
   public static void AddORIGIN(FlatBufferBuilder builder, sbmFragmentOrigin ORIGIN) { builder.AddSbyte(0, (sbyte)ORIGIN, 0); }
   public static void AddL_C_M(FlatBufferBuilder builder, double L_C_M) { builder.AddDouble(1, L_C_M, 0.0); }
   public static void AddAM_RATIO_M2_PER_KG(FlatBufferBuilder builder, double AM_RATIO_M2_PER_KG) { builder.AddDouble(2, AM_RATIO_M2_PER_KG, 0.0); }
@@ -103,6 +143,17 @@ public struct sbmFragment : IFlatbufferObject
   public static void AddVELOCITY_X_KM_PER_S(FlatBufferBuilder builder, double VELOCITY_X_KM_PER_S) { builder.AddDouble(12, VELOCITY_X_KM_PER_S, 0.0); }
   public static void AddVELOCITY_Y_KM_PER_S(FlatBufferBuilder builder, double VELOCITY_Y_KM_PER_S) { builder.AddDouble(13, VELOCITY_Y_KM_PER_S, 0.0); }
   public static void AddVELOCITY_Z_KM_PER_S(FlatBufferBuilder builder, double VELOCITY_Z_KM_PER_S) { builder.AddDouble(14, VELOCITY_Z_KM_PER_S, 0.0); }
+  public static void AddSOLAR_RAD_COEFF(FlatBufferBuilder builder, double SOLAR_RAD_COEFF) { builder.AddDouble(15, SOLAR_RAD_COEFF, Double.NaN); }
+  public static void AddSOLAR_RAD_COEFF_UNC(FlatBufferBuilder builder, double SOLAR_RAD_COEFF_UNC) { builder.AddDouble(16, SOLAR_RAD_COEFF_UNC, Double.NaN); }
+  public static void AddSTATE_COVARIANCE(FlatBufferBuilder builder, VectorOffset STATE_COVARIANCEOffset) { builder.AddOffset(17, STATE_COVARIANCEOffset.Value, 0); }
+  public static VectorOffset CreateSTATE_COVARIANCEVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSTATE_COVARIANCEVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTATE_COVARIANCEVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTATE_COVARIANCEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSTATE_COVARIANCEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddFIT_METHOD(FlatBufferBuilder builder, StringOffset FIT_METHODOffset) { builder.AddOffset(18, FIT_METHODOffset.Value, 0); }
+  public static void AddFIT_RMS(FlatBufferBuilder builder, double FIT_RMS) { builder.AddDouble(19, FIT_RMS, Double.NaN); }
+  public static void AddFIT_OBS_COUNT(FlatBufferBuilder builder, uint FIT_OBS_COUNT) { builder.AddUint(20, FIT_OBS_COUNT, 0); }
   public static Offset<sbmFragment> EndsbmFragment(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<sbmFragment>(o);
@@ -128,9 +179,22 @@ public struct sbmFragment : IFlatbufferObject
     _o.VELOCITY_X_KM_PER_S = this.VELOCITY_X_KM_PER_S;
     _o.VELOCITY_Y_KM_PER_S = this.VELOCITY_Y_KM_PER_S;
     _o.VELOCITY_Z_KM_PER_S = this.VELOCITY_Z_KM_PER_S;
+    _o.SOLAR_RAD_COEFF = this.SOLAR_RAD_COEFF;
+    _o.SOLAR_RAD_COEFF_UNC = this.SOLAR_RAD_COEFF_UNC;
+    _o.STATE_COVARIANCE = new List<double>();
+    for (var _j = 0; _j < this.STATE_COVARIANCELength; ++_j) {_o.STATE_COVARIANCE.Add(this.STATE_COVARIANCE(_j));}
+    _o.FIT_METHOD = this.FIT_METHOD;
+    _o.FIT_RMS = this.FIT_RMS;
+    _o.FIT_OBS_COUNT = this.FIT_OBS_COUNT;
   }
   public static Offset<sbmFragment> Pack(FlatBufferBuilder builder, sbmFragmentT _o) {
     if (_o == null) return default(Offset<sbmFragment>);
+    var _STATE_COVARIANCE = default(VectorOffset);
+    if (_o.STATE_COVARIANCE != null) {
+      var __STATE_COVARIANCE = _o.STATE_COVARIANCE.ToArray();
+      _STATE_COVARIANCE = CreateSTATE_COVARIANCEVector(builder, __STATE_COVARIANCE);
+    }
+    var _FIT_METHOD = _o.FIT_METHOD == null ? default(StringOffset) : builder.CreateString(_o.FIT_METHOD);
     return CreatesbmFragment(
       builder,
       _o.ORIGIN,
@@ -147,7 +211,13 @@ public struct sbmFragment : IFlatbufferObject
       _o.POSITION_Z_KM,
       _o.VELOCITY_X_KM_PER_S,
       _o.VELOCITY_Y_KM_PER_S,
-      _o.VELOCITY_Z_KM_PER_S);
+      _o.VELOCITY_Z_KM_PER_S,
+      _o.SOLAR_RAD_COEFF,
+      _o.SOLAR_RAD_COEFF_UNC,
+      _STATE_COVARIANCE,
+      _FIT_METHOD,
+      _o.FIT_RMS,
+      _o.FIT_OBS_COUNT);
   }
 }
 
@@ -168,6 +238,12 @@ public class sbmFragmentT
   public double VELOCITY_X_KM_PER_S { get; set; }
   public double VELOCITY_Y_KM_PER_S { get; set; }
   public double VELOCITY_Z_KM_PER_S { get; set; }
+  public double SOLAR_RAD_COEFF { get; set; }
+  public double SOLAR_RAD_COEFF_UNC { get; set; }
+  public List<double> STATE_COVARIANCE { get; set; }
+  public string FIT_METHOD { get; set; }
+  public double FIT_RMS { get; set; }
+  public uint FIT_OBS_COUNT { get; set; }
 
   public sbmFragmentT() {
     this.ORIGIN = sbmFragmentOrigin.UNKNOWN;
@@ -185,6 +261,12 @@ public class sbmFragmentT
     this.VELOCITY_X_KM_PER_S = 0.0;
     this.VELOCITY_Y_KM_PER_S = 0.0;
     this.VELOCITY_Z_KM_PER_S = 0.0;
+    this.SOLAR_RAD_COEFF = Double.NaN;
+    this.SOLAR_RAD_COEFF_UNC = Double.NaN;
+    this.STATE_COVARIANCE = null;
+    this.FIT_METHOD = null;
+    this.FIT_RMS = Double.NaN;
+    this.FIT_OBS_COUNT = 0;
   }
 }
 
@@ -209,6 +291,12 @@ static public class sbmFragmentVerify
       && verifier.VerifyField(tablePos, 28 /*VELOCITY_X_KM_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 30 /*VELOCITY_Y_KM_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 32 /*VELOCITY_Z_KM_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 34 /*SOLAR_RAD_COEFF*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*SOLAR_RAD_COEFF_UNC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 38 /*STATE_COVARIANCE*/, 8 /*double*/, false)
+      && verifier.VerifyString(tablePos, 40 /*FIT_METHOD*/, false)
+      && verifier.VerifyField(tablePos, 42 /*FIT_RMS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 44 /*FIT_OBS_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

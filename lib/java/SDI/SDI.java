@@ -251,6 +251,69 @@ public final class SDI extends com.google.flatbuffers.Table {
   public String RETRIEVED_AT() { int o = __offset(90); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RETRIEVED_ATAsByteBuffer() { return __vector_as_bytebuffer(90, 1); }
   public ByteBuffer RETRIEVED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 1); }
+  /**
+   * Detector of the instrument, verbatim (FITS DETECTOR), e.g. a coronagraph's C2 or C3. Empty: not stated.
+   */
+  public String DETECTOR() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DETECTORAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer DETECTORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
+  /**
+   * Filter in the beam, verbatim (FITS FILTER), e.g. "Orange" or "Clear". Empty: not stated.
+   */
+  public String FILTER() { int o = __offset(94); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FILTERAsByteBuffer() { return __vector_as_bytebuffer(94, 1); }
+  public ByteBuffer FILTERInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 94, 1); }
+  /**
+   * Polarizer setting, verbatim (FITS POLAR), e.g. "+60 Deg" or "Clear". Empty: not stated.
+   */
+  public String POLAR() { int o = __offset(96); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer POLARAsByteBuffer() { return __vector_as_bytebuffer(96, 1); }
+  public ByteBuffer POLARInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 96, 1); }
+  /**
+   * Frame OBSERVER_X_M..OBSERVER_VZ_M_PER_S are expressed in, e.g. "HAE" (FITS HAEX_OBS family) or "GSE". Empty: not stated.
+   */
+  public String OBSERVER_REF_FRAME() { int o = __offset(98); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVER_REF_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
+  public ByteBuffer OBSERVER_REF_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
+  /**
+   * Observer position X component in meters at OBSERVED_AT, double precision (a float32 km cannot resolve 10 m at 1.5e6 km).
+   * NaN: not stated, never zero.
+   */
+  public double OBSERVER_X_M() { int o = __offset(100); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer position Y component in meters at OBSERVED_AT. NaN: not stated.
+   */
+  public double OBSERVER_Y_M() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer position Z component in meters at OBSERVED_AT. NaN: not stated.
+   */
+  public double OBSERVER_Z_M() { int o = __offset(104); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity X component in meters per second at OBSERVED_AT. NaN: not stated.
+   */
+  public double OBSERVER_VX_M_PER_S() { int o = __offset(106); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity Y component in meters per second at OBSERVED_AT. NaN: not stated.
+   */
+  public double OBSERVER_VY_M_PER_S() { int o = __offset(108); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Observer velocity Z component in meters per second at OBSERVED_AT. NaN: not stated.
+   */
+  public double OBSERVER_VZ_M_PER_S() { int o = __offset(110); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
+   * IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
+   */
+  public String IMAGE_URL() { int o = __offset(112); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer IMAGE_URLAsByteBuffer() { return __vector_as_bytebuffer(112, 1); }
+  public ByteBuffer IMAGE_URLInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 112, 1); }
+  /**
+   * Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+   * Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+   */
+  public String OBSERVER_CENTER_NAME() { int o = __offset(114); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVER_CENTER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(114, 1); }
+  public ByteBuffer OBSERVER_CENTER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 114, 1); }
 
   public static int createSDI(FlatBufferBuilder builder,
       int OBSERVATORYOffset,
@@ -296,8 +359,26 @@ public final class SDI extends com.google.flatbuffers.Table {
       int PROVENANCEOffset,
       int SOURCE_CIDOffset,
       int SOURCE_DIGESTOffset,
-      int RETRIEVED_ATOffset) {
-    builder.startTable(44);
+      int RETRIEVED_ATOffset,
+      int DETECTOROffset,
+      int FILTEROffset,
+      int POLAROffset,
+      int OBSERVER_REF_FRAMEOffset,
+      double OBSERVER_X_M,
+      double OBSERVER_Y_M,
+      double OBSERVER_Z_M,
+      double OBSERVER_VX_M_PER_S,
+      double OBSERVER_VY_M_PER_S,
+      double OBSERVER_VZ_M_PER_S,
+      int IMAGE_URLOffset,
+      int OBSERVER_CENTER_NAMEOffset) {
+    builder.startTable(56);
+    SDI.addObserverVzMPerS(builder, OBSERVER_VZ_M_PER_S);
+    SDI.addObserverVyMPerS(builder, OBSERVER_VY_M_PER_S);
+    SDI.addObserverVxMPerS(builder, OBSERVER_VX_M_PER_S);
+    SDI.addObserverZM(builder, OBSERVER_Z_M);
+    SDI.addObserverYM(builder, OBSERVER_Y_M);
+    SDI.addObserverXM(builder, OBSERVER_X_M);
     SDI.addQuality(builder, QUALITY);
     SDI.addHgltObsDeg(builder, HGLT_OBS_DEG);
     SDI.addHglnObsDeg(builder, HGLN_OBS_DEG);
@@ -317,6 +398,12 @@ public final class SDI extends com.google.flatbuffers.Table {
     SDI.addExposureS(builder, EXPOSURE_S);
     SDI.addCadenceS(builder, CADENCE_S);
     SDI.addWavelengthNm(builder, WAVELENGTH_NM);
+    SDI.addObserverCenterName(builder, OBSERVER_CENTER_NAMEOffset);
+    SDI.addImageUrl(builder, IMAGE_URLOffset);
+    SDI.addObserverRefFrame(builder, OBSERVER_REF_FRAMEOffset);
+    SDI.addPolar(builder, POLAROffset);
+    SDI.addFilter(builder, FILTEROffset);
+    SDI.addDetector(builder, DETECTOROffset);
     SDI.addRetrievedAt(builder, RETRIEVED_ATOffset);
     SDI.addSourceDigest(builder, SOURCE_DIGESTOffset);
     SDI.addSourceCid(builder, SOURCE_CIDOffset);
@@ -345,7 +432,7 @@ public final class SDI extends com.google.flatbuffers.Table {
     return SDI.endSDI(builder);
   }
 
-  public static void startSDI(FlatBufferBuilder builder) { builder.startTable(44); }
+  public static void startSDI(FlatBufferBuilder builder) { builder.startTable(56); }
   public static void addObservatory(FlatBufferBuilder builder, int OBSERVATORYOffset) { builder.addOffset(0, OBSERVATORYOffset, 0); }
   public static void addInstrument(FlatBufferBuilder builder, int INSTRUMENTOffset) { builder.addOffset(1, INSTRUMENTOffset, 0); }
   public static void addMeasurement(FlatBufferBuilder builder, int MEASUREMENTOffset) { builder.addOffset(2, MEASUREMENTOffset, 0); }
@@ -392,6 +479,18 @@ public final class SDI extends com.google.flatbuffers.Table {
   public static void addSourceCid(FlatBufferBuilder builder, int SOURCE_CIDOffset) { builder.addOffset(41, SOURCE_CIDOffset, 0); }
   public static void addSourceDigest(FlatBufferBuilder builder, int SOURCE_DIGESTOffset) { builder.addOffset(42, SOURCE_DIGESTOffset, 0); }
   public static void addRetrievedAt(FlatBufferBuilder builder, int RETRIEVED_ATOffset) { builder.addOffset(43, RETRIEVED_ATOffset, 0); }
+  public static void addDetector(FlatBufferBuilder builder, int DETECTOROffset) { builder.addOffset(44, DETECTOROffset, 0); }
+  public static void addFilter(FlatBufferBuilder builder, int FILTEROffset) { builder.addOffset(45, FILTEROffset, 0); }
+  public static void addPolar(FlatBufferBuilder builder, int POLAROffset) { builder.addOffset(46, POLAROffset, 0); }
+  public static void addObserverRefFrame(FlatBufferBuilder builder, int OBSERVER_REF_FRAMEOffset) { builder.addOffset(47, OBSERVER_REF_FRAMEOffset, 0); }
+  public static void addObserverXM(FlatBufferBuilder builder, double OBSERVER_X_M) { builder.addDouble(48, OBSERVER_X_M, Double.NaN); }
+  public static void addObserverYM(FlatBufferBuilder builder, double OBSERVER_Y_M) { builder.addDouble(49, OBSERVER_Y_M, Double.NaN); }
+  public static void addObserverZM(FlatBufferBuilder builder, double OBSERVER_Z_M) { builder.addDouble(50, OBSERVER_Z_M, Double.NaN); }
+  public static void addObserverVxMPerS(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.addDouble(51, OBSERVER_VX_M_PER_S, Double.NaN); }
+  public static void addObserverVyMPerS(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.addDouble(52, OBSERVER_VY_M_PER_S, Double.NaN); }
+  public static void addObserverVzMPerS(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.addDouble(53, OBSERVER_VZ_M_PER_S, Double.NaN); }
+  public static void addImageUrl(FlatBufferBuilder builder, int IMAGE_URLOffset) { builder.addOffset(54, IMAGE_URLOffset, 0); }
+  public static void addObserverCenterName(FlatBufferBuilder builder, int OBSERVER_CENTER_NAMEOffset) { builder.addOffset(55, OBSERVER_CENTER_NAMEOffset, 0); }
   public static int endSDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 16);  // OBSERVED_AT
