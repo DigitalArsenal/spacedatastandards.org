@@ -1,5 +1,5 @@
-// Hash: 654cccfdedd47930bc6d15548fc72e7f3a792474f36f5329df0af61b19ad014f
-// Version: 1.350.0
+// Hash: 3c7bc44cdc2b4b9f584948c2ded1b56af6d7a3e64c20dc316734087934fd26c8
+// Version: 1.350.1
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -30,6 +30,18 @@ enum msrBasis : byte {
   ASSUMED = 3
 }
 
+/// One member of the task's set that counted toward the condition in the block.
+table MSRProvider {
+  /// The entity or target ID the run used for the member: the ID of an owned satellite, which has no
+  /// NORAD number, or of a cataloged one.
+  ID:string (required);
+  /// NORAD catalog number. 0: the member has none.
+  NORAD_CAT_ID:uint;
+  /// Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the
+  /// task's AREA) during which this member counted toward it. NaN: not stated, never zero.
+  SHARE:double = nan;
+}
+
 /// Measure Result
 table MSR {
   /// $PLN.ID of the plan.
@@ -48,8 +60,8 @@ table MSR {
   /// Longest interval in the block when the measure's condition did not hold, in seconds, cut at
   /// the block's edges.
   LONGEST_GAP_S:double = nan;
-  /// Members of the task's set that counted toward the condition at some time in the block.
-  PROVIDER_NORAD_CAT_IDS:[uint];
+  /// Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.
+  PROVIDER_NORAD_CAT_IDS:[uint] (deprecated);
   BASIS:msrBasis = UNSPECIFIED;
   /// What computed the value: the method, and the module (reverse-DNS ID) and version that
   /// implement it.
@@ -69,6 +81,10 @@ table MSR {
   INPUTS:[XRCArtifact];
   /// When the value was computed.
   COMPUTED_AT:string;
+  /// Members of the task's set that counted toward the condition at some time in the block, listed by
+  /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+  /// each its share of the met time.
+  PROVIDERS:[MSRProvider];
 }
 
 root_type MSR;

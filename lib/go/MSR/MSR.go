@@ -196,46 +196,6 @@ func (rcv *MSR) MutateLongestGapS(n float64) bool {
 	return rcv.MutateLONGEST_GAP_S(n)
 }
 
-/// Members of the task's set that counted toward the condition at some time in the block.
-func (rcv *MSR) PROVIDER_NORAD_CAT_IDS(j int) uint32 {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
-	if o != 0 {
-		a := rcv._tab.Vector(o)
-		return rcv._tab.GetUint32(a + flatbuffers.UOffsetT(j*4))
-	}
-	return 0
-}
-
-func (rcv *MSR) ProviderNoradCatIds(j int) uint32 {
-	return rcv.PROVIDER_NORAD_CAT_IDS(j)
-}
-
-func (rcv *MSR) PROVIDER_NORAD_CAT_IDSLength() int {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
-	if o != 0 {
-		return rcv._tab.VectorLen(o)
-	}
-	return 0
-}
-
-func (rcv *MSR) ProviderNoradCatIdsLength() int {
-	return rcv.PROVIDER_NORAD_CAT_IDSLength()
-}
-
-/// Members of the task's set that counted toward the condition at some time in the block.
-func (rcv *MSR) MutatePROVIDER_NORAD_CAT_IDS(j int, n uint32) bool {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
-	if o != 0 {
-		a := rcv._tab.Vector(o)
-		return rcv._tab.MutateUint32(a+flatbuffers.UOffsetT(j*4), n)
-	}
-	return false
-}
-
-func (rcv *MSR) MutateProviderNoradCatIds(j int, n uint32) bool {
-	return rcv.MutatePROVIDER_NORAD_CAT_IDS(j, n)
-}
-
 func (rcv *MSR) BASIS() msrBasis {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
@@ -415,8 +375,45 @@ func (rcv *MSR) ComputedAt() []byte {
 }
 
 /// When the value was computed.
+/// Members of the task's set that counted toward the condition at some time in the block, listed by
+/// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+/// each its share of the met time.
+func (rcv *MSR) PROVIDERS(obj *MSRProvider, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MSRProvider)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *MSR) Providers(obj *MSRProvider, j int) bool {
+	return rcv.PROVIDERS(obj, j)
+}
+
+func (rcv *MSR) PROVIDERSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSR) ProvidersLength() int {
+	return rcv.PROVIDERSLength()
+}
+
+/// Members of the task's set that counted toward the condition at some time in the block, listed by
+/// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+/// each its share of the met time.
 func MSRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(18)
+	builder.StartObject(19)
 }
 func MSRAddPLAN_ID(builder *flatbuffers.Builder, PLAN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLAN_ID), 0)
@@ -471,18 +468,6 @@ func MSRAddLONGEST_GAP_S(builder *flatbuffers.Builder, LONGEST_GAP_S float64) {
 }
 func MSRAddLongestGapS(builder *flatbuffers.Builder, LONGEST_GAP_S float64) {
 	MSRAddLONGEST_GAP_S(builder, LONGEST_GAP_S)
-}
-func MSRAddPROVIDER_NORAD_CAT_IDS(builder *flatbuffers.Builder, PROVIDER_NORAD_CAT_IDS flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(PROVIDER_NORAD_CAT_IDS), 0)
-}
-func MSRAddProviderNoradCatIds(builder *flatbuffers.Builder, PROVIDER_NORAD_CAT_IDS flatbuffers.UOffsetT) {
-	MSRAddPROVIDER_NORAD_CAT_IDS(builder, PROVIDER_NORAD_CAT_IDS)
-}
-func MSRStartPROVIDER_NORAD_CAT_IDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
-	return builder.StartVector(4, numElems, 4)
-}
-func MSRStartProviderNoradCatIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
-	return MSRStartPROVIDER_NORAD_CAT_IDSVector(builder, numElems)
 }
 func MSRAddBASIS(builder *flatbuffers.Builder, BASIS msrBasis) {
 	builder.PrependInt8Slot(9, int8(BASIS), 0)
@@ -543,6 +528,18 @@ func MSRAddCOMPUTED_AT(builder *flatbuffers.Builder, COMPUTED_AT flatbuffers.UOf
 }
 func MSRAddComputedAt(builder *flatbuffers.Builder, COMPUTED_AT flatbuffers.UOffsetT) {
 	MSRAddCOMPUTED_AT(builder, COMPUTED_AT)
+}
+func MSRAddPROVIDERS(builder *flatbuffers.Builder, PROVIDERS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(PROVIDERS), 0)
+}
+func MSRAddProviders(builder *flatbuffers.Builder, PROVIDERS flatbuffers.UOffsetT) {
+	MSRAddPROVIDERS(builder, PROVIDERS)
+}
+func MSRStartPROVIDERSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MSRStartProvidersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSRStartPROVIDERSVector(builder, numElems)
 }
 func MSREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -516,3 +516,9 @@ revision that named its measure. A plan or task keeps no JSON and no untyped par
 condition is a record (`RECORD_STANDARD`, `RECORD_CID`). `scripts/e2e/plan-measure-records.mjs` checks the IDL against
 1.350.0, copies one plan and six results through JS, C++ and Go byte for byte, resolves every reference, checks the JSON
 keys, and reads a `$REC` carrying them with the 1.350.0 bindings.
+
+`$MSR` 1.350.1 (package 1.354.0, `DigitalArsenal/spacedatanetwork-stack#3222`) names its providers with `PROVIDERS:[MSRProvider]`:
+`ID` (required: the entity or target ID the run used, so an owned satellite with no NORAD number can be named),
+`NORAD_CAT_ID` (0: none) and `SHARE` (NaN unknown; the fraction 0 to 1 of the block's met time during which the member
+counted toward the condition). Listed by `SHARE`, highest first, a tie by `ID`. `PROVIDER_NORAD_CAT_IDS` is deprecated in
+place (the slot is never reused): a writer sets `PROVIDERS` only and a reader reads only `PROVIDERS`.

@@ -127102,6 +127102,30 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRProvider": {
+                    "type": "object",
+                    "description": "One member of the task's set that counted toward the condition in the block.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "NORAD catalog number. 0: the member has none."
+                        },
+                        "SHARE": {
+                            "type": "number",
+                            "description": "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -127147,7 +127171,8 @@
                                 "minimum": 0,
                                 "maximum": 4294967295
                             },
-                            "description": "Members of the task's set that counted toward the condition at some time in the block."
+                            "deprecated": true,
+                            "description": "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
                         },
                         "BASIS": {
                             "$ref": "#/definitions/msrBasis"
@@ -127184,6 +127209,13 @@
                         "COMPUTED_AT": {
                             "type": "string",
                             "description": "When the value was computed."
+                        },
+                        "PROVIDERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRProvider"
+                            },
+                            "description": "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
                         }
                     },
                     "required": [
@@ -244489,6 +244521,30 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRProvider": {
+                    "type": "object",
+                    "description": "One member of the task's set that counted toward the condition in the block.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "NORAD catalog number. 0: the member has none."
+                        },
+                        "SHARE": {
+                            "type": "number",
+                            "description": "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -244534,7 +244590,8 @@
                                 "minimum": 0,
                                 "maximum": 4294967295
                             },
-                            "description": "Members of the task's set that counted toward the condition at some time in the block."
+                            "deprecated": true,
+                            "description": "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
                         },
                         "BASIS": {
                             "$ref": "#/definitions/msrBasis"
@@ -244571,6 +244628,13 @@
                         "COMPUTED_AT": {
                             "type": "string",
                             "description": "When the value was computed."
+                        },
+                        "PROVIDERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRProvider"
+                            },
+                            "description": "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
                         }
                     },
                     "required": [

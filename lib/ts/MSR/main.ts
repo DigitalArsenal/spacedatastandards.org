@@ -4,6 +4,7 @@
 
 export * from './MSR.js';
 export * from './msrBasis.js';
+export * from './MSRProvider.js';
 export * from './TMX.js';
 export * from './TMXBucket.js';
 export * from './tmxBucketKind.js';

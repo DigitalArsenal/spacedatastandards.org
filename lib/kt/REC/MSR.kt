@@ -128,23 +128,6 @@ class MSR : Table() {
             val o = __offset(18)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
-    /**
-     * Members of the task's set that counted toward the condition at some time in the block.
-     */
-    fun providerNoradCatIds(j: Int) : UInt {
-        val o = __offset(20)
-        return if (o != 0) {
-            bb.getInt(__vector(o) + j * 4).toUInt()
-        } else {
-            0u
-        }
-    }
-    val providerNoradCatIdsLength : Int
-        get() {
-            val o = __offset(20); return if (o != 0) __vector_len(o) else 0
-        }
-    val providerNoradCatIdsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 4)
-    fun providerNoradCatIdsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 4)
     val basis : Byte
         get() {
             val o = __offset(22)
@@ -244,6 +227,24 @@ class MSR : Table() {
         }
     val computedAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
     fun computedAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
+    /**
+     * Members of the task's set that counted toward the condition at some time in the block, listed by
+     * SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
+     * each its share of the met time.
+     */
+    fun providers(j: Int) : MSRProvider? = providers(MSRProvider(), j)
+    fun providers(obj: MSRProvider, j: Int) : MSRProvider? {
+        val o = __offset(40)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val providersLength : Int
+        get() {
+            val o = __offset(40); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSR(_bb: ByteBuffer): MSR = getRootAsMSR(_bb, MSR())
@@ -252,18 +253,18 @@ class MSR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSR")
-        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, providerNoradCatIdsOffset: Int, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int) : Int {
-            builder.startTable(18)
+        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int) : Int {
+            builder.startTable(19)
             addGRIDSPACINGKM(builder, gridSpacingKm)
             addSTEPS(builder, stepS)
             addLONGESTGAPS(builder, longestGapS)
             addVALUE(builder, value)
+            addPROVIDERS(builder, providersOffset)
             addCOMPUTEDAT(builder, computedAtOffset)
             addINPUTS(builder, inputsOffset)
             addIMPLEMENTATIONVERSION(builder, implementationVersionOffset)
             addIMPLEMENTATIONID(builder, implementationIdOffset)
             addMETHODID(builder, methodIdOffset)
-            addPROVIDERNORADCATIDS(builder, providerNoradCatIdsOffset)
             addSTOPTIME(builder, stopTimeOffset)
             addSTARTTIME(builder, startTimeOffset)
             addDEGRADATIONIDS(builder, degradationIdsOffset)
@@ -274,7 +275,7 @@ class MSR : Table() {
             addBASIS(builder, basis)
             return endMSR(builder)
         }
-        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(18)
+        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(19)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(0, planId, 0)
         fun addTASKID(builder: FlatBufferBuilder, taskId: Int) = builder.addOffset(1, taskId, 0)
         fun addVARIANTID(builder: FlatBufferBuilder, variantId: Int) = builder.addOffset(2, variantId, 0)
@@ -291,16 +292,6 @@ class MSR : Table() {
         fun addSTOPTIME(builder: FlatBufferBuilder, stopTime: Int) = builder.addOffset(5, stopTime, 0)
         fun addVALUE(builder: FlatBufferBuilder, value: Double) = builder.addDouble(6, value, Double.NaN)
         fun addLONGESTGAPS(builder: FlatBufferBuilder, longestGapS: Double) = builder.addDouble(7, longestGapS, Double.NaN)
-        fun addPROVIDERNORADCATIDS(builder: FlatBufferBuilder, providerNoradCatIds: Int) = builder.addOffset(8, providerNoradCatIds, 0)
-        @kotlin.ExperimentalUnsignedTypes
-        fun createProviderNoradCatIdsVector(builder: FlatBufferBuilder, data: UIntArray) : Int {
-            builder.startVector(4, data.size, 4)
-            for (i in data.size - 1 downTo 0) {
-                builder.addInt(data[i].toInt())
-            }
-            return builder.endVector()
-        }
-        fun startProviderNoradCatIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addBASIS(builder: FlatBufferBuilder, basis: Byte) = builder.addByte(9, basis, 0)
         fun addMETHODID(builder: FlatBufferBuilder, methodId: Int) = builder.addOffset(10, methodId, 0)
         fun addIMPLEMENTATIONID(builder: FlatBufferBuilder, implementationId: Int) = builder.addOffset(11, implementationId, 0)
@@ -318,6 +309,15 @@ class MSR : Table() {
         }
         fun startInputsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addCOMPUTEDAT(builder: FlatBufferBuilder, computedAt: Int) = builder.addOffset(17, computedAt, 0)
+        fun addPROVIDERS(builder: FlatBufferBuilder, providers: Int) = builder.addOffset(18, providers, 0)
+        fun createProvidersVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startProvidersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endMSR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

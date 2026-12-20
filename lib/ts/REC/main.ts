@@ -1320,6 +1320,7 @@ export * from './mscSolveStatus.js';
 export * from './MSL.js';
 export * from './MSR.js';
 export * from './msrBasis.js';
+export * from './MSRProvider.js';
 export * from './MST.js';
 export * from './MTI.js';
 export * from './mtiStandard.js';
