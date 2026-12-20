@@ -74129,7 +74129,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {
@@ -120071,7 +120072,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {
@@ -182524,7 +182526,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {
@@ -344039,7 +344042,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {
@@ -351213,7 +351217,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {
@@ -365173,7 +365178,8 @@
                         "PM10MassConcentration",
                         "OzoneSurfaceConcentration",
                         "NitrogenDioxideSurfaceConcentration",
-                        "AirQualityIndex"
+                        "AirQualityIndex",
+                        "ApparentTemperature2m"
                     ]
                 },
                 "wxfLevelKind": {

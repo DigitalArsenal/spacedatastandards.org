@@ -228,6 +228,16 @@ const (
 	/// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
 	/// different schemes are never compared or converted.
 	wxfVariableAirQualityIndex                       wxfVariable = 69
+	/// Apparent ("feels like") temperature at 2 m above ground, kelvin (units
+	/// "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own
+	/// published field, carried as published; never derived from Temperature2m,
+	/// humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0,
+	/// number 21); NCEP's Unified Post Processor computes it as the NWS wind
+	/// chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index
+	/// (Rothfusz regression; 2 m temperature and relative humidity) above 80 F,
+	/// and the 2 m air temperature between. VARIABLE_NAME names any other
+	/// producer's formula; values of different formulas are never compared.
+	wxfVariableApparentTemperature2m                 wxfVariable = 70
 )
 
 var EnumNameswxfVariable = map[wxfVariable]string{
@@ -301,6 +311,7 @@ var EnumNameswxfVariable = map[wxfVariable]string{
 	wxfVariableOzoneSurfaceConcentration:             "OzoneSurfaceConcentration",
 	wxfVariableNitrogenDioxideSurfaceConcentration:   "NitrogenDioxideSurfaceConcentration",
 	wxfVariableAirQualityIndex:                       "AirQualityIndex",
+	wxfVariableApparentTemperature2m:                 "ApparentTemperature2m",
 }
 
 var EnumValueswxfVariable = map[string]wxfVariable{
@@ -374,6 +385,7 @@ var EnumValueswxfVariable = map[string]wxfVariable{
 	"OzoneSurfaceConcentration":             wxfVariableOzoneSurfaceConcentration,
 	"NitrogenDioxideSurfaceConcentration":   wxfVariableNitrogenDioxideSurfaceConcentration,
 	"AirQualityIndex":                       wxfVariableAirQualityIndex,
+	"ApparentTemperature2m":                 wxfVariableApparentTemperature2m,
 }
 
 func (v wxfVariable) String() string {

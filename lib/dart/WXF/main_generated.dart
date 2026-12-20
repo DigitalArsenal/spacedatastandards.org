@@ -198,7 +198,8 @@ enum wxfVariable {
   PM10MassConcentration(66),
   OzoneSurfaceConcentration(67),
   NitrogenDioxideSurfaceConcentration(68),
-  AirQualityIndex(69);
+  AirQualityIndex(69),
+  ApparentTemperature2m(70);
 
   final int value;
   const wxfVariable(this.value);
@@ -275,6 +276,7 @@ enum wxfVariable {
       case 67: return wxfVariable.OzoneSurfaceConcentration;
       case 68: return wxfVariable.NitrogenDioxideSurfaceConcentration;
       case 69: return wxfVariable.AirQualityIndex;
+      case 70: return wxfVariable.ApparentTemperature2m;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -283,7 +285,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 69;
+  static const int maxValue = 70;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 

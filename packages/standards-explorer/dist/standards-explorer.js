@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.354.0+1797748471124",
+  version: "1.355.0+1797752676920",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -39635,8 +39635,8 @@ file_identifier "$WSH";`,
       ]
     },
     WXF: {
-      IDL: `// Hash: c985790f933dd8b498d9b538561663d1f8e3bc3e1eb2ba672bae03b74e1cfed3
-// Version: 1.208.12
+      IDL: `// Hash: cf90f14960fd3690e5f4bf86711de36761f82daa59b8c613579844f2f2b66a1c
+// Version: 1.208.13
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -39927,7 +39927,17 @@ enum wxfVariable : byte {
   /// Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface.
   /// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
   /// different schemes are never compared or converted.
-  AirQualityIndex
+  AirQualityIndex,
+  /// Apparent ("feels like") temperature at 2 m above ground, kelvin (units
+  /// "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own
+  /// published field, carried as published; never derived from Temperature2m,
+  /// humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0,
+  /// number 21); NCEP's Unified Post Processor computes it as the NWS wind
+  /// chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index
+  /// (Rothfusz regression; 2 m temperature and relative humidity) above 80 F,
+  /// and the 2 m air temperature between. VARIABLE_NAME names any other
+  /// producer's formula; values of different formulas are never compared.
+  ApparentTemperature2m
 }
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
@@ -117062,7 +117072,8 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -163123,7 +163134,8 @@ matching short name never shows that two records describe one object.`
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -225711,7 +225723,8 @@ empty = the provider's native frame.`
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -387496,7 +387509,8 @@ verbatim what that source states about itself.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -394723,7 +394737,8 @@ no provider, dataset, or site.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -408700,7 +408715,8 @@ balance service's own rate.`
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ]
         },
         wxfLevelKind: {
@@ -588986,7 +589002,8 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -589270,6 +589287,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -590190,6 +590211,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -695652,7 +695677,8 @@ matching short name never shows that two records describe one object.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -695936,6 +695962,10 @@ matching short name never shows that two records describe one object.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -703774,6 +703804,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -865187,7 +865221,8 @@ empty = the provider's native frame.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -865471,6 +865506,10 @@ empty = the provider's native frame.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -953324,6 +953363,10 @@ header, e.g. "1.324.2".`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1187306,7 +1187349,8 @@ verbatim what that source states about itself.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1187590,6 +1187634,10 @@ verbatim what that source states about itself.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -1195796,6 +1195844,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1201540,7 +1201592,8 @@ no provider, dataset, or site.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1201824,6 +1201877,10 @@ no provider, dataset, or site.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -1202677,6 +1202734,10 @@ no provider, dataset, or site.`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1228672,7 +1228733,8 @@ balance service's own rate.`,
             "PM10MassConcentration",
             "OzoneSurfaceConcentration",
             "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex"
+            "AirQualityIndex",
+            "ApparentTemperature2m"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1228956,6 +1229018,10 @@ balance service's own rate.`,
             AirQualityIndex: {
               value: 69,
               description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
             }
           }
         },
@@ -1229663,6 +1229729,10 @@ balance service's own rate.`,
                 AirQualityIndex: {
                   value: 69,
                   description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
                 }
               },
               "x-flatbuffer-default": "Unspecified"

@@ -392,11 +392,21 @@ enum wxfVariable : int8_t {
   /// VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of
   /// different schemes are never compared or converted.
   wxfVariable_AirQualityIndex = 69,
+  /// Apparent ("feels like") temperature at 2 m above ground, kelvin (units
+  /// "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own
+  /// published field, carried as published; never derived from Temperature2m,
+  /// humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0,
+  /// number 21); NCEP's Unified Post Processor computes it as the NWS wind
+  /// chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index
+  /// (Rothfusz regression; 2 m temperature and relative humidity) above 80 F,
+  /// and the 2 m air temperature between. VARIABLE_NAME names any other
+  /// producer's formula; values of different formulas are never compared.
+  wxfVariable_ApparentTemperature2m = 70,
   wxfVariable_MIN = wxfVariable_Unspecified,
-  wxfVariable_MAX = wxfVariable_AirQualityIndex
+  wxfVariable_MAX = wxfVariable_ApparentTemperature2m
 };
 
-inline const wxfVariable (&EnumValueswxfVariable())[70] {
+inline const wxfVariable (&EnumValueswxfVariable())[71] {
   static const wxfVariable values[] = {
     wxfVariable_Unspecified,
     wxfVariable_Temperature2m,
@@ -467,13 +477,14 @@ inline const wxfVariable (&EnumValueswxfVariable())[70] {
     wxfVariable_PM10MassConcentration,
     wxfVariable_OzoneSurfaceConcentration,
     wxfVariable_NitrogenDioxideSurfaceConcentration,
-    wxfVariable_AirQualityIndex
+    wxfVariable_AirQualityIndex,
+    wxfVariable_ApparentTemperature2m
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfVariable() {
-  static const char * const names[71] = {
+  static const char * const names[72] = {
     "Unspecified",
     "Temperature2m",
     "DewpointTemperature2m",
@@ -544,13 +555,14 @@ inline const char * const *EnumNameswxfVariable() {
     "OzoneSurfaceConcentration",
     "NitrogenDioxideSurfaceConcentration",
     "AirQualityIndex",
+    "ApparentTemperature2m",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfVariable(wxfVariable e) {
-  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_AirQualityIndex)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_ApparentTemperature2m)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfVariable()[index];
 }
