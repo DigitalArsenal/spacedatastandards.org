@@ -1,5 +1,5 @@
-// Hash: e0e09396c3f9fe0c7206fc77ea9b1759ec85360e1f2b15b7643626a8dac34be1
-// Version: 1.2.0
+// Hash: 15599be9c71b7a17b2b48a0c293cd22307479aa48b36ee4614ad42456d391f6a
+// Version: 1.2.1
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -32,7 +32,23 @@ enum SiteType: byte {
   /// A surface region under study as a landing or exploration target
   CANDIDATE_REGION,
   /// A named natural feature of a body surface (crater, mare, rille, mons)
-  SURFACE_FEATURE
+  SURFACE_FEATURE,
+  /// An organization's head office
+  HEADQUARTERS,
+  /// Any other office of an organization (sales, engineering, regional)
+  OFFICE,
+  /// A factory: where spacecraft, vehicles, engines or components are built
+  MANUFACTURING_FACILITY,
+  /// Where spacecraft or vehicles are assembled, integrated and readied
+  INTEGRATION_FACILITY,
+  /// A facility for testing hardware that no narrower type below describes
+  TEST_FACILITY,
+  /// A stand where rocket engines are fired in place
+  ENGINE_TEST_STAND,
+  /// A platform where a stage or a whole vehicle is fired in place
+  STATIC_FIRE_PLATFORM,
+  /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+  ENVIRONMENTAL_TEST_FACILITY
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -150,6 +166,11 @@ table SITParty {
   EXTERNAL_REFERENCES: [SITReference];
   /// Where the statement that it plays this part was read
   CITATION: SITCitation;
+  /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+  /// source's wording. Absent means unresolved, never filled by a guess. An
+  /// organization's facilities and offices are the sites whose PARTIES name
+  /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+  ORGANIZATION_ID: string;
 }
 
 /// What a quantity of a site measures. Ordinals are wire values: append only.

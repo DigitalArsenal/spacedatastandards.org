@@ -326,8 +326,19 @@ class OPP(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+    # this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+    # was read. Absent means unresolved (show MANUFACTURER), never filled by a
+    # guess.
+    # OPP
+    def MANUFACTURER_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def OPPStart(builder):
-    builder.StartObject(23)
+    builder.StartObject(24)
 
 def Start(builder):
     OPPStart(builder)
@@ -506,6 +517,12 @@ def OPPAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     OPPAddNOTES(builder, NOTES)
 
+def OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(MANUFACTURER_ORGANIZATION_ID), 0)
+
+def AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
+    OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+
 def OPPEnd(builder):
     return builder.EndObject()
 
@@ -553,6 +570,7 @@ class OPPT(object):
         UPDATED_AT = None,
         SUPERSEDES_OPP_CID = None,
         NOTES = None,
+        MANUFACTURER_ORGANIZATION_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.VERSION = VERSION  # type: Optional[str]
@@ -577,6 +595,7 @@ class OPPT(object):
         self.UPDATED_AT = UPDATED_AT  # type: Optional[str]
         self.SUPERSEDES_OPP_CID = SUPERSEDES_OPP_CID  # type: Optional[str]
         self.NOTES = NOTES  # type: Optional[str]
+        self.MANUFACTURER_ORGANIZATION_ID = MANUFACTURER_ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -650,6 +669,7 @@ class OPPT(object):
         self.UPDATED_AT = OPP.UPDATED_AT()
         self.SUPERSEDES_OPP_CID = OPP.SUPERSEDES_OPP_CID()
         self.NOTES = OPP.NOTES()
+        self.MANUFACTURER_ORGANIZATION_ID = OPP.MANUFACTURER_ORGANIZATION_ID()
 
     # OPPT
     def Pack(self, builder):
@@ -715,6 +735,8 @@ class OPPT(object):
             SUPERSEDES_OPP_CID = builder.CreateString(self.SUPERSEDES_OPP_CID)
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.MANUFACTURER_ORGANIZATION_ID is not None:
+            MANUFACTURER_ORGANIZATION_ID = builder.CreateString(self.MANUFACTURER_ORGANIZATION_ID)
         OPPStart(builder)
         if self.ID is not None:
             OPPAddID(builder, ID)
@@ -761,5 +783,7 @@ class OPPT(object):
             OPPAddSUPERSEDES_OPP_CID(builder, SUPERSEDES_OPP_CID)
         if self.NOTES is not None:
             OPPAddNOTES(builder, NOTES)
+        if self.MANUFACTURER_ORGANIZATION_ID is not None:
+            OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
         OPP = OPPEnd(builder)
         return OPP

@@ -1,5 +1,5 @@
-// Hash: 8df1e54b716aa6ce2cfb20344a12a75da93ea590b435b2376af4b2c76faab26c
-// Version: 1.347.0
+// Hash: 7021efd6a97f116bfb8daae14e6177fec568c7552ab8bd36f68ff727a4567abf
+// Version: 1.347.1
 // -----------------------------------END_HEADER
 // Civil Aerospace Reference (CAR)
 // Description
@@ -106,6 +106,9 @@ table CAR {
   PUBLISHED_UTC:string;
   /// Sources, the primary first.
   EVIDENCE:[CAREvidence];
+  /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+  /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+  PROVIDER_ORGANIZATION_ID:string;
 }
 
 root_type CAR;

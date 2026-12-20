@@ -136,6 +136,13 @@ public final class BUS extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+   * name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+   */
+  public String MANUFACTURER_ORGANIZATION_ID() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANUFACTURER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer MANUFACTURER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
 
   public static int createBUS(FlatBufferBuilder builder,
       int IDOffset,
@@ -162,8 +169,9 @@ public final class BUS extends com.google.flatbuffers.Table {
       double DOWNLINK_RATE,
       long PAYLOAD_SLOTS,
       long HERITAGE_COUNT,
-      int NOTESOffset) {
-    builder.startTable(25);
+      int NOTESOffset,
+      int MANUFACTURER_ORGANIZATION_IDOffset) {
+    builder.startTable(26);
     BUS.addDownlinkRate(builder, DOWNLINK_RATE);
     BUS.addDataStorage(builder, DATA_STORAGE);
     BUS.addDesignLife(builder, DESIGN_LIFE);
@@ -181,6 +189,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     BUS.addPayloadMass(builder, PAYLOAD_MASS);
     BUS.addWetMass(builder, WET_MASS);
     BUS.addDryMass(builder, DRY_MASS);
+    BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     BUS.addNotes(builder, NOTESOffset);
     BUS.addHeritageCount(builder, HERITAGE_COUNT);
     BUS.addPayloadSlots(builder, PAYLOAD_SLOTS);
@@ -192,7 +201,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     return BUS.endBUS(builder);
   }
 
-  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addManufacturer(FlatBufferBuilder builder, int MANUFACTUREROffset) { builder.addOffset(2, MANUFACTUREROffset, 0); }
@@ -218,6 +227,7 @@ public final class BUS extends com.google.flatbuffers.Table {
   public static void addPayloadSlots(FlatBufferBuilder builder, long PAYLOAD_SLOTS) { builder.addInt(22, (int) PAYLOAD_SLOTS, (int) 0L); }
   public static void addHeritageCount(FlatBufferBuilder builder, long HERITAGE_COUNT) { builder.addInt(23, (int) HERITAGE_COUNT, (int) 0L); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(24, NOTESOffset, 0); }
+  public static void addManufacturerOrganizationId(FlatBufferBuilder builder, int MANUFACTURER_ORGANIZATION_IDOffset) { builder.addOffset(25, MANUFACTURER_ORGANIZATION_IDOffset, 0); }
   public static int endBUS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

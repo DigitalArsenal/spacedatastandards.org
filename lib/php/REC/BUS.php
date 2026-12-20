@@ -279,22 +279,30 @@ class BUS extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+    /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+    public function getMANUFACTURER_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startBUS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return BUS
      */
-    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES)
+    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID)
     {
-        $builder->startObject(25);
+        $builder->startObject(26);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMANUFACTURER($builder, $MANUFACTURER);
@@ -320,6 +328,7 @@ class BUS extends Table
         self::addPAYLOAD_SLOTS($builder, $PAYLOAD_SLOTS);
         self::addHERITAGE_COUNT($builder, $HERITAGE_COUNT);
         self::addNOTES($builder, $NOTES);
+        self::addMANUFACTURER_ORGANIZATION_ID($builder, $MANUFACTURER_ORGANIZATION_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -572,6 +581,16 @@ class BUS extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(24, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MANUFACTURER_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(25, $MANUFACTURER_ORGANIZATION_ID, 0);
     }
 
     /**

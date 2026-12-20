@@ -36,10 +36,14 @@ class SUE {
   List<String>? get productIds => PRODUCT_IDS;
   ///  Page or section inside the document.
   String? get LOCATOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  ///  $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+  ///  means unresolved (show SUPPLIER), never filled by a guess.
+  String? get SUPPLIER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get supplierOrganizationId => SUPPLIER_ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'SUE{SUPPLIER: ${SUPPLIER}, COUNTRY: ${COUNTRY}, CATEGORY: ${CATEGORY}, OFFERING: ${OFFERING}, STATUS: ${STATUS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, productIds: ${productIds}, LOCATOR: ${LOCATOR}}';
+    return 'SUE{SUPPLIER: ${SUPPLIER}, COUNTRY: ${COUNTRY}, CATEGORY: ${CATEGORY}, OFFERING: ${OFFERING}, STATUS: ${STATUS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, productIds: ${productIds}, LOCATOR: ${LOCATOR}, supplierOrganizationId: ${supplierOrganizationId}}';
   }
 }
 
@@ -57,7 +61,7 @@ class SUEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(10);
   }
 
   int addSupplierOffset(int? offset) {
@@ -96,6 +100,10 @@ class SUEBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addSupplierOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -112,6 +120,7 @@ class SUEObjectBuilder extends fb.ObjectBuilder {
   final String? _RETRIEVED_UTC;
   final List<String>? _PRODUCT_IDS;
   final String? _LOCATOR;
+  final String? _SUPPLIER_ORGANIZATION_ID;
 
   SUEObjectBuilder({
     String? SUPPLIER,
@@ -125,6 +134,8 @@ class SUEObjectBuilder extends fb.ObjectBuilder {
     List<String>? PRODUCT_IDS,
     List<String>? productIds,
     String? LOCATOR,
+    String? SUPPLIER_ORGANIZATION_ID,
+    String? supplierOrganizationId,
   })
       : _SUPPLIER = SUPPLIER,
         _COUNTRY = COUNTRY,
@@ -134,7 +145,8 @@ class SUEObjectBuilder extends fb.ObjectBuilder {
         _URL = URL,
         _RETRIEVED_UTC = retrievedUtc ?? RETRIEVED_UTC,
         _PRODUCT_IDS = productIds ?? PRODUCT_IDS,
-        _LOCATOR = LOCATOR;
+        _LOCATOR = LOCATOR,
+        _SUPPLIER_ORGANIZATION_ID = supplierOrganizationId ?? SUPPLIER_ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -157,7 +169,9 @@ class SUEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PRODUCT_IDS!.map(fbBuilder.writeString).toList());
     final int? LOCATOROffset = _LOCATOR == null ? null
         : fbBuilder.writeString(_LOCATOR!);
-    fbBuilder.startTable(9);
+    final int? SUPPLIER_ORGANIZATION_IDOffset = _SUPPLIER_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_SUPPLIER_ORGANIZATION_ID!);
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, SUPPLIEROffset);
     fbBuilder.addOffset(1, COUNTRYOffset);
     fbBuilder.addOffset(2, CATEGORYOffset);
@@ -167,6 +181,7 @@ class SUEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, RETRIEVED_UTCOffset);
     fbBuilder.addOffset(7, PRODUCT_IDSOffset);
     fbBuilder.addOffset(8, LOCATOROffset);
+    fbBuilder.addOffset(9, SUPPLIER_ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

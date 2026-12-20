@@ -39,8 +39,24 @@ public enum SiteType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case candidateRegion = 20
   ///  A named natural feature of a body surface (crater, mare, rille, mons)
   case surfaceFeature = 21
+  ///  An organization's head office
+  case headquarters = 22
+  ///  Any other office of an organization (sales, engineering, regional)
+  case office = 23
+  ///  A factory: where spacecraft, vehicles, engines or components are built
+  case manufacturingFacility = 24
+  ///  Where spacecraft or vehicles are assembled, integrated and readied
+  case integrationFacility = 25
+  ///  A facility for testing hardware that no narrower type below describes
+  case testFacility = 26
+  ///  A stand where rocket engines are fired in place
+  case engineTestStand = 27
+  ///  A platform where a stage or a whole vehicle is fired in place
+  case staticFirePlatform = 28
+  ///  Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+  case environmentalTestFacility = 29
 
-  public static var max: SiteType { return .surfaceFeature }
+  public static var max: SiteType { return .environmentalTestFacility }
   public static var min: SiteType { return .launchSite }
 }
 
@@ -373,6 +389,7 @@ public struct SITParty: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let NAME: VOffset = 6
     static let EXTERNAL_REFERENCES: VOffset = 8
     static let CITATION: VOffset = 10
+    static let ORGANIZATION_ID: VOffset = 12
   }
 
   ///  The part it plays
@@ -384,24 +401,33 @@ public struct SITParty: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public var EXTERNAL_REFERENCES: FlatbufferVector<SITReference> { return _accessor.vector(at: VT.EXTERNAL_REFERENCES, byteSize: 4) }
   ///  Where the statement that it plays this part was read
   public var CITATION: SITCitation? { let o = _accessor.offset(VT.CITATION); return o == 0 ? nil : SITCitation(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSITParty(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+  ///  source's wording. Absent means unresolved, never filled by a guess. An
+  ///  organization's facilities and offices are the sites whose PARTIES name
+  ///  its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+  public var ORGANIZATION_ID: String? { let o = _accessor.offset(VT.ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORGANIZATION_ID) }
+  public static func startSITParty(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
   public static func add(ROLE: sitPartyRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func addVectorOf(EXTERNAL_REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXTERNAL_REFERENCES, at: VT.EXTERNAL_REFERENCES) }
   public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
+  public static func add(ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORGANIZATION_ID, at: VT.ORGANIZATION_ID) }
   public static func endSITParty(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSITParty(
     _ fbb: inout FlatBufferBuilder,
     ROLE: sitPartyRole = .unspecified,
     NAMEOffset NAME: Offset = Offset(),
     EXTERNAL_REFERENCESVectorOffset EXTERNAL_REFERENCES: Offset = Offset(),
-    CITATIONOffset CITATION: Offset = Offset()
+    CITATIONOffset CITATION: Offset = Offset(),
+    ORGANIZATION_IDOffset ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = SITParty.startSITParty(&fbb)
     SITParty.add(ROLE: ROLE, &fbb)
     SITParty.add(NAME: NAME, &fbb)
     SITParty.addVectorOf(EXTERNAL_REFERENCES: EXTERNAL_REFERENCES, &fbb)
     SITParty.add(CITATION: CITATION, &fbb)
+    SITParty.add(ORGANIZATION_ID: ORGANIZATION_ID, &fbb)
     return SITParty.endSITParty(&fbb, start: __start)
   }
 
@@ -411,6 +437,7 @@ public struct SITParty: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.EXTERNAL_REFERENCES, fieldName: "EXTERNAL_REFERENCES", required: false, type: ForwardOffset<Vector<ForwardOffset<SITReference>, SITReference>>.self)
     try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: false, type: ForwardOffset<SITCitation>.self)
+    try _v.visit(field: VT.ORGANIZATION_ID, fieldName: "ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

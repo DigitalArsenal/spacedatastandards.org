@@ -119,6 +119,12 @@ export declare class CAR implements flatbuffers.IUnpackableObject<CART> {
      */
     EVIDENCE(index: number, obj?: CAREvidence): CAREvidence | null;
     evidenceLength(): number;
+    /**
+     * $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+     * PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+     */
+    PROVIDER_ORGANIZATION_ID(): string | null;
+    PROVIDER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startCAR(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: carKind): void;
@@ -153,10 +159,11 @@ export declare class CAR implements flatbuffers.IUnpackableObject<CART> {
     static addEvidence(builder: flatbuffers.Builder, EVIDENCEOffset: flatbuffers.Offset): void;
     static createEvidenceVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startEvidenceVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addProviderOrganizationId(builder: flatbuffers.Builder, PROVIDER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static endCAR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCARBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCARBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createCAR(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, KIND: carKind, CATEGORYOffset: flatbuffers.Offset, PROVIDEROffset: flatbuffers.Offset, OPERATOROffset: flatbuffers.Offset, COUNTRYOffset: flatbuffers.Offset, MODELOffset: flatbuffers.Offset, VARIANTOffset: flatbuffers.Offset, STATUSOffset: flatbuffers.Offset, APPLICATIONOffset: flatbuffers.Offset, MEASUREMENTOffset: flatbuffers.Offset, DIMENSIONSOffset: flatbuffers.Offset, DIMENSION_BASISOffset: flatbuffers.Offset, LENGTH_M: number, WINGSPAN_M: number, HEIGHT_M: number, DIAMETER_M: number, DIAMETER_MIN_M: number, DIAMETER_MAX_M: number, MASSOffset: flatbuffers.Offset, PAYLOADOffset: flatbuffers.Offset, PAYLOAD_LIMIT_KG: number, PAYLOAD_REFERENCE_KG: number, PAYLOAD_BASISOffset: flatbuffers.Offset, CREWOffset: flatbuffers.Offset, ELECTRICALOffset: flatbuffers.Offset, ENVIRONMENTOffset: flatbuffers.Offset, MOUNTINGOffset: flatbuffers.Offset, CONDITIONSOffset: flatbuffers.Offset, PUBLISHED_UTCOffset: flatbuffers.Offset, EVIDENCEOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createCAR(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, KIND: carKind, CATEGORYOffset: flatbuffers.Offset, PROVIDEROffset: flatbuffers.Offset, OPERATOROffset: flatbuffers.Offset, COUNTRYOffset: flatbuffers.Offset, MODELOffset: flatbuffers.Offset, VARIANTOffset: flatbuffers.Offset, STATUSOffset: flatbuffers.Offset, APPLICATIONOffset: flatbuffers.Offset, MEASUREMENTOffset: flatbuffers.Offset, DIMENSIONSOffset: flatbuffers.Offset, DIMENSION_BASISOffset: flatbuffers.Offset, LENGTH_M: number, WINGSPAN_M: number, HEIGHT_M: number, DIAMETER_M: number, DIAMETER_MIN_M: number, DIAMETER_MAX_M: number, MASSOffset: flatbuffers.Offset, PAYLOADOffset: flatbuffers.Offset, PAYLOAD_LIMIT_KG: number, PAYLOAD_REFERENCE_KG: number, PAYLOAD_BASISOffset: flatbuffers.Offset, CREWOffset: flatbuffers.Offset, ELECTRICALOffset: flatbuffers.Offset, ENVIRONMENTOffset: flatbuffers.Offset, MOUNTINGOffset: flatbuffers.Offset, CONDITIONSOffset: flatbuffers.Offset, PUBLISHED_UTCOffset: flatbuffers.Offset, EVIDENCEOffset: flatbuffers.Offset, PROVIDER_ORGANIZATION_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): CART;
     unpackTo(_o: CART): void;
 }
@@ -192,7 +199,8 @@ export declare class CART implements flatbuffers.IGeneratedObject {
     CONDITIONS: string | Uint8Array | null;
     PUBLISHED_UTC: string | Uint8Array | null;
     EVIDENCE: (CAREvidenceT)[];
-    constructor(ID?: string | Uint8Array | null, KIND?: carKind, CATEGORY?: string | Uint8Array | null, PROVIDER?: string | Uint8Array | null, OPERATOR?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, STATUS?: string | Uint8Array | null, APPLICATION?: string | Uint8Array | null, MEASUREMENT?: string | Uint8Array | null, DIMENSIONS?: string | Uint8Array | null, DIMENSION_BASIS?: string | Uint8Array | null, LENGTH_M?: number, WINGSPAN_M?: number, HEIGHT_M?: number, DIAMETER_M?: number, DIAMETER_MIN_M?: number, DIAMETER_MAX_M?: number, MASS?: string | Uint8Array | null, PAYLOAD?: string | Uint8Array | null, PAYLOAD_LIMIT_KG?: number, PAYLOAD_REFERENCE_KG?: number, PAYLOAD_BASIS?: string | Uint8Array | null, CREW?: string | Uint8Array | null, ELECTRICAL?: string | Uint8Array | null, ENVIRONMENT?: string | Uint8Array | null, MOUNTING?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, PUBLISHED_UTC?: string | Uint8Array | null, EVIDENCE?: (CAREvidenceT)[]);
+    PROVIDER_ORGANIZATION_ID: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, KIND?: carKind, CATEGORY?: string | Uint8Array | null, PROVIDER?: string | Uint8Array | null, OPERATOR?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, STATUS?: string | Uint8Array | null, APPLICATION?: string | Uint8Array | null, MEASUREMENT?: string | Uint8Array | null, DIMENSIONS?: string | Uint8Array | null, DIMENSION_BASIS?: string | Uint8Array | null, LENGTH_M?: number, WINGSPAN_M?: number, HEIGHT_M?: number, DIAMETER_M?: number, DIAMETER_MIN_M?: number, DIAMETER_MAX_M?: number, MASS?: string | Uint8Array | null, PAYLOAD?: string | Uint8Array | null, PAYLOAD_LIMIT_KG?: number, PAYLOAD_REFERENCE_KG?: number, PAYLOAD_BASIS?: string | Uint8Array | null, CREW?: string | Uint8Array | null, ELECTRICAL?: string | Uint8Array | null, ENVIRONMENT?: string | Uint8Array | null, MOUNTING?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, PUBLISHED_UTC?: string | Uint8Array | null, EVIDENCE?: (CAREvidenceT)[], PROVIDER_ORGANIZATION_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CAR.d.ts.map

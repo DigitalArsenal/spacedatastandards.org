@@ -28,6 +28,7 @@ impl<'a> SUE<'a> {
     pub const VT_RETRIEVED_UTC: ::flatbuffers::VOffsetT = 16;
     pub const VT_PRODUCT_IDS: ::flatbuffers::VOffsetT = 18;
     pub const VT_LOCATOR: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SUPPLIER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -40,6 +41,7 @@ impl<'a> SUE<'a> {
         args: &'args SUEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SUE<'bldr>> {
         let mut builder = SUEBuilder::new(_fbb);
+        if let Some(x) = args.SUPPLIER_ORGANIZATION_ID { builder.add_SUPPLIER_ORGANIZATION_ID(x); }
         if let Some(x) = args.LOCATOR { builder.add_LOCATOR(x); }
         if let Some(x) = args.PRODUCT_IDS { builder.add_PRODUCT_IDS(x); }
         if let Some(x) = args.RETRIEVED_UTC { builder.add_RETRIEVED_UTC(x); }
@@ -84,6 +86,9 @@ impl<'a> SUE<'a> {
         let LOCATOR = self.LOCATOR().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SUPPLIER_ORGANIZATION_ID = self.SUPPLIER_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SUET {
             SUPPLIER,
             COUNTRY,
@@ -94,6 +99,7 @@ impl<'a> SUE<'a> {
             RETRIEVED_UTC,
             PRODUCT_IDS,
             LOCATOR,
+            SUPPLIER_ORGANIZATION_ID,
         }
     }
 
@@ -175,6 +181,16 @@ impl<'a> SUE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SUE::VT_LOCATOR, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+    /// means unresolved (show SUPPLIER), never filled by a guess.
+    #[inline]
+    pub fn SUPPLIER_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SUE::VT_SUPPLIER_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SUE<'_> {
@@ -192,6 +208,7 @@ impl ::flatbuffers::Verifiable for SUE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_UTC", Self::VT_RETRIEVED_UTC, true)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("PRODUCT_IDS", Self::VT_PRODUCT_IDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LOCATOR", Self::VT_LOCATOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPPLIER_ORGANIZATION_ID", Self::VT_SUPPLIER_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -207,6 +224,7 @@ pub struct SUEArgs<'a> {
     pub RETRIEVED_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PRODUCT_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub LOCATOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUPPLIER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SUEArgs<'a> {
@@ -222,6 +240,7 @@ impl<'a> Default for SUEArgs<'a> {
             RETRIEVED_UTC: None, // required field
             PRODUCT_IDS: None,
             LOCATOR: None,
+            SUPPLIER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -278,6 +297,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SUEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SUPPLIER_ORGANIZATION_ID(&mut self, SUPPLIER_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SUE::VT_SUPPLIER_ORGANIZATION_ID, SUPPLIER_ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SUEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SUEBuilder {
@@ -309,6 +333,7 @@ impl ::core::fmt::Debug for SUE<'_> {
         ds.field("RETRIEVED_UTC", &self.RETRIEVED_UTC());
         ds.field("PRODUCT_IDS", &self.PRODUCT_IDS());
         ds.field("LOCATOR", &self.LOCATOR());
+        ds.field("SUPPLIER_ORGANIZATION_ID", &self.SUPPLIER_ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -325,6 +350,7 @@ pub struct SUET {
     pub RETRIEVED_UTC: alloc::string::String,
     pub PRODUCT_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub LOCATOR: Option<alloc::string::String>,
+    pub SUPPLIER_ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for SUET {
@@ -339,6 +365,7 @@ impl Default for SUET {
             RETRIEVED_UTC: alloc::string::ToString::to_string(""),
             PRODUCT_IDS: None,
             LOCATOR: None,
+            SUPPLIER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -379,6 +406,9 @@ impl SUET {
         let LOCATOR = self.LOCATOR.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SUPPLIER_ORGANIZATION_ID = self.SUPPLIER_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SUE::create(_fbb, &SUEArgs{
             SUPPLIER,
             COUNTRY,
@@ -389,6 +419,7 @@ impl SUET {
             RETRIEVED_UTC,
             PRODUCT_IDS,
             LOCATOR,
+            SUPPLIER_ORGANIZATION_ID,
         })
     }
 }

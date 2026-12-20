@@ -49,7 +49,10 @@ try {
   assert.equal(enumSig(opp.enums.get('oppSurfaceKind')), `byte|${KINDS_1301};${KINDS_ADDED}`, 'oppSurfaceKind: five kinds appended');
   assert.equal(enumSig(opp.enums.get('oppMountFace')), FACES, 'oppMountFace: the six faces');
   const types = new Map();
-  for (const [n, x] of opp.tables) types.set(`T${n}`, sha(tableSig(x)));
+  // Later appends to the OPP table, last: MANUFACTURER_ORGANIZATION_ID (1.353.0, spacedatastandards.org#123).
+  const LATER = ['MANUFACTURER_ORGANIZATION_ID'];
+  assert.deepEqual(opp.tables.get('OPP').fields.slice(-LATER.length).map((f) => f.name), LATER, 'OPP: the later appends, last');
+  for (const [n, x] of opp.tables) types.set(`T${n}`, sha(tableSig(n === 'OPP' ? { ...x, fields: x.fields.slice(0, -LATER.length) } : x)));
   for (const [n, e] of opp.enums) types.set(`E${n}`, sha(enumSig(e)));
   const others = [...types.keys()].filter((k) => !['TOPPSurface', 'EoppSurfaceKind', 'EoppMountFace'].includes(k)).sort();
   assert.deepEqual([others.length, sha(others.map((k) => `${k}:${types.get(k)}`).join('\n')).slice(0, 16)], OTHERS, 'the other $OPP types are unchanged');

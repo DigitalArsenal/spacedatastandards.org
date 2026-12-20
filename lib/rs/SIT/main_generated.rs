@@ -9,11 +9,11 @@ extern crate alloc;
 pub const ENUM_MIN_SITE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SITE_TYPE: i8 = 21;
+pub const ENUM_MAX_SITE_TYPE: i8 = 29;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SITE_TYPE: [SiteType; 22] = [
+pub const ENUM_VALUES_SITE_TYPE: [SiteType; 30] = [
     SiteType::LAUNCH_SITE,
     SiteType::OBSERVATION_STATION,
     SiteType::HOBBYIST_OBSERVER,
@@ -36,6 +36,14 @@ pub const ENUM_VALUES_SITE_TYPE: [SiteType; 22] = [
     SiteType::IMPACT_SITE,
     SiteType::CANDIDATE_REGION,
     SiteType::SURFACE_FEATURE,
+    SiteType::HEADQUARTERS,
+    SiteType::OFFICE,
+    SiteType::MANUFACTURING_FACILITY,
+    SiteType::INTEGRATION_FACILITY,
+    SiteType::TEST_FACILITY,
+    SiteType::ENGINE_TEST_STAND,
+    SiteType::STATIC_FIRE_PLATFORM,
+    SiteType::ENVIRONMENTAL_TEST_FACILITY,
 ];
 
 /// Enum for the type of site
@@ -71,9 +79,25 @@ impl SiteType {
     pub const CANDIDATE_REGION: Self = Self(20);
     /// A named natural feature of a body surface (crater, mare, rille, mons)
     pub const SURFACE_FEATURE: Self = Self(21);
+    /// An organization's head office
+    pub const HEADQUARTERS: Self = Self(22);
+    /// Any other office of an organization (sales, engineering, regional)
+    pub const OFFICE: Self = Self(23);
+    /// A factory: where spacecraft, vehicles, engines or components are built
+    pub const MANUFACTURING_FACILITY: Self = Self(24);
+    /// Where spacecraft or vehicles are assembled, integrated and readied
+    pub const INTEGRATION_FACILITY: Self = Self(25);
+    /// A facility for testing hardware that no narrower type below describes
+    pub const TEST_FACILITY: Self = Self(26);
+    /// A stand where rocket engines are fired in place
+    pub const ENGINE_TEST_STAND: Self = Self(27);
+    /// A platform where a stage or a whole vehicle is fired in place
+    pub const STATIC_FIRE_PLATFORM: Self = Self(28);
+    /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+    pub const ENVIRONMENTAL_TEST_FACILITY: Self = Self(29);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 21;
+    pub const ENUM_MAX: i8 = 29;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LAUNCH_SITE,
         Self::OBSERVATION_STATION,
@@ -97,6 +121,14 @@ impl SiteType {
         Self::IMPACT_SITE,
         Self::CANDIDATE_REGION,
         Self::SURFACE_FEATURE,
+        Self::HEADQUARTERS,
+        Self::OFFICE,
+        Self::MANUFACTURING_FACILITY,
+        Self::INTEGRATION_FACILITY,
+        Self::TEST_FACILITY,
+        Self::ENGINE_TEST_STAND,
+        Self::STATIC_FIRE_PLATFORM,
+        Self::ENVIRONMENTAL_TEST_FACILITY,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -124,6 +156,14 @@ impl SiteType {
             Self::IMPACT_SITE => Some("IMPACT_SITE"),
             Self::CANDIDATE_REGION => Some("CANDIDATE_REGION"),
             Self::SURFACE_FEATURE => Some("SURFACE_FEATURE"),
+            Self::HEADQUARTERS => Some("HEADQUARTERS"),
+            Self::OFFICE => Some("OFFICE"),
+            Self::MANUFACTURING_FACILITY => Some("MANUFACTURING_FACILITY"),
+            Self::INTEGRATION_FACILITY => Some("INTEGRATION_FACILITY"),
+            Self::TEST_FACILITY => Some("TEST_FACILITY"),
+            Self::ENGINE_TEST_STAND => Some("ENGINE_TEST_STAND"),
+            Self::STATIC_FIRE_PLATFORM => Some("STATIC_FIRE_PLATFORM"),
+            Self::ENVIRONMENTAL_TEST_FACILITY => Some("ENVIRONMENTAL_TEST_FACILITY"),
             _ => None,
         }
     }
@@ -1476,6 +1516,7 @@ impl<'a> SITParty<'a> {
     pub const VT_NAME: ::flatbuffers::VOffsetT = 6;
     pub const VT_EXTERNAL_REFERENCES: ::flatbuffers::VOffsetT = 8;
     pub const VT_CITATION: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 12;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1488,6 +1529,7 @@ impl<'a> SITParty<'a> {
         args: &'args SITPartyArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SITParty<'bldr>> {
         let mut builder = SITPartyBuilder::new(_fbb);
+        if let Some(x) = args.ORGANIZATION_ID { builder.add_ORGANIZATION_ID(x); }
         if let Some(x) = args.CITATION { builder.add_CITATION(x); }
         if let Some(x) = args.EXTERNAL_REFERENCES { builder.add_EXTERNAL_REFERENCES(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
@@ -1506,11 +1548,15 @@ impl<'a> SITParty<'a> {
         let CITATION = self.CITATION().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ORGANIZATION_ID = self.ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SITPartyT {
             ROLE,
             NAME,
             EXTERNAL_REFERENCES,
             CITATION,
+            ORGANIZATION_ID,
         }
     }
 
@@ -1549,6 +1595,18 @@ impl<'a> SITParty<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITCitation>>(SITParty::VT_CITATION, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+    /// source's wording. Absent means unresolved, never filled by a guess. An
+    /// organization's facilities and offices are the sites whose PARTIES name
+    /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+    #[inline]
+    pub fn ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITParty::VT_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SITParty<'_> {
@@ -1561,6 +1619,7 @@ impl ::flatbuffers::Verifiable for SITParty<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITReference>>>>("EXTERNAL_REFERENCES", Self::VT_EXTERNAL_REFERENCES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SITCitation>>("CITATION", Self::VT_CITATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORGANIZATION_ID", Self::VT_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -1571,6 +1630,7 @@ pub struct SITPartyArgs<'a> {
     pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub EXTERNAL_REFERENCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITReference<'a>>>>>,
     pub CITATION: Option<::flatbuffers::WIPOffset<SITCitation<'a>>>,
+    pub ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SITPartyArgs<'a> {
@@ -1581,6 +1641,7 @@ impl<'a> Default for SITPartyArgs<'a> {
             NAME: None,
             EXTERNAL_REFERENCES: None,
             CITATION: None,
+            ORGANIZATION_ID: None,
         }
     }
 }
@@ -1612,6 +1673,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITPartyBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ORGANIZATION_ID(&mut self, ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITParty::VT_ORGANIZATION_ID, ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITPartyBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITPartyBuilder {
@@ -1634,6 +1700,7 @@ impl ::core::fmt::Debug for SITParty<'_> {
         ds.field("NAME", &self.NAME());
         ds.field("EXTERNAL_REFERENCES", &self.EXTERNAL_REFERENCES());
         ds.field("CITATION", &self.CITATION());
+        ds.field("ORGANIZATION_ID", &self.ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -1645,6 +1712,7 @@ pub struct SITPartyT {
     pub NAME: Option<alloc::string::String>,
     pub EXTERNAL_REFERENCES: Option<alloc::vec::Vec<SITReferenceT>>,
     pub CITATION: Option<alloc::boxed::Box<SITCitationT>>,
+    pub ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for SITPartyT {
@@ -1654,6 +1722,7 @@ impl Default for SITPartyT {
             NAME: None,
             EXTERNAL_REFERENCES: None,
             CITATION: None,
+            ORGANIZATION_ID: None,
         }
     }
 }
@@ -1673,11 +1742,15 @@ impl SITPartyT {
         let CITATION = self.CITATION.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ORGANIZATION_ID = self.ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SITParty::create(_fbb, &SITPartyArgs{
             ROLE,
             NAME,
             EXTERNAL_REFERENCES,
             CITATION,
+            ORGANIZATION_ID,
         })
     }
 }

@@ -229,8 +229,17 @@ class BUS(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+    # name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+    # BUS
+    def MANUFACTURER_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def BUSStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(26)
 
 def Start(builder):
     BUSStart(builder)
@@ -385,6 +394,12 @@ def BUSAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     BUSAddNOTES(builder, NOTES)
 
+def BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(MANUFACTURER_ORGANIZATION_ID), 0)
+
+def AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
+    BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+
 def BUSEnd(builder):
     return builder.EndObject()
 
@@ -422,6 +437,7 @@ class BUST(object):
         PAYLOAD_SLOTS = 0,
         HERITAGE_COUNT = 0,
         NOTES = None,
+        MANUFACTURER_ORGANIZATION_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -448,6 +464,7 @@ class BUST(object):
         self.PAYLOAD_SLOTS = PAYLOAD_SLOTS  # type: int
         self.HERITAGE_COUNT = HERITAGE_COUNT  # type: int
         self.NOTES = NOTES  # type: Optional[str]
+        self.MANUFACTURER_ORGANIZATION_ID = MANUFACTURER_ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -495,6 +512,7 @@ class BUST(object):
         self.PAYLOAD_SLOTS = BUS.PAYLOAD_SLOTS()
         self.HERITAGE_COUNT = BUS.HERITAGE_COUNT()
         self.NOTES = BUS.NOTES()
+        self.MANUFACTURER_ORGANIZATION_ID = BUS.MANUFACTURER_ORGANIZATION_ID()
 
     # BUST
     def Pack(self, builder):
@@ -506,6 +524,8 @@ class BUST(object):
             MANUFACTURER = builder.CreateString(self.MANUFACTURER)
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.MANUFACTURER_ORGANIZATION_ID is not None:
+            MANUFACTURER_ORGANIZATION_ID = builder.CreateString(self.MANUFACTURER_ORGANIZATION_ID)
         BUSStart(builder)
         if self.ID is not None:
             BUSAddID(builder, ID)
@@ -536,5 +556,7 @@ class BUST(object):
         BUSAddHERITAGE_COUNT(builder, self.HERITAGE_COUNT)
         if self.NOTES is not None:
             BUSAddNOTES(builder, NOTES)
+        if self.MANUFACTURER_ORGANIZATION_ID is not None:
+            BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
         BUS = BUSEnd(builder)
         return BUS

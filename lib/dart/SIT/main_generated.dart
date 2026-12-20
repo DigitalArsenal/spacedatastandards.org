@@ -32,7 +32,15 @@ enum SiteType {
   LANDING_SITE(18),
   IMPACT_SITE(19),
   CANDIDATE_REGION(20),
-  SURFACE_FEATURE(21);
+  SURFACE_FEATURE(21),
+  HEADQUARTERS(22),
+  OFFICE(23),
+  MANUFACTURING_FACILITY(24),
+  INTEGRATION_FACILITY(25),
+  TEST_FACILITY(26),
+  ENGINE_TEST_STAND(27),
+  STATIC_FIRE_PLATFORM(28),
+  ENVIRONMENTAL_TEST_FACILITY(29);
 
   final int value;
   const SiteType(this.value);
@@ -61,6 +69,14 @@ enum SiteType {
       case 19: return SiteType.IMPACT_SITE;
       case 20: return SiteType.CANDIDATE_REGION;
       case 21: return SiteType.SURFACE_FEATURE;
+      case 22: return SiteType.HEADQUARTERS;
+      case 23: return SiteType.OFFICE;
+      case 24: return SiteType.MANUFACTURING_FACILITY;
+      case 25: return SiteType.INTEGRATION_FACILITY;
+      case 26: return SiteType.TEST_FACILITY;
+      case 27: return SiteType.ENGINE_TEST_STAND;
+      case 28: return SiteType.STATIC_FIRE_PLATFORM;
+      case 29: return SiteType.ENVIRONMENTAL_TEST_FACILITY;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -69,7 +85,7 @@ enum SiteType {
       value == null ? null : SiteType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 21;
+  static const int maxValue = 29;
   static const fb.Reader<SiteType> reader = _SiteTypeReader();
 }
 
@@ -668,10 +684,16 @@ class SITParty {
   List<SITReference>? get externalReferences => EXTERNAL_REFERENCES;
   ///  Where the statement that it plays this part was read
   SITCitation? get CITATION => SITCitation.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  ///  $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+  ///  source's wording. Absent means unresolved, never filled by a guess. An
+  ///  organization's facilities and offices are the sites whose PARTIES name
+  ///  its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+  String? get ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get organizationId => ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'SITParty{ROLE: ${ROLE}, NAME: ${NAME}, externalReferences: ${externalReferences}, CITATION: ${CITATION}}';
+    return 'SITParty{ROLE: ${ROLE}, NAME: ${NAME}, externalReferences: ${externalReferences}, CITATION: ${CITATION}, organizationId: ${organizationId}}';
   }
 }
 
@@ -689,7 +711,7 @@ class SITPartyBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(5);
   }
 
   int addRole(sitPartyRole? ROLE) {
@@ -708,6 +730,10 @@ class SITPartyBuilder {
     fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
+  int addOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -719,6 +745,7 @@ class SITPartyObjectBuilder extends fb.ObjectBuilder {
   final String? _NAME;
   final List<SITReferenceObjectBuilder>? _EXTERNAL_REFERENCES;
   final SITCitationObjectBuilder? _CITATION;
+  final String? _ORGANIZATION_ID;
 
   SITPartyObjectBuilder({
     sitPartyRole? ROLE,
@@ -726,11 +753,14 @@ class SITPartyObjectBuilder extends fb.ObjectBuilder {
     List<SITReferenceObjectBuilder>? EXTERNAL_REFERENCES,
     List<SITReferenceObjectBuilder>? externalReferences,
     SITCitationObjectBuilder? CITATION,
+    String? ORGANIZATION_ID,
+    String? organizationId,
   })
       : _ROLE = ROLE,
         _NAME = NAME,
         _EXTERNAL_REFERENCES = externalReferences ?? EXTERNAL_REFERENCES,
-        _CITATION = CITATION;
+        _CITATION = CITATION,
+        _ORGANIZATION_ID = organizationId ?? ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -740,11 +770,14 @@ class SITPartyObjectBuilder extends fb.ObjectBuilder {
     final int? EXTERNAL_REFERENCESOffset = _EXTERNAL_REFERENCES == null ? null
         : fbBuilder.writeList(_EXTERNAL_REFERENCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? CITATIONOffset = _CITATION?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(4);
+    final int? ORGANIZATION_IDOffset = _ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_ORGANIZATION_ID!);
+    fbBuilder.startTable(5);
     fbBuilder.addInt8(0, _ROLE?.value);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, EXTERNAL_REFERENCESOffset);
     fbBuilder.addOffset(3, CITATIONOffset);
+    fbBuilder.addOffset(4, ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

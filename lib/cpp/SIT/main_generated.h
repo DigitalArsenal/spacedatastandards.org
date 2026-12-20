@@ -66,11 +66,27 @@ enum SiteType : int8_t {
   SiteType_CANDIDATE_REGION = 20,
   /// A named natural feature of a body surface (crater, mare, rille, mons)
   SiteType_SURFACE_FEATURE = 21,
+  /// An organization's head office
+  SiteType_HEADQUARTERS = 22,
+  /// Any other office of an organization (sales, engineering, regional)
+  SiteType_OFFICE = 23,
+  /// A factory: where spacecraft, vehicles, engines or components are built
+  SiteType_MANUFACTURING_FACILITY = 24,
+  /// Where spacecraft or vehicles are assembled, integrated and readied
+  SiteType_INTEGRATION_FACILITY = 25,
+  /// A facility for testing hardware that no narrower type below describes
+  SiteType_TEST_FACILITY = 26,
+  /// A stand where rocket engines are fired in place
+  SiteType_ENGINE_TEST_STAND = 27,
+  /// A platform where a stage or a whole vehicle is fired in place
+  SiteType_STATIC_FIRE_PLATFORM = 28,
+  /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+  SiteType_ENVIRONMENTAL_TEST_FACILITY = 29,
   SiteType_MIN = SiteType_LAUNCH_SITE,
-  SiteType_MAX = SiteType_SURFACE_FEATURE
+  SiteType_MAX = SiteType_ENVIRONMENTAL_TEST_FACILITY
 };
 
-inline const SiteType (&EnumValuesSiteType())[22] {
+inline const SiteType (&EnumValuesSiteType())[30] {
   static const SiteType values[] = {
     SiteType_LAUNCH_SITE,
     SiteType_OBSERVATION_STATION,
@@ -93,13 +109,21 @@ inline const SiteType (&EnumValuesSiteType())[22] {
     SiteType_LANDING_SITE,
     SiteType_IMPACT_SITE,
     SiteType_CANDIDATE_REGION,
-    SiteType_SURFACE_FEATURE
+    SiteType_SURFACE_FEATURE,
+    SiteType_HEADQUARTERS,
+    SiteType_OFFICE,
+    SiteType_MANUFACTURING_FACILITY,
+    SiteType_INTEGRATION_FACILITY,
+    SiteType_TEST_FACILITY,
+    SiteType_ENGINE_TEST_STAND,
+    SiteType_STATIC_FIRE_PLATFORM,
+    SiteType_ENVIRONMENTAL_TEST_FACILITY
   };
   return values;
 }
 
 inline const char * const *EnumNamesSiteType() {
-  static const char * const names[23] = {
+  static const char * const names[31] = {
     "LAUNCH_SITE",
     "OBSERVATION_STATION",
     "HOBBYIST_OBSERVER",
@@ -122,13 +146,21 @@ inline const char * const *EnumNamesSiteType() {
     "IMPACT_SITE",
     "CANDIDATE_REGION",
     "SURFACE_FEATURE",
+    "HEADQUARTERS",
+    "OFFICE",
+    "MANUFACTURING_FACILITY",
+    "INTEGRATION_FACILITY",
+    "TEST_FACILITY",
+    "ENGINE_TEST_STAND",
+    "STATIC_FIRE_PLATFORM",
+    "ENVIRONMENTAL_TEST_FACILITY",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSiteType(SiteType e) {
-  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_SURFACE_FEATURE)) return "";
+  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_ENVIRONMENTAL_TEST_FACILITY)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteType()[index];
 }
@@ -689,7 +721,8 @@ struct SITParty FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ROLE = 4,
     VT_NAME = 6,
     VT_EXTERNAL_REFERENCES = 8,
-    VT_CITATION = 10
+    VT_CITATION = 10,
+    VT_ORGANIZATION_ID = 12
   };
   /// The part it plays
   sitPartyRole ROLE() const {
@@ -707,6 +740,13 @@ struct SITParty FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SITCitation *CITATION() const {
     return GetPointer<const SITCitation *>(VT_CITATION);
   }
+  /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+  /// source's wording. Absent means unresolved, never filled by a guess. An
+  /// organization's facilities and offices are the sites whose PARTIES name
+  /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+  const ::flatbuffers::String *ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -718,6 +758,8 @@ struct SITParty FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(EXTERNAL_REFERENCES()) &&
            VerifyOffset(verifier, VT_CITATION) &&
            verifier.VerifyTable(CITATION()) &&
+           VerifyOffset(verifier, VT_ORGANIZATION_ID) &&
+           verifier.VerifyString(ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -738,6 +780,9 @@ struct SITPartyBuilder {
   void add_CITATION(::flatbuffers::Offset<SITCitation> CITATION) {
     fbb_.AddOffset(SITParty::VT_CITATION, CITATION);
   }
+  void add_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> ORGANIZATION_ID) {
+    fbb_.AddOffset(SITParty::VT_ORGANIZATION_ID, ORGANIZATION_ID);
+  }
   explicit SITPartyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -754,8 +799,10 @@ inline ::flatbuffers::Offset<SITParty> CreateSITParty(
     sitPartyRole ROLE = sitPartyRole_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITReference>>> EXTERNAL_REFERENCES = 0,
-    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+    ::flatbuffers::Offset<SITCitation> CITATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ORGANIZATION_ID = 0) {
   SITPartyBuilder builder_(_fbb);
+  builder_.add_ORGANIZATION_ID(ORGANIZATION_ID);
   builder_.add_CITATION(CITATION);
   builder_.add_EXTERNAL_REFERENCES(EXTERNAL_REFERENCES);
   builder_.add_NAME(NAME);
@@ -768,15 +815,18 @@ inline ::flatbuffers::Offset<SITParty> CreateSITPartyDirect(
     sitPartyRole ROLE = sitPartyRole_UNSPECIFIED,
     const char *NAME = nullptr,
     const std::vector<::flatbuffers::Offset<SITReference>> *EXTERNAL_REFERENCES = nullptr,
-    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+    ::flatbuffers::Offset<SITCitation> CITATION = 0,
+    const char *ORGANIZATION_ID = nullptr) {
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto EXTERNAL_REFERENCES__ = EXTERNAL_REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SITReference>>(*EXTERNAL_REFERENCES) : 0;
+  auto ORGANIZATION_ID__ = ORGANIZATION_ID ? _fbb.CreateString(ORGANIZATION_ID) : 0;
   return CreateSITParty(
       _fbb,
       ROLE,
       NAME__,
       EXTERNAL_REFERENCES__,
-      CITATION);
+      CITATION,
+      ORGANIZATION_ID__);
 }
 
 /// One stated quantity of a site.

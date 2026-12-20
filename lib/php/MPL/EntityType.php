@@ -5,10 +5,14 @@ class EntityType
 {
     const User = 0;
     const Node = 1;
+    /// A company, agency, university or other organization. Its record carries
+    /// ORGANIZATION_ID; the organization fields below apply to it only
+    const Organization = 2;
 
     private static $names = array(
         EntityType::User=>"User",
         EntityType::Node=>"Node",
+        EntityType::Organization=>"Organization",
     );
 
     public static function Name($e)

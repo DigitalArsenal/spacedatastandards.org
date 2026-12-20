@@ -99,6 +99,15 @@ public struct SPC : IFlatbufferObject
   public SPCSolar? SOLAR { get { int o = __p.__offset(40); return o != 0 ? (SPCSolar?)(new SPCSolar()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public SPCSensing? SENSING { get { int o = __p.__offset(42); return o != 0 ? (SPCSensing?)(new SPCSensing()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public SPCActuation? ACTUATION { get { int o = __p.__offset(44); return o != 0 ? (SPCActuation?)(new SPCActuation()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+  /// unresolved (show MAKER), never filled by a guess.
+  public string MAKER_ORGANIZATION_ID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMAKER_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetMAKER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetMAKER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(46); }
 
   public static Offset<SPC> CreateSPC(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -121,8 +130,10 @@ public struct SPC : IFlatbufferObject
       Offset<SPCRadio> RADIOOffset = default(Offset<SPCRadio>),
       Offset<SPCSolar> SOLAROffset = default(Offset<SPCSolar>),
       Offset<SPCSensing> SENSINGOffset = default(Offset<SPCSensing>),
-      Offset<SPCActuation> ACTUATIONOffset = default(Offset<SPCActuation>)) {
-    builder.StartTable(21);
+      Offset<SPCActuation> ACTUATIONOffset = default(Offset<SPCActuation>),
+      StringOffset MAKER_ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(22);
+    SPC.AddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_IDOffset);
     SPC.AddACTUATION(builder, ACTUATIONOffset);
     SPC.AddSENSING(builder, SENSINGOffset);
     SPC.AddSOLAR(builder, SOLAROffset);
@@ -147,7 +158,7 @@ public struct SPC : IFlatbufferObject
     return SPC.EndSPC(builder);
   }
 
-  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, spcProductKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddROLE(FlatBufferBuilder builder, spcProductRole ROLE) { builder.AddSbyte(2, (sbyte)ROLE, 0); }
@@ -174,6 +185,7 @@ public struct SPC : IFlatbufferObject
   public static void AddSOLAR(FlatBufferBuilder builder, Offset<SPCSolar> SOLAROffset) { builder.AddOffset(18, SOLAROffset.Value, 0); }
   public static void AddSENSING(FlatBufferBuilder builder, Offset<SPCSensing> SENSINGOffset) { builder.AddOffset(19, SENSINGOffset.Value, 0); }
   public static void AddACTUATION(FlatBufferBuilder builder, Offset<SPCActuation> ACTUATIONOffset) { builder.AddOffset(20, ACTUATIONOffset.Value, 0); }
+  public static void AddMAKER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MAKER_ORGANIZATION_IDOffset) { builder.AddOffset(21, MAKER_ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<SPC> EndSPC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -209,6 +221,7 @@ public struct SPC : IFlatbufferObject
     _o.SOLAR = this.SOLAR.HasValue ? this.SOLAR.Value.UnPack() : null;
     _o.SENSING = this.SENSING.HasValue ? this.SENSING.Value.UnPack() : null;
     _o.ACTUATION = this.ACTUATION.HasValue ? this.ACTUATION.Value.UnPack() : null;
+    _o.MAKER_ORGANIZATION_ID = this.MAKER_ORGANIZATION_ID;
   }
   public static Offset<SPC> Pack(FlatBufferBuilder builder, SPCT _o) {
     if (_o == null) return default(Offset<SPC>);
@@ -236,6 +249,7 @@ public struct SPC : IFlatbufferObject
     var _SOLAR = _o.SOLAR == null ? default(Offset<SPCSolar>) : SPCSolar.Pack(builder, _o.SOLAR);
     var _SENSING = _o.SENSING == null ? default(Offset<SPCSensing>) : SPCSensing.Pack(builder, _o.SENSING);
     var _ACTUATION = _o.ACTUATION == null ? default(Offset<SPCActuation>) : SPCActuation.Pack(builder, _o.ACTUATION);
+    var _MAKER_ORGANIZATION_ID = _o.MAKER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MAKER_ORGANIZATION_ID);
     return CreateSPC(
       builder,
       _ID,
@@ -258,7 +272,8 @@ public struct SPC : IFlatbufferObject
       _RADIO,
       _SOLAR,
       _SENSING,
-      _ACTUATION);
+      _ACTUATION,
+      _MAKER_ORGANIZATION_ID);
   }
 }
 
@@ -285,6 +300,7 @@ public class SPCT
   public SPCSolarT SOLAR { get; set; }
   public SPCSensingT SENSING { get; set; }
   public SPCActuationT ACTUATION { get; set; }
+  public string MAKER_ORGANIZATION_ID { get; set; }
 
   public SPCT() {
     this.ID = null;
@@ -308,6 +324,7 @@ public class SPCT
     this.SOLAR = null;
     this.SENSING = null;
     this.ACTUATION = null;
+    this.MAKER_ORGANIZATION_ID = null;
   }
   public static SPCT DeserializeFromBinary(byte[] fbBuffer) {
     return SPC.GetRootAsSPC(new ByteBuffer(fbBuffer)).UnPack();
@@ -346,6 +363,7 @@ static public class SPCVerify
       && verifier.VerifyTable(tablePos, 40 /*SOLAR*/, SPCSolarVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 42 /*SENSING*/, SPCSensingVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 44 /*ACTUATION*/, SPCActuationVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 46 /*MAKER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

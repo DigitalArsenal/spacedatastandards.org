@@ -251,6 +251,11 @@
           },
           "description": "Sources, the primary first.",
           "x-flatbuffer-type": "[CAREvidence]"
+        },
+        "PROVIDER_ORGANIZATION_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.\nPROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [

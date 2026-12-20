@@ -63,7 +63,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -695,6 +695,10 @@
         "CITATION" : {
                 "$ref" : "#/definitions/SITCitation",
                 "description" : "Where the statement that it plays this part was read"
+              },
+        "ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
               }
       },
       "additionalProperties" : false

@@ -572,8 +572,24 @@ func (rcv *BUS) Notes() []byte {
 }
 
 /// Additional notes
+/// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+/// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+func (rcv *BUS) MANUFACTURER_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *BUS) ManufacturerOrganizationId() []byte {
+	return rcv.MANUFACTURER_ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+/// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
 func BUSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(26)
 }
 func BUSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -724,6 +740,12 @@ func BUSAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func BUSAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	BUSAddNOTES(builder, NOTES)
+}
+func BUSAddMANUFACTURER_ORGANIZATION_ID(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(MANUFACTURER_ORGANIZATION_ID), 0)
+}
+func BUSAddManufacturerOrganizationId(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
 }
 func BUSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

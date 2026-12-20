@@ -188,8 +188,24 @@ func (rcv *SUE) Locator() []byte {
 }
 
 /// Page or section inside the document.
+/// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+/// means unresolved (show SUPPLIER), never filled by a guess.
+func (rcv *SUE) SUPPLIER_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SUE) SupplierOrganizationId() []byte {
+	return rcv.SUPPLIER_ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+/// means unresolved (show SUPPLIER), never filled by a guess.
 func SUEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(10)
 }
 func SUEAddSUPPLIER(builder *flatbuffers.Builder, SUPPLIER flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SUPPLIER), 0)
@@ -250,6 +266,12 @@ func SUEAddLOCATOR(builder *flatbuffers.Builder, LOCATOR flatbuffers.UOffsetT) {
 }
 func SUEAddLocator(builder *flatbuffers.Builder, LOCATOR flatbuffers.UOffsetT) {
 	SUEAddLOCATOR(builder, LOCATOR)
+}
+func SUEAddSUPPLIER_ORGANIZATION_ID(builder *flatbuffers.Builder, SUPPLIER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(SUPPLIER_ORGANIZATION_ID), 0)
+}
+func SUEAddSupplierOrganizationId(builder *flatbuffers.Builder, SUPPLIER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	SUEAddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_ID)
 }
 func SUEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

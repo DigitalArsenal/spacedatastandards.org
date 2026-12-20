@@ -514,8 +514,28 @@ func (rcv *OPP) Notes() []byte {
 	return rcv.NOTES()
 }
 
+/// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+/// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+/// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+/// guess.
+func (rcv *OPP) MANUFACTURER_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OPP) ManufacturerOrganizationId() []byte {
+	return rcv.MANUFACTURER_ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+/// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+/// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+/// guess.
 func OPPStart(builder *flatbuffers.Builder) {
-	builder.StartObject(23)
+	builder.StartObject(24)
 }
 func OPPAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -672,6 +692,12 @@ func OPPAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func OPPAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	OPPAddNOTES(builder, NOTES)
+}
+func OPPAddMANUFACTURER_ORGANIZATION_ID(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(MANUFACTURER_ORGANIZATION_ID), 0)
+}
+func OPPAddManufacturerOrganizationId(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
 }
 func OPPEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

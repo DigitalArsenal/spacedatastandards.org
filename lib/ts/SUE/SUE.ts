@@ -117,8 +117,19 @@ LOCATOR(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+ * means unresolved (show SUPPLIER), never filled by a guess.
+ */
+SUPPLIER_ORGANIZATION_ID():string|null
+SUPPLIER_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SUPPLIER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSUE(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(10);
 }
 
 static addSupplier(builder:flatbuffers.Builder, SUPPLIEROffset:flatbuffers.Offset) {
@@ -169,6 +180,10 @@ static addLocator(builder:flatbuffers.Builder, LOCATOROffset:flatbuffers.Offset)
   builder.addFieldOffset(8, LOCATOROffset, 0);
 }
 
+static addSupplierOrganizationId(builder:flatbuffers.Builder, SUPPLIER_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, SUPPLIER_ORGANIZATION_IDOffset, 0);
+}
+
 static endSUE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // SUPPLIER
@@ -186,7 +201,7 @@ static finishSizePrefixedSUEBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SUE', true);
 }
 
-static createSUE(builder:flatbuffers.Builder, SUPPLIEROffset:flatbuffers.Offset, COUNTRYOffset:flatbuffers.Offset, CATEGORYOffset:flatbuffers.Offset, OFFERINGOffset:flatbuffers.Offset, STATUSOffset:flatbuffers.Offset, URLOffset:flatbuffers.Offset, RETRIEVED_UTCOffset:flatbuffers.Offset, PRODUCT_IDSOffset:flatbuffers.Offset, LOCATOROffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSUE(builder:flatbuffers.Builder, SUPPLIEROffset:flatbuffers.Offset, COUNTRYOffset:flatbuffers.Offset, CATEGORYOffset:flatbuffers.Offset, OFFERINGOffset:flatbuffers.Offset, STATUSOffset:flatbuffers.Offset, URLOffset:flatbuffers.Offset, RETRIEVED_UTCOffset:flatbuffers.Offset, PRODUCT_IDSOffset:flatbuffers.Offset, LOCATOROffset:flatbuffers.Offset, SUPPLIER_ORGANIZATION_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   SUE.startSUE(builder);
   SUE.addSupplier(builder, SUPPLIEROffset);
   SUE.addCountry(builder, COUNTRYOffset);
@@ -197,6 +212,7 @@ static createSUE(builder:flatbuffers.Builder, SUPPLIEROffset:flatbuffers.Offset,
   SUE.addRetrievedUtc(builder, RETRIEVED_UTCOffset);
   SUE.addProductIds(builder, PRODUCT_IDSOffset);
   SUE.addLocator(builder, LOCATOROffset);
+  SUE.addSupplierOrganizationId(builder, SUPPLIER_ORGANIZATION_IDOffset);
   return SUE.endSUE(builder);
 }
 
@@ -210,7 +226,8 @@ unpack(): SUET {
     this.URL(),
     this.RETRIEVED_UTC(),
     this.bb!.createScalarList<string>(this.PRODUCT_IDS.bind(this), this.productIdsLength()),
-    this.LOCATOR()
+    this.LOCATOR(),
+    this.SUPPLIER_ORGANIZATION_ID()
   );
 }
 
@@ -225,6 +242,7 @@ unpackTo(_o: SUET): void {
   _o.RETRIEVED_UTC = this.RETRIEVED_UTC();
   _o.PRODUCT_IDS = this.bb!.createScalarList<string>(this.PRODUCT_IDS.bind(this), this.productIdsLength());
   _o.LOCATOR = this.LOCATOR();
+  _o.SUPPLIER_ORGANIZATION_ID = this.SUPPLIER_ORGANIZATION_ID();
 }
 }
 
@@ -238,7 +256,8 @@ constructor(
   public URL: string|Uint8Array|null = null,
   public RETRIEVED_UTC: string|Uint8Array|null = null,
   public PRODUCT_IDS: (string)[] = [],
-  public LOCATOR: string|Uint8Array|null = null
+  public LOCATOR: string|Uint8Array|null = null,
+  public SUPPLIER_ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -252,6 +271,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RETRIEVED_UTC = (this.RETRIEVED_UTC !== null ? builder.createString(this.RETRIEVED_UTC!) : 0);
   const PRODUCT_IDS = SUE.createProductIdsVector(builder, builder.createObjectOffsetList(this.PRODUCT_IDS));
   const LOCATOR = (this.LOCATOR !== null ? builder.createString(this.LOCATOR!) : 0);
+  const SUPPLIER_ORGANIZATION_ID = (this.SUPPLIER_ORGANIZATION_ID !== null ? builder.createString(this.SUPPLIER_ORGANIZATION_ID!) : 0);
 
   return SUE.createSUE(builder,
     SUPPLIER,
@@ -262,7 +282,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     URL,
     RETRIEVED_UTC,
     PRODUCT_IDS,
-    LOCATOR
+    LOCATOR,
+    SUPPLIER_ORGANIZATION_ID
   );
 }
 }

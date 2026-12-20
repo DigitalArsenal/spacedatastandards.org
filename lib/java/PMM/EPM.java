@@ -176,6 +176,72 @@ public final class EPM extends com.google.flatbuffers.Table {
   public String PHOTO() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer PHOTOAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
   public ByteBuffer PHOTOInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+   * lowercase ASCII letters, digits and hyphens. The publisher that first
+   * issues the organization's record assigns it, keeps it unique among the
+   * organization records it publishes, and never reuses it. It is never a
+   * public key and never derived from a name: it stays the same when the
+   * signing key rotates and when the organization claims a placeholder
+   * record and republishes it under its own keys. $SIT parties and product
+   * records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+   */
+  public String ORGANIZATION_ID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * The organization's official website, an absolute https URL
+   */
+  public String WEBSITE() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer WEBSITEAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer WEBSITEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * The organization's records in external registers
+   */
+  public EPMExternalIdentifier EXTERNAL_IDENTIFIERS(int j) { return EXTERNAL_IDENTIFIERS(new EPMExternalIdentifier(), j); }
+  public EPMExternalIdentifier EXTERNAL_IDENTIFIERS(EPMExternalIdentifier obj, int j) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int EXTERNAL_IDENTIFIERSLength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public EPMExternalIdentifier.Vector externalIdentifiersVector() { return externalIdentifiersVector(new EPMExternalIdentifier.Vector()); }
+  public EPMExternalIdentifier.Vector externalIdentifiersVector(EPMExternalIdentifier.Vector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What the organization does, each role once (UNSPECIFIED never listed)
+   */
+  public byte ORGANIZATION_ROLES(int j) { int o = __offset(54); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int ORGANIZATION_ROLESLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector organizationRolesVector() { return organizationRolesVector(new ByteVector()); }
+  public ByteVector organizationRolesVector(ByteVector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer ORGANIZATION_ROLESAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer ORGANIZATION_ROLESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * ORGANIZATION_ID of the organization that owns or controls this one.
+   * Absent for a top-level organization or when not known. Subsidiaries are
+   * not stored here: they are the records whose PARENT_ORGANIZATION_ID
+   * equals this record's ORGANIZATION_ID
+   */
+  public String PARENT_ORGANIZATION_ID() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer PARENT_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  /**
+   * Where the organization stands
+   */
+  public byte ORGANIZATION_STATUS() { int o = __offset(58); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+   * from a third-party source
+   */
+  public EPMLogoProvenance LOGO_PROVENANCE() { return LOGO_PROVENANCE(new EPMLogoProvenance()); }
+  public EPMLogoProvenance LOGO_PROVENANCE(EPMLogoProvenance obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Further ways to reach the entity (sales, press, support, security, per
+   * region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+   * and factories with their own location are $SIT records whose
+   * PARTIES[].ORGANIZATION_ID names this record, not contact points
+   */
+  public EPMContactPoint CONTACT_POINTS(int j) { return CONTACT_POINTS(new EPMContactPoint(), j); }
+  public EPMContactPoint CONTACT_POINTS(EPMContactPoint obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CONTACT_POINTSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public EPMContactPoint.Vector contactPointsVector() { return contactPointsVector(new EPMContactPoint.Vector()); }
+  public EPMContactPoint.Vector contactPointsVector(EPMContactPoint.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createEPM(FlatBufferBuilder builder,
       int DNOffset,
@@ -199,9 +265,24 @@ public final class EPM extends com.google.flatbuffers.Table {
       byte ENTITY_TYPE,
       int SIGNATURE_ALGORITHMOffset,
       int DOMAIN_PROOFSOffset,
-      int PHOTOOffset) {
-    builder.startTable(22);
+      int PHOTOOffset,
+      int ORGANIZATION_IDOffset,
+      int WEBSITEOffset,
+      int EXTERNAL_IDENTIFIERSOffset,
+      int ORGANIZATION_ROLESOffset,
+      int PARENT_ORGANIZATION_IDOffset,
+      byte ORGANIZATION_STATUS,
+      int LOGO_PROVENANCEOffset,
+      int CONTACT_POINTSOffset) {
+    builder.startTable(30);
     EPM.addSignatureTimestamp(builder, SIGNATURE_TIMESTAMP);
+    EPM.addContactPoints(builder, CONTACT_POINTSOffset);
+    EPM.addLogoProvenance(builder, LOGO_PROVENANCEOffset);
+    EPM.addParentOrganizationId(builder, PARENT_ORGANIZATION_IDOffset);
+    EPM.addOrganizationRoles(builder, ORGANIZATION_ROLESOffset);
+    EPM.addExternalIdentifiers(builder, EXTERNAL_IDENTIFIERSOffset);
+    EPM.addWebsite(builder, WEBSITEOffset);
+    EPM.addOrganizationId(builder, ORGANIZATION_IDOffset);
     EPM.addPhoto(builder, PHOTOOffset);
     EPM.addDomainProofs(builder, DOMAIN_PROOFSOffset);
     EPM.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
@@ -222,11 +303,12 @@ public final class EPM extends com.google.flatbuffers.Table {
     EPM.addFamilyName(builder, FAMILY_NAMEOffset);
     EPM.addLegalName(builder, LEGAL_NAMEOffset);
     EPM.addDn(builder, DNOffset);
+    EPM.addOrganizationStatus(builder, ORGANIZATION_STATUS);
     EPM.addEntityType(builder, ENTITY_TYPE);
     return EPM.endEPM(builder);
   }
 
-  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addDn(FlatBufferBuilder builder, int DNOffset) { builder.addOffset(0, DNOffset, 0); }
   public static void addLegalName(FlatBufferBuilder builder, int LEGAL_NAMEOffset) { builder.addOffset(1, LEGAL_NAMEOffset, 0); }
   public static void addFamilyName(FlatBufferBuilder builder, int FAMILY_NAMEOffset) { builder.addOffset(2, FAMILY_NAMEOffset, 0); }
@@ -259,6 +341,21 @@ public final class EPM extends com.google.flatbuffers.Table {
   public static int createDomainProofsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startDomainProofsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addPhoto(FlatBufferBuilder builder, int PHOTOOffset) { builder.addOffset(21, PHOTOOffset, 0); }
+  public static void addOrganizationId(FlatBufferBuilder builder, int ORGANIZATION_IDOffset) { builder.addOffset(22, ORGANIZATION_IDOffset, 0); }
+  public static void addWebsite(FlatBufferBuilder builder, int WEBSITEOffset) { builder.addOffset(23, WEBSITEOffset, 0); }
+  public static void addExternalIdentifiers(FlatBufferBuilder builder, int EXTERNAL_IDENTIFIERSOffset) { builder.addOffset(24, EXTERNAL_IDENTIFIERSOffset, 0); }
+  public static int createExternalIdentifiersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startExternalIdentifiersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addOrganizationRoles(FlatBufferBuilder builder, int ORGANIZATION_ROLESOffset) { builder.addOffset(25, ORGANIZATION_ROLESOffset, 0); }
+  public static int createOrganizationRolesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createOrganizationRolesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startOrganizationRolesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addParentOrganizationId(FlatBufferBuilder builder, int PARENT_ORGANIZATION_IDOffset) { builder.addOffset(26, PARENT_ORGANIZATION_IDOffset, 0); }
+  public static void addOrganizationStatus(FlatBufferBuilder builder, byte ORGANIZATION_STATUS) { builder.addByte(27, ORGANIZATION_STATUS, 0); }
+  public static void addLogoProvenance(FlatBufferBuilder builder, int LOGO_PROVENANCEOffset) { builder.addOffset(28, LOGO_PROVENANCEOffset, 0); }
+  public static void addContactPoints(FlatBufferBuilder builder, int CONTACT_POINTSOffset) { builder.addOffset(29, CONTACT_POINTSOffset, 0); }
+  public static int createContactPointsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startContactPointsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endEPM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

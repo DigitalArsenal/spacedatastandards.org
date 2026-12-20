@@ -101,13 +101,14 @@ impl ::flatbuffers::SimpleToVerifyInSlice for KeyType {}
 pub const ENUM_MIN_ENTITY_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ENTITY_TYPE: i8 = 1;
+pub const ENUM_MAX_ENTITY_TYPE: i8 = 2;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ENTITY_TYPE: [EntityType; 2] = [
+pub const ENUM_VALUES_ENTITY_TYPE: [EntityType; 3] = [
     EntityType::User,
     EntityType::Node,
+    EntityType::Organization,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -118,12 +119,16 @@ pub struct EntityType(pub i8);
 impl EntityType {
     pub const User: Self = Self(0);
     pub const Node: Self = Self(1);
+    /// A company, agency, university or other organization. Its record carries
+    /// ORGANIZATION_ID; the organization fields below apply to it only
+    pub const Organization: Self = Self(2);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 1;
+    pub const ENUM_MAX: i8 = 2;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::User,
         Self::Node,
+        Self::Organization,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -131,6 +136,7 @@ impl EntityType {
         match self {
             Self::User => Some("User"),
             Self::Node => Some("Node"),
+            Self::Organization => Some("Organization"),
             _ => None,
         }
     }
@@ -191,6 +197,397 @@ impl<'a> ::flatbuffers::Verifiable for EntityType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for EntityType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_ORGANIZATION_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_ORGANIZATION_ROLE: i8 = 12;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_ORGANIZATION_ROLE: [epmOrganizationRole; 13] = [
+    epmOrganizationRole::UNSPECIFIED,
+    epmOrganizationRole::OPERATOR,
+    epmOrganizationRole::LAUNCH_PROVIDER,
+    epmOrganizationRole::SATELLITE_MANUFACTURER,
+    epmOrganizationRole::LAUNCH_VEHICLE_MANUFACTURER,
+    epmOrganizationRole::COMPONENT_SUPPLIER,
+    epmOrganizationRole::GROUND_SEGMENT,
+    epmOrganizationRole::SSA_PROVIDER,
+    epmOrganizationRole::DEFENSE_PRIME,
+    epmOrganizationRole::DRONE_UAS,
+    epmOrganizationRole::COUNTER_UAS,
+    epmOrganizationRole::SOFTWARE_AUTONOMY,
+    epmOrganizationRole::AGENCY,
+];
+
+/// What an organization does, as its sources state it. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmOrganizationRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmOrganizationRole {
+    /// Not stated; never written into ORGANIZATION_ROLES
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Operates spacecraft or a constellation
+    pub const OPERATOR: Self = Self(1);
+    /// Sells launch services
+    pub const LAUNCH_PROVIDER: Self = Self(2);
+    /// Builds spacecraft or spacecraft buses
+    pub const SATELLITE_MANUFACTURER: Self = Self(3);
+    /// Builds launch vehicles, their stages or their engines
+    pub const LAUNCH_VEHICLE_MANUFACTURER: Self = Self(4);
+    /// Supplies spacecraft components, subsystems or instruments
+    pub const COMPONENT_SUPPLIER: Self = Self(5);
+    /// Builds or runs ground stations, ground networks or mission operations
+    pub const GROUND_SEGMENT: Self = Self(6);
+    /// Provides space situational awareness data or services
+    pub const SSA_PROVIDER: Self = Self(7);
+    /// Prime contractor for defense systems
+    pub const DEFENSE_PRIME: Self = Self(8);
+    /// Builds or operates uncrewed aircraft systems
+    pub const DRONE_UAS: Self = Self(9);
+    /// Builds systems that detect or defeat uncrewed aircraft
+    pub const COUNTER_UAS: Self = Self(10);
+    /// Builds autonomy, flight or mission software
+    pub const SOFTWARE_AUTONOMY: Self = Self(11);
+    /// A government agency
+    pub const AGENCY: Self = Self(12);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 12;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::OPERATOR,
+        Self::LAUNCH_PROVIDER,
+        Self::SATELLITE_MANUFACTURER,
+        Self::LAUNCH_VEHICLE_MANUFACTURER,
+        Self::COMPONENT_SUPPLIER,
+        Self::GROUND_SEGMENT,
+        Self::SSA_PROVIDER,
+        Self::DEFENSE_PRIME,
+        Self::DRONE_UAS,
+        Self::COUNTER_UAS,
+        Self::SOFTWARE_AUTONOMY,
+        Self::AGENCY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::OPERATOR => Some("OPERATOR"),
+            Self::LAUNCH_PROVIDER => Some("LAUNCH_PROVIDER"),
+            Self::SATELLITE_MANUFACTURER => Some("SATELLITE_MANUFACTURER"),
+            Self::LAUNCH_VEHICLE_MANUFACTURER => Some("LAUNCH_VEHICLE_MANUFACTURER"),
+            Self::COMPONENT_SUPPLIER => Some("COMPONENT_SUPPLIER"),
+            Self::GROUND_SEGMENT => Some("GROUND_SEGMENT"),
+            Self::SSA_PROVIDER => Some("SSA_PROVIDER"),
+            Self::DEFENSE_PRIME => Some("DEFENSE_PRIME"),
+            Self::DRONE_UAS => Some("DRONE_UAS"),
+            Self::COUNTER_UAS => Some("COUNTER_UAS"),
+            Self::SOFTWARE_AUTONOMY => Some("SOFTWARE_AUTONOMY"),
+            Self::AGENCY => Some("AGENCY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmOrganizationRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmOrganizationRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmOrganizationRole {
+    type Output = epmOrganizationRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmOrganizationRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmOrganizationRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmOrganizationRole {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_ORGANIZATION_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_ORGANIZATION_STATUS: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_ORGANIZATION_STATUS: [epmOrganizationStatus; 4] = [
+    epmOrganizationStatus::UNSPECIFIED,
+    epmOrganizationStatus::ACTIVE,
+    epmOrganizationStatus::ACQUIRED,
+    epmOrganizationStatus::DEFUNCT,
+];
+
+/// Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmOrganizationStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmOrganizationStatus {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Operating under its own name
+    pub const ACTIVE: Self = Self(1);
+    /// Bought by another organization; PARENT_ORGANIZATION_ID names the buyer
+    /// when its record is known
+    pub const ACQUIRED: Self = Self(2);
+    /// Ceased operating
+    pub const DEFUNCT: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ACTIVE,
+        Self::ACQUIRED,
+        Self::DEFUNCT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ACTIVE => Some("ACTIVE"),
+            Self::ACQUIRED => Some("ACQUIRED"),
+            Self::DEFUNCT => Some("DEFUNCT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmOrganizationStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmOrganizationStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmOrganizationStatus {
+    type Output = epmOrganizationStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmOrganizationStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmOrganizationStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmOrganizationStatus {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_CONTACT_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_CONTACT_KIND: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_CONTACT_KIND: [epmContactKind; 8] = [
+    epmContactKind::UNSPECIFIED,
+    epmContactKind::GENERAL,
+    epmContactKind::SALES,
+    epmContactKind::SUPPORT,
+    epmContactKind::PRESS,
+    epmContactKind::SECURITY,
+    epmContactKind::PROCUREMENT,
+    epmContactKind::CAREERS,
+];
+
+/// What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmContactKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmContactKind {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// General enquiries
+    pub const GENERAL: Self = Self(1);
+    /// Sales and business development
+    pub const SALES: Self = Self(2);
+    /// Customer or technical support
+    pub const SUPPORT: Self = Self(3);
+    /// Press and media relations
+    pub const PRESS: Self = Self(4);
+    /// Security and vulnerability reports
+    pub const SECURITY: Self = Self(5);
+    /// Procurement and supplier enquiries
+    pub const PROCUREMENT: Self = Self(6);
+    /// Recruiting
+    pub const CAREERS: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GENERAL,
+        Self::SALES,
+        Self::SUPPORT,
+        Self::PRESS,
+        Self::SECURITY,
+        Self::PROCUREMENT,
+        Self::CAREERS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GENERAL => Some("GENERAL"),
+            Self::SALES => Some("SALES"),
+            Self::SUPPORT => Some("SUPPORT"),
+            Self::PRESS => Some("PRESS"),
+            Self::SECURITY => Some("SECURITY"),
+            Self::PROCUREMENT => Some("PROCUREMENT"),
+            Self::CAREERS => Some("CAREERS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmContactKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmContactKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmContactKind {
+    type Output = epmContactKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmContactKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmContactKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmContactKind {}
 
 pub enum CryptoKeyOffset {}
 
@@ -1650,6 +2047,851 @@ impl DomainProofT {
     }
 }
 
+pub enum EPMExternalIdentifierOffset {}
+
+/// An organization's record in an external register.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EPMExternalIdentifier<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EPMExternalIdentifier<'a> {
+    type Inner = EPMExternalIdentifier<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EPMExternalIdentifier<'a> {
+    pub const VT_REGISTRY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_RECORD_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_URL: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EPMExternalIdentifier { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EPMExternalIdentifierArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EPMExternalIdentifier<'bldr>> {
+        let mut builder = EPMExternalIdentifierBuilder::new(_fbb);
+        if let Some(x) = args.URL { builder.add_URL(x); }
+        if let Some(x) = args.RECORD_ID { builder.add_RECORD_ID(x); }
+        if let Some(x) = args.REGISTRY { builder.add_REGISTRY(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EPMExternalIdentifierT {
+        let REGISTRY = self.REGISTRY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let URL = self.URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EPMExternalIdentifierT {
+            REGISTRY,
+            RECORD_ID,
+            URL,
+        }
+    }
+
+    /// Publisher-stable, lowercase identifier of the register (wikidata,
+    /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+    #[inline]
+    pub fn REGISTRY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMExternalIdentifier::VT_REGISTRY, None)}
+    }
+
+    /// The register's identifier of the organization, verbatim
+    #[inline]
+    pub fn RECORD_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMExternalIdentifier::VT_RECORD_ID, None)}
+    }
+
+    /// Where the register's record can be read
+    #[inline]
+    pub fn URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMExternalIdentifier::VT_URL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EPMExternalIdentifier<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REGISTRY", Self::VT_REGISTRY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_ID", Self::VT_RECORD_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("URL", Self::VT_URL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EPMExternalIdentifierArgs<'a> {
+    pub REGISTRY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECORD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EPMExternalIdentifierArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EPMExternalIdentifierArgs {
+            REGISTRY: None,
+            RECORD_ID: None,
+            URL: None,
+        }
+    }
+}
+
+pub struct EPMExternalIdentifierBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMExternalIdentifierBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_REGISTRY(&mut self, REGISTRY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMExternalIdentifier::VT_REGISTRY, REGISTRY);
+    }
+
+    #[inline]
+    pub fn add_RECORD_ID(&mut self, RECORD_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMExternalIdentifier::VT_RECORD_ID, RECORD_ID);
+    }
+
+    #[inline]
+    pub fn add_URL(&mut self, URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMExternalIdentifier::VT_URL, URL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMExternalIdentifierBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EPMExternalIdentifierBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EPMExternalIdentifier<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EPMExternalIdentifier<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EPMExternalIdentifier");
+        ds.field("REGISTRY", &self.REGISTRY());
+        ds.field("RECORD_ID", &self.RECORD_ID());
+        ds.field("URL", &self.URL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EPMExternalIdentifierT {
+    pub REGISTRY: Option<alloc::string::String>,
+    pub RECORD_ID: Option<alloc::string::String>,
+    pub URL: Option<alloc::string::String>,
+}
+
+impl Default for EPMExternalIdentifierT {
+    fn default() -> Self {
+        Self {
+            REGISTRY: None,
+            RECORD_ID: None,
+            URL: None,
+        }
+    }
+}
+
+impl EPMExternalIdentifierT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EPMExternalIdentifier<'b>> {
+        let REGISTRY = self.REGISTRY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let URL = self.URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EPMExternalIdentifier::create(_fbb, &EPMExternalIdentifierArgs{
+            REGISTRY,
+            RECORD_ID,
+            URL,
+        })
+    }
+}
+
+pub enum EPMLogoProvenanceOffset {}
+
+/// Where a logo was obtained and on what terms.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EPMLogoProvenance<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EPMLogoProvenance<'a> {
+    type Inner = EPMLogoProvenance<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EPMLogoProvenance<'a> {
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_SHA256: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LICENSE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TRADEMARK_NOTE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ATTRIBUTION: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EPMLogoProvenance { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EPMLogoProvenanceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EPMLogoProvenance<'bldr>> {
+        let mut builder = EPMLogoProvenanceBuilder::new(_fbb);
+        if let Some(x) = args.ATTRIBUTION { builder.add_ATTRIBUTION(x); }
+        if let Some(x) = args.TRADEMARK_NOTE { builder.add_TRADEMARK_NOTE(x); }
+        if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
+        if let Some(x) = args.SOURCE_SHA256 { builder.add_SOURCE_SHA256(x); }
+        if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EPMLogoProvenanceT {
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_SHA256 = self.SOURCE_SHA256().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE = self.LICENSE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TRADEMARK_NOTE = self.TRADEMARK_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EPMLogoProvenanceT {
+            SOURCE_URL,
+            RETRIEVED_AT,
+            SOURCE_SHA256,
+            LICENSE,
+            TRADEMARK_NOTE,
+            ATTRIBUTION,
+        }
+    }
+
+    /// The exact URL the logo bytes were retrieved from
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_SOURCE_URL, None)}
+    }
+
+    /// RFC 3339 UTC timestamp when the bytes were retrieved
+    #[inline]
+    pub fn RETRIEVED_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_RETRIEVED_AT, None)}
+    }
+
+    /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+    /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+    #[inline]
+    pub fn SOURCE_SHA256(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_SOURCE_SHA256, None)}
+    }
+
+    /// Terms under which the source permits redistribution of the logo,
+    /// verbatim. Empty means unknown terms, never public domain
+    #[inline]
+    pub fn LICENSE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_LICENSE, None)}
+    }
+
+    /// Trademark status or notice the source states for the logo, verbatim
+    #[inline]
+    pub fn TRADEMARK_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_TRADEMARK_NOTE, None)}
+    }
+
+    /// Attribution the source requires be displayed with the logo
+    #[inline]
+    pub fn ATTRIBUTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMLogoProvenance::VT_ATTRIBUTION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EPMLogoProvenance<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_SHA256", Self::VT_SOURCE_SHA256, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE", Self::VT_LICENSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRADEMARK_NOTE", Self::VT_TRADEMARK_NOTE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTRIBUTION", Self::VT_ATTRIBUTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EPMLogoProvenanceArgs<'a> {
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_SHA256: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRADEMARK_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTRIBUTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EPMLogoProvenanceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EPMLogoProvenanceArgs {
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+            SOURCE_SHA256: None,
+            LICENSE: None,
+            TRADEMARK_NOTE: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+pub struct EPMLogoProvenanceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMLogoProvenanceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVED_AT(&mut self, RETRIEVED_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_RETRIEVED_AT, RETRIEVED_AT);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_SHA256(&mut self, SOURCE_SHA256: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_SOURCE_SHA256, SOURCE_SHA256);
+    }
+
+    #[inline]
+    pub fn add_LICENSE(&mut self, LICENSE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_LICENSE, LICENSE);
+    }
+
+    #[inline]
+    pub fn add_TRADEMARK_NOTE(&mut self, TRADEMARK_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_TRADEMARK_NOTE, TRADEMARK_NOTE);
+    }
+
+    #[inline]
+    pub fn add_ATTRIBUTION(&mut self, ATTRIBUTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMLogoProvenance::VT_ATTRIBUTION, ATTRIBUTION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMLogoProvenanceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EPMLogoProvenanceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EPMLogoProvenance<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EPMLogoProvenance<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EPMLogoProvenance");
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.field("SOURCE_SHA256", &self.SOURCE_SHA256());
+        ds.field("LICENSE", &self.LICENSE());
+        ds.field("TRADEMARK_NOTE", &self.TRADEMARK_NOTE());
+        ds.field("ATTRIBUTION", &self.ATTRIBUTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EPMLogoProvenanceT {
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub RETRIEVED_AT: Option<alloc::string::String>,
+    pub SOURCE_SHA256: Option<alloc::string::String>,
+    pub LICENSE: Option<alloc::string::String>,
+    pub TRADEMARK_NOTE: Option<alloc::string::String>,
+    pub ATTRIBUTION: Option<alloc::string::String>,
+}
+
+impl Default for EPMLogoProvenanceT {
+    fn default() -> Self {
+        Self {
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+            SOURCE_SHA256: None,
+            LICENSE: None,
+            TRADEMARK_NOTE: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+impl EPMLogoProvenanceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EPMLogoProvenance<'b>> {
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_SHA256 = self.SOURCE_SHA256.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE = self.LICENSE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TRADEMARK_NOTE = self.TRADEMARK_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EPMLogoProvenance::create(_fbb, &EPMLogoProvenanceArgs{
+            SOURCE_URL,
+            RETRIEVED_AT,
+            SOURCE_SHA256,
+            LICENSE,
+            TRADEMARK_NOTE,
+            ATTRIBUTION,
+        })
+    }
+}
+
+pub enum EPMContactPointOffset {}
+
+/// One way to reach an entity: a desk, department or regional office.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EPMContactPoint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EPMContactPoint<'a> {
+    type Inner = EPMContactPoint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EPMContactPoint<'a> {
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EMAIL: ::flatbuffers::VOffsetT = 8;
+    pub const VT_TELEPHONE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_URL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LANGUAGE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ADDRESS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EPMContactPoint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EPMContactPointArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EPMContactPoint<'bldr>> {
+        let mut builder = EPMContactPointBuilder::new(_fbb);
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        if let Some(x) = args.ADDRESS { builder.add_ADDRESS(x); }
+        if let Some(x) = args.LANGUAGE { builder.add_LANGUAGE(x); }
+        if let Some(x) = args.URL { builder.add_URL(x); }
+        if let Some(x) = args.TELEPHONE { builder.add_TELEPHONE(x); }
+        if let Some(x) = args.EMAIL { builder.add_EMAIL(x); }
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EPMContactPointT {
+        let KIND = self.KIND();
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EMAIL = self.EMAIL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TELEPHONE = self.TELEPHONE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let URL = self.URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LANGUAGE = self.LANGUAGE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ADDRESS = self.ADDRESS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EPMContactPointT {
+            KIND,
+            LABEL,
+            EMAIL,
+            TELEPHONE,
+            URL,
+            LANGUAGE,
+            ADDRESS,
+            SOURCE_URL,
+        }
+    }
+
+    /// What the contact point is for
+    #[inline]
+    pub fn KIND(&self) -> epmContactKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<epmContactKind>(EPMContactPoint::VT_KIND, Some(epmContactKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The source's own wording for the contact point ("Media relations")
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_LABEL, None)}
+    }
+
+    /// Email address
+    #[inline]
+    pub fn EMAIL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_EMAIL, None)}
+    }
+
+    /// Telephone number, as the source gives it
+    #[inline]
+    pub fn TELEPHONE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_TELEPHONE, None)}
+    }
+
+    /// Contact page or form
+    #[inline]
+    pub fn URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_URL, None)}
+    }
+
+    /// Language the contact point answers in, BCP 47
+    #[inline]
+    pub fn LANGUAGE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_LANGUAGE, None)}
+    }
+
+    /// Postal address of the contact point
+    #[inline]
+    pub fn ADDRESS(&self) -> Option<Address<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<Address>>(EPMContactPoint::VT_ADDRESS, None)}
+    }
+
+    /// Where the contact point was read
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMContactPoint::VT_SOURCE_URL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EPMContactPoint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<epmContactKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EMAIL", Self::VT_EMAIL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TELEPHONE", Self::VT_TELEPHONE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("URL", Self::VT_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LANGUAGE", Self::VT_LANGUAGE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<Address>>("ADDRESS", Self::VT_ADDRESS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EPMContactPointArgs<'a> {
+    pub KIND: epmContactKind,
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EMAIL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TELEPHONE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LANGUAGE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ADDRESS: Option<::flatbuffers::WIPOffset<Address<'a>>>,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EPMContactPointArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EPMContactPointArgs {
+            KIND: epmContactKind::UNSPECIFIED,
+            LABEL: None,
+            EMAIL: None,
+            TELEPHONE: None,
+            URL: None,
+            LANGUAGE: None,
+            ADDRESS: None,
+            SOURCE_URL: None,
+        }
+    }
+}
+
+pub struct EPMContactPointBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMContactPointBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: epmContactKind) {
+        self.fbb_.push_slot::<epmContactKind>(EPMContactPoint::VT_KIND, KIND, epmContactKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_EMAIL(&mut self, EMAIL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_EMAIL, EMAIL);
+    }
+
+    #[inline]
+    pub fn add_TELEPHONE(&mut self, TELEPHONE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_TELEPHONE, TELEPHONE);
+    }
+
+    #[inline]
+    pub fn add_URL(&mut self, URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_URL, URL);
+    }
+
+    #[inline]
+    pub fn add_LANGUAGE(&mut self, LANGUAGE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_LANGUAGE, LANGUAGE);
+    }
+
+    #[inline]
+    pub fn add_ADDRESS(&mut self, ADDRESS: ::flatbuffers::WIPOffset<Address<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<Address>>(EPMContactPoint::VT_ADDRESS, ADDRESS);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMContactPoint::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMContactPointBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EPMContactPointBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EPMContactPoint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EPMContactPoint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EPMContactPoint");
+        ds.field("KIND", &self.KIND());
+        ds.field("LABEL", &self.LABEL());
+        ds.field("EMAIL", &self.EMAIL());
+        ds.field("TELEPHONE", &self.TELEPHONE());
+        ds.field("URL", &self.URL());
+        ds.field("LANGUAGE", &self.LANGUAGE());
+        ds.field("ADDRESS", &self.ADDRESS());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EPMContactPointT {
+    pub KIND: epmContactKind,
+    pub LABEL: Option<alloc::string::String>,
+    pub EMAIL: Option<alloc::string::String>,
+    pub TELEPHONE: Option<alloc::string::String>,
+    pub URL: Option<alloc::string::String>,
+    pub LANGUAGE: Option<alloc::string::String>,
+    pub ADDRESS: Option<alloc::boxed::Box<AddressT>>,
+    pub SOURCE_URL: Option<alloc::string::String>,
+}
+
+impl Default for EPMContactPointT {
+    fn default() -> Self {
+        Self {
+            KIND: epmContactKind::UNSPECIFIED,
+            LABEL: None,
+            EMAIL: None,
+            TELEPHONE: None,
+            URL: None,
+            LANGUAGE: None,
+            ADDRESS: None,
+            SOURCE_URL: None,
+        }
+    }
+}
+
+impl EPMContactPointT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EPMContactPoint<'b>> {
+        let KIND = self.KIND;
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EMAIL = self.EMAIL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TELEPHONE = self.TELEPHONE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let URL = self.URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LANGUAGE = self.LANGUAGE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ADDRESS = self.ADDRESS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EPMContactPoint::create(_fbb, &EPMContactPointArgs{
+            KIND,
+            LABEL,
+            EMAIL,
+            TELEPHONE,
+            URL,
+            LANGUAGE,
+            ADDRESS,
+            SOURCE_URL,
+        })
+    }
+}
+
 pub enum EPMOffset {}
 
 /// Entity Profile Message
@@ -1690,6 +2932,14 @@ impl<'a> EPM<'a> {
     pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 42;
     pub const VT_DOMAIN_PROOFS: ::flatbuffers::VOffsetT = 44;
     pub const VT_PHOTO: ::flatbuffers::VOffsetT = 46;
+    pub const VT_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_WEBSITE: ::flatbuffers::VOffsetT = 50;
+    pub const VT_EXTERNAL_IDENTIFIERS: ::flatbuffers::VOffsetT = 52;
+    pub const VT_ORGANIZATION_ROLES: ::flatbuffers::VOffsetT = 54;
+    pub const VT_PARENT_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 56;
+    pub const VT_ORGANIZATION_STATUS: ::flatbuffers::VOffsetT = 58;
+    pub const VT_LOGO_PROVENANCE: ::flatbuffers::VOffsetT = 60;
+    pub const VT_CONTACT_POINTS: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1703,6 +2953,13 @@ impl<'a> EPM<'a> {
     ) -> ::flatbuffers::WIPOffset<EPM<'bldr>> {
         let mut builder = EPMBuilder::new(_fbb);
         builder.add_SIGNATURE_TIMESTAMP(args.SIGNATURE_TIMESTAMP);
+        if let Some(x) = args.CONTACT_POINTS { builder.add_CONTACT_POINTS(x); }
+        if let Some(x) = args.LOGO_PROVENANCE { builder.add_LOGO_PROVENANCE(x); }
+        if let Some(x) = args.PARENT_ORGANIZATION_ID { builder.add_PARENT_ORGANIZATION_ID(x); }
+        if let Some(x) = args.ORGANIZATION_ROLES { builder.add_ORGANIZATION_ROLES(x); }
+        if let Some(x) = args.EXTERNAL_IDENTIFIERS { builder.add_EXTERNAL_IDENTIFIERS(x); }
+        if let Some(x) = args.WEBSITE { builder.add_WEBSITE(x); }
+        if let Some(x) = args.ORGANIZATION_ID { builder.add_ORGANIZATION_ID(x); }
         if let Some(x) = args.PHOTO { builder.add_PHOTO(x); }
         if let Some(x) = args.DOMAIN_PROOFS { builder.add_DOMAIN_PROOFS(x); }
         if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
@@ -1723,6 +2980,7 @@ impl<'a> EPM<'a> {
         if let Some(x) = args.FAMILY_NAME { builder.add_FAMILY_NAME(x); }
         if let Some(x) = args.LEGAL_NAME { builder.add_LEGAL_NAME(x); }
         if let Some(x) = args.DN { builder.add_DN(x); }
+        builder.add_ORGANIZATION_STATUS(args.ORGANIZATION_STATUS);
         builder.add_ENTITY_TYPE(args.ENTITY_TYPE);
         builder.finish()
     }
@@ -1790,6 +3048,28 @@ impl<'a> EPM<'a> {
         let PHOTO = self.PHOTO().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ORGANIZATION_ID = self.ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WEBSITE = self.WEBSITE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EXTERNAL_IDENTIFIERS = self.EXTERNAL_IDENTIFIERS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let ORGANIZATION_ROLES = self.ORGANIZATION_ROLES().map(|x| {
+            x.into_iter().collect()
+        });
+        let PARENT_ORGANIZATION_ID = self.PARENT_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ORGANIZATION_STATUS = self.ORGANIZATION_STATUS();
+        let LOGO_PROVENANCE = self.LOGO_PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let CONTACT_POINTS = self.CONTACT_POINTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         EPMT {
             DN,
             LEGAL_NAME,
@@ -1813,6 +3093,14 @@ impl<'a> EPM<'a> {
             SIGNATURE_ALGORITHM,
             DOMAIN_PROOFS,
             PHOTO,
+            ORGANIZATION_ID,
+            WEBSITE,
+            EXTERNAL_IDENTIFIERS,
+            ORGANIZATION_ROLES,
+            PARENT_ORGANIZATION_ID,
+            ORGANIZATION_STATUS,
+            LOGO_PROVENANCE,
+            CONTACT_POINTS,
         }
     }
 
@@ -2026,6 +3314,92 @@ impl<'a> EPM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_PHOTO, None)}
     }
+
+    /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+    /// lowercase ASCII letters, digits and hyphens. The publisher that first
+    /// issues the organization's record assigns it, keeps it unique among the
+    /// organization records it publishes, and never reuses it. It is never a
+    /// public key and never derived from a name: it stays the same when the
+    /// signing key rotates and when the organization claims a placeholder
+    /// record and republishes it under its own keys. $SIT parties and product
+    /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+    #[inline]
+    pub fn ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_ORGANIZATION_ID, None)}
+    }
+
+    /// The organization's official website, an absolute https URL
+    #[inline]
+    pub fn WEBSITE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_WEBSITE, None)}
+    }
+
+    /// The organization's records in external registers
+    #[inline]
+    pub fn EXTERNAL_IDENTIFIERS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMExternalIdentifier<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMExternalIdentifier>>>>(EPM::VT_EXTERNAL_IDENTIFIERS, None)}
+    }
+
+    /// What the organization does, each role once (UNSPECIFIED never listed)
+    #[inline]
+    pub fn ORGANIZATION_ROLES(&self) -> Option<::flatbuffers::Vector<'a, epmOrganizationRole>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, epmOrganizationRole>>>(EPM::VT_ORGANIZATION_ROLES, None)}
+    }
+
+    /// ORGANIZATION_ID of the organization that owns or controls this one.
+    /// Absent for a top-level organization or when not known. Subsidiaries are
+    /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+    /// equals this record's ORGANIZATION_ID
+    #[inline]
+    pub fn PARENT_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_PARENT_ORGANIZATION_ID, None)}
+    }
+
+    /// Where the organization stands
+    #[inline]
+    pub fn ORGANIZATION_STATUS(&self) -> epmOrganizationStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<epmOrganizationStatus>(EPM::VT_ORGANIZATION_STATUS, Some(epmOrganizationStatus::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+    /// from a third-party source
+    #[inline]
+    pub fn LOGO_PROVENANCE(&self) -> Option<EPMLogoProvenance<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EPMLogoProvenance>>(EPM::VT_LOGO_PROVENANCE, None)}
+    }
+
+    /// Further ways to reach the entity (sales, press, support, security, per
+    /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+    /// and factories with their own location are $SIT records whose
+    /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+    #[inline]
+    pub fn CONTACT_POINTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMContactPoint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMContactPoint>>>>(EPM::VT_CONTACT_POINTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EPM<'_> {
@@ -2056,6 +3430,14 @@ impl ::flatbuffers::Verifiable for EPM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DomainProof>>>>("DOMAIN_PROOFS", Self::VT_DOMAIN_PROOFS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PHOTO", Self::VT_PHOTO, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORGANIZATION_ID", Self::VT_ORGANIZATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WEBSITE", Self::VT_WEBSITE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EPMExternalIdentifier>>>>("EXTERNAL_IDENTIFIERS", Self::VT_EXTERNAL_IDENTIFIERS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, epmOrganizationRole>>>("ORGANIZATION_ROLES", Self::VT_ORGANIZATION_ROLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_ORGANIZATION_ID", Self::VT_PARENT_ORGANIZATION_ID, false)?
+            .visit_field::<epmOrganizationStatus>("ORGANIZATION_STATUS", Self::VT_ORGANIZATION_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EPMLogoProvenance>>("LOGO_PROVENANCE", Self::VT_LOGO_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EPMContactPoint>>>>("CONTACT_POINTS", Self::VT_CONTACT_POINTS, false)?
             .finish();
         Ok(())
     }
@@ -2084,6 +3466,14 @@ pub struct EPMArgs<'a> {
     pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DOMAIN_PROOFS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DomainProof<'a>>>>>,
     pub PHOTO: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WEBSITE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXTERNAL_IDENTIFIERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMExternalIdentifier<'a>>>>>,
+    pub ORGANIZATION_ROLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, epmOrganizationRole>>>,
+    pub PARENT_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORGANIZATION_STATUS: epmOrganizationStatus,
+    pub LOGO_PROVENANCE: Option<::flatbuffers::WIPOffset<EPMLogoProvenance<'a>>>,
+    pub CONTACT_POINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMContactPoint<'a>>>>>,
 }
 
 impl<'a> Default for EPMArgs<'a> {
@@ -2112,6 +3502,14 @@ impl<'a> Default for EPMArgs<'a> {
             SIGNATURE_ALGORITHM: None,
             DOMAIN_PROOFS: None,
             PHOTO: None,
+            ORGANIZATION_ID: None,
+            WEBSITE: None,
+            EXTERNAL_IDENTIFIERS: None,
+            ORGANIZATION_ROLES: None,
+            PARENT_ORGANIZATION_ID: None,
+            ORGANIZATION_STATUS: epmOrganizationStatus::UNSPECIFIED,
+            LOGO_PROVENANCE: None,
+            CONTACT_POINTS: None,
         }
     }
 }
@@ -2233,6 +3631,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ORGANIZATION_ID(&mut self, ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_ORGANIZATION_ID, ORGANIZATION_ID);
+    }
+
+    #[inline]
+    pub fn add_WEBSITE(&mut self, WEBSITE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_WEBSITE, WEBSITE);
+    }
+
+    #[inline]
+    pub fn add_EXTERNAL_IDENTIFIERS(&mut self, EXTERNAL_IDENTIFIERS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EPMExternalIdentifier<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_EXTERNAL_IDENTIFIERS, EXTERNAL_IDENTIFIERS);
+    }
+
+    #[inline]
+    pub fn add_ORGANIZATION_ROLES(&mut self, ORGANIZATION_ROLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , epmOrganizationRole>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_ORGANIZATION_ROLES, ORGANIZATION_ROLES);
+    }
+
+    #[inline]
+    pub fn add_PARENT_ORGANIZATION_ID(&mut self, PARENT_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_PARENT_ORGANIZATION_ID, PARENT_ORGANIZATION_ID);
+    }
+
+    #[inline]
+    pub fn add_ORGANIZATION_STATUS(&mut self, ORGANIZATION_STATUS: epmOrganizationStatus) {
+        self.fbb_.push_slot::<epmOrganizationStatus>(EPM::VT_ORGANIZATION_STATUS, ORGANIZATION_STATUS, epmOrganizationStatus::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_LOGO_PROVENANCE(&mut self, LOGO_PROVENANCE: ::flatbuffers::WIPOffset<EPMLogoProvenance<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EPMLogoProvenance>>(EPM::VT_LOGO_PROVENANCE, LOGO_PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_CONTACT_POINTS(&mut self, CONTACT_POINTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EPMContactPoint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_CONTACT_POINTS, CONTACT_POINTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EPMBuilder {
@@ -2273,6 +3711,14 @@ impl ::core::fmt::Debug for EPM<'_> {
         ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
         ds.field("DOMAIN_PROOFS", &self.DOMAIN_PROOFS());
         ds.field("PHOTO", &self.PHOTO());
+        ds.field("ORGANIZATION_ID", &self.ORGANIZATION_ID());
+        ds.field("WEBSITE", &self.WEBSITE());
+        ds.field("EXTERNAL_IDENTIFIERS", &self.EXTERNAL_IDENTIFIERS());
+        ds.field("ORGANIZATION_ROLES", &self.ORGANIZATION_ROLES());
+        ds.field("PARENT_ORGANIZATION_ID", &self.PARENT_ORGANIZATION_ID());
+        ds.field("ORGANIZATION_STATUS", &self.ORGANIZATION_STATUS());
+        ds.field("LOGO_PROVENANCE", &self.LOGO_PROVENANCE());
+        ds.field("CONTACT_POINTS", &self.CONTACT_POINTS());
         ds.finish()
     }
 }
@@ -2302,6 +3748,14 @@ pub struct EPMT {
     pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
     pub DOMAIN_PROOFS: Option<alloc::vec::Vec<DomainProofT>>,
     pub PHOTO: Option<alloc::string::String>,
+    pub ORGANIZATION_ID: Option<alloc::string::String>,
+    pub WEBSITE: Option<alloc::string::String>,
+    pub EXTERNAL_IDENTIFIERS: Option<alloc::vec::Vec<EPMExternalIdentifierT>>,
+    pub ORGANIZATION_ROLES: Option<alloc::vec::Vec<epmOrganizationRole>>,
+    pub PARENT_ORGANIZATION_ID: Option<alloc::string::String>,
+    pub ORGANIZATION_STATUS: epmOrganizationStatus,
+    pub LOGO_PROVENANCE: Option<alloc::boxed::Box<EPMLogoProvenanceT>>,
+    pub CONTACT_POINTS: Option<alloc::vec::Vec<EPMContactPointT>>,
 }
 
 impl Default for EPMT {
@@ -2329,6 +3783,14 @@ impl Default for EPMT {
             SIGNATURE_ALGORITHM: None,
             DOMAIN_PROOFS: None,
             PHOTO: None,
+            ORGANIZATION_ID: None,
+            WEBSITE: None,
+            EXTERNAL_IDENTIFIERS: None,
+            ORGANIZATION_ROLES: None,
+            PARENT_ORGANIZATION_ID: None,
+            ORGANIZATION_STATUS: epmOrganizationStatus::UNSPECIFIED,
+            LOGO_PROVENANCE: None,
+            CONTACT_POINTS: None,
         }
     }
 }
@@ -2400,6 +3862,28 @@ impl EPMT {
         let PHOTO = self.PHOTO.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ORGANIZATION_ID = self.ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WEBSITE = self.WEBSITE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EXTERNAL_IDENTIFIERS = self.EXTERNAL_IDENTIFIERS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let ORGANIZATION_ROLES = self.ORGANIZATION_ROLES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let PARENT_ORGANIZATION_ID = self.PARENT_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ORGANIZATION_STATUS = self.ORGANIZATION_STATUS;
+        let LOGO_PROVENANCE = self.LOGO_PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let CONTACT_POINTS = self.CONTACT_POINTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         EPM::create(_fbb, &EPMArgs{
             DN,
             LEGAL_NAME,
@@ -2423,6 +3907,14 @@ impl EPMT {
             SIGNATURE_ALGORITHM,
             DOMAIN_PROOFS,
             PHOTO,
+            ORGANIZATION_ID,
+            WEBSITE,
+            EXTERNAL_IDENTIFIERS,
+            ORGANIZATION_ROLES,
+            PARENT_ORGANIZATION_ID,
+            ORGANIZATION_STATUS,
+            LOGO_PROVENANCE,
+            CONTACT_POINTS,
         })
     }
 }

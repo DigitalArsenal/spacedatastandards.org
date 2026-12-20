@@ -69,8 +69,21 @@ CITATION(obj?:SITCitation):SITCitation|null {
   return offset ? (obj || new SITCitation()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+ * source's wording. Absent means unresolved, never filled by a guess. An
+ * organization's facilities and offices are the sites whose PARTIES name
+ * its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+ */
+ORGANIZATION_ID():string|null
+ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSITParty(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(5);
 }
 
 static addRole(builder:flatbuffers.Builder, ROLE:sitPartyRole) {
@@ -101,6 +114,10 @@ static addCitation(builder:flatbuffers.Builder, CITATIONOffset:flatbuffers.Offse
   builder.addFieldOffset(3, CITATIONOffset, 0);
 }
 
+static addOrganizationId(builder:flatbuffers.Builder, ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(4, ORGANIZATION_IDOffset, 0);
+}
+
 static endSITParty(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -112,7 +129,8 @@ unpack(): SITPartyT {
     this.ROLE(),
     this.NAME(),
     this.bb!.createObjList<SITReference, SITReferenceT>(this.EXTERNAL_REFERENCES.bind(this), this.externalReferencesLength()),
-    (this.CITATION() !== null ? this.CITATION()!.unpack() : null)
+    (this.CITATION() !== null ? this.CITATION()!.unpack() : null),
+    this.ORGANIZATION_ID()
   );
 }
 
@@ -122,6 +140,7 @@ unpackTo(_o: SITPartyT): void {
   _o.NAME = this.NAME();
   _o.EXTERNAL_REFERENCES = this.bb!.createObjList<SITReference, SITReferenceT>(this.EXTERNAL_REFERENCES.bind(this), this.externalReferencesLength());
   _o.CITATION = (this.CITATION() !== null ? this.CITATION()!.unpack() : null);
+  _o.ORGANIZATION_ID = this.ORGANIZATION_ID();
 }
 }
 
@@ -130,7 +149,8 @@ constructor(
   public ROLE: sitPartyRole = sitPartyRole.UNSPECIFIED,
   public NAME: string|Uint8Array|null = null,
   public EXTERNAL_REFERENCES: (SITReferenceT)[] = [],
-  public CITATION: SITCitationT|null = null
+  public CITATION: SITCitationT|null = null,
+  public ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -138,12 +158,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NAME = (this.NAME !== null ? builder.createString(this.NAME!) : 0);
   const EXTERNAL_REFERENCES = SITParty.createExternalReferencesVector(builder, builder.createObjectOffsetList(this.EXTERNAL_REFERENCES));
   const CITATION = (this.CITATION !== null ? this.CITATION!.pack(builder) : 0);
+  const ORGANIZATION_ID = (this.ORGANIZATION_ID !== null ? builder.createString(this.ORGANIZATION_ID!) : 0);
 
   SITParty.startSITParty(builder);
   SITParty.addRole(builder, this.ROLE);
   SITParty.addName(builder, NAME);
   SITParty.addExternalReferences(builder, EXTERNAL_REFERENCES);
   SITParty.addCitation(builder, CITATION);
+  SITParty.addOrganizationId(builder, ORGANIZATION_ID);
 
   return SITParty.endSITParty(builder);
 }

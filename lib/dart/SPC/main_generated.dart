@@ -2363,10 +2363,14 @@ class SPC {
   SPCSolar? get SOLAR => SPCSolar.reader.vTableGetNullable(_bc, _bcOffset, 40);
   SPCSensing? get SENSING => SPCSensing.reader.vTableGetNullable(_bc, _bcOffset, 42);
   SPCActuation? get ACTUATION => SPCActuation.reader.vTableGetNullable(_bc, _bcOffset, 44);
+  ///  $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+  ///  unresolved (show MAKER), never filled by a guess.
+  String? get MAKER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get makerOrganizationId => MAKER_ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}}';
+    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}, makerOrganizationId: ${makerOrganizationId}}';
   }
 }
 
@@ -2384,7 +2388,7 @@ class SPCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addIdOffset(int? offset) {
@@ -2471,6 +2475,10 @@ class SPCBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addMakerOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2499,6 +2507,7 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
   final SPCSolarObjectBuilder? _SOLAR;
   final SPCSensingObjectBuilder? _SENSING;
   final SPCActuationObjectBuilder? _ACTUATION;
+  final String? _MAKER_ORGANIZATION_ID;
 
   SPCObjectBuilder({
     String? ID,
@@ -2523,6 +2532,8 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     SPCSolarObjectBuilder? SOLAR,
     SPCSensingObjectBuilder? SENSING,
     SPCActuationObjectBuilder? ACTUATION,
+    String? MAKER_ORGANIZATION_ID,
+    String? makerOrganizationId,
   })
       : _ID = ID,
         _KIND = KIND,
@@ -2544,7 +2555,8 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
         _RADIO = RADIO,
         _SOLAR = SOLAR,
         _SENSING = SENSING,
-        _ACTUATION = ACTUATION;
+        _ACTUATION = ACTUATION,
+        _MAKER_ORGANIZATION_ID = makerOrganizationId ?? MAKER_ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2578,7 +2590,9 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     final int? SOLAROffset = _SOLAR?.getOrCreateOffset(fbBuilder);
     final int? SENSINGOffset = _SENSING?.getOrCreateOffset(fbBuilder);
     final int? ACTUATIONOffset = _ACTUATION?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(21);
+    final int? MAKER_ORGANIZATION_IDOffset = _MAKER_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_MAKER_ORGANIZATION_ID!);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addInt8(2, _ROLE?.value);
@@ -2600,6 +2614,7 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, SOLAROffset);
     fbBuilder.addOffset(19, SENSINGOffset);
     fbBuilder.addOffset(20, ACTUATIONOffset);
+    fbBuilder.addOffset(21, MAKER_ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

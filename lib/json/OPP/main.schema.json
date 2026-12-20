@@ -461,6 +461,10 @@
               },
         "NOTES" : {
                 "type" : "string"
+              },
+        "MANUFACTURER_ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
               }
       },
       "required" : ["ID"],

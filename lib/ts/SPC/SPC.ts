@@ -183,8 +183,19 @@ ACTUATION(obj?:SPCActuation):SPCActuation|null {
   return offset ? (obj || new SPCActuation()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+ * unresolved (show MAKER), never filled by a guess.
+ */
+MAKER_ORGANIZATION_ID():string|null
+MAKER_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MAKER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSPC(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -283,6 +294,10 @@ static addActuation(builder:flatbuffers.Builder, ACTUATIONOffset:flatbuffers.Off
   builder.addFieldOffset(20, ACTUATIONOffset, 0);
 }
 
+static addMakerOrganizationId(builder:flatbuffers.Builder, MAKER_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, MAKER_ORGANIZATION_IDOffset, 0);
+}
+
 static endSPC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -320,7 +335,8 @@ unpack(): SPCT {
     (this.RADIO() !== null ? this.RADIO()!.unpack() : null),
     (this.SOLAR() !== null ? this.SOLAR()!.unpack() : null),
     (this.SENSING() !== null ? this.SENSING()!.unpack() : null),
-    (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null)
+    (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null),
+    this.MAKER_ORGANIZATION_ID()
   );
 }
 
@@ -347,6 +363,7 @@ unpackTo(_o: SPCT): void {
   _o.SOLAR = (this.SOLAR() !== null ? this.SOLAR()!.unpack() : null);
   _o.SENSING = (this.SENSING() !== null ? this.SENSING()!.unpack() : null);
   _o.ACTUATION = (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null);
+  _o.MAKER_ORGANIZATION_ID = this.MAKER_ORGANIZATION_ID();
 }
 }
 
@@ -372,7 +389,8 @@ constructor(
   public RADIO: SPCRadioT|null = null,
   public SOLAR: SPCSolarT|null = null,
   public SENSING: SPCSensingT|null = null,
-  public ACTUATION: SPCActuationT|null = null
+  public ACTUATION: SPCActuationT|null = null,
+  public MAKER_ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -396,6 +414,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOLAR = (this.SOLAR !== null ? this.SOLAR!.pack(builder) : 0);
   const SENSING = (this.SENSING !== null ? this.SENSING!.pack(builder) : 0);
   const ACTUATION = (this.ACTUATION !== null ? this.ACTUATION!.pack(builder) : 0);
+  const MAKER_ORGANIZATION_ID = (this.MAKER_ORGANIZATION_ID !== null ? builder.createString(this.MAKER_ORGANIZATION_ID!) : 0);
 
   SPC.startSPC(builder);
   SPC.addId(builder, ID);
@@ -419,6 +438,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SPC.addSolar(builder, SOLAR);
   SPC.addSensing(builder, SENSING);
   SPC.addActuation(builder, ACTUATION);
+  SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_ID);
 
   return SPC.endSPC(builder);
 }

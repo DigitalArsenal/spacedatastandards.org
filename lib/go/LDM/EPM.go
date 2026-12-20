@@ -492,8 +492,225 @@ func (rcv *EPM) Photo() []byte {
 /// fetches the record, so a producer keeps the image small (a few tens of
 /// kilobytes at most). Signed like every other content field: it
 /// participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
+/// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+/// lowercase ASCII letters, digits and hyphens. The publisher that first
+/// issues the organization's record assigns it, keeps it unique among the
+/// organization records it publishes, and never reuses it. It is never a
+/// public key and never derived from a name: it stays the same when the
+/// signing key rotates and when the organization claims a placeholder
+/// record and republishes it under its own keys. $SIT parties and product
+/// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+func (rcv *EPM) ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) OrganizationId() []byte {
+	return rcv.ORGANIZATION_ID()
+}
+
+/// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+/// lowercase ASCII letters, digits and hyphens. The publisher that first
+/// issues the organization's record assigns it, keeps it unique among the
+/// organization records it publishes, and never reuses it. It is never a
+/// public key and never derived from a name: it stays the same when the
+/// signing key rotates and when the organization claims a placeholder
+/// record and republishes it under its own keys. $SIT parties and product
+/// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+/// The organization's official website, an absolute https URL
+func (rcv *EPM) WEBSITE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) Website() []byte {
+	return rcv.WEBSITE()
+}
+
+/// The organization's official website, an absolute https URL
+/// The organization's records in external registers
+func (rcv *EPM) EXTERNAL_IDENTIFIERS(obj *EPMExternalIdentifier, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EPMExternalIdentifier)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EPM) ExternalIdentifiers(obj *EPMExternalIdentifier, j int) bool {
+	return rcv.EXTERNAL_IDENTIFIERS(obj, j)
+}
+
+func (rcv *EPM) EXTERNAL_IDENTIFIERSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EPM) ExternalIdentifiersLength() int {
+	return rcv.EXTERNAL_IDENTIFIERSLength()
+}
+
+/// The organization's records in external registers
+/// What the organization does, each role once (UNSPECIFIED never listed)
+func (rcv *EPM) ORGANIZATION_ROLES(j int) epmOrganizationRole {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return epmOrganizationRole(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *EPM) OrganizationRoles(j int) epmOrganizationRole {
+	return rcv.ORGANIZATION_ROLES(j)
+}
+
+func (rcv *EPM) ORGANIZATION_ROLESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EPM) OrganizationRolesLength() int {
+	return rcv.ORGANIZATION_ROLESLength()
+}
+
+/// What the organization does, each role once (UNSPECIFIED never listed)
+func (rcv *EPM) MutateORGANIZATION_ROLES(j int, n epmOrganizationRole) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *EPM) MutateOrganizationRoles(j int, n epmOrganizationRole) bool {
+	return rcv.MutateORGANIZATION_ROLES(j, n)
+}
+
+/// ORGANIZATION_ID of the organization that owns or controls this one.
+/// Absent for a top-level organization or when not known. Subsidiaries are
+/// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+/// equals this record's ORGANIZATION_ID
+func (rcv *EPM) PARENT_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) ParentOrganizationId() []byte {
+	return rcv.PARENT_ORGANIZATION_ID()
+}
+
+/// ORGANIZATION_ID of the organization that owns or controls this one.
+/// Absent for a top-level organization or when not known. Subsidiaries are
+/// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+/// equals this record's ORGANIZATION_ID
+/// Where the organization stands
+func (rcv *EPM) ORGANIZATION_STATUS() epmOrganizationStatus {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return epmOrganizationStatus(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *EPM) OrganizationStatus() epmOrganizationStatus {
+	return rcv.ORGANIZATION_STATUS()
+}
+
+/// Where the organization stands
+func (rcv *EPM) MutateORGANIZATION_STATUS(n epmOrganizationStatus) bool {
+	return rcv._tab.MutateInt8Slot(58, int8(n))
+}
+
+func (rcv *EPM) MutateOrganizationStatus(n epmOrganizationStatus) bool {
+	return rcv.MutateORGANIZATION_STATUS(n)
+}
+
+/// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+/// from a third-party source
+func (rcv *EPM) LOGO_PROVENANCE(obj *EPMLogoProvenance) *EPMLogoProvenance {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EPMLogoProvenance)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EPM) LogoProvenance(obj *EPMLogoProvenance) *EPMLogoProvenance {
+	return rcv.LOGO_PROVENANCE(obj)
+}
+
+/// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+/// from a third-party source
+/// Further ways to reach the entity (sales, press, support, security, per
+/// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+/// and factories with their own location are $SIT records whose
+/// PARTIES[].ORGANIZATION_ID names this record, not contact points
+func (rcv *EPM) CONTACT_POINTS(obj *EPMContactPoint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EPMContactPoint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EPM) ContactPoints(obj *EPMContactPoint, j int) bool {
+	return rcv.CONTACT_POINTS(obj, j)
+}
+
+func (rcv *EPM) CONTACT_POINTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EPM) ContactPointsLength() int {
+	return rcv.CONTACT_POINTSLength()
+}
+
+/// Further ways to reach the entity (sales, press, support, security, per
+/// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+/// and factories with their own location are $SIT records whose
+/// PARTIES[].ORGANIZATION_ID names this record, not contact points
 func EPMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(30)
 }
 func EPMAddDN(builder *flatbuffers.Builder, DN flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DN), 0)
@@ -656,6 +873,72 @@ func EPMAddPHOTO(builder *flatbuffers.Builder, PHOTO flatbuffers.UOffsetT) {
 }
 func EPMAddPhoto(builder *flatbuffers.Builder, PHOTO flatbuffers.UOffsetT) {
 	EPMAddPHOTO(builder, PHOTO)
+}
+func EPMAddORGANIZATION_ID(builder *flatbuffers.Builder, ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(ORGANIZATION_ID), 0)
+}
+func EPMAddOrganizationId(builder *flatbuffers.Builder, ORGANIZATION_ID flatbuffers.UOffsetT) {
+	EPMAddORGANIZATION_ID(builder, ORGANIZATION_ID)
+}
+func EPMAddWEBSITE(builder *flatbuffers.Builder, WEBSITE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(WEBSITE), 0)
+}
+func EPMAddWebsite(builder *flatbuffers.Builder, WEBSITE flatbuffers.UOffsetT) {
+	EPMAddWEBSITE(builder, WEBSITE)
+}
+func EPMAddEXTERNAL_IDENTIFIERS(builder *flatbuffers.Builder, EXTERNAL_IDENTIFIERS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(EXTERNAL_IDENTIFIERS), 0)
+}
+func EPMAddExternalIdentifiers(builder *flatbuffers.Builder, EXTERNAL_IDENTIFIERS flatbuffers.UOffsetT) {
+	EPMAddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERS)
+}
+func EPMStartEXTERNAL_IDENTIFIERSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EPMStartExternalIdentifiersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EPMStartEXTERNAL_IDENTIFIERSVector(builder, numElems)
+}
+func EPMAddORGANIZATION_ROLES(builder *flatbuffers.Builder, ORGANIZATION_ROLES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(ORGANIZATION_ROLES), 0)
+}
+func EPMAddOrganizationRoles(builder *flatbuffers.Builder, ORGANIZATION_ROLES flatbuffers.UOffsetT) {
+	EPMAddORGANIZATION_ROLES(builder, ORGANIZATION_ROLES)
+}
+func EPMStartORGANIZATION_ROLESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func EPMStartOrganizationRolesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EPMStartORGANIZATION_ROLESVector(builder, numElems)
+}
+func EPMAddPARENT_ORGANIZATION_ID(builder *flatbuffers.Builder, PARENT_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(PARENT_ORGANIZATION_ID), 0)
+}
+func EPMAddParentOrganizationId(builder *flatbuffers.Builder, PARENT_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	EPMAddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_ID)
+}
+func EPMAddORGANIZATION_STATUS(builder *flatbuffers.Builder, ORGANIZATION_STATUS epmOrganizationStatus) {
+	builder.PrependInt8Slot(27, int8(ORGANIZATION_STATUS), 0)
+}
+func EPMAddOrganizationStatus(builder *flatbuffers.Builder, ORGANIZATION_STATUS epmOrganizationStatus) {
+	EPMAddORGANIZATION_STATUS(builder, ORGANIZATION_STATUS)
+}
+func EPMAddLOGO_PROVENANCE(builder *flatbuffers.Builder, LOGO_PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(LOGO_PROVENANCE), 0)
+}
+func EPMAddLogoProvenance(builder *flatbuffers.Builder, LOGO_PROVENANCE flatbuffers.UOffsetT) {
+	EPMAddLOGO_PROVENANCE(builder, LOGO_PROVENANCE)
+}
+func EPMAddCONTACT_POINTS(builder *flatbuffers.Builder, CONTACT_POINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(CONTACT_POINTS), 0)
+}
+func EPMAddContactPoints(builder *flatbuffers.Builder, CONTACT_POINTS flatbuffers.UOffsetT) {
+	EPMAddCONTACT_POINTS(builder, CONTACT_POINTS)
+}
+func EPMStartCONTACT_POINTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EPMStartContactPointsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EPMStartCONTACT_POINTSVector(builder, numElems)
 }
 func EPMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

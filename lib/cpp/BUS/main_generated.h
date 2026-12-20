@@ -137,7 +137,8 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DOWNLINK_RATE = 46,
     VT_PAYLOAD_SLOTS = 48,
     VT_HERITAGE_COUNT = 50,
-    VT_NOTES = 52
+    VT_NOTES = 52,
+    VT_MANUFACTURER_ORGANIZATION_ID = 54
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -239,6 +240,11 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+  /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+  const ::flatbuffers::String *MANUFACTURER_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -271,6 +277,8 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint32_t>(verifier, VT_HERITAGE_COUNT, 4) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_MANUFACTURER_ORGANIZATION_ID) &&
+           verifier.VerifyString(MANUFACTURER_ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -354,6 +362,9 @@ struct BUSBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(BUS::VT_NOTES, NOTES);
   }
+  void add_MANUFACTURER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID) {
+    fbb_.AddOffset(BUS::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
+  }
   explicit BUSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -391,7 +402,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
     double DOWNLINK_RATE = 0.0,
     uint32_t PAYLOAD_SLOTS = 0,
     uint32_t HERITAGE_COUNT = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0) {
   BUSBuilder builder_(_fbb);
   builder_.add_DOWNLINK_RATE(DOWNLINK_RATE);
   builder_.add_DATA_STORAGE(DATA_STORAGE);
@@ -410,6 +422,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_PAYLOAD_MASS(PAYLOAD_MASS);
   builder_.add_WET_MASS(WET_MASS);
   builder_.add_DRY_MASS(DRY_MASS);
+  builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
   builder_.add_NOTES(NOTES);
   builder_.add_HERITAGE_COUNT(HERITAGE_COUNT);
   builder_.add_PAYLOAD_SLOTS(PAYLOAD_SLOTS);
@@ -447,11 +460,13 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
     double DOWNLINK_RATE = 0.0,
     uint32_t PAYLOAD_SLOTS = 0,
     uint32_t HERITAGE_COUNT = 0,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    const char *MANUFACTURER_ORGANIZATION_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANUFACTURER__ = MANUFACTURER ? _fbb.CreateString(MANUFACTURER) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto MANUFACTURER_ORGANIZATION_ID__ = MANUFACTURER_ORGANIZATION_ID ? _fbb.CreateString(MANUFACTURER_ORGANIZATION_ID) : 0;
   return CreateBUS(
       _fbb,
       ID__,
@@ -478,7 +493,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
       DOWNLINK_RATE,
       PAYLOAD_SLOTS,
       HERITAGE_COUNT,
-      NOTES__);
+      NOTES__,
+      MANUFACTURER_ORGANIZATION_ID__);
 }
 
 inline const BUS *GetBUS(const void *buf) {

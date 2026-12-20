@@ -147,6 +147,21 @@ class SUE : Table() {
         }
     val locatorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun locatorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+     * means unresolved (show SUPPLIER), never filled by a guess.
+     */
+    val supplierOrganizationId : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val supplierOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun supplierOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSUE(_bb: ByteBuffer): SUE = getRootAsSUE(_bb, SUE())
@@ -155,8 +170,9 @@ class SUE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SUEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SUE")
-        fun createSUE(builder: FlatBufferBuilder, supplierOffset: Int, countryOffset: Int, categoryOffset: Int, offeringOffset: Int, statusOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, productIdsOffset: Int, locatorOffset: Int) : Int {
-            builder.startTable(9)
+        fun createSUE(builder: FlatBufferBuilder, supplierOffset: Int, countryOffset: Int, categoryOffset: Int, offeringOffset: Int, statusOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, productIdsOffset: Int, locatorOffset: Int, supplierOrganizationIdOffset: Int) : Int {
+            builder.startTable(10)
+            addSUPPLIERORGANIZATIONID(builder, supplierOrganizationIdOffset)
             addLOCATOR(builder, locatorOffset)
             addPRODUCTIDS(builder, productIdsOffset)
             addRETRIEVEDUTC(builder, retrievedUtcOffset)
@@ -168,7 +184,7 @@ class SUE : Table() {
             addSUPPLIER(builder, supplierOffset)
             return endSUE(builder)
         }
-        fun startSUE(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startSUE(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addSUPPLIER(builder: FlatBufferBuilder, supplier: Int) = builder.addOffset(0, supplier, 0)
         fun addCOUNTRY(builder: FlatBufferBuilder, country: Int) = builder.addOffset(1, country, 0)
         fun addCATEGORY(builder: FlatBufferBuilder, category: Int) = builder.addOffset(2, category, 0)
@@ -186,6 +202,7 @@ class SUE : Table() {
         }
         fun startProductIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addLOCATOR(builder: FlatBufferBuilder, locator: Int) = builder.addOffset(8, locator, 0)
+        fun addSUPPLIERORGANIZATIONID(builder: FlatBufferBuilder, supplierOrganizationId: Int) = builder.addOffset(9, supplierOrganizationId, 0)
         fun endSUE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

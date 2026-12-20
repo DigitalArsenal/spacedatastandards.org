@@ -1,5 +1,5 @@
-// Hash: 58ed3d029f554f157afa7d43a80e9e5c5a54728a280a55930221f1b1331db5f8
-// Version: 0.0.3
+// Hash: d821834f7d9d591421b1ca2c434093e4ca4300171fc84c694cfd1976b5a4a5c3
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -74,6 +74,9 @@ table BUS {
   HERITAGE_COUNT:uint;
   /// Additional notes
   NOTES:string;
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+  /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+  MANUFACTURER_ORGANIZATION_ID:string;
 }
 
 root_type BUS;

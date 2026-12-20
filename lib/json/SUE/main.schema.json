@@ -37,6 +37,10 @@
         "LOCATOR" : {
                 "type" : "string",
                 "description" : "Page or section inside the document."
+              },
+        "SUPPLIER_ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent\nmeans unresolved (show SUPPLIER), never filled by a guess."
               }
       },
       "required" : ["SUPPLIER", "OFFERING", "URL", "RETRIEVED_UTC"],

@@ -237,10 +237,14 @@ class CAR {
   String? get publishedUtc => PUBLISHED_UTC;
   ///  Sources, the primary first.
   List<CAREvidence>? get EVIDENCE => const fb.ListReader<CAREvidence>(CAREvidence.reader).vTableGetNullable(_bc, _bcOffset, 64);
+  ///  $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+  ///  PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+  String? get PROVIDER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get providerOrganizationId => PROVIDER_ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'CAR{ID: ${ID}, KIND: ${KIND}, CATEGORY: ${CATEGORY}, PROVIDER: ${PROVIDER}, OPERATOR: ${OPERATOR}, COUNTRY: ${COUNTRY}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, STATUS: ${STATUS}, APPLICATION: ${APPLICATION}, MEASUREMENT: ${MEASUREMENT}, DIMENSIONS: ${DIMENSIONS}, dimensionBasis: ${dimensionBasis}, lengthM: ${lengthM}, wingspanM: ${wingspanM}, heightM: ${heightM}, diameterM: ${diameterM}, diameterMinM: ${diameterMinM}, diameterMaxM: ${diameterMaxM}, MASS: ${MASS}, PAYLOAD: ${PAYLOAD}, payloadLimitKg: ${payloadLimitKg}, payloadReferenceKg: ${payloadReferenceKg}, payloadBasis: ${payloadBasis}, CREW: ${CREW}, ELECTRICAL: ${ELECTRICAL}, ENVIRONMENT: ${ENVIRONMENT}, MOUNTING: ${MOUNTING}, CONDITIONS: ${CONDITIONS}, publishedUtc: ${publishedUtc}, EVIDENCE: ${EVIDENCE}}';
+    return 'CAR{ID: ${ID}, KIND: ${KIND}, CATEGORY: ${CATEGORY}, PROVIDER: ${PROVIDER}, OPERATOR: ${OPERATOR}, COUNTRY: ${COUNTRY}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, STATUS: ${STATUS}, APPLICATION: ${APPLICATION}, MEASUREMENT: ${MEASUREMENT}, DIMENSIONS: ${DIMENSIONS}, dimensionBasis: ${dimensionBasis}, lengthM: ${lengthM}, wingspanM: ${wingspanM}, heightM: ${heightM}, diameterM: ${diameterM}, diameterMinM: ${diameterMinM}, diameterMaxM: ${diameterMaxM}, MASS: ${MASS}, PAYLOAD: ${PAYLOAD}, payloadLimitKg: ${payloadLimitKg}, payloadReferenceKg: ${payloadReferenceKg}, payloadBasis: ${payloadBasis}, CREW: ${CREW}, ELECTRICAL: ${ELECTRICAL}, ENVIRONMENT: ${ENVIRONMENT}, MOUNTING: ${MOUNTING}, CONDITIONS: ${CONDITIONS}, publishedUtc: ${publishedUtc}, EVIDENCE: ${EVIDENCE}, providerOrganizationId: ${providerOrganizationId}}';
   }
 }
 
@@ -258,7 +262,7 @@ class CARBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(32);
   }
 
   int addIdOffset(int? offset) {
@@ -385,6 +389,10 @@ class CARBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addProviderOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -423,6 +431,7 @@ class CARObjectBuilder extends fb.ObjectBuilder {
   final String? _CONDITIONS;
   final String? _PUBLISHED_UTC;
   final List<CAREvidenceObjectBuilder>? _EVIDENCE;
+  final String? _PROVIDER_ORGANIZATION_ID;
 
   CARObjectBuilder({
     String? ID,
@@ -467,6 +476,8 @@ class CARObjectBuilder extends fb.ObjectBuilder {
     String? PUBLISHED_UTC,
     String? publishedUtc,
     List<CAREvidenceObjectBuilder>? EVIDENCE,
+    String? PROVIDER_ORGANIZATION_ID,
+    String? providerOrganizationId,
   })
       : _ID = ID,
         _KIND = KIND,
@@ -498,7 +509,8 @@ class CARObjectBuilder extends fb.ObjectBuilder {
         _MOUNTING = MOUNTING,
         _CONDITIONS = CONDITIONS,
         _PUBLISHED_UTC = publishedUtc ?? PUBLISHED_UTC,
-        _EVIDENCE = EVIDENCE;
+        _EVIDENCE = EVIDENCE,
+        _PROVIDER_ORGANIZATION_ID = providerOrganizationId ?? PROVIDER_ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -547,7 +559,9 @@ class CARObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PUBLISHED_UTC!);
     final int? EVIDENCEOffset = _EVIDENCE == null ? null
         : fbBuilder.writeList(_EVIDENCE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(31);
+    final int? PROVIDER_ORGANIZATION_IDOffset = _PROVIDER_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_PROVIDER_ORGANIZATION_ID!);
+    fbBuilder.startTable(32);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addOffset(2, CATEGORYOffset);
@@ -579,6 +593,7 @@ class CARObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(28, CONDITIONSOffset);
     fbBuilder.addOffset(29, PUBLISHED_UTCOffset);
     fbBuilder.addOffset(30, EVIDENCEOffset);
+    fbBuilder.addOffset(31, PROVIDER_ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

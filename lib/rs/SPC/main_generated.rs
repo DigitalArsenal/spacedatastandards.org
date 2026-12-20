@@ -5064,6 +5064,7 @@ impl<'a> SPC<'a> {
     pub const VT_SOLAR: ::flatbuffers::VOffsetT = 40;
     pub const VT_SENSING: ::flatbuffers::VOffsetT = 42;
     pub const VT_ACTUATION: ::flatbuffers::VOffsetT = 44;
+    pub const VT_MAKER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5076,6 +5077,7 @@ impl<'a> SPC<'a> {
         args: &'args SPCArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SPC<'bldr>> {
         let mut builder = SPCBuilder::new(_fbb);
+        if let Some(x) = args.MAKER_ORGANIZATION_ID { builder.add_MAKER_ORGANIZATION_ID(x); }
         if let Some(x) = args.ACTUATION { builder.add_ACTUATION(x); }
         if let Some(x) = args.SENSING { builder.add_SENSING(x); }
         if let Some(x) = args.SOLAR { builder.add_SOLAR(x); }
@@ -5161,6 +5163,9 @@ impl<'a> SPC<'a> {
         let ACTUATION = self.ACTUATION().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let MAKER_ORGANIZATION_ID = self.MAKER_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SPCT {
             ID,
             KIND,
@@ -5183,6 +5188,7 @@ impl<'a> SPC<'a> {
             SOLAR,
             SENSING,
             ACTUATION,
+            MAKER_ORGANIZATION_ID,
         }
     }
 
@@ -5358,6 +5364,16 @@ impl<'a> SPC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SPCActuation>>(SPC::VT_ACTUATION, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+    /// unresolved (show MAKER), never filled by a guess.
+    #[inline]
+    pub fn MAKER_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPC::VT_MAKER_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SPC<'_> {
@@ -5387,6 +5403,7 @@ impl ::flatbuffers::Verifiable for SPC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCSolar>>("SOLAR", Self::VT_SOLAR, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCSensing>>("SENSING", Self::VT_SENSING, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCActuation>>("ACTUATION", Self::VT_ACTUATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MAKER_ORGANIZATION_ID", Self::VT_MAKER_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -5414,6 +5431,7 @@ pub struct SPCArgs<'a> {
     pub SOLAR: Option<::flatbuffers::WIPOffset<SPCSolar<'a>>>,
     pub SENSING: Option<::flatbuffers::WIPOffset<SPCSensing<'a>>>,
     pub ACTUATION: Option<::flatbuffers::WIPOffset<SPCActuation<'a>>>,
+    pub MAKER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SPCArgs<'a> {
@@ -5441,6 +5459,7 @@ impl<'a> Default for SPCArgs<'a> {
             SOLAR: None,
             SENSING: None,
             ACTUATION: None,
+            MAKER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -5557,6 +5576,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MAKER_ORGANIZATION_ID(&mut self, MAKER_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPC::VT_MAKER_ORGANIZATION_ID, MAKER_ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SPCBuilder {
@@ -5597,6 +5621,7 @@ impl ::core::fmt::Debug for SPC<'_> {
         ds.field("SOLAR", &self.SOLAR());
         ds.field("SENSING", &self.SENSING());
         ds.field("ACTUATION", &self.ACTUATION());
+        ds.field("MAKER_ORGANIZATION_ID", &self.MAKER_ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -5625,6 +5650,7 @@ pub struct SPCT {
     pub SOLAR: Option<alloc::boxed::Box<SPCSolarT>>,
     pub SENSING: Option<alloc::boxed::Box<SPCSensingT>>,
     pub ACTUATION: Option<alloc::boxed::Box<SPCActuationT>>,
+    pub MAKER_ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for SPCT {
@@ -5651,6 +5677,7 @@ impl Default for SPCT {
             SOLAR: None,
             SENSING: None,
             ACTUATION: None,
+            MAKER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -5720,6 +5747,9 @@ impl SPCT {
         let ACTUATION = self.ACTUATION.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let MAKER_ORGANIZATION_ID = self.MAKER_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SPC::create(_fbb, &SPCArgs{
             ID,
             KIND,
@@ -5742,6 +5772,7 @@ impl SPCT {
             SOLAR,
             SENSING,
             ACTUATION,
+            MAKER_ORGANIZATION_ID,
         })
     }
 }

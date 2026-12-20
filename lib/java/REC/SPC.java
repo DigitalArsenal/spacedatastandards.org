@@ -92,6 +92,13 @@ public final class SPC extends com.google.flatbuffers.Table {
   public SPCSensing SENSING(SPCSensing obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public SPCActuation ACTUATION() { return ACTUATION(new SPCActuation()); }
   public SPCActuation ACTUATION(SPCActuation obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+   * unresolved (show MAKER), never filled by a guess.
+   */
+  public String MAKER_ORGANIZATION_ID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MAKER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer MAKER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
 
   public static int createSPC(FlatBufferBuilder builder,
       int IDOffset,
@@ -114,8 +121,10 @@ public final class SPC extends com.google.flatbuffers.Table {
       int RADIOOffset,
       int SOLAROffset,
       int SENSINGOffset,
-      int ACTUATIONOffset) {
-    builder.startTable(21);
+      int ACTUATIONOffset,
+      int MAKER_ORGANIZATION_IDOffset) {
+    builder.startTable(22);
+    SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_IDOffset);
     SPC.addActuation(builder, ACTUATIONOffset);
     SPC.addSensing(builder, SENSINGOffset);
     SPC.addSolar(builder, SOLAROffset);
@@ -140,7 +149,7 @@ public final class SPC extends com.google.flatbuffers.Table {
     return SPC.endSPC(builder);
   }
 
-  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addRole(FlatBufferBuilder builder, byte ROLE) { builder.addByte(2, ROLE, 0); }
@@ -164,6 +173,7 @@ public final class SPC extends com.google.flatbuffers.Table {
   public static void addSolar(FlatBufferBuilder builder, int SOLAROffset) { builder.addOffset(18, SOLAROffset, 0); }
   public static void addSensing(FlatBufferBuilder builder, int SENSINGOffset) { builder.addOffset(19, SENSINGOffset, 0); }
   public static void addActuation(FlatBufferBuilder builder, int ACTUATIONOffset) { builder.addOffset(20, ACTUATIONOffset, 0); }
+  public static void addMakerOrganizationId(FlatBufferBuilder builder, int MAKER_ORGANIZATION_IDOffset) { builder.addOffset(21, MAKER_ORGANIZATION_IDOffset, 0); }
   public static int endSPC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

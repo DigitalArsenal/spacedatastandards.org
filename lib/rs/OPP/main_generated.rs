@@ -3954,6 +3954,7 @@ impl<'a> OPP<'a> {
     pub const VT_UPDATED_AT: ::flatbuffers::VOffsetT = 44;
     pub const VT_SUPERSEDES_OPP_CID: ::flatbuffers::VOffsetT = 46;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3966,6 +3967,7 @@ impl<'a> OPP<'a> {
         args: &'args OPPArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OPP<'bldr>> {
         let mut builder = OPPBuilder::new(_fbb);
+        if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.SUPERSEDES_OPP_CID { builder.add_SUPERSEDES_OPP_CID(x); }
         if let Some(x) = args.UPDATED_AT { builder.add_UPDATED_AT(x); }
@@ -4061,6 +4063,9 @@ impl<'a> OPP<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         OPPT {
             ID,
             VERSION,
@@ -4085,6 +4090,7 @@ impl<'a> OPP<'a> {
             UPDATED_AT,
             SUPERSEDES_OPP_CID,
             NOTES,
+            MANUFACTURER_ORGANIZATION_ID,
         }
     }
 
@@ -4301,6 +4307,18 @@ impl<'a> OPP<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPP::VT_NOTES, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+    /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+    /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+    /// guess.
+    #[inline]
+    pub fn MANUFACTURER_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPP::VT_MANUFACTURER_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPP<'_> {
@@ -4332,6 +4350,7 @@ impl ::flatbuffers::Verifiable for OPP<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UPDATED_AT", Self::VT_UPDATED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPERSEDES_OPP_CID", Self::VT_SUPERSEDES_OPP_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_ORGANIZATION_ID", Self::VT_MANUFACTURER_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -4361,6 +4380,7 @@ pub struct OPPArgs<'a> {
     pub UPDATED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SUPERSEDES_OPP_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MANUFACTURER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for OPPArgs<'a> {
@@ -4390,6 +4410,7 @@ impl<'a> Default for OPPArgs<'a> {
             UPDATED_AT: None,
             SUPERSEDES_OPP_CID: None,
             NOTES: None,
+            MANUFACTURER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -4516,6 +4537,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPPBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MANUFACTURER_ORGANIZATION_ID(&mut self, MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPP::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPPBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPPBuilder {
@@ -4558,6 +4584,7 @@ impl ::core::fmt::Debug for OPP<'_> {
         ds.field("UPDATED_AT", &self.UPDATED_AT());
         ds.field("SUPERSEDES_OPP_CID", &self.SUPERSEDES_OPP_CID());
         ds.field("NOTES", &self.NOTES());
+        ds.field("MANUFACTURER_ORGANIZATION_ID", &self.MANUFACTURER_ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -4588,6 +4615,7 @@ pub struct OPPT {
     pub UPDATED_AT: Option<alloc::string::String>,
     pub SUPERSEDES_OPP_CID: Option<alloc::string::String>,
     pub NOTES: Option<alloc::string::String>,
+    pub MANUFACTURER_ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for OPPT {
@@ -4616,6 +4644,7 @@ impl Default for OPPT {
             UPDATED_AT: None,
             SUPERSEDES_OPP_CID: None,
             NOTES: None,
+            MANUFACTURER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -4693,6 +4722,9 @@ impl OPPT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         OPP::create(_fbb, &OPPArgs{
             ID,
             VERSION,
@@ -4717,6 +4749,7 @@ impl OPPT {
             UPDATED_AT,
             SUPERSEDES_OPP_CID,
             NOTES,
+            MANUFACTURER_ORGANIZATION_ID,
         })
     }
 }

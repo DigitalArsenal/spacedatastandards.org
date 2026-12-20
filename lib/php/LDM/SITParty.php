@@ -86,26 +86,37 @@ class SITParty extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+    /// source's wording. Absent means unresolved, never filled by a guess. An
+    /// organization's facilities and offices are the sites whose PARTIES name
+    /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+    public function getORGANIZATION_ID()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSITParty(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(5);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SITParty
      */
-    public static function createSITParty(FlatBufferBuilder $builder, $ROLE, $NAME, $EXTERNAL_REFERENCES, $CITATION)
+    public static function createSITParty(FlatBufferBuilder $builder, $ROLE, $NAME, $EXTERNAL_REFERENCES, $CITATION, $ORGANIZATION_ID)
     {
-        $builder->startObject(4);
+        $builder->startObject(5);
         self::addROLE($builder, $ROLE);
         self::addNAME($builder, $NAME);
         self::addEXTERNAL_REFERENCES($builder, $EXTERNAL_REFERENCES);
         self::addCITATION($builder, $CITATION);
+        self::addORGANIZATION_ID($builder, $ORGANIZATION_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -172,6 +183,16 @@ class SITParty extends Table
     public static function addCITATION(FlatBufferBuilder $builder, $CITATION)
     {
         $builder->addOffsetX(3, $CITATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addORGANIZATION_ID(FlatBufferBuilder $builder, $ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(4, $ORGANIZATION_ID, 0);
     }
 
     /**

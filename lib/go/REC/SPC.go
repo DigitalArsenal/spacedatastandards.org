@@ -395,8 +395,24 @@ func (rcv *SPC) Actuation(obj *SPCActuation) *SPCActuation {
 	return rcv.ACTUATION(obj)
 }
 
+/// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+/// unresolved (show MAKER), never filled by a guess.
+func (rcv *SPC) MAKER_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SPC) MakerOrganizationId() []byte {
+	return rcv.MAKER_ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+/// unresolved (show MAKER), never filled by a guess.
 func SPCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func SPCAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -529,6 +545,12 @@ func SPCAddACTUATION(builder *flatbuffers.Builder, ACTUATION flatbuffers.UOffset
 }
 func SPCAddActuation(builder *flatbuffers.Builder, ACTUATION flatbuffers.UOffsetT) {
 	SPCAddACTUATION(builder, ACTUATION)
+}
+func SPCAddMAKER_ORGANIZATION_ID(builder *flatbuffers.Builder, MAKER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(MAKER_ORGANIZATION_ID), 0)
+}
+func SPCAddMakerOrganizationId(builder *flatbuffers.Builder, MAKER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID)
 }
 func SPCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -253,6 +253,21 @@ class BUS : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+     * name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+     */
+    val manufacturerOrganizationId : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val manufacturerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun manufacturerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsBUS(_bb: ByteBuffer): BUS = getRootAsBUS(_bb, BUS())
@@ -261,8 +276,8 @@ class BUS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun BUSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$BUS")
-        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int) : Int {
-            builder.startTable(25)
+        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int, manufacturerOrganizationIdOffset: Int) : Int {
+            builder.startTable(26)
             addDOWNLINKRATE(builder, downlinkRate)
             addDATASTORAGE(builder, dataStorage)
             addDESIGNLIFE(builder, designLife)
@@ -280,6 +295,7 @@ class BUS : Table() {
             addPAYLOADMASS(builder, payloadMass)
             addWETMASS(builder, wetMass)
             addDRYMASS(builder, dryMass)
+            addMANUFACTURERORGANIZATIONID(builder, manufacturerOrganizationIdOffset)
             addNOTES(builder, notesOffset)
             addHERITAGECOUNT(builder, heritageCount)
             addPAYLOADSLOTS(builder, payloadSlots)
@@ -290,7 +306,7 @@ class BUS : Table() {
             addSIZE(builder, size)
             return endBUS(builder)
         }
-        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addMANUFACTURER(builder: FlatBufferBuilder, manufacturer: Int) = builder.addOffset(2, manufacturer, 0)
@@ -316,6 +332,7 @@ class BUS : Table() {
         fun addPAYLOADSLOTS(builder: FlatBufferBuilder, payloadSlots: UInt) = builder.addInt(22, payloadSlots.toInt(), 0)
         fun addHERITAGECOUNT(builder: FlatBufferBuilder, heritageCount: UInt) = builder.addInt(23, heritageCount.toInt(), 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(24, notes, 0)
+        fun addMANUFACTURERORGANIZATIONID(builder: FlatBufferBuilder, manufacturerOrganizationId: Int) = builder.addOffset(25, manufacturerOrganizationId, 0)
         fun endBUS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

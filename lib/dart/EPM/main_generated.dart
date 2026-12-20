@@ -42,7 +42,8 @@ class _KeyTypeReader extends fb.Reader<KeyType> {
 
 enum EntityType {
   User(0),
-  Node(1);
+  Node(1),
+  Organization(2);
 
   final int value;
   const EntityType(this.value);
@@ -51,6 +52,7 @@ enum EntityType {
     switch (value) {
       case 0: return EntityType.User;
       case 1: return EntityType.Node;
+      case 2: return EntityType.Organization;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -59,7 +61,7 @@ enum EntityType {
       value == null ? null : EntityType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 1;
+  static const int maxValue = 2;
   static const fb.Reader<EntityType> reader = _EntityTypeReader();
 }
 
@@ -72,6 +74,150 @@ class _EntityTypeReader extends fb.Reader<EntityType> {
   @override
   EntityType read(fb.BufferContext bc, int offset) =>
       EntityType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What an organization does, as its sources state it. ORDINALS ARE WIRE
+///  VALUES: members are appended only, never reordered or reused.
+enum epmOrganizationRole {
+  UNSPECIFIED(0),
+  OPERATOR(1),
+  LAUNCH_PROVIDER(2),
+  SATELLITE_MANUFACTURER(3),
+  LAUNCH_VEHICLE_MANUFACTURER(4),
+  COMPONENT_SUPPLIER(5),
+  GROUND_SEGMENT(6),
+  SSA_PROVIDER(7),
+  DEFENSE_PRIME(8),
+  DRONE_UAS(9),
+  COUNTER_UAS(10),
+  SOFTWARE_AUTONOMY(11),
+  AGENCY(12);
+
+  final int value;
+  const epmOrganizationRole(this.value);
+
+  factory epmOrganizationRole.fromValue(int value) {
+    switch (value) {
+      case 0: return epmOrganizationRole.UNSPECIFIED;
+      case 1: return epmOrganizationRole.OPERATOR;
+      case 2: return epmOrganizationRole.LAUNCH_PROVIDER;
+      case 3: return epmOrganizationRole.SATELLITE_MANUFACTURER;
+      case 4: return epmOrganizationRole.LAUNCH_VEHICLE_MANUFACTURER;
+      case 5: return epmOrganizationRole.COMPONENT_SUPPLIER;
+      case 6: return epmOrganizationRole.GROUND_SEGMENT;
+      case 7: return epmOrganizationRole.SSA_PROVIDER;
+      case 8: return epmOrganizationRole.DEFENSE_PRIME;
+      case 9: return epmOrganizationRole.DRONE_UAS;
+      case 10: return epmOrganizationRole.COUNTER_UAS;
+      case 11: return epmOrganizationRole.SOFTWARE_AUTONOMY;
+      case 12: return epmOrganizationRole.AGENCY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmOrganizationRole? _createOrNull(int? value) =>
+      value == null ? null : epmOrganizationRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 12;
+  static const fb.Reader<epmOrganizationRole> reader = _epmOrganizationRoleReader();
+}
+
+class _epmOrganizationRoleReader extends fb.Reader<epmOrganizationRole> {
+  const _epmOrganizationRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmOrganizationRole read(fb.BufferContext bc, int offset) =>
+      epmOrganizationRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+enum epmOrganizationStatus {
+  UNSPECIFIED(0),
+  ACTIVE(1),
+  ACQUIRED(2),
+  DEFUNCT(3);
+
+  final int value;
+  const epmOrganizationStatus(this.value);
+
+  factory epmOrganizationStatus.fromValue(int value) {
+    switch (value) {
+      case 0: return epmOrganizationStatus.UNSPECIFIED;
+      case 1: return epmOrganizationStatus.ACTIVE;
+      case 2: return epmOrganizationStatus.ACQUIRED;
+      case 3: return epmOrganizationStatus.DEFUNCT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmOrganizationStatus? _createOrNull(int? value) =>
+      value == null ? null : epmOrganizationStatus.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<epmOrganizationStatus> reader = _epmOrganizationStatusReader();
+}
+
+class _epmOrganizationStatusReader extends fb.Reader<epmOrganizationStatus> {
+  const _epmOrganizationStatusReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmOrganizationStatus read(fb.BufferContext bc, int offset) =>
+      epmOrganizationStatus.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+enum epmContactKind {
+  UNSPECIFIED(0),
+  GENERAL(1),
+  SALES(2),
+  SUPPORT(3),
+  PRESS(4),
+  SECURITY(5),
+  PROCUREMENT(6),
+  CAREERS(7);
+
+  final int value;
+  const epmContactKind(this.value);
+
+  factory epmContactKind.fromValue(int value) {
+    switch (value) {
+      case 0: return epmContactKind.UNSPECIFIED;
+      case 1: return epmContactKind.GENERAL;
+      case 2: return epmContactKind.SALES;
+      case 3: return epmContactKind.SUPPORT;
+      case 4: return epmContactKind.PRESS;
+      case 5: return epmContactKind.SECURITY;
+      case 6: return epmContactKind.PROCUREMENT;
+      case 7: return epmContactKind.CAREERS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmContactKind? _createOrNull(int? value) =>
+      value == null ? null : epmContactKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<epmContactKind> reader = _epmContactKindReader();
+}
+
+class _epmContactKindReader extends fb.Reader<epmContactKind> {
+  const _epmContactKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmContactKind read(fb.BufferContext bc, int offset) =>
+      epmContactKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Represents cryptographic key information.
@@ -808,6 +954,411 @@ class DomainProofObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  An organization's record in an external register.
+class EPMExternalIdentifier {
+  EPMExternalIdentifier._(this._bc, this._bcOffset);
+  factory EPMExternalIdentifier(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EPMExternalIdentifier> reader = _EPMExternalIdentifierReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Publisher-stable, lowercase identifier of the register (wikidata,
+  ///  gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+  String? get REGISTRY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  The register's identifier of the organization, verbatim
+  String? get RECORD_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get recordId => RECORD_ID;
+  ///  Where the register's record can be read
+  String? get URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+
+  @override
+  String toString() {
+    return 'EPMExternalIdentifier{REGISTRY: ${REGISTRY}, recordId: ${recordId}, URL: ${URL}}';
+  }
+}
+
+class _EPMExternalIdentifierReader extends fb.TableReader<EPMExternalIdentifier> {
+  const _EPMExternalIdentifierReader();
+
+  @override
+  EPMExternalIdentifier createObject(fb.BufferContext bc, int offset) =>
+    EPMExternalIdentifier._(bc, offset);
+}
+
+class EPMExternalIdentifierBuilder {
+  EPMExternalIdentifierBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addRegistryOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addRecordIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addUrlOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EPMExternalIdentifierObjectBuilder extends fb.ObjectBuilder {
+  final String? _REGISTRY;
+  final String? _RECORD_ID;
+  final String? _URL;
+
+  EPMExternalIdentifierObjectBuilder({
+    String? REGISTRY,
+    String? RECORD_ID,
+    String? recordId,
+    String? URL,
+  })
+      : _REGISTRY = REGISTRY,
+        _RECORD_ID = recordId ?? RECORD_ID,
+        _URL = URL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? REGISTRYOffset = _REGISTRY == null ? null
+        : fbBuilder.writeString(_REGISTRY!);
+    final int? RECORD_IDOffset = _RECORD_ID == null ? null
+        : fbBuilder.writeString(_RECORD_ID!);
+    final int? URLOffset = _URL == null ? null
+        : fbBuilder.writeString(_URL!);
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, REGISTRYOffset);
+    fbBuilder.addOffset(1, RECORD_IDOffset);
+    fbBuilder.addOffset(2, URLOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Where a logo was obtained and on what terms.
+class EPMLogoProvenance {
+  EPMLogoProvenance._(this._bc, this._bcOffset);
+  factory EPMLogoProvenance(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EPMLogoProvenance> reader = _EPMLogoProvenanceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The exact URL the logo bytes were retrieved from
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get sourceUrl => SOURCE_URL;
+  ///  RFC 3339 UTC timestamp when the bytes were retrieved
+  String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get retrievedAt => RETRIEVED_AT;
+  ///  64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+  ///  retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+  String? get SOURCE_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get sourceSha256 => SOURCE_SHA256;
+  ///  Terms under which the source permits redistribution of the logo,
+  ///  verbatim. Empty means unknown terms, never public domain
+  String? get LICENSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Trademark status or notice the source states for the logo, verbatim
+  String? get TRADEMARK_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get trademarkNote => TRADEMARK_NOTE;
+  ///  Attribution the source requires be displayed with the logo
+  String? get ATTRIBUTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'EPMLogoProvenance{sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}, sourceSha256: ${sourceSha256}, LICENSE: ${LICENSE}, trademarkNote: ${trademarkNote}, ATTRIBUTION: ${ATTRIBUTION}}';
+  }
+}
+
+class _EPMLogoProvenanceReader extends fb.TableReader<EPMLogoProvenance> {
+  const _EPMLogoProvenanceReader();
+
+  @override
+  EPMLogoProvenance createObject(fb.BufferContext bc, int offset) =>
+    EPMLogoProvenance._(bc, offset);
+}
+
+class EPMLogoProvenanceBuilder {
+  EPMLogoProvenanceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievedAtOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceSha256Offset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addTrademarkNoteOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addAttributionOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EPMLogoProvenanceObjectBuilder extends fb.ObjectBuilder {
+  final String? _SOURCE_URL;
+  final String? _RETRIEVED_AT;
+  final String? _SOURCE_SHA256;
+  final String? _LICENSE;
+  final String? _TRADEMARK_NOTE;
+  final String? _ATTRIBUTION;
+
+  EPMLogoProvenanceObjectBuilder({
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? RETRIEVED_AT,
+    String? retrievedAt,
+    String? SOURCE_SHA256,
+    String? sourceSha256,
+    String? LICENSE,
+    String? TRADEMARK_NOTE,
+    String? trademarkNote,
+    String? ATTRIBUTION,
+  })
+      : _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _SOURCE_SHA256 = sourceSha256 ?? SOURCE_SHA256,
+        _LICENSE = LICENSE,
+        _TRADEMARK_NOTE = trademarkNote ?? TRADEMARK_NOTE,
+        _ATTRIBUTION = ATTRIBUTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
+        : fbBuilder.writeString(_RETRIEVED_AT!);
+    final int? SOURCE_SHA256Offset = _SOURCE_SHA256 == null ? null
+        : fbBuilder.writeString(_SOURCE_SHA256!);
+    final int? LICENSEOffset = _LICENSE == null ? null
+        : fbBuilder.writeString(_LICENSE!);
+    final int? TRADEMARK_NOTEOffset = _TRADEMARK_NOTE == null ? null
+        : fbBuilder.writeString(_TRADEMARK_NOTE!);
+    final int? ATTRIBUTIONOffset = _ATTRIBUTION == null ? null
+        : fbBuilder.writeString(_ATTRIBUTION!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, SOURCE_URLOffset);
+    fbBuilder.addOffset(1, RETRIEVED_ATOffset);
+    fbBuilder.addOffset(2, SOURCE_SHA256Offset);
+    fbBuilder.addOffset(3, LICENSEOffset);
+    fbBuilder.addOffset(4, TRADEMARK_NOTEOffset);
+    fbBuilder.addOffset(5, ATTRIBUTIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One way to reach an entity: a desk, department or regional office.
+class EPMContactPoint {
+  EPMContactPoint._(this._bc, this._bcOffset);
+  factory EPMContactPoint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EPMContactPoint> reader = _EPMContactPointReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  What the contact point is for
+  epmContactKind get KIND => epmContactKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  The source's own wording for the contact point ("Media relations")
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Email address
+  String? get EMAIL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Telephone number, as the source gives it
+  String? get TELEPHONE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Contact page or form
+  String? get URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  ///  Language the contact point answers in, BCP 47
+  String? get LANGUAGE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  ///  Postal address of the contact point
+  Address? get ADDRESS => Address.reader.vTableGetNullable(_bc, _bcOffset, 16);
+  ///  Where the contact point was read
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get sourceUrl => SOURCE_URL;
+
+  @override
+  String toString() {
+    return 'EPMContactPoint{KIND: ${KIND}, LABEL: ${LABEL}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, URL: ${URL}, LANGUAGE: ${LANGUAGE}, ADDRESS: ${ADDRESS}, sourceUrl: ${sourceUrl}}';
+  }
+}
+
+class _EPMContactPointReader extends fb.TableReader<EPMContactPoint> {
+  const _EPMContactPointReader();
+
+  @override
+  EPMContactPoint createObject(fb.BufferContext bc, int offset) =>
+    EPMContactPoint._(bc, offset);
+}
+
+class EPMContactPointBuilder {
+  EPMContactPointBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addKind(epmContactKind? KIND) {
+    fbBuilder.addInt8(0, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addEmailOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addTelephoneOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addUrlOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addLanguageOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addAddressOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EPMContactPointObjectBuilder extends fb.ObjectBuilder {
+  final epmContactKind? _KIND;
+  final String? _LABEL;
+  final String? _EMAIL;
+  final String? _TELEPHONE;
+  final String? _URL;
+  final String? _LANGUAGE;
+  final AddressObjectBuilder? _ADDRESS;
+  final String? _SOURCE_URL;
+
+  EPMContactPointObjectBuilder({
+    epmContactKind? KIND,
+    String? LABEL,
+    String? EMAIL,
+    String? TELEPHONE,
+    String? URL,
+    String? LANGUAGE,
+    AddressObjectBuilder? ADDRESS,
+    String? SOURCE_URL,
+    String? sourceUrl,
+  })
+      : _KIND = KIND,
+        _LABEL = LABEL,
+        _EMAIL = EMAIL,
+        _TELEPHONE = TELEPHONE,
+        _URL = URL,
+        _LANGUAGE = LANGUAGE,
+        _ADDRESS = ADDRESS,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? EMAILOffset = _EMAIL == null ? null
+        : fbBuilder.writeString(_EMAIL!);
+    final int? TELEPHONEOffset = _TELEPHONE == null ? null
+        : fbBuilder.writeString(_TELEPHONE!);
+    final int? URLOffset = _URL == null ? null
+        : fbBuilder.writeString(_URL!);
+    final int? LANGUAGEOffset = _LANGUAGE == null ? null
+        : fbBuilder.writeString(_LANGUAGE!);
+    final int? ADDRESSOffset = _ADDRESS?.getOrCreateOffset(fbBuilder);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    fbBuilder.startTable(8);
+    fbBuilder.addInt8(0, _KIND?.value);
+    fbBuilder.addOffset(1, LABELOffset);
+    fbBuilder.addOffset(2, EMAILOffset);
+    fbBuilder.addOffset(3, TELEPHONEOffset);
+    fbBuilder.addOffset(4, URLOffset);
+    fbBuilder.addOffset(5, LANGUAGEOffset);
+    fbBuilder.addOffset(6, ADDRESSOffset);
+    fbBuilder.addOffset(7, SOURCE_URLOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Entity Profile Message
 class EPM {
   EPM._(this._bc, this._bcOffset);
@@ -892,10 +1443,47 @@ class EPM {
   ///  kilobytes at most). Signed like every other content field: it
   ///  participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
   String? get PHOTO => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+  ///  lowercase ASCII letters, digits and hyphens. The publisher that first
+  ///  issues the organization's record assigns it, keeps it unique among the
+  ///  organization records it publishes, and never reuses it. It is never a
+  ///  public key and never derived from a name: it stays the same when the
+  ///  signing key rotates and when the organization claims a placeholder
+  ///  record and republishes it under its own keys. $SIT parties and product
+  ///  records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+  String? get ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get organizationId => ORGANIZATION_ID;
+  ///  The organization's official website, an absolute https URL
+  String? get WEBSITE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  ///  The organization's records in external registers
+  List<EPMExternalIdentifier>? get EXTERNAL_IDENTIFIERS => const fb.ListReader<EPMExternalIdentifier>(EPMExternalIdentifier.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  List<EPMExternalIdentifier>? get externalIdentifiers => EXTERNAL_IDENTIFIERS;
+  ///  What the organization does, each role once (UNSPECIFIED never listed)
+  List<epmOrganizationRole>? get ORGANIZATION_ROLES => const fb.ListReader<epmOrganizationRole>(epmOrganizationRole.reader).vTableGetNullable(_bc, _bcOffset, 54);
+  List<epmOrganizationRole>? get organizationRoles => ORGANIZATION_ROLES;
+  ///  ORGANIZATION_ID of the organization that owns or controls this one.
+  ///  Absent for a top-level organization or when not known. Subsidiaries are
+  ///  not stored here: they are the records whose PARENT_ORGANIZATION_ID
+  ///  equals this record's ORGANIZATION_ID
+  String? get PARENT_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+  String? get parentOrganizationId => PARENT_ORGANIZATION_ID;
+  ///  Where the organization stands
+  epmOrganizationStatus get ORGANIZATION_STATUS => epmOrganizationStatus.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 58, 0));
+  epmOrganizationStatus get organizationStatus => ORGANIZATION_STATUS;
+  ///  Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+  ///  from a third-party source
+  EPMLogoProvenance? get LOGO_PROVENANCE => EPMLogoProvenance.reader.vTableGetNullable(_bc, _bcOffset, 60);
+  EPMLogoProvenance? get logoProvenance => LOGO_PROVENANCE;
+  ///  Further ways to reach the entity (sales, press, support, security, per
+  ///  region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+  ///  and factories with their own location are $SIT records whose
+  ///  PARTIES[].ORGANIZATION_ID names this record, not contact points
+  List<EPMContactPoint>? get CONTACT_POINTS => const fb.ListReader<EPMContactPoint>(EPMContactPoint.reader).vTableGetNullable(_bc, _bcOffset, 62);
+  List<EPMContactPoint>? get contactPoints => CONTACT_POINTS;
 
   @override
   String toString() {
-    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}}';
+    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}, organizationId: ${organizationId}, WEBSITE: ${WEBSITE}, externalIdentifiers: ${externalIdentifiers}, organizationRoles: ${organizationRoles}, parentOrganizationId: ${parentOrganizationId}, organizationStatus: ${organizationStatus}, logoProvenance: ${logoProvenance}, contactPoints: ${contactPoints}}';
   }
 }
 
@@ -913,7 +1501,7 @@ class EPMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(30);
   }
 
   int addDnOffset(int? offset) {
@@ -1004,6 +1592,38 @@ class EPMBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addWebsiteOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addExternalIdentifiersOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addOrganizationRolesOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addParentOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addOrganizationStatus(epmOrganizationStatus? ORGANIZATION_STATUS) {
+    fbBuilder.addInt8(27, ORGANIZATION_STATUS?.value);
+    return fbBuilder.offset;
+  }
+  int addLogoProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addContactPointsOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1033,6 +1653,14 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
   final String? _SIGNATURE_ALGORITHM;
   final List<DomainProofObjectBuilder>? _DOMAIN_PROOFS;
   final String? _PHOTO;
+  final String? _ORGANIZATION_ID;
+  final String? _WEBSITE;
+  final List<EPMExternalIdentifierObjectBuilder>? _EXTERNAL_IDENTIFIERS;
+  final List<epmOrganizationRole>? _ORGANIZATION_ROLES;
+  final String? _PARENT_ORGANIZATION_ID;
+  final epmOrganizationStatus? _ORGANIZATION_STATUS;
+  final EPMLogoProvenanceObjectBuilder? _LOGO_PROVENANCE;
+  final List<EPMContactPointObjectBuilder>? _CONTACT_POINTS;
 
   EPMObjectBuilder({
     String? DN,
@@ -1071,6 +1699,21 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     List<DomainProofObjectBuilder>? DOMAIN_PROOFS,
     List<DomainProofObjectBuilder>? domainProofs,
     String? PHOTO,
+    String? ORGANIZATION_ID,
+    String? organizationId,
+    String? WEBSITE,
+    List<EPMExternalIdentifierObjectBuilder>? EXTERNAL_IDENTIFIERS,
+    List<EPMExternalIdentifierObjectBuilder>? externalIdentifiers,
+    List<epmOrganizationRole>? ORGANIZATION_ROLES,
+    List<epmOrganizationRole>? organizationRoles,
+    String? PARENT_ORGANIZATION_ID,
+    String? parentOrganizationId,
+    epmOrganizationStatus? ORGANIZATION_STATUS,
+    epmOrganizationStatus? organizationStatus,
+    EPMLogoProvenanceObjectBuilder? LOGO_PROVENANCE,
+    EPMLogoProvenanceObjectBuilder? logoProvenance,
+    List<EPMContactPointObjectBuilder>? CONTACT_POINTS,
+    List<EPMContactPointObjectBuilder>? contactPoints,
   })
       : _DN = DN,
         _LEGAL_NAME = legalName ?? LEGAL_NAME,
@@ -1093,7 +1736,15 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
         _ENTITY_TYPE = entityType ?? ENTITY_TYPE,
         _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
         _DOMAIN_PROOFS = domainProofs ?? DOMAIN_PROOFS,
-        _PHOTO = PHOTO;
+        _PHOTO = PHOTO,
+        _ORGANIZATION_ID = organizationId ?? ORGANIZATION_ID,
+        _WEBSITE = WEBSITE,
+        _EXTERNAL_IDENTIFIERS = externalIdentifiers ?? EXTERNAL_IDENTIFIERS,
+        _ORGANIZATION_ROLES = organizationRoles ?? ORGANIZATION_ROLES,
+        _PARENT_ORGANIZATION_ID = parentOrganizationId ?? PARENT_ORGANIZATION_ID,
+        _ORGANIZATION_STATUS = organizationStatus ?? ORGANIZATION_STATUS,
+        _LOGO_PROVENANCE = logoProvenance ?? LOGO_PROVENANCE,
+        _CONTACT_POINTS = contactPoints ?? CONTACT_POINTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1137,7 +1788,20 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_DOMAIN_PROOFS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? PHOTOOffset = _PHOTO == null ? null
         : fbBuilder.writeString(_PHOTO!);
-    fbBuilder.startTable(22);
+    final int? ORGANIZATION_IDOffset = _ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_ORGANIZATION_ID!);
+    final int? WEBSITEOffset = _WEBSITE == null ? null
+        : fbBuilder.writeString(_WEBSITE!);
+    final int? EXTERNAL_IDENTIFIERSOffset = _EXTERNAL_IDENTIFIERS == null ? null
+        : fbBuilder.writeList(_EXTERNAL_IDENTIFIERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? ORGANIZATION_ROLESOffset = _ORGANIZATION_ROLES == null ? null
+        : fbBuilder.writeListInt8(_ORGANIZATION_ROLES!.map((f) => f.value).toList());
+    final int? PARENT_ORGANIZATION_IDOffset = _PARENT_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_PARENT_ORGANIZATION_ID!);
+    final int? LOGO_PROVENANCEOffset = _LOGO_PROVENANCE?.getOrCreateOffset(fbBuilder);
+    final int? CONTACT_POINTSOffset = _CONTACT_POINTS == null ? null
+        : fbBuilder.writeList(_CONTACT_POINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, DNOffset);
     fbBuilder.addOffset(1, LEGAL_NAMEOffset);
     fbBuilder.addOffset(2, FAMILY_NAMEOffset);
@@ -1160,6 +1824,14 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(19, SIGNATURE_ALGORITHMOffset);
     fbBuilder.addOffset(20, DOMAIN_PROOFSOffset);
     fbBuilder.addOffset(21, PHOTOOffset);
+    fbBuilder.addOffset(22, ORGANIZATION_IDOffset);
+    fbBuilder.addOffset(23, WEBSITEOffset);
+    fbBuilder.addOffset(24, EXTERNAL_IDENTIFIERSOffset);
+    fbBuilder.addOffset(25, ORGANIZATION_ROLESOffset);
+    fbBuilder.addOffset(26, PARENT_ORGANIZATION_IDOffset);
+    fbBuilder.addInt8(27, _ORGANIZATION_STATUS?.value);
+    fbBuilder.addOffset(28, LOGO_PROVENANCEOffset);
+    fbBuilder.addOffset(29, CONTACT_POINTSOffset);
     return fbBuilder.endTable();
   }
 

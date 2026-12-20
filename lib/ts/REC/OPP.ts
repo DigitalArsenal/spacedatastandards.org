@@ -285,8 +285,21 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+ * this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+ * was read. Absent means unresolved (show MANUFACTURER), never filled by a
+ * guess.
+ */
+MANUFACTURER_ORGANIZATION_ID():string|null
+MANUFACTURER_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANUFACTURER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startOPP(builder:flatbuffers.Builder) {
-  builder.startObject(23);
+  builder.startObject(24);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -417,6 +430,10 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(22, NOTESOffset, 0);
 }
 
+static addManufacturerOrganizationId(builder:flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, MANUFACTURER_ORGANIZATION_IDOffset, 0);
+}
+
 static endOPP(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -456,7 +473,8 @@ unpack(): OPPT {
     this.CREATED_AT(),
     this.UPDATED_AT(),
     this.SUPERSEDES_OPP_CID(),
-    this.NOTES()
+    this.NOTES(),
+    this.MANUFACTURER_ORGANIZATION_ID()
   );
 }
 
@@ -485,6 +503,7 @@ unpackTo(_o: OPPT): void {
   _o.UPDATED_AT = this.UPDATED_AT();
   _o.SUPERSEDES_OPP_CID = this.SUPERSEDES_OPP_CID();
   _o.NOTES = this.NOTES();
+  _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID();
 }
 }
 
@@ -512,7 +531,8 @@ constructor(
   public CREATED_AT: string|Uint8Array|null = null,
   public UPDATED_AT: string|Uint8Array|null = null,
   public SUPERSEDES_OPP_CID: string|Uint8Array|null = null,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -539,6 +559,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const UPDATED_AT = (this.UPDATED_AT !== null ? builder.createString(this.UPDATED_AT!) : 0);
   const SUPERSEDES_OPP_CID = (this.SUPERSEDES_OPP_CID !== null ? builder.createString(this.SUPERSEDES_OPP_CID!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
 
   OPP.startOPP(builder);
   OPP.addId(builder, ID);
@@ -564,6 +585,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OPP.addUpdatedAt(builder, UPDATED_AT);
   OPP.addSupersedesOppCid(builder, SUPERSEDES_OPP_CID);
   OPP.addNotes(builder, NOTES);
+  OPP.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_ID);
 
   return OPP.endOPP(builder);
 }

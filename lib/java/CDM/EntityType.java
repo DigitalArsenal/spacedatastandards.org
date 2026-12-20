@@ -5,8 +5,13 @@ public final class EntityType {
   private EntityType() { }
   public static final byte User = 0;
   public static final byte Node = 1;
+  /**
+   * A company, agency, university or other organization. Its record carries
+   * ORGANIZATION_ID; the organization fields below apply to it only
+   */
+  public static final byte Organization = 2;
 
-  public static final String[] names = { "User", "Node", };
+  public static final String[] names = { "User", "Node", "Organization", };
 
   public static String name(int e) { return names[e]; }
 }

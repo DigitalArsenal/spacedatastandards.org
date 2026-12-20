@@ -93,6 +93,15 @@ public struct BUS : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(52); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(52); }
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+  /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+  public string MANUFACTURER_ORGANIZATION_ID { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMANUFACTURER_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetMANUFACTURER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetMANUFACTURER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(54); }
 
   public static Offset<BUS> CreateBUS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -119,8 +128,9 @@ public struct BUS : IFlatbufferObject
       double DOWNLINK_RATE = 0.0,
       uint PAYLOAD_SLOTS = 0,
       uint HERITAGE_COUNT = 0,
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(25);
+      StringOffset NOTESOffset = default(StringOffset),
+      StringOffset MANUFACTURER_ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(26);
     BUS.AddDOWNLINK_RATE(builder, DOWNLINK_RATE);
     BUS.AddDATA_STORAGE(builder, DATA_STORAGE);
     BUS.AddDESIGN_LIFE(builder, DESIGN_LIFE);
@@ -138,6 +148,7 @@ public struct BUS : IFlatbufferObject
     BUS.AddPAYLOAD_MASS(builder, PAYLOAD_MASS);
     BUS.AddWET_MASS(builder, WET_MASS);
     BUS.AddDRY_MASS(builder, DRY_MASS);
+    BUS.AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     BUS.AddNOTES(builder, NOTESOffset);
     BUS.AddHERITAGE_COUNT(builder, HERITAGE_COUNT);
     BUS.AddPAYLOAD_SLOTS(builder, PAYLOAD_SLOTS);
@@ -149,7 +160,7 @@ public struct BUS : IFlatbufferObject
     return BUS.EndBUS(builder);
   }
 
-  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddMANUFACTURER(FlatBufferBuilder builder, StringOffset MANUFACTUREROffset) { builder.AddOffset(2, MANUFACTUREROffset.Value, 0); }
@@ -175,6 +186,7 @@ public struct BUS : IFlatbufferObject
   public static void AddPAYLOAD_SLOTS(FlatBufferBuilder builder, uint PAYLOAD_SLOTS) { builder.AddUint(22, PAYLOAD_SLOTS, 0); }
   public static void AddHERITAGE_COUNT(FlatBufferBuilder builder, uint HERITAGE_COUNT) { builder.AddUint(23, HERITAGE_COUNT, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(24, NOTESOffset.Value, 0); }
+  public static void AddMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_ORGANIZATION_IDOffset) { builder.AddOffset(25, MANUFACTURER_ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<BUS> EndBUS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<BUS>(o);
@@ -212,6 +224,7 @@ public struct BUS : IFlatbufferObject
     _o.PAYLOAD_SLOTS = this.PAYLOAD_SLOTS;
     _o.HERITAGE_COUNT = this.HERITAGE_COUNT;
     _o.NOTES = this.NOTES;
+    _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID;
   }
   public static Offset<BUS> Pack(FlatBufferBuilder builder, BUST _o) {
     if (_o == null) return default(Offset<BUS>);
@@ -219,6 +232,7 @@ public struct BUS : IFlatbufferObject
     var _NAME = _o.NAME == null ? default(StringOffset) : builder.CreateString(_o.NAME);
     var _MANUFACTURER = _o.MANUFACTURER == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _MANUFACTURER_ORGANIZATION_ID = _o.MANUFACTURER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_ORGANIZATION_ID);
     return CreateBUS(
       builder,
       _ID,
@@ -245,7 +259,8 @@ public struct BUS : IFlatbufferObject
       _o.DOWNLINK_RATE,
       _o.PAYLOAD_SLOTS,
       _o.HERITAGE_COUNT,
-      _NOTES);
+      _NOTES,
+      _MANUFACTURER_ORGANIZATION_ID);
   }
 }
 
@@ -276,6 +291,7 @@ public class BUST
   public uint PAYLOAD_SLOTS { get; set; }
   public uint HERITAGE_COUNT { get; set; }
   public string NOTES { get; set; }
+  public string MANUFACTURER_ORGANIZATION_ID { get; set; }
 
   public BUST() {
     this.ID = null;
@@ -303,6 +319,7 @@ public class BUST
     this.PAYLOAD_SLOTS = 0;
     this.HERITAGE_COUNT = 0;
     this.NOTES = null;
+    this.MANUFACTURER_ORGANIZATION_ID = null;
   }
   public static BUST DeserializeFromBinary(byte[] fbBuffer) {
     return BUS.GetRootAsBUS(new ByteBuffer(fbBuffer)).UnPack();
@@ -345,6 +362,7 @@ static public class BUSVerify
       && verifier.VerifyField(tablePos, 48 /*PAYLOAD_SLOTS*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 50 /*HERITAGE_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyString(tablePos, 52 /*NOTES*/, false)
+      && verifier.VerifyString(tablePos, 54 /*MANUFACTURER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

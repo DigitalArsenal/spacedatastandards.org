@@ -1869,10 +1869,16 @@ class OPP {
   String? get SUPERSEDES_OPP_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
   String? get supersedesOppCid => SUPERSEDES_OPP_CID;
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  ///  $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+  ///  this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+  ///  was read. Absent means unresolved (show MANUFACTURER), never filled by a
+  ///  guess.
+  String? get MANUFACTURER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get manufacturerOrganizationId => MANUFACTURER_ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'OPP{ID: ${ID}, VERSION: ${VERSION}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, entityId: ${entityId}, busId: ${busId}, busFamily: ${busFamily}, busFamilyProvenance: ${busFamilyProvenance}, MANUFACTURER: ${MANUFACTURER}, manufacturerProvenance: ${manufacturerProvenance}, MASS: ${MASS}, DIMENSIONS: ${DIMENSIONS}, AREAS: ${AREAS}, radarCrossSections: ${radarCrossSections}, visualMagnitude: ${visualMagnitude}, SURFACES: ${SURFACES}, ASSET: ${ASSET}, SOURCES: ${SOURCES}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesOppCid: ${supersedesOppCid}, NOTES: ${NOTES}}';
+    return 'OPP{ID: ${ID}, VERSION: ${VERSION}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, entityId: ${entityId}, busId: ${busId}, busFamily: ${busFamily}, busFamilyProvenance: ${busFamilyProvenance}, MANUFACTURER: ${MANUFACTURER}, manufacturerProvenance: ${manufacturerProvenance}, MASS: ${MASS}, DIMENSIONS: ${DIMENSIONS}, AREAS: ${AREAS}, radarCrossSections: ${radarCrossSections}, visualMagnitude: ${visualMagnitude}, SURFACES: ${SURFACES}, ASSET: ${ASSET}, SOURCES: ${SOURCES}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesOppCid: ${supersedesOppCid}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}}';
   }
 }
 
@@ -1890,7 +1896,7 @@ class OPPBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(23);
+    fbBuilder.startTable(24);
   }
 
   int addIdOffset(int? offset) {
@@ -1985,6 +1991,10 @@ class OPPBuilder {
     fbBuilder.addOffset(22, offset);
     return fbBuilder.offset;
   }
+  int addManufacturerOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2015,6 +2025,7 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
   final String? _UPDATED_AT;
   final String? _SUPERSEDES_OPP_CID;
   final String? _NOTES;
+  final String? _MANUFACTURER_ORGANIZATION_ID;
 
   OPPObjectBuilder({
     String? ID,
@@ -2053,6 +2064,8 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
     String? SUPERSEDES_OPP_CID,
     String? supersedesOppCid,
     String? NOTES,
+    String? MANUFACTURER_ORGANIZATION_ID,
+    String? manufacturerOrganizationId,
   })
       : _ID = ID,
         _VERSION = VERSION,
@@ -2076,7 +2089,8 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
         _CREATED_AT = createdAt ?? CREATED_AT,
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _SUPERSEDES_OPP_CID = supersedesOppCid ?? SUPERSEDES_OPP_CID,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2118,7 +2132,9 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SUPERSEDES_OPP_CID!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(23);
+    final int? MANUFACTURER_ORGANIZATION_IDOffset = _MANUFACTURER_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_MANUFACTURER_ORGANIZATION_ID!);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, VERSIONOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -2142,6 +2158,7 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(20, UPDATED_ATOffset);
     fbBuilder.addOffset(21, SUPERSEDES_OPP_CIDOffset);
     fbBuilder.addOffset(22, NOTESOffset);
+    fbBuilder.addOffset(23, MANUFACTURER_ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

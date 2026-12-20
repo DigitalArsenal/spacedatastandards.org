@@ -83,8 +83,19 @@ class SITParty(object):
             return obj
         return None
 
+    # $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+    # source's wording. Absent means unresolved, never filled by a guess. An
+    # organization's facilities and offices are the sites whose PARTIES name
+    # its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+    # SITParty
+    def ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SITPartyStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(5)
 
 def Start(builder):
     SITPartyStart(builder)
@@ -125,6 +136,12 @@ def SITPartyAddCITATION(builder, CITATION):
 def AddCITATION(builder, CITATION):
     SITPartyAddCITATION(builder, CITATION)
 
+def SITPartyAddORGANIZATION_ID(builder, ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(ORGANIZATION_ID), 0)
+
+def AddORGANIZATION_ID(builder, ORGANIZATION_ID):
+    SITPartyAddORGANIZATION_ID(builder, ORGANIZATION_ID)
+
 def SITPartyEnd(builder):
     return builder.EndObject()
 
@@ -147,11 +164,13 @@ class SITPartyT(object):
         NAME = None,
         EXTERNAL_REFERENCES = None,
         CITATION = None,
+        ORGANIZATION_ID = None,
     ):
         self.ROLE = ROLE  # type: int
         self.NAME = NAME  # type: Optional[str]
         self.EXTERNAL_REFERENCES = EXTERNAL_REFERENCES  # type: Optional[List[SITReference.SITReferenceT]]
         self.CITATION = CITATION  # type: Optional[SITCitation.SITCitationT]
+        self.ORGANIZATION_ID = ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -186,6 +205,7 @@ class SITPartyT(object):
                     self.EXTERNAL_REFERENCES.append(sITReference_)
         if SITParty.CITATION() is not None:
             self.CITATION = SITCitation.SITCitationT.InitFromObj(SITParty.CITATION())
+        self.ORGANIZATION_ID = SITParty.ORGANIZATION_ID()
 
     # SITPartyT
     def Pack(self, builder):
@@ -201,6 +221,8 @@ class SITPartyT(object):
             EXTERNAL_REFERENCES = builder.EndVector()
         if self.CITATION is not None:
             CITATION = self.CITATION.Pack(builder)
+        if self.ORGANIZATION_ID is not None:
+            ORGANIZATION_ID = builder.CreateString(self.ORGANIZATION_ID)
         SITPartyStart(builder)
         SITPartyAddROLE(builder, self.ROLE)
         if self.NAME is not None:
@@ -209,5 +231,7 @@ class SITPartyT(object):
             SITPartyAddEXTERNAL_REFERENCES(builder, EXTERNAL_REFERENCES)
         if self.CITATION is not None:
             SITPartyAddCITATION(builder, CITATION)
+        if self.ORGANIZATION_ID is not None:
+            SITPartyAddORGANIZATION_ID(builder, ORGANIZATION_ID)
         SITParty = SITPartyEnd(builder)
         return SITParty

@@ -40,8 +40,40 @@ public final class SiteType {
    * A named natural feature of a body surface (crater, mare, rille, mons)
    */
   public static final byte SURFACE_FEATURE = 21;
+  /**
+   * An organization's head office
+   */
+  public static final byte HEADQUARTERS = 22;
+  /**
+   * Any other office of an organization (sales, engineering, regional)
+   */
+  public static final byte OFFICE = 23;
+  /**
+   * A factory: where spacecraft, vehicles, engines or components are built
+   */
+  public static final byte MANUFACTURING_FACILITY = 24;
+  /**
+   * Where spacecraft or vehicles are assembled, integrated and readied
+   */
+  public static final byte INTEGRATION_FACILITY = 25;
+  /**
+   * A facility for testing hardware that no narrower type below describes
+   */
+  public static final byte TEST_FACILITY = 26;
+  /**
+   * A stand where rocket engines are fired in place
+   */
+  public static final byte ENGINE_TEST_STAND = 27;
+  /**
+   * A platform where a stage or a whole vehicle is fired in place
+   */
+  public static final byte STATIC_FIRE_PLATFORM = 28;
+  /**
+   * Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+   */
+  public static final byte ENVIRONMENTAL_TEST_FACILITY = 29;
 
-  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", };
+  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", };
 
   public static String name(int e) { return names[e]; }
 }

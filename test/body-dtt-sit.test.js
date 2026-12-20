@@ -211,7 +211,8 @@ describe("DTT and SIT for any body", () => {
     assert.deepEqual(dttFields.slice(-4), ["CENTER_NAME", "REFERENCE_RADII_M", "HORIZON_ELEVATIONS", "HORIZON_SECTORS"]);
 
     const sit = schema("SIT");
-    assert.deepEqual(members(sit, "SiteType").slice(-5), ["OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE"]);
+    // Ordinals 17-21; SIT 1.2.1 appends the organization site types after them.
+    assert.deepEqual(members(sit, "SiteType").slice(17, 22), ["OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE"]);
     assert.equal(members(sit, "SiteType").indexOf("OTHER"), 17);
     const sitFields = fields(sit, "SIT");
     assert.equal(sitFields.indexOf("PROVENANCE"), sitFields.length - 5);

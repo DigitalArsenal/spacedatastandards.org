@@ -178,10 +178,14 @@ class BUS {
   int get heritageCount => HERITAGE_COUNT;
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  ///  $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+  ///  name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+  String? get MANUFACTURER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get manufacturerOrganizationId => MANUFACTURER_ORGANIZATION_ID;
 
   @override
   String toString() {
-    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}}';
+    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}}';
   }
 }
 
@@ -199,7 +203,7 @@ class BUSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(26);
   }
 
   int addIdOffset(int? offset) {
@@ -302,6 +306,10 @@ class BUSBuilder {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
+  int addManufacturerOrganizationIdOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -334,6 +342,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
   final int? _PAYLOAD_SLOTS;
   final int? _HERITAGE_COUNT;
   final String? _NOTES;
+  final String? _MANUFACTURER_ORGANIZATION_ID;
 
   BUSObjectBuilder({
     String? ID,
@@ -380,6 +389,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     int? HERITAGE_COUNT,
     int? heritageCount,
     String? NOTES,
+    String? MANUFACTURER_ORGANIZATION_ID,
+    String? manufacturerOrganizationId,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -405,7 +416,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         _DOWNLINK_RATE = downlinkRate ?? DOWNLINK_RATE,
         _PAYLOAD_SLOTS = payloadSlots ?? PAYLOAD_SLOTS,
         _HERITAGE_COUNT = heritageCount ?? HERITAGE_COUNT,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -418,7 +430,9 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MANUFACTURER!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(25);
+    final int? MANUFACTURER_ORGANIZATION_IDOffset = _MANUFACTURER_ORGANIZATION_ID == null ? null
+        : fbBuilder.writeString(_MANUFACTURER_ORGANIZATION_ID!);
+    fbBuilder.startTable(26);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MANUFACTUREROffset);
@@ -444,6 +458,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(22, _PAYLOAD_SLOTS);
     fbBuilder.addUint32(23, _HERITAGE_COUNT);
     fbBuilder.addOffset(24, NOTESOffset);
+    fbBuilder.addOffset(25, MANUFACTURER_ORGANIZATION_IDOffset);
     return fbBuilder.endTable();
   }
 

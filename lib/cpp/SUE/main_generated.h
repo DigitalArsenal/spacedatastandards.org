@@ -27,7 +27,8 @@ struct SUE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_URL = 14,
     VT_RETRIEVED_UTC = 16,
     VT_PRODUCT_IDS = 18,
-    VT_LOCATOR = 20
+    VT_LOCATOR = 20,
+    VT_SUPPLIER_ORGANIZATION_ID = 22
   };
   /// Organization name as the source gives it.
   const ::flatbuffers::String *SUPPLIER() const {
@@ -63,6 +64,11 @@ struct SUE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *LOCATOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_LOCATOR);
   }
+  /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+  /// means unresolved (show SUPPLIER), never filled by a guess.
+  const ::flatbuffers::String *SUPPLIER_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUPPLIER_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -85,6 +91,8 @@ struct SUE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(PRODUCT_IDS()) &&
            VerifyOffset(verifier, VT_LOCATOR) &&
            verifier.VerifyString(LOCATOR()) &&
+           VerifyOffset(verifier, VT_SUPPLIER_ORGANIZATION_ID) &&
+           verifier.VerifyString(SUPPLIER_ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -120,6 +128,9 @@ struct SUEBuilder {
   void add_LOCATOR(::flatbuffers::Offset<::flatbuffers::String> LOCATOR) {
     fbb_.AddOffset(SUE::VT_LOCATOR, LOCATOR);
   }
+  void add_SUPPLIER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> SUPPLIER_ORGANIZATION_ID) {
+    fbb_.AddOffset(SUE::VT_SUPPLIER_ORGANIZATION_ID, SUPPLIER_ORGANIZATION_ID);
+  }
   explicit SUEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -145,8 +156,10 @@ inline ::flatbuffers::Offset<SUE> CreateSUE(
     ::flatbuffers::Offset<::flatbuffers::String> URL = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_UTC = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PRODUCT_IDS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> LOCATOR = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> LOCATOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SUPPLIER_ORGANIZATION_ID = 0) {
   SUEBuilder builder_(_fbb);
+  builder_.add_SUPPLIER_ORGANIZATION_ID(SUPPLIER_ORGANIZATION_ID);
   builder_.add_LOCATOR(LOCATOR);
   builder_.add_PRODUCT_IDS(PRODUCT_IDS);
   builder_.add_RETRIEVED_UTC(RETRIEVED_UTC);
@@ -169,7 +182,8 @@ inline ::flatbuffers::Offset<SUE> CreateSUEDirect(
     const char *URL = nullptr,
     const char *RETRIEVED_UTC = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *PRODUCT_IDS = nullptr,
-    const char *LOCATOR = nullptr) {
+    const char *LOCATOR = nullptr,
+    const char *SUPPLIER_ORGANIZATION_ID = nullptr) {
   auto SUPPLIER__ = SUPPLIER ? _fbb.CreateString(SUPPLIER) : 0;
   auto COUNTRY__ = COUNTRY ? _fbb.CreateString(COUNTRY) : 0;
   auto CATEGORY__ = CATEGORY ? _fbb.CreateString(CATEGORY) : 0;
@@ -179,6 +193,7 @@ inline ::flatbuffers::Offset<SUE> CreateSUEDirect(
   auto RETRIEVED_UTC__ = RETRIEVED_UTC ? _fbb.CreateString(RETRIEVED_UTC) : 0;
   auto PRODUCT_IDS__ = PRODUCT_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*PRODUCT_IDS) : 0;
   auto LOCATOR__ = LOCATOR ? _fbb.CreateString(LOCATOR) : 0;
+  auto SUPPLIER_ORGANIZATION_ID__ = SUPPLIER_ORGANIZATION_ID ? _fbb.CreateString(SUPPLIER_ORGANIZATION_ID) : 0;
   return CreateSUE(
       _fbb,
       SUPPLIER__,
@@ -189,7 +204,8 @@ inline ::flatbuffers::Offset<SUE> CreateSUEDirect(
       URL__,
       RETRIEVED_UTC__,
       PRODUCT_IDS__,
-      LOCATOR__);
+      LOCATOR__,
+      SUPPLIER_ORGANIZATION_ID__);
 }
 
 inline const SUE *GetSUE(const void *buf) {

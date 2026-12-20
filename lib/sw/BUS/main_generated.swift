@@ -81,6 +81,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PAYLOAD_SLOTS: VOffset = 48
     static let HERITAGE_COUNT: VOffset = 50
     static let NOTES: VOffset = 52
+    static let MANUFACTURER_ORGANIZATION_ID: VOffset = 54
   }
 
   ///  Unique identifier
@@ -137,7 +138,11 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+  ///  name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+  public var MANUFACTURER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANUFACTURER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_ORGANIZATION_ID) }
+  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MANUFACTURER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER, at: VT.MANUFACTURER) }
@@ -163,6 +168,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PAYLOAD_SLOTS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PAYLOAD_SLOTS, def: 0, at: VT.PAYLOAD_SLOTS) }
   public static func add(HERITAGE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HERITAGE_COUNT, def: 0, at: VT.HERITAGE_COUNT) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(MANUFACTURER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_ORGANIZATION_ID, at: VT.MANUFACTURER_ORGANIZATION_ID) }
   public static func endBUS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createBUS(
     _ fbb: inout FlatBufferBuilder,
@@ -190,7 +196,8 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DOWNLINK_RATE: Double = 0.0,
     PAYLOAD_SLOTS: UInt32 = 0,
     HERITAGE_COUNT: UInt32 = 0,
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = BUS.startBUS(&fbb)
     BUS.add(ID: ID, &fbb)
@@ -218,6 +225,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUS.add(PAYLOAD_SLOTS: PAYLOAD_SLOTS, &fbb)
     BUS.add(HERITAGE_COUNT: HERITAGE_COUNT, &fbb)
     BUS.add(NOTES: NOTES, &fbb)
+    BUS.add(MANUFACTURER_ORGANIZATION_ID: MANUFACTURER_ORGANIZATION_ID, &fbb)
     return BUS.endBUS(&fbb, start: __start)
   }
 
@@ -248,6 +256,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PAYLOAD_SLOTS, fieldName: "PAYLOAD_SLOTS", required: false, type: UInt32.self)
     try _v.visit(field: VT.HERITAGE_COUNT, fieldName: "HERITAGE_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MANUFACTURER_ORGANIZATION_ID, fieldName: "MANUFACTURER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

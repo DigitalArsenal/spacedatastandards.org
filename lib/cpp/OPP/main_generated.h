@@ -1834,7 +1834,8 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CREATED_AT = 42,
     VT_UPDATED_AT = 44,
     VT_SUPERSEDES_OPP_CID = 46,
-    VT_NOTES = 48
+    VT_NOTES = 48,
+    VT_MANUFACTURER_ORGANIZATION_ID = 50
   };
   /// Stable identifier for this record.
   const ::flatbuffers::String *ID() const {
@@ -1935,6 +1936,13 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+  /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+  /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+  /// guess.
+  const ::flatbuffers::String *MANUFACTURER_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1986,6 +1994,8 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SUPERSEDES_OPP_CID()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_MANUFACTURER_ORGANIZATION_ID) &&
+           verifier.VerifyString(MANUFACTURER_ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -2063,6 +2073,9 @@ struct OPPBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(OPP::VT_NOTES, NOTES);
   }
+  void add_MANUFACTURER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID) {
+    fbb_.AddOffset(OPP::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
+  }
   explicit OPPBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2099,8 +2112,10 @@ inline ::flatbuffers::Offset<OPP> CreateOPP(
     ::flatbuffers::Offset<::flatbuffers::String> CREATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> UPDATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_OPP_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0) {
   OPPBuilder builder_(_fbb);
+  builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
   builder_.add_NOTES(NOTES);
   builder_.add_SUPERSEDES_OPP_CID(SUPERSEDES_OPP_CID);
   builder_.add_UPDATED_AT(UPDATED_AT);
@@ -2151,7 +2166,8 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
     const char *CREATED_AT = nullptr,
     const char *UPDATED_AT = nullptr,
     const char *SUPERSEDES_OPP_CID = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    const char *MANUFACTURER_ORGANIZATION_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -2167,6 +2183,7 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
   auto UPDATED_AT__ = UPDATED_AT ? _fbb.CreateString(UPDATED_AT) : 0;
   auto SUPERSEDES_OPP_CID__ = SUPERSEDES_OPP_CID ? _fbb.CreateString(SUPERSEDES_OPP_CID) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto MANUFACTURER_ORGANIZATION_ID__ = MANUFACTURER_ORGANIZATION_ID ? _fbb.CreateString(MANUFACTURER_ORGANIZATION_ID) : 0;
   return CreateOPP(
       _fbb,
       ID__,
@@ -2191,7 +2208,8 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
       CREATED_AT__,
       UPDATED_AT__,
       SUPERSEDES_OPP_CID__,
-      NOTES__);
+      NOTES__,
+      MANUFACTURER_ORGANIZATION_ID__);
 }
 
 inline const OPP *GetOPP(const void *buf) {

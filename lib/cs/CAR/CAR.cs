@@ -196,6 +196,15 @@ public struct CAR : IFlatbufferObject
   /// Sources, the primary first.
   public CAREvidence? EVIDENCE(int j) { int o = __p.__offset(64); return o != 0 ? (CAREvidence?)(new CAREvidence()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int EVIDENCELength { get { int o = __p.__offset(64); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+  /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+  public string PROVIDER_ORGANIZATION_ID { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPROVIDER_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetPROVIDER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetPROVIDER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(66); }
 
   public static Offset<CAR> CreateCAR(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -228,8 +237,9 @@ public struct CAR : IFlatbufferObject
       StringOffset MOUNTINGOffset = default(StringOffset),
       StringOffset CONDITIONSOffset = default(StringOffset),
       StringOffset PUBLISHED_UTCOffset = default(StringOffset),
-      VectorOffset EVIDENCEOffset = default(VectorOffset)) {
-    builder.StartTable(31);
+      VectorOffset EVIDENCEOffset = default(VectorOffset),
+      StringOffset PROVIDER_ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(32);
     CAR.AddPAYLOAD_REFERENCE_KG(builder, PAYLOAD_REFERENCE_KG);
     CAR.AddPAYLOAD_LIMIT_KG(builder, PAYLOAD_LIMIT_KG);
     CAR.AddDIAMETER_MAX_M(builder, DIAMETER_MAX_M);
@@ -238,6 +248,7 @@ public struct CAR : IFlatbufferObject
     CAR.AddHEIGHT_M(builder, HEIGHT_M);
     CAR.AddWINGSPAN_M(builder, WINGSPAN_M);
     CAR.AddLENGTH_M(builder, LENGTH_M);
+    CAR.AddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_IDOffset);
     CAR.AddEVIDENCE(builder, EVIDENCEOffset);
     CAR.AddPUBLISHED_UTC(builder, PUBLISHED_UTCOffset);
     CAR.AddCONDITIONS(builder, CONDITIONSOffset);
@@ -264,7 +275,7 @@ public struct CAR : IFlatbufferObject
     return CAR.EndCAR(builder);
   }
 
-  public static void StartCAR(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartCAR(FlatBufferBuilder builder) { builder.StartTable(32); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, carKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddCATEGORY(FlatBufferBuilder builder, StringOffset CATEGORYOffset) { builder.AddOffset(2, CATEGORYOffset.Value, 0); }
@@ -301,6 +312,7 @@ public struct CAR : IFlatbufferObject
   public static VectorOffset CreateEVIDENCEVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CAREvidence>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateEVIDENCEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CAREvidence>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartEVIDENCEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPROVIDER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset PROVIDER_ORGANIZATION_IDOffset) { builder.AddOffset(31, PROVIDER_ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<CAR> EndCAR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -346,6 +358,7 @@ public struct CAR : IFlatbufferObject
     _o.PUBLISHED_UTC = this.PUBLISHED_UTC;
     _o.EVIDENCE = new List<CAREvidenceT>();
     for (var _j = 0; _j < this.EVIDENCELength; ++_j) {_o.EVIDENCE.Add(this.EVIDENCE(_j).HasValue ? this.EVIDENCE(_j).Value.UnPack() : null);}
+    _o.PROVIDER_ORGANIZATION_ID = this.PROVIDER_ORGANIZATION_ID;
   }
   public static Offset<CAR> Pack(FlatBufferBuilder builder, CART _o) {
     if (_o == null) return default(Offset<CAR>);
@@ -376,6 +389,7 @@ public struct CAR : IFlatbufferObject
       for (var _j = 0; _j < __EVIDENCE.Length; ++_j) { __EVIDENCE[_j] = CAREvidence.Pack(builder, _o.EVIDENCE[_j]); }
       _EVIDENCE = CreateEVIDENCEVector(builder, __EVIDENCE);
     }
+    var _PROVIDER_ORGANIZATION_ID = _o.PROVIDER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.PROVIDER_ORGANIZATION_ID);
     return CreateCAR(
       builder,
       _ID,
@@ -408,7 +422,8 @@ public struct CAR : IFlatbufferObject
       _MOUNTING,
       _CONDITIONS,
       _PUBLISHED_UTC,
-      _EVIDENCE);
+      _EVIDENCE,
+      _PROVIDER_ORGANIZATION_ID);
   }
 }
 
@@ -445,6 +460,7 @@ public class CART
   public string CONDITIONS { get; set; }
   public string PUBLISHED_UTC { get; set; }
   public List<CAREvidenceT> EVIDENCE { get; set; }
+  public string PROVIDER_ORGANIZATION_ID { get; set; }
 
   public CART() {
     this.ID = null;
@@ -478,6 +494,7 @@ public class CART
     this.CONDITIONS = null;
     this.PUBLISHED_UTC = null;
     this.EVIDENCE = null;
+    this.PROVIDER_ORGANIZATION_ID = null;
   }
   public static CART DeserializeFromBinary(byte[] fbBuffer) {
     return CAR.GetRootAsCAR(new ByteBuffer(fbBuffer)).UnPack();
@@ -526,6 +543,7 @@ static public class CARVerify
       && verifier.VerifyString(tablePos, 60 /*CONDITIONS*/, false)
       && verifier.VerifyString(tablePos, 62 /*PUBLISHED_UTC*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 64 /*EVIDENCE*/, CAREvidenceVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 66 /*PROVIDER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
