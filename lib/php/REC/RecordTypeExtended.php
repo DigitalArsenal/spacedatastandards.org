@@ -93,6 +93,8 @@ class RecordTypeExtended
     const CAR = 335;
     const SPC = 336;
     const SUE = 337;
+    const MSR = 338;
+    const PLN = 339;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -178,6 +180,8 @@ class RecordTypeExtended
         RecordTypeExtended::CAR=>"CAR",
         RecordTypeExtended::SPC=>"SPC",
         RecordTypeExtended::SUE=>"SUE",
+        RecordTypeExtended::MSR=>"MSR",
+        RecordTypeExtended::PLN=>"PLN",
     );
 
     public static function Name($e)

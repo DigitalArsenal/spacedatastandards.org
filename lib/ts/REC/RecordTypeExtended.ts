@@ -94,5 +94,7 @@ export enum RecordTypeExtended {
   WSH = 334,
   CAR = 335,
   SPC = 336,
-  SUE = 337
+  SUE = 337,
+  MSR = 338,
+  PLN = 339
 }

@@ -93,3 +93,5 @@ class RecordTypeExtended(object):
     CAR = 335
     SPC = 336
     SUE = 337
+    MSR = 338
+    PLN = 339
