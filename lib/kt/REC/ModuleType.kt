@@ -37,5 +37,16 @@ class ModuleType private constructor() {
         const val PROPELLER: Byte = 31
         const val BRIDGE: Byte = 32
         const val MAGAZINE: Byte = 33
+        const val SPACECRAFT_BUS: Byte = 34
+        const val SOLAR_ARRAY: Byte = 35
+        const val BATTERY_EPS: Byte = 36
+        const val PROPULSION_THRUSTER: Byte = 37
+        const val ADCS_REACTION_WHEEL: Byte = 38
+        const val STAR_TRACKER: Byte = 39
+        const val PAYLOAD_EO_IR: Byte = 40
+        const val PAYLOAD_SAR: Byte = 41
+        const val PAYLOAD_RF: Byte = 42
+        const val TTC_TRANSPONDER: Byte = 43
+        const val THERMAL_LOUVER: Byte = 44
     }
 }

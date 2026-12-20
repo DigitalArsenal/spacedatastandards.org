@@ -19,4 +19,8 @@ public enum MissileType : sbyte
   CRUISE = 12,
   BALLISTIC = 13,
   TORPEDO = 14,
+  DIRECT_ASCENT_ASAT = 15,
+  EXO_KKV = 16,
+  CO_ORBITAL_INTERCEPTOR = 17,
+  HYPERSONIC_GLIDE = 18,
 };

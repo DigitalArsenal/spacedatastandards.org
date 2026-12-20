@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "dvaPlatform" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "APPLE_SECURE_ENCLAVE", "ANDROID_STRONGBOX", "ANDROID_TEE", "TPM2", "HARDWARE_TOKEN", "SOFTWARE"]
+    },
+    "dvaAttestationFormat" : {
+      "type" : "string",
+      "enum": ["NONE", "APPLE_APP_ATTEST_CBOR", "ANDROID_KEY_ATTEST_X509", "TPM2_QUOTE", "WEBAUTHN_ATTESTATION"]
+    },
+    "dvaScope" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CHAT_AND_PRESENCE", "SCENARIO_EDIT", "WARGAME_ORDERS", "LIVE_COT_POSITION", "ROOM_ADMIN", "CONSOLE_LOGIN_APPROVE"]
+    },
+    "DVA" : {
+      "type" : "object",
+      "description" : "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+      "properties" : {
+        "DELEGATION_ID" : {
+                "type" : "string",
+                "description" : "Globally unique delegation certificate identifier (UUIDv4)."
+              },
+        "ROOT_PUBKEY" : {
+                "type" : "string",
+                "description" : "Root SDN identity signing public key hex (from user's $EPM)."
+              },
+        "ROOT_EPM_CID" : {
+                "type" : "string",
+                "description" : "CID of the root user's $EPM profile at delegation time."
+              },
+        "DEVICE_ID" : {
+                "type" : "string",
+                "description" : "Stable device identifier (opaque UUIDv4 generated on device)."
+              },
+        "DEVICE_LABEL" : {
+                "type" : "string",
+                "description" : "Human-readable device label (e.g. \"iPhone 17 Pro - Field\")."
+              },
+        "PLATFORM" : {
+                "$ref" : "#/definitions/dvaPlatform",
+                "description" : "Hardware security platform."
+              },
+        "ATTESTATION_FORMAT" : {
+                "$ref" : "#/definitions/dvaAttestationFormat",
+                "description" : "Format of ATTESTATION_BLOB."
+              },
+        "SIGNING_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Delegated signing algorithm (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\")."
+              },
+        "ENCRYPTION_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Delegated encryption algorithm (\"x25519-ml-kem-768\", \"x25519\")."
+              },
+        "ROOT_SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Root signature algorithm (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\")."
+              },
+        "MAX_TRUST_TIER" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software)."
+              },
+        "NOT_BEFORE_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Certificate validity start in milliseconds since Unix epoch (UTC)."
+              },
+        "NOT_AFTER_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Certificate validity expiry in milliseconds since Unix epoch (UTC)."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation)."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY."
+              },
+        "REVOKED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active)."
+              },
+        "REVOCATION_REASON" : {
+                "type" : "string",
+                "description" : "Optional short reason for revocation (e.g. \"DEVICE_LOST\", \"ROTATED\")."
+              },
+        "DELEGATED_SIGNING_PUBKEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519)."
+              },
+        "DELEGATED_ENCRYPTION_PUBKEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519)."
+              },
+        "HARDWARE_P256_PUBKEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER)."
+              },
+        "ATTESTATION_BLOB" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce."
+              },
+        "ATTESTATION_NONCE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony."
+              },
+        "ALLOWED_SCOPES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/dvaScope"},
+                "description" : "Capabilities permitted for this delegated device."
+              },
+        "ROOT_SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Signature by the root SDN identity key over \"$DVA\\0\" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed."
+              },
+        "DEVICE_COUNTERSIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key."
+              }
+      },
+      "required" : ["DELEGATION_ID", "ROOT_PUBKEY", "DEVICE_ID", "SIGNING_ALGORITHM", "ENCRYPTION_ALGORITHM", "DELEGATED_SIGNING_PUBKEY", "DELEGATED_ENCRYPTION_PUBKEY"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/DVA"
+}

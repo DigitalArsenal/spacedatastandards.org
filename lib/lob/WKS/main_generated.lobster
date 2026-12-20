@@ -83,18 +83,21 @@ class WKS : flatbuffers.handle
     /// Unix ms the workspace was last updated
     def UPDATED_AT() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 22, 0)
-    /// Ed25519 signature by the owner `$EPM`
+    /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
     def SIGNATURE(i:int) -> int:
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 24) + i * 1)
     def SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 24)
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
 
 def GetRootAsWKS(buf:string): return WKS { buf, flatbuffers.indirect(buf, 0) }
 
 struct WKSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_WORKSPACE_ID(WORKSPACE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, WORKSPACE_ID)
@@ -128,6 +131,9 @@ struct WKSBuilder:
         return this
     def add_SIGNATURE(SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, SIGNATURE)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, SIGNATURE_ALGORITHM)
         return this
     def end():
         return b_.EndObject()

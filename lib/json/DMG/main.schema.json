@@ -3,7 +3,7 @@
   "definitions": {
     "ModuleType" : {
       "type" : "string",
-      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE"]
+      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER"]
     },
     "ModuleState" : {
       "type" : "string",
@@ -19,7 +19,38 @@
     },
     "DestructionCause" : {
       "type" : "string",
-      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING"]
+      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER"]
+    },
+    "DMGSubsystemState" : {
+      "type" : "object",
+      "description" : "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
+      "properties" : {
+        "SUBSYSTEM" : {
+                "$ref" : "#/definitions/ModuleType",
+                "description" : "Subsystem or component type."
+              },
+        "STATE" : {
+                "$ref" : "#/definitions/ModuleState",
+                "description" : "Operational health state."
+              },
+        "HEALTH_BPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Remaining integrity in basis points [0..10000] (10000 = 100% nominal)."
+              },
+        "CAUSE" : {
+                "$ref" : "#/definitions/DestructionCause",
+                "description" : "Primary cause of damage or degradation."
+              },
+        "EVENT_CID" : {
+                "type" : "string",
+                "description" : "Optional originating adjudication event CID ($ADJ)."
+              },
+        "LABEL" : {
+                "type" : "string",
+                "description" : "Optional human-readable subsystem label or instance index."
+              }
+      },
+      "additionalProperties" : false
     },
     "DMG" : {
       "type" : "object",
@@ -72,6 +103,30 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical damaged entity identifier."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch as an ISO-8601 UTC timestamp."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Reference frame code (e.g. \"BODY\", \"RIC\", \"ECEF\")."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "ADJUDICATION_CID" : {
+                "type" : "string",
+                "description" : "Optional originating $ADJ adjudication CID that produced this state."
+              },
+        "SUBSYSTEMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DMGSubsystemState"},
+                "description" : "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
               }
       },
       "additionalProperties" : false

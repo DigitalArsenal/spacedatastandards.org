@@ -3,7 +3,7 @@
   "definitions": {
     "FCSMode" : {
       "type" : "string",
-      "enum": ["OFF", "STANDBY", "RANGING", "TRACKING", "SOLUTION", "CCIP", "CCRP", "MANUAL"]
+      "enum": ["OFF", "STANDBY", "RANGING", "TRACKING", "SOLUTION", "CCIP", "CCRP", "MANUAL", "ORBITAL_INTERCEPT", "DEW_BEAM_TRACK", "EW_EMITTER_SLAVE"]
     },
     "LeadMethod" : {
       "type" : "string",
@@ -49,6 +49,30 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical entity identifier hosting this fire-control system."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch as an ISO-8601 UTC timestamp."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"RIC\", \"BODY\")."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "TARGET_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Target entity identifier for the active fire-control solution."
+              },
+        "TIME_TO_INTERCEPT_S" : {
+                "type" : "number",
+                "description" : "Computed time to intercept or closest approach in seconds (-1 if unset)."
               }
       },
       "additionalProperties" : false

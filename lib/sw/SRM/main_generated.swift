@@ -50,6 +50,29 @@ public enum srmMemberRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Operational purpose of a room or compartment. Append new values only.
+public enum srmOperationKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Purpose not specified (defaults to general social/scenario chat).
+  case unspecified = 0
+  ///  General social chat or 1:1 DM room.
+  case socialChat = 1
+  ///  Collaborative 4D scenario authoring room.
+  case collabScenario = 2
+  ///  Instructor-led training or LVC exercise room.
+  case exerciseTraining = 3
+  ///  PvP wargaming lobby or faction compartment room.
+  case pvpWargame = 4
+  ///  Live operational common operating picture (COP) and BFT tracking net.
+  case liveOpsNet = 5
+
+  public static var max: srmOperationKind { return .liveOpsNet }
+  public static var min: srmOperationKind { return .unspecified }
+}
+
+
 ///  One room member and their wrapped copy of the current epoch content key.
 public struct SRMMember: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -260,6 +283,11 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MEMBERS: VOffset = 50
     static let SIGNER_PUBKEY: VOffset = 52
     static let SIGNATURE: VOffset = 54
+    static let OPERATION_KIND: VOffset = 56
+    static let PARENT_ROOM_ID: VOffset = 58
+    static let SESSION_CID: VOffset = 60
+    static let EPHEMERAL_TRACKS_PERSIST: VOffset = 62
+    static let MAX_KEY_EPOCH_MEMBERS: VOffset = 64
   }
 
   ///  Globally unique room identifier (opaque UUIDv4 for public/private rooms,
@@ -334,7 +362,19 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Signature over "$SRM\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
-  public static func startSRM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  ///  Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  public var OPERATION_KIND: srmOperationKind { let o = _accessor.offset(VT.OPERATION_KIND); return o == 0 ? .unspecified : srmOperationKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Optional parent room identifier grouping faction/team compartments under one operation.
+  public var PARENT_ROOM_ID: String? { let o = _accessor.offset(VT.PARENT_ROOM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_ROOM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_ROOM_ID) }
+  ///  Optional CID of the governing $OPS session manifest.
+  public var SESSION_CID: String? { let o = _accessor.offset(VT.SESSION_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SESSION_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SESSION_CID) }
+  ///  True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  public var EPHEMERAL_TRACKS_PERSIST: Bool { let o = _accessor.offset(VT.EPHEMERAL_TRACKS_PERSIST); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  public var MAX_KEY_EPOCH_MEMBERS: UInt32 { let o = _accessor.offset(VT.MAX_KEY_EPOCH_MEMBERS); return o == 0 ? 64 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startSRM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROOM_ID, at: VT.ROOM_ID) }
   public static func add(PREV_MANIFEST_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREV_MANIFEST_CID, at: VT.PREV_MANIFEST_CID) }
   public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
@@ -363,6 +403,12 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(MEMBERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEMBERS, at: VT.MEMBERS) }
   public static func add(SIGNER_PUBKEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNER_PUBKEY, at: VT.SIGNER_PUBKEY) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
+  public static func add(OPERATION_KIND: srmOperationKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATION_KIND.rawValue, def: 0, at: VT.OPERATION_KIND) }
+  public static func add(PARENT_ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_ROOM_ID, at: VT.PARENT_ROOM_ID) }
+  public static func add(SESSION_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SESSION_CID, at: VT.SESSION_CID) }
+  public static func add(EPHEMERAL_TRACKS_PERSIST: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPHEMERAL_TRACKS_PERSIST, def: false,
+   at: VT.EPHEMERAL_TRACKS_PERSIST) }
+  public static func add(MAX_KEY_EPOCH_MEMBERS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_KEY_EPOCH_MEMBERS, def: 64, at: VT.MAX_KEY_EPOCH_MEMBERS) }
   public static func endSRM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 16, 52]); return end }
   public static func createSRM(
     _ fbb: inout FlatBufferBuilder,
@@ -391,7 +437,12 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PREV_KEY_CIPHERTEXTVectorOffset PREV_KEY_CIPHERTEXT: Offset = Offset(),
     MEMBERSVectorOffset MEMBERS: Offset = Offset(),
     SIGNER_PUBKEYOffset SIGNER_PUBKEY: Offset,
-    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
+    OPERATION_KIND: srmOperationKind = .unspecified,
+    PARENT_ROOM_IDOffset PARENT_ROOM_ID: Offset = Offset(),
+    SESSION_CIDOffset SESSION_CID: Offset = Offset(),
+    EPHEMERAL_TRACKS_PERSIST: Bool = false,
+    MAX_KEY_EPOCH_MEMBERS: UInt32 = 64
   ) -> Offset {
     let __start = SRM.startSRM(&fbb)
     SRM.add(ROOM_ID: ROOM_ID, &fbb)
@@ -420,6 +471,11 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SRM.addVectorOf(MEMBERS: MEMBERS, &fbb)
     SRM.add(SIGNER_PUBKEY: SIGNER_PUBKEY, &fbb)
     SRM.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
+    SRM.add(OPERATION_KIND: OPERATION_KIND, &fbb)
+    SRM.add(PARENT_ROOM_ID: PARENT_ROOM_ID, &fbb)
+    SRM.add(SESSION_CID: SESSION_CID, &fbb)
+    SRM.add(EPHEMERAL_TRACKS_PERSIST: EPHEMERAL_TRACKS_PERSIST, &fbb)
+    SRM.add(MAX_KEY_EPOCH_MEMBERS: MAX_KEY_EPOCH_MEMBERS, &fbb)
     return SRM.endSRM(&fbb, start: __start)
   }
 
@@ -451,6 +507,11 @@ public struct SRM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MEMBERS, fieldName: "MEMBERS", required: false, type: ForwardOffset<Vector<ForwardOffset<SRMMember>, SRMMember>>.self)
     try _v.visit(field: VT.SIGNER_PUBKEY, fieldName: "SIGNER_PUBKEY", required: true, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.OPERATION_KIND, fieldName: "OPERATION_KIND", required: false, type: srmOperationKind.self)
+    try _v.visit(field: VT.PARENT_ROOM_ID, fieldName: "PARENT_ROOM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SESSION_CID, fieldName: "SESSION_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPHEMERAL_TRACKS_PERSIST, fieldName: "EPHEMERAL_TRACKS_PERSIST", required: false, type: Bool.self)
+    try _v.visit(field: VT.MAX_KEY_EPOCH_MEMBERS, fieldName: "MAX_KEY_EPOCH_MEMBERS", required: false, type: UInt32.self)
     _v.finish()
   }
 }

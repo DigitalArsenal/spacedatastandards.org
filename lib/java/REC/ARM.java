@@ -46,6 +46,30 @@ public final class ARM extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Canonical protected entity identifier.
+   */
+  public String ENTITY_ID() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
 
   public static int createARM(FlatBufferBuilder builder,
       double THICKNESS,
@@ -60,13 +84,21 @@ public final class ARM extends com.google.flatbuffers.Table {
       double NORMAL_X,
       double NORMAL_Y,
       double NORMAL_Z,
-      int RESERVEDOffset) {
-    builder.startTable(13);
+      int RESERVEDOffset,
+      int ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset) {
+    builder.startTable(17);
     ARM.addNormalZ(builder, NORMAL_Z);
     ARM.addNormalY(builder, NORMAL_Y);
     ARM.addNormalX(builder, NORMAL_X);
     ARM.addAngle(builder, ANGLE);
     ARM.addThickness(builder, THICKNESS);
+    ARM.addFactionId(builder, FACTION_IDOffset);
+    ARM.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    ARM.addEpoch(builder, EPOCHOffset);
+    ARM.addEntityId(builder, ENTITY_IDOffset);
     ARM.addReserved(builder, RESERVEDOffset);
     ARM.addRhaEquivalent(builder, RHA_EQUIVALENT);
     ARM.addEraVsKe(builder, ERA_VS_KE);
@@ -78,7 +110,7 @@ public final class ARM extends com.google.flatbuffers.Table {
     return ARM.endARM(builder);
   }
 
-  public static void startARM(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startARM(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addThickness(FlatBufferBuilder builder, double THICKNESS) { builder.addDouble(0, THICKNESS, 0.0); }
   public static void addAngle(FlatBufferBuilder builder, double ANGLE) { builder.addDouble(1, ANGLE, 0.0); }
   public static void addMaterial(FlatBufferBuilder builder, int MATERIAL) { builder.addByte(2, (byte) MATERIAL, (byte) 0); }
@@ -95,6 +127,10 @@ public final class ARM extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(13, ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(14, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(15, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(16, FACTION_IDOffset, 0); }
   public static int endARM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -4212,6 +4212,10 @@
         "EXECUTION_RECEIPT_CIDS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").\nEmpty defaults to the verifier's active profile (\"ml-dsa-65\" in spaceaware-scenario/2)."
               }
       },
       "additionalProperties" : false

@@ -120,22 +120,82 @@ class PRSPayload extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+    /**
+     * @return ulong
+     */
+    public function getCLOCK_SEQ()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+    /**
+     * @return long
+     */
+    public function getWALL_ANCHOR_UTC_MS()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : 0;
+    }
+
+    /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+    /**
+     * @return long
+     */
+    public function getSIM_EPOCH_TAI_MS()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : 0;
+    }
+
+    /// Target multi-station drift bound in milliseconds (default 150 ms).
+    /**
+     * @return uint
+     */
+    public function getDRIFT_BOUND_MS()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 150;
+    }
+
+    /// True when the sender is broadcasting as the session's active clock authority.
+    /**
+     * @return bool
+     */
+    public function getIS_CLOCK_AUTHORITY()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+    /**
+     * @return ulong
+     */
+    public function getRTT_PROBE_NONCE()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPRSPayload(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PRSPayload
      */
-    public static function createPRSPayload(FlatBufferBuilder $builder, $ACTIVITY, $EPOCH, $SIM_SPEED, $HAS_SIM_SPEED, $ANIMATING, $CENTER_BODY_NAIF_ID, $FOCUSED_REFERENCE_ID, $VIEW_STATE, $LOADED_SCENARIO_CID)
+    public static function createPRSPayload(FlatBufferBuilder $builder, $ACTIVITY, $EPOCH, $SIM_SPEED, $HAS_SIM_SPEED, $ANIMATING, $CENTER_BODY_NAIF_ID, $FOCUSED_REFERENCE_ID, $VIEW_STATE, $LOADED_SCENARIO_CID, $CLOCK_SEQ, $WALL_ANCHOR_UTC_MS, $SIM_EPOCH_TAI_MS, $DRIFT_BOUND_MS, $IS_CLOCK_AUTHORITY, $RTT_PROBE_NONCE)
     {
-        $builder->startObject(9);
+        $builder->startObject(15);
         self::addACTIVITY($builder, $ACTIVITY);
         self::addEPOCH($builder, $EPOCH);
         self::addSIM_SPEED($builder, $SIM_SPEED);
@@ -145,6 +205,12 @@ class PRSPayload extends Table
         self::addFOCUSED_REFERENCE_ID($builder, $FOCUSED_REFERENCE_ID);
         self::addVIEW_STATE($builder, $VIEW_STATE);
         self::addLOADED_SCENARIO_CID($builder, $LOADED_SCENARIO_CID);
+        self::addCLOCK_SEQ($builder, $CLOCK_SEQ);
+        self::addWALL_ANCHOR_UTC_MS($builder, $WALL_ANCHOR_UTC_MS);
+        self::addSIM_EPOCH_TAI_MS($builder, $SIM_EPOCH_TAI_MS);
+        self::addDRIFT_BOUND_MS($builder, $DRIFT_BOUND_MS);
+        self::addIS_CLOCK_AUTHORITY($builder, $IS_CLOCK_AUTHORITY);
+        self::addRTT_PROBE_NONCE($builder, $RTT_PROBE_NONCE);
         $o = $builder->endObject();
         return $o;
     }
@@ -237,6 +303,66 @@ class PRSPayload extends Table
     public static function addLOADED_SCENARIO_CID(FlatBufferBuilder $builder, $LOADED_SCENARIO_CID)
     {
         $builder->addOffsetX(8, $LOADED_SCENARIO_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addCLOCK_SEQ(FlatBufferBuilder $builder, $CLOCK_SEQ)
+    {
+        $builder->addUlongX(9, $CLOCK_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param long
+     * @return void
+     */
+    public static function addWALL_ANCHOR_UTC_MS(FlatBufferBuilder $builder, $WALL_ANCHOR_UTC_MS)
+    {
+        $builder->addLongX(10, $WALL_ANCHOR_UTC_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param long
+     * @return void
+     */
+    public static function addSIM_EPOCH_TAI_MS(FlatBufferBuilder $builder, $SIM_EPOCH_TAI_MS)
+    {
+        $builder->addLongX(11, $SIM_EPOCH_TAI_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addDRIFT_BOUND_MS(FlatBufferBuilder $builder, $DRIFT_BOUND_MS)
+    {
+        $builder->addUintX(12, $DRIFT_BOUND_MS, 150);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_CLOCK_AUTHORITY(FlatBufferBuilder $builder, $IS_CLOCK_AUTHORITY)
+    {
+        $builder->addBoolX(13, $IS_CLOCK_AUTHORITY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addRTT_PROBE_NONCE(FlatBufferBuilder $builder, $RTT_PROBE_NONCE)
+    {
+        $builder->addUlongX(14, $RTT_PROBE_NONCE, 0);
     }
 
     /**

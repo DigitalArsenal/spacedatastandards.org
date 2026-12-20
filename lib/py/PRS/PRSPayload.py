@@ -105,8 +105,56 @@ class PRSPayload(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+    # PRSPayload
+    def CLOCK_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+    # PRSPayload
+    def WALL_ANCHOR_UTC_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
+        return 0
+
+    # Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+    # PRSPayload
+    def SIM_EPOCH_TAI_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
+        return 0
+
+    # Target multi-station drift bound in milliseconds (default 150 ms).
+    # PRSPayload
+    def DRIFT_BOUND_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 150
+
+    # True when the sender is broadcasting as the session's active clock authority.
+    # PRSPayload
+    def IS_CLOCK_AUTHORITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+    # PRSPayload
+    def RTT_PROBE_NONCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def PRSPayloadStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(15)
 
 def Start(builder):
     PRSPayloadStart(builder)
@@ -165,6 +213,42 @@ def PRSPayloadAddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CID):
 def AddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CID):
     PRSPayloadAddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CID)
 
+def PRSPayloadAddCLOCK_SEQ(builder, CLOCK_SEQ):
+    builder.PrependUint64Slot(9, CLOCK_SEQ, 0)
+
+def AddCLOCK_SEQ(builder, CLOCK_SEQ):
+    PRSPayloadAddCLOCK_SEQ(builder, CLOCK_SEQ)
+
+def PRSPayloadAddWALL_ANCHOR_UTC_MS(builder, WALL_ANCHOR_UTC_MS):
+    builder.PrependInt64Slot(10, WALL_ANCHOR_UTC_MS, 0)
+
+def AddWALL_ANCHOR_UTC_MS(builder, WALL_ANCHOR_UTC_MS):
+    PRSPayloadAddWALL_ANCHOR_UTC_MS(builder, WALL_ANCHOR_UTC_MS)
+
+def PRSPayloadAddSIM_EPOCH_TAI_MS(builder, SIM_EPOCH_TAI_MS):
+    builder.PrependInt64Slot(11, SIM_EPOCH_TAI_MS, 0)
+
+def AddSIM_EPOCH_TAI_MS(builder, SIM_EPOCH_TAI_MS):
+    PRSPayloadAddSIM_EPOCH_TAI_MS(builder, SIM_EPOCH_TAI_MS)
+
+def PRSPayloadAddDRIFT_BOUND_MS(builder, DRIFT_BOUND_MS):
+    builder.PrependUint32Slot(12, DRIFT_BOUND_MS, 150)
+
+def AddDRIFT_BOUND_MS(builder, DRIFT_BOUND_MS):
+    PRSPayloadAddDRIFT_BOUND_MS(builder, DRIFT_BOUND_MS)
+
+def PRSPayloadAddIS_CLOCK_AUTHORITY(builder, IS_CLOCK_AUTHORITY):
+    builder.PrependBoolSlot(13, IS_CLOCK_AUTHORITY, 0)
+
+def AddIS_CLOCK_AUTHORITY(builder, IS_CLOCK_AUTHORITY):
+    PRSPayloadAddIS_CLOCK_AUTHORITY(builder, IS_CLOCK_AUTHORITY)
+
+def PRSPayloadAddRTT_PROBE_NONCE(builder, RTT_PROBE_NONCE):
+    builder.PrependUint64Slot(14, RTT_PROBE_NONCE, 0)
+
+def AddRTT_PROBE_NONCE(builder, RTT_PROBE_NONCE):
+    PRSPayloadAddRTT_PROBE_NONCE(builder, RTT_PROBE_NONCE)
+
 def PRSPayloadEnd(builder):
     return builder.EndObject()
 
@@ -191,6 +275,12 @@ class PRSPayloadT(object):
         FOCUSED_REFERENCE_ID = None,
         VIEW_STATE = None,
         LOADED_SCENARIO_CID = None,
+        CLOCK_SEQ = 0,
+        WALL_ANCHOR_UTC_MS = 0,
+        SIM_EPOCH_TAI_MS = 0,
+        DRIFT_BOUND_MS = 150,
+        IS_CLOCK_AUTHORITY = False,
+        RTT_PROBE_NONCE = 0,
     ):
         self.ACTIVITY = ACTIVITY  # type: int
         self.EPOCH = EPOCH  # type: Optional[str]
@@ -201,6 +291,12 @@ class PRSPayloadT(object):
         self.FOCUSED_REFERENCE_ID = FOCUSED_REFERENCE_ID  # type: Optional[str]
         self.VIEW_STATE = VIEW_STATE  # type: Optional[VST.VSTT]
         self.LOADED_SCENARIO_CID = LOADED_SCENARIO_CID  # type: Optional[str]
+        self.CLOCK_SEQ = CLOCK_SEQ  # type: int
+        self.WALL_ANCHOR_UTC_MS = WALL_ANCHOR_UTC_MS  # type: int
+        self.SIM_EPOCH_TAI_MS = SIM_EPOCH_TAI_MS  # type: int
+        self.DRIFT_BOUND_MS = DRIFT_BOUND_MS  # type: int
+        self.IS_CLOCK_AUTHORITY = IS_CLOCK_AUTHORITY  # type: bool
+        self.RTT_PROBE_NONCE = RTT_PROBE_NONCE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -233,6 +329,12 @@ class PRSPayloadT(object):
         if PRSPayload.VIEW_STATE() is not None:
             self.VIEW_STATE = VST.VSTT.InitFromObj(PRSPayload.VIEW_STATE())
         self.LOADED_SCENARIO_CID = PRSPayload.LOADED_SCENARIO_CID()
+        self.CLOCK_SEQ = PRSPayload.CLOCK_SEQ()
+        self.WALL_ANCHOR_UTC_MS = PRSPayload.WALL_ANCHOR_UTC_MS()
+        self.SIM_EPOCH_TAI_MS = PRSPayload.SIM_EPOCH_TAI_MS()
+        self.DRIFT_BOUND_MS = PRSPayload.DRIFT_BOUND_MS()
+        self.IS_CLOCK_AUTHORITY = PRSPayload.IS_CLOCK_AUTHORITY()
+        self.RTT_PROBE_NONCE = PRSPayload.RTT_PROBE_NONCE()
 
     # PRSPayloadT
     def Pack(self, builder):
@@ -258,5 +360,11 @@ class PRSPayloadT(object):
             PRSPayloadAddVIEW_STATE(builder, VIEW_STATE)
         if self.LOADED_SCENARIO_CID is not None:
             PRSPayloadAddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CID)
+        PRSPayloadAddCLOCK_SEQ(builder, self.CLOCK_SEQ)
+        PRSPayloadAddWALL_ANCHOR_UTC_MS(builder, self.WALL_ANCHOR_UTC_MS)
+        PRSPayloadAddSIM_EPOCH_TAI_MS(builder, self.SIM_EPOCH_TAI_MS)
+        PRSPayloadAddDRIFT_BOUND_MS(builder, self.DRIFT_BOUND_MS)
+        PRSPayloadAddIS_CLOCK_AUTHORITY(builder, self.IS_CLOCK_AUTHORITY)
+        PRSPayloadAddRTT_PROBE_NONCE(builder, self.RTT_PROBE_NONCE)
         PRSPayload = PRSPayloadEnd(builder)
         return PRSPayload

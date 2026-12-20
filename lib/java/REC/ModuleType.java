@@ -37,8 +37,19 @@ public final class ModuleType {
   public static final byte PROPELLER = 31;
   public static final byte BRIDGE = 32;
   public static final byte MAGAZINE = 33;
+  public static final byte SPACECRAFT_BUS = 34;
+  public static final byte SOLAR_ARRAY = 35;
+  public static final byte BATTERY_EPS = 36;
+  public static final byte PROPULSION_THRUSTER = 37;
+  public static final byte ADCS_REACTION_WHEEL = 38;
+  public static final byte STAR_TRACKER = 39;
+  public static final byte PAYLOAD_EO_IR = 40;
+  public static final byte PAYLOAD_SAR = 41;
+  public static final byte PAYLOAD_RF = 42;
+  public static final byte TTC_TRANSPONDER = 43;
+  public static final byte THERMAL_LOUVER = 44;
 
-  public static final String[] names = { "ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", };
+  public static final String[] names = { "ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", };
 
   public static String name(int e) { return names[e]; }
 }

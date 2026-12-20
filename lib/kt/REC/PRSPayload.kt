@@ -123,6 +123,54 @@ class PRSPayload : Table() {
         }
     val loadedScenarioCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun loadedScenarioCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+     */
+    val clockSeq : ULong
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+     */
+    val wallAnchorUtcMs : Long
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getLong(o + bb_pos) else 0L
+        }
+    /**
+     * Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+     */
+    val simEpochTaiMs : Long
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getLong(o + bb_pos) else 0L
+        }
+    /**
+     * Target multi-station drift bound in milliseconds (default 150 ms).
+     */
+    val driftBoundMs : UInt
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 150u
+        }
+    /**
+     * True when the sender is broadcasting as the session's active clock authority.
+     */
+    val isClockAuthority : Boolean
+        get() {
+            val o = __offset(30)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+     */
+    val rttProbeNonce : ULong
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPRSPayload(_bb: ByteBuffer): PRSPayload = getRootAsPRSPayload(_bb, PRSPayload())
@@ -130,20 +178,26 @@ class PRSPayload : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPRSPayload(builder: FlatBufferBuilder, activity: Byte, epochOffset: Int, simSpeed: Double, hasSimSpeed: Boolean, animating: Boolean, centerBodyNaifId: Int, focusedReferenceIdOffset: Int, viewStateOffset: Int, loadedScenarioCidOffset: Int) : Int {
-            builder.startTable(9)
+        fun createPRSPayload(builder: FlatBufferBuilder, activity: Byte, epochOffset: Int, simSpeed: Double, hasSimSpeed: Boolean, animating: Boolean, centerBodyNaifId: Int, focusedReferenceIdOffset: Int, viewStateOffset: Int, loadedScenarioCidOffset: Int, clockSeq: ULong, wallAnchorUtcMs: Long, simEpochTaiMs: Long, driftBoundMs: UInt, isClockAuthority: Boolean, rttProbeNonce: ULong) : Int {
+            builder.startTable(15)
+            addRTTPROBENONCE(builder, rttProbeNonce)
+            addSIMEPOCHTAIMS(builder, simEpochTaiMs)
+            addWALLANCHORUTCMS(builder, wallAnchorUtcMs)
+            addCLOCKSEQ(builder, clockSeq)
             addSIMSPEED(builder, simSpeed)
+            addDRIFTBOUNDMS(builder, driftBoundMs)
             addLOADEDSCENARIOCID(builder, loadedScenarioCidOffset)
             addVIEWSTATE(builder, viewStateOffset)
             addFOCUSEDREFERENCEID(builder, focusedReferenceIdOffset)
             addCENTERBODYNAIFID(builder, centerBodyNaifId)
             addEPOCH(builder, epochOffset)
+            addISCLOCKAUTHORITY(builder, isClockAuthority)
             addANIMATING(builder, animating)
             addHASSIMSPEED(builder, hasSimSpeed)
             addACTIVITY(builder, activity)
             return endPRSPayload(builder)
         }
-        fun startPRSPayload(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startPRSPayload(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addACTIVITY(builder: FlatBufferBuilder, activity: Byte) = builder.addByte(0, activity, 1)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(1, epoch, 0)
         fun addSIMSPEED(builder: FlatBufferBuilder, simSpeed: Double) = builder.addDouble(2, simSpeed, 0.0)
@@ -153,6 +207,12 @@ class PRSPayload : Table() {
         fun addFOCUSEDREFERENCEID(builder: FlatBufferBuilder, focusedReferenceId: Int) = builder.addOffset(6, focusedReferenceId, 0)
         fun addVIEWSTATE(builder: FlatBufferBuilder, viewState: Int) = builder.addOffset(7, viewState, 0)
         fun addLOADEDSCENARIOCID(builder: FlatBufferBuilder, loadedScenarioCid: Int) = builder.addOffset(8, loadedScenarioCid, 0)
+        fun addCLOCKSEQ(builder: FlatBufferBuilder, clockSeq: ULong) = builder.addLong(9, clockSeq.toLong(), 0)
+        fun addWALLANCHORUTCMS(builder: FlatBufferBuilder, wallAnchorUtcMs: Long) = builder.addLong(10, wallAnchorUtcMs, 0L)
+        fun addSIMEPOCHTAIMS(builder: FlatBufferBuilder, simEpochTaiMs: Long) = builder.addLong(11, simEpochTaiMs, 0L)
+        fun addDRIFTBOUNDMS(builder: FlatBufferBuilder, driftBoundMs: UInt) = builder.addInt(12, driftBoundMs.toInt(), 150)
+        fun addISCLOCKAUTHORITY(builder: FlatBufferBuilder, isClockAuthority: Boolean) = builder.addBoolean(13, isClockAuthority, false)
+        fun addRTTPROBENONCE(builder: FlatBufferBuilder, rttProbeNonce: ULong) = builder.addLong(14, rttProbeNonce.toLong(), 0)
         fun endPRSPayload(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

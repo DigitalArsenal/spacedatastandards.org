@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_FCSMODE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_FCSMODE: i8 = 7;
+pub const ENUM_MAX_FCSMODE: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_FCSMODE: [FCSMode; 8] = [
+pub const ENUM_VALUES_FCSMODE: [FCSMode; 11] = [
     FCSMode::OFF,
     FCSMode::STANDBY,
     FCSMode::RANGING,
@@ -19,6 +19,9 @@ pub const ENUM_VALUES_FCSMODE: [FCSMode; 8] = [
     FCSMode::CCIP,
     FCSMode::CCRP,
     FCSMode::MANUAL,
+    FCSMode::ORBITAL_INTERCEPT,
+    FCSMode::DEW_BEAM_TRACK,
+    FCSMode::EW_EMITTER_SLAVE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -35,9 +38,12 @@ impl FCSMode {
     pub const CCIP: Self = Self(5);
     pub const CCRP: Self = Self(6);
     pub const MANUAL: Self = Self(7);
+    pub const ORBITAL_INTERCEPT: Self = Self(8);
+    pub const DEW_BEAM_TRACK: Self = Self(9);
+    pub const EW_EMITTER_SLAVE: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::OFF,
         Self::STANDBY,
@@ -47,6 +53,9 @@ impl FCSMode {
         Self::CCIP,
         Self::CCRP,
         Self::MANUAL,
+        Self::ORBITAL_INTERCEPT,
+        Self::DEW_BEAM_TRACK,
+        Self::EW_EMITTER_SLAVE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -60,6 +69,9 @@ impl FCSMode {
             Self::CCIP => Some("CCIP"),
             Self::CCRP => Some("CCRP"),
             Self::MANUAL => Some("MANUAL"),
+            Self::ORBITAL_INTERCEPT => Some("ORBITAL_INTERCEPT"),
+            Self::DEW_BEAM_TRACK => Some("DEW_BEAM_TRACK"),
+            Self::EW_EMITTER_SLAVE => Some("EW_EMITTER_SLAVE"),
             _ => None,
         }
     }
@@ -364,6 +376,12 @@ impl<'a> FCS<'a> {
     pub const VT_ROUNDS_REMAINING: ::flatbuffers::VOffsetT = 20;
     pub const VT_TEMPERATURE: ::flatbuffers::VOffsetT = 22;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 24;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 26;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 28;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 30;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 32;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 34;
+    pub const VT_TIME_TO_INTERCEPT_S: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -376,8 +394,14 @@ impl<'a> FCS<'a> {
         args: &'args FCSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<FCS<'bldr>> {
         let mut builder = FCSBuilder::new(_fbb);
+        builder.add_TIME_TO_INTERCEPT_S(args.TIME_TO_INTERCEPT_S);
         builder.add_RANGE_RATE(args.RANGE_RATE);
         builder.add_LAST_RANGE(args.LAST_RANGE);
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_TEMPERATURE(args.TEMPERATURE);
         if let Some(x) = args.SOLUTION { builder.add_SOLUTION(x); }
@@ -408,6 +432,22 @@ impl<'a> FCS<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TIME_TO_INTERCEPT_S = self.TIME_TO_INTERCEPT_S();
         FCST {
             MODE,
             LEAD_METHOD,
@@ -420,6 +460,12 @@ impl<'a> FCS<'a> {
             ROUNDS_REMAINING,
             TEMPERATURE,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TARGET_ENTITY_ID,
+            TIME_TO_INTERCEPT_S,
         }
     }
 
@@ -510,6 +556,60 @@ impl<'a> FCS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(FCS::VT_RESERVED, None)}
     }
+
+    /// Canonical entity identifier hosting this fire-control system.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(FCS::VT_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(FCS::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(FCS::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(FCS::VT_FACTION_ID, None)}
+    }
+
+    /// Target entity identifier for the active fire-control solution.
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(FCS::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// Computed time to intercept or closest approach in seconds (-1 if unset).
+    #[inline]
+    pub fn TIME_TO_INTERCEPT_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(FCS::VT_TIME_TO_INTERCEPT_S, Some(-1.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for FCS<'_> {
@@ -529,6 +629,12 @@ impl ::flatbuffers::Verifiable for FCS<'_> {
             .visit_field::<u16>("ROUNDS_REMAINING", Self::VT_ROUNDS_REMAINING, false)?
             .visit_field::<f32>("TEMPERATURE", Self::VT_TEMPERATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<f64>("TIME_TO_INTERCEPT_S", Self::VT_TIME_TO_INTERCEPT_S, false)?
             .finish();
         Ok(())
     }
@@ -546,6 +652,12 @@ pub struct FCSArgs<'a> {
     pub ROUNDS_REMAINING: u16,
     pub TEMPERATURE: f32,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TIME_TO_INTERCEPT_S: f64,
 }
 
 impl<'a> Default for FCSArgs<'a> {
@@ -563,6 +675,12 @@ impl<'a> Default for FCSArgs<'a> {
             ROUNDS_REMAINING: 0,
             TEMPERATURE: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TARGET_ENTITY_ID: None,
+            TIME_TO_INTERCEPT_S: -1.0,
         }
     }
 }
@@ -629,6 +747,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> FCSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(FCS::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(FCS::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(FCS::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(FCS::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(FCS::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_TIME_TO_INTERCEPT_S(&mut self, TIME_TO_INTERCEPT_S: f64) {
+        self.fbb_.push_slot::<f64>(FCS::VT_TIME_TO_INTERCEPT_S, TIME_TO_INTERCEPT_S, -1.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> FCSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         FCSBuilder {
@@ -658,6 +806,12 @@ impl ::core::fmt::Debug for FCS<'_> {
         ds.field("ROUNDS_REMAINING", &self.ROUNDS_REMAINING());
         ds.field("TEMPERATURE", &self.TEMPERATURE());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("TIME_TO_INTERCEPT_S", &self.TIME_TO_INTERCEPT_S());
         ds.finish()
     }
 }
@@ -676,6 +830,12 @@ pub struct FCST {
     pub ROUNDS_REMAINING: u16,
     pub TEMPERATURE: f32,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub TIME_TO_INTERCEPT_S: f64,
 }
 
 impl Default for FCST {
@@ -692,6 +852,12 @@ impl Default for FCST {
             ROUNDS_REMAINING: 0,
             TEMPERATURE: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TARGET_ENTITY_ID: None,
+            TIME_TO_INTERCEPT_S: -1.0,
         }
     }
 }
@@ -718,6 +884,22 @@ impl FCST {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TIME_TO_INTERCEPT_S = self.TIME_TO_INTERCEPT_S;
         FCS::create(_fbb, &FCSArgs{
             MODE,
             LEAD_METHOD,
@@ -730,6 +912,12 @@ impl FCST {
             ROUNDS_REMAINING,
             TEMPERATURE,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TARGET_ENTITY_ID,
+            TIME_TO_INTERCEPT_S,
         })
     }
 }

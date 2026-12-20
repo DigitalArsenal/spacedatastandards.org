@@ -699,6 +699,52 @@
           "type": "string",
           "description": "IPFS CID of the scenario revision currently loaded by the collaborator.",
           "x-flatbuffer-type": "string"
+        },
+        "CLOCK_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "WALL_ANCHOR_UTC_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "SIM_EPOCH_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "DRIFT_BOUND_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Target multi-station drift bound in milliseconds (default 150 ms).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "150"
+        },
+        "IS_CLOCK_AUTHORITY": {
+          "type": "boolean",
+          "description": "True when the sender is broadcasting as the session's active clock authority.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RTT_PROBE_NONCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false

@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_MISSILE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MISSILE_TYPE: i8 = 14;
+pub const ENUM_MAX_MISSILE_TYPE: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 15] = [
+pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 19] = [
     MissileType::AAM_IR,
     MissileType::AAM_SARH,
     MissileType::AAM_ARH,
@@ -26,6 +26,10 @@ pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 15] = [
     MissileType::CRUISE,
     MissileType::BALLISTIC,
     MissileType::TORPEDO,
+    MissileType::DIRECT_ASCENT_ASAT,
+    MissileType::EXO_KKV,
+    MissileType::CO_ORBITAL_INTERCEPTOR,
+    MissileType::HYPERSONIC_GLIDE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -49,9 +53,13 @@ impl MissileType {
     pub const CRUISE: Self = Self(12);
     pub const BALLISTIC: Self = Self(13);
     pub const TORPEDO: Self = Self(14);
+    pub const DIRECT_ASCENT_ASAT: Self = Self(15);
+    pub const EXO_KKV: Self = Self(16);
+    pub const CO_ORBITAL_INTERCEPTOR: Self = Self(17);
+    pub const HYPERSONIC_GLIDE: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 14;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::AAM_IR,
         Self::AAM_SARH,
@@ -68,6 +76,10 @@ impl MissileType {
         Self::CRUISE,
         Self::BALLISTIC,
         Self::TORPEDO,
+        Self::DIRECT_ASCENT_ASAT,
+        Self::EXO_KKV,
+        Self::CO_ORBITAL_INTERCEPTOR,
+        Self::HYPERSONIC_GLIDE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -88,6 +100,10 @@ impl MissileType {
             Self::CRUISE => Some("CRUISE"),
             Self::BALLISTIC => Some("BALLISTIC"),
             Self::TORPEDO => Some("TORPEDO"),
+            Self::DIRECT_ASCENT_ASAT => Some("DIRECT_ASCENT_ASAT"),
+            Self::EXO_KKV => Some("EXO_KKV"),
+            Self::CO_ORBITAL_INTERCEPTOR => Some("CO_ORBITAL_INTERCEPTOR"),
+            Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
             _ => None,
         }
     }
@@ -707,6 +723,12 @@ impl<'a> MSL<'a> {
     pub const VT_TIME_OF_FLIGHT: ::flatbuffers::VOffsetT = 62;
     pub const VT_MAX_G: ::flatbuffers::VOffsetT = 64;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 66;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 68;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 70;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 72;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 74;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 76;
+    pub const VT_ORDER_ID: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -741,6 +763,12 @@ impl<'a> MSL<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.ORDER_ID { builder.add_ORDER_ID(x); }
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_MAX_G(args.MAX_G);
         builder.add_TIME_OF_FLIGHT(args.TIME_OF_FLIGHT);
@@ -795,6 +823,24 @@ impl<'a> MSL<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ORDER_ID = self.ORDER_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         MSLT {
             POSITION_X,
             POSITION_Y,
@@ -828,6 +874,12 @@ impl<'a> MSL<'a> {
             TIME_OF_FLIGHT,
             MAX_G,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TARGET_ENTITY_ID,
+            ORDER_ID,
         }
     }
 
@@ -1086,6 +1138,60 @@ impl<'a> MSL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(MSL::VT_RESERVED, None)}
     }
+
+    /// Canonical interceptor / missile entity identifier.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_FACTION_ID, None)}
+    }
+
+    /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// Optional originating $ORD order identifier that launched this interceptor.
+    #[inline]
+    pub fn ORDER_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_ORDER_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSL<'_> {
@@ -1126,6 +1232,12 @@ impl ::flatbuffers::Verifiable for MSL<'_> {
             .visit_field::<f32>("TIME_OF_FLIGHT", Self::VT_TIME_OF_FLIGHT, false)?
             .visit_field::<f32>("MAX_G", Self::VT_MAX_G, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORDER_ID", Self::VT_ORDER_ID, false)?
             .finish();
         Ok(())
     }
@@ -1164,6 +1276,12 @@ pub struct MSLArgs<'a> {
     pub TIME_OF_FLIGHT: f32,
     pub MAX_G: f32,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORDER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for MSLArgs<'a> {
@@ -1202,6 +1320,12 @@ impl<'a> Default for MSLArgs<'a> {
             TIME_OF_FLIGHT: 0.0,
             MAX_G: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TARGET_ENTITY_ID: None,
+            ORDER_ID: None,
         }
     }
 }
@@ -1373,6 +1497,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_ORDER_ID(&mut self, ORDER_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_ORDER_ID, ORDER_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSLBuilder {
@@ -1423,6 +1577,12 @@ impl ::core::fmt::Debug for MSL<'_> {
         ds.field("TIME_OF_FLIGHT", &self.TIME_OF_FLIGHT());
         ds.field("MAX_G", &self.MAX_G());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("ORDER_ID", &self.ORDER_ID());
         ds.finish()
     }
 }
@@ -1462,6 +1622,12 @@ pub struct MSLT {
     pub TIME_OF_FLIGHT: f32,
     pub MAX_G: f32,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub ORDER_ID: Option<alloc::string::String>,
 }
 
 impl Default for MSLT {
@@ -1499,6 +1665,12 @@ impl Default for MSLT {
             TIME_OF_FLIGHT: 0.0,
             MAX_G: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TARGET_ENTITY_ID: None,
+            ORDER_ID: None,
         }
     }
 }
@@ -1548,6 +1720,24 @@ impl MSLT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ORDER_ID = self.ORDER_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         MSL::create(_fbb, &MSLArgs{
             POSITION_X,
             POSITION_Y,
@@ -1581,6 +1771,12 @@ impl MSLT {
             TIME_OF_FLIGHT,
             MAX_G,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TARGET_ENTITY_ID,
+            ORDER_ID,
         })
     }
 }

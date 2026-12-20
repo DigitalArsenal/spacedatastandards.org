@@ -17,5 +17,10 @@ class JammingType private constructor() {
         const val CHAFF: Byte = 11
         const val FLARE: Byte = 12
         const val TOWED_DECOY: Byte = 13
+        const val UPLINK_DENIAL: Byte = 14
+        const val DOWNLINK_DENIAL: Byte = 15
+        const val GNSS_SPOOFING: Byte = 16
+        const val SATCOM_TRANSPONDER_CAPTURE: Byte = 17
+        const val LASER_DAZZLE: Byte = 18
     }
 }

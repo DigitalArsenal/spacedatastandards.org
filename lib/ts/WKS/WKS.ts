@@ -135,7 +135,7 @@ UPDATED_AT():bigint {
 }
 
 /**
- * Ed25519 signature by the owner `$EPM`
+ * Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
  */
 SIGNATURE(index: number):number|null {
   const offset = this.bb!.__offset(this.bb_pos, 24);
@@ -152,8 +152,18 @@ signatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startWKS(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(12);
 }
 
 static addWorkspaceId(builder:flatbuffers.Builder, WORKSPACE_IDOffset:flatbuffers.Offset) {
@@ -236,6 +246,10 @@ static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, SIGNATURE_ALGORITHMOffset, 0);
+}
+
 static endWKS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // WORKSPACE_ID
@@ -263,7 +277,8 @@ unpack(): WKST {
     this.bb!.createObjList<ACL, ACLT>(this.SHARE_GRANTS.bind(this), this.shareGrantsLength()),
     this.CREATED_AT(),
     this.UPDATED_AT(),
-    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
+    this.SIGNATURE_ALGORITHM()
   );
 }
 
@@ -280,6 +295,7 @@ unpackTo(_o: WKST): void {
   _o.CREATED_AT = this.CREATED_AT();
   _o.UPDATED_AT = this.UPDATED_AT();
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
 }
 }
 
@@ -295,7 +311,8 @@ constructor(
   public SHARE_GRANTS: (ACLT)[] = [],
   public CREATED_AT: bigint = BigInt('0'),
   public UPDATED_AT: bigint = BigInt('0'),
-  public SIGNATURE: (number)[] = []
+  public SIGNATURE: (number)[] = [],
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null
 ){}
 
 
@@ -309,6 +326,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const QUERIES = WKS.createQueriesVector(builder, builder.createObjectOffsetList(this.QUERIES));
   const SHARE_GRANTS = WKS.createShareGrantsVector(builder, builder.createObjectOffsetList(this.SHARE_GRANTS));
   const SIGNATURE = WKS.createSignatureVector(builder, this.SIGNATURE);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
 
   WKS.startWKS(builder);
   WKS.addWorkspaceId(builder, WORKSPACE_ID);
@@ -322,6 +340,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   WKS.addCreatedAt(builder, this.CREATED_AT);
   WKS.addUpdatedAt(builder, this.UPDATED_AT);
   WKS.addSignature(builder, SIGNATURE);
+  WKS.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
 
   return WKS.endWKS(builder);
 }

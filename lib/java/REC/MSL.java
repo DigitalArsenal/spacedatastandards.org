@@ -71,6 +71,42 @@ public final class MSL extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(66); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Canonical interceptor / missile entity identifier.
+   */
+  public String ENTITY_ID() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
+  /**
+   * Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(72); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+   */
+  public String TARGET_ENTITY_ID() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer TARGET_ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Optional originating $ORD order identifier that launched this interceptor.
+   */
+  public String ORDER_ID() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ORDER_IDAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer ORDER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
 
   public static int createMSL(FlatBufferBuilder builder,
       double POSITION_X,
@@ -104,8 +140,14 @@ public final class MSL extends com.google.flatbuffers.Table {
       int ARMED,
       float TIME_OF_FLIGHT,
       float MAX_G,
-      int RESERVEDOffset) {
-    builder.startTable(32);
+      int RESERVEDOffset,
+      int ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset,
+      int TARGET_ENTITY_IDOffset,
+      int ORDER_IDOffset) {
+    builder.startTable(38);
     MSL.addMissDistance(builder, MISS_DISTANCE);
     MSL.addTargetVelocityZ(builder, TARGET_VELOCITY_Z);
     MSL.addTargetVelocityY(builder, TARGET_VELOCITY_Y);
@@ -128,6 +170,12 @@ public final class MSL extends com.google.flatbuffers.Table {
     MSL.addPositionZ(builder, POSITION_Z);
     MSL.addPositionY(builder, POSITION_Y);
     MSL.addPositionX(builder, POSITION_X);
+    MSL.addOrderId(builder, ORDER_IDOffset);
+    MSL.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
+    MSL.addFactionId(builder, FACTION_IDOffset);
+    MSL.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    MSL.addEpoch(builder, EPOCHOffset);
+    MSL.addEntityId(builder, ENTITY_IDOffset);
     MSL.addReserved(builder, RESERVEDOffset);
     MSL.addMaxG(builder, MAX_G);
     MSL.addTimeOfFlight(builder, TIME_OF_FLIGHT);
@@ -141,7 +189,7 @@ public final class MSL extends com.google.flatbuffers.Table {
     return MSL.endMSL(builder);
   }
 
-  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -177,6 +225,12 @@ public final class MSL extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(32, ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(33, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(34, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(35, FACTION_IDOffset, 0); }
+  public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(36, TARGET_ENTITY_IDOffset, 0); }
+  public static void addOrderId(FlatBufferBuilder builder, int ORDER_IDOffset) { builder.addOffset(37, ORDER_IDOffset, 0); }
   public static int endMSL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

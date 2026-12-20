@@ -10,6 +10,7 @@ import ACT.main_generated
 import ACU.main_generated
 import ACW.main_generated
 import ADF.main_generated
+import ADJ.main_generated
 import AEM.main_generated
 import AGP.main_generated
 import AGR.main_generated
@@ -80,6 +81,7 @@ import DRB.main_generated
 import DSR.main_generated
 import DSS.main_generated
 import DTT.main_generated
+import DVA.main_generated
 import EGP.main_generated
 import EMC.main_generated
 import EME.main_generated
@@ -198,6 +200,8 @@ import OOS.main_generated
 import OOT.main_generated
 import OPM.main_generated
 import OPP.main_generated
+import OPS.main_generated
+import ORD.main_generated
 import OSM.main_generated
 import PAP.main_generated
 import PCE.main_generated
@@ -338,6 +342,7 @@ import VST.main_generated
 import WHA.main_generated
 import WKS.main_generated
 import WPN.main_generated
+import WRS.main_generated
 import WSH.main_generated
 import WTH.main_generated
 import WXA.main_generated
@@ -1096,6 +1101,11 @@ enum RecordTypeExtended:
     RecordTypeExtended_SSR = 343
     RecordTypeExtended_TLN = 344
     RecordTypeExtended_CSA = 345
+    RecordTypeExtended_ADJ = 346
+    RecordTypeExtended_DVA = 347
+    RecordTypeExtended_OPS = 348
+    RecordTypeExtended_ORD = 349
+    RecordTypeExtended_WRS = 350
 
 class Record
 

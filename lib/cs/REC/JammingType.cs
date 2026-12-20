@@ -18,4 +18,9 @@ public enum JammingType : sbyte
   CHAFF = 11,
   FLARE = 12,
   TOWED_DECOY = 13,
+  UPLINK_DENIAL = 14,
+  DOWNLINK_DENIAL = 15,
+  GNSS_SPOOFING = 16,
+  SATCOM_TRANSPONDER_CAPTURE = 17,
+  LASER_DAZZLE = 18,
 };

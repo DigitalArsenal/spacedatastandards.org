@@ -21,7 +21,11 @@ enum ArmorMaterial {
   STRUCTURAL(11),
   TITANIUM(12),
   KEVLAR(13),
-  GLASS(14);
+  GLASS(14),
+  WHIPPLE_SHIELD(15),
+  MLI_THERMAL_BLANKET(16),
+  CFRP_SPACECRAFT(17),
+  RADIATION_SHIELDING(18);
 
   final int value;
   const ArmorMaterial(this.value);
@@ -43,6 +47,10 @@ enum ArmorMaterial {
       case 12: return ArmorMaterial.TITANIUM;
       case 13: return ArmorMaterial.KEVLAR;
       case 14: return ArmorMaterial.GLASS;
+      case 15: return ArmorMaterial.WHIPPLE_SHIELD;
+      case 16: return ArmorMaterial.MLI_THERMAL_BLANKET;
+      case 17: return ArmorMaterial.CFRP_SPACECRAFT;
+      case 18: return ArmorMaterial.RADIATION_SHIELDING;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -51,7 +59,7 @@ enum ArmorMaterial {
       value == null ? null : ArmorMaterial.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 14;
+  static const int maxValue = 18;
   static const fb.Reader<ArmorMaterial> reader = _ArmorMaterialReader();
 }
 
@@ -207,10 +215,21 @@ class ARM {
   double get NORMAL_Z => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
   double get normalZ => NORMAL_Z;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  Canonical protected entity identifier.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get entityId => ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  ///  Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  String? get factionId => FACTION_ID;
 
   @override
   String toString() {
-    return 'ARM{THICKNESS: ${THICKNESS}, ANGLE: ${ANGLE}, MATERIAL: ${MATERIAL}, HARDNESS: ${HARDNESS}, QUALITY: ${QUALITY}, eraType: ${eraType}, eraEffectiveness: ${eraEffectiveness}, eraVsKe: ${eraVsKe}, rhaEquivalent: ${rhaEquivalent}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, RESERVED: ${RESERVED}}';
+    return 'ARM{THICKNESS: ${THICKNESS}, ANGLE: ${ANGLE}, MATERIAL: ${MATERIAL}, HARDNESS: ${HARDNESS}, QUALITY: ${QUALITY}, eraType: ${eraType}, eraEffectiveness: ${eraEffectiveness}, eraVsKe: ${eraVsKe}, rhaEquivalent: ${rhaEquivalent}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}}';
   }
 }
 
@@ -228,7 +247,7 @@ class ARMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(17);
   }
 
   int addThickness(double? THICKNESS) {
@@ -283,6 +302,22 @@ class ARMBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -303,6 +338,10 @@ class ARMObjectBuilder extends fb.ObjectBuilder {
   final double? _NORMAL_Y;
   final double? _NORMAL_Z;
   final List<int>? _RESERVED;
+  final String? _ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
 
   ARMObjectBuilder({
     double? THICKNESS,
@@ -325,6 +364,13 @@ class ARMObjectBuilder extends fb.ObjectBuilder {
     double? NORMAL_Z,
     double? normalZ,
     List<int>? RESERVED,
+    String? ENTITY_ID,
+    String? entityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
   })
       : _THICKNESS = THICKNESS,
         _ANGLE = ANGLE,
@@ -338,14 +384,26 @@ class ARMObjectBuilder extends fb.ObjectBuilder {
         _NORMAL_X = normalX ?? NORMAL_X,
         _NORMAL_Y = normalY ?? NORMAL_Y,
         _NORMAL_Z = normalZ ?? NORMAL_Z,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(13);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    fbBuilder.startTable(17);
     fbBuilder.addFloat64(0, _THICKNESS);
     fbBuilder.addFloat64(1, _ANGLE);
     fbBuilder.addUint8(2, _MATERIAL);
@@ -359,6 +417,10 @@ class ARMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(10, _NORMAL_Y);
     fbBuilder.addFloat64(11, _NORMAL_Z);
     fbBuilder.addOffset(12, RESERVEDOffset);
+    fbBuilder.addOffset(13, ENTITY_IDOffset);
+    fbBuilder.addOffset(14, EPOCHOffset);
+    fbBuilder.addOffset(15, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(16, FACTION_IDOffset);
     return fbBuilder.endTable();
   }
 

@@ -355,22 +355,30 @@ class SCN extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCN
      */
-    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT, $EXECUTION_RECEIPT_CIDS)
+    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT, $EXECUTION_RECEIPT_CIDS, $SIGNATURE_ALGORITHM)
     {
-        $builder->startObject(30);
+        $builder->startObject(31);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addREFERENCES($builder, $REFERENCES);
         self::addEVENT($builder, $EVENT);
@@ -401,6 +409,7 @@ class SCN extends Table
         self::addREVISION_SEQ($builder, $REVISION_SEQ);
         self::addCREATED_AT($builder, $CREATED_AT);
         self::addEXECUTION_RECEIPT_CIDS($builder, $EXECUTION_RECEIPT_CIDS);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
         $o = $builder->endObject();
         return $o;
     }
@@ -799,6 +808,16 @@ class SCN extends Table
     public static function startEXECUTION_RECEIPT_CIDSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(30, $SIGNATURE_ALGORITHM, 0);
     }
 
     /**

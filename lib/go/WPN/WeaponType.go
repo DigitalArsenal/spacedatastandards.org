@@ -7,54 +7,81 @@ import "strconv"
 type WeaponType int8
 
 const (
-	WeaponTypeMG_SMALL        WeaponType = 0
-	WeaponTypeMG_HEAVY        WeaponType = 1
-	WeaponTypeAUTOCANNON      WeaponType = 2
-	WeaponTypeCANNON          WeaponType = 3
-	WeaponTypeTANK_GUN        WeaponType = 4
-	WeaponTypeARTILLERY       WeaponType = 5
-	WeaponTypeMORTAR          WeaponType = 6
-	WeaponTypeROCKET_UNGUIDED WeaponType = 7
-	WeaponTypeBOMB_DUMB       WeaponType = 8
-	WeaponTypeBOMB_GUIDED     WeaponType = 9
-	WeaponTypeTORPEDO         WeaponType = 10
-	WeaponTypeDEPTH_CHARGE    WeaponType = 11
-	WeaponTypeMINE            WeaponType = 12
-	WeaponTypeGRENADE         WeaponType = 13
+	WeaponTypeMG_SMALL             WeaponType = 0
+	WeaponTypeMG_HEAVY             WeaponType = 1
+	WeaponTypeAUTOCANNON           WeaponType = 2
+	WeaponTypeCANNON               WeaponType = 3
+	WeaponTypeTANK_GUN             WeaponType = 4
+	WeaponTypeARTILLERY            WeaponType = 5
+	WeaponTypeMORTAR               WeaponType = 6
+	WeaponTypeROCKET_UNGUIDED      WeaponType = 7
+	WeaponTypeBOMB_DUMB            WeaponType = 8
+	WeaponTypeBOMB_GUIDED          WeaponType = 9
+	WeaponTypeTORPEDO              WeaponType = 10
+	WeaponTypeDEPTH_CHARGE         WeaponType = 11
+	WeaponTypeMINE                 WeaponType = 12
+	WeaponTypeGRENADE              WeaponType = 13
+	WeaponTypeKKV_INTERCEPTOR      WeaponType = 14
+	WeaponTypeCO_ORBITAL_ASAT      WeaponType = 15
+	WeaponTypeDIRECT_ASCENT_ASAT   WeaponType = 16
+	WeaponTypeSPACE_LASER_DEW      WeaponType = 17
+	WeaponTypeGROUND_LASER_DAZZLER WeaponType = 18
+	WeaponTypeHIGH_POWER_MICROWAVE WeaponType = 19
+	WeaponTypeRF_UPLINK_JAMMER     WeaponType = 20
+	WeaponTypeGNSS_SPOOFER         WeaponType = 21
+	WeaponTypeCYBER_TTC_EXPLOIT    WeaponType = 22
 )
 
 var EnumNamesWeaponType = map[WeaponType]string{
-	WeaponTypeMG_SMALL:        "MG_SMALL",
-	WeaponTypeMG_HEAVY:        "MG_HEAVY",
-	WeaponTypeAUTOCANNON:      "AUTOCANNON",
-	WeaponTypeCANNON:          "CANNON",
-	WeaponTypeTANK_GUN:        "TANK_GUN",
-	WeaponTypeARTILLERY:       "ARTILLERY",
-	WeaponTypeMORTAR:          "MORTAR",
-	WeaponTypeROCKET_UNGUIDED: "ROCKET_UNGUIDED",
-	WeaponTypeBOMB_DUMB:       "BOMB_DUMB",
-	WeaponTypeBOMB_GUIDED:     "BOMB_GUIDED",
-	WeaponTypeTORPEDO:         "TORPEDO",
-	WeaponTypeDEPTH_CHARGE:    "DEPTH_CHARGE",
-	WeaponTypeMINE:            "MINE",
-	WeaponTypeGRENADE:         "GRENADE",
+	WeaponTypeMG_SMALL:             "MG_SMALL",
+	WeaponTypeMG_HEAVY:             "MG_HEAVY",
+	WeaponTypeAUTOCANNON:           "AUTOCANNON",
+	WeaponTypeCANNON:               "CANNON",
+	WeaponTypeTANK_GUN:             "TANK_GUN",
+	WeaponTypeARTILLERY:            "ARTILLERY",
+	WeaponTypeMORTAR:               "MORTAR",
+	WeaponTypeROCKET_UNGUIDED:      "ROCKET_UNGUIDED",
+	WeaponTypeBOMB_DUMB:            "BOMB_DUMB",
+	WeaponTypeBOMB_GUIDED:          "BOMB_GUIDED",
+	WeaponTypeTORPEDO:              "TORPEDO",
+	WeaponTypeDEPTH_CHARGE:         "DEPTH_CHARGE",
+	WeaponTypeMINE:                 "MINE",
+	WeaponTypeGRENADE:              "GRENADE",
+	WeaponTypeKKV_INTERCEPTOR:      "KKV_INTERCEPTOR",
+	WeaponTypeCO_ORBITAL_ASAT:      "CO_ORBITAL_ASAT",
+	WeaponTypeDIRECT_ASCENT_ASAT:   "DIRECT_ASCENT_ASAT",
+	WeaponTypeSPACE_LASER_DEW:      "SPACE_LASER_DEW",
+	WeaponTypeGROUND_LASER_DAZZLER: "GROUND_LASER_DAZZLER",
+	WeaponTypeHIGH_POWER_MICROWAVE: "HIGH_POWER_MICROWAVE",
+	WeaponTypeRF_UPLINK_JAMMER:     "RF_UPLINK_JAMMER",
+	WeaponTypeGNSS_SPOOFER:         "GNSS_SPOOFER",
+	WeaponTypeCYBER_TTC_EXPLOIT:    "CYBER_TTC_EXPLOIT",
 }
 
 var EnumValuesWeaponType = map[string]WeaponType{
-	"MG_SMALL":        WeaponTypeMG_SMALL,
-	"MG_HEAVY":        WeaponTypeMG_HEAVY,
-	"AUTOCANNON":      WeaponTypeAUTOCANNON,
-	"CANNON":          WeaponTypeCANNON,
-	"TANK_GUN":        WeaponTypeTANK_GUN,
-	"ARTILLERY":       WeaponTypeARTILLERY,
-	"MORTAR":          WeaponTypeMORTAR,
-	"ROCKET_UNGUIDED": WeaponTypeROCKET_UNGUIDED,
-	"BOMB_DUMB":       WeaponTypeBOMB_DUMB,
-	"BOMB_GUIDED":     WeaponTypeBOMB_GUIDED,
-	"TORPEDO":         WeaponTypeTORPEDO,
-	"DEPTH_CHARGE":    WeaponTypeDEPTH_CHARGE,
-	"MINE":            WeaponTypeMINE,
-	"GRENADE":         WeaponTypeGRENADE,
+	"MG_SMALL":             WeaponTypeMG_SMALL,
+	"MG_HEAVY":             WeaponTypeMG_HEAVY,
+	"AUTOCANNON":           WeaponTypeAUTOCANNON,
+	"CANNON":               WeaponTypeCANNON,
+	"TANK_GUN":             WeaponTypeTANK_GUN,
+	"ARTILLERY":            WeaponTypeARTILLERY,
+	"MORTAR":               WeaponTypeMORTAR,
+	"ROCKET_UNGUIDED":      WeaponTypeROCKET_UNGUIDED,
+	"BOMB_DUMB":            WeaponTypeBOMB_DUMB,
+	"BOMB_GUIDED":          WeaponTypeBOMB_GUIDED,
+	"TORPEDO":              WeaponTypeTORPEDO,
+	"DEPTH_CHARGE":         WeaponTypeDEPTH_CHARGE,
+	"MINE":                 WeaponTypeMINE,
+	"GRENADE":              WeaponTypeGRENADE,
+	"KKV_INTERCEPTOR":      WeaponTypeKKV_INTERCEPTOR,
+	"CO_ORBITAL_ASAT":      WeaponTypeCO_ORBITAL_ASAT,
+	"DIRECT_ASCENT_ASAT":   WeaponTypeDIRECT_ASCENT_ASAT,
+	"SPACE_LASER_DEW":      WeaponTypeSPACE_LASER_DEW,
+	"GROUND_LASER_DAZZLER": WeaponTypeGROUND_LASER_DAZZLER,
+	"HIGH_POWER_MICROWAVE": WeaponTypeHIGH_POWER_MICROWAVE,
+	"RF_UPLINK_JAMMER":     WeaponTypeRF_UPLINK_JAMMER,
+	"GNSS_SPOOFER":         WeaponTypeGNSS_SPOOFER,
+	"CYBER_TTC_EXPLOIT":    WeaponTypeCYBER_TTC_EXPLOIT,
 }
 
 func (v WeaponType) String() string {

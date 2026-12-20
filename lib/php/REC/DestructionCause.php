@@ -9,6 +9,12 @@ class DestructionCause
     const CREW_LOST = 3;
     const STRUCTURAL_FAILURE = 4;
     const FLOODING = 5;
+    const HYPERVELOCITY_IMPACT = 6;
+    const DEW_THERMAL_KILL = 7;
+    const HPM_ELECTRONICS_KILL = 8;
+    const OPTICAL_SENSOR_BLINDED = 9;
+    const RF_COMMS_DENIED = 10;
+    const CYBER_BUS_TAKEOVER = 11;
 
     private static $names = array(
         DestructionCause::NONE=>"NONE",
@@ -17,6 +23,12 @@ class DestructionCause
         DestructionCause::CREW_LOST=>"CREW_LOST",
         DestructionCause::STRUCTURAL_FAILURE=>"STRUCTURAL_FAILURE",
         DestructionCause::FLOODING=>"FLOODING",
+        DestructionCause::HYPERVELOCITY_IMPACT=>"HYPERVELOCITY_IMPACT",
+        DestructionCause::DEW_THERMAL_KILL=>"DEW_THERMAL_KILL",
+        DestructionCause::HPM_ELECTRONICS_KILL=>"HPM_ELECTRONICS_KILL",
+        DestructionCause::OPTICAL_SENSOR_BLINDED=>"OPTICAL_SENSOR_BLINDED",
+        DestructionCause::RF_COMMS_DENIED=>"RF_COMMS_DENIED",
+        DestructionCause::CYBER_BUS_TAKEOVER=>"CYBER_BUS_TAKEOVER",
     );
 
     public static function Name($e)

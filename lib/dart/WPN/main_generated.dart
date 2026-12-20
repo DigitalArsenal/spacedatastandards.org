@@ -20,7 +20,16 @@ enum WeaponType {
   TORPEDO(10),
   DEPTH_CHARGE(11),
   MINE(12),
-  GRENADE(13);
+  GRENADE(13),
+  KKV_INTERCEPTOR(14),
+  CO_ORBITAL_ASAT(15),
+  DIRECT_ASCENT_ASAT(16),
+  SPACE_LASER_DEW(17),
+  GROUND_LASER_DAZZLER(18),
+  HIGH_POWER_MICROWAVE(19),
+  RF_UPLINK_JAMMER(20),
+  GNSS_SPOOFER(21),
+  CYBER_TTC_EXPLOIT(22);
 
   final int value;
   const WeaponType(this.value);
@@ -41,6 +50,15 @@ enum WeaponType {
       case 11: return WeaponType.DEPTH_CHARGE;
       case 12: return WeaponType.MINE;
       case 13: return WeaponType.GRENADE;
+      case 14: return WeaponType.KKV_INTERCEPTOR;
+      case 15: return WeaponType.CO_ORBITAL_ASAT;
+      case 16: return WeaponType.DIRECT_ASCENT_ASAT;
+      case 17: return WeaponType.SPACE_LASER_DEW;
+      case 18: return WeaponType.GROUND_LASER_DAZZLER;
+      case 19: return WeaponType.HIGH_POWER_MICROWAVE;
+      case 20: return WeaponType.RF_UPLINK_JAMMER;
+      case 21: return WeaponType.GNSS_SPOOFER;
+      case 22: return WeaponType.CYBER_TTC_EXPLOIT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -49,7 +67,7 @@ enum WeaponType {
       value == null ? null : WeaponType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 13;
+  static const int maxValue = 22;
   static const fb.Reader<WeaponType> reader = _WeaponTypeReader();
 }
 
@@ -150,6 +168,153 @@ class _ProjectilePhaseReader extends fb.Reader<ProjectilePhase> {
       ProjectilePhase.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Orbital / directed-energy / EW engagement envelope parameters.
+class WPNEngagementEnvelope {
+  WPNEngagementEnvelope._(this._bc, this._bcOffset);
+  factory WPNEngagementEnvelope(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<WPNEngagementEnvelope> reader = _WPNEngagementEnvelopeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
+  double get MAX_DELTA_V_MPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get maxDeltaVMps => MAX_DELTA_V_MPS;
+  ///  Directed-energy optical or HPM beam power in watts.
+  double get BEAM_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get beamPowerW => BEAM_POWER_W;
+  ///  Optical transmitter aperture diameter in meters.
+  double get APERTURE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get apertureM => APERTURE_M;
+  ///  Laser wavelength in nanometers (or RF wavelength for HPM).
+  double get WAVELENGTH_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get wavelengthNm => WAVELENGTH_NM;
+  ///  Maximum effective slant range in meters.
+  double get MAX_RANGE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get maxRangeM => MAX_RANGE_M;
+  ///  Minimum engagement elevation angle in degrees (ground-based assets).
+  double get MIN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get minElevationDeg => MIN_ELEVATION_DEG;
+  ///  Remaining magazine, interceptors, or charge pulses.
+  int get MAGAZINE_REMAINING => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get magazineRemaining => MAGAZINE_REMAINING;
+
+  @override
+  String toString() {
+    return 'WPNEngagementEnvelope{maxDeltaVMps: ${maxDeltaVMps}, beamPowerW: ${beamPowerW}, apertureM: ${apertureM}, wavelengthNm: ${wavelengthNm}, maxRangeM: ${maxRangeM}, minElevationDeg: ${minElevationDeg}, magazineRemaining: ${magazineRemaining}}';
+  }
+}
+
+class _WPNEngagementEnvelopeReader extends fb.TableReader<WPNEngagementEnvelope> {
+  const _WPNEngagementEnvelopeReader();
+
+  @override
+  WPNEngagementEnvelope createObject(fb.BufferContext bc, int offset) =>
+    WPNEngagementEnvelope._(bc, offset);
+}
+
+class WPNEngagementEnvelopeBuilder {
+  WPNEngagementEnvelopeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addMaxDeltaVMps(double? MAX_DELTA_V_MPS) {
+    fbBuilder.addFloat64(0, MAX_DELTA_V_MPS);
+    return fbBuilder.offset;
+  }
+  int addBeamPowerW(double? BEAM_POWER_W) {
+    fbBuilder.addFloat64(1, BEAM_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addApertureM(double? APERTURE_M) {
+    fbBuilder.addFloat64(2, APERTURE_M);
+    return fbBuilder.offset;
+  }
+  int addWavelengthNm(double? WAVELENGTH_NM) {
+    fbBuilder.addFloat64(3, WAVELENGTH_NM);
+    return fbBuilder.offset;
+  }
+  int addMaxRangeM(double? MAX_RANGE_M) {
+    fbBuilder.addFloat64(4, MAX_RANGE_M);
+    return fbBuilder.offset;
+  }
+  int addMinElevationDeg(double? MIN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(5, MIN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addMagazineRemaining(int? MAGAZINE_REMAINING) {
+    fbBuilder.addUint32(6, MAGAZINE_REMAINING);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class WPNEngagementEnvelopeObjectBuilder extends fb.ObjectBuilder {
+  final double? _MAX_DELTA_V_MPS;
+  final double? _BEAM_POWER_W;
+  final double? _APERTURE_M;
+  final double? _WAVELENGTH_NM;
+  final double? _MAX_RANGE_M;
+  final double? _MIN_ELEVATION_DEG;
+  final int? _MAGAZINE_REMAINING;
+
+  WPNEngagementEnvelopeObjectBuilder({
+    double? MAX_DELTA_V_MPS,
+    double? maxDeltaVMps,
+    double? BEAM_POWER_W,
+    double? beamPowerW,
+    double? APERTURE_M,
+    double? apertureM,
+    double? WAVELENGTH_NM,
+    double? wavelengthNm,
+    double? MAX_RANGE_M,
+    double? maxRangeM,
+    double? MIN_ELEVATION_DEG,
+    double? minElevationDeg,
+    int? MAGAZINE_REMAINING,
+    int? magazineRemaining,
+  })
+      : _MAX_DELTA_V_MPS = maxDeltaVMps ?? MAX_DELTA_V_MPS,
+        _BEAM_POWER_W = beamPowerW ?? BEAM_POWER_W,
+        _APERTURE_M = apertureM ?? APERTURE_M,
+        _WAVELENGTH_NM = wavelengthNm ?? WAVELENGTH_NM,
+        _MAX_RANGE_M = maxRangeM ?? MAX_RANGE_M,
+        _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG,
+        _MAGAZINE_REMAINING = magazineRemaining ?? MAGAZINE_REMAINING;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(7);
+    fbBuilder.addFloat64(0, _MAX_DELTA_V_MPS);
+    fbBuilder.addFloat64(1, _BEAM_POWER_W);
+    fbBuilder.addFloat64(2, _APERTURE_M);
+    fbBuilder.addFloat64(3, _WAVELENGTH_NM);
+    fbBuilder.addFloat64(4, _MAX_RANGE_M);
+    fbBuilder.addFloat64(5, _MIN_ELEVATION_DEG);
+    fbBuilder.addUint32(6, _MAGAZINE_REMAINING);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Weapons and Munitions
 class WPN {
   WPN._(this._bc, this._bcOffset);
@@ -194,10 +359,26 @@ class WPN {
   int get FUZE_TYPE => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 34, 0);
   int get fuzeType => FUZE_TYPE;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 36);
+  ///  Canonical host entity identifier owning this weapon/capability.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get entityId => ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get factionId => FACTION_ID;
+  ///  Human-readable weapon system name or designation.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Orbital, directed-energy, and EW engagement envelope parameters.
+  WPNEngagementEnvelope? get ENGAGEMENT_ENVELOPE => WPNEngagementEnvelope.reader.vTableGetNullable(_bc, _bcOffset, 48);
+  WPNEngagementEnvelope? get engagementEnvelope => ENGAGEMENT_ENVELOPE;
 
   @override
   String toString() {
-    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}}';
+    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, NAME: ${NAME}, engagementEnvelope: ${engagementEnvelope}}';
   }
 }
 
@@ -215,7 +396,7 @@ class WPNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(23);
   }
 
   int addCaliber(double? CALIBER) {
@@ -286,6 +467,30 @@ class WPNBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addEngagementEnvelopeOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -310,6 +515,12 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
   final int? _WEAPON_TYPE;
   final int? _FUZE_TYPE;
   final List<int>? _RESERVED;
+  final String? _ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
+  final String? _NAME;
+  final WPNEngagementEnvelopeObjectBuilder? _ENGAGEMENT_ENVELOPE;
 
   WPNObjectBuilder({
     double? CALIBER,
@@ -343,6 +554,16 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     int? FUZE_TYPE,
     int? fuzeType,
     List<int>? RESERVED,
+    String? ENTITY_ID,
+    String? entityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
+    String? NAME,
+    WPNEngagementEnvelopeObjectBuilder? ENGAGEMENT_ENVELOPE,
+    WPNEngagementEnvelopeObjectBuilder? engagementEnvelope,
   })
       : _CALIBER = CALIBER,
         _MUZZLE_VELOCITY = muzzleVelocity ?? MUZZLE_VELOCITY,
@@ -360,14 +581,31 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
         _SLEW_RATE = slewRate ?? SLEW_RATE,
         _WEAPON_TYPE = weaponType ?? WEAPON_TYPE,
         _FUZE_TYPE = fuzeType ?? FUZE_TYPE,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _NAME = NAME,
+        _ENGAGEMENT_ENVELOPE = engagementEnvelope ?? ENGAGEMENT_ENVELOPE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(17);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? ENGAGEMENT_ENVELOPEOffset = _ENGAGEMENT_ENVELOPE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(23);
     fbBuilder.addFloat32(0, _CALIBER);
     fbBuilder.addFloat32(1, _MUZZLE_VELOCITY);
     fbBuilder.addFloat32(2, _RATE_OF_FIRE);
@@ -385,6 +623,12 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(14, _WEAPON_TYPE);
     fbBuilder.addUint8(15, _FUZE_TYPE);
     fbBuilder.addOffset(16, RESERVEDOffset);
+    fbBuilder.addOffset(17, ENTITY_IDOffset);
+    fbBuilder.addOffset(18, EPOCHOffset);
+    fbBuilder.addOffset(19, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(20, FACTION_IDOffset);
+    fbBuilder.addOffset(21, NAMEOffset);
+    fbBuilder.addOffset(22, ENGAGEMENT_ENVELOPEOffset);
     return fbBuilder.endTable();
   }
 

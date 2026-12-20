@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_ARMOR_MATERIAL: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ARMOR_MATERIAL: i8 = 14;
+pub const ENUM_MAX_ARMOR_MATERIAL: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ARMOR_MATERIAL: [ArmorMaterial; 15] = [
+pub const ENUM_VALUES_ARMOR_MATERIAL: [ArmorMaterial; 19] = [
     ArmorMaterial::RHA,
     ArmorMaterial::CHA,
     ArmorMaterial::FHA,
@@ -26,6 +26,10 @@ pub const ENUM_VALUES_ARMOR_MATERIAL: [ArmorMaterial; 15] = [
     ArmorMaterial::TITANIUM,
     ArmorMaterial::KEVLAR,
     ArmorMaterial::GLASS,
+    ArmorMaterial::WHIPPLE_SHIELD,
+    ArmorMaterial::MLI_THERMAL_BLANKET,
+    ArmorMaterial::CFRP_SPACECRAFT,
+    ArmorMaterial::RADIATION_SHIELDING,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -49,9 +53,13 @@ impl ArmorMaterial {
     pub const TITANIUM: Self = Self(12);
     pub const KEVLAR: Self = Self(13);
     pub const GLASS: Self = Self(14);
+    pub const WHIPPLE_SHIELD: Self = Self(15);
+    pub const MLI_THERMAL_BLANKET: Self = Self(16);
+    pub const CFRP_SPACECRAFT: Self = Self(17);
+    pub const RADIATION_SHIELDING: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 14;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::RHA,
         Self::CHA,
@@ -68,6 +76,10 @@ impl ArmorMaterial {
         Self::TITANIUM,
         Self::KEVLAR,
         Self::GLASS,
+        Self::WHIPPLE_SHIELD,
+        Self::MLI_THERMAL_BLANKET,
+        Self::CFRP_SPACECRAFT,
+        Self::RADIATION_SHIELDING,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -88,6 +100,10 @@ impl ArmorMaterial {
             Self::TITANIUM => Some("TITANIUM"),
             Self::KEVLAR => Some("KEVLAR"),
             Self::GLASS => Some("GLASS"),
+            Self::WHIPPLE_SHIELD => Some("WHIPPLE_SHIELD"),
+            Self::MLI_THERMAL_BLANKET => Some("MLI_THERMAL_BLANKET"),
+            Self::CFRP_SPACECRAFT => Some("CFRP_SPACECRAFT"),
+            Self::RADIATION_SHIELDING => Some("RADIATION_SHIELDING"),
             _ => None,
         }
     }
@@ -450,6 +466,10 @@ impl<'a> ARM<'a> {
     pub const VT_NORMAL_Y: ::flatbuffers::VOffsetT = 24;
     pub const VT_NORMAL_Z: ::flatbuffers::VOffsetT = 26;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 28;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 30;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 32;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 34;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -467,6 +487,10 @@ impl<'a> ARM<'a> {
         builder.add_NORMAL_X(args.NORMAL_X);
         builder.add_ANGLE(args.ANGLE);
         builder.add_THICKNESS(args.THICKNESS);
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_RHA_EQUIVALENT(args.RHA_EQUIVALENT);
         builder.add_ERA_VS_KE(args.ERA_VS_KE);
@@ -494,6 +518,18 @@ impl<'a> ARM<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         ARMT {
             THICKNESS,
             ANGLE,
@@ -508,6 +544,10 @@ impl<'a> ARM<'a> {
             NORMAL_Y,
             NORMAL_Z,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
         }
     }
 
@@ -614,6 +654,42 @@ impl<'a> ARM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ARM::VT_RESERVED, None)}
     }
+
+    /// Canonical protected entity identifier.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ARM::VT_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ARM::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ARM::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ARM::VT_FACTION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ARM<'_> {
@@ -635,6 +711,10 @@ impl ::flatbuffers::Verifiable for ARM<'_> {
             .visit_field::<f64>("NORMAL_Y", Self::VT_NORMAL_Y, false)?
             .visit_field::<f64>("NORMAL_Z", Self::VT_NORMAL_Z, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
             .finish();
         Ok(())
     }
@@ -654,6 +734,10 @@ pub struct ARMArgs<'a> {
     pub NORMAL_Y: f64,
     pub NORMAL_Z: f64,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for ARMArgs<'a> {
@@ -673,6 +757,10 @@ impl<'a> Default for ARMArgs<'a> {
             NORMAL_Y: 0.0,
             NORMAL_Z: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
         }
     }
 }
@@ -749,6 +837,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ARMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ARM::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ARM::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ARM::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ARM::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ARMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ARMBuilder {
@@ -780,6 +888,10 @@ impl ::core::fmt::Debug for ARM<'_> {
         ds.field("NORMAL_Y", &self.NORMAL_Y());
         ds.field("NORMAL_Z", &self.NORMAL_Z());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
         ds.finish()
     }
 }
@@ -800,6 +912,10 @@ pub struct ARMT {
     pub NORMAL_Y: f64,
     pub NORMAL_Z: f64,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
 }
 
 impl Default for ARMT {
@@ -818,6 +934,10 @@ impl Default for ARMT {
             NORMAL_Y: 0.0,
             NORMAL_Z: 0.0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
         }
     }
 }
@@ -842,6 +962,18 @@ impl ARMT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         ARM::create(_fbb, &ARMArgs{
             THICKNESS,
             ANGLE,
@@ -856,6 +988,10 @@ impl ARMT {
             NORMAL_Y,
             NORMAL_Z,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
         })
     }
 }

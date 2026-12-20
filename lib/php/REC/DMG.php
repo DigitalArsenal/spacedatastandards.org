@@ -203,22 +203,77 @@ class DMG extends Table
         return $this->__vector_as_bytes(34);
     }
 
+    /// Canonical damaged entity identifier.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional originating $ADJ adjudication CID that produced this state.
+    public function getADJUDICATION_CID()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+    /**
+     * @returnVectorOffset
+     */
+    public function getSUBSYSTEMS($j)
+    {
+        $o = $this->__offset(46);
+        $obj = new DMGSubsystemState();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSUBSYSTEMSLength()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDMG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DMG
      */
-    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED)
+    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $ADJUDICATION_CID, $SUBSYSTEMS)
     {
-        $builder->startObject(16);
+        $builder->startObject(22);
         self::addOVERALL_HEALTH($builder, $OVERALL_HEALTH);
         self::addMOBILITY($builder, $MOBILITY);
         self::addFIREPOWER($builder, $FIREPOWER);
@@ -235,6 +290,12 @@ class DMG extends Table
         self::addCREW_ALIVE($builder, $CREW_ALIVE);
         self::addCREW_WOUNDED($builder, $CREW_WOUNDED);
         self::addRESERVED($builder, $RESERVED);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
+        self::addADJUDICATION_CID($builder, $ADJUDICATION_CID);
+        self::addSUBSYSTEMS($builder, $SUBSYSTEMS);
         $o = $builder->endObject();
         return $o;
     }
@@ -421,6 +482,90 @@ class DMG extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(16, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(17, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(18, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(19, $FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addADJUDICATION_CID(FlatBufferBuilder $builder, $ADJUDICATION_CID)
+    {
+        $builder->addOffsetX(20, $ADJUDICATION_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSUBSYSTEMS(FlatBufferBuilder $builder, $SUBSYSTEMS)
+    {
+        $builder->addOffsetX(21, $SUBSYSTEMS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSUBSYSTEMSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSUBSYSTEMSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

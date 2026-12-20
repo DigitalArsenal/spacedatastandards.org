@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "opsMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FREE_COLLAB", "EXERCISE", "PVP_REFEREE", "PVP_COMMIT_REVEAL", "LIVE_OPS"]
+    },
+    "opsRole" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OBSERVER", "OPERATOR", "COMMANDER", "INSTRUCTOR", "REFEREE", "OWNER"]
+    },
+    "opsFactionSide" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "BLUE", "RED", "GREEN", "WHITE_CELL"]
+    },
+    "opsFogMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FULL_VISIBILITY", "COMPARTMENTED_GSD", "OPTIMISTIC_COVERT_COMMIT"]
+    },
+    "OPSMemberRole" : {
+      "type" : "object",
+      "description" : "Role assignment for one member within a faction.",
+      "properties" : {
+        "MEMBER_PUBKEY" : {
+                "type" : "string",
+                "description" : "Member signing public key hex (matches $SRM / $EPM)."
+              },
+        "EPM_CID" : {
+                "type" : "string",
+                "description" : "Optional IPFS CID of the member's $EPM profile."
+              },
+        "ROLE" : {
+                "$ref" : "#/definitions/opsRole",
+                "description" : "Assigned operational role."
+              },
+        "MIN_TRUST_TIER" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave)."
+              }
+      },
+      "required" : ["MEMBER_PUBKEY"],
+      "additionalProperties" : false
+    },
+    "OPSFaction" : {
+      "type" : "object",
+      "description" : "Faction compartment definition linking an $OPS side to its private $SRM room.",
+      "properties" : {
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Stable faction identifier (e.g. \"blue\", \"red\", \"white\")."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable faction label."
+              },
+        "SIDE" : {
+                "$ref" : "#/definitions/opsFactionSide",
+                "description" : "Alignment side."
+              },
+        "COMPARTMENT_ROOM_ID" : {
+                "type" : "string",
+                "description" : "Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state."
+              },
+        "BELIEF_TOPIC" : {
+                "type" : "string",
+                "description" : "Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections."
+              },
+        "MEMBERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OPSMemberRole"},
+                "description" : "Members and roles authorized in this faction."
+              }
+      },
+      "required" : ["FACTION_ID"],
+      "additionalProperties" : false
+    },
+    "OPSEntityControl" : {
+      "type" : "object",
+      "description" : "Binding of a scenario entity or catalog object to a controlling faction and operator.",
+      "properties" : {
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical entity identifier (e.g. scenario reference ID, site ID, or \"NORAD:<id>\")."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Optional NORAD catalog number (0 if non-catalog entity)."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "CONTROLLER_PUBKEY" : {
+                "type" : "string",
+                "description" : "Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID)."
+              },
+        "ALLOWED_SCOPES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Permitted command scopes (e.g. \"MANEUVER\", \"SENSOR\", \"EW\", \"WEAPON\", \"SITE\", \"SCENARIO\")."
+              }
+      },
+      "required" : ["ENTITY_ID", "FACTION_ID"],
+      "additionalProperties" : false
+    },
+    "OPSRoePolicy" : {
+      "type" : "object",
+      "description" : "Rules of engagement and physical adjudication bounds for the session.",
+      "properties" : {
+        "ALLOW_KINETIC_DEBRIS" : {
+                "type" : "boolean",
+                "description" : "Whether kinetic breakup / debris generation ($SBM) is enabled."
+              },
+        "ALLOW_DIRECTED_ENERGY" : {
+                "type" : "boolean",
+                "description" : "Whether directed-energy dazzling and thermal engagements are enabled."
+              },
+        "ALLOW_RF_EW" : {
+                "type" : "boolean",
+                "description" : "Whether RF jamming, GNSS denial, and EW engagements are enabled."
+              },
+        "ALLOW_CYBER_DISRUPTION" : {
+                "type" : "boolean",
+                "description" : "Whether cyber / TT&C ground-segment disruption injects are enabled."
+              },
+        "REQUIRE_COVARIANCE_GATE" : {
+                "type" : "boolean",
+                "description" : "Whether collision probability and 99.7% regions require passing the covariance realism gate."
+              },
+        "MAX_TURN_DELTA_V_MPS" : {
+                "type" : "number",
+                "description" : "Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only)."
+              },
+        "TRAFFIC_PADDING_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded)."
+              },
+        "REQUIRE_EXECUTION_RECEIPT" : {
+                "type" : "boolean",
+                "description" : "True when every turn's deterministic adjudication requires a signed $XRC execution receipt."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OPS" : {
+      "type" : "object",
+      "description" : "Operational Session & Wargame Governance ($OPS)",
+      "properties" : {
+        "SESSION_ID" : {
+                "type" : "string",
+                "description" : "Globally unique session identifier (UUIDv4)."
+              },
+        "PREV_SESSION_CID" : {
+                "type" : "string",
+                "description" : "CID of the preceding $OPS revision (empty for genesis)."
+              },
+        "ROOT_ROOM_ID" : {
+                "type" : "string",
+                "description" : "Root all-hands social room identifier ($SRM.ROOM_ID)."
+              },
+        "SCENARIO_CID" : {
+                "type" : "string",
+                "description" : "Base scenario $REC CID ($SCN) initializing this session."
+              },
+        "MODE" : {
+                "$ref" : "#/definitions/opsMode",
+                "description" : "Execution and governance mode."
+              },
+        "FOG_MODE" : {
+                "$ref" : "#/definitions/opsFogMode",
+                "description" : "Epistemic fog-of-war posture."
+              },
+        "CLOCK_AUTHORITY_PUBKEY" : {
+                "type" : "string",
+                "description" : "Signing public key hex of the station currently owning the synchronized clock (#2800)."
+              },
+        "TURN_DURATION_S" : {
+                "type" : "number",
+                "description" : "Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock)."
+              },
+        "LOOKAHEAD_S" : {
+                "type" : "number",
+                "description" : "HLA-style lookahead window in simulation seconds for continuous lockstep pipelines."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonic session governance revision counter (starts at 1)."
+              },
+        "CREATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when the session was created."
+              },
+        "UPDATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when this revision was signed."
+              },
+        "RECORDING_ENABLED" : {
+                "type" : "boolean",
+                "description" : "True when signed session recording for AAR DVR replay (#2803) is enabled."
+              },
+        "CLOSED" : {
+                "type" : "boolean",
+                "description" : "True when this session is closed / archived."
+              },
+        "NOTIONAL" : {
+                "type" : "boolean",
+                "description" : "True when this session is a notional wargame or training exercise (false for live ops)."
+              },
+        "SIGNER_PUBKEY" : {
+                "type" : "string",
+                "description" : "Signing public key hex of the session owner or referee signing this revision."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\")."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Human-readable session title."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Human-readable mission or wargame brief."
+              },
+        "REFEREE_PUBKEYS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Authorized referee public key hexes (Mode A White-Cell / federated compute nodes)."
+              },
+        "ADJUDICATION_MODULE_ID" : {
+                "type" : "string",
+                "description" : "Authoritative adjudication WASM module identifier (e.g. \"com.digitalarsenal.analysis.sdn-wargame-referee\")."
+              },
+        "ADJUDICATION_WASM_SHA256" : {
+                "type" : "string",
+                "description" : "Expected SHA-256 hex digest of the deterministic adjudication WASM module binary."
+              },
+        "FACTIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OPSFaction"},
+                "description" : "Faction definitions and compartment room bindings."
+              },
+        "ENTITY_CONTROLS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OPSEntityControl"},
+                "description" : "Entity ownership and operator control bindings."
+              },
+        "ROE_POLICY" : {
+                "$ref" : "#/definitions/OPSRoePolicy",
+                "description" : "Rules of engagement and adjudication constraints."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Signature over \"$OPS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+              }
+      },
+      "required" : ["SESSION_ID", "ROOT_ROOM_ID", "SIGNER_PUBKEY"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/OPS"
+}

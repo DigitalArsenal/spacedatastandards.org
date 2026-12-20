@@ -176,22 +176,50 @@ class ARM extends Table
         return $this->__vector_as_bytes(28);
     }
 
+    /// Canonical protected entity identifier.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startARM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ARM
      */
-    public static function createARM(FlatBufferBuilder $builder, $THICKNESS, $ANGLE, $MATERIAL, $HARDNESS, $QUALITY, $ERA_TYPE, $ERA_EFFECTIVENESS, $ERA_VS_KE, $RHA_EQUIVALENT, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $RESERVED)
+    public static function createARM(FlatBufferBuilder $builder, $THICKNESS, $ANGLE, $MATERIAL, $HARDNESS, $QUALITY, $ERA_TYPE, $ERA_EFFECTIVENESS, $ERA_VS_KE, $RHA_EQUIVALENT, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID)
     {
-        $builder->startObject(13);
+        $builder->startObject(17);
         self::addTHICKNESS($builder, $THICKNESS);
         self::addANGLE($builder, $ANGLE);
         self::addMATERIAL($builder, $MATERIAL);
@@ -205,6 +233,10 @@ class ARM extends Table
         self::addNORMAL_Y($builder, $NORMAL_Y);
         self::addNORMAL_Z($builder, $NORMAL_Z);
         self::addRESERVED($builder, $RESERVED);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -361,6 +393,46 @@ class ARM extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(13, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(14, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(15, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(16, $FACTION_ID, 0);
     }
 
     /**

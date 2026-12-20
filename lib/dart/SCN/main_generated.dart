@@ -3618,10 +3618,14 @@ class SCN {
   ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
   List<String>? get EXECUTION_RECEIPT_CIDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 62);
   List<String>? get executionReceiptCids => EXECUTION_RECEIPT_CIDS;
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  ///  Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}, signatureAlgorithm: ${signatureAlgorithm}}';
   }
 }
 
@@ -3639,7 +3643,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(31);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -3762,6 +3766,10 @@ class SCNBuilder {
     fbBuilder.addOffset(29, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3799,6 +3807,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final int? _REVISION_SEQ;
   final int? _CREATED_AT;
   final List<String>? _EXECUTION_RECEIPT_CIDS;
+  final String? _SIGNATURE_ALGORITHM;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -3853,6 +3862,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     int? createdAt,
     List<String>? EXECUTION_RECEIPT_CIDS,
     List<String>? executionReceiptCids,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -3883,7 +3894,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _REVISION_NOTE = revisionNote ?? REVISION_NOTE,
         _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
         _CREATED_AT = createdAt ?? CREATED_AT,
-        _EXECUTION_RECEIPT_CIDS = executionReceiptCids ?? EXECUTION_RECEIPT_CIDS;
+        _EXECUTION_RECEIPT_CIDS = executionReceiptCids ?? EXECUTION_RECEIPT_CIDS,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3928,7 +3940,9 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_REVISION_NOTE!);
     final int? EXECUTION_RECEIPT_CIDSOffset = _EXECUTION_RECEIPT_CIDS == null ? null
         : fbBuilder.writeList(_EXECUTION_RECEIPT_CIDS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(30);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(31);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -3959,6 +3973,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(27, _REVISION_SEQ);
     fbBuilder.addUint64(28, _CREATED_AT);
     fbBuilder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset);
+    fbBuilder.addOffset(30, SIGNATURE_ALGORITHMOffset);
     return fbBuilder.endTable();
   }
 

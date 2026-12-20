@@ -27,8 +27,12 @@ public enum MissileType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case cruise = 12
   case ballistic = 13
   case torpedo = 14
+  case directAscentAsat = 15
+  case exoKkv = 16
+  case coOrbitalInterceptor = 17
+  case hypersonicGlide = 18
 
-  public static var max: MissileType { return .torpedo }
+  public static var max: MissileType { return .hypersonicGlide }
   public static var min: MissileType { return .aamIr }
 }
 
@@ -158,6 +162,12 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TIME_OF_FLIGHT: VOffset = 62
     static let MAX_G: VOffset = 64
     static let RESERVED: VOffset = 66
+    static let ENTITY_ID: VOffset = 68
+    static let EPOCH: VOffset = 70
+    static let REFERENCE_FRAME: VOffset = 72
+    static let FACTION_ID: VOffset = 74
+    static let TARGET_ENTITY_ID: VOffset = 76
+    static let ORDER_ID: VOffset = 78
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -196,7 +206,25 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var MAX_G: Float32 { let o = _accessor.offset(VT.MAX_G); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  Canonical interceptor / missile entity identifier.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  ///  Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  Optional originating $ORD order identifier that launched this interceptor.
+  public var ORDER_ID: String? { let o = _accessor.offset(VT.ORDER_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORDER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORDER_ID) }
+  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -229,6 +257,12 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(TIME_OF_FLIGHT: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_OF_FLIGHT, def: 0.0, at: VT.TIME_OF_FLIGHT) }
   public static func add(MAX_G: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_G, def: 0.0, at: VT.MAX_G) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(ORDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORDER_ID, at: VT.ORDER_ID) }
   public static func endMSL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMSL(
     _ fbb: inout FlatBufferBuilder,
@@ -263,7 +297,13 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ARMED: UInt8 = 0,
     TIME_OF_FLIGHT: Float32 = 0.0,
     MAX_G: Float32 = 0.0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset(),
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    ORDER_IDOffset ORDER_ID: Offset = Offset()
   ) -> Offset {
     let __start = MSL.startMSL(&fbb)
     MSL.add(POSITION_X: POSITION_X, &fbb)
@@ -298,6 +338,12 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSL.add(TIME_OF_FLIGHT: TIME_OF_FLIGHT, &fbb)
     MSL.add(MAX_G: MAX_G, &fbb)
     MSL.addVectorOf(RESERVED: RESERVED, &fbb)
+    MSL.add(ENTITY_ID: ENTITY_ID, &fbb)
+    MSL.add(EPOCH: EPOCH, &fbb)
+    MSL.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    MSL.add(FACTION_ID: FACTION_ID, &fbb)
+    MSL.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    MSL.add(ORDER_ID: ORDER_ID, &fbb)
     return MSL.endMSL(&fbb, start: __start)
   }
 
@@ -335,6 +381,12 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TIME_OF_FLIGHT, fieldName: "TIME_OF_FLIGHT", required: false, type: Float32.self)
     try _v.visit(field: VT.MAX_G, fieldName: "MAX_G", required: false, type: Float32.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORDER_ID, fieldName: "ORDER_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

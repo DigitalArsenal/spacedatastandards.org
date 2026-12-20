@@ -374,8 +374,48 @@ class SRM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
         return o == 0
 
+    # Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+    # SRM
+    def OPERATION_KIND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Optional parent room identifier grouping faction/team compartments under one operation.
+    # SRM
+    def PARENT_ROOM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CID of the governing $OPS session manifest.
+    # SRM
+    def SESSION_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+    # SRM
+    def EPHEMERAL_TRACKS_PERSIST(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+    # SRM
+    def MAX_KEY_EPOCH_MEMBERS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 64
+
 def SRMStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(31)
 
 def Start(builder):
     SRMStart(builder)
@@ -636,6 +676,36 @@ def SRMCreateSIGNATUREVector(builder, data):
 def CreateSIGNATUREVector(builder, data):
     return SRMCreateSIGNATUREVector(builder, data)
 
+def SRMAddOPERATION_KIND(builder, OPERATION_KIND):
+    builder.PrependInt8Slot(26, OPERATION_KIND, 0)
+
+def AddOPERATION_KIND(builder, OPERATION_KIND):
+    SRMAddOPERATION_KIND(builder, OPERATION_KIND)
+
+def SRMAddPARENT_ROOM_ID(builder, PARENT_ROOM_ID):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_ROOM_ID), 0)
+
+def AddPARENT_ROOM_ID(builder, PARENT_ROOM_ID):
+    SRMAddPARENT_ROOM_ID(builder, PARENT_ROOM_ID)
+
+def SRMAddSESSION_CID(builder, SESSION_CID):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(SESSION_CID), 0)
+
+def AddSESSION_CID(builder, SESSION_CID):
+    SRMAddSESSION_CID(builder, SESSION_CID)
+
+def SRMAddEPHEMERAL_TRACKS_PERSIST(builder, EPHEMERAL_TRACKS_PERSIST):
+    builder.PrependBoolSlot(29, EPHEMERAL_TRACKS_PERSIST, 0)
+
+def AddEPHEMERAL_TRACKS_PERSIST(builder, EPHEMERAL_TRACKS_PERSIST):
+    SRMAddEPHEMERAL_TRACKS_PERSIST(builder, EPHEMERAL_TRACKS_PERSIST)
+
+def SRMAddMAX_KEY_EPOCH_MEMBERS(builder, MAX_KEY_EPOCH_MEMBERS):
+    builder.PrependUint32Slot(30, MAX_KEY_EPOCH_MEMBERS, 64)
+
+def AddMAX_KEY_EPOCH_MEMBERS(builder, MAX_KEY_EPOCH_MEMBERS):
+    SRMAddMAX_KEY_EPOCH_MEMBERS(builder, MAX_KEY_EPOCH_MEMBERS)
+
 def SRMEnd(builder):
     return builder.EndObject()
 
@@ -680,6 +750,11 @@ class SRMT(object):
         MEMBERS = None,
         SIGNER_PUBKEY = None,
         SIGNATURE = None,
+        OPERATION_KIND = 0,
+        PARENT_ROOM_ID = None,
+        SESSION_CID = None,
+        EPHEMERAL_TRACKS_PERSIST = False,
+        MAX_KEY_EPOCH_MEMBERS = 64,
     ):
         self.ROOM_ID = ROOM_ID  # type: Optional[str]
         self.PREV_MANIFEST_CID = PREV_MANIFEST_CID  # type: Optional[str]
@@ -707,6 +782,11 @@ class SRMT(object):
         self.MEMBERS = MEMBERS  # type: Optional[List[SRMMember.SRMMemberT]]
         self.SIGNER_PUBKEY = SIGNER_PUBKEY  # type: Optional[str]
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
+        self.OPERATION_KIND = OPERATION_KIND  # type: int
+        self.PARENT_ROOM_ID = PARENT_ROOM_ID  # type: Optional[str]
+        self.SESSION_CID = SESSION_CID  # type: Optional[str]
+        self.EPHEMERAL_TRACKS_PERSIST = EPHEMERAL_TRACKS_PERSIST  # type: bool
+        self.MAX_KEY_EPOCH_MEMBERS = MAX_KEY_EPOCH_MEMBERS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -794,6 +874,11 @@ class SRMT(object):
                     self.SIGNATURE.append(SRM.SIGNATURE(i))
             else:
                 self.SIGNATURE = SRM.SIGNATUREAsNumpy()
+        self.OPERATION_KIND = SRM.OPERATION_KIND()
+        self.PARENT_ROOM_ID = SRM.PARENT_ROOM_ID()
+        self.SESSION_CID = SRM.SESSION_CID()
+        self.EPHEMERAL_TRACKS_PERSIST = SRM.EPHEMERAL_TRACKS_PERSIST()
+        self.MAX_KEY_EPOCH_MEMBERS = SRM.MAX_KEY_EPOCH_MEMBERS()
 
     # SRMT
     def Pack(self, builder):
@@ -879,6 +964,10 @@ class SRMT(object):
                 for i in reversed(range(len(self.SIGNATURE))):
                     builder.PrependUint8(self.SIGNATURE[i])
                 SIGNATURE = builder.EndVector()
+        if self.PARENT_ROOM_ID is not None:
+            PARENT_ROOM_ID = builder.CreateString(self.PARENT_ROOM_ID)
+        if self.SESSION_CID is not None:
+            SESSION_CID = builder.CreateString(self.SESSION_CID)
         SRMStart(builder)
         if self.ROOM_ID is not None:
             SRMAddROOM_ID(builder, ROOM_ID)
@@ -926,5 +1015,12 @@ class SRMT(object):
             SRMAddSIGNER_PUBKEY(builder, SIGNER_PUBKEY)
         if self.SIGNATURE is not None:
             SRMAddSIGNATURE(builder, SIGNATURE)
+        SRMAddOPERATION_KIND(builder, self.OPERATION_KIND)
+        if self.PARENT_ROOM_ID is not None:
+            SRMAddPARENT_ROOM_ID(builder, PARENT_ROOM_ID)
+        if self.SESSION_CID is not None:
+            SRMAddSESSION_CID(builder, SESSION_CID)
+        SRMAddEPHEMERAL_TRACKS_PERSIST(builder, self.EPHEMERAL_TRACKS_PERSIST)
+        SRMAddMAX_KEY_EPOCH_MEMBERS(builder, self.MAX_KEY_EPOCH_MEMBERS)
         SRM = SRMEnd(builder)
         return SRM

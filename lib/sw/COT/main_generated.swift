@@ -8,6 +8,25 @@ import Common
 
 import FlatBuffers
 
+///  Real-world GNSS OPSEC disclosure posture for live $COT beacons. Append new values only.
+public enum cotDisclosureMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Disclosure mode not specified.
+  case unspecified = 0
+  ///  Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms).
+  case exact = 1
+  ///  Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION.
+  case h3Coarsened = 2
+  ///  Real-world movement delta mapped onto a synthetic training/exercise theater.
+  case syntheticOffset = 3
+
+  public static var max: cotDisclosureMode { return .syntheticOffset }
+  public static var min: cotDisclosureMode { return .unspecified }
+}
+
+
 public enum COTHowType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
@@ -338,6 +357,19 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OPEX: VOffset = 22
     static let POINT: VOffset = 24
     static let DETAIL: VOffset = 26
+    static let ROOM_ID: VOffset = 28
+    static let AUTHOR_PUBKEY: VOffset = 30
+    static let AUTHOR_EPM_CID: VOffset = 32
+    static let DEVICE_ATTESTATION_CID: VOffset = 34
+    static let KEY_EPOCH: VOffset = 36
+    static let DISCLOSURE_MODE: VOffset = 38
+    static let H3_RESOLUTION: VOffset = 40
+    static let LOCATION_IS_SIMULATED: VOffset = 42
+    static let EPHEMERAL_TTL_MS: VOffset = 44
+    static let ENCRYPTION_HEADER: VOffset = 46
+    static let CIPHERTEXT: VOffset = 48
+    static let SIGNATURE_ALGORITHM: VOffset = 50
+    static let SIGNATURE: VOffset = 52
   }
 
   ///  Schema version
@@ -370,11 +402,44 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Operational status
   public var OPEX: String? { let o = _accessor.offset(VT.OPEX); return o == 0 ? nil : _accessor.string(at: o) }
   public var OPEXSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPEX) }
-  ///  Point location
+  ///  Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
   public var POINT: COTPoint? { let o = _accessor.offset(VT.POINT); return o == 0 ? nil : COTPoint(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  ///  Detailed event information
+  ///  Detailed event information (empty in E2EE rooms)
   public var DETAIL: COTDetail? { let o = _accessor.offset(VT.DETAIL); return o == 0 ? nil : COTDetail(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startCOT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Optional room or operational net identifier ($SRM.ROOM_ID).
+  public var ROOM_ID: String? { let o = _accessor.offset(VT.ROOM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROOM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROOM_ID) }
+  ///  Author signing public key hex (matches $EPM / $DVA).
+  public var AUTHOR_PUBKEY: String? { let o = _accessor.offset(VT.AUTHOR_PUBKEY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AUTHOR_PUBKEYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AUTHOR_PUBKEY) }
+  ///  Optional CID of the author's $EPM profile snapshot.
+  public var AUTHOR_EPM_CID: String? { let o = _accessor.offset(VT.AUTHOR_EPM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AUTHOR_EPM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AUTHOR_EPM_CID) }
+  ///  Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  public var DEVICE_ATTESTATION_CID: String? { let o = _accessor.offset(VT.DEVICE_ATTESTATION_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DEVICE_ATTESTATION_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DEVICE_ATTESTATION_CID) }
+  ///  Room content-key epoch used for encryption (0 for plaintext).
+  public var KEY_EPOCH: UInt64 { let o = _accessor.offset(VT.KEY_EPOCH); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  OPSEC location disclosure posture enforced by the emitting client.
+  public var DISCLOSURE_MODE: cotDisclosureMode { let o = _accessor.offset(VT.DISCLOSURE_MODE); return o == 0 ? .unspecified : cotDisclosureMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  public var H3_RESOLUTION: UInt8 { let o = _accessor.offset(VT.H3_RESOLUTION); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  public var LOCATION_IS_SIMULATED: Bool { let o = _accessor.offset(VT.LOCATION_IS_SIMULATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  public var EPHEMERAL_TTL_MS: UInt32 { let o = _accessor.offset(VT.EPHEMERAL_TTL_MS); return o == 0 ? 30000 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  public var ENCRYPTION_HEADER: ENC? { let o = _accessor.offset(VT.ENCRYPTION_HEADER); return o == 0 ? nil : ENC(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  public var CIPHERTEXT: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CIPHERTEXT, byteSize: 1) }
+  public func withUnsafePointerToCiphertext<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CIPHERTEXT, body: body) }
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
+  public static func startCOT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(UID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UID, at: VT.UID) }
   public static func add(TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPE, at: VT.TYPE) }
@@ -387,6 +452,20 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OPEX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPEX, at: VT.OPEX) }
   public static func add(POINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POINT, at: VT.POINT) }
   public static func add(DETAIL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETAIL, at: VT.DETAIL) }
+  public static func add(ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROOM_ID, at: VT.ROOM_ID) }
+  public static func add(AUTHOR_PUBKEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTHOR_PUBKEY, at: VT.AUTHOR_PUBKEY) }
+  public static func add(AUTHOR_EPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTHOR_EPM_CID, at: VT.AUTHOR_EPM_CID) }
+  public static func add(DEVICE_ATTESTATION_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEVICE_ATTESTATION_CID, at: VT.DEVICE_ATTESTATION_CID) }
+  public static func add(KEY_EPOCH: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KEY_EPOCH, def: 0, at: VT.KEY_EPOCH) }
+  public static func add(DISCLOSURE_MODE: cotDisclosureMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISCLOSURE_MODE.rawValue, def: 0, at: VT.DISCLOSURE_MODE) }
+  public static func add(H3_RESOLUTION: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: H3_RESOLUTION, def: 0, at: VT.H3_RESOLUTION) }
+  public static func add(LOCATION_IS_SIMULATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOCATION_IS_SIMULATED, def: false,
+   at: VT.LOCATION_IS_SIMULATED) }
+  public static func add(EPHEMERAL_TTL_MS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPHEMERAL_TTL_MS, def: 30000, at: VT.EPHEMERAL_TTL_MS) }
+  public static func add(ENCRYPTION_HEADER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENCRYPTION_HEADER, at: VT.ENCRYPTION_HEADER) }
+  public static func addVectorOf(CIPHERTEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CIPHERTEXT, at: VT.CIPHERTEXT) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func endCOT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCOT(
     _ fbb: inout FlatBufferBuilder,
@@ -401,7 +480,20 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     QOSOffset QOS: Offset = Offset(),
     OPEXOffset OPEX: Offset = Offset(),
     POINTOffset POINT: Offset = Offset(),
-    DETAILOffset DETAIL: Offset = Offset()
+    DETAILOffset DETAIL: Offset = Offset(),
+    ROOM_IDOffset ROOM_ID: Offset = Offset(),
+    AUTHOR_PUBKEYOffset AUTHOR_PUBKEY: Offset = Offset(),
+    AUTHOR_EPM_CIDOffset AUTHOR_EPM_CID: Offset = Offset(),
+    DEVICE_ATTESTATION_CIDOffset DEVICE_ATTESTATION_CID: Offset = Offset(),
+    KEY_EPOCH: UInt64 = 0,
+    DISCLOSURE_MODE: cotDisclosureMode = .unspecified,
+    H3_RESOLUTION: UInt8 = 0,
+    LOCATION_IS_SIMULATED: Bool = false,
+    EPHEMERAL_TTL_MS: UInt32 = 30000,
+    ENCRYPTION_HEADEROffset ENCRYPTION_HEADER: Offset = Offset(),
+    CIPHERTEXTVectorOffset CIPHERTEXT: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
   ) -> Offset {
     let __start = COT.startCOT(&fbb)
     COT.add(VERSION: VERSION, &fbb)
@@ -416,6 +508,19 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COT.add(OPEX: OPEX, &fbb)
     COT.add(POINT: POINT, &fbb)
     COT.add(DETAIL: DETAIL, &fbb)
+    COT.add(ROOM_ID: ROOM_ID, &fbb)
+    COT.add(AUTHOR_PUBKEY: AUTHOR_PUBKEY, &fbb)
+    COT.add(AUTHOR_EPM_CID: AUTHOR_EPM_CID, &fbb)
+    COT.add(DEVICE_ATTESTATION_CID: DEVICE_ATTESTATION_CID, &fbb)
+    COT.add(KEY_EPOCH: KEY_EPOCH, &fbb)
+    COT.add(DISCLOSURE_MODE: DISCLOSURE_MODE, &fbb)
+    COT.add(H3_RESOLUTION: H3_RESOLUTION, &fbb)
+    COT.add(LOCATION_IS_SIMULATED: LOCATION_IS_SIMULATED, &fbb)
+    COT.add(EPHEMERAL_TTL_MS: EPHEMERAL_TTL_MS, &fbb)
+    COT.add(ENCRYPTION_HEADER: ENCRYPTION_HEADER, &fbb)
+    COT.addVectorOf(CIPHERTEXT: CIPHERTEXT, &fbb)
+    COT.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    COT.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     return COT.endCOT(&fbb, start: __start)
   }
 
@@ -433,6 +538,19 @@ public struct COT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OPEX, fieldName: "OPEX", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.POINT, fieldName: "POINT", required: false, type: ForwardOffset<COTPoint>.self)
     try _v.visit(field: VT.DETAIL, fieldName: "DETAIL", required: false, type: ForwardOffset<COTDetail>.self)
+    try _v.visit(field: VT.ROOM_ID, fieldName: "ROOM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AUTHOR_PUBKEY, fieldName: "AUTHOR_PUBKEY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AUTHOR_EPM_CID, fieldName: "AUTHOR_EPM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DEVICE_ATTESTATION_CID, fieldName: "DEVICE_ATTESTATION_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KEY_EPOCH, fieldName: "KEY_EPOCH", required: false, type: UInt64.self)
+    try _v.visit(field: VT.DISCLOSURE_MODE, fieldName: "DISCLOSURE_MODE", required: false, type: cotDisclosureMode.self)
+    try _v.visit(field: VT.H3_RESOLUTION, fieldName: "H3_RESOLUTION", required: false, type: UInt8.self)
+    try _v.visit(field: VT.LOCATION_IS_SIMULATED, fieldName: "LOCATION_IS_SIMULATED", required: false, type: Bool.self)
+    try _v.visit(field: VT.EPHEMERAL_TTL_MS, fieldName: "EPHEMERAL_TTL_MS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.ENCRYPTION_HEADER, fieldName: "ENCRYPTION_HEADER", required: false, type: ForwardOffset<ENC>.self)
+    try _v.visit(field: VT.CIPHERTEXT, fieldName: "CIPHERTEXT", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     _v.finish()
   }
 }

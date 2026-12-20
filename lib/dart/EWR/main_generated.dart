@@ -20,7 +20,12 @@ enum JammingType {
   CROSS_POLARIZATION(10),
   CHAFF(11),
   FLARE(12),
-  TOWED_DECOY(13);
+  TOWED_DECOY(13),
+  UPLINK_DENIAL(14),
+  DOWNLINK_DENIAL(15),
+  GNSS_SPOOFING(16),
+  SATCOM_TRANSPONDER_CAPTURE(17),
+  LASER_DAZZLE(18);
 
   final int value;
   const JammingType(this.value);
@@ -41,6 +46,11 @@ enum JammingType {
       case 11: return JammingType.CHAFF;
       case 12: return JammingType.FLARE;
       case 13: return JammingType.TOWED_DECOY;
+      case 14: return JammingType.UPLINK_DENIAL;
+      case 15: return JammingType.DOWNLINK_DENIAL;
+      case 16: return JammingType.GNSS_SPOOFING;
+      case 17: return JammingType.SATCOM_TRANSPONDER_CAPTURE;
+      case 18: return JammingType.LASER_DAZZLE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -49,7 +59,7 @@ enum JammingType {
       value == null ? null : JammingType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 13;
+  static const int maxValue = 18;
   static const fb.Reader<JammingType> reader = _JammingTypeReader();
 }
 
@@ -260,6 +270,302 @@ class _WaveformTypeReader extends fb.Reader<WaveformType> {
       WaveformType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Structured active jamming assignment referencing an authoritative $RFE emitter.
+class EWRActiveJamming {
+  EWRActiveJamming._(this._bc, this._bcOffset);
+  factory EWRActiveJamming(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EWRActiveJamming> reader = _EWRActiveJammingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Optional CID of the authoritative $RFE emitter record.
+  String? get EMITTER_RFE_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get emitterRfeCid => EMITTER_RFE_CID;
+  ///  Target entity or satellite link identifier.
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  Jamming technique.
+  JammingType get TECHNIQUE => JammingType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Center frequency in MHz.
+  double get FREQUENCY_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get frequencyMhz => FREQUENCY_MHZ;
+  ///  Bandwidth in MHz.
+  double get BANDWIDTH_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get bandwidthMhz => BANDWIDTH_MHZ;
+  ///  Effective isotropic radiated power in dBW.
+  double get EIRP_DBW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get eirpDbw => EIRP_DBW;
+  ///  Waveform modulation type.
+  WaveformType get WAVEFORM => WaveformType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+
+  @override
+  String toString() {
+    return 'EWRActiveJamming{emitterRfeCid: ${emitterRfeCid}, targetEntityId: ${targetEntityId}, TECHNIQUE: ${TECHNIQUE}, frequencyMhz: ${frequencyMhz}, bandwidthMhz: ${bandwidthMhz}, eirpDbw: ${eirpDbw}, WAVEFORM: ${WAVEFORM}}';
+  }
+}
+
+class _EWRActiveJammingReader extends fb.TableReader<EWRActiveJamming> {
+  const _EWRActiveJammingReader();
+
+  @override
+  EWRActiveJamming createObject(fb.BufferContext bc, int offset) =>
+    EWRActiveJamming._(bc, offset);
+}
+
+class EWRActiveJammingBuilder {
+  EWRActiveJammingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addEmitterRfeCidOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTechnique(JammingType? TECHNIQUE) {
+    fbBuilder.addInt8(2, TECHNIQUE?.value);
+    return fbBuilder.offset;
+  }
+  int addFrequencyMhz(double? FREQUENCY_MHZ) {
+    fbBuilder.addFloat64(3, FREQUENCY_MHZ);
+    return fbBuilder.offset;
+  }
+  int addBandwidthMhz(double? BANDWIDTH_MHZ) {
+    fbBuilder.addFloat64(4, BANDWIDTH_MHZ);
+    return fbBuilder.offset;
+  }
+  int addEirpDbw(double? EIRP_DBW) {
+    fbBuilder.addFloat64(5, EIRP_DBW);
+    return fbBuilder.offset;
+  }
+  int addWaveform(WaveformType? WAVEFORM) {
+    fbBuilder.addInt8(6, WAVEFORM?.value);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
+  final String? _EMITTER_RFE_CID;
+  final String? _TARGET_ENTITY_ID;
+  final JammingType? _TECHNIQUE;
+  final double? _FREQUENCY_MHZ;
+  final double? _BANDWIDTH_MHZ;
+  final double? _EIRP_DBW;
+  final WaveformType? _WAVEFORM;
+
+  EWRActiveJammingObjectBuilder({
+    String? EMITTER_RFE_CID,
+    String? emitterRfeCid,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    JammingType? TECHNIQUE,
+    double? FREQUENCY_MHZ,
+    double? frequencyMhz,
+    double? BANDWIDTH_MHZ,
+    double? bandwidthMhz,
+    double? EIRP_DBW,
+    double? eirpDbw,
+    WaveformType? WAVEFORM,
+  })
+      : _EMITTER_RFE_CID = emitterRfeCid ?? EMITTER_RFE_CID,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _TECHNIQUE = TECHNIQUE,
+        _FREQUENCY_MHZ = frequencyMhz ?? FREQUENCY_MHZ,
+        _BANDWIDTH_MHZ = bandwidthMhz ?? BANDWIDTH_MHZ,
+        _EIRP_DBW = eirpDbw ?? EIRP_DBW,
+        _WAVEFORM = WAVEFORM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EMITTER_RFE_CIDOffset = _EMITTER_RFE_CID == null ? null
+        : fbBuilder.writeString(_EMITTER_RFE_CID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, EMITTER_RFE_CIDOffset);
+    fbBuilder.addOffset(1, TARGET_ENTITY_IDOffset);
+    fbBuilder.addInt8(2, _TECHNIQUE?.value);
+    fbBuilder.addFloat64(3, _FREQUENCY_MHZ);
+    fbBuilder.addFloat64(4, _BANDWIDTH_MHZ);
+    fbBuilder.addFloat64(5, _EIRP_DBW);
+    fbBuilder.addInt8(6, _WAVEFORM?.value);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Structured ESM/ELINT contact detection.
+class EWRContact {
+  EWRContact._(this._bc, this._bcOffset);
+  factory EWRContact(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EWRContact> reader = _EWRContactReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Detected emitter track identifier.
+  String? get CONTACT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get contactId => CONTACT_ID;
+  ///  Optional matched $RFE emitter catalog CID.
+  String? get MATCHED_RFE_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get matchedRfeCid => MATCHED_RFE_CID;
+  ///  Threat classification category.
+  ThreatCategory get CATEGORY => ThreatCategory.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Measured center frequency in MHz.
+  double get FREQUENCY_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get frequencyMhz => FREQUENCY_MHZ;
+  ///  Measured received power in dBm.
+  double get RECEIVED_POWER_DBM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get receivedPowerDbm => RECEIVED_POWER_DBM;
+  ///  Bearing / azimuth in degrees true (0..360).
+  double get BEARING_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get bearingDeg => BEARING_DEG;
+  ///  Elevation angle in degrees (-90..90).
+  double get ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get elevationDeg => ELEVATION_DEG;
+
+  @override
+  String toString() {
+    return 'EWRContact{contactId: ${contactId}, matchedRfeCid: ${matchedRfeCid}, CATEGORY: ${CATEGORY}, frequencyMhz: ${frequencyMhz}, receivedPowerDbm: ${receivedPowerDbm}, bearingDeg: ${bearingDeg}, elevationDeg: ${elevationDeg}}';
+  }
+}
+
+class _EWRContactReader extends fb.TableReader<EWRContact> {
+  const _EWRContactReader();
+
+  @override
+  EWRContact createObject(fb.BufferContext bc, int offset) =>
+    EWRContact._(bc, offset);
+}
+
+class EWRContactBuilder {
+  EWRContactBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addContactIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMatchedRfeCidOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCategory(ThreatCategory? CATEGORY) {
+    fbBuilder.addInt8(2, CATEGORY?.value);
+    return fbBuilder.offset;
+  }
+  int addFrequencyMhz(double? FREQUENCY_MHZ) {
+    fbBuilder.addFloat64(3, FREQUENCY_MHZ);
+    return fbBuilder.offset;
+  }
+  int addReceivedPowerDbm(double? RECEIVED_POWER_DBM) {
+    fbBuilder.addFloat64(4, RECEIVED_POWER_DBM);
+    return fbBuilder.offset;
+  }
+  int addBearingDeg(double? BEARING_DEG) {
+    fbBuilder.addFloat64(5, BEARING_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationDeg(double? ELEVATION_DEG) {
+    fbBuilder.addFloat64(6, ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EWRContactObjectBuilder extends fb.ObjectBuilder {
+  final String? _CONTACT_ID;
+  final String? _MATCHED_RFE_CID;
+  final ThreatCategory? _CATEGORY;
+  final double? _FREQUENCY_MHZ;
+  final double? _RECEIVED_POWER_DBM;
+  final double? _BEARING_DEG;
+  final double? _ELEVATION_DEG;
+
+  EWRContactObjectBuilder({
+    String? CONTACT_ID,
+    String? contactId,
+    String? MATCHED_RFE_CID,
+    String? matchedRfeCid,
+    ThreatCategory? CATEGORY,
+    double? FREQUENCY_MHZ,
+    double? frequencyMhz,
+    double? RECEIVED_POWER_DBM,
+    double? receivedPowerDbm,
+    double? BEARING_DEG,
+    double? bearingDeg,
+    double? ELEVATION_DEG,
+    double? elevationDeg,
+  })
+      : _CONTACT_ID = contactId ?? CONTACT_ID,
+        _MATCHED_RFE_CID = matchedRfeCid ?? MATCHED_RFE_CID,
+        _CATEGORY = CATEGORY,
+        _FREQUENCY_MHZ = frequencyMhz ?? FREQUENCY_MHZ,
+        _RECEIVED_POWER_DBM = receivedPowerDbm ?? RECEIVED_POWER_DBM,
+        _BEARING_DEG = bearingDeg ?? BEARING_DEG,
+        _ELEVATION_DEG = elevationDeg ?? ELEVATION_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CONTACT_IDOffset = _CONTACT_ID == null ? null
+        : fbBuilder.writeString(_CONTACT_ID!);
+    final int? MATCHED_RFE_CIDOffset = _MATCHED_RFE_CID == null ? null
+        : fbBuilder.writeString(_MATCHED_RFE_CID!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, CONTACT_IDOffset);
+    fbBuilder.addOffset(1, MATCHED_RFE_CIDOffset);
+    fbBuilder.addInt8(2, _CATEGORY?.value);
+    fbBuilder.addFloat64(3, _FREQUENCY_MHZ);
+    fbBuilder.addFloat64(4, _RECEIVED_POWER_DBM);
+    fbBuilder.addFloat64(5, _BEARING_DEG);
+    fbBuilder.addFloat64(6, _ELEVATION_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Electronic Warfare
 class EWR {
   EWR._(this._bc, this._bcOffset);
@@ -294,10 +600,27 @@ class EWR {
   int get emconLevel => EMCON_LEVEL;
   int get LAST_UPDATE_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 24, 0);
   int get lastUpdateMs => LAST_UPDATE_MS;
+  ///  Canonical string entity identifier owning this EW suite.
+  String? get HOST_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get hostEntityId => HOST_ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get factionId => FACTION_ID;
+  ///  Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+  List<EWRActiveJamming>? get TYPED_JAMMING => const fb.ListReader<EWRActiveJamming>(EWRActiveJamming.reader).vTableGetNullable(_bc, _bcOffset, 34);
+  List<EWRActiveJamming>? get typedJamming => TYPED_JAMMING;
+  ///  Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+  List<EWRContact>? get TYPED_CONTACTS => const fb.ListReader<EWRContact>(EWRContact.reader).vTableGetNullable(_bc, _bcOffset, 36);
+  List<EWRContact>? get typedContacts => TYPED_CONTACTS;
 
   @override
   String toString() {
-    return 'EWR{systemId: ${systemId}, entityId: ${entityId}, esmActive: ${esmActive}, ecmActive: ${ecmActive}, rwrActive: ${rwrActive}, esmContacts: ${esmContacts}, activeJamming: ${activeJamming}, COUNTERMEASURES: ${COUNTERMEASURES}, threatWarnings: ${threatWarnings}, emconLevel: ${emconLevel}, lastUpdateMs: ${lastUpdateMs}}';
+    return 'EWR{systemId: ${systemId}, entityId: ${entityId}, esmActive: ${esmActive}, ecmActive: ${ecmActive}, rwrActive: ${rwrActive}, esmContacts: ${esmContacts}, activeJamming: ${activeJamming}, COUNTERMEASURES: ${COUNTERMEASURES}, threatWarnings: ${threatWarnings}, emconLevel: ${emconLevel}, lastUpdateMs: ${lastUpdateMs}, hostEntityId: ${hostEntityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, typedJamming: ${typedJamming}, typedContacts: ${typedContacts}}';
   }
 }
 
@@ -315,7 +638,7 @@ class EWRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(17);
   }
 
   int addSystemId(int? SYSTEM_ID) {
@@ -362,6 +685,30 @@ class EWRBuilder {
     fbBuilder.addInt64(10, LAST_UPDATE_MS);
     return fbBuilder.offset;
   }
+  int addHostEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addTypedJammingOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addTypedContactsOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -380,6 +727,12 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _THREAT_WARNINGS;
   final int? _EMCON_LEVEL;
   final int? _LAST_UPDATE_MS;
+  final String? _HOST_ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
+  final List<EWRActiveJammingObjectBuilder>? _TYPED_JAMMING;
+  final List<EWRContactObjectBuilder>? _TYPED_CONTACTS;
 
   EWRObjectBuilder({
     int? SYSTEM_ID,
@@ -403,6 +756,17 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
     int? emconLevel,
     int? LAST_UPDATE_MS,
     int? lastUpdateMs,
+    String? HOST_ENTITY_ID,
+    String? hostEntityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
+    List<EWRActiveJammingObjectBuilder>? TYPED_JAMMING,
+    List<EWRActiveJammingObjectBuilder>? typedJamming,
+    List<EWRContactObjectBuilder>? TYPED_CONTACTS,
+    List<EWRContactObjectBuilder>? typedContacts,
   })
       : _SYSTEM_ID = systemId ?? SYSTEM_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
@@ -414,7 +778,13 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
         _COUNTERMEASURES = COUNTERMEASURES,
         _THREAT_WARNINGS = threatWarnings ?? THREAT_WARNINGS,
         _EMCON_LEVEL = emconLevel ?? EMCON_LEVEL,
-        _LAST_UPDATE_MS = lastUpdateMs ?? LAST_UPDATE_MS;
+        _LAST_UPDATE_MS = lastUpdateMs ?? LAST_UPDATE_MS,
+        _HOST_ENTITY_ID = hostEntityId ?? HOST_ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _TYPED_JAMMING = typedJamming ?? TYPED_JAMMING,
+        _TYPED_CONTACTS = typedContacts ?? TYPED_CONTACTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -427,7 +797,19 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_COUNTERMEASURES!);
     final int? THREAT_WARNINGSOffset = _THREAT_WARNINGS == null ? null
         : fbBuilder.writeList(_THREAT_WARNINGS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(11);
+    final int? HOST_ENTITY_IDOffset = _HOST_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_HOST_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? TYPED_JAMMINGOffset = _TYPED_JAMMING == null ? null
+        : fbBuilder.writeList(_TYPED_JAMMING!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? TYPED_CONTACTSOffset = _TYPED_CONTACTS == null ? null
+        : fbBuilder.writeList(_TYPED_CONTACTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(17);
     fbBuilder.addUint32(0, _SYSTEM_ID);
     fbBuilder.addUint32(1, _ENTITY_ID);
     fbBuilder.addBool(2, _ESM_ACTIVE);
@@ -439,6 +821,12 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(8, THREAT_WARNINGSOffset);
     fbBuilder.addUint8(9, _EMCON_LEVEL);
     fbBuilder.addInt64(10, _LAST_UPDATE_MS);
+    fbBuilder.addOffset(11, HOST_ENTITY_IDOffset);
+    fbBuilder.addOffset(12, EPOCHOffset);
+    fbBuilder.addOffset(13, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(14, FACTION_IDOffset);
+    fbBuilder.addOffset(15, TYPED_JAMMINGOffset);
+    fbBuilder.addOffset(16, TYPED_CONTACTSOffset);
     return fbBuilder.endTable();
   }
 

@@ -1805,13 +1805,17 @@ class SCN : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 4)
     def EXECUTION_RECEIPT_CIDS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(31)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1902,6 +1906,9 @@ struct SCNBuilder:
         return this
     def add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(29, EXECUTION_RECEIPT_CIDS)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, SIGNATURE_ALGORITHM)
         return this
     def end():
         return b_.EndObject()

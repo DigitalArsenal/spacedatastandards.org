@@ -39,6 +39,38 @@ public struct ARM : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(28); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(28); }
+  /// Canonical protected entity identifier.
+  public string ENTITY_ID { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(30); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(32); }
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(34); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(34); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(36); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(36, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(36); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(36); }
 
   public static Offset<ARM> CreateARM(FlatBufferBuilder builder,
       double THICKNESS = 0.0,
@@ -53,13 +85,21 @@ public struct ARM : IFlatbufferObject
       double NORMAL_X = 0.0,
       double NORMAL_Y = 0.0,
       double NORMAL_Z = 0.0,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(13);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset)) {
+    builder.StartTable(17);
     ARM.AddNORMAL_Z(builder, NORMAL_Z);
     ARM.AddNORMAL_Y(builder, NORMAL_Y);
     ARM.AddNORMAL_X(builder, NORMAL_X);
     ARM.AddANGLE(builder, ANGLE);
     ARM.AddTHICKNESS(builder, THICKNESS);
+    ARM.AddFACTION_ID(builder, FACTION_IDOffset);
+    ARM.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    ARM.AddEPOCH(builder, EPOCHOffset);
+    ARM.AddENTITY_ID(builder, ENTITY_IDOffset);
     ARM.AddRESERVED(builder, RESERVEDOffset);
     ARM.AddRHA_EQUIVALENT(builder, RHA_EQUIVALENT);
     ARM.AddERA_VS_KE(builder, ERA_VS_KE);
@@ -71,7 +111,7 @@ public struct ARM : IFlatbufferObject
     return ARM.EndARM(builder);
   }
 
-  public static void StartARM(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartARM(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddTHICKNESS(FlatBufferBuilder builder, double THICKNESS) { builder.AddDouble(0, THICKNESS, 0.0); }
   public static void AddANGLE(FlatBufferBuilder builder, double ANGLE) { builder.AddDouble(1, ANGLE, 0.0); }
   public static void AddMATERIAL(FlatBufferBuilder builder, byte MATERIAL) { builder.AddByte(2, MATERIAL, 0); }
@@ -90,6 +130,10 @@ public struct ARM : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(13, ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(14, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(15, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(16, FACTION_IDOffset.Value, 0); }
   public static Offset<ARM> EndARM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ARM>(o);
@@ -116,6 +160,10 @@ public struct ARM : IFlatbufferObject
     _o.NORMAL_Z = this.NORMAL_Z;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
   }
   public static Offset<ARM> Pack(FlatBufferBuilder builder, ARMT _o) {
     if (_o == null) return default(Offset<ARM>);
@@ -124,6 +172,10 @@ public struct ARM : IFlatbufferObject
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
     }
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
     return CreateARM(
       builder,
       _o.THICKNESS,
@@ -138,7 +190,11 @@ public struct ARM : IFlatbufferObject
       _o.NORMAL_X,
       _o.NORMAL_Y,
       _o.NORMAL_Z,
-      _RESERVED);
+      _RESERVED,
+      _ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID);
   }
 }
 
@@ -157,6 +213,10 @@ public class ARMT
   public double NORMAL_Y { get; set; }
   public double NORMAL_Z { get; set; }
   public List<byte> RESERVED { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
 
   public ARMT() {
     this.THICKNESS = 0.0;
@@ -172,6 +232,10 @@ public class ARMT
     this.NORMAL_Y = 0.0;
     this.NORMAL_Z = 0.0;
     this.RESERVED = null;
+    this.ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
   }
   public static ARMT DeserializeFromBinary(byte[] fbBuffer) {
     return ARM.GetRootAsARM(new ByteBuffer(fbBuffer)).UnPack();
@@ -202,6 +266,10 @@ static public class ARMVerify
       && verifier.VerifyField(tablePos, 24 /*NORMAL_Y*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 26 /*NORMAL_Z*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 28 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 30 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 32 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 34 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 36 /*FACTION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -269,7 +269,7 @@ class RFE extends Table
         return $this->__vector_as_bytes(50);
     }
 
-    /// Ed25519 signature over canonical JSON with IDL field order and
+    /// Signature over canonical JSON with IDL field order and
     /// capitalization, no insignificant whitespace, and both signature fields
     /// omitted.
     /**
@@ -299,22 +299,29 @@ class RFE extends Table
         return $this->__vector_as_bytes(52);
     }
 
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startRFE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return RFE
      */
-    public static function createRFE(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $TYPE, $ENTITY, $ELNOT, $NATO_NAME, $PLATFORM_TYPE, $COUNTRY, $FUNCTION, $BAND, $FREQ_MIN, $FREQ_MAX, $PEAK_POWER, $AVG_POWER, $ANTENNA_GAIN, $NUM_MODES, $RF_EMITTER_DETAILS, $THREAT_LEVEL, $NOTES, $PROVENANCE, $COMPUTED_AT, $PRODUCER_ID, $SIGNATURE, $CANONICAL_JSON_SIGNATURE)
+    public static function createRFE(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $TYPE, $ENTITY, $ELNOT, $NATO_NAME, $PLATFORM_TYPE, $COUNTRY, $FUNCTION, $BAND, $FREQ_MIN, $FREQ_MAX, $PEAK_POWER, $AVG_POWER, $ANTENNA_GAIN, $NUM_MODES, $RF_EMITTER_DETAILS, $THREAT_LEVEL, $NOTES, $PROVENANCE, $COMPUTED_AT, $PRODUCER_ID, $SIGNATURE, $CANONICAL_JSON_SIGNATURE, $SIGNATURE_ALGORITHM)
     {
-        $builder->startObject(25);
+        $builder->startObject(26);
         self::addID($builder, $ID);
         self::addID_ENTITY($builder, $ID_ENTITY);
         self::addNAME($builder, $NAME);
@@ -340,6 +347,7 @@ class RFE extends Table
         self::addPRODUCER_ID($builder, $PRODUCER_ID);
         self::addSIGNATURE($builder, $SIGNATURE);
         self::addCANONICAL_JSON_SIGNATURE($builder, $CANONICAL_JSON_SIGNATURE);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
         $o = $builder->endObject();
         return $o;
     }
@@ -664,6 +672,16 @@ class RFE extends Table
     public static function startCANONICAL_JSON_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(25, $SIGNATURE_ALGORITHM, 0);
     }
 
     /**

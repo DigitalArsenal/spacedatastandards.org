@@ -683,8 +683,102 @@ func (rcv *SRM) MutateSignature(j int, n byte) bool {
 	return rcv.MutateSIGNATURE(j, n)
 }
 
+/// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+func (rcv *SRM) OPERATION_KIND() srmOperationKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return srmOperationKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SRM) OperationKind() srmOperationKind {
+	return rcv.OPERATION_KIND()
+}
+
+/// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+func (rcv *SRM) MutateOPERATION_KIND(n srmOperationKind) bool {
+	return rcv._tab.MutateInt8Slot(56, int8(n))
+}
+
+func (rcv *SRM) MutateOperationKind(n srmOperationKind) bool {
+	return rcv.MutateOPERATION_KIND(n)
+}
+
+/// Optional parent room identifier grouping faction/team compartments under one operation.
+func (rcv *SRM) PARENT_ROOM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SRM) ParentRoomId() []byte {
+	return rcv.PARENT_ROOM_ID()
+}
+
+/// Optional parent room identifier grouping faction/team compartments under one operation.
+/// Optional CID of the governing $OPS session manifest.
+func (rcv *SRM) SESSION_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SRM) SessionCid() []byte {
+	return rcv.SESSION_CID()
+}
+
+/// Optional CID of the governing $OPS session manifest.
+/// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+func (rcv *SRM) EPHEMERAL_TRACKS_PERSIST() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SRM) EphemeralTracksPersist() bool {
+	return rcv.EPHEMERAL_TRACKS_PERSIST()
+}
+
+/// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+func (rcv *SRM) MutateEPHEMERAL_TRACKS_PERSIST(n bool) bool {
+	return rcv._tab.MutateBoolSlot(62, n)
+}
+
+func (rcv *SRM) MutateEphemeralTracksPersist(n bool) bool {
+	return rcv.MutateEPHEMERAL_TRACKS_PERSIST(n)
+}
+
+/// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+func (rcv *SRM) MAX_KEY_EPOCH_MEMBERS() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 64
+}
+
+func (rcv *SRM) MaxKeyEpochMembers() uint32 {
+	return rcv.MAX_KEY_EPOCH_MEMBERS()
+}
+
+/// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+func (rcv *SRM) MutateMAX_KEY_EPOCH_MEMBERS(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(64, n)
+}
+
+func (rcv *SRM) MutateMaxKeyEpochMembers(n uint32) bool {
+	return rcv.MutateMAX_KEY_EPOCH_MEMBERS(n)
+}
+
 func SRMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(31)
 }
 func SRMAddROOM_ID(builder *flatbuffers.Builder, ROOM_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ROOM_ID), 0)
@@ -883,6 +977,36 @@ func SRMStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuf
 }
 func SRMStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SRMStartSIGNATUREVector(builder, numElems)
+}
+func SRMAddOPERATION_KIND(builder *flatbuffers.Builder, OPERATION_KIND srmOperationKind) {
+	builder.PrependInt8Slot(26, int8(OPERATION_KIND), 0)
+}
+func SRMAddOperationKind(builder *flatbuffers.Builder, OPERATION_KIND srmOperationKind) {
+	SRMAddOPERATION_KIND(builder, OPERATION_KIND)
+}
+func SRMAddPARENT_ROOM_ID(builder *flatbuffers.Builder, PARENT_ROOM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(PARENT_ROOM_ID), 0)
+}
+func SRMAddParentRoomId(builder *flatbuffers.Builder, PARENT_ROOM_ID flatbuffers.UOffsetT) {
+	SRMAddPARENT_ROOM_ID(builder, PARENT_ROOM_ID)
+}
+func SRMAddSESSION_CID(builder *flatbuffers.Builder, SESSION_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(SESSION_CID), 0)
+}
+func SRMAddSessionCid(builder *flatbuffers.Builder, SESSION_CID flatbuffers.UOffsetT) {
+	SRMAddSESSION_CID(builder, SESSION_CID)
+}
+func SRMAddEPHEMERAL_TRACKS_PERSIST(builder *flatbuffers.Builder, EPHEMERAL_TRACKS_PERSIST bool) {
+	builder.PrependBoolSlot(29, EPHEMERAL_TRACKS_PERSIST, false)
+}
+func SRMAddEphemeralTracksPersist(builder *flatbuffers.Builder, EPHEMERAL_TRACKS_PERSIST bool) {
+	SRMAddEPHEMERAL_TRACKS_PERSIST(builder, EPHEMERAL_TRACKS_PERSIST)
+}
+func SRMAddMAX_KEY_EPOCH_MEMBERS(builder *flatbuffers.Builder, MAX_KEY_EPOCH_MEMBERS uint32) {
+	builder.PrependUint32Slot(30, MAX_KEY_EPOCH_MEMBERS, 64)
+}
+func SRMAddMaxKeyEpochMembers(builder *flatbuffers.Builder, MAX_KEY_EPOCH_MEMBERS uint32) {
+	SRMAddMAX_KEY_EPOCH_MEMBERS(builder, MAX_KEY_EPOCH_MEMBERS)
 }
 func SRMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

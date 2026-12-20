@@ -288,8 +288,100 @@ func (rcv *FCS) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Canonical entity identifier hosting this fire-control system.
+func (rcv *FCS) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *FCS) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Canonical entity identifier hosting this fire-control system.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *FCS) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *FCS) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+func (rcv *FCS) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *FCS) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *FCS) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *FCS) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+/// Target entity identifier for the active fire-control solution.
+func (rcv *FCS) TARGET_ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *FCS) TargetEntityId() []byte {
+	return rcv.TARGET_ENTITY_ID()
+}
+
+/// Target entity identifier for the active fire-control solution.
+/// Computed time to intercept or closest approach in seconds (-1 if unset).
+func (rcv *FCS) TIME_TO_INTERCEPT_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return -1.0
+}
+
+func (rcv *FCS) TimeToInterceptS() float64 {
+	return rcv.TIME_TO_INTERCEPT_S()
+}
+
+/// Computed time to intercept or closest approach in seconds (-1 if unset).
+func (rcv *FCS) MutateTIME_TO_INTERCEPT_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *FCS) MutateTimeToInterceptS(n float64) bool {
+	return rcv.MutateTIME_TO_INTERCEPT_S(n)
+}
+
 func FCSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(17)
 }
 func FCSAddMODE(builder *flatbuffers.Builder, MODE byte) {
 	builder.PrependByteSlot(0, MODE, 0)
@@ -362,6 +454,42 @@ func FCSStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func FCSStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return FCSStartRESERVEDVector(builder, numElems)
+}
+func FCSAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func FCSAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	FCSAddENTITY_ID(builder, ENTITY_ID)
+}
+func FCSAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func FCSAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	FCSAddEPOCH(builder, EPOCH)
+}
+func FCSAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func FCSAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	FCSAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func FCSAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func FCSAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	FCSAddFACTION_ID(builder, FACTION_ID)
+}
+func FCSAddTARGET_ENTITY_ID(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(TARGET_ENTITY_ID), 0)
+}
+func FCSAddTargetEntityId(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	FCSAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+}
+func FCSAddTIME_TO_INTERCEPT_S(builder *flatbuffers.Builder, TIME_TO_INTERCEPT_S float64) {
+	builder.PrependFloat64Slot(16, TIME_TO_INTERCEPT_S, -1.0)
+}
+func FCSAddTimeToInterceptS(builder *flatbuffers.Builder, TIME_TO_INTERCEPT_S float64) {
+	FCSAddTIME_TO_INTERCEPT_S(builder, TIME_TO_INTERCEPT_S)
 }
 func FCSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

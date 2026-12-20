@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_JAMMING_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_JAMMING_TYPE: i8 = 13;
+pub const ENUM_MAX_JAMMING_TYPE: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 14] = [
+pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 19] = [
     JammingType::NOISE_BARRAGE,
     JammingType::NOISE_SPOT,
     JammingType::NOISE_SWEPT,
@@ -25,6 +25,11 @@ pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 14] = [
     JammingType::CHAFF,
     JammingType::FLARE,
     JammingType::TOWED_DECOY,
+    JammingType::UPLINK_DENIAL,
+    JammingType::DOWNLINK_DENIAL,
+    JammingType::GNSS_SPOOFING,
+    JammingType::SATCOM_TRANSPONDER_CAPTURE,
+    JammingType::LASER_DAZZLE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -47,9 +52,14 @@ impl JammingType {
     pub const CHAFF: Self = Self(11);
     pub const FLARE: Self = Self(12);
     pub const TOWED_DECOY: Self = Self(13);
+    pub const UPLINK_DENIAL: Self = Self(14);
+    pub const DOWNLINK_DENIAL: Self = Self(15);
+    pub const GNSS_SPOOFING: Self = Self(16);
+    pub const SATCOM_TRANSPONDER_CAPTURE: Self = Self(17);
+    pub const LASER_DAZZLE: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 13;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NOISE_BARRAGE,
         Self::NOISE_SPOT,
@@ -65,6 +75,11 @@ impl JammingType {
         Self::CHAFF,
         Self::FLARE,
         Self::TOWED_DECOY,
+        Self::UPLINK_DENIAL,
+        Self::DOWNLINK_DENIAL,
+        Self::GNSS_SPOOFING,
+        Self::SATCOM_TRANSPONDER_CAPTURE,
+        Self::LASER_DAZZLE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -84,6 +99,11 @@ impl JammingType {
             Self::CHAFF => Some("CHAFF"),
             Self::FLARE => Some("FLARE"),
             Self::TOWED_DECOY => Some("TOWED_DECOY"),
+            Self::UPLINK_DENIAL => Some("UPLINK_DENIAL"),
+            Self::DOWNLINK_DENIAL => Some("DOWNLINK_DENIAL"),
+            Self::GNSS_SPOOFING => Some("GNSS_SPOOFING"),
+            Self::SATCOM_TRANSPONDER_CAPTURE => Some("SATCOM_TRANSPONDER_CAPTURE"),
+            Self::LASER_DAZZLE => Some("LASER_DAZZLE"),
             _ => None,
         }
     }
@@ -645,6 +665,610 @@ impl<'a> ::flatbuffers::Verifiable for WaveformType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for WaveformType {}
 
+pub enum EWRActiveJammingOffset {}
+
+/// Structured active jamming assignment referencing an authoritative $RFE emitter.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EWRActiveJamming<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EWRActiveJamming<'a> {
+    type Inner = EWRActiveJamming<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EWRActiveJamming<'a> {
+    pub const VT_EMITTER_RFE_CID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TECHNIQUE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_FREQUENCY_MHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BANDWIDTH_MHZ: ::flatbuffers::VOffsetT = 12;
+    pub const VT_EIRP_DBW: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WAVEFORM: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EWRActiveJamming { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EWRActiveJammingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EWRActiveJamming<'bldr>> {
+        let mut builder = EWRActiveJammingBuilder::new(_fbb);
+        builder.add_EIRP_DBW(args.EIRP_DBW);
+        builder.add_BANDWIDTH_MHZ(args.BANDWIDTH_MHZ);
+        builder.add_FREQUENCY_MHZ(args.FREQUENCY_MHZ);
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.EMITTER_RFE_CID { builder.add_EMITTER_RFE_CID(x); }
+        builder.add_WAVEFORM(args.WAVEFORM);
+        builder.add_TECHNIQUE(args.TECHNIQUE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EWRActiveJammingT {
+        let EMITTER_RFE_CID = self.EMITTER_RFE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TECHNIQUE = self.TECHNIQUE();
+        let FREQUENCY_MHZ = self.FREQUENCY_MHZ();
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ();
+        let EIRP_DBW = self.EIRP_DBW();
+        let WAVEFORM = self.WAVEFORM();
+        EWRActiveJammingT {
+            EMITTER_RFE_CID,
+            TARGET_ENTITY_ID,
+            TECHNIQUE,
+            FREQUENCY_MHZ,
+            BANDWIDTH_MHZ,
+            EIRP_DBW,
+            WAVEFORM,
+        }
+    }
+
+    /// Optional CID of the authoritative $RFE emitter record.
+    #[inline]
+    pub fn EMITTER_RFE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRActiveJamming::VT_EMITTER_RFE_CID, None)}
+    }
+
+    /// Target entity or satellite link identifier.
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRActiveJamming::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// Jamming technique.
+    #[inline]
+    pub fn TECHNIQUE(&self) -> JammingType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<JammingType>(EWRActiveJamming::VT_TECHNIQUE, Some(JammingType::NOISE_BARRAGE)).unwrap()}
+    }
+
+    /// Center frequency in MHz.
+    #[inline]
+    pub fn FREQUENCY_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_FREQUENCY_MHZ, Some(0.0)).unwrap()}
+    }
+
+    /// Bandwidth in MHz.
+    #[inline]
+    pub fn BANDWIDTH_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_BANDWIDTH_MHZ, Some(0.0)).unwrap()}
+    }
+
+    /// Effective isotropic radiated power in dBW.
+    #[inline]
+    pub fn EIRP_DBW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_EIRP_DBW, Some(0.0)).unwrap()}
+    }
+
+    /// Waveform modulation type.
+    #[inline]
+    pub fn WAVEFORM(&self) -> WaveformType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<WaveformType>(EWRActiveJamming::VT_WAVEFORM, Some(WaveformType::CW)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EWRActiveJamming<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EMITTER_RFE_CID", Self::VT_EMITTER_RFE_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<JammingType>("TECHNIQUE", Self::VT_TECHNIQUE, false)?
+            .visit_field::<f64>("FREQUENCY_MHZ", Self::VT_FREQUENCY_MHZ, false)?
+            .visit_field::<f64>("BANDWIDTH_MHZ", Self::VT_BANDWIDTH_MHZ, false)?
+            .visit_field::<f64>("EIRP_DBW", Self::VT_EIRP_DBW, false)?
+            .visit_field::<WaveformType>("WAVEFORM", Self::VT_WAVEFORM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EWRActiveJammingArgs<'a> {
+    pub EMITTER_RFE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TECHNIQUE: JammingType,
+    pub FREQUENCY_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+    pub EIRP_DBW: f64,
+    pub WAVEFORM: WaveformType,
+}
+
+impl<'a> Default for EWRActiveJammingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EWRActiveJammingArgs {
+            EMITTER_RFE_CID: None,
+            TARGET_ENTITY_ID: None,
+            TECHNIQUE: JammingType::NOISE_BARRAGE,
+            FREQUENCY_MHZ: 0.0,
+            BANDWIDTH_MHZ: 0.0,
+            EIRP_DBW: 0.0,
+            WAVEFORM: WaveformType::CW,
+        }
+    }
+}
+
+pub struct EWRActiveJammingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRActiveJammingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EMITTER_RFE_CID(&mut self, EMITTER_RFE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRActiveJamming::VT_EMITTER_RFE_CID, EMITTER_RFE_CID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRActiveJamming::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_TECHNIQUE(&mut self, TECHNIQUE: JammingType) {
+        self.fbb_.push_slot::<JammingType>(EWRActiveJamming::VT_TECHNIQUE, TECHNIQUE, JammingType::NOISE_BARRAGE);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_MHZ(&mut self, FREQUENCY_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_FREQUENCY_MHZ, FREQUENCY_MHZ, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BANDWIDTH_MHZ(&mut self, BANDWIDTH_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EIRP_DBW(&mut self, EIRP_DBW: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_EIRP_DBW, EIRP_DBW, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WAVEFORM(&mut self, WAVEFORM: WaveformType) {
+        self.fbb_.push_slot::<WaveformType>(EWRActiveJamming::VT_WAVEFORM, WAVEFORM, WaveformType::CW);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRActiveJammingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EWRActiveJammingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EWRActiveJamming<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EWRActiveJamming<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EWRActiveJamming");
+        ds.field("EMITTER_RFE_CID", &self.EMITTER_RFE_CID());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("TECHNIQUE", &self.TECHNIQUE());
+        ds.field("FREQUENCY_MHZ", &self.FREQUENCY_MHZ());
+        ds.field("BANDWIDTH_MHZ", &self.BANDWIDTH_MHZ());
+        ds.field("EIRP_DBW", &self.EIRP_DBW());
+        ds.field("WAVEFORM", &self.WAVEFORM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EWRActiveJammingT {
+    pub EMITTER_RFE_CID: Option<alloc::string::String>,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub TECHNIQUE: JammingType,
+    pub FREQUENCY_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+    pub EIRP_DBW: f64,
+    pub WAVEFORM: WaveformType,
+}
+
+impl Default for EWRActiveJammingT {
+    fn default() -> Self {
+        Self {
+            EMITTER_RFE_CID: None,
+            TARGET_ENTITY_ID: None,
+            TECHNIQUE: JammingType::NOISE_BARRAGE,
+            FREQUENCY_MHZ: 0.0,
+            BANDWIDTH_MHZ: 0.0,
+            EIRP_DBW: 0.0,
+            WAVEFORM: WaveformType::CW,
+        }
+    }
+}
+
+impl EWRActiveJammingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EWRActiveJamming<'b>> {
+        let EMITTER_RFE_CID = self.EMITTER_RFE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TECHNIQUE = self.TECHNIQUE;
+        let FREQUENCY_MHZ = self.FREQUENCY_MHZ;
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ;
+        let EIRP_DBW = self.EIRP_DBW;
+        let WAVEFORM = self.WAVEFORM;
+        EWRActiveJamming::create(_fbb, &EWRActiveJammingArgs{
+            EMITTER_RFE_CID,
+            TARGET_ENTITY_ID,
+            TECHNIQUE,
+            FREQUENCY_MHZ,
+            BANDWIDTH_MHZ,
+            EIRP_DBW,
+            WAVEFORM,
+        })
+    }
+}
+
+pub enum EWRContactOffset {}
+
+/// Structured ESM/ELINT contact detection.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EWRContact<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EWRContact<'a> {
+    type Inner = EWRContact<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EWRContact<'a> {
+    pub const VT_CONTACT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MATCHED_RFE_CID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CATEGORY: ::flatbuffers::VOffsetT = 8;
+    pub const VT_FREQUENCY_MHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RECEIVED_POWER_DBM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BEARING_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ELEVATION_DEG: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EWRContact { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EWRContactArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EWRContact<'bldr>> {
+        let mut builder = EWRContactBuilder::new(_fbb);
+        builder.add_ELEVATION_DEG(args.ELEVATION_DEG);
+        builder.add_BEARING_DEG(args.BEARING_DEG);
+        builder.add_RECEIVED_POWER_DBM(args.RECEIVED_POWER_DBM);
+        builder.add_FREQUENCY_MHZ(args.FREQUENCY_MHZ);
+        if let Some(x) = args.MATCHED_RFE_CID { builder.add_MATCHED_RFE_CID(x); }
+        if let Some(x) = args.CONTACT_ID { builder.add_CONTACT_ID(x); }
+        builder.add_CATEGORY(args.CATEGORY);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EWRContactT {
+        let CONTACT_ID = self.CONTACT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MATCHED_RFE_CID = self.MATCHED_RFE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CATEGORY = self.CATEGORY();
+        let FREQUENCY_MHZ = self.FREQUENCY_MHZ();
+        let RECEIVED_POWER_DBM = self.RECEIVED_POWER_DBM();
+        let BEARING_DEG = self.BEARING_DEG();
+        let ELEVATION_DEG = self.ELEVATION_DEG();
+        EWRContactT {
+            CONTACT_ID,
+            MATCHED_RFE_CID,
+            CATEGORY,
+            FREQUENCY_MHZ,
+            RECEIVED_POWER_DBM,
+            BEARING_DEG,
+            ELEVATION_DEG,
+        }
+    }
+
+    /// Detected emitter track identifier.
+    #[inline]
+    pub fn CONTACT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRContact::VT_CONTACT_ID, None)}
+    }
+
+    /// Optional matched $RFE emitter catalog CID.
+    #[inline]
+    pub fn MATCHED_RFE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRContact::VT_MATCHED_RFE_CID, None)}
+    }
+
+    /// Threat classification category.
+    #[inline]
+    pub fn CATEGORY(&self) -> ThreatCategory {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ThreatCategory>(EWRContact::VT_CATEGORY, Some(ThreatCategory::UNKNOWN)).unwrap()}
+    }
+
+    /// Measured center frequency in MHz.
+    #[inline]
+    pub fn FREQUENCY_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRContact::VT_FREQUENCY_MHZ, Some(0.0)).unwrap()}
+    }
+
+    /// Measured received power in dBm.
+    #[inline]
+    pub fn RECEIVED_POWER_DBM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRContact::VT_RECEIVED_POWER_DBM, Some(0.0)).unwrap()}
+    }
+
+    /// Bearing / azimuth in degrees true (0..360).
+    #[inline]
+    pub fn BEARING_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRContact::VT_BEARING_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Elevation angle in degrees (-90..90).
+    #[inline]
+    pub fn ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRContact::VT_ELEVATION_DEG, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EWRContact<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONTACT_ID", Self::VT_CONTACT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MATCHED_RFE_CID", Self::VT_MATCHED_RFE_CID, false)?
+            .visit_field::<ThreatCategory>("CATEGORY", Self::VT_CATEGORY, false)?
+            .visit_field::<f64>("FREQUENCY_MHZ", Self::VT_FREQUENCY_MHZ, false)?
+            .visit_field::<f64>("RECEIVED_POWER_DBM", Self::VT_RECEIVED_POWER_DBM, false)?
+            .visit_field::<f64>("BEARING_DEG", Self::VT_BEARING_DEG, false)?
+            .visit_field::<f64>("ELEVATION_DEG", Self::VT_ELEVATION_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EWRContactArgs<'a> {
+    pub CONTACT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MATCHED_RFE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CATEGORY: ThreatCategory,
+    pub FREQUENCY_MHZ: f64,
+    pub RECEIVED_POWER_DBM: f64,
+    pub BEARING_DEG: f64,
+    pub ELEVATION_DEG: f64,
+}
+
+impl<'a> Default for EWRContactArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EWRContactArgs {
+            CONTACT_ID: None,
+            MATCHED_RFE_CID: None,
+            CATEGORY: ThreatCategory::UNKNOWN,
+            FREQUENCY_MHZ: 0.0,
+            RECEIVED_POWER_DBM: 0.0,
+            BEARING_DEG: 0.0,
+            ELEVATION_DEG: 0.0,
+        }
+    }
+}
+
+pub struct EWRContactBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRContactBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CONTACT_ID(&mut self, CONTACT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRContact::VT_CONTACT_ID, CONTACT_ID);
+    }
+
+    #[inline]
+    pub fn add_MATCHED_RFE_CID(&mut self, MATCHED_RFE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRContact::VT_MATCHED_RFE_CID, MATCHED_RFE_CID);
+    }
+
+    #[inline]
+    pub fn add_CATEGORY(&mut self, CATEGORY: ThreatCategory) {
+        self.fbb_.push_slot::<ThreatCategory>(EWRContact::VT_CATEGORY, CATEGORY, ThreatCategory::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_MHZ(&mut self, FREQUENCY_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(EWRContact::VT_FREQUENCY_MHZ, FREQUENCY_MHZ, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RECEIVED_POWER_DBM(&mut self, RECEIVED_POWER_DBM: f64) {
+        self.fbb_.push_slot::<f64>(EWRContact::VT_RECEIVED_POWER_DBM, RECEIVED_POWER_DBM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BEARING_DEG(&mut self, BEARING_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRContact::VT_BEARING_DEG, BEARING_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_DEG(&mut self, ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRContact::VT_ELEVATION_DEG, ELEVATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRContactBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EWRContactBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EWRContact<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EWRContact<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EWRContact");
+        ds.field("CONTACT_ID", &self.CONTACT_ID());
+        ds.field("MATCHED_RFE_CID", &self.MATCHED_RFE_CID());
+        ds.field("CATEGORY", &self.CATEGORY());
+        ds.field("FREQUENCY_MHZ", &self.FREQUENCY_MHZ());
+        ds.field("RECEIVED_POWER_DBM", &self.RECEIVED_POWER_DBM());
+        ds.field("BEARING_DEG", &self.BEARING_DEG());
+        ds.field("ELEVATION_DEG", &self.ELEVATION_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EWRContactT {
+    pub CONTACT_ID: Option<alloc::string::String>,
+    pub MATCHED_RFE_CID: Option<alloc::string::String>,
+    pub CATEGORY: ThreatCategory,
+    pub FREQUENCY_MHZ: f64,
+    pub RECEIVED_POWER_DBM: f64,
+    pub BEARING_DEG: f64,
+    pub ELEVATION_DEG: f64,
+}
+
+impl Default for EWRContactT {
+    fn default() -> Self {
+        Self {
+            CONTACT_ID: None,
+            MATCHED_RFE_CID: None,
+            CATEGORY: ThreatCategory::UNKNOWN,
+            FREQUENCY_MHZ: 0.0,
+            RECEIVED_POWER_DBM: 0.0,
+            BEARING_DEG: 0.0,
+            ELEVATION_DEG: 0.0,
+        }
+    }
+}
+
+impl EWRContactT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EWRContact<'b>> {
+        let CONTACT_ID = self.CONTACT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MATCHED_RFE_CID = self.MATCHED_RFE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CATEGORY = self.CATEGORY;
+        let FREQUENCY_MHZ = self.FREQUENCY_MHZ;
+        let RECEIVED_POWER_DBM = self.RECEIVED_POWER_DBM;
+        let BEARING_DEG = self.BEARING_DEG;
+        let ELEVATION_DEG = self.ELEVATION_DEG;
+        EWRContact::create(_fbb, &EWRContactArgs{
+            CONTACT_ID,
+            MATCHED_RFE_CID,
+            CATEGORY,
+            FREQUENCY_MHZ,
+            RECEIVED_POWER_DBM,
+            BEARING_DEG,
+            ELEVATION_DEG,
+        })
+    }
+}
+
 pub enum EWROffset {}
 
 /// Electronic Warfare
@@ -674,6 +1298,12 @@ impl<'a> EWR<'a> {
     pub const VT_THREAT_WARNINGS: ::flatbuffers::VOffsetT = 20;
     pub const VT_EMCON_LEVEL: ::flatbuffers::VOffsetT = 22;
     pub const VT_LAST_UPDATE_MS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_HOST_ENTITY_ID: ::flatbuffers::VOffsetT = 26;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 28;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 30;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 32;
+    pub const VT_TYPED_JAMMING: ::flatbuffers::VOffsetT = 34;
+    pub const VT_TYPED_CONTACTS: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -687,6 +1317,12 @@ impl<'a> EWR<'a> {
     ) -> ::flatbuffers::WIPOffset<EWR<'bldr>> {
         let mut builder = EWRBuilder::new(_fbb);
         builder.add_LAST_UPDATE_MS(args.LAST_UPDATE_MS);
+        if let Some(x) = args.TYPED_CONTACTS { builder.add_TYPED_CONTACTS(x); }
+        if let Some(x) = args.TYPED_JAMMING { builder.add_TYPED_JAMMING(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.HOST_ENTITY_ID { builder.add_HOST_ENTITY_ID(x); }
         if let Some(x) = args.THREAT_WARNINGS { builder.add_THREAT_WARNINGS(x); }
         if let Some(x) = args.COUNTERMEASURES { builder.add_COUNTERMEASURES(x); }
         if let Some(x) = args.ACTIVE_JAMMING { builder.add_ACTIVE_JAMMING(x); }
@@ -720,6 +1356,24 @@ impl<'a> EWR<'a> {
         });
         let EMCON_LEVEL = self.EMCON_LEVEL();
         let LAST_UPDATE_MS = self.LAST_UPDATE_MS();
+        let HOST_ENTITY_ID = self.HOST_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TYPED_JAMMING = self.TYPED_JAMMING().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let TYPED_CONTACTS = self.TYPED_CONTACTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         EWRT {
             SYSTEM_ID,
             ENTITY_ID,
@@ -732,6 +1386,12 @@ impl<'a> EWR<'a> {
             THREAT_WARNINGS,
             EMCON_LEVEL,
             LAST_UPDATE_MS,
+            HOST_ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TYPED_JAMMING,
+            TYPED_CONTACTS,
         }
     }
 
@@ -822,6 +1482,60 @@ impl<'a> EWR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i64>(EWR::VT_LAST_UPDATE_MS, Some(0)).unwrap()}
     }
+
+    /// Canonical string entity identifier owning this EW suite.
+    #[inline]
+    pub fn HOST_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWR::VT_HOST_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWR::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWR::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWR::VT_FACTION_ID, None)}
+    }
+
+    /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+    #[inline]
+    pub fn TYPED_JAMMING(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRActiveJamming<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRActiveJamming>>>>(EWR::VT_TYPED_JAMMING, None)}
+    }
+
+    /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+    #[inline]
+    pub fn TYPED_CONTACTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRContact<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRContact>>>>(EWR::VT_TYPED_CONTACTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EWR<'_> {
@@ -841,6 +1555,12 @@ impl ::flatbuffers::Verifiable for EWR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("THREAT_WARNINGS", Self::VT_THREAT_WARNINGS, false)?
             .visit_field::<u8>("EMCON_LEVEL", Self::VT_EMCON_LEVEL, false)?
             .visit_field::<i64>("LAST_UPDATE_MS", Self::VT_LAST_UPDATE_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("HOST_ENTITY_ID", Self::VT_HOST_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EWRActiveJamming>>>>("TYPED_JAMMING", Self::VT_TYPED_JAMMING, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EWRContact>>>>("TYPED_CONTACTS", Self::VT_TYPED_CONTACTS, false)?
             .finish();
         Ok(())
     }
@@ -858,6 +1578,12 @@ pub struct EWRArgs<'a> {
     pub THREAT_WARNINGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub EMCON_LEVEL: u8,
     pub LAST_UPDATE_MS: i64,
+    pub HOST_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TYPED_JAMMING: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRActiveJamming<'a>>>>>,
+    pub TYPED_CONTACTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRContact<'a>>>>>,
 }
 
 impl<'a> Default for EWRArgs<'a> {
@@ -875,6 +1601,12 @@ impl<'a> Default for EWRArgs<'a> {
             THREAT_WARNINGS: None,
             EMCON_LEVEL: 0,
             LAST_UPDATE_MS: 0,
+            HOST_ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TYPED_JAMMING: None,
+            TYPED_CONTACTS: None,
         }
     }
 }
@@ -941,6 +1673,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_HOST_ENTITY_ID(&mut self, HOST_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_HOST_ENTITY_ID, HOST_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_TYPED_JAMMING(&mut self, TYPED_JAMMING: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EWRActiveJamming<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_TYPED_JAMMING, TYPED_JAMMING);
+    }
+
+    #[inline]
+    pub fn add_TYPED_CONTACTS(&mut self, TYPED_CONTACTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EWRContact<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_TYPED_CONTACTS, TYPED_CONTACTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EWRBuilder {
@@ -970,6 +1732,12 @@ impl ::core::fmt::Debug for EWR<'_> {
         ds.field("THREAT_WARNINGS", &self.THREAT_WARNINGS());
         ds.field("EMCON_LEVEL", &self.EMCON_LEVEL());
         ds.field("LAST_UPDATE_MS", &self.LAST_UPDATE_MS());
+        ds.field("HOST_ENTITY_ID", &self.HOST_ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("TYPED_JAMMING", &self.TYPED_JAMMING());
+        ds.field("TYPED_CONTACTS", &self.TYPED_CONTACTS());
         ds.finish()
     }
 }
@@ -988,6 +1756,12 @@ pub struct EWRT {
     pub THREAT_WARNINGS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub EMCON_LEVEL: u8,
     pub LAST_UPDATE_MS: i64,
+    pub HOST_ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub TYPED_JAMMING: Option<alloc::vec::Vec<EWRActiveJammingT>>,
+    pub TYPED_CONTACTS: Option<alloc::vec::Vec<EWRContactT>>,
 }
 
 impl Default for EWRT {
@@ -1004,6 +1778,12 @@ impl Default for EWRT {
             THREAT_WARNINGS: None,
             EMCON_LEVEL: 0,
             LAST_UPDATE_MS: 0,
+            HOST_ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            TYPED_JAMMING: None,
+            TYPED_CONTACTS: None,
         }
     }
 }
@@ -1032,6 +1812,24 @@ impl EWRT {
         });
         let EMCON_LEVEL = self.EMCON_LEVEL;
         let LAST_UPDATE_MS = self.LAST_UPDATE_MS;
+        let HOST_ENTITY_ID = self.HOST_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TYPED_JAMMING = self.TYPED_JAMMING.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let TYPED_CONTACTS = self.TYPED_CONTACTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         EWR::create(_fbb, &EWRArgs{
             SYSTEM_ID,
             ENTITY_ID,
@@ -1044,6 +1842,12 @@ impl EWRT {
             THREAT_WARNINGS,
             EMCON_LEVEL,
             LAST_UPDATE_MS,
+            HOST_ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            TYPED_JAMMING,
+            TYPED_CONTACTS,
         })
     }
 }

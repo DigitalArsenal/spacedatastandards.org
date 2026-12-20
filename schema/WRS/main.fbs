@@ -1,0 +1,86 @@
+// Hash: c7b8eef0189e8b75cea0c3ba6d861b6a3aca3cb1318642791f8427ed17913456
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Ephemeral WebRTC Signaling & PTT Floor Control (WRS)
+// Pubsub-only ephemeral signaling frame (never persisted to FlatSQL) used by
+// browser and mobile clients to negotiate direct peer-to-peer WebRTC
+// DataChannels, SFrame-encrypted tactical Push-to-Talk (PTT) voice nets, and
+// optional live sensor/screen media tracks without a centralized signaling
+// server. Encrypted under the $SRM room content key via ENCRYPTION_HEADER and
+// CIPHERTEXT in private/compartmented rooms.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+include "../ENC/main.fbs";
+
+/// Signaling or PTT floor-control message kind. Append new values only.
+enum wrsKind : byte {
+  /// Message kind not specified.
+  UNSPECIFIED = 0,
+  /// WebRTC SDP offer initiating a DataChannel or media session.
+  SDP_OFFER = 1,
+  /// WebRTC SDP answer completing negotiation.
+  SDP_ANSWER = 2,
+  /// Trickle ICE candidate.
+  ICE_CANDIDATE = 3,
+  /// Graceful peer WebRTC session teardown.
+  HANGUP = 4,
+  /// Tactical PTT voice net floor request.
+  PTT_REQUEST = 5,
+  /// Tactical PTT floor grant (includes lease TTL).
+  PTT_GRANT = 6,
+  /// Tactical PTT floor release.
+  PTT_RELEASE = 7
+}
+
+/// Plaintext or decrypted signaling / PTT payload.
+table WRSPayload {
+  /// SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER.
+  SDP: string;
+  /// Serialized ICE candidate string when KIND is ICE_CANDIDATE.
+  ICE_CANDIDATE: string;
+  /// SDP media line identifier (sdpMid).
+  SDP_MID: string;
+  /// SDP media line index (sdpMLineIndex; -1 if unset).
+  SDP_MLINE_INDEX: int32 = -1;
+  /// Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").
+  VOICE_NET_ID: string;
+  /// Monotonic PTT floor sequence number for conflict resolution.
+  PTT_SEQ: uint64 = 0;
+  /// PTT floor lease duration in milliseconds when KIND == PTT_GRANT.
+  PTT_LEASE_MS: uint32 = 0;
+  /// True when media tracks use SFrame E2EE derived from the room KEY_EPOCH.
+  SFRAME_E2EE: bool = true;
+}
+
+/// Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)
+table WRS {
+  /// Globally unique ephemeral signal identifier.
+  SIGNAL_ID: string (required);
+  /// Room identifier ($SRM.ROOM_ID).
+  ROOM_ID: string (required);
+  /// Sender signing public key hex.
+  FROM_PUBKEY: string (required);
+  /// Target recipient signing public key hex (empty for room-wide PTT floor broadcasts).
+  TO_PUBKEY: string;
+  /// Signaling or PTT action kind.
+  KIND: wrsKind = UNSPECIFIED;
+  /// Room content-key epoch used for encryption (0 for public plaintext rooms).
+  KEY_EPOCH: uint64 = 0;
+  /// Wall-clock emission time in milliseconds since Unix epoch (UTC).
+  TIMESTAMP_MS: uint64;
+  /// Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms).
+  TTL_MS: uint32 = 10000;
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Plaintext signaling payload (PUBLIC rooms only).
+  PAYLOAD: WRSPayload;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.
+  ENCRYPTION_HEADER: ENC;
+  /// AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT: [ubyte];
+  /// Signature over "$WRS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type WRS;
+file_identifier "$WRS";

@@ -18,5 +18,9 @@ class ArmorMaterial private constructor() {
         const val TITANIUM: Byte = 12
         const val KEVLAR: Byte = 13
         const val GLASS: Byte = 14
+        const val WHIPPLE_SHIELD: Byte = 15
+        const val MLI_THERMAL_BLANKET: Byte = 16
+        const val CFRP_SPACECRAFT: Byte = 17
+        const val RADIATION_SHIELDING: Byte = 18
     }
 }

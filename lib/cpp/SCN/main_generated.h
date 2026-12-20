@@ -3578,7 +3578,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REVISION_NOTE = 56,
     VT_REVISION_SEQ = 58,
     VT_CREATED_AT = 60,
-    VT_EXECUTION_RECEIPT_CIDS = 62
+    VT_EXECUTION_RECEIPT_CIDS = 62,
+    VT_SIGNATURE_ALGORITHM = 64
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -3710,6 +3711,11 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_EXECUTION_RECEIPT_CIDS);
   }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3769,6 +3775,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_EXECUTION_RECEIPT_CIDS) &&
            verifier.VerifyVector(EXECUTION_RECEIPT_CIDS()) &&
            verifier.VerifyVectorOfStrings(EXECUTION_RECEIPT_CIDS()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
            verifier.EndTable();
   }
 };
@@ -3867,6 +3875,9 @@ struct SCNBuilder {
   void add_EXECUTION_RECEIPT_CIDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS) {
     fbb_.AddOffset(SCN::VT_EXECUTION_RECEIPT_CIDS, EXECUTION_RECEIPT_CIDS);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(SCN::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3909,10 +3920,12 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     ::flatbuffers::Offset<::flatbuffers::String> REVISION_NOTE = 0,
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0) {
   SCNBuilder builder_(_fbb);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_REVISION_NOTE(REVISION_NOTE);
@@ -3975,7 +3988,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     const char *REVISION_NOTE = nullptr,
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -3993,6 +4007,7 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
   auto REVISION_NOTE__ = REVISION_NOTE ? _fbb.CreateString(REVISION_NOTE) : 0;
   auto EXECUTION_RECEIPT_CIDS__ = EXECUTION_RECEIPT_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*EXECUTION_RECEIPT_CIDS) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   return CreateSCN(
       _fbb,
       SCENARIO_ID__,
@@ -4024,7 +4039,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       REVISION_NOTE__,
       REVISION_SEQ,
       CREATED_AT,
-      EXECUTION_RECEIPT_CIDS__);
+      EXECUTION_RECEIPT_CIDS__,
+      SIGNATURE_ALGORITHM__);
 }
 
 inline const SCN *GetSCN(const void *buf) {

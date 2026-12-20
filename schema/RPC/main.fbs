@@ -1,5 +1,5 @@
-// Hash: cc80b0756da51523b5a5835e43001207edd911703ac17839f500d59fd199c440
-// Version: 1.220.0
+// Hash: 2b4933277656ba7834a71e6f1cb07b573f2f67004a647bcfa71c956280743cca
+// Version: 1.220.1
 // -----------------------------------END_HEADER
 include "../ENC/main.fbs";
 
@@ -83,9 +83,9 @@ table RPC {
   NONCE: [ubyte];
   /// Encrypted size-prefixed RPCBody.
   CIPHERTEXT: [ubyte] (required);
-  /// Ed25519 public key (32 bytes) that verifies both signatures.
+  /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   SIGNER_PUBLIC_KEY: [ubyte] (required);
-  /// Signature algorithm name. Version 1 defines "Ed25519".
+  /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   SIGNATURE_TYPE: string;
   /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
   /// signature payloads zeroed while preserving their vectors and offsets.

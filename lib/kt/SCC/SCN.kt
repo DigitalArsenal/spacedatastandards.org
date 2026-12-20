@@ -420,6 +420,21 @@ class SCN : Table() {
         get() {
             val o = __offset(62); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+     * Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCN(_bb: ByteBuffer): SCN = getRootAsSCN(_bb, SCN())
@@ -428,10 +443,11 @@ class SCN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SCNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SCN")
-        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong, executionReceiptCidsOffset: Int) : Int {
-            builder.startTable(30)
+        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong, executionReceiptCidsOffset: Int, signatureAlgorithmOffset: Int) : Int {
+            builder.startTable(31)
             addCREATEDAT(builder, createdAt)
             addSIMSPEED(builder, simSpeed)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addEXECUTIONRECEIPTCIDS(builder, executionReceiptCidsOffset)
             addREVISIONSEQ(builder, revisionSeq)
             addREVISIONNOTE(builder, revisionNoteOffset)
@@ -462,7 +478,7 @@ class SCN : Table() {
             addUSEBODYFIXEDFRAME(builder, useBodyFixedFrame)
             return endSCN(builder)
         }
-        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(1, references, 0)
         fun createReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -526,6 +542,7 @@ class SCN : Table() {
             return builder.endVector()
         }
         fun startExecutionReceiptCidsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(30, signatureAlgorithm, 0)
         fun endSCN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

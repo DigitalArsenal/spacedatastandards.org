@@ -273,8 +273,56 @@ class MSL(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
         return o == 0
 
+    # Canonical interceptor / missile entity identifier.
+    # MSL
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # MSL
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+    # MSL
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # MSL
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+    # MSL
+    def TARGET_ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional originating $ORD order identifier that launched this interceptor.
+    # MSL
+    def ORDER_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def MSLStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(38)
 
 def Start(builder):
     MSLStart(builder)
@@ -487,6 +535,42 @@ def MSLCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return MSLCreateRESERVEDVector(builder, data)
 
+def MSLAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    MSLAddENTITY_ID(builder, ENTITY_ID)
+
+def MSLAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    MSLAddEPOCH(builder, EPOCH)
+
+def MSLAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    MSLAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def MSLAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    MSLAddFACTION_ID(builder, FACTION_ID)
+
+def MSLAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_ENTITY_ID), 0)
+
+def AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    MSLAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+
+def MSLAddORDER_ID(builder, ORDER_ID):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(ORDER_ID), 0)
+
+def AddORDER_ID(builder, ORDER_ID):
+    MSLAddORDER_ID(builder, ORDER_ID)
+
 def MSLEnd(builder):
     return builder.EndObject()
 
@@ -535,6 +619,12 @@ class MSLT(object):
         TIME_OF_FLIGHT = 0.0,
         MAX_G = 0.0,
         RESERVED = None,
+        ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
+        TARGET_ENTITY_ID = None,
+        ORDER_ID = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -568,6 +658,12 @@ class MSLT(object):
         self.TIME_OF_FLIGHT = TIME_OF_FLIGHT  # type: float
         self.MAX_G = MAX_G  # type: float
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
+        self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
+        self.ORDER_ID = ORDER_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -628,6 +724,12 @@ class MSLT(object):
                     self.RESERVED.append(MSL.RESERVED(i))
             else:
                 self.RESERVED = MSL.RESERVEDAsNumpy()
+        self.ENTITY_ID = MSL.ENTITY_ID()
+        self.EPOCH = MSL.EPOCH()
+        self.REFERENCE_FRAME = MSL.REFERENCE_FRAME()
+        self.FACTION_ID = MSL.FACTION_ID()
+        self.TARGET_ENTITY_ID = MSL.TARGET_ENTITY_ID()
+        self.ORDER_ID = MSL.ORDER_ID()
 
     # MSLT
     def Pack(self, builder):
@@ -645,6 +747,18 @@ class MSLT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            TARGET_ENTITY_ID = builder.CreateString(self.TARGET_ENTITY_ID)
+        if self.ORDER_ID is not None:
+            ORDER_ID = builder.CreateString(self.ORDER_ID)
         MSLStart(builder)
         MSLAddPOSITION_X(builder, self.POSITION_X)
         MSLAddPOSITION_Y(builder, self.POSITION_Y)
@@ -682,5 +796,17 @@ class MSLT(object):
         MSLAddMAX_G(builder, self.MAX_G)
         if self.RESERVED is not None:
             MSLAddRESERVED(builder, RESERVED)
+        if self.ENTITY_ID is not None:
+            MSLAddENTITY_ID(builder, ENTITY_ID)
+        if self.EPOCH is not None:
+            MSLAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            MSLAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            MSLAddFACTION_ID(builder, FACTION_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            MSLAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+        if self.ORDER_ID is not None:
+            MSLAddORDER_ID(builder, ORDER_ID)
         MSL = MSLEnd(builder)
         return MSL

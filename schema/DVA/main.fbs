@@ -1,0 +1,119 @@
+// Hash: d999b82395d8db1feea77d39288745f747a8ffda7dee4bd85290acdca3f57ff0
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Device Hardware Attestation & Delegated Subkey Certificate (DVA)
+// Cryptographic delegation certificate binding a device's hardware-enclave key
+// (Apple Secure Enclave, Android StrongBox, TPM2) and delegated post-quantum
+// signing/encryption subkeys to a user's root SDN identity ($EPM). Enables
+// mobile phones and edge consoles to sign chat, orders, and live $COT tracks
+// and unwrap room keys without holding the root BIP-39 recovery mnemonic, while
+// supporting instant single-device revocation and hardware-attested Trust Tier 5.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Hardware security platform hosting the delegated device keys. Append new values only.
+enum dvaPlatform : byte {
+  /// Platform not specified.
+  UNSPECIFIED = 0,
+  /// Apple iOS / watchOS / macOS Secure Enclave.
+  APPLE_SECURE_ENCLAVE = 1,
+  /// Android StrongBox Hardware Security Module.
+  ANDROID_STRONGBOX = 2,
+  /// Android TEE (Trusted Execution Environment, non-StrongBox).
+  ANDROID_TEE = 3,
+  /// Desktop or server TPM 2.0 module.
+  TPM2 = 4,
+  /// Dedicated external hardware wallet / FIDO2 security key.
+  HARDWARE_TOKEN = 5,
+  /// Software-only keystore (capped at trust tier <= 4).
+  SOFTWARE = 6
+}
+
+/// Platform attestation evidence format carried in ATTESTATION_BLOB. Append new values only.
+enum dvaAttestationFormat : byte {
+  /// No platform attestation attached.
+  NONE = 0,
+  /// Apple DeviceCheck App Attest CBOR attestation object.
+  APPLE_APP_ATTEST_CBOR = 1,
+  /// Android Key Attestation DER X.509 certificate chain.
+  ANDROID_KEY_ATTEST_X509 = 2,
+  /// TCG TPM 2.0 quote and endorsement certificate chain.
+  TPM2_QUOTE = 3,
+  /// WebAuthn / FIDO2 packed or TPM attestation statement.
+  WEBAUTHN_ATTESTATION = 4
+}
+
+/// Scoped operational capability granted to a delegated device. Append new values only.
+enum dvaScope : byte {
+  /// Scope unspecified.
+  UNSPECIFIED = 0,
+  /// Sign and decrypt $CHT social/scenario chat and $PRS presence frames.
+  CHAT_AND_PRESENCE = 1,
+  /// Sign $SCN scenario revisions and $ORD live collaborative edits.
+  SCENARIO_EDIT = 2,
+  /// Issue tactical/wargame $ORD orders and commitments.
+  WARGAME_ORDERS = 3,
+  /// Emit signed real-world $COT / $TRK GNSS position beacons.
+  LIVE_COT_POSITION = 4,
+  /// Authorize room membership changes and $SRM key rotations.
+  ROOM_ADMIN = 5,
+  /// Approve desktop/kiosk console sign-in challenges ($ACT).
+  CONSOLE_LOGIN_APPROVE = 6
+}
+
+/// Device Hardware Attestation & Delegated Subkey Certificate ($DVA)
+table DVA {
+  /// Globally unique delegation certificate identifier (UUIDv4).
+  DELEGATION_ID: string (required);
+  /// Root SDN identity signing public key hex (from user's $EPM).
+  ROOT_PUBKEY: string (required);
+  /// CID of the root user's $EPM profile at delegation time.
+  ROOT_EPM_CID: string;
+  /// Stable device identifier (opaque UUIDv4 generated on device).
+  DEVICE_ID: string (required);
+  /// Human-readable device label (e.g. "iPhone 17 Pro - Field").
+  DEVICE_LABEL: string;
+  /// Hardware security platform.
+  PLATFORM: dvaPlatform = UNSPECIFIED;
+  /// Format of ATTESTATION_BLOB.
+  ATTESTATION_FORMAT: dvaAttestationFormat = NONE;
+  /// Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNING_ALGORITHM: string (required);
+  /// Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").
+  ENCRYPTION_ALGORITHM: string (required);
+  /// Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  ROOT_SIGNATURE_ALGORITHM: string;
+  /// Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software).
+  MAX_TRUST_TIER: ubyte = 4;
+  /// Certificate validity start in milliseconds since Unix epoch (UTC).
+  NOT_BEFORE_MS: uint64;
+  /// Certificate validity expiry in milliseconds since Unix epoch (UTC).
+  NOT_AFTER_MS: uint64;
+  /// Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation).
+  REVISION_SEQ: uint32 = 1;
+  /// True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY.
+  REVOKED: bool = false;
+  /// Wall-clock timestamp in milliseconds when REVOKED was set (0 if active).
+  REVOKED_AT_MS: uint64 = 0;
+  /// Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").
+  REVOCATION_REASON: string;
+  /// Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519).
+  DELEGATED_SIGNING_PUBKEY: [ubyte] (required);
+  /// Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519).
+  DELEGATED_ENCRYPTION_PUBKEY: [ubyte] (required);
+  /// Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER).
+  HARDWARE_P256_PUBKEY: [ubyte];
+  /// Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce.
+  ATTESTATION_BLOB: [ubyte];
+  /// 32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony.
+  ATTESTATION_NONCE: [ubyte];
+  /// Capabilities permitted for this delegated device.
+  ALLOWED_SCOPES: [dvaScope];
+  /// Signature by the root SDN identity key over "$DVA\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.
+  ROOT_SIGNATURE: [ubyte];
+  /// Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key.
+  DEVICE_COUNTERSIGNATURE: [ubyte];
+}
+
+root_type DVA;
+file_identifier "$DVA";

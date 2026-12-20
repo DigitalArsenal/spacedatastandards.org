@@ -1,5 +1,5 @@
-// Hash: 3991bcc6a307a5574f264e41b555ec4323d866c1bc37c5a64ec57be6b9fae999
-// Version: 0.0.4
+// Hash: 68f5d3e134fc67893bb7a38126872dcf5a79f21f90ff900ce3147eaeedb6be62
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 /// Capability class represented by an emission-limit curve.
 enum rfeEmissionMaskClass : byte {
@@ -180,10 +180,12 @@ table RFE {
   /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
   /// signature payloads zeroed while preserving their vectors and offsets.
   SIGNATURE:[ubyte];
-  /// Ed25519 signature over canonical JSON with IDL field order and
+  /// Signature over canonical JSON with IDL field order and
   /// capitalization, no insignificant whitespace, and both signature fields
   /// omitted.
   CANONICAL_JSON_SIGNATURE:[ubyte];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM:string;
 }
 
 root_type RFE;

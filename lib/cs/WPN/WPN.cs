@@ -43,6 +43,48 @@ public struct WPN : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(36); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(36); }
+  /// Canonical host entity identifier owning this weapon/capability.
+  public string ENTITY_ID { get { int o = __p.__offset(38); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(38, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(38); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(40); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(40, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(40); }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(42); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(42, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(42); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(44); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(44, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(44); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(44); }
+  /// Human-readable weapon system name or designation.
+  public string NAME { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNAMEBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetNAMEBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetNAMEArray() { return __p.__vector_as_array<byte>(46); }
+  /// Orbital, directed-energy, and EW engagement envelope parameters.
+  public WPNEngagementEnvelope? ENGAGEMENT_ENVELOPE { get { int o = __p.__offset(48); return o != 0 ? (WPNEngagementEnvelope?)(new WPNEngagementEnvelope()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<WPN> CreateWPN(FlatBufferBuilder builder,
       float CALIBER = 0.0f,
@@ -61,8 +103,20 @@ public struct WPN : IFlatbufferObject
       float SLEW_RATE = 0.0f,
       byte WEAPON_TYPE = 0,
       byte FUZE_TYPE = 0,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(17);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset),
+      StringOffset NAMEOffset = default(StringOffset),
+      Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset = default(Offset<WPNEngagementEnvelope>)) {
+    builder.StartTable(23);
+    WPN.AddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPEOffset);
+    WPN.AddNAME(builder, NAMEOffset);
+    WPN.AddFACTION_ID(builder, FACTION_IDOffset);
+    WPN.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    WPN.AddEPOCH(builder, EPOCHOffset);
+    WPN.AddENTITY_ID(builder, ENTITY_IDOffset);
     WPN.AddRESERVED(builder, RESERVEDOffset);
     WPN.AddSLEW_RATE(builder, SLEW_RATE);
     WPN.AddTRAVERSE_MAX(builder, TRAVERSE_MAX);
@@ -83,7 +137,7 @@ public struct WPN : IFlatbufferObject
     return WPN.EndWPN(builder);
   }
 
-  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(23); }
   public static void AddCALIBER(FlatBufferBuilder builder, float CALIBER) { builder.AddFloat(0, CALIBER, 0.0f); }
   public static void AddMUZZLE_VELOCITY(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.AddFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void AddRATE_OF_FIRE(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.AddFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -106,6 +160,12 @@ public struct WPN : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(17, ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(18, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(19, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(20, FACTION_IDOffset.Value, 0); }
+  public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(21, NAMEOffset.Value, 0); }
+  public static void AddENGAGEMENT_ENVELOPE(FlatBufferBuilder builder, Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset) { builder.AddOffset(22, ENGAGEMENT_ENVELOPEOffset.Value, 0); }
   public static Offset<WPN> EndWPN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WPN>(o);
@@ -136,6 +196,12 @@ public struct WPN : IFlatbufferObject
     _o.FUZE_TYPE = this.FUZE_TYPE;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
+    _o.NAME = this.NAME;
+    _o.ENGAGEMENT_ENVELOPE = this.ENGAGEMENT_ENVELOPE.HasValue ? this.ENGAGEMENT_ENVELOPE.Value.UnPack() : null;
   }
   public static Offset<WPN> Pack(FlatBufferBuilder builder, WPNT _o) {
     if (_o == null) return default(Offset<WPN>);
@@ -144,6 +210,12 @@ public struct WPN : IFlatbufferObject
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
     }
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
+    var _NAME = _o.NAME == null ? default(StringOffset) : builder.CreateString(_o.NAME);
+    var _ENGAGEMENT_ENVELOPE = _o.ENGAGEMENT_ENVELOPE == null ? default(Offset<WPNEngagementEnvelope>) : WPNEngagementEnvelope.Pack(builder, _o.ENGAGEMENT_ENVELOPE);
     return CreateWPN(
       builder,
       _o.CALIBER,
@@ -162,7 +234,13 @@ public struct WPN : IFlatbufferObject
       _o.SLEW_RATE,
       _o.WEAPON_TYPE,
       _o.FUZE_TYPE,
-      _RESERVED);
+      _RESERVED,
+      _ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID,
+      _NAME,
+      _ENGAGEMENT_ENVELOPE);
   }
 }
 
@@ -185,6 +263,12 @@ public class WPNT
   public byte WEAPON_TYPE { get; set; }
   public byte FUZE_TYPE { get; set; }
   public List<byte> RESERVED { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
+  public string NAME { get; set; }
+  public WPNEngagementEnvelopeT ENGAGEMENT_ENVELOPE { get; set; }
 
   public WPNT() {
     this.CALIBER = 0.0f;
@@ -204,6 +288,12 @@ public class WPNT
     this.WEAPON_TYPE = 0;
     this.FUZE_TYPE = 0;
     this.RESERVED = null;
+    this.ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
+    this.NAME = null;
+    this.ENGAGEMENT_ENVELOPE = null;
   }
   public static WPNT DeserializeFromBinary(byte[] fbBuffer) {
     return WPN.GetRootAsWPN(new ByteBuffer(fbBuffer)).UnPack();
@@ -238,6 +328,12 @@ static public class WPNVerify
       && verifier.VerifyField(tablePos, 32 /*WEAPON_TYPE*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 34 /*FUZE_TYPE*/, 1 /*byte*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 36 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 38 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 40 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 42 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 44 /*FACTION_ID*/, false)
+      && verifier.VerifyString(tablePos, 46 /*NAME*/, false)
+      && verifier.VerifyTable(tablePos, 48 /*ENGAGEMENT_ENVELOPE*/, WPNEngagementEnvelopeVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

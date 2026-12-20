@@ -145,8 +145,92 @@ class EWR(object):
             return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
         return 0
 
+    # Canonical string entity identifier owning this EW suite.
+    # EWR
+    def HOST_ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # EWR
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+    # EWR
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # EWR
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+    # EWR
+    def TYPED_JAMMING(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EWRActiveJamming import EWRActiveJamming
+            obj = EWRActiveJamming()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EWR
+    def TYPED_JAMMINGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EWR
+    def TYPED_JAMMINGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        return o == 0
+
+    # Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+    # EWR
+    def TYPED_CONTACTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EWRContact import EWRContact
+            obj = EWRContact()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EWR
+    def TYPED_CONTACTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EWR
+    def TYPED_CONTACTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        return o == 0
+
 def EWRStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(17)
 
 def Start(builder):
     EWRStart(builder)
@@ -253,12 +337,74 @@ def EWRAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS):
 def AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS):
     EWRAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS)
 
+def EWRAddHOST_ENTITY_ID(builder, HOST_ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(HOST_ENTITY_ID), 0)
+
+def AddHOST_ENTITY_ID(builder, HOST_ENTITY_ID):
+    EWRAddHOST_ENTITY_ID(builder, HOST_ENTITY_ID)
+
+def EWRAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    EWRAddEPOCH(builder, EPOCH)
+
+def EWRAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    EWRAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def EWRAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    EWRAddFACTION_ID(builder, FACTION_ID)
+
+def EWRAddTYPED_JAMMING(builder, TYPED_JAMMING):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(TYPED_JAMMING), 0)
+
+def AddTYPED_JAMMING(builder, TYPED_JAMMING):
+    EWRAddTYPED_JAMMING(builder, TYPED_JAMMING)
+
+def EWRStartTYPED_JAMMINGVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTYPED_JAMMINGVector(builder, numElems):
+    return EWRStartTYPED_JAMMINGVector(builder, numElems)
+
+def EWRCreateTYPED_JAMMINGVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTYPED_JAMMINGVector(builder, data):
+    return EWRCreateTYPED_JAMMINGVector(builder, data)
+
+def EWRAddTYPED_CONTACTS(builder, TYPED_CONTACTS):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(TYPED_CONTACTS), 0)
+
+def AddTYPED_CONTACTS(builder, TYPED_CONTACTS):
+    EWRAddTYPED_CONTACTS(builder, TYPED_CONTACTS)
+
+def EWRStartTYPED_CONTACTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTYPED_CONTACTSVector(builder, numElems):
+    return EWRStartTYPED_CONTACTSVector(builder, numElems)
+
+def EWRCreateTYPED_CONTACTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTYPED_CONTACTSVector(builder, data):
+    return EWRCreateTYPED_CONTACTSVector(builder, data)
+
 def EWREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return EWREnd(builder)
 
+import EWRActiveJamming
+import EWRContact
 try:
     from typing import List
 except:
@@ -280,6 +426,12 @@ class EWRT(object):
         THREAT_WARNINGS = None,
         EMCON_LEVEL = 0,
         LAST_UPDATE_MS = 0,
+        HOST_ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
+        TYPED_JAMMING = None,
+        TYPED_CONTACTS = None,
     ):
         self.SYSTEM_ID = SYSTEM_ID  # type: int
         self.ENTITY_ID = ENTITY_ID  # type: int
@@ -292,6 +444,12 @@ class EWRT(object):
         self.THREAT_WARNINGS = THREAT_WARNINGS  # type: Optional[List[Optional[str]]]
         self.EMCON_LEVEL = EMCON_LEVEL  # type: int
         self.LAST_UPDATE_MS = LAST_UPDATE_MS  # type: int
+        self.HOST_ENTITY_ID = HOST_ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
+        self.TYPED_JAMMING = TYPED_JAMMING  # type: Optional[List[EWRActiveJamming.EWRActiveJammingT]]
+        self.TYPED_CONTACTS = TYPED_CONTACTS  # type: Optional[List[EWRContact.EWRContactT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -334,6 +492,26 @@ class EWRT(object):
                 self.THREAT_WARNINGS.append(EWR.THREAT_WARNINGS(i))
         self.EMCON_LEVEL = EWR.EMCON_LEVEL()
         self.LAST_UPDATE_MS = EWR.LAST_UPDATE_MS()
+        self.HOST_ENTITY_ID = EWR.HOST_ENTITY_ID()
+        self.EPOCH = EWR.EPOCH()
+        self.REFERENCE_FRAME = EWR.REFERENCE_FRAME()
+        self.FACTION_ID = EWR.FACTION_ID()
+        if not EWR.TYPED_JAMMINGIsNone():
+            self.TYPED_JAMMING = []
+            for i in range(EWR.TYPED_JAMMINGLength()):
+                if EWR.TYPED_JAMMING(i) is None:
+                    self.TYPED_JAMMING.append(None)
+                else:
+                    eWRActiveJamming_ = EWRActiveJamming.EWRActiveJammingT.InitFromObj(EWR.TYPED_JAMMING(i))
+                    self.TYPED_JAMMING.append(eWRActiveJamming_)
+        if not EWR.TYPED_CONTACTSIsNone():
+            self.TYPED_CONTACTS = []
+            for i in range(EWR.TYPED_CONTACTSLength()):
+                if EWR.TYPED_CONTACTS(i) is None:
+                    self.TYPED_CONTACTS.append(None)
+                else:
+                    eWRContact_ = EWRContact.EWRContactT.InitFromObj(EWR.TYPED_CONTACTS(i))
+                    self.TYPED_CONTACTS.append(eWRContact_)
 
     # EWRT
     def Pack(self, builder):
@@ -363,6 +541,30 @@ class EWRT(object):
             for i in reversed(range(len(self.THREAT_WARNINGS))):
                 builder.PrependUOffsetTRelative(THREAT_WARNINGSlist[i])
             THREAT_WARNINGS = builder.EndVector()
+        if self.HOST_ENTITY_ID is not None:
+            HOST_ENTITY_ID = builder.CreateString(self.HOST_ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
+        if self.TYPED_JAMMING is not None:
+            TYPED_JAMMINGlist = []
+            for i in range(len(self.TYPED_JAMMING)):
+                TYPED_JAMMINGlist.append(self.TYPED_JAMMING[i].Pack(builder))
+            EWRStartTYPED_JAMMINGVector(builder, len(self.TYPED_JAMMING))
+            for i in reversed(range(len(self.TYPED_JAMMING))):
+                builder.PrependUOffsetTRelative(TYPED_JAMMINGlist[i])
+            TYPED_JAMMING = builder.EndVector()
+        if self.TYPED_CONTACTS is not None:
+            TYPED_CONTACTSlist = []
+            for i in range(len(self.TYPED_CONTACTS)):
+                TYPED_CONTACTSlist.append(self.TYPED_CONTACTS[i].Pack(builder))
+            EWRStartTYPED_CONTACTSVector(builder, len(self.TYPED_CONTACTS))
+            for i in reversed(range(len(self.TYPED_CONTACTS))):
+                builder.PrependUOffsetTRelative(TYPED_CONTACTSlist[i])
+            TYPED_CONTACTS = builder.EndVector()
         EWRStart(builder)
         EWRAddSYSTEM_ID(builder, self.SYSTEM_ID)
         EWRAddENTITY_ID(builder, self.ENTITY_ID)
@@ -379,5 +581,17 @@ class EWRT(object):
             EWRAddTHREAT_WARNINGS(builder, THREAT_WARNINGS)
         EWRAddEMCON_LEVEL(builder, self.EMCON_LEVEL)
         EWRAddLAST_UPDATE_MS(builder, self.LAST_UPDATE_MS)
+        if self.HOST_ENTITY_ID is not None:
+            EWRAddHOST_ENTITY_ID(builder, HOST_ENTITY_ID)
+        if self.EPOCH is not None:
+            EWRAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            EWRAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            EWRAddFACTION_ID(builder, FACTION_ID)
+        if self.TYPED_JAMMING is not None:
+            EWRAddTYPED_JAMMING(builder, TYPED_JAMMING)
+        if self.TYPED_CONTACTS is not None:
+            EWRAddTYPED_CONTACTS(builder, TYPED_CONTACTS)
         EWR = EWREnd(builder)
         return EWR

@@ -17,6 +17,10 @@ enum ArmorMaterial:
     ArmorMaterial_TITANIUM = 12
     ArmorMaterial_KEVLAR = 13
     ArmorMaterial_GLASS = 14
+    ArmorMaterial_WHIPPLE_SHIELD = 15
+    ArmorMaterial_MLI_THERMAL_BLANKET = 16
+    ArmorMaterial_CFRP_SPACECRAFT = 17
+    ArmorMaterial_RADIATION_SHIELDING = 18
 
 enum AmmoType:
     AmmoType_AP = 0
@@ -78,13 +82,25 @@ class ARM : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// Canonical protected entity identifier.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 34)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 36)
 
 def GetRootAsARM(buf:string): return ARM { buf, flatbuffers.indirect(buf, 0) }
 
 struct ARMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(17)
         return this
     def add_THICKNESS(THICKNESS:float):
         b_.PrependFloat64Slot(0, THICKNESS, 0.0)
@@ -124,6 +140,18 @@ struct ARMBuilder:
         return this
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, RESERVED)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, FACTION_ID)
         return this
     def end():
         return b_.EndObject()

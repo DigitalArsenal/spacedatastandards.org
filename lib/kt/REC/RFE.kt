@@ -322,7 +322,7 @@ class RFE : Table() {
     val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
     fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
     /**
-     * Ed25519 signature over canonical JSON with IDL field order and
+     * Signature over canonical JSON with IDL field order and
      * capitalization, no insignificant whitespace, and both signature fields
      * omitted.
      */
@@ -340,6 +340,20 @@ class RFE : Table() {
         }
     val canonicalJsonSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
     fun canonicalJsonSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsRFE(_bb: ByteBuffer): RFE = getRootAsRFE(_bb, RFE())
@@ -348,14 +362,15 @@ class RFE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun RFEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$RFE")
-        fun createRFE(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, type: Byte, entityOffset: Int, elnotOffset: Int, natoNameOffset: Int, platformTypeOffset: Int, countryOffset: Int, functionOffset: Int, bandOffset: Int, freqMin: Double, freqMax: Double, peakPower: Double, avgPower: Double, antennaGain: Double, numModes: UInt, rfEmitterDetailsOffset: Int, threatLevelOffset: Int, notesOffset: Int, provenanceOffset: Int, computedAt: ULong, producerIdOffset: Int, signatureOffset: Int, canonicalJsonSignatureOffset: Int) : Int {
-            builder.startTable(25)
+        fun createRFE(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, type: Byte, entityOffset: Int, elnotOffset: Int, natoNameOffset: Int, platformTypeOffset: Int, countryOffset: Int, functionOffset: Int, bandOffset: Int, freqMin: Double, freqMax: Double, peakPower: Double, avgPower: Double, antennaGain: Double, numModes: UInt, rfEmitterDetailsOffset: Int, threatLevelOffset: Int, notesOffset: Int, provenanceOffset: Int, computedAt: ULong, producerIdOffset: Int, signatureOffset: Int, canonicalJsonSignatureOffset: Int, signatureAlgorithmOffset: Int) : Int {
+            builder.startTable(26)
             addCOMPUTEDAT(builder, computedAt)
             addANTENNAGAIN(builder, antennaGain)
             addAVGPOWER(builder, avgPower)
             addPEAKPOWER(builder, peakPower)
             addFREQMAX(builder, freqMax)
             addFREQMIN(builder, freqMin)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addCANONICALJSONSIGNATURE(builder, canonicalJsonSignatureOffset)
             addSIGNATURE(builder, signatureOffset)
             addPRODUCERID(builder, producerIdOffset)
@@ -377,7 +392,7 @@ class RFE : Table() {
             addTYPE(builder, type)
             return endRFE(builder)
         }
-        fun startRFE(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startRFE(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDENTITY(builder: FlatBufferBuilder, idEntity: Int) = builder.addOffset(1, idEntity, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -429,6 +444,7 @@ class RFE : Table() {
             return builder.endVector()
         }
         fun startCanonicalJsonSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(25, signatureAlgorithm, 0)
         fun endRFE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

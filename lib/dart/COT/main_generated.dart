@@ -5,6 +5,46 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../ENC/main_generated.dart';
+
+///  Real-world GNSS OPSEC disclosure posture for live $COT beacons. Append new values only.
+enum cotDisclosureMode {
+  UNSPECIFIED(0),
+  EXACT(1),
+  H3_COARSENED(2),
+  SYNTHETIC_OFFSET(3);
+
+  final int value;
+  const cotDisclosureMode(this.value);
+
+  factory cotDisclosureMode.fromValue(int value) {
+    switch (value) {
+      case 0: return cotDisclosureMode.UNSPECIFIED;
+      case 1: return cotDisclosureMode.EXACT;
+      case 2: return cotDisclosureMode.H3_COARSENED;
+      case 3: return cotDisclosureMode.SYNTHETIC_OFFSET;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static cotDisclosureMode? _createOrNull(int? value) =>
+      value == null ? null : cotDisclosureMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<cotDisclosureMode> reader = _cotDisclosureModeReader();
+}
+
+class _cotDisclosureModeReader extends fb.Reader<cotDisclosureMode> {
+  const _cotDisclosureModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  cotDisclosureMode read(fb.BufferContext bc, int offset) =>
+      cotDisclosureMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
 
 enum COTHowType {
   HE(0),
@@ -560,14 +600,51 @@ class COT {
   String? get QOS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   ///  Operational status
   String? get OPEX => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
-  ///  Point location
+  ///  Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
   COTPoint? get POINT => COTPoint.reader.vTableGetNullable(_bc, _bcOffset, 24);
-  ///  Detailed event information
+  ///  Detailed event information (empty in E2EE rooms)
   COTDetail? get DETAIL => COTDetail.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Optional room or operational net identifier ($SRM.ROOM_ID).
+  String? get ROOM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get roomId => ROOM_ID;
+  ///  Author signing public key hex (matches $EPM / $DVA).
+  String? get AUTHOR_PUBKEY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get authorPubkey => AUTHOR_PUBKEY;
+  ///  Optional CID of the author's $EPM profile snapshot.
+  String? get AUTHOR_EPM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get authorEpmCid => AUTHOR_EPM_CID;
+  ///  Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  String? get DEVICE_ATTESTATION_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get deviceAttestationCid => DEVICE_ATTESTATION_CID;
+  ///  Room content-key epoch used for encryption (0 for plaintext).
+  int get KEY_EPOCH => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 36, 0);
+  int get keyEpoch => KEY_EPOCH;
+  ///  OPSEC location disclosure posture enforced by the emitting client.
+  cotDisclosureMode get DISCLOSURE_MODE => cotDisclosureMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 38, 0));
+  cotDisclosureMode get disclosureMode => DISCLOSURE_MODE;
+  ///  H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  int get H3_RESOLUTION => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 40, 0);
+  int get h3Resolution => H3_RESOLUTION;
+  ///  True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  bool get LOCATION_IS_SIMULATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
+  bool get locationIsSimulated => LOCATION_IS_SIMULATED;
+  ///  Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  int get EPHEMERAL_TTL_MS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 44, 30000);
+  int get ephemeralTtlMs => EPHEMERAL_TTL_MS;
+  ///  Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  ENC? get ENCRYPTION_HEADER => ENC.reader.vTableGetNullable(_bc, _bcOffset, 46);
+  ENC? get encryptionHeader => ENCRYPTION_HEADER;
+  ///  AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  List<int>? get CIPHERTEXT => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 52);
 
   @override
   String toString() {
-    return 'COT{VERSION: ${VERSION}, UID: ${UID}, TYPE: ${TYPE}, HOW: ${HOW}, TIME: ${TIME}, START: ${START}, STALE: ${STALE}, ACCESS: ${ACCESS}, QOS: ${QOS}, OPEX: ${OPEX}, POINT: ${POINT}, DETAIL: ${DETAIL}}';
+    return 'COT{VERSION: ${VERSION}, UID: ${UID}, TYPE: ${TYPE}, HOW: ${HOW}, TIME: ${TIME}, START: ${START}, STALE: ${STALE}, ACCESS: ${ACCESS}, QOS: ${QOS}, OPEX: ${OPEX}, POINT: ${POINT}, DETAIL: ${DETAIL}, roomId: ${roomId}, authorPubkey: ${authorPubkey}, authorEpmCid: ${authorEpmCid}, deviceAttestationCid: ${deviceAttestationCid}, keyEpoch: ${keyEpoch}, disclosureMode: ${disclosureMode}, h3Resolution: ${h3Resolution}, locationIsSimulated: ${locationIsSimulated}, ephemeralTtlMs: ${ephemeralTtlMs}, encryptionHeader: ${encryptionHeader}, CIPHERTEXT: ${CIPHERTEXT}, signatureAlgorithm: ${signatureAlgorithm}, SIGNATURE: ${SIGNATURE}}';
   }
 }
 
@@ -585,7 +662,7 @@ class COTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(25);
   }
 
   int addVersionOffset(int? offset) {
@@ -636,6 +713,58 @@ class COTBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addRoomIdOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addAuthorPubkeyOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addAuthorEpmCidOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addDeviceAttestationCidOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addKeyEpoch(int? KEY_EPOCH) {
+    fbBuilder.addUint64(16, KEY_EPOCH);
+    return fbBuilder.offset;
+  }
+  int addDisclosureMode(cotDisclosureMode? DISCLOSURE_MODE) {
+    fbBuilder.addInt8(17, DISCLOSURE_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addH3Resolution(int? H3_RESOLUTION) {
+    fbBuilder.addUint8(18, H3_RESOLUTION);
+    return fbBuilder.offset;
+  }
+  int addLocationIsSimulated(bool? LOCATION_IS_SIMULATED) {
+    fbBuilder.addBool(19, LOCATION_IS_SIMULATED);
+    return fbBuilder.offset;
+  }
+  int addEphemeralTtlMs(int? EPHEMERAL_TTL_MS) {
+    fbBuilder.addUint32(20, EPHEMERAL_TTL_MS);
+    return fbBuilder.offset;
+  }
+  int addEncryptionHeaderOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addCiphertextOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addSignatureOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -655,6 +784,19 @@ class COTObjectBuilder extends fb.ObjectBuilder {
   final String? _OPEX;
   final COTPointObjectBuilder? _POINT;
   final COTDetailObjectBuilder? _DETAIL;
+  final String? _ROOM_ID;
+  final String? _AUTHOR_PUBKEY;
+  final String? _AUTHOR_EPM_CID;
+  final String? _DEVICE_ATTESTATION_CID;
+  final int? _KEY_EPOCH;
+  final cotDisclosureMode? _DISCLOSURE_MODE;
+  final int? _H3_RESOLUTION;
+  final bool? _LOCATION_IS_SIMULATED;
+  final int? _EPHEMERAL_TTL_MS;
+  final ENCObjectBuilder? _ENCRYPTION_HEADER;
+  final List<int>? _CIPHERTEXT;
+  final String? _SIGNATURE_ALGORITHM;
+  final List<int>? _SIGNATURE;
 
   COTObjectBuilder({
     String? VERSION,
@@ -669,6 +811,30 @@ class COTObjectBuilder extends fb.ObjectBuilder {
     String? OPEX,
     COTPointObjectBuilder? POINT,
     COTDetailObjectBuilder? DETAIL,
+    String? ROOM_ID,
+    String? roomId,
+    String? AUTHOR_PUBKEY,
+    String? authorPubkey,
+    String? AUTHOR_EPM_CID,
+    String? authorEpmCid,
+    String? DEVICE_ATTESTATION_CID,
+    String? deviceAttestationCid,
+    int? KEY_EPOCH,
+    int? keyEpoch,
+    cotDisclosureMode? DISCLOSURE_MODE,
+    cotDisclosureMode? disclosureMode,
+    int? H3_RESOLUTION,
+    int? h3Resolution,
+    bool? LOCATION_IS_SIMULATED,
+    bool? locationIsSimulated,
+    int? EPHEMERAL_TTL_MS,
+    int? ephemeralTtlMs,
+    ENCObjectBuilder? ENCRYPTION_HEADER,
+    ENCObjectBuilder? encryptionHeader,
+    List<int>? CIPHERTEXT,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    List<int>? SIGNATURE,
   })
       : _VERSION = VERSION,
         _UID = UID,
@@ -681,7 +847,20 @@ class COTObjectBuilder extends fb.ObjectBuilder {
         _QOS = QOS,
         _OPEX = OPEX,
         _POINT = POINT,
-        _DETAIL = DETAIL;
+        _DETAIL = DETAIL,
+        _ROOM_ID = roomId ?? ROOM_ID,
+        _AUTHOR_PUBKEY = authorPubkey ?? AUTHOR_PUBKEY,
+        _AUTHOR_EPM_CID = authorEpmCid ?? AUTHOR_EPM_CID,
+        _DEVICE_ATTESTATION_CID = deviceAttestationCid ?? DEVICE_ATTESTATION_CID,
+        _KEY_EPOCH = keyEpoch ?? KEY_EPOCH,
+        _DISCLOSURE_MODE = disclosureMode ?? DISCLOSURE_MODE,
+        _H3_RESOLUTION = h3Resolution ?? H3_RESOLUTION,
+        _LOCATION_IS_SIMULATED = locationIsSimulated ?? LOCATION_IS_SIMULATED,
+        _EPHEMERAL_TTL_MS = ephemeralTtlMs ?? EPHEMERAL_TTL_MS,
+        _ENCRYPTION_HEADER = encryptionHeader ?? ENCRYPTION_HEADER,
+        _CIPHERTEXT = CIPHERTEXT,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _SIGNATURE = SIGNATURE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -706,7 +885,22 @@ class COTObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OPEX!);
     final int? POINTOffset = _POINT?.getOrCreateOffset(fbBuilder);
     final int? DETAILOffset = _DETAIL?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(12);
+    final int? ROOM_IDOffset = _ROOM_ID == null ? null
+        : fbBuilder.writeString(_ROOM_ID!);
+    final int? AUTHOR_PUBKEYOffset = _AUTHOR_PUBKEY == null ? null
+        : fbBuilder.writeString(_AUTHOR_PUBKEY!);
+    final int? AUTHOR_EPM_CIDOffset = _AUTHOR_EPM_CID == null ? null
+        : fbBuilder.writeString(_AUTHOR_EPM_CID!);
+    final int? DEVICE_ATTESTATION_CIDOffset = _DEVICE_ATTESTATION_CID == null ? null
+        : fbBuilder.writeString(_DEVICE_ATTESTATION_CID!);
+    final int? ENCRYPTION_HEADEROffset = _ENCRYPTION_HEADER?.getOrCreateOffset(fbBuilder);
+    final int? CIPHERTEXTOffset = _CIPHERTEXT == null ? null
+        : fbBuilder.writeListUint8(_CIPHERTEXT!);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? SIGNATUREOffset = _SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_SIGNATURE!);
+    fbBuilder.startTable(25);
     fbBuilder.addOffset(0, VERSIONOffset);
     fbBuilder.addOffset(1, UIDOffset);
     fbBuilder.addOffset(2, TYPEOffset);
@@ -719,6 +913,19 @@ class COTObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, OPEXOffset);
     fbBuilder.addOffset(10, POINTOffset);
     fbBuilder.addOffset(11, DETAILOffset);
+    fbBuilder.addOffset(12, ROOM_IDOffset);
+    fbBuilder.addOffset(13, AUTHOR_PUBKEYOffset);
+    fbBuilder.addOffset(14, AUTHOR_EPM_CIDOffset);
+    fbBuilder.addOffset(15, DEVICE_ATTESTATION_CIDOffset);
+    fbBuilder.addUint64(16, _KEY_EPOCH);
+    fbBuilder.addInt8(17, _DISCLOSURE_MODE?.value);
+    fbBuilder.addUint8(18, _H3_RESOLUTION);
+    fbBuilder.addBool(19, _LOCATION_IS_SIMULATED);
+    fbBuilder.addUint32(20, _EPHEMERAL_TTL_MS);
+    fbBuilder.addOffset(21, ENCRYPTION_HEADEROffset);
+    fbBuilder.addOffset(22, CIPHERTEXTOffset);
+    fbBuilder.addOffset(23, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addOffset(24, SIGNATUREOffset);
     return fbBuilder.endTable();
   }
 

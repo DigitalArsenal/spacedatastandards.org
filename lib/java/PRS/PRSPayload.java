@@ -70,6 +70,30 @@ public final class PRSPayload extends com.google.flatbuffers.Table {
   public String LOADED_SCENARIO_CID() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer LOADED_SCENARIO_CIDAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer LOADED_SCENARIO_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+   */
+  public long CLOCK_SEQ() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+   */
+  public long WALL_ANCHOR_UTC_MS() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+   */
+  public long SIM_EPOCH_TAI_MS() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Target multi-station drift bound in milliseconds (default 150 ms).
+   */
+  public long DRIFT_BOUND_MS() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 150L; }
+  /**
+   * True when the sender is broadcasting as the session's active clock authority.
+   */
+  public boolean IS_CLOCK_AUTHORITY() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+   */
+  public long RTT_PROBE_NONCE() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createPRSPayload(FlatBufferBuilder builder,
       byte ACTIVITY,
@@ -80,21 +104,33 @@ public final class PRSPayload extends com.google.flatbuffers.Table {
       int CENTER_BODY_NAIF_ID,
       int FOCUSED_REFERENCE_IDOffset,
       int VIEW_STATEOffset,
-      int LOADED_SCENARIO_CIDOffset) {
-    builder.startTable(9);
+      int LOADED_SCENARIO_CIDOffset,
+      long CLOCK_SEQ,
+      long WALL_ANCHOR_UTC_MS,
+      long SIM_EPOCH_TAI_MS,
+      long DRIFT_BOUND_MS,
+      boolean IS_CLOCK_AUTHORITY,
+      long RTT_PROBE_NONCE) {
+    builder.startTable(15);
+    PRSPayload.addRttProbeNonce(builder, RTT_PROBE_NONCE);
+    PRSPayload.addSimEpochTaiMs(builder, SIM_EPOCH_TAI_MS);
+    PRSPayload.addWallAnchorUtcMs(builder, WALL_ANCHOR_UTC_MS);
+    PRSPayload.addClockSeq(builder, CLOCK_SEQ);
     PRSPayload.addSimSpeed(builder, SIM_SPEED);
+    PRSPayload.addDriftBoundMs(builder, DRIFT_BOUND_MS);
     PRSPayload.addLoadedScenarioCid(builder, LOADED_SCENARIO_CIDOffset);
     PRSPayload.addViewState(builder, VIEW_STATEOffset);
     PRSPayload.addFocusedReferenceId(builder, FOCUSED_REFERENCE_IDOffset);
     PRSPayload.addCenterBodyNaifId(builder, CENTER_BODY_NAIF_ID);
     PRSPayload.addEpoch(builder, EPOCHOffset);
+    PRSPayload.addIsClockAuthority(builder, IS_CLOCK_AUTHORITY);
     PRSPayload.addAnimating(builder, ANIMATING);
     PRSPayload.addHasSimSpeed(builder, HAS_SIM_SPEED);
     PRSPayload.addActivity(builder, ACTIVITY);
     return PRSPayload.endPRSPayload(builder);
   }
 
-  public static void startPRSPayload(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startPRSPayload(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addActivity(FlatBufferBuilder builder, byte ACTIVITY) { builder.addByte(0, ACTIVITY, 1); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(1, EPOCHOffset, 0); }
   public static void addSimSpeed(FlatBufferBuilder builder, double SIM_SPEED) { builder.addDouble(2, SIM_SPEED, 0.0); }
@@ -104,6 +140,12 @@ public final class PRSPayload extends com.google.flatbuffers.Table {
   public static void addFocusedReferenceId(FlatBufferBuilder builder, int FOCUSED_REFERENCE_IDOffset) { builder.addOffset(6, FOCUSED_REFERENCE_IDOffset, 0); }
   public static void addViewState(FlatBufferBuilder builder, int VIEW_STATEOffset) { builder.addOffset(7, VIEW_STATEOffset, 0); }
   public static void addLoadedScenarioCid(FlatBufferBuilder builder, int LOADED_SCENARIO_CIDOffset) { builder.addOffset(8, LOADED_SCENARIO_CIDOffset, 0); }
+  public static void addClockSeq(FlatBufferBuilder builder, long CLOCK_SEQ) { builder.addLong(9, CLOCK_SEQ, 0L); }
+  public static void addWallAnchorUtcMs(FlatBufferBuilder builder, long WALL_ANCHOR_UTC_MS) { builder.addLong(10, WALL_ANCHOR_UTC_MS, 0L); }
+  public static void addSimEpochTaiMs(FlatBufferBuilder builder, long SIM_EPOCH_TAI_MS) { builder.addLong(11, SIM_EPOCH_TAI_MS, 0L); }
+  public static void addDriftBoundMs(FlatBufferBuilder builder, long DRIFT_BOUND_MS) { builder.addInt(12, (int) DRIFT_BOUND_MS, (int) 150L); }
+  public static void addIsClockAuthority(FlatBufferBuilder builder, boolean IS_CLOCK_AUTHORITY) { builder.addBoolean(13, IS_CLOCK_AUTHORITY, false); }
+  public static void addRttProbeNonce(FlatBufferBuilder builder, long RTT_PROBE_NONCE) { builder.addLong(14, RTT_PROBE_NONCE, 0L); }
   public static int endPRSPayload(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

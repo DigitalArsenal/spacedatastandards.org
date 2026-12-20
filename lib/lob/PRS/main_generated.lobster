@@ -48,13 +48,31 @@ class PRSPayload : flatbuffers.handle
     /// IPFS CID of the scenario revision currently loaded by the collaborator.
     def LOADED_SCENARIO_CID() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+    def CLOCK_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 22, 0)
+    /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+    def WALL_ANCHOR_UTC_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 24, 0)
+    /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+    def SIM_EPOCH_TAI_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 26, 0)
+    /// Target multi-station drift bound in milliseconds (default 150 ms).
+    def DRIFT_BOUND_MS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 28, 150)
+    /// True when the sender is broadcasting as the session's active clock authority.
+    def IS_CLOCK_AUTHORITY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 30, 0))
+    /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+    def RTT_PROBE_NONCE() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 32, 0)
 
 def GetRootAsPRSPayload(buf:string): return PRSPayload { buf, flatbuffers.indirect(buf, 0) }
 
 struct PRSPayloadBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(15)
         return this
     def add_ACTIVITY(ACTIVITY:prsActivity):
         b_.PrependInt8Slot(0, ACTIVITY, 1)
@@ -82,6 +100,24 @@ struct PRSPayloadBuilder:
         return this
     def add_LOADED_SCENARIO_CID(LOADED_SCENARIO_CID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, LOADED_SCENARIO_CID)
+        return this
+    def add_CLOCK_SEQ(CLOCK_SEQ:int):
+        b_.PrependUint64Slot(9, CLOCK_SEQ, 0)
+        return this
+    def add_WALL_ANCHOR_UTC_MS(WALL_ANCHOR_UTC_MS:int):
+        b_.PrependInt64Slot(10, WALL_ANCHOR_UTC_MS, 0)
+        return this
+    def add_SIM_EPOCH_TAI_MS(SIM_EPOCH_TAI_MS:int):
+        b_.PrependInt64Slot(11, SIM_EPOCH_TAI_MS, 0)
+        return this
+    def add_DRIFT_BOUND_MS(DRIFT_BOUND_MS:int):
+        b_.PrependUint32Slot(12, DRIFT_BOUND_MS, 150)
+        return this
+    def add_IS_CLOCK_AUTHORITY(IS_CLOCK_AUTHORITY:bool):
+        b_.PrependBoolSlot(13, IS_CLOCK_AUTHORITY, 0)
+        return this
+    def add_RTT_PROBE_NONCE(RTT_PROBE_NONCE:int):
+        b_.PrependUint64Slot(14, RTT_PROBE_NONCE, 0)
         return this
     def end():
         return b_.EndObject()

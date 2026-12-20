@@ -154,7 +154,7 @@ public struct RFE : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(50); }
 #endif
   public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(50); }
-  /// Ed25519 signature over canonical JSON with IDL field order and
+  /// Signature over canonical JSON with IDL field order and
   /// capitalization, no insignificant whitespace, and both signature fields
   /// omitted.
   public byte CANONICAL_JSON_SIGNATURE(int j) { int o = __p.__offset(52); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
@@ -165,6 +165,14 @@ public struct RFE : IFlatbufferObject
   public ArraySegment<byte>? GetCANONICAL_JSON_SIGNATUREBytes() { return __p.__vector_as_arraysegment(52); }
 #endif
   public byte[] GetCANONICAL_JSON_SIGNATUREArray() { return __p.__vector_as_array<byte>(52); }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(54); }
 
   public static Offset<RFE> CreateRFE(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -191,14 +199,16 @@ public struct RFE : IFlatbufferObject
       ulong COMPUTED_AT = 0,
       StringOffset PRODUCER_IDOffset = default(StringOffset),
       VectorOffset SIGNATUREOffset = default(VectorOffset),
-      VectorOffset CANONICAL_JSON_SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(25);
+      VectorOffset CANONICAL_JSON_SIGNATUREOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset)) {
+    builder.StartTable(26);
     RFE.AddCOMPUTED_AT(builder, COMPUTED_AT);
     RFE.AddANTENNA_GAIN(builder, ANTENNA_GAIN);
     RFE.AddAVG_POWER(builder, AVG_POWER);
     RFE.AddPEAK_POWER(builder, PEAK_POWER);
     RFE.AddFREQ_MAX(builder, FREQ_MAX);
     RFE.AddFREQ_MIN(builder, FREQ_MIN);
+    RFE.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     RFE.AddCANONICAL_JSON_SIGNATURE(builder, CANONICAL_JSON_SIGNATUREOffset);
     RFE.AddSIGNATURE(builder, SIGNATUREOffset);
     RFE.AddPRODUCER_ID(builder, PRODUCER_IDOffset);
@@ -221,7 +231,7 @@ public struct RFE : IFlatbufferObject
     return RFE.EndRFE(builder);
   }
 
-  public static void StartRFE(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartRFE(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ENTITY(FlatBufferBuilder builder, StringOffset ID_ENTITYOffset) { builder.AddOffset(1, ID_ENTITYOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -262,6 +272,7 @@ public struct RFE : IFlatbufferObject
   public static VectorOffset CreateCANONICAL_JSON_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCANONICAL_JSON_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCANONICAL_JSON_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(25, SIGNATURE_ALGORITHMOffset.Value, 0); }
   public static Offset<RFE> EndRFE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<RFE>(o);
@@ -302,6 +313,7 @@ public struct RFE : IFlatbufferObject
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
     _o.CANONICAL_JSON_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.CANONICAL_JSON_SIGNATURELength; ++_j) {_o.CANONICAL_JSON_SIGNATURE.Add(this.CANONICAL_JSON_SIGNATURE(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
   }
   public static Offset<RFE> Pack(FlatBufferBuilder builder, RFET _o) {
     if (_o == null) return default(Offset<RFE>);
@@ -335,6 +347,7 @@ public struct RFE : IFlatbufferObject
       var __CANONICAL_JSON_SIGNATURE = _o.CANONICAL_JSON_SIGNATURE.ToArray();
       _CANONICAL_JSON_SIGNATURE = CreateCANONICAL_JSON_SIGNATUREVector(builder, __CANONICAL_JSON_SIGNATURE);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
     return CreateRFE(
       builder,
       _ID,
@@ -361,7 +374,8 @@ public struct RFE : IFlatbufferObject
       _o.COMPUTED_AT,
       _PRODUCER_ID,
       _SIGNATURE,
-      _CANONICAL_JSON_SIGNATURE);
+      _CANONICAL_JSON_SIGNATURE,
+      _SIGNATURE_ALGORITHM);
   }
 }
 
@@ -392,6 +406,7 @@ public class RFET
   public string PRODUCER_ID { get; set; }
   public List<byte> SIGNATURE { get; set; }
   public List<byte> CANONICAL_JSON_SIGNATURE { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
 
   public RFET() {
     this.ID = null;
@@ -419,6 +434,7 @@ public class RFET
     this.PRODUCER_ID = null;
     this.SIGNATURE = null;
     this.CANONICAL_JSON_SIGNATURE = null;
+    this.SIGNATURE_ALGORITHM = null;
   }
   public static RFET DeserializeFromBinary(byte[] fbBuffer) {
     return RFE.GetRootAsRFE(new ByteBuffer(fbBuffer)).UnPack();
@@ -461,6 +477,7 @@ static public class RFEVerify
       && verifier.VerifyString(tablePos, 48 /*PRODUCER_ID*/, false)
       && verifier.VerifyVectorOfData(tablePos, 50 /*SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyVectorOfData(tablePos, 52 /*CANONICAL_JSON_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 54 /*SIGNATURE_ALGORITHM*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

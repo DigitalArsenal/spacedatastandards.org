@@ -910,7 +910,8 @@ struct RFE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COMPUTED_AT = 46,
     VT_PRODUCER_ID = 48,
     VT_SIGNATURE = 50,
-    VT_CANONICAL_JSON_SIGNATURE = 52
+    VT_CANONICAL_JSON_SIGNATURE = 52,
+    VT_SIGNATURE_ALGORITHM = 54
   };
   /// Unique emitter identifier
   const ::flatbuffers::String *ID() const {
@@ -1009,11 +1010,15 @@ struct RFE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
-  /// Ed25519 signature over canonical JSON with IDL field order and
+  /// Signature over canonical JSON with IDL field order and
   /// capitalization, no insignificant whitespace, and both signature fields
   /// omitted.
   const ::flatbuffers::Vector<uint8_t> *CANONICAL_JSON_SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CANONICAL_JSON_SIGNATURE);
+  }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -1061,6 +1066,8 @@ struct RFE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(SIGNATURE()) &&
            VerifyOffset(verifier, VT_CANONICAL_JSON_SIGNATURE) &&
            verifier.VerifyVector(CANONICAL_JSON_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
            verifier.EndTable();
   }
 };
@@ -1144,6 +1151,9 @@ struct RFEBuilder {
   void add_CANONICAL_JSON_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CANONICAL_JSON_SIGNATURE) {
     fbb_.AddOffset(RFE::VT_CANONICAL_JSON_SIGNATURE, CANONICAL_JSON_SIGNATURE);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(RFE::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
   explicit RFEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1181,7 +1191,8 @@ inline ::flatbuffers::Offset<RFE> CreateRFE(
     uint64_t COMPUTED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PRODUCER_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CANONICAL_JSON_SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CANONICAL_JSON_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0) {
   RFEBuilder builder_(_fbb);
   builder_.add_COMPUTED_AT(COMPUTED_AT);
   builder_.add_ANTENNA_GAIN(ANTENNA_GAIN);
@@ -1189,6 +1200,7 @@ inline ::flatbuffers::Offset<RFE> CreateRFE(
   builder_.add_PEAK_POWER(PEAK_POWER);
   builder_.add_FREQ_MAX(FREQ_MAX);
   builder_.add_FREQ_MIN(FREQ_MIN);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_CANONICAL_JSON_SIGNATURE(CANONICAL_JSON_SIGNATURE);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_PRODUCER_ID(PRODUCER_ID);
@@ -1237,7 +1249,8 @@ inline ::flatbuffers::Offset<RFE> CreateRFEDirect(
     uint64_t COMPUTED_AT = 0,
     const char *PRODUCER_ID = nullptr,
     const std::vector<uint8_t> *SIGNATURE = nullptr,
-    const std::vector<uint8_t> *CANONICAL_JSON_SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *CANONICAL_JSON_SIGNATURE = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ENTITY__ = ID_ENTITY ? _fbb.CreateString(ID_ENTITY) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
@@ -1254,6 +1267,7 @@ inline ::flatbuffers::Offset<RFE> CreateRFEDirect(
   auto PRODUCER_ID__ = PRODUCER_ID ? _fbb.CreateString(PRODUCER_ID) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
   auto CANONICAL_JSON_SIGNATURE__ = CANONICAL_JSON_SIGNATURE ? _fbb.CreateVector<uint8_t>(*CANONICAL_JSON_SIGNATURE) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   return CreateRFE(
       _fbb,
       ID__,
@@ -1280,7 +1294,8 @@ inline ::flatbuffers::Offset<RFE> CreateRFEDirect(
       COMPUTED_AT,
       PRODUCER_ID__,
       SIGNATURE__,
-      CANONICAL_JSON_SIGNATURE__);
+      CANONICAL_JSON_SIGNATURE__,
+      SIGNATURE_ALGORITHM__);
 }
 
 inline const RFE *GetRFE(const void *buf) {

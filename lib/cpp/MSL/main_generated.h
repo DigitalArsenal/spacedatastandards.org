@@ -32,11 +32,15 @@ enum MissileType : int8_t {
   MissileType_CRUISE = 12,
   MissileType_BALLISTIC = 13,
   MissileType_TORPEDO = 14,
+  MissileType_DIRECT_ASCENT_ASAT = 15,
+  MissileType_EXO_KKV = 16,
+  MissileType_CO_ORBITAL_INTERCEPTOR = 17,
+  MissileType_HYPERSONIC_GLIDE = 18,
   MissileType_MIN = MissileType_AAM_IR,
-  MissileType_MAX = MissileType_TORPEDO
+  MissileType_MAX = MissileType_HYPERSONIC_GLIDE
 };
 
-inline const MissileType (&EnumValuesMissileType())[15] {
+inline const MissileType (&EnumValuesMissileType())[19] {
   static const MissileType values[] = {
     MissileType_AAM_IR,
     MissileType_AAM_SARH,
@@ -52,13 +56,17 @@ inline const MissileType (&EnumValuesMissileType())[15] {
     MissileType_ATGM_TOP,
     MissileType_CRUISE,
     MissileType_BALLISTIC,
-    MissileType_TORPEDO
+    MissileType_TORPEDO,
+    MissileType_DIRECT_ASCENT_ASAT,
+    MissileType_EXO_KKV,
+    MissileType_CO_ORBITAL_INTERCEPTOR,
+    MissileType_HYPERSONIC_GLIDE
   };
   return values;
 }
 
 inline const char * const *EnumNamesMissileType() {
-  static const char * const names[16] = {
+  static const char * const names[20] = {
     "AAM_IR",
     "AAM_SARH",
     "AAM_ARH",
@@ -74,13 +82,17 @@ inline const char * const *EnumNamesMissileType() {
     "CRUISE",
     "BALLISTIC",
     "TORPEDO",
+    "DIRECT_ASCENT_ASAT",
+    "EXO_KKV",
+    "CO_ORBITAL_INTERCEPTOR",
+    "HYPERSONIC_GLIDE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameMissileType(MissileType e) {
-  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_TORPEDO)) return "";
+  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_HYPERSONIC_GLIDE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesMissileType()[index];
 }
@@ -336,7 +348,13 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ARMED = 60,
     VT_TIME_OF_FLIGHT = 62,
     VT_MAX_G = 64,
-    VT_RESERVED = 66
+    VT_RESERVED = 66,
+    VT_ENTITY_ID = 68,
+    VT_EPOCH = 70,
+    VT_REFERENCE_FRAME = 72,
+    VT_FACTION_ID = 74,
+    VT_TARGET_ENTITY_ID = 76,
+    VT_ORDER_ID = 78
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -434,6 +452,30 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Canonical interceptor / missile entity identifier.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// Optional originating $ORD order identifier that launched this interceptor.
+  const ::flatbuffers::String *ORDER_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORDER_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -473,6 +515,18 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_MAX_G, 4) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_ORDER_ID) &&
+           verifier.VerifyString(ORDER_ID()) &&
            verifier.EndTable();
   }
 };
@@ -577,6 +631,24 @@ struct MSLBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(MSL::VT_RESERVED, RESERVED);
   }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(MSL::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(MSL::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(MSL::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(MSL::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(MSL::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_ORDER_ID(::flatbuffers::Offset<::flatbuffers::String> ORDER_ID) {
+    fbb_.AddOffset(MSL::VT_ORDER_ID, ORDER_ID);
+  }
   explicit MSLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -621,7 +693,13 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
     uint8_t ARMED = 0,
     float TIME_OF_FLIGHT = 0.0f,
     float MAX_G = 0.0f,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ORDER_ID = 0) {
   MSLBuilder builder_(_fbb);
   builder_.add_MISS_DISTANCE(MISS_DISTANCE);
   builder_.add_TARGET_VELOCITY_Z(TARGET_VELOCITY_Z);
@@ -645,6 +723,12 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_ORDER_ID(ORDER_ID);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_RESERVED(RESERVED);
   builder_.add_MAX_G(MAX_G);
   builder_.add_TIME_OF_FLIGHT(TIME_OF_FLIGHT);
@@ -691,11 +775,23 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
     uint8_t ARMED = 0,
     float TIME_OF_FLIGHT = 0.0f,
     float MAX_G = 0.0f,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr,
+    const char *TARGET_ENTITY_ID = nullptr,
+    const char *ORDER_ID = nullptr) {
   auto SEEKER__ = SEEKER ? _fbb.CreateString(SEEKER) : 0;
   auto MOTOR__ = MOTOR ? _fbb.CreateString(MOTOR) : 0;
   auto GUIDANCE_CMD__ = GUIDANCE_CMD ? _fbb.CreateString(GUIDANCE_CMD) : 0;
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  auto ORDER_ID__ = ORDER_ID ? _fbb.CreateString(ORDER_ID) : 0;
   return CreateMSL(
       _fbb,
       POSITION_X,
@@ -729,7 +825,13 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
       ARMED,
       TIME_OF_FLIGHT,
       MAX_G,
-      RESERVED__);
+      RESERVED__,
+      ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__,
+      TARGET_ENTITY_ID__,
+      ORDER_ID__);
 }
 
 inline const MSL *GetMSL(const void *buf) {

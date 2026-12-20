@@ -18,7 +18,11 @@
         "STRUCTURAL",
         "TITANIUM",
         "KEVLAR",
-        "GLASS"
+        "GLASS",
+        "WHIPPLE_SHIELD",
+        "MLI_THERMAL_BLANKET",
+        "CFRP_SPACECRAFT",
+        "RADIATION_SHIELDING"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -67,6 +71,18 @@
         },
         "GLASS": {
           "value": 14
+        },
+        "WHIPPLE_SHIELD": {
+          "value": 15
+        },
+        "MLI_THERMAL_BLANKET": {
+          "value": 16
+        },
+        "CFRP_SPACECRAFT": {
+          "value": 17
+        },
+        "RADIATION_SHIELDING": {
+          "value": 18
         }
       }
     },
@@ -252,6 +268,26 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[uint8]"
+        },
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical protected entity identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Epoch as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Reference frame code (e.g. \"BODY\", \"RIC\", \"ECEF\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

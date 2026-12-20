@@ -118,6 +118,92 @@ class DMG : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * Canonical damaged entity identifier.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(36)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(38)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
+    /**
+     * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(40)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(42)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Optional originating $ADJ adjudication CID that produced this state.
+     */
+    val adjudicationCid : String?
+        get() {
+            val o = __offset(44)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val adjudicationCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
+    fun adjudicationCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+     */
+    fun subsystems(j: Int) : DMGSubsystemState? = subsystems(DMGSubsystemState(), j)
+    fun subsystems(obj: DMGSubsystemState, j: Int) : DMGSubsystemState? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val subsystemsLength : Int
+        get() {
+            val o = __offset(46); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDMG(_bb: ByteBuffer): DMG = getRootAsDMG(_bb, DMG())
@@ -126,8 +212,14 @@ class DMG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DMGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DMG")
-        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int) : Int {
-            builder.startTable(16)
+        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, adjudicationCidOffset: Int, subsystemsOffset: Int) : Int {
+            builder.startTable(22)
+            addSUBSYSTEMS(builder, subsystemsOffset)
+            addADJUDICATIONCID(builder, adjudicationCidOffset)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addENTITYID(builder, entityIdOffset)
             addRESERVED(builder, reservedOffset)
             addACCURACYMULTIPLIER(builder, accuracyMultiplier)
             addRELOADMULTIPLIER(builder, reloadMultiplier)
@@ -146,7 +238,7 @@ class DMG : Table() {
             addMODULECOUNT(builder, moduleCount)
             return endDMG(builder)
         }
-        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addOVERALLHEALTH(builder: FlatBufferBuilder, overallHealth: Float) = builder.addFloat(0, overallHealth, 0.0)
         fun addMOBILITY(builder: FlatBufferBuilder, mobility: Float) = builder.addFloat(1, mobility, 0.0)
         fun addFIREPOWER(builder: FlatBufferBuilder, firepower: Float) = builder.addFloat(2, firepower, 0.0)
@@ -172,6 +264,20 @@ class DMG : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(16, entityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(17, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(18, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(19, factionId, 0)
+        fun addADJUDICATIONCID(builder: FlatBufferBuilder, adjudicationCid: Int) = builder.addOffset(20, adjudicationCid, 0)
+        fun addSUBSYSTEMS(builder: FlatBufferBuilder, subsystems: Int) = builder.addOffset(21, subsystems, 0)
+        fun createSubsystemsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSubsystemsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endDMG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -1,5 +1,5 @@
-// Hash: 78f4bd6f9d930c17c99583d509498dd1f8331a8cc83f9524ccf2db145b4d9899
-// Version: 1.44.115
+// Hash: 9388d03486827a0c006d4cce23fdaf82a09f931a7f3be9bf015ac874db1d3d0b
+// Version: 1.44.116
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -11,6 +11,7 @@ include "../ACT/main.fbs";
 include "../ACU/main.fbs";
 include "../ACW/main.fbs";
 include "../ADF/main.fbs";
+include "../ADJ/main.fbs";
 include "../AEM/main.fbs";
 include "../AGP/main.fbs";
 include "../AGR/main.fbs";
@@ -81,6 +82,7 @@ include "../DRB/main.fbs";
 include "../DSR/main.fbs";
 include "../DSS/main.fbs";
 include "../DTT/main.fbs";
+include "../DVA/main.fbs";
 include "../EGP/main.fbs";
 include "../EMC/main.fbs";
 include "../EME/main.fbs";
@@ -199,6 +201,8 @@ include "../OOS/main.fbs";
 include "../OOT/main.fbs";
 include "../OPM/main.fbs";
 include "../OPP/main.fbs";
+include "../OPS/main.fbs";
+include "../ORD/main.fbs";
 include "../OSM/main.fbs";
 include "../PAP/main.fbs";
 include "../PCE/main.fbs";
@@ -339,6 +343,7 @@ include "../VST/main.fbs";
 include "../WHA/main.fbs";
 include "../WKS/main.fbs";
 include "../WPN/main.fbs";
+include "../WRS/main.fbs";
 include "../WSH/main.fbs";
 include "../WTH/main.fbs";
 include "../WXA/main.fbs";
@@ -526,7 +531,12 @@ enum RecordTypeExtended : ushort {
   SPE = 342,
   SSR = 343,
   TLN = 344,
-  CSA = 345
+  CSA = 345,
+  ADJ = 346,
+  DVA = 347,
+  OPS = 348,
+  ORD = 349,
+  WRS = 350
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

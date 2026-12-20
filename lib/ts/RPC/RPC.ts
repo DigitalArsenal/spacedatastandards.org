@@ -132,7 +132,7 @@ ciphertextArray():Uint8Array {
 }
 
 /**
- * Ed25519 public key (32 bytes) that verifies both signatures.
+ * Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
  */
 SIGNER_PUBLIC_KEY(index: number):number|null {
   const offset = this.bb!.__offset(this.bb_pos, 20);
@@ -150,7 +150,7 @@ signerPublicKeyArray():Uint8Array {
 }
 
 /**
- * Signature algorithm name. Version 1 defines "Ed25519".
+ * Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
  */
 SIGNATURE_TYPE():string|null
 SIGNATURE_TYPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null

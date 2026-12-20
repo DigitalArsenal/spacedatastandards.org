@@ -17,7 +17,12 @@
         "CROSS_POLARIZATION",
         "CHAFF",
         "FLARE",
-        "TOWED_DECOY"
+        "TOWED_DECOY",
+        "UPLINK_DENIAL",
+        "DOWNLINK_DENIAL",
+        "GNSS_SPOOFING",
+        "SATCOM_TRANSPONDER_CAPTURE",
+        "LASER_DAZZLE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -63,6 +68,21 @@
         },
         "TOWED_DECOY": {
           "value": 13
+        },
+        "UPLINK_DENIAL": {
+          "value": 14
+        },
+        "DOWNLINK_DENIAL": {
+          "value": 15
+        },
+        "GNSS_SPOOFING": {
+          "value": 16
+        },
+        "SATCOM_TRANSPONDER_CAPTURE": {
+          "value": 17
+        },
+        "LASER_DAZZLE": {
+          "value": 18
         }
       }
     },
@@ -254,6 +274,241 @@
         }
       }
     },
+    "EWRActiveJamming": {
+      "type": "object",
+      "description": "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+      "properties": {
+        "EMITTER_RFE_CID": {
+          "type": "string",
+          "description": "Optional CID of the authoritative $RFE emitter record.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity or satellite link identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "TECHNIQUE": {
+          "$ref": "#/definitions/JammingType",
+          "description": "Jamming technique.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOISE_BARRAGE": {
+              "value": 0
+            },
+            "NOISE_SPOT": {
+              "value": 1
+            },
+            "NOISE_SWEPT": {
+              "value": 2
+            },
+            "DECEPTION_RANGE_GATE": {
+              "value": 3
+            },
+            "DECEPTION_VELOCITY_GATE": {
+              "value": 4
+            },
+            "DECEPTION_ANGLE": {
+              "value": 5
+            },
+            "DECEPTION_FALSE_TARGET": {
+              "value": 6
+            },
+            "DRFM": {
+              "value": 7
+            },
+            "REPEATER": {
+              "value": 8
+            },
+            "CROSS_EYE": {
+              "value": 9
+            },
+            "CROSS_POLARIZATION": {
+              "value": 10
+            },
+            "CHAFF": {
+              "value": 11
+            },
+            "FLARE": {
+              "value": 12
+            },
+            "TOWED_DECOY": {
+              "value": 13
+            },
+            "UPLINK_DENIAL": {
+              "value": 14
+            },
+            "DOWNLINK_DENIAL": {
+              "value": 15
+            },
+            "GNSS_SPOOFING": {
+              "value": 16
+            },
+            "SATCOM_TRANSPONDER_CAPTURE": {
+              "value": 17
+            },
+            "LASER_DAZZLE": {
+              "value": 18
+            }
+          },
+          "x-flatbuffer-default": "NOISE_BARRAGE"
+        },
+        "FREQUENCY_MHZ": {
+          "type": "number",
+          "description": "Center frequency in MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "BANDWIDTH_MHZ": {
+          "type": "number",
+          "description": "Bandwidth in MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "EIRP_DBW": {
+          "type": "number",
+          "description": "Effective isotropic radiated power in dBW.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "WAVEFORM": {
+          "$ref": "#/definitions/WaveformType",
+          "description": "Waveform modulation type.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "CW": {
+              "value": 0
+            },
+            "PULSED": {
+              "value": 1
+            },
+            "PULSE_DOPPLER": {
+              "value": 2
+            },
+            "FM_CW": {
+              "value": 3
+            },
+            "CHIRP": {
+              "value": 4
+            },
+            "PHASE_CODED": {
+              "value": 5
+            },
+            "FREQUENCY_AGILE": {
+              "value": 6
+            },
+            "PRI_AGILE": {
+              "value": 7
+            },
+            "COMPLEX": {
+              "value": 8
+            },
+            "LPI": {
+              "value": 9
+            }
+          },
+          "x-flatbuffer-default": "CW"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EWRContact": {
+      "type": "object",
+      "description": "Structured ESM/ELINT contact detection.",
+      "properties": {
+        "CONTACT_ID": {
+          "type": "string",
+          "description": "Detected emitter track identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "MATCHED_RFE_CID": {
+          "type": "string",
+          "description": "Optional matched $RFE emitter catalog CID.",
+          "x-flatbuffer-type": "string"
+        },
+        "CATEGORY": {
+          "$ref": "#/definitions/ThreatCategory",
+          "description": "Threat classification category.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "EARLY_WARNING": {
+              "value": 1
+            },
+            "ACQUISITION": {
+              "value": 2
+            },
+            "TRACKING": {
+              "value": 3
+            },
+            "GUIDANCE": {
+              "value": 4
+            },
+            "HEIGHT_FINDER": {
+              "value": 5
+            },
+            "GCI": {
+              "value": 6
+            },
+            "AIRBORNE_INTERCEPT": {
+              "value": 7
+            },
+            "SURFACE_SEARCH": {
+              "value": 8
+            },
+            "AIR_SEARCH": {
+              "value": 9
+            },
+            "NAVIGATION": {
+              "value": 10
+            },
+            "WEATHER": {
+              "value": 11
+            },
+            "CIVIL": {
+              "value": 12
+            },
+            "FRIENDLY": {
+              "value": 13
+            },
+            "IFF": {
+              "value": 14
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "FREQUENCY_MHZ": {
+          "type": "number",
+          "description": "Measured center frequency in MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "RECEIVED_POWER_DBM": {
+          "type": "number",
+          "description": "Measured received power in dBm.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "BEARING_DEG": {
+          "type": "number",
+          "description": "Bearing / azimuth in degrees true (0..360).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "ELEVATION_DEG": {
+          "type": "number",
+          "description": "Elevation angle in degrees (-90..90).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
     "EWR": {
       "type": "object",
       "description": "Electronic Warfare",
@@ -318,6 +573,42 @@
           "minimum": -9223372036854775808,
           "maximum": 9223372036854775807,
           "x-flatbuffer-type": "long"
+        },
+        "HOST_ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical string entity identifier owning this EW suite.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Epoch as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"BODY\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "TYPED_JAMMING": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EWRActiveJamming"
+          },
+          "description": "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).",
+          "x-flatbuffer-type": "[EWRActiveJamming]"
+        },
+        "TYPED_CONTACTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EWRContact"
+          },
+          "description": "Typed ESM contacts (superseding untyped ESM_CONTACTS strings).",
+          "x-flatbuffer-type": "[EWRContact]"
         }
       },
       "additionalProperties": false

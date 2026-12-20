@@ -123,6 +123,88 @@ class WPN : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
+    /**
+     * Canonical host entity identifier owning this weapon/capability.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(38)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(40)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(42)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(44)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * Human-readable weapon system name or designation.
+     */
+    val name : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val nameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun nameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Orbital, directed-energy, and EW engagement envelope parameters.
+     */
+    val engagementEnvelope : WPNEngagementEnvelope? get() = engagementEnvelope(WPNEngagementEnvelope())
+    fun engagementEnvelope(obj: WPNEngagementEnvelope) : WPNEngagementEnvelope? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWPN(_bb: ByteBuffer): WPN = getRootAsWPN(_bb, WPN())
@@ -131,8 +213,14 @@ class WPN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun WPNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$WPN")
-        fun createWPN(builder: FlatBufferBuilder, caliber: Float, muzzleVelocity: Float, rateOfFire: Float, dispersion: Float, ammoCapacity: UShort, burstLength: UShort, reloadTime: Float, overheatRounds: UShort, cooldownRate: Float, elevationMin: Float, elevationMax: Float, traverseMin: Float, traverseMax: Float, slewRate: Float, weaponType: UByte, fuzeType: UByte, reservedOffset: Int) : Int {
-            builder.startTable(17)
+        fun createWPN(builder: FlatBufferBuilder, caliber: Float, muzzleVelocity: Float, rateOfFire: Float, dispersion: Float, ammoCapacity: UShort, burstLength: UShort, reloadTime: Float, overheatRounds: UShort, cooldownRate: Float, elevationMin: Float, elevationMax: Float, traverseMin: Float, traverseMax: Float, slewRate: Float, weaponType: UByte, fuzeType: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, nameOffset: Int, engagementEnvelopeOffset: Int) : Int {
+            builder.startTable(23)
+            addENGAGEMENTENVELOPE(builder, engagementEnvelopeOffset)
+            addNAME(builder, nameOffset)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addENTITYID(builder, entityIdOffset)
             addRESERVED(builder, reservedOffset)
             addSLEWRATE(builder, slewRate)
             addTRAVERSEMAX(builder, traverseMax)
@@ -152,7 +240,7 @@ class WPN : Table() {
             addWEAPONTYPE(builder, weaponType)
             return endWPN(builder)
         }
-        fun startWPN(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startWPN(builder: FlatBufferBuilder) = builder.startTable(23)
         fun addCALIBER(builder: FlatBufferBuilder, caliber: Float) = builder.addFloat(0, caliber, 0.0)
         fun addMUZZLEVELOCITY(builder: FlatBufferBuilder, muzzleVelocity: Float) = builder.addFloat(1, muzzleVelocity, 0.0)
         fun addRATEOFFIRE(builder: FlatBufferBuilder, rateOfFire: Float) = builder.addFloat(2, rateOfFire, 0.0)
@@ -179,6 +267,12 @@ class WPN : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(17, entityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(18, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(19, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(20, factionId, 0)
+        fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(21, name, 0)
+        fun addENGAGEMENTENVELOPE(builder: FlatBufferBuilder, engagementEnvelope: Int) = builder.addOffset(22, engagementEnvelope, 0)
         fun endWPN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

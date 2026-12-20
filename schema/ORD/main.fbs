@@ -1,0 +1,132 @@
+// Hash: b464f4d1a8f6f80dae7f0a759e18b8e4b3ae348d806ce261d411767be6db3b78
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Signed Operational Order, Live Patch & Exercise Inject (ORD)
+// Authoritative causal command frame for collaborative live scenario edits
+// (#2801), instructor exercise injects (#2802), clock authority handoffs,
+// and PvP orbital wargaming orders (including commit-reveal hashes and RNG
+// seed shares). Encrypted under the session or faction $SRM content key via
+// ENCRYPTION_HEADER + CIPHERTEXT in private/compartmented rooms.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+include "../ENC/main.fbs";
+
+/// Kind of operational command or scenario mutation. Append new values only.
+enum ordKind : byte {
+  /// Order kind not specified.
+  UNSPECIFIED = 0,
+  /// Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box).
+  SCENARIO_PATCH = 1,
+  /// Spacecraft maneuver burn command ($MNV / $MPL payload).
+  MANEUVER_BURN = 2,
+  /// Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload).
+  SENSOR_TASK = 3,
+  /// RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload).
+  RF_EW_ACTION = 4,
+  /// Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload).
+  WEAPON_ENGAGE = 5,
+  /// Cyber or ground-segment outage/disruption command ($GSD outage payload).
+  CYBER_ACTION = 6,
+  /// Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge).
+  EXERCISE_INJECT = 7,
+  /// Synchronized clock control or authority transfer command.
+  CLOCK_CONTROL = 8,
+  /// Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld).
+  TURN_COMMIT = 9,
+  /// Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload).
+  TURN_REVEAL = 10,
+  /// Cancellation or revocation of a previously submitted unexecuted order.
+  CANCEL_ORDER = 11
+}
+
+/// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
+enum ordPatchScope : byte {
+  /// Not a scenario patch or scope unspecified.
+  UNSPECIFIED = 0,
+  /// Ground site position or radio definition ($SIT).
+  SITE_STATE = 1,
+  /// Sensor geometry, boresight, or loadout binding ($SNR / $SLO).
+  SENSOR_CONFIG = 2,
+  /// Spacecraft maneuver sequence ($MNV / $MPL).
+  MANEUVER_PLAN = 3,
+  /// Relative-motion RIC box bounds (hard-capped <= 100 km).
+  RIC_BOX = 4,
+  /// Entity group membership or styling ($EGP).
+  ENTITY_GROUP = 5,
+  /// Analysis card input parameters.
+  CARD_INPUT = 6,
+  /// Visual display style or reference frame override.
+  DISPLAY_STYLE = 7
+}
+
+/// Plaintext or decrypted operational order payload.
+table ORDPayload {
+  /// Target entity or catalog object identifier (empty for session-wide commands).
+  TARGET_ENTITY_ID: string;
+  /// Optional secondary target entity identifier (e.g. intercept or jam target).
+  SECONDARY_TARGET_ID: string;
+  /// Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").
+  PAYLOAD_STANDARD: string;
+  /// Optional CID of an out-of-band SDS record when payload exceeds inline threshold.
+  PAYLOAD_CID: string;
+  /// Optional inline canonical SDS FlatBuffer record bytes (with file identifier).
+  PAYLOAD_BYTES: [ubyte];
+  /// Optional 32-byte random blinding nonce revealed during TURN_REVEAL.
+  REVEAL_NONCE: [ubyte];
+  /// Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL.
+  RNG_SEED_SHARE: [ubyte];
+  /// Optional human-readable rationale or instructor note.
+  NOTE: string;
+}
+
+/// Signed Operational Order, Live Patch & Exercise Inject ($ORD)
+table ORD {
+  /// Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").
+  ORDER_ID: string (required);
+  /// Operational session identifier ($OPS.SESSION_ID).
+  SESSION_ID: string (required);
+  /// Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to.
+  ROOM_ID: string (required);
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab).
+  FACTION_ID: string;
+  /// Issuer signing public key hex.
+  ISSUER_PUBKEY: string (required);
+  /// Optional CID of the issuer's $EPM profile or $DVA device attestation.
+  ISSUER_EPM_CID: string;
+  /// Command kind.
+  KIND: ordKind = UNSPECIFIED;
+  /// Mutation scope key when KIND == SCENARIO_PATCH.
+  PATCH_SCOPE: ordPatchScope = UNSPECIFIED;
+  /// Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE).
+  ENTITY_ID: string;
+  /// Wargame turn sequence number (0 for continuous non-turn sessions).
+  TURN_SEQ: uint64 = 0;
+  /// Causal Lamport clock for deterministic zero-tie CRDT ordering.
+  LAMPORT_CLOCK: uint64 = 0;
+  /// Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect.
+  EFFECTIVE_EPOCH_TAI_MS: int64 = 0;
+  /// Wall-clock creation timestamp in milliseconds since Unix epoch (UTC).
+  CREATED_AT: uint64;
+  /// Room content-key epoch used for encryption (0 for public plaintext rooms).
+  KEY_EPOCH: uint64 = 0;
+  /// Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER.
+  REF_ORDER_ID: string;
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Up to 4 causal parent order CIDs for Merkle-DAG gap-fill.
+  PREV_ORDER_CIDS: [string];
+  /// 32-byte SHA-256 commitment digest for TURN_COMMIT:
+  /// SHA-256("SDN-ORD-COMMIT\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).
+  COMMIT_HASH_SHA256: [ubyte];
+  /// Plaintext order payload (PUBLIC rooms only).
+  PAYLOAD: ORDPayload;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  ENCRYPTION_HEADER: ENC;
+  /// AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT: [ubyte];
+  /// Signature over "$ORD\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type ORD;
+file_identifier "$ORD";

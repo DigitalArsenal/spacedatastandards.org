@@ -21,6 +21,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "VIEWER", "COLLABORATOR", "MODERATOR", "OWNER"]
     },
+    "srmOperationKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SOCIAL_CHAT", "COLLAB_SCENARIO", "EXERCISE_TRAINING", "PVP_WARGAME", "LIVE_OPS_NET"]
+    },
     "ENC" : {
       "type" : "object",
       "description" : "Encryption Header containing all parameters needed for decryption",
@@ -259,6 +263,26 @@
         "SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
                 "description" : "Signature over \"$SRM\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+              },
+        "OPERATION_KIND" : {
+                "$ref" : "#/definitions/srmOperationKind",
+                "description" : "Operational room purpose (social, collab, exercise, PvP compartment, live ops)."
+              },
+        "PARENT_ROOM_ID" : {
+                "type" : "string",
+                "description" : "Optional parent room identifier grouping faction/team compartments under one operation."
+              },
+        "SESSION_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the governing $OPS session manifest."
+              },
+        "EPHEMERAL_TRACKS_PERSIST" : {
+                "type" : "boolean",
+                "description" : "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false)."
+              },
+        "MAX_KEY_EPOCH_MEMBERS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying."
               }
       },
       "required" : ["ROOM_ID", "CREATOR_PUBKEY", "SIGNER_PUBKEY"],

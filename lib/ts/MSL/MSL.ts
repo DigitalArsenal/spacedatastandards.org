@@ -207,8 +207,68 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Canonical interceptor / missile entity identifier.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch as an ISO-8601 UTC timestamp.
+ */
+EPOCH():string|null
+EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+ */
+FACTION_ID():string|null
+FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+ */
+TARGET_ENTITY_ID():string|null
+TARGET_ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional originating $ORD order identifier that launched this interceptor.
+ */
+ORDER_ID():string|null
+ORDER_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ORDER_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startMSL(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(38);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -351,6 +411,30 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, ENTITY_IDOffset, 0);
+}
+
+static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, EPOCHOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, REFERENCE_FRAMEOffset, 0);
+}
+
+static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, FACTION_IDOffset, 0);
+}
+
+static addTargetEntityId(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, TARGET_ENTITY_IDOffset, 0);
+}
+
+static addOrderId(builder:flatbuffers.Builder, ORDER_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, ORDER_IDOffset, 0);
+}
+
 static endMSL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -364,7 +448,7 @@ static finishSizePrefixedMSLBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSL', true);
 }
 
-static createMSL(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, MASS:number, MASS_INITIAL:number, TARGET_POSITION_X:number, TARGET_POSITION_Y:number, TARGET_POSITION_Z:number, TARGET_VELOCITY_X:number, TARGET_VELOCITY_Y:number, TARGET_VELOCITY_Z:number, MISS_DISTANCE:number, SEEKEROffset:flatbuffers.Offset, MOTOROffset:flatbuffers.Offset, GUIDANCE_CMDOffset:flatbuffers.Offset, PHASE:number, GUIDANCE_LAW:number, TYPE:number, ARMED:number, TIME_OF_FLIGHT:number, MAX_G:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMSL(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, MASS:number, MASS_INITIAL:number, TARGET_POSITION_X:number, TARGET_POSITION_Y:number, TARGET_POSITION_Z:number, TARGET_VELOCITY_X:number, TARGET_VELOCITY_Y:number, TARGET_VELOCITY_Z:number, MISS_DISTANCE:number, SEEKEROffset:flatbuffers.Offset, MOTOROffset:flatbuffers.Offset, GUIDANCE_CMDOffset:flatbuffers.Offset, PHASE:number, GUIDANCE_LAW:number, TYPE:number, ARMED:number, TIME_OF_FLIGHT:number, MAX_G:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, TARGET_ENTITY_IDOffset:flatbuffers.Offset, ORDER_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   MSL.startMSL(builder);
   MSL.addPositionX(builder, POSITION_X);
   MSL.addPositionY(builder, POSITION_Y);
@@ -398,6 +482,12 @@ static createMSL(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:numb
   MSL.addTimeOfFlight(builder, TIME_OF_FLIGHT);
   MSL.addMaxG(builder, MAX_G);
   MSL.addReserved(builder, RESERVEDOffset);
+  MSL.addEntityId(builder, ENTITY_IDOffset);
+  MSL.addEpoch(builder, EPOCHOffset);
+  MSL.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+  MSL.addFactionId(builder, FACTION_IDOffset);
+  MSL.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
+  MSL.addOrderId(builder, ORDER_IDOffset);
   return MSL.endMSL(builder);
 }
 
@@ -434,7 +524,13 @@ unpack(): MSLT {
     this.ARMED(),
     this.TIME_OF_FLIGHT(),
     this.MAX_G(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    this.ENTITY_ID(),
+    this.EPOCH(),
+    this.REFERENCE_FRAME(),
+    this.FACTION_ID(),
+    this.TARGET_ENTITY_ID(),
+    this.ORDER_ID()
   );
 }
 
@@ -472,6 +568,12 @@ unpackTo(_o: MSLT): void {
   _o.TIME_OF_FLIGHT = this.TIME_OF_FLIGHT();
   _o.MAX_G = this.MAX_G();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.EPOCH = this.EPOCH();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.FACTION_ID = this.FACTION_ID();
+  _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID();
+  _o.ORDER_ID = this.ORDER_ID();
 }
 }
 
@@ -508,7 +610,13 @@ constructor(
   public ARMED: number = 0,
   public TIME_OF_FLIGHT: number = 0.0,
   public MAX_G: number = 0.0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public EPOCH: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public FACTION_ID: string|Uint8Array|null = null,
+  public TARGET_ENTITY_ID: string|Uint8Array|null = null,
+  public ORDER_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -517,6 +625,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MOTOR = (this.MOTOR !== null ? builder.createString(this.MOTOR!) : 0);
   const GUIDANCE_CMD = (this.GUIDANCE_CMD !== null ? builder.createString(this.GUIDANCE_CMD!) : 0);
   const RESERVED = MSL.createReservedVector(builder, this.RESERVED);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
+  const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
+  const TARGET_ENTITY_ID = (this.TARGET_ENTITY_ID !== null ? builder.createString(this.TARGET_ENTITY_ID!) : 0);
+  const ORDER_ID = (this.ORDER_ID !== null ? builder.createString(this.ORDER_ID!) : 0);
 
   return MSL.createMSL(builder,
     this.POSITION_X,
@@ -550,7 +664,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ARMED,
     this.TIME_OF_FLIGHT,
     this.MAX_G,
-    RESERVED
+    RESERVED,
+    ENTITY_ID,
+    EPOCH,
+    REFERENCE_FRAME,
+    FACTION_ID,
+    TARGET_ENTITY_ID,
+    ORDER_ID
   );
 }
 }

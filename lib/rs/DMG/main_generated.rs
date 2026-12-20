@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_MODULE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MODULE_TYPE: i8 = 33;
+pub const ENUM_MAX_MODULE_TYPE: i8 = 44;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 34] = [
+pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 45] = [
     ModuleType::ENGINE,
     ModuleType::TRANSMISSION,
     ModuleType::FUEL_TANK,
@@ -45,6 +45,17 @@ pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 34] = [
     ModuleType::PROPELLER,
     ModuleType::BRIDGE,
     ModuleType::MAGAZINE,
+    ModuleType::SPACECRAFT_BUS,
+    ModuleType::SOLAR_ARRAY,
+    ModuleType::BATTERY_EPS,
+    ModuleType::PROPULSION_THRUSTER,
+    ModuleType::ADCS_REACTION_WHEEL,
+    ModuleType::STAR_TRACKER,
+    ModuleType::PAYLOAD_EO_IR,
+    ModuleType::PAYLOAD_SAR,
+    ModuleType::PAYLOAD_RF,
+    ModuleType::TTC_TRANSPONDER,
+    ModuleType::THERMAL_LOUVER,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -87,9 +98,20 @@ impl ModuleType {
     pub const PROPELLER: Self = Self(31);
     pub const BRIDGE: Self = Self(32);
     pub const MAGAZINE: Self = Self(33);
+    pub const SPACECRAFT_BUS: Self = Self(34);
+    pub const SOLAR_ARRAY: Self = Self(35);
+    pub const BATTERY_EPS: Self = Self(36);
+    pub const PROPULSION_THRUSTER: Self = Self(37);
+    pub const ADCS_REACTION_WHEEL: Self = Self(38);
+    pub const STAR_TRACKER: Self = Self(39);
+    pub const PAYLOAD_EO_IR: Self = Self(40);
+    pub const PAYLOAD_SAR: Self = Self(41);
+    pub const PAYLOAD_RF: Self = Self(42);
+    pub const TTC_TRANSPONDER: Self = Self(43);
+    pub const THERMAL_LOUVER: Self = Self(44);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 33;
+    pub const ENUM_MAX: i8 = 44;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::ENGINE,
         Self::TRANSMISSION,
@@ -125,6 +147,17 @@ impl ModuleType {
         Self::PROPELLER,
         Self::BRIDGE,
         Self::MAGAZINE,
+        Self::SPACECRAFT_BUS,
+        Self::SOLAR_ARRAY,
+        Self::BATTERY_EPS,
+        Self::PROPULSION_THRUSTER,
+        Self::ADCS_REACTION_WHEEL,
+        Self::STAR_TRACKER,
+        Self::PAYLOAD_EO_IR,
+        Self::PAYLOAD_SAR,
+        Self::PAYLOAD_RF,
+        Self::TTC_TRANSPONDER,
+        Self::THERMAL_LOUVER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -164,6 +197,17 @@ impl ModuleType {
             Self::PROPELLER => Some("PROPELLER"),
             Self::BRIDGE => Some("BRIDGE"),
             Self::MAGAZINE => Some("MAGAZINE"),
+            Self::SPACECRAFT_BUS => Some("SPACECRAFT_BUS"),
+            Self::SOLAR_ARRAY => Some("SOLAR_ARRAY"),
+            Self::BATTERY_EPS => Some("BATTERY_EPS"),
+            Self::PROPULSION_THRUSTER => Some("PROPULSION_THRUSTER"),
+            Self::ADCS_REACTION_WHEEL => Some("ADCS_REACTION_WHEEL"),
+            Self::STAR_TRACKER => Some("STAR_TRACKER"),
+            Self::PAYLOAD_EO_IR => Some("PAYLOAD_EO_IR"),
+            Self::PAYLOAD_SAR => Some("PAYLOAD_SAR"),
+            Self::PAYLOAD_RF => Some("PAYLOAD_RF"),
+            Self::TTC_TRANSPONDER => Some("TTC_TRANSPONDER"),
+            Self::THERMAL_LOUVER => Some("THERMAL_LOUVER"),
             _ => None,
         }
     }
@@ -566,17 +610,23 @@ impl ::flatbuffers::SimpleToVerifyInSlice for CrewState {}
 pub const ENUM_MIN_DESTRUCTION_CAUSE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DESTRUCTION_CAUSE: i8 = 5;
+pub const ENUM_MAX_DESTRUCTION_CAUSE: i8 = 11;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DESTRUCTION_CAUSE: [DestructionCause; 6] = [
+pub const ENUM_VALUES_DESTRUCTION_CAUSE: [DestructionCause; 12] = [
     DestructionCause::NONE,
     DestructionCause::AMMO_DETONATION,
     DestructionCause::FUEL_FIRE,
     DestructionCause::CREW_LOST,
     DestructionCause::STRUCTURAL_FAILURE,
     DestructionCause::FLOODING,
+    DestructionCause::HYPERVELOCITY_IMPACT,
+    DestructionCause::DEW_THERMAL_KILL,
+    DestructionCause::HPM_ELECTRONICS_KILL,
+    DestructionCause::OPTICAL_SENSOR_BLINDED,
+    DestructionCause::RF_COMMS_DENIED,
+    DestructionCause::CYBER_BUS_TAKEOVER,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -591,9 +641,15 @@ impl DestructionCause {
     pub const CREW_LOST: Self = Self(3);
     pub const STRUCTURAL_FAILURE: Self = Self(4);
     pub const FLOODING: Self = Self(5);
+    pub const HYPERVELOCITY_IMPACT: Self = Self(6);
+    pub const DEW_THERMAL_KILL: Self = Self(7);
+    pub const HPM_ELECTRONICS_KILL: Self = Self(8);
+    pub const OPTICAL_SENSOR_BLINDED: Self = Self(9);
+    pub const RF_COMMS_DENIED: Self = Self(10);
+    pub const CYBER_BUS_TAKEOVER: Self = Self(11);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 11;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::AMMO_DETONATION,
@@ -601,6 +657,12 @@ impl DestructionCause {
         Self::CREW_LOST,
         Self::STRUCTURAL_FAILURE,
         Self::FLOODING,
+        Self::HYPERVELOCITY_IMPACT,
+        Self::DEW_THERMAL_KILL,
+        Self::HPM_ELECTRONICS_KILL,
+        Self::OPTICAL_SENSOR_BLINDED,
+        Self::RF_COMMS_DENIED,
+        Self::CYBER_BUS_TAKEOVER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -612,6 +674,12 @@ impl DestructionCause {
             Self::CREW_LOST => Some("CREW_LOST"),
             Self::STRUCTURAL_FAILURE => Some("STRUCTURAL_FAILURE"),
             Self::FLOODING => Some("FLOODING"),
+            Self::HYPERVELOCITY_IMPACT => Some("HYPERVELOCITY_IMPACT"),
+            Self::DEW_THERMAL_KILL => Some("DEW_THERMAL_KILL"),
+            Self::HPM_ELECTRONICS_KILL => Some("HPM_ELECTRONICS_KILL"),
+            Self::OPTICAL_SENSOR_BLINDED => Some("OPTICAL_SENSOR_BLINDED"),
+            Self::RF_COMMS_DENIED => Some("RF_COMMS_DENIED"),
+            Self::CYBER_BUS_TAKEOVER => Some("CYBER_BUS_TAKEOVER"),
             _ => None,
         }
     }
@@ -673,6 +741,282 @@ impl<'a> ::flatbuffers::Verifiable for DestructionCause {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for DestructionCause {}
 
+pub enum DMGSubsystemStateOffset {}
+
+/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+#[derive(Copy, Clone, PartialEq)]
+pub struct DMGSubsystemState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for DMGSubsystemState<'a> {
+    type Inner = DMGSubsystemState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> DMGSubsystemState<'a> {
+    pub const VT_SUBSYSTEM: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STATE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_HEALTH_BPS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CAUSE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_EVENT_CID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        DMGSubsystemState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args DMGSubsystemStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<DMGSubsystemState<'bldr>> {
+        let mut builder = DMGSubsystemStateBuilder::new(_fbb);
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        if let Some(x) = args.EVENT_CID { builder.add_EVENT_CID(x); }
+        builder.add_HEALTH_BPS(args.HEALTH_BPS);
+        builder.add_CAUSE(args.CAUSE);
+        builder.add_STATE(args.STATE);
+        builder.add_SUBSYSTEM(args.SUBSYSTEM);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> DMGSubsystemStateT {
+        let SUBSYSTEM = self.SUBSYSTEM();
+        let STATE = self.STATE();
+        let HEALTH_BPS = self.HEALTH_BPS();
+        let CAUSE = self.CAUSE();
+        let EVENT_CID = self.EVENT_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        DMGSubsystemStateT {
+            SUBSYSTEM,
+            STATE,
+            HEALTH_BPS,
+            CAUSE,
+            EVENT_CID,
+            LABEL,
+        }
+    }
+
+    /// Subsystem or component type.
+    #[inline]
+    pub fn SUBSYSTEM(&self) -> ModuleType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ModuleType>(DMGSubsystemState::VT_SUBSYSTEM, Some(ModuleType::ENGINE)).unwrap()}
+    }
+
+    /// Operational health state.
+    #[inline]
+    pub fn STATE(&self) -> ModuleState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ModuleState>(DMGSubsystemState::VT_STATE, Some(ModuleState::OPERATIONAL)).unwrap()}
+    }
+
+    /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+    #[inline]
+    pub fn HEALTH_BPS(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(DMGSubsystemState::VT_HEALTH_BPS, Some(10000)).unwrap()}
+    }
+
+    /// Primary cause of damage or degradation.
+    #[inline]
+    pub fn CAUSE(&self) -> DestructionCause {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<DestructionCause>(DMGSubsystemState::VT_CAUSE, Some(DestructionCause::NONE)).unwrap()}
+    }
+
+    /// Optional originating adjudication event CID ($ADJ).
+    #[inline]
+    pub fn EVENT_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMGSubsystemState::VT_EVENT_CID, None)}
+    }
+
+    /// Optional human-readable subsystem label or instance index.
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMGSubsystemState::VT_LABEL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for DMGSubsystemState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<ModuleType>("SUBSYSTEM", Self::VT_SUBSYSTEM, false)?
+            .visit_field::<ModuleState>("STATE", Self::VT_STATE, false)?
+            .visit_field::<u16>("HEALTH_BPS", Self::VT_HEALTH_BPS, false)?
+            .visit_field::<DestructionCause>("CAUSE", Self::VT_CAUSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVENT_CID", Self::VT_EVENT_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct DMGSubsystemStateArgs<'a> {
+    pub SUBSYSTEM: ModuleType,
+    pub STATE: ModuleState,
+    pub HEALTH_BPS: u16,
+    pub CAUSE: DestructionCause,
+    pub EVENT_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for DMGSubsystemStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        DMGSubsystemStateArgs {
+            SUBSYSTEM: ModuleType::ENGINE,
+            STATE: ModuleState::OPERATIONAL,
+            HEALTH_BPS: 10000,
+            CAUSE: DestructionCause::NONE,
+            EVENT_CID: None,
+            LABEL: None,
+        }
+    }
+}
+
+pub struct DMGSubsystemStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DMGSubsystemStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SUBSYSTEM(&mut self, SUBSYSTEM: ModuleType) {
+        self.fbb_.push_slot::<ModuleType>(DMGSubsystemState::VT_SUBSYSTEM, SUBSYSTEM, ModuleType::ENGINE);
+    }
+
+    #[inline]
+    pub fn add_STATE(&mut self, STATE: ModuleState) {
+        self.fbb_.push_slot::<ModuleState>(DMGSubsystemState::VT_STATE, STATE, ModuleState::OPERATIONAL);
+    }
+
+    #[inline]
+    pub fn add_HEALTH_BPS(&mut self, HEALTH_BPS: u16) {
+        self.fbb_.push_slot::<u16>(DMGSubsystemState::VT_HEALTH_BPS, HEALTH_BPS, 10000);
+    }
+
+    #[inline]
+    pub fn add_CAUSE(&mut self, CAUSE: DestructionCause) {
+        self.fbb_.push_slot::<DestructionCause>(DMGSubsystemState::VT_CAUSE, CAUSE, DestructionCause::NONE);
+    }
+
+    #[inline]
+    pub fn add_EVENT_CID(&mut self, EVENT_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMGSubsystemState::VT_EVENT_CID, EVENT_CID);
+    }
+
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMGSubsystemState::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DMGSubsystemStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        DMGSubsystemStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<DMGSubsystemState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for DMGSubsystemState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("DMGSubsystemState");
+        ds.field("SUBSYSTEM", &self.SUBSYSTEM());
+        ds.field("STATE", &self.STATE());
+        ds.field("HEALTH_BPS", &self.HEALTH_BPS());
+        ds.field("CAUSE", &self.CAUSE());
+        ds.field("EVENT_CID", &self.EVENT_CID());
+        ds.field("LABEL", &self.LABEL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct DMGSubsystemStateT {
+    pub SUBSYSTEM: ModuleType,
+    pub STATE: ModuleState,
+    pub HEALTH_BPS: u16,
+    pub CAUSE: DestructionCause,
+    pub EVENT_CID: Option<alloc::string::String>,
+    pub LABEL: Option<alloc::string::String>,
+}
+
+impl Default for DMGSubsystemStateT {
+    fn default() -> Self {
+        Self {
+            SUBSYSTEM: ModuleType::ENGINE,
+            STATE: ModuleState::OPERATIONAL,
+            HEALTH_BPS: 10000,
+            CAUSE: DestructionCause::NONE,
+            EVENT_CID: None,
+            LABEL: None,
+        }
+    }
+}
+
+impl DMGSubsystemStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<DMGSubsystemState<'b>> {
+        let SUBSYSTEM = self.SUBSYSTEM;
+        let STATE = self.STATE;
+        let HEALTH_BPS = self.HEALTH_BPS;
+        let CAUSE = self.CAUSE;
+        let EVENT_CID = self.EVENT_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        DMGSubsystemState::create(_fbb, &DMGSubsystemStateArgs{
+            SUBSYSTEM,
+            STATE,
+            HEALTH_BPS,
+            CAUSE,
+            EVENT_CID,
+            LABEL,
+        })
+    }
+}
+
 pub enum DMGOffset {}
 
 /// Damage Models
@@ -707,6 +1051,12 @@ impl<'a> DMG<'a> {
     pub const VT_CREW_ALIVE: ::flatbuffers::VOffsetT = 30;
     pub const VT_CREW_WOUNDED: ::flatbuffers::VOffsetT = 32;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 36;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 38;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 40;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 42;
+    pub const VT_ADJUDICATION_CID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_SUBSYSTEMS: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -719,6 +1069,12 @@ impl<'a> DMG<'a> {
         args: &'args DMGArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DMG<'bldr>> {
         let mut builder = DMGBuilder::new(_fbb);
+        if let Some(x) = args.SUBSYSTEMS { builder.add_SUBSYSTEMS(x); }
+        if let Some(x) = args.ADJUDICATION_CID { builder.add_ADJUDICATION_CID(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_ACCURACY_MULTIPLIER(args.ACCURACY_MULTIPLIER);
         builder.add_RELOAD_MULTIPLIER(args.RELOAD_MULTIPLIER);
@@ -757,6 +1113,24 @@ impl<'a> DMG<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ADJUDICATION_CID = self.ADJUDICATION_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SUBSYSTEMS = self.SUBSYSTEMS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         DMGT {
             OVERALL_HEALTH,
             MOBILITY,
@@ -774,6 +1148,12 @@ impl<'a> DMG<'a> {
             CREW_ALIVE,
             CREW_WOUNDED,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            ADJUDICATION_CID,
+            SUBSYSTEMS,
         }
     }
 
@@ -904,6 +1284,60 @@ impl<'a> DMG<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(DMG::VT_RESERVED, None)}
     }
+
+    /// Canonical damaged entity identifier.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMG::VT_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMG::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMG::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMG::VT_FACTION_ID, None)}
+    }
+
+    /// Optional originating $ADJ adjudication CID that produced this state.
+    #[inline]
+    pub fn ADJUDICATION_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DMG::VT_ADJUDICATION_CID, None)}
+    }
+
+    /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+    #[inline]
+    pub fn SUBSYSTEMS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGSubsystemState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGSubsystemState>>>>(DMG::VT_SUBSYSTEMS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DMG<'_> {
@@ -928,6 +1362,12 @@ impl ::flatbuffers::Verifiable for DMG<'_> {
             .visit_field::<u8>("CREW_ALIVE", Self::VT_CREW_ALIVE, false)?
             .visit_field::<u8>("CREW_WOUNDED", Self::VT_CREW_WOUNDED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ADJUDICATION_CID", Self::VT_ADJUDICATION_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DMGSubsystemState>>>>("SUBSYSTEMS", Self::VT_SUBSYSTEMS, false)?
             .finish();
         Ok(())
     }
@@ -950,6 +1390,12 @@ pub struct DMGArgs<'a> {
     pub CREW_ALIVE: u8,
     pub CREW_WOUNDED: u8,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ADJUDICATION_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUBSYSTEMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGSubsystemState<'a>>>>>,
 }
 
 impl<'a> Default for DMGArgs<'a> {
@@ -972,6 +1418,12 @@ impl<'a> Default for DMGArgs<'a> {
             CREW_ALIVE: 0,
             CREW_WOUNDED: 0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            ADJUDICATION_CID: None,
+            SUBSYSTEMS: None,
         }
     }
 }
@@ -1063,6 +1515,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DMGBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_ADJUDICATION_CID(&mut self, ADJUDICATION_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_ADJUDICATION_CID, ADJUDICATION_CID);
+    }
+
+    #[inline]
+    pub fn add_SUBSYSTEMS(&mut self, SUBSYSTEMS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<DMGSubsystemState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DMG::VT_SUBSYSTEMS, SUBSYSTEMS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DMGBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DMGBuilder {
@@ -1097,6 +1579,12 @@ impl ::core::fmt::Debug for DMG<'_> {
         ds.field("CREW_ALIVE", &self.CREW_ALIVE());
         ds.field("CREW_WOUNDED", &self.CREW_WOUNDED());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("ADJUDICATION_CID", &self.ADJUDICATION_CID());
+        ds.field("SUBSYSTEMS", &self.SUBSYSTEMS());
         ds.finish()
     }
 }
@@ -1120,6 +1608,12 @@ pub struct DMGT {
     pub CREW_ALIVE: u8,
     pub CREW_WOUNDED: u8,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub ADJUDICATION_CID: Option<alloc::string::String>,
+    pub SUBSYSTEMS: Option<alloc::vec::Vec<DMGSubsystemStateT>>,
 }
 
 impl Default for DMGT {
@@ -1141,6 +1635,12 @@ impl Default for DMGT {
             CREW_ALIVE: 0,
             CREW_WOUNDED: 0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            ADJUDICATION_CID: None,
+            SUBSYSTEMS: None,
         }
     }
 }
@@ -1168,6 +1668,24 @@ impl DMGT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ADJUDICATION_CID = self.ADJUDICATION_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SUBSYSTEMS = self.SUBSYSTEMS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         DMG::create(_fbb, &DMGArgs{
             OVERALL_HEALTH,
             MOBILITY,
@@ -1185,6 +1703,12 @@ impl DMGT {
             CREW_ALIVE,
             CREW_WOUNDED,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            ADJUDICATION_CID,
+            SUBSYSTEMS,
         })
     }
 }

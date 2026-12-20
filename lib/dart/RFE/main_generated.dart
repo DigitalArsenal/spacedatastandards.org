@@ -955,15 +955,18 @@ class RFE {
   ///  Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
   ///  signature payloads zeroed while preserving their vectors and offsets.
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 50);
-  ///  Ed25519 signature over canonical JSON with IDL field order and
+  ///  Signature over canonical JSON with IDL field order and
   ///  capitalization, no insignificant whitespace, and both signature fields
   ///  omitted.
   List<int>? get CANONICAL_JSON_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 52);
   List<int>? get canonicalJsonSignature => CANONICAL_JSON_SIGNATURE;
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
 
   @override
   String toString() {
-    return 'RFE{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, TYPE: ${TYPE}, ENTITY: ${ENTITY}, ELNOT: ${ELNOT}, natoName: ${natoName}, platformType: ${platformType}, COUNTRY: ${COUNTRY}, FUNCTION: ${FUNCTION}, BAND: ${BAND}, freqMin: ${freqMin}, freqMax: ${freqMax}, peakPower: ${peakPower}, avgPower: ${avgPower}, antennaGain: ${antennaGain}, numModes: ${numModes}, rfEmitterDetails: ${rfEmitterDetails}, threatLevel: ${threatLevel}, NOTES: ${NOTES}, PROVENANCE: ${PROVENANCE}, computedAt: ${computedAt}, producerId: ${producerId}, SIGNATURE: ${SIGNATURE}, canonicalJsonSignature: ${canonicalJsonSignature}}';
+    return 'RFE{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, TYPE: ${TYPE}, ENTITY: ${ENTITY}, ELNOT: ${ELNOT}, natoName: ${natoName}, platformType: ${platformType}, COUNTRY: ${COUNTRY}, FUNCTION: ${FUNCTION}, BAND: ${BAND}, freqMin: ${freqMin}, freqMax: ${freqMax}, peakPower: ${peakPower}, avgPower: ${avgPower}, antennaGain: ${antennaGain}, numModes: ${numModes}, rfEmitterDetails: ${rfEmitterDetails}, threatLevel: ${threatLevel}, NOTES: ${NOTES}, PROVENANCE: ${PROVENANCE}, computedAt: ${computedAt}, producerId: ${producerId}, SIGNATURE: ${SIGNATURE}, canonicalJsonSignature: ${canonicalJsonSignature}, signatureAlgorithm: ${signatureAlgorithm}}';
   }
 }
 
@@ -981,7 +984,7 @@ class RFEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(26);
   }
 
   int addIdOffset(int? offset) {
@@ -1084,6 +1087,10 @@ class RFEBuilder {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1116,6 +1123,7 @@ class RFEObjectBuilder extends fb.ObjectBuilder {
   final String? _PRODUCER_ID;
   final List<int>? _SIGNATURE;
   final List<int>? _CANONICAL_JSON_SIGNATURE;
+  final String? _SIGNATURE_ALGORITHM;
 
   RFEObjectBuilder({
     String? ID,
@@ -1157,6 +1165,8 @@ class RFEObjectBuilder extends fb.ObjectBuilder {
     List<int>? SIGNATURE,
     List<int>? CANONICAL_JSON_SIGNATURE,
     List<int>? canonicalJsonSignature,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
   })
       : _ID = ID,
         _ID_ENTITY = idEntity ?? ID_ENTITY,
@@ -1182,7 +1192,8 @@ class RFEObjectBuilder extends fb.ObjectBuilder {
         _COMPUTED_AT = computedAt ?? COMPUTED_AT,
         _PRODUCER_ID = producerId ?? PRODUCER_ID,
         _SIGNATURE = SIGNATURE,
-        _CANONICAL_JSON_SIGNATURE = canonicalJsonSignature ?? CANONICAL_JSON_SIGNATURE;
+        _CANONICAL_JSON_SIGNATURE = canonicalJsonSignature ?? CANONICAL_JSON_SIGNATURE,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1220,7 +1231,9 @@ class RFEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_SIGNATURE!);
     final int? CANONICAL_JSON_SIGNATUREOffset = _CANONICAL_JSON_SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_CANONICAL_JSON_SIGNATURE!);
-    fbBuilder.startTable(25);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(26);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ENTITYOffset);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -1246,6 +1259,7 @@ class RFEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(22, PRODUCER_IDOffset);
     fbBuilder.addOffset(23, SIGNATUREOffset);
     fbBuilder.addOffset(24, CANONICAL_JSON_SIGNATUREOffset);
+    fbBuilder.addOffset(25, SIGNATURE_ALGORITHMOffset);
     return fbBuilder.endTable();
   }
 

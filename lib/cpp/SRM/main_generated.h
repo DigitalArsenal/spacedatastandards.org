@@ -114,6 +114,55 @@ inline const char *EnumNamesrmMemberRole(srmMemberRole e) {
   return EnumNamessrmMemberRole()[index];
 }
 
+/// Operational purpose of a room or compartment. Append new values only.
+enum srmOperationKind : int8_t {
+  /// Purpose not specified (defaults to general social/scenario chat).
+  srmOperationKind_UNSPECIFIED = 0,
+  /// General social chat or 1:1 DM room.
+  srmOperationKind_SOCIAL_CHAT = 1,
+  /// Collaborative 4D scenario authoring room.
+  srmOperationKind_COLLAB_SCENARIO = 2,
+  /// Instructor-led training or LVC exercise room.
+  srmOperationKind_EXERCISE_TRAINING = 3,
+  /// PvP wargaming lobby or faction compartment room.
+  srmOperationKind_PVP_WARGAME = 4,
+  /// Live operational common operating picture (COP) and BFT tracking net.
+  srmOperationKind_LIVE_OPS_NET = 5,
+  srmOperationKind_MIN = srmOperationKind_UNSPECIFIED,
+  srmOperationKind_MAX = srmOperationKind_LIVE_OPS_NET
+};
+
+inline const srmOperationKind (&EnumValuessrmOperationKind())[6] {
+  static const srmOperationKind values[] = {
+    srmOperationKind_UNSPECIFIED,
+    srmOperationKind_SOCIAL_CHAT,
+    srmOperationKind_COLLAB_SCENARIO,
+    srmOperationKind_EXERCISE_TRAINING,
+    srmOperationKind_PVP_WARGAME,
+    srmOperationKind_LIVE_OPS_NET
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessrmOperationKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "SOCIAL_CHAT",
+    "COLLAB_SCENARIO",
+    "EXERCISE_TRAINING",
+    "PVP_WARGAME",
+    "LIVE_OPS_NET",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesrmOperationKind(srmOperationKind e) {
+  if (::flatbuffers::IsOutRange(e, srmOperationKind_UNSPECIFIED, srmOperationKind_LIVE_OPS_NET)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessrmOperationKind()[index];
+}
+
 /// One room member and their wrapped copy of the current epoch content key.
 struct SRMMember FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SRMMemberBuilder Builder;
@@ -431,7 +480,12 @@ struct SRM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PREV_KEY_CIPHERTEXT = 48,
     VT_MEMBERS = 50,
     VT_SIGNER_PUBKEY = 52,
-    VT_SIGNATURE = 54
+    VT_SIGNATURE = 54,
+    VT_OPERATION_KIND = 56,
+    VT_PARENT_ROOM_ID = 58,
+    VT_SESSION_CID = 60,
+    VT_EPHEMERAL_TRACKS_PERSIST = 62,
+    VT_MAX_KEY_EPOCH_MEMBERS = 64
   };
   /// Globally unique room identifier (opaque UUIDv4 for public/private rooms,
   /// or deterministic hash of sorted participants and nonce for DIRECT_MESSAGE).
@@ -542,6 +596,26 @@ struct SRM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
+  /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  srmOperationKind OPERATION_KIND() const {
+    return static_cast<srmOperationKind>(GetField<int8_t>(VT_OPERATION_KIND, 0));
+  }
+  /// Optional parent room identifier grouping faction/team compartments under one operation.
+  const ::flatbuffers::String *PARENT_ROOM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_ROOM_ID);
+  }
+  /// Optional CID of the governing $OPS session manifest.
+  const ::flatbuffers::String *SESSION_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SESSION_CID);
+  }
+  /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  bool EPHEMERAL_TRACKS_PERSIST() const {
+    return GetField<uint8_t>(VT_EPHEMERAL_TRACKS_PERSIST, 0) != 0;
+  }
+  /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  uint32_t MAX_KEY_EPOCH_MEMBERS() const {
+    return GetField<uint32_t>(VT_MAX_KEY_EPOCH_MEMBERS, 64);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -594,6 +668,13 @@ struct SRM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SIGNER_PUBKEY()) &&
            VerifyOffset(verifier, VT_SIGNATURE) &&
            verifier.VerifyVector(SIGNATURE()) &&
+           VerifyField<int8_t>(verifier, VT_OPERATION_KIND, 1) &&
+           VerifyOffset(verifier, VT_PARENT_ROOM_ID) &&
+           verifier.VerifyString(PARENT_ROOM_ID()) &&
+           VerifyOffset(verifier, VT_SESSION_CID) &&
+           verifier.VerifyString(SESSION_CID()) &&
+           VerifyField<uint8_t>(verifier, VT_EPHEMERAL_TRACKS_PERSIST, 1) &&
+           VerifyField<uint32_t>(verifier, VT_MAX_KEY_EPOCH_MEMBERS, 4) &&
            verifier.EndTable();
   }
 };
@@ -680,6 +761,21 @@ struct SRMBuilder {
   void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
     fbb_.AddOffset(SRM::VT_SIGNATURE, SIGNATURE);
   }
+  void add_OPERATION_KIND(srmOperationKind OPERATION_KIND) {
+    fbb_.AddElement<int8_t>(SRM::VT_OPERATION_KIND, static_cast<int8_t>(OPERATION_KIND), 0);
+  }
+  void add_PARENT_ROOM_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_ROOM_ID) {
+    fbb_.AddOffset(SRM::VT_PARENT_ROOM_ID, PARENT_ROOM_ID);
+  }
+  void add_SESSION_CID(::flatbuffers::Offset<::flatbuffers::String> SESSION_CID) {
+    fbb_.AddOffset(SRM::VT_SESSION_CID, SESSION_CID);
+  }
+  void add_EPHEMERAL_TRACKS_PERSIST(bool EPHEMERAL_TRACKS_PERSIST) {
+    fbb_.AddElement<uint8_t>(SRM::VT_EPHEMERAL_TRACKS_PERSIST, static_cast<uint8_t>(EPHEMERAL_TRACKS_PERSIST), 0);
+  }
+  void add_MAX_KEY_EPOCH_MEMBERS(uint32_t MAX_KEY_EPOCH_MEMBERS) {
+    fbb_.AddElement<uint32_t>(SRM::VT_MAX_KEY_EPOCH_MEMBERS, MAX_KEY_EPOCH_MEMBERS, 64);
+  }
   explicit SRMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -721,11 +817,19 @@ inline ::flatbuffers::Offset<SRM> CreateSRM(
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PREV_KEY_CIPHERTEXT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SRMMember>>> MEMBERS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SIGNER_PUBKEY = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
+    srmOperationKind OPERATION_KIND = srmOperationKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_ROOM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SESSION_CID = 0,
+    bool EPHEMERAL_TRACKS_PERSIST = false,
+    uint32_t MAX_KEY_EPOCH_MEMBERS = 64) {
   SRMBuilder builder_(_fbb);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_KEY_EPOCH(KEY_EPOCH);
+  builder_.add_MAX_KEY_EPOCH_MEMBERS(MAX_KEY_EPOCH_MEMBERS);
+  builder_.add_SESSION_CID(SESSION_CID);
+  builder_.add_PARENT_ROOM_ID(PARENT_ROOM_ID);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_SIGNER_PUBKEY(SIGNER_PUBKEY);
   builder_.add_MEMBERS(MEMBERS);
@@ -746,6 +850,8 @@ inline ::flatbuffers::Offset<SRM> CreateSRM(
   builder_.add_TITLE(TITLE);
   builder_.add_PREV_MANIFEST_CID(PREV_MANIFEST_CID);
   builder_.add_ROOM_ID(ROOM_ID);
+  builder_.add_EPHEMERAL_TRACKS_PERSIST(EPHEMERAL_TRACKS_PERSIST);
+  builder_.add_OPERATION_KIND(OPERATION_KIND);
   builder_.add_SHARE_HISTORY_ON_JOIN(SHARE_HISTORY_ON_JOIN);
   builder_.add_DELETED(DELETED);
   builder_.add_VISIBILITY(VISIBILITY);
@@ -779,7 +885,12 @@ inline ::flatbuffers::Offset<SRM> CreateSRMDirect(
     const std::vector<uint8_t> *PREV_KEY_CIPHERTEXT = nullptr,
     const std::vector<::flatbuffers::Offset<SRMMember>> *MEMBERS = nullptr,
     const char *SIGNER_PUBKEY = nullptr,
-    const std::vector<uint8_t> *SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *SIGNATURE = nullptr,
+    srmOperationKind OPERATION_KIND = srmOperationKind_UNSPECIFIED,
+    const char *PARENT_ROOM_ID = nullptr,
+    const char *SESSION_CID = nullptr,
+    bool EPHEMERAL_TRACKS_PERSIST = false,
+    uint32_t MAX_KEY_EPOCH_MEMBERS = 64) {
   auto ROOM_ID__ = ROOM_ID ? _fbb.CreateString(ROOM_ID) : 0;
   auto PREV_MANIFEST_CID__ = PREV_MANIFEST_CID ? _fbb.CreateString(PREV_MANIFEST_CID) : 0;
   auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
@@ -798,6 +909,8 @@ inline ::flatbuffers::Offset<SRM> CreateSRMDirect(
   auto MEMBERS__ = MEMBERS ? _fbb.CreateVector<::flatbuffers::Offset<SRMMember>>(*MEMBERS) : 0;
   auto SIGNER_PUBKEY__ = SIGNER_PUBKEY ? _fbb.CreateString(SIGNER_PUBKEY) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
+  auto PARENT_ROOM_ID__ = PARENT_ROOM_ID ? _fbb.CreateString(PARENT_ROOM_ID) : 0;
+  auto SESSION_CID__ = SESSION_CID ? _fbb.CreateString(SESSION_CID) : 0;
   return CreateSRM(
       _fbb,
       ROOM_ID__,
@@ -825,7 +938,12 @@ inline ::flatbuffers::Offset<SRM> CreateSRMDirect(
       PREV_KEY_CIPHERTEXT__,
       MEMBERS__,
       SIGNER_PUBKEY__,
-      SIGNATURE__);
+      SIGNATURE__,
+      OPERATION_KIND,
+      PARENT_ROOM_ID__,
+      SESSION_CID__,
+      EPHEMERAL_TRACKS_PERSIST,
+      MAX_KEY_EPOCH_MEMBERS);
 }
 
 inline const SRM *GetSRM(const void *buf) {

@@ -160,7 +160,7 @@ class WKS : Table() {
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
     /**
-     * Ed25519 signature by the owner `$EPM`
+     * Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
      */
     fun signature(j: Int) : UByte {
         val o = __offset(24)
@@ -176,6 +176,20 @@ class WKS : Table() {
         }
     val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
     fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWKS(_bb: ByteBuffer): WKS = getRootAsWKS(_bb, WKS())
@@ -184,10 +198,11 @@ class WKS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun WKSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$WKS")
-        fun createWKS(builder: FlatBufferBuilder, workspaceIdOffset: Int, nameOffset: Int, descriptionOffset: Int, ownerEpmCidOffset: Int, appIdOffset: Int, sceneOffset: Int, queriesOffset: Int, shareGrantsOffset: Int, createdAt: ULong, updatedAt: ULong, signatureOffset: Int) : Int {
-            builder.startTable(11)
+        fun createWKS(builder: FlatBufferBuilder, workspaceIdOffset: Int, nameOffset: Int, descriptionOffset: Int, ownerEpmCidOffset: Int, appIdOffset: Int, sceneOffset: Int, queriesOffset: Int, shareGrantsOffset: Int, createdAt: ULong, updatedAt: ULong, signatureOffset: Int, signatureAlgorithmOffset: Int) : Int {
+            builder.startTable(12)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addSIGNATURE(builder, signatureOffset)
             addSHAREGRANTS(builder, shareGrantsOffset)
             addQUERIES(builder, queriesOffset)
@@ -199,7 +214,7 @@ class WKS : Table() {
             addWORKSPACEID(builder, workspaceIdOffset)
             return endWKS(builder)
         }
-        fun startWKS(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startWKS(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addWORKSPACEID(builder: FlatBufferBuilder, workspaceId: Int) = builder.addOffset(0, workspaceId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addDESCRIPTION(builder: FlatBufferBuilder, description: Int) = builder.addOffset(2, description, 0)
@@ -236,6 +251,7 @@ class WKS : Table() {
             return builder.endVector()
         }
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(11, signatureAlgorithm, 0)
         fun endWKS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

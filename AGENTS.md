@@ -572,3 +572,29 @@ never converted between schemes. `NOTIONAL` defaults to true; unknown is NaN or 
 `IMPACTOR_VELOCITY_Y_KM_PER_S`, `IMPACTOR_VELOCITY_Z_KM_PER_S` (NaN: not stated, never zero), `IMPACTOR_OBJECT_CLASS` (`sbmObjectClass`,
 UNKNOWN: not stated), `ENFORCE_MASS_CONSERVATION` (`sbmMassConservation` UNSPECIFIED, OFF, ON) and `EXPLOSION_SCALE_FACTOR` (NaN: the
 model's own value).
+
+### Peer-to-Peer Operations, PvP Wargaming & Hardware-Backed Mobile Identity (package 1.360.0, `#3319`)
+
+Five new wide standards (`$ADJ` 346, `$DVA` 347, `$OPS` 348, `$ORD` 349, `$WRS` 350) plus strictly append-only extensions
+for unified P2P operations (Epic `#3318`, owner-approved 2026-12-20):
+- **`$OPS` (348):** Operational session and wargame governance binding a `$SCN` CID, root `$SRM` room, execution mode
+  (`FREE_COLLAB`, `EXERCISE`, `PVP_REFEREE`, `PVP_COMMIT_REVEAL`, `LIVE_OPS`), fog-of-war mode (`FULL_VISIBILITY`,
+  `COMPARTMENTED_GSD`, `OPTIMISTIC_COVERT_COMMIT`), clock authority, per-faction compartment rooms/belief topics, entity
+  control assignments, and ROE policy.
+- **`$ORD` (349):** Signed operational order, live CRDT scenario patch (`#2801`), exercise inject (`#2802`), and
+  commit-reveal turn order (`COMMIT_HASH_SHA256`, `REVEAL_NONCE`, `RNG_SEED_SHARE`) with `$ENC` E2EE.
+- **`$ADJ` (346):** Deterministic turn and engagement adjudication record linking input `$ORD` CIDs, combined RNG seed,
+  WASM module SHA-256, `$XRC` receipt, engagement events (`$DMG`/`$SBM`/`$CSA`/`$RFL` CIDs), per-faction encrypted `$GSD`
+  belief snapshots, and `STATE_HASH_SHA256` with referee/peer attestations.
+- **`$DVA` (347):** Hardware-enclave device attestation (Apple Secure Enclave / App Attest, Android StrongBox / Key
+  Attestation, TPM2) and delegated post-quantum (`ML-DSA-65`, `X25519+ML-KEM-768`) subkey certificate signed by the root
+  `$EPM` identity; hardware-attested devices unlock Trust Tier 5 while software keys cap at Tier <= 4, with instant
+  single-device revocation.
+- **`$WRS` (350):** Ephemeral pubsub-only WebRTC SDP/ICE signaling and SFrame-E2EE tactical PTT floor control.
+- **Append-only extensions:** `$COT` gains author/room/`$DVA` binding, OPSEC disclosure posture (`cotDisclosureMode`),
+  mock-location anti-spoofing flag, `$ENC` E2EE, and signature; `$PRS` gains synchronized clock fields (`CLOCK_SEQ`,
+  `WALL_ANCHOR_UTC_MS`, `SIM_EPOCH_TAI_MS`, `DRIFT_BOUND_MS`, `IS_CLOCK_AUTHORITY`, `RTT_PROBE_NONCE`); `$SRM` gains
+  `OPERATION_KIND`, `PARENT_ROOM_ID`, `SESSION_CID`, `EPHEMERAL_TRACKS_PERSIST`, `MAX_KEY_EPOCH_MEMBERS`; `$SCN`, `$WKS`,
+  `$RFE` gain `SIGNATURE_ALGORITHM` (`ml-dsa-65` parity; `$RPC.SIGNATURE_TYPE` updated); `$WPN`, `$DMG`, `$ARM`, `$MSL`,
+  `$EWR`, `$FCS` gain typed entity/epoch/frame/faction identifiers and orbital-warfare enums/subtables.
+E2E: `scripts/e2e/p2p-ops-records.mjs`.

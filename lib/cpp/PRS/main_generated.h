@@ -75,7 +75,13 @@ struct PRSPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CENTER_BODY_NAIF_ID = 14,
     VT_FOCUSED_REFERENCE_ID = 16,
     VT_VIEW_STATE = 18,
-    VT_LOADED_SCENARIO_CID = 20
+    VT_LOADED_SCENARIO_CID = 20,
+    VT_CLOCK_SEQ = 22,
+    VT_WALL_ANCHOR_UTC_MS = 24,
+    VT_SIM_EPOCH_TAI_MS = 26,
+    VT_DRIFT_BOUND_MS = 28,
+    VT_IS_CLOCK_AUTHORITY = 30,
+    VT_RTT_PROBE_NONCE = 32
   };
   /// Current collaborator activity state.
   prsActivity ACTIVITY() const {
@@ -113,6 +119,30 @@ struct PRSPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *LOADED_SCENARIO_CID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_LOADED_SCENARIO_CID);
   }
+  /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  uint64_t CLOCK_SEQ() const {
+    return GetField<uint64_t>(VT_CLOCK_SEQ, 0);
+  }
+  /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  int64_t WALL_ANCHOR_UTC_MS() const {
+    return GetField<int64_t>(VT_WALL_ANCHOR_UTC_MS, 0);
+  }
+  /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  int64_t SIM_EPOCH_TAI_MS() const {
+    return GetField<int64_t>(VT_SIM_EPOCH_TAI_MS, 0);
+  }
+  /// Target multi-station drift bound in milliseconds (default 150 ms).
+  uint32_t DRIFT_BOUND_MS() const {
+    return GetField<uint32_t>(VT_DRIFT_BOUND_MS, 150);
+  }
+  /// True when the sender is broadcasting as the session's active clock authority.
+  bool IS_CLOCK_AUTHORITY() const {
+    return GetField<uint8_t>(VT_IS_CLOCK_AUTHORITY, 0) != 0;
+  }
+  /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  uint64_t RTT_PROBE_NONCE() const {
+    return GetField<uint64_t>(VT_RTT_PROBE_NONCE, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -129,6 +159,12 @@ struct PRSPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(VIEW_STATE()) &&
            VerifyOffset(verifier, VT_LOADED_SCENARIO_CID) &&
            verifier.VerifyString(LOADED_SCENARIO_CID()) &&
+           VerifyField<uint64_t>(verifier, VT_CLOCK_SEQ, 8) &&
+           VerifyField<int64_t>(verifier, VT_WALL_ANCHOR_UTC_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_SIM_EPOCH_TAI_MS, 8) &&
+           VerifyField<uint32_t>(verifier, VT_DRIFT_BOUND_MS, 4) &&
+           VerifyField<uint8_t>(verifier, VT_IS_CLOCK_AUTHORITY, 1) &&
+           VerifyField<uint64_t>(verifier, VT_RTT_PROBE_NONCE, 8) &&
            verifier.EndTable();
   }
 };
@@ -164,6 +200,24 @@ struct PRSPayloadBuilder {
   void add_LOADED_SCENARIO_CID(::flatbuffers::Offset<::flatbuffers::String> LOADED_SCENARIO_CID) {
     fbb_.AddOffset(PRSPayload::VT_LOADED_SCENARIO_CID, LOADED_SCENARIO_CID);
   }
+  void add_CLOCK_SEQ(uint64_t CLOCK_SEQ) {
+    fbb_.AddElement<uint64_t>(PRSPayload::VT_CLOCK_SEQ, CLOCK_SEQ, 0);
+  }
+  void add_WALL_ANCHOR_UTC_MS(int64_t WALL_ANCHOR_UTC_MS) {
+    fbb_.AddElement<int64_t>(PRSPayload::VT_WALL_ANCHOR_UTC_MS, WALL_ANCHOR_UTC_MS, 0);
+  }
+  void add_SIM_EPOCH_TAI_MS(int64_t SIM_EPOCH_TAI_MS) {
+    fbb_.AddElement<int64_t>(PRSPayload::VT_SIM_EPOCH_TAI_MS, SIM_EPOCH_TAI_MS, 0);
+  }
+  void add_DRIFT_BOUND_MS(uint32_t DRIFT_BOUND_MS) {
+    fbb_.AddElement<uint32_t>(PRSPayload::VT_DRIFT_BOUND_MS, DRIFT_BOUND_MS, 150);
+  }
+  void add_IS_CLOCK_AUTHORITY(bool IS_CLOCK_AUTHORITY) {
+    fbb_.AddElement<uint8_t>(PRSPayload::VT_IS_CLOCK_AUTHORITY, static_cast<uint8_t>(IS_CLOCK_AUTHORITY), 0);
+  }
+  void add_RTT_PROBE_NONCE(uint64_t RTT_PROBE_NONCE) {
+    fbb_.AddElement<uint64_t>(PRSPayload::VT_RTT_PROBE_NONCE, RTT_PROBE_NONCE, 0);
+  }
   explicit PRSPayloadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -185,14 +239,26 @@ inline ::flatbuffers::Offset<PRSPayload> CreatePRSPayload(
     int32_t CENTER_BODY_NAIF_ID = 399,
     ::flatbuffers::Offset<::flatbuffers::String> FOCUSED_REFERENCE_ID = 0,
     ::flatbuffers::Offset<VST> VIEW_STATE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> LOADED_SCENARIO_CID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> LOADED_SCENARIO_CID = 0,
+    uint64_t CLOCK_SEQ = 0,
+    int64_t WALL_ANCHOR_UTC_MS = 0,
+    int64_t SIM_EPOCH_TAI_MS = 0,
+    uint32_t DRIFT_BOUND_MS = 150,
+    bool IS_CLOCK_AUTHORITY = false,
+    uint64_t RTT_PROBE_NONCE = 0) {
   PRSPayloadBuilder builder_(_fbb);
+  builder_.add_RTT_PROBE_NONCE(RTT_PROBE_NONCE);
+  builder_.add_SIM_EPOCH_TAI_MS(SIM_EPOCH_TAI_MS);
+  builder_.add_WALL_ANCHOR_UTC_MS(WALL_ANCHOR_UTC_MS);
+  builder_.add_CLOCK_SEQ(CLOCK_SEQ);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_DRIFT_BOUND_MS(DRIFT_BOUND_MS);
   builder_.add_LOADED_SCENARIO_CID(LOADED_SCENARIO_CID);
   builder_.add_VIEW_STATE(VIEW_STATE);
   builder_.add_FOCUSED_REFERENCE_ID(FOCUSED_REFERENCE_ID);
   builder_.add_CENTER_BODY_NAIF_ID(CENTER_BODY_NAIF_ID);
   builder_.add_EPOCH(EPOCH);
+  builder_.add_IS_CLOCK_AUTHORITY(IS_CLOCK_AUTHORITY);
   builder_.add_ANIMATING(ANIMATING);
   builder_.add_HAS_SIM_SPEED(HAS_SIM_SPEED);
   builder_.add_ACTIVITY(ACTIVITY);
@@ -209,7 +275,13 @@ inline ::flatbuffers::Offset<PRSPayload> CreatePRSPayloadDirect(
     int32_t CENTER_BODY_NAIF_ID = 399,
     const char *FOCUSED_REFERENCE_ID = nullptr,
     ::flatbuffers::Offset<VST> VIEW_STATE = 0,
-    const char *LOADED_SCENARIO_CID = nullptr) {
+    const char *LOADED_SCENARIO_CID = nullptr,
+    uint64_t CLOCK_SEQ = 0,
+    int64_t WALL_ANCHOR_UTC_MS = 0,
+    int64_t SIM_EPOCH_TAI_MS = 0,
+    uint32_t DRIFT_BOUND_MS = 150,
+    bool IS_CLOCK_AUTHORITY = false,
+    uint64_t RTT_PROBE_NONCE = 0) {
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
   auto LOADED_SCENARIO_CID__ = LOADED_SCENARIO_CID ? _fbb.CreateString(LOADED_SCENARIO_CID) : 0;
@@ -223,7 +295,13 @@ inline ::flatbuffers::Offset<PRSPayload> CreatePRSPayloadDirect(
       CENTER_BODY_NAIF_ID,
       FOCUSED_REFERENCE_ID__,
       VIEW_STATE,
-      LOADED_SCENARIO_CID__);
+      LOADED_SCENARIO_CID__,
+      CLOCK_SEQ,
+      WALL_ANCHOR_UTC_MS,
+      SIM_EPOCH_TAI_MS,
+      DRIFT_BOUND_MS,
+      IS_CLOCK_AUTHORITY,
+      RTT_PROBE_NONCE);
 }
 
 /// Ephemeral Room Presence & Presenter State ($PRS)

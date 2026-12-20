@@ -424,8 +424,97 @@ func (rcv *WPN) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Canonical host entity identifier owning this weapon/capability.
+func (rcv *WPN) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WPN) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Canonical host entity identifier owning this weapon/capability.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *WPN) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WPN) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+func (rcv *WPN) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WPN) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *WPN) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WPN) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+/// Human-readable weapon system name or designation.
+func (rcv *WPN) NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WPN) Name() []byte {
+	return rcv.NAME()
+}
+
+/// Human-readable weapon system name or designation.
+/// Orbital, directed-energy, and EW engagement envelope parameters.
+func (rcv *WPN) ENGAGEMENT_ENVELOPE(obj *WPNEngagementEnvelope) *WPNEngagementEnvelope {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(WPNEngagementEnvelope)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *WPN) EngagementEnvelope(obj *WPNEngagementEnvelope) *WPNEngagementEnvelope {
+	return rcv.ENGAGEMENT_ENVELOPE(obj)
+}
+
+/// Orbital, directed-energy, and EW engagement envelope parameters.
 func WPNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(23)
 }
 func WPNAddCALIBER(builder *flatbuffers.Builder, CALIBER float32) {
 	builder.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -534,6 +623,42 @@ func WPNStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func WPNStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return WPNStartRESERVEDVector(builder, numElems)
+}
+func WPNAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func WPNAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	WPNAddENTITY_ID(builder, ENTITY_ID)
+}
+func WPNAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func WPNAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	WPNAddEPOCH(builder, EPOCH)
+}
+func WPNAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func WPNAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	WPNAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func WPNAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func WPNAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	WPNAddFACTION_ID(builder, FACTION_ID)
+}
+func WPNAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(NAME), 0)
+}
+func WPNAddName(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
+	WPNAddNAME(builder, NAME)
+}
+func WPNAddENGAGEMENT_ENVELOPE(builder *flatbuffers.Builder, ENGAGEMENT_ENVELOPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(ENGAGEMENT_ENVELOPE), 0)
+}
+func WPNAddEngagementEnvelope(builder *flatbuffers.Builder, ENGAGEMENT_ENVELOPE flatbuffers.UOffsetT) {
+	WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
 }
 func WPNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

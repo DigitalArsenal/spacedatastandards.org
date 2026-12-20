@@ -49,6 +49,44 @@ public final class DMG extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * Canonical damaged entity identifier.
+   */
+  public String ENTITY_ID() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  /**
+   * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Optional originating $ADJ adjudication CID that produced this state.
+   */
+  public String ADJUDICATION_CID() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ADJUDICATION_CIDAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer ADJUDICATION_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+   */
+  public DMGSubsystemState SUBSYSTEMS(int j) { return SUBSYSTEMS(new DMGSubsystemState(), j); }
+  public DMGSubsystemState SUBSYSTEMS(DMGSubsystemState obj, int j) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SUBSYSTEMSLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
+  public DMGSubsystemState.Vector subsystemsVector() { return subsystemsVector(new DMGSubsystemState.Vector()); }
+  public DMGSubsystemState.Vector subsystemsVector(DMGSubsystemState.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH,
@@ -66,8 +104,20 @@ public final class DMG extends com.google.flatbuffers.Table {
       float ACCURACY_MULTIPLIER,
       int CREW_ALIVE,
       int CREW_WOUNDED,
-      int RESERVEDOffset) {
-    builder.startTable(16);
+      int RESERVEDOffset,
+      int ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset,
+      int ADJUDICATION_CIDOffset,
+      int SUBSYSTEMSOffset) {
+    builder.startTable(22);
+    DMG.addSubsystems(builder, SUBSYSTEMSOffset);
+    DMG.addAdjudicationCid(builder, ADJUDICATION_CIDOffset);
+    DMG.addFactionId(builder, FACTION_IDOffset);
+    DMG.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    DMG.addEpoch(builder, EPOCHOffset);
+    DMG.addEntityId(builder, ENTITY_IDOffset);
     DMG.addReserved(builder, RESERVEDOffset);
     DMG.addAccuracyMultiplier(builder, ACCURACY_MULTIPLIER);
     DMG.addReloadMultiplier(builder, RELOAD_MULTIPLIER);
@@ -87,7 +137,7 @@ public final class DMG extends com.google.flatbuffers.Table {
     return DMG.endDMG(builder);
   }
 
-  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addOverallHealth(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.addFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void addMobility(FlatBufferBuilder builder, float MOBILITY) { builder.addFloat(1, MOBILITY, 0.0f); }
   public static void addFirepower(FlatBufferBuilder builder, float FIREPOWER) { builder.addFloat(2, FIREPOWER, 0.0f); }
@@ -107,6 +157,14 @@ public final class DMG extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(16, ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(17, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(18, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(19, FACTION_IDOffset, 0); }
+  public static void addAdjudicationCid(FlatBufferBuilder builder, int ADJUDICATION_CIDOffset) { builder.addOffset(20, ADJUDICATION_CIDOffset, 0); }
+  public static void addSubsystems(FlatBufferBuilder builder, int SUBSYSTEMSOffset) { builder.addOffset(21, SUBSYSTEMSOffset, 0); }
+  public static int createSubsystemsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSubsystemsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endDMG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

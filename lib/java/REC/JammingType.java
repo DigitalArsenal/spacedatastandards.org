@@ -17,8 +17,13 @@ public final class JammingType {
   public static final byte CHAFF = 11;
   public static final byte FLARE = 12;
   public static final byte TOWED_DECOY = 13;
+  public static final byte UPLINK_DENIAL = 14;
+  public static final byte DOWNLINK_DENIAL = 15;
+  public static final byte GNSS_SPOOFING = 16;
+  public static final byte SATCOM_TRANSPONDER_CAPTURE = 17;
+  public static final byte LASER_DAZZLE = 18;
 
-  public static final String[] names = { "NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", };
+  public static final String[] names = { "NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE", };
 
   public static String name(int e) { return names[e]; }
 }

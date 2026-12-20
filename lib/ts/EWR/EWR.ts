@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { EWRActiveJamming, EWRActiveJammingT } from './EWRActiveJamming.js';
+import { EWRContact, EWRContactT } from './EWRContact.js';
 
 
 /**
@@ -109,8 +111,74 @@ LAST_UPDATE_MS():bigint {
   return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Canonical string entity identifier owning this EW suite.
+ */
+HOST_ENTITY_ID():string|null
+HOST_ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+HOST_ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch as an ISO-8601 UTC timestamp.
+ */
+EPOCH():string|null
+EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+ */
+FACTION_ID():string|null
+FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+ */
+TYPED_JAMMING(index: number, obj?:EWRActiveJamming):EWRActiveJamming|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? (obj || new EWRActiveJamming()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+typedJammingLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+ */
+TYPED_CONTACTS(index: number, obj?:EWRContact):EWRContact|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? (obj || new EWRContact()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+typedContactsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startEWR(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(17);
 }
 
 static addSystemId(builder:flatbuffers.Builder, SYSTEM_ID:number) {
@@ -193,6 +261,54 @@ static addLastUpdateMs(builder:flatbuffers.Builder, LAST_UPDATE_MS:bigint) {
   builder.addFieldInt64(10, LAST_UPDATE_MS, BigInt('0'));
 }
 
+static addHostEntityId(builder:flatbuffers.Builder, HOST_ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, HOST_ENTITY_IDOffset, 0);
+}
+
+static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, EPOCHOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, REFERENCE_FRAMEOffset, 0);
+}
+
+static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, FACTION_IDOffset, 0);
+}
+
+static addTypedJamming(builder:flatbuffers.Builder, TYPED_JAMMINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, TYPED_JAMMINGOffset, 0);
+}
+
+static createTypedJammingVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTypedJammingVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addTypedContacts(builder:flatbuffers.Builder, TYPED_CONTACTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, TYPED_CONTACTSOffset, 0);
+}
+
+static createTypedContactsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTypedContactsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endEWR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -206,7 +322,7 @@ static finishSizePrefixedEWRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$EWR', true);
 }
 
-static createEWR(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, ESM_ACTIVE:boolean, ECM_ACTIVE:boolean, RWR_ACTIVE:boolean, ESM_CONTACTSOffset:flatbuffers.Offset, ACTIVE_JAMMINGOffset:flatbuffers.Offset, COUNTERMEASURESOffset:flatbuffers.Offset, THREAT_WARNINGSOffset:flatbuffers.Offset, EMCON_LEVEL:number, LAST_UPDATE_MS:bigint):flatbuffers.Offset {
+static createEWR(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, ESM_ACTIVE:boolean, ECM_ACTIVE:boolean, RWR_ACTIVE:boolean, ESM_CONTACTSOffset:flatbuffers.Offset, ACTIVE_JAMMINGOffset:flatbuffers.Offset, COUNTERMEASURESOffset:flatbuffers.Offset, THREAT_WARNINGSOffset:flatbuffers.Offset, EMCON_LEVEL:number, LAST_UPDATE_MS:bigint, HOST_ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, TYPED_JAMMINGOffset:flatbuffers.Offset, TYPED_CONTACTSOffset:flatbuffers.Offset):flatbuffers.Offset {
   EWR.startEWR(builder);
   EWR.addSystemId(builder, SYSTEM_ID);
   EWR.addEntityId(builder, ENTITY_ID);
@@ -219,6 +335,12 @@ static createEWR(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number
   EWR.addThreatWarnings(builder, THREAT_WARNINGSOffset);
   EWR.addEmconLevel(builder, EMCON_LEVEL);
   EWR.addLastUpdateMs(builder, LAST_UPDATE_MS);
+  EWR.addHostEntityId(builder, HOST_ENTITY_IDOffset);
+  EWR.addEpoch(builder, EPOCHOffset);
+  EWR.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+  EWR.addFactionId(builder, FACTION_IDOffset);
+  EWR.addTypedJamming(builder, TYPED_JAMMINGOffset);
+  EWR.addTypedContacts(builder, TYPED_CONTACTSOffset);
   return EWR.endEWR(builder);
 }
 
@@ -234,7 +356,13 @@ unpack(): EWRT {
     this.COUNTERMEASURES(),
     this.bb!.createScalarList<string>(this.THREAT_WARNINGS.bind(this), this.threatWarningsLength()),
     this.EMCON_LEVEL(),
-    this.LAST_UPDATE_MS()
+    this.LAST_UPDATE_MS(),
+    this.HOST_ENTITY_ID(),
+    this.EPOCH(),
+    this.REFERENCE_FRAME(),
+    this.FACTION_ID(),
+    this.bb!.createObjList<EWRActiveJamming, EWRActiveJammingT>(this.TYPED_JAMMING.bind(this), this.typedJammingLength()),
+    this.bb!.createObjList<EWRContact, EWRContactT>(this.TYPED_CONTACTS.bind(this), this.typedContactsLength())
   );
 }
 
@@ -251,6 +379,12 @@ unpackTo(_o: EWRT): void {
   _o.THREAT_WARNINGS = this.bb!.createScalarList<string>(this.THREAT_WARNINGS.bind(this), this.threatWarningsLength());
   _o.EMCON_LEVEL = this.EMCON_LEVEL();
   _o.LAST_UPDATE_MS = this.LAST_UPDATE_MS();
+  _o.HOST_ENTITY_ID = this.HOST_ENTITY_ID();
+  _o.EPOCH = this.EPOCH();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.FACTION_ID = this.FACTION_ID();
+  _o.TYPED_JAMMING = this.bb!.createObjList<EWRActiveJamming, EWRActiveJammingT>(this.TYPED_JAMMING.bind(this), this.typedJammingLength());
+  _o.TYPED_CONTACTS = this.bb!.createObjList<EWRContact, EWRContactT>(this.TYPED_CONTACTS.bind(this), this.typedContactsLength());
 }
 }
 
@@ -266,7 +400,13 @@ constructor(
   public COUNTERMEASURES: string|Uint8Array|null = null,
   public THREAT_WARNINGS: (string)[] = [],
   public EMCON_LEVEL: number = 0,
-  public LAST_UPDATE_MS: bigint = BigInt('0')
+  public LAST_UPDATE_MS: bigint = BigInt('0'),
+  public HOST_ENTITY_ID: string|Uint8Array|null = null,
+  public EPOCH: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public FACTION_ID: string|Uint8Array|null = null,
+  public TYPED_JAMMING: (EWRActiveJammingT)[] = [],
+  public TYPED_CONTACTS: (EWRContactT)[] = []
 ){}
 
 
@@ -275,6 +415,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ACTIVE_JAMMING = EWR.createActiveJammingVector(builder, builder.createObjectOffsetList(this.ACTIVE_JAMMING));
   const COUNTERMEASURES = (this.COUNTERMEASURES !== null ? builder.createString(this.COUNTERMEASURES!) : 0);
   const THREAT_WARNINGS = EWR.createThreatWarningsVector(builder, builder.createObjectOffsetList(this.THREAT_WARNINGS));
+  const HOST_ENTITY_ID = (this.HOST_ENTITY_ID !== null ? builder.createString(this.HOST_ENTITY_ID!) : 0);
+  const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
+  const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
+  const TYPED_JAMMING = EWR.createTypedJammingVector(builder, builder.createObjectOffsetList(this.TYPED_JAMMING));
+  const TYPED_CONTACTS = EWR.createTypedContactsVector(builder, builder.createObjectOffsetList(this.TYPED_CONTACTS));
 
   return EWR.createEWR(builder,
     this.SYSTEM_ID,
@@ -287,7 +433,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     COUNTERMEASURES,
     THREAT_WARNINGS,
     this.EMCON_LEVEL,
-    this.LAST_UPDATE_MS
+    this.LAST_UPDATE_MS,
+    HOST_ENTITY_ID,
+    EPOCH,
+    REFERENCE_FRAME,
+    FACTION_ID,
+    TYPED_JAMMING,
+    TYPED_CONTACTS
   );
 }
 }

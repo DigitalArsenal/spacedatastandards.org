@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { DMGSubsystemState, DMGSubsystemStateT } from './DMGSubsystemState.js';
 
 
 /**
@@ -121,8 +122,71 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Canonical damaged entity identifier.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch as an ISO-8601 UTC timestamp.
+ */
+EPOCH():string|null
+EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+ */
+FACTION_ID():string|null
+FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional originating $ADJ adjudication CID that produced this state.
+ */
+ADJUDICATION_CID():string|null
+ADJUDICATION_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ADJUDICATION_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+ */
+SUBSYSTEMS(index: number, obj?:DMGSubsystemState):DMGSubsystemState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new DMGSubsystemState()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+subsystemsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startDMG(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(22);
 }
 
 static addOverallHealth(builder:flatbuffers.Builder, OVERALL_HEALTH:number) {
@@ -201,6 +265,42 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, ENTITY_IDOffset, 0);
+}
+
+static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, EPOCHOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, REFERENCE_FRAMEOffset, 0);
+}
+
+static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, FACTION_IDOffset, 0);
+}
+
+static addAdjudicationCid(builder:flatbuffers.Builder, ADJUDICATION_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, ADJUDICATION_CIDOffset, 0);
+}
+
+static addSubsystems(builder:flatbuffers.Builder, SUBSYSTEMSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, SUBSYSTEMSOffset, 0);
+}
+
+static createSubsystemsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSubsystemsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endDMG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -214,7 +314,7 @@ static finishSizePrefixedDMGBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$DMG', true);
 }
 
-static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, ADJUDICATION_CIDOffset:flatbuffers.Offset, SUBSYSTEMSOffset:flatbuffers.Offset):flatbuffers.Offset {
   DMG.startDMG(builder);
   DMG.addOverallHealth(builder, OVERALL_HEALTH);
   DMG.addMobility(builder, MOBILITY);
@@ -232,6 +332,12 @@ static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:nu
   DMG.addCrewAlive(builder, CREW_ALIVE);
   DMG.addCrewWounded(builder, CREW_WOUNDED);
   DMG.addReserved(builder, RESERVEDOffset);
+  DMG.addEntityId(builder, ENTITY_IDOffset);
+  DMG.addEpoch(builder, EPOCHOffset);
+  DMG.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+  DMG.addFactionId(builder, FACTION_IDOffset);
+  DMG.addAdjudicationCid(builder, ADJUDICATION_CIDOffset);
+  DMG.addSubsystems(builder, SUBSYSTEMSOffset);
   return DMG.endDMG(builder);
 }
 
@@ -252,7 +358,13 @@ unpack(): DMGT {
     this.ACCURACY_MULTIPLIER(),
     this.CREW_ALIVE(),
     this.CREW_WOUNDED(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    this.ENTITY_ID(),
+    this.EPOCH(),
+    this.REFERENCE_FRAME(),
+    this.FACTION_ID(),
+    this.ADJUDICATION_CID(),
+    this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength())
   );
 }
 
@@ -274,6 +386,12 @@ unpackTo(_o: DMGT): void {
   _o.CREW_ALIVE = this.CREW_ALIVE();
   _o.CREW_WOUNDED = this.CREW_WOUNDED();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.EPOCH = this.EPOCH();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.FACTION_ID = this.FACTION_ID();
+  _o.ADJUDICATION_CID = this.ADJUDICATION_CID();
+  _o.SUBSYSTEMS = this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength());
 }
 }
 
@@ -294,12 +412,24 @@ constructor(
   public ACCURACY_MULTIPLIER: number = 0.0,
   public CREW_ALIVE: number = 0,
   public CREW_WOUNDED: number = 0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public EPOCH: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public FACTION_ID: string|Uint8Array|null = null,
+  public ADJUDICATION_CID: string|Uint8Array|null = null,
+  public SUBSYSTEMS: (DMGSubsystemStateT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RESERVED = DMG.createReservedVector(builder, this.RESERVED);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
+  const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
+  const ADJUDICATION_CID = (this.ADJUDICATION_CID !== null ? builder.createString(this.ADJUDICATION_CID!) : 0);
+  const SUBSYSTEMS = DMG.createSubsystemsVector(builder, builder.createObjectOffsetList(this.SUBSYSTEMS));
 
   return DMG.createDMG(builder,
     this.OVERALL_HEALTH,
@@ -317,7 +447,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ACCURACY_MULTIPLIER,
     this.CREW_ALIVE,
     this.CREW_WOUNDED,
-    RESERVED
+    RESERVED,
+    ENTITY_ID,
+    EPOCH,
+    REFERENCE_FRAME,
+    FACTION_ID,
+    ADJUDICATION_CID,
+    SUBSYSTEMS
   );
 }
 }

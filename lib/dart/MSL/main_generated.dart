@@ -21,7 +21,11 @@ enum MissileType {
   ATGM_TOP(11),
   CRUISE(12),
   BALLISTIC(13),
-  TORPEDO(14);
+  TORPEDO(14),
+  DIRECT_ASCENT_ASAT(15),
+  EXO_KKV(16),
+  CO_ORBITAL_INTERCEPTOR(17),
+  HYPERSONIC_GLIDE(18);
 
   final int value;
   const MissileType(this.value);
@@ -43,6 +47,10 @@ enum MissileType {
       case 12: return MissileType.CRUISE;
       case 13: return MissileType.BALLISTIC;
       case 14: return MissileType.TORPEDO;
+      case 15: return MissileType.DIRECT_ASCENT_ASAT;
+      case 16: return MissileType.EXO_KKV;
+      case 17: return MissileType.CO_ORBITAL_INTERCEPTOR;
+      case 18: return MissileType.HYPERSONIC_GLIDE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -51,7 +59,7 @@ enum MissileType {
       value == null ? null : MissileType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 14;
+  static const int maxValue = 18;
   static const fb.Reader<MissileType> reader = _MissileTypeReader();
 }
 
@@ -336,10 +344,27 @@ class MSL {
   double get MAX_G => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 64, 0.0);
   double get maxG => MAX_G;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 66);
+  ///  Canonical interceptor / missile entity identifier.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get entityId => ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 70);
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 72);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
+  String? get factionId => FACTION_ID;
+  ///  Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  Optional originating $ORD order identifier that launched this interceptor.
+  String? get ORDER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get orderId => ORDER_ID;
 
   @override
   String toString() {
-    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}}';
+    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, orderId: ${orderId}}';
   }
 }
 
@@ -357,7 +382,7 @@ class MSLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(38);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -488,6 +513,30 @@ class MSLBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addOrderIdOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -527,6 +576,12 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
   final double? _TIME_OF_FLIGHT;
   final double? _MAX_G;
   final List<int>? _RESERVED;
+  final String? _ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
+  final String? _TARGET_ENTITY_ID;
+  final String? _ORDER_ID;
 
   MSLObjectBuilder({
     double? POSITION_X,
@@ -586,6 +641,17 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     double? MAX_G,
     double? maxG,
     List<int>? RESERVED,
+    String? ENTITY_ID,
+    String? entityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    String? ORDER_ID,
+    String? orderId,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -618,7 +684,13 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         _ARMED = ARMED,
         _TIME_OF_FLIGHT = timeOfFlight ?? TIME_OF_FLIGHT,
         _MAX_G = maxG ?? MAX_G,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _ORDER_ID = orderId ?? ORDER_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -631,7 +703,19 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_GUIDANCE_CMD!);
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(32);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    final int? ORDER_IDOffset = _ORDER_ID == null ? null
+        : fbBuilder.writeString(_ORDER_ID!);
+    fbBuilder.startTable(38);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -664,6 +748,12 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(29, _TIME_OF_FLIGHT);
     fbBuilder.addFloat32(30, _MAX_G);
     fbBuilder.addOffset(31, RESERVEDOffset);
+    fbBuilder.addOffset(32, ENTITY_IDOffset);
+    fbBuilder.addOffset(33, EPOCHOffset);
+    fbBuilder.addOffset(34, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(35, FACTION_IDOffset);
+    fbBuilder.addOffset(36, TARGET_ENTITY_IDOffset);
+    fbBuilder.addOffset(37, ORDER_IDOffset);
     return fbBuilder.endTable();
   }
 

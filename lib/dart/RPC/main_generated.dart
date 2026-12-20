@@ -256,10 +256,10 @@ class RPC {
   List<int>? get NONCE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 16);
   ///  Encrypted size-prefixed RPCBody.
   List<int>? get CIPHERTEXT => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 18);
-  ///  Ed25519 public key (32 bytes) that verifies both signatures.
+  ///  Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   List<int>? get SIGNER_PUBLIC_KEY => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 20);
   List<int>? get signerPublicKey => SIGNER_PUBLIC_KEY;
-  ///  Signature algorithm name. Version 1 defines "Ed25519".
+  ///  Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   String? get SIGNATURE_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
   String? get signatureType => SIGNATURE_TYPE;
   ///  Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte

@@ -7,114 +7,147 @@ import "strconv"
 type ModuleType int8
 
 const (
-	ModuleTypeENGINE           ModuleType = 0
-	ModuleTypeTRANSMISSION     ModuleType = 1
-	ModuleTypeFUEL_TANK        ModuleType = 2
-	ModuleTypeAMMO_RACK        ModuleType = 3
-	ModuleTypeAMMO_FIRST_STAGE ModuleType = 4
-	ModuleTypeGUN_BREECH       ModuleType = 5
-	ModuleTypeGUN_BARREL       ModuleType = 6
-	ModuleTypeTURRET_RING      ModuleType = 7
-	ModuleTypeTURRET_DRIVE     ModuleType = 8
-	ModuleTypeTRACKS           ModuleType = 9
-	ModuleTypeWHEELS           ModuleType = 10
-	ModuleTypeSUSPENSION       ModuleType = 11
-	ModuleTypeDRIVER_PORT      ModuleType = 12
-	ModuleTypeOPTICS_GUNNER    ModuleType = 13
-	ModuleTypeOPTICS_COMMANDER ModuleType = 14
-	ModuleTypeFCS              ModuleType = 15
-	ModuleTypeRADIO            ModuleType = 16
-	ModuleTypeHYDRAULICS       ModuleType = 17
-	ModuleTypeAUTOLOADER       ModuleType = 18
-	ModuleTypeERA_BLOCK        ModuleType = 19
-	ModuleTypeRADAR            ModuleType = 20
-	ModuleTypeWING_LEFT        ModuleType = 21
-	ModuleTypeWING_RIGHT       ModuleType = 22
-	ModuleTypeTAIL             ModuleType = 23
-	ModuleTypeAILERON_LEFT     ModuleType = 24
-	ModuleTypeAILERON_RIGHT    ModuleType = 25
-	ModuleTypeELEVATOR         ModuleType = 26
-	ModuleTypeRUDDER           ModuleType = 27
-	ModuleTypeLANDING_GEAR     ModuleType = 28
-	ModuleTypeMAIN_ROTOR       ModuleType = 29
-	ModuleTypeTAIL_ROTOR       ModuleType = 30
-	ModuleTypePROPELLER        ModuleType = 31
-	ModuleTypeBRIDGE           ModuleType = 32
-	ModuleTypeMAGAZINE         ModuleType = 33
+	ModuleTypeENGINE              ModuleType = 0
+	ModuleTypeTRANSMISSION        ModuleType = 1
+	ModuleTypeFUEL_TANK           ModuleType = 2
+	ModuleTypeAMMO_RACK           ModuleType = 3
+	ModuleTypeAMMO_FIRST_STAGE    ModuleType = 4
+	ModuleTypeGUN_BREECH          ModuleType = 5
+	ModuleTypeGUN_BARREL          ModuleType = 6
+	ModuleTypeTURRET_RING         ModuleType = 7
+	ModuleTypeTURRET_DRIVE        ModuleType = 8
+	ModuleTypeTRACKS              ModuleType = 9
+	ModuleTypeWHEELS              ModuleType = 10
+	ModuleTypeSUSPENSION          ModuleType = 11
+	ModuleTypeDRIVER_PORT         ModuleType = 12
+	ModuleTypeOPTICS_GUNNER       ModuleType = 13
+	ModuleTypeOPTICS_COMMANDER    ModuleType = 14
+	ModuleTypeFCS                 ModuleType = 15
+	ModuleTypeRADIO               ModuleType = 16
+	ModuleTypeHYDRAULICS          ModuleType = 17
+	ModuleTypeAUTOLOADER          ModuleType = 18
+	ModuleTypeERA_BLOCK           ModuleType = 19
+	ModuleTypeRADAR               ModuleType = 20
+	ModuleTypeWING_LEFT           ModuleType = 21
+	ModuleTypeWING_RIGHT          ModuleType = 22
+	ModuleTypeTAIL                ModuleType = 23
+	ModuleTypeAILERON_LEFT        ModuleType = 24
+	ModuleTypeAILERON_RIGHT       ModuleType = 25
+	ModuleTypeELEVATOR            ModuleType = 26
+	ModuleTypeRUDDER              ModuleType = 27
+	ModuleTypeLANDING_GEAR        ModuleType = 28
+	ModuleTypeMAIN_ROTOR          ModuleType = 29
+	ModuleTypeTAIL_ROTOR          ModuleType = 30
+	ModuleTypePROPELLER           ModuleType = 31
+	ModuleTypeBRIDGE              ModuleType = 32
+	ModuleTypeMAGAZINE            ModuleType = 33
+	ModuleTypeSPACECRAFT_BUS      ModuleType = 34
+	ModuleTypeSOLAR_ARRAY         ModuleType = 35
+	ModuleTypeBATTERY_EPS         ModuleType = 36
+	ModuleTypePROPULSION_THRUSTER ModuleType = 37
+	ModuleTypeADCS_REACTION_WHEEL ModuleType = 38
+	ModuleTypeSTAR_TRACKER        ModuleType = 39
+	ModuleTypePAYLOAD_EO_IR       ModuleType = 40
+	ModuleTypePAYLOAD_SAR         ModuleType = 41
+	ModuleTypePAYLOAD_RF          ModuleType = 42
+	ModuleTypeTTC_TRANSPONDER     ModuleType = 43
+	ModuleTypeTHERMAL_LOUVER      ModuleType = 44
 )
 
 var EnumNamesModuleType = map[ModuleType]string{
-	ModuleTypeENGINE:           "ENGINE",
-	ModuleTypeTRANSMISSION:     "TRANSMISSION",
-	ModuleTypeFUEL_TANK:        "FUEL_TANK",
-	ModuleTypeAMMO_RACK:        "AMMO_RACK",
-	ModuleTypeAMMO_FIRST_STAGE: "AMMO_FIRST_STAGE",
-	ModuleTypeGUN_BREECH:       "GUN_BREECH",
-	ModuleTypeGUN_BARREL:       "GUN_BARREL",
-	ModuleTypeTURRET_RING:      "TURRET_RING",
-	ModuleTypeTURRET_DRIVE:     "TURRET_DRIVE",
-	ModuleTypeTRACKS:           "TRACKS",
-	ModuleTypeWHEELS:           "WHEELS",
-	ModuleTypeSUSPENSION:       "SUSPENSION",
-	ModuleTypeDRIVER_PORT:      "DRIVER_PORT",
-	ModuleTypeOPTICS_GUNNER:    "OPTICS_GUNNER",
-	ModuleTypeOPTICS_COMMANDER: "OPTICS_COMMANDER",
-	ModuleTypeFCS:              "FCS",
-	ModuleTypeRADIO:            "RADIO",
-	ModuleTypeHYDRAULICS:       "HYDRAULICS",
-	ModuleTypeAUTOLOADER:       "AUTOLOADER",
-	ModuleTypeERA_BLOCK:        "ERA_BLOCK",
-	ModuleTypeRADAR:            "RADAR",
-	ModuleTypeWING_LEFT:        "WING_LEFT",
-	ModuleTypeWING_RIGHT:       "WING_RIGHT",
-	ModuleTypeTAIL:             "TAIL",
-	ModuleTypeAILERON_LEFT:     "AILERON_LEFT",
-	ModuleTypeAILERON_RIGHT:    "AILERON_RIGHT",
-	ModuleTypeELEVATOR:         "ELEVATOR",
-	ModuleTypeRUDDER:           "RUDDER",
-	ModuleTypeLANDING_GEAR:     "LANDING_GEAR",
-	ModuleTypeMAIN_ROTOR:       "MAIN_ROTOR",
-	ModuleTypeTAIL_ROTOR:       "TAIL_ROTOR",
-	ModuleTypePROPELLER:        "PROPELLER",
-	ModuleTypeBRIDGE:           "BRIDGE",
-	ModuleTypeMAGAZINE:         "MAGAZINE",
+	ModuleTypeENGINE:              "ENGINE",
+	ModuleTypeTRANSMISSION:        "TRANSMISSION",
+	ModuleTypeFUEL_TANK:           "FUEL_TANK",
+	ModuleTypeAMMO_RACK:           "AMMO_RACK",
+	ModuleTypeAMMO_FIRST_STAGE:    "AMMO_FIRST_STAGE",
+	ModuleTypeGUN_BREECH:          "GUN_BREECH",
+	ModuleTypeGUN_BARREL:          "GUN_BARREL",
+	ModuleTypeTURRET_RING:         "TURRET_RING",
+	ModuleTypeTURRET_DRIVE:        "TURRET_DRIVE",
+	ModuleTypeTRACKS:              "TRACKS",
+	ModuleTypeWHEELS:              "WHEELS",
+	ModuleTypeSUSPENSION:          "SUSPENSION",
+	ModuleTypeDRIVER_PORT:         "DRIVER_PORT",
+	ModuleTypeOPTICS_GUNNER:       "OPTICS_GUNNER",
+	ModuleTypeOPTICS_COMMANDER:    "OPTICS_COMMANDER",
+	ModuleTypeFCS:                 "FCS",
+	ModuleTypeRADIO:               "RADIO",
+	ModuleTypeHYDRAULICS:          "HYDRAULICS",
+	ModuleTypeAUTOLOADER:          "AUTOLOADER",
+	ModuleTypeERA_BLOCK:           "ERA_BLOCK",
+	ModuleTypeRADAR:               "RADAR",
+	ModuleTypeWING_LEFT:           "WING_LEFT",
+	ModuleTypeWING_RIGHT:          "WING_RIGHT",
+	ModuleTypeTAIL:                "TAIL",
+	ModuleTypeAILERON_LEFT:        "AILERON_LEFT",
+	ModuleTypeAILERON_RIGHT:       "AILERON_RIGHT",
+	ModuleTypeELEVATOR:            "ELEVATOR",
+	ModuleTypeRUDDER:              "RUDDER",
+	ModuleTypeLANDING_GEAR:        "LANDING_GEAR",
+	ModuleTypeMAIN_ROTOR:          "MAIN_ROTOR",
+	ModuleTypeTAIL_ROTOR:          "TAIL_ROTOR",
+	ModuleTypePROPELLER:           "PROPELLER",
+	ModuleTypeBRIDGE:              "BRIDGE",
+	ModuleTypeMAGAZINE:            "MAGAZINE",
+	ModuleTypeSPACECRAFT_BUS:      "SPACECRAFT_BUS",
+	ModuleTypeSOLAR_ARRAY:         "SOLAR_ARRAY",
+	ModuleTypeBATTERY_EPS:         "BATTERY_EPS",
+	ModuleTypePROPULSION_THRUSTER: "PROPULSION_THRUSTER",
+	ModuleTypeADCS_REACTION_WHEEL: "ADCS_REACTION_WHEEL",
+	ModuleTypeSTAR_TRACKER:        "STAR_TRACKER",
+	ModuleTypePAYLOAD_EO_IR:       "PAYLOAD_EO_IR",
+	ModuleTypePAYLOAD_SAR:         "PAYLOAD_SAR",
+	ModuleTypePAYLOAD_RF:          "PAYLOAD_RF",
+	ModuleTypeTTC_TRANSPONDER:     "TTC_TRANSPONDER",
+	ModuleTypeTHERMAL_LOUVER:      "THERMAL_LOUVER",
 }
 
 var EnumValuesModuleType = map[string]ModuleType{
-	"ENGINE":           ModuleTypeENGINE,
-	"TRANSMISSION":     ModuleTypeTRANSMISSION,
-	"FUEL_TANK":        ModuleTypeFUEL_TANK,
-	"AMMO_RACK":        ModuleTypeAMMO_RACK,
-	"AMMO_FIRST_STAGE": ModuleTypeAMMO_FIRST_STAGE,
-	"GUN_BREECH":       ModuleTypeGUN_BREECH,
-	"GUN_BARREL":       ModuleTypeGUN_BARREL,
-	"TURRET_RING":      ModuleTypeTURRET_RING,
-	"TURRET_DRIVE":     ModuleTypeTURRET_DRIVE,
-	"TRACKS":           ModuleTypeTRACKS,
-	"WHEELS":           ModuleTypeWHEELS,
-	"SUSPENSION":       ModuleTypeSUSPENSION,
-	"DRIVER_PORT":      ModuleTypeDRIVER_PORT,
-	"OPTICS_GUNNER":    ModuleTypeOPTICS_GUNNER,
-	"OPTICS_COMMANDER": ModuleTypeOPTICS_COMMANDER,
-	"FCS":              ModuleTypeFCS,
-	"RADIO":            ModuleTypeRADIO,
-	"HYDRAULICS":       ModuleTypeHYDRAULICS,
-	"AUTOLOADER":       ModuleTypeAUTOLOADER,
-	"ERA_BLOCK":        ModuleTypeERA_BLOCK,
-	"RADAR":            ModuleTypeRADAR,
-	"WING_LEFT":        ModuleTypeWING_LEFT,
-	"WING_RIGHT":       ModuleTypeWING_RIGHT,
-	"TAIL":             ModuleTypeTAIL,
-	"AILERON_LEFT":     ModuleTypeAILERON_LEFT,
-	"AILERON_RIGHT":    ModuleTypeAILERON_RIGHT,
-	"ELEVATOR":         ModuleTypeELEVATOR,
-	"RUDDER":           ModuleTypeRUDDER,
-	"LANDING_GEAR":     ModuleTypeLANDING_GEAR,
-	"MAIN_ROTOR":       ModuleTypeMAIN_ROTOR,
-	"TAIL_ROTOR":       ModuleTypeTAIL_ROTOR,
-	"PROPELLER":        ModuleTypePROPELLER,
-	"BRIDGE":           ModuleTypeBRIDGE,
-	"MAGAZINE":         ModuleTypeMAGAZINE,
+	"ENGINE":              ModuleTypeENGINE,
+	"TRANSMISSION":        ModuleTypeTRANSMISSION,
+	"FUEL_TANK":           ModuleTypeFUEL_TANK,
+	"AMMO_RACK":           ModuleTypeAMMO_RACK,
+	"AMMO_FIRST_STAGE":    ModuleTypeAMMO_FIRST_STAGE,
+	"GUN_BREECH":          ModuleTypeGUN_BREECH,
+	"GUN_BARREL":          ModuleTypeGUN_BARREL,
+	"TURRET_RING":         ModuleTypeTURRET_RING,
+	"TURRET_DRIVE":        ModuleTypeTURRET_DRIVE,
+	"TRACKS":              ModuleTypeTRACKS,
+	"WHEELS":              ModuleTypeWHEELS,
+	"SUSPENSION":          ModuleTypeSUSPENSION,
+	"DRIVER_PORT":         ModuleTypeDRIVER_PORT,
+	"OPTICS_GUNNER":       ModuleTypeOPTICS_GUNNER,
+	"OPTICS_COMMANDER":    ModuleTypeOPTICS_COMMANDER,
+	"FCS":                 ModuleTypeFCS,
+	"RADIO":               ModuleTypeRADIO,
+	"HYDRAULICS":          ModuleTypeHYDRAULICS,
+	"AUTOLOADER":          ModuleTypeAUTOLOADER,
+	"ERA_BLOCK":           ModuleTypeERA_BLOCK,
+	"RADAR":               ModuleTypeRADAR,
+	"WING_LEFT":           ModuleTypeWING_LEFT,
+	"WING_RIGHT":          ModuleTypeWING_RIGHT,
+	"TAIL":                ModuleTypeTAIL,
+	"AILERON_LEFT":        ModuleTypeAILERON_LEFT,
+	"AILERON_RIGHT":       ModuleTypeAILERON_RIGHT,
+	"ELEVATOR":            ModuleTypeELEVATOR,
+	"RUDDER":              ModuleTypeRUDDER,
+	"LANDING_GEAR":        ModuleTypeLANDING_GEAR,
+	"MAIN_ROTOR":          ModuleTypeMAIN_ROTOR,
+	"TAIL_ROTOR":          ModuleTypeTAIL_ROTOR,
+	"PROPELLER":           ModuleTypePROPELLER,
+	"BRIDGE":              ModuleTypeBRIDGE,
+	"MAGAZINE":            ModuleTypeMAGAZINE,
+	"SPACECRAFT_BUS":      ModuleTypeSPACECRAFT_BUS,
+	"SOLAR_ARRAY":         ModuleTypeSOLAR_ARRAY,
+	"BATTERY_EPS":         ModuleTypeBATTERY_EPS,
+	"PROPULSION_THRUSTER": ModuleTypePROPULSION_THRUSTER,
+	"ADCS_REACTION_WHEEL": ModuleTypeADCS_REACTION_WHEEL,
+	"STAR_TRACKER":        ModuleTypeSTAR_TRACKER,
+	"PAYLOAD_EO_IR":       ModuleTypePAYLOAD_EO_IR,
+	"PAYLOAD_SAR":         ModuleTypePAYLOAD_SAR,
+	"PAYLOAD_RF":          ModuleTypePAYLOAD_RF,
+	"TTC_TRANSPONDER":     ModuleTypeTTC_TRANSPONDER,
+	"THERMAL_LOUVER":      ModuleTypeTHERMAL_LOUVER,
 }
 
 func (v ModuleType) String() string {

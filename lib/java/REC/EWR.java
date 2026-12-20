@@ -50,6 +50,46 @@ public final class EWR extends com.google.flatbuffers.Table {
   public StringVector threatWarningsVector(StringVector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public int EMCON_LEVEL() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public long LAST_UPDATE_MS() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Canonical string entity identifier owning this EW suite.
+   */
+  public String HOST_ENTITY_ID() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer HOST_ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer HOST_ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+   */
+  public EWRActiveJamming TYPED_JAMMING(int j) { return TYPED_JAMMING(new EWRActiveJamming(), j); }
+  public EWRActiveJamming TYPED_JAMMING(EWRActiveJamming obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int TYPED_JAMMINGLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
+  public EWRActiveJamming.Vector typedJammingVector() { return typedJammingVector(new EWRActiveJamming.Vector()); }
+  public EWRActiveJamming.Vector typedJammingVector(EWRActiveJamming.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+   */
+  public EWRContact TYPED_CONTACTS(int j) { return TYPED_CONTACTS(new EWRContact(), j); }
+  public EWRContact TYPED_CONTACTS(EWRContact obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int TYPED_CONTACTSLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
+  public EWRContact.Vector typedContactsVector() { return typedContactsVector(new EWRContact.Vector()); }
+  public EWRContact.Vector typedContactsVector(EWRContact.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createEWR(FlatBufferBuilder builder,
       long SYSTEM_ID,
@@ -62,9 +102,21 @@ public final class EWR extends com.google.flatbuffers.Table {
       int COUNTERMEASURESOffset,
       int THREAT_WARNINGSOffset,
       int EMCON_LEVEL,
-      long LAST_UPDATE_MS) {
-    builder.startTable(11);
+      long LAST_UPDATE_MS,
+      int HOST_ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset,
+      int TYPED_JAMMINGOffset,
+      int TYPED_CONTACTSOffset) {
+    builder.startTable(17);
     EWR.addLastUpdateMs(builder, LAST_UPDATE_MS);
+    EWR.addTypedContacts(builder, TYPED_CONTACTSOffset);
+    EWR.addTypedJamming(builder, TYPED_JAMMINGOffset);
+    EWR.addFactionId(builder, FACTION_IDOffset);
+    EWR.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    EWR.addEpoch(builder, EPOCHOffset);
+    EWR.addHostEntityId(builder, HOST_ENTITY_IDOffset);
     EWR.addThreatWarnings(builder, THREAT_WARNINGSOffset);
     EWR.addCountermeasures(builder, COUNTERMEASURESOffset);
     EWR.addActiveJamming(builder, ACTIVE_JAMMINGOffset);
@@ -78,7 +130,7 @@ public final class EWR extends com.google.flatbuffers.Table {
     return EWR.endEWR(builder);
   }
 
-  public static void startEWR(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startEWR(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addSystemId(FlatBufferBuilder builder, long SYSTEM_ID) { builder.addInt(0, (int) SYSTEM_ID, (int) 0L); }
   public static void addEntityId(FlatBufferBuilder builder, long ENTITY_ID) { builder.addInt(1, (int) ENTITY_ID, (int) 0L); }
   public static void addEsmActive(FlatBufferBuilder builder, boolean ESM_ACTIVE) { builder.addBoolean(2, ESM_ACTIVE, false); }
@@ -96,6 +148,16 @@ public final class EWR extends com.google.flatbuffers.Table {
   public static void startThreatWarningsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addEmconLevel(FlatBufferBuilder builder, int EMCON_LEVEL) { builder.addByte(9, (byte) EMCON_LEVEL, (byte) 0); }
   public static void addLastUpdateMs(FlatBufferBuilder builder, long LAST_UPDATE_MS) { builder.addLong(10, LAST_UPDATE_MS, 0L); }
+  public static void addHostEntityId(FlatBufferBuilder builder, int HOST_ENTITY_IDOffset) { builder.addOffset(11, HOST_ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(12, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(13, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(14, FACTION_IDOffset, 0); }
+  public static void addTypedJamming(FlatBufferBuilder builder, int TYPED_JAMMINGOffset) { builder.addOffset(15, TYPED_JAMMINGOffset, 0); }
+  public static int createTypedJammingVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTypedJammingVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTypedContacts(FlatBufferBuilder builder, int TYPED_CONTACTSOffset) { builder.addOffset(16, TYPED_CONTACTSOffset, 0); }
+  public static int createTypedContactsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTypedContactsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endEWR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

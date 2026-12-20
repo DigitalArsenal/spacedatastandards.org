@@ -213,8 +213,140 @@ func (rcv *PRSPayload) LoadedScenarioCid() []byte {
 }
 
 /// IPFS CID of the scenario revision currently loaded by the collaborator.
+/// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+func (rcv *PRSPayload) CLOCK_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PRSPayload) ClockSeq() uint64 {
+	return rcv.CLOCK_SEQ()
+}
+
+/// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+func (rcv *PRSPayload) MutateCLOCK_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(22, n)
+}
+
+func (rcv *PRSPayload) MutateClockSeq(n uint64) bool {
+	return rcv.MutateCLOCK_SEQ(n)
+}
+
+/// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+func (rcv *PRSPayload) WALL_ANCHOR_UTC_MS() int64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetInt64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PRSPayload) WallAnchorUtcMs() int64 {
+	return rcv.WALL_ANCHOR_UTC_MS()
+}
+
+/// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+func (rcv *PRSPayload) MutateWALL_ANCHOR_UTC_MS(n int64) bool {
+	return rcv._tab.MutateInt64Slot(24, n)
+}
+
+func (rcv *PRSPayload) MutateWallAnchorUtcMs(n int64) bool {
+	return rcv.MutateWALL_ANCHOR_UTC_MS(n)
+}
+
+/// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+func (rcv *PRSPayload) SIM_EPOCH_TAI_MS() int64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetInt64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PRSPayload) SimEpochTaiMs() int64 {
+	return rcv.SIM_EPOCH_TAI_MS()
+}
+
+/// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+func (rcv *PRSPayload) MutateSIM_EPOCH_TAI_MS(n int64) bool {
+	return rcv._tab.MutateInt64Slot(26, n)
+}
+
+func (rcv *PRSPayload) MutateSimEpochTaiMs(n int64) bool {
+	return rcv.MutateSIM_EPOCH_TAI_MS(n)
+}
+
+/// Target multi-station drift bound in milliseconds (default 150 ms).
+func (rcv *PRSPayload) DRIFT_BOUND_MS() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 150
+}
+
+func (rcv *PRSPayload) DriftBoundMs() uint32 {
+	return rcv.DRIFT_BOUND_MS()
+}
+
+/// Target multi-station drift bound in milliseconds (default 150 ms).
+func (rcv *PRSPayload) MutateDRIFT_BOUND_MS(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(28, n)
+}
+
+func (rcv *PRSPayload) MutateDriftBoundMs(n uint32) bool {
+	return rcv.MutateDRIFT_BOUND_MS(n)
+}
+
+/// True when the sender is broadcasting as the session's active clock authority.
+func (rcv *PRSPayload) IS_CLOCK_AUTHORITY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PRSPayload) IsClockAuthority() bool {
+	return rcv.IS_CLOCK_AUTHORITY()
+}
+
+/// True when the sender is broadcasting as the session's active clock authority.
+func (rcv *PRSPayload) MutateIS_CLOCK_AUTHORITY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(30, n)
+}
+
+func (rcv *PRSPayload) MutateIsClockAuthority(n bool) bool {
+	return rcv.MutateIS_CLOCK_AUTHORITY(n)
+}
+
+/// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+func (rcv *PRSPayload) RTT_PROBE_NONCE() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PRSPayload) RttProbeNonce() uint64 {
+	return rcv.RTT_PROBE_NONCE()
+}
+
+/// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+func (rcv *PRSPayload) MutateRTT_PROBE_NONCE(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(32, n)
+}
+
+func (rcv *PRSPayload) MutateRttProbeNonce(n uint64) bool {
+	return rcv.MutateRTT_PROBE_NONCE(n)
+}
+
 func PRSPayloadStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(15)
 }
 func PRSPayloadAddACTIVITY(builder *flatbuffers.Builder, ACTIVITY prsActivity) {
 	builder.PrependInt8Slot(0, int8(ACTIVITY), 1)
@@ -269,6 +401,42 @@ func PRSPayloadAddLOADED_SCENARIO_CID(builder *flatbuffers.Builder, LOADED_SCENA
 }
 func PRSPayloadAddLoadedScenarioCid(builder *flatbuffers.Builder, LOADED_SCENARIO_CID flatbuffers.UOffsetT) {
 	PRSPayloadAddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CID)
+}
+func PRSPayloadAddCLOCK_SEQ(builder *flatbuffers.Builder, CLOCK_SEQ uint64) {
+	builder.PrependUint64Slot(9, CLOCK_SEQ, 0)
+}
+func PRSPayloadAddClockSeq(builder *flatbuffers.Builder, CLOCK_SEQ uint64) {
+	PRSPayloadAddCLOCK_SEQ(builder, CLOCK_SEQ)
+}
+func PRSPayloadAddWALL_ANCHOR_UTC_MS(builder *flatbuffers.Builder, WALL_ANCHOR_UTC_MS int64) {
+	builder.PrependInt64Slot(10, WALL_ANCHOR_UTC_MS, 0)
+}
+func PRSPayloadAddWallAnchorUtcMs(builder *flatbuffers.Builder, WALL_ANCHOR_UTC_MS int64) {
+	PRSPayloadAddWALL_ANCHOR_UTC_MS(builder, WALL_ANCHOR_UTC_MS)
+}
+func PRSPayloadAddSIM_EPOCH_TAI_MS(builder *flatbuffers.Builder, SIM_EPOCH_TAI_MS int64) {
+	builder.PrependInt64Slot(11, SIM_EPOCH_TAI_MS, 0)
+}
+func PRSPayloadAddSimEpochTaiMs(builder *flatbuffers.Builder, SIM_EPOCH_TAI_MS int64) {
+	PRSPayloadAddSIM_EPOCH_TAI_MS(builder, SIM_EPOCH_TAI_MS)
+}
+func PRSPayloadAddDRIFT_BOUND_MS(builder *flatbuffers.Builder, DRIFT_BOUND_MS uint32) {
+	builder.PrependUint32Slot(12, DRIFT_BOUND_MS, 150)
+}
+func PRSPayloadAddDriftBoundMs(builder *flatbuffers.Builder, DRIFT_BOUND_MS uint32) {
+	PRSPayloadAddDRIFT_BOUND_MS(builder, DRIFT_BOUND_MS)
+}
+func PRSPayloadAddIS_CLOCK_AUTHORITY(builder *flatbuffers.Builder, IS_CLOCK_AUTHORITY bool) {
+	builder.PrependBoolSlot(13, IS_CLOCK_AUTHORITY, false)
+}
+func PRSPayloadAddIsClockAuthority(builder *flatbuffers.Builder, IS_CLOCK_AUTHORITY bool) {
+	PRSPayloadAddIS_CLOCK_AUTHORITY(builder, IS_CLOCK_AUTHORITY)
+}
+func PRSPayloadAddRTT_PROBE_NONCE(builder *flatbuffers.Builder, RTT_PROBE_NONCE uint64) {
+	builder.PrependUint64Slot(14, RTT_PROBE_NONCE, 0)
+}
+func PRSPayloadAddRttProbeNonce(builder *flatbuffers.Builder, RTT_PROBE_NONCE uint64) {
+	PRSPayloadAddRTT_PROBE_NONCE(builder, RTT_PROBE_NONCE)
 }
 func PRSPayloadEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

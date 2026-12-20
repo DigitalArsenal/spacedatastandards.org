@@ -253,7 +253,7 @@ func (rcv *WKS) MutateUpdatedAt(n uint64) bool {
 	return rcv.MutateUPDATED_AT(n)
 }
 
-/// Ed25519 signature by the owner `$EPM`
+/// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
 func (rcv *WKS) SIGNATURE(j int) byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
 	if o != 0 {
@@ -291,7 +291,7 @@ func (rcv *WKS) SignatureBytes() []byte {
 	return rcv.SIGNATUREBytes()
 }
 
-/// Ed25519 signature by the owner `$EPM`
+/// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
 func (rcv *WKS) MutateSIGNATURE(j int, n byte) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
 	if o != 0 {
@@ -305,8 +305,22 @@ func (rcv *WKS) MutateSignature(j int, n byte) bool {
 	return rcv.MutateSIGNATURE(j, n)
 }
 
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+func (rcv *WKS) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WKS) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
 func WKSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(12)
 }
 func WKSAddWORKSPACE_ID(builder *flatbuffers.Builder, WORKSPACE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(WORKSPACE_ID), 0)
@@ -391,6 +405,12 @@ func WKSStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuf
 }
 func WKSStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return WKSStartSIGNATUREVector(builder, numElems)
+}
+func WKSAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func WKSAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	WKSAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
 }
 func WKSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

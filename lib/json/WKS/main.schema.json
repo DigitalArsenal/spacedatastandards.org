@@ -2525,7 +2525,11 @@
               },
         "SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
-                "description" : "Ed25519 signature by the owner `$EPM`"
+                "description" : "Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)"
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\"). Empty defaults to \"ed25519\"."
               }
       },
       "required" : ["WORKSPACE_ID"],

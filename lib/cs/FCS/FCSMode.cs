@@ -12,4 +12,7 @@ public enum FCSMode : sbyte
   CCIP = 5,
   CCRP = 6,
   MANUAL = 7,
+  ORBITAL_INTERCEPT = 8,
+  DEW_BEAM_TRACK = 9,
+  EW_EMITTER_SLAVE = 10,
 };

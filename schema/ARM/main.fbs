@@ -1,5 +1,5 @@
-// Hash: a31e1fbb0e55c39a916cdc1c56b67e10cfd7ce560340efc49b9895e4bcad085d
-// Version: 0.0.2
+// Hash: 1d00efbe32abb95b6b444f57d4b779b742d5307165aeb576f89bbc79708ea1b3
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum ArmorMaterial : byte {
   RHA = 0,            // Rolled Homogeneous Armor
@@ -17,6 +17,10 @@ enum ArmorMaterial : byte {
   TITANIUM = 12,      // Titanium alloy
   KEVLAR = 13,        // Kevlar/aramid
   GLASS = 14,         // Bullet-resistant glass
+  WHIPPLE_SHIELD = 15,      // Spacecraft micrometeoroid / orbital debris Whipple shield
+  MLI_THERMAL_BLANKET = 16, // Multi-layer insulation thermal blanket
+  CFRP_SPACECRAFT = 17,     // Carbon-fiber reinforced polymer spacecraft bus panel
+  RADIATION_SHIELDING = 18, // High-Z spacecraft radiation/EMP shielding
 }
 
 enum AmmoType : byte {
@@ -64,6 +68,14 @@ table ARM {
   NORMAL_Y:double;
   NORMAL_Z:double;
   RESERVED:[uint8];
+  /// Canonical protected entity identifier.
+  ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
 }
 
 root_type ARM;

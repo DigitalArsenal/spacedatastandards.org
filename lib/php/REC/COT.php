@@ -115,7 +115,7 @@ class COT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// Point location
+    /// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
     public function getPOINT()
     {
         $obj = new COTPoint();
@@ -123,12 +123,161 @@ class COT extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
-    /// Detailed event information
+    /// Detailed event information (empty in E2EE rooms)
     public function getDETAIL()
     {
         $obj = new COTDetail();
         $o = $this->__offset(26);
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Optional room or operational net identifier ($SRM.ROOM_ID).
+    public function getROOM_ID()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Author signing public key hex (matches $EPM / $DVA).
+    public function getAUTHOR_PUBKEY()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CID of the author's $EPM profile snapshot.
+    public function getAUTHOR_EPM_CID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+    public function getDEVICE_ATTESTATION_CID()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Room content-key epoch used for encryption (0 for plaintext).
+    /**
+     * @return ulong
+     */
+    public function getKEY_EPOCH()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// OPSEC location disclosure posture enforced by the emitting client.
+    /**
+     * @return sbyte
+     */
+    public function getDISCLOSURE_MODE()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \cotDisclosureMode::UNSPECIFIED;
+    }
+
+    /// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+    /**
+     * @return byte
+     */
+    public function getH3_RESOLUTION()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+    /**
+     * @return bool
+     */
+    public function getLOCATION_IS_SIMULATED()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+    /**
+     * @return uint
+     */
+    public function getEPHEMERAL_TTL_MS()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 30000;
+    }
+
+    /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+    public function getENCRYPTION_HEADER()
+    {
+        $obj = new ENC();
+        $o = $this->__offset(46);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getCIPHERTEXT($j)
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCIPHERTEXTLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getCIPHERTEXTBytes()
+    {
+        return $this->__vector_as_bytes(48);
+    }
+
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getSIGNATURE($j)
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSIGNATURELength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getSIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(52);
     }
 
     /**
@@ -137,16 +286,16 @@ class COT extends Table
      */
     public static function startCOT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return COT
      */
-    public static function createCOT(FlatBufferBuilder $builder, $VERSION, $UID, $TYPE, $HOW, $TIME, $START, $STALE, $ACCESS, $QOS, $OPEX, $POINT, $DETAIL)
+    public static function createCOT(FlatBufferBuilder $builder, $VERSION, $UID, $TYPE, $HOW, $TIME, $START, $STALE, $ACCESS, $QOS, $OPEX, $POINT, $DETAIL, $ROOM_ID, $AUTHOR_PUBKEY, $AUTHOR_EPM_CID, $DEVICE_ATTESTATION_CID, $KEY_EPOCH, $DISCLOSURE_MODE, $H3_RESOLUTION, $LOCATION_IS_SIMULATED, $EPHEMERAL_TTL_MS, $ENCRYPTION_HEADER, $CIPHERTEXT, $SIGNATURE_ALGORITHM, $SIGNATURE)
     {
-        $builder->startObject(12);
+        $builder->startObject(25);
         self::addVERSION($builder, $VERSION);
         self::addUID($builder, $UID);
         self::addTYPE($builder, $TYPE);
@@ -159,6 +308,19 @@ class COT extends Table
         self::addOPEX($builder, $OPEX);
         self::addPOINT($builder, $POINT);
         self::addDETAIL($builder, $DETAIL);
+        self::addROOM_ID($builder, $ROOM_ID);
+        self::addAUTHOR_PUBKEY($builder, $AUTHOR_PUBKEY);
+        self::addAUTHOR_EPM_CID($builder, $AUTHOR_EPM_CID);
+        self::addDEVICE_ATTESTATION_CID($builder, $DEVICE_ATTESTATION_CID);
+        self::addKEY_EPOCH($builder, $KEY_EPOCH);
+        self::addDISCLOSURE_MODE($builder, $DISCLOSURE_MODE);
+        self::addH3_RESOLUTION($builder, $H3_RESOLUTION);
+        self::addLOCATION_IS_SIMULATED($builder, $LOCATION_IS_SIMULATED);
+        self::addEPHEMERAL_TTL_MS($builder, $EPHEMERAL_TTL_MS);
+        self::addENCRYPTION_HEADER($builder, $ENCRYPTION_HEADER);
+        self::addCIPHERTEXT($builder, $CIPHERTEXT);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addSIGNATURE($builder, $SIGNATURE);
         $o = $builder->endObject();
         return $o;
     }
@@ -281,6 +443,184 @@ class COT extends Table
     public static function addDETAIL(FlatBufferBuilder $builder, $DETAIL)
     {
         $builder->addOffsetX(11, $DETAIL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROOM_ID(FlatBufferBuilder $builder, $ROOM_ID)
+    {
+        $builder->addOffsetX(12, $ROOM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addAUTHOR_PUBKEY(FlatBufferBuilder $builder, $AUTHOR_PUBKEY)
+    {
+        $builder->addOffsetX(13, $AUTHOR_PUBKEY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addAUTHOR_EPM_CID(FlatBufferBuilder $builder, $AUTHOR_EPM_CID)
+    {
+        $builder->addOffsetX(14, $AUTHOR_EPM_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDEVICE_ATTESTATION_CID(FlatBufferBuilder $builder, $DEVICE_ATTESTATION_CID)
+    {
+        $builder->addOffsetX(15, $DEVICE_ATTESTATION_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addKEY_EPOCH(FlatBufferBuilder $builder, $KEY_EPOCH)
+    {
+        $builder->addUlongX(16, $KEY_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDISCLOSURE_MODE(FlatBufferBuilder $builder, $DISCLOSURE_MODE)
+    {
+        $builder->addSbyteX(17, $DISCLOSURE_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addH3_RESOLUTION(FlatBufferBuilder $builder, $H3_RESOLUTION)
+    {
+        $builder->addByteX(18, $H3_RESOLUTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addLOCATION_IS_SIMULATED(FlatBufferBuilder $builder, $LOCATION_IS_SIMULATED)
+    {
+        $builder->addBoolX(19, $LOCATION_IS_SIMULATED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addEPHEMERAL_TTL_MS(FlatBufferBuilder $builder, $EPHEMERAL_TTL_MS)
+    {
+        $builder->addUintX(20, $EPHEMERAL_TTL_MS, 30000);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addENCRYPTION_HEADER(FlatBufferBuilder $builder, $ENCRYPTION_HEADER)
+    {
+        $builder->addOffsetX(21, $ENCRYPTION_HEADER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCIPHERTEXT(FlatBufferBuilder $builder, $CIPHERTEXT)
+    {
+        $builder->addOffsetX(22, $CIPHERTEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCIPHERTEXTVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCIPHERTEXTVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(23, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSIGNATURE(FlatBufferBuilder $builder, $SIGNATURE)
+    {
+        $builder->addOffsetX(24, $SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

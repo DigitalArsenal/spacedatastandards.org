@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "adjPhenomenology" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CO_ORBITAL_KINETIC", "DIRECT_ASCENT_INTERCEPT", "DIRECTED_ENERGY_DAZZLE", "DIRECTED_ENERGY_KILL", "RF_JAMMING", "GNSS_DENIAL_SPOOF", "CYBER_TTC_DISRUPTION", "DEBRIS_IMPACT", "MULTI_DOMAIN_ENGAGEMENT"]
+    },
+    "adjOutcome" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "BLOCKED", "MISS_OR_NO_EFFECT", "DEGRADED", "MISSION_KILL", "CATASTROPHIC_KILL"]
+    },
+    "ADJEngagement" : {
+      "type" : "object",
+      "description" : "One resolved engagement or disruption event inside an adjudication window.",
+      "properties" : {
+        "EVENT_ID" : {
+                "type" : "string",
+                "description" : "Stable event identifier within the session."
+              },
+        "TRIGGER_ORDER_ID" : {
+                "type" : "string",
+                "description" : "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events)."
+              },
+        "ATTACKER_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Acting / attacking entity identifier."
+              },
+        "TARGET_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Target entity identifier."
+              },
+        "ATTACKER_FACTION_ID" : {
+                "type" : "string",
+                "description" : "Acting faction identifier."
+              },
+        "TARGET_FACTION_ID" : {
+                "type" : "string",
+                "description" : "Target faction identifier."
+              },
+        "PHENOMENOLOGY" : {
+                "$ref" : "#/definitions/adjPhenomenology",
+                "description" : "Phenomenology category."
+              },
+        "OUTCOME" : {
+                "$ref" : "#/definitions/adjOutcome",
+                "description" : "Resolved outcome."
+              },
+        "EVENT_EPOCH_TAI_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI)."
+              },
+        "MISS_DISTANCE_M" : {
+                "type" : "number",
+                "description" : "Closest-approach miss distance in meters (-1 when not applicable)."
+              },
+        "PK_BPS" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA)."
+              },
+        "RNG_ROLL_BPS" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA)."
+              },
+        "JS_RATIO_DB" : {
+                "type" : "number",
+                "description" : "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true."
+              },
+        "HAS_JS_DB" : {
+                "type" : "boolean",
+                "description" : "True when JS_RATIO_DB is populated."
+              },
+        "DEW_IRRADIANCE_WM2" : {
+                "type" : "number",
+                "description" : "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true."
+              },
+        "HAS_DEW_METRIC" : {
+                "type" : "boolean",
+                "description" : "True when DEW_IRRADIANCE_WM2 is populated."
+              },
+        "DAMAGE_RECORD_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID."
+              },
+        "BREAKUP_SBM_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the generated $SBM satellite breakup debris cloud record."
+              },
+        "CONSEQUENCE_CSA_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the generated $CSA third-party consequence assessment record."
+              },
+        "RF_LINK_RFL_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the $RFL RF link / interference budget record."
+              },
+        "SUMMARY" : {
+                "type" : "string",
+                "description" : "Short structured summary note for AAR timeline display."
+              }
+      },
+      "required" : ["EVENT_ID", "TARGET_ENTITY_ID"],
+      "additionalProperties" : false
+    },
+    "ADJFactionBelief" : {
+      "type" : "object",
+      "description" : "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+      "properties" : {
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "COMPARTMENT_ROOM_ID" : {
+                "type" : "string",
+                "description" : "Compartment $SRM room identifier under whose key the belief record is encrypted."
+              },
+        "BELIEF_REC_CID" : {
+                "type" : "string",
+                "description" : "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot."
+              },
+        "PLAINTEXT_BELIEF_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit)."
+              }
+      },
+      "required" : ["FACTION_ID", "COMPARTMENT_ROOM_ID", "BELIEF_REC_CID"],
+      "additionalProperties" : false
+    },
+    "ADJAttestation" : {
+      "type" : "object",
+      "description" : "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+      "properties" : {
+        "SIGNER_PUBKEY" : {
+                "type" : "string",
+                "description" : "Signer public key hex."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\")."
+              },
+        "TEE_QUOTE_CID" : {
+                "type" : "string",
+                "description" : "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b)."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Signature over (\"SDN-ADJ-STATE\\0\" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256)."
+              }
+      },
+      "required" : ["SIGNER_PUBKEY", "SIGNATURE"],
+      "additionalProperties" : false
+    },
+    "ADJ" : {
+      "type" : "object",
+      "description" : "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+      "properties" : {
+        "ADJUDICATION_ID" : {
+                "type" : "string",
+                "description" : "Globally unique adjudication identifier."
+              },
+        "SESSION_ID" : {
+                "type" : "string",
+                "description" : "Operational session identifier ($OPS.SESSION_ID)."
+              },
+        "PREV_ADJUDICATION_CID" : {
+                "type" : "string",
+                "description" : "CID of the preceding $ADJ record in this session (empty for turn 1)."
+              },
+        "TURN_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonic turn sequence number (starts at 1)."
+              },
+        "EPOCH_START_TAI_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Turn start simulation epoch in milliseconds since Unix epoch (TAI)."
+              },
+        "EPOCH_END_TAI_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Turn end simulation epoch in milliseconds since Unix epoch (TAI)."
+              },
+        "ADJUDICATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC)."
+              },
+        "ENGINE_MODULE_ID" : {
+                "type" : "string",
+                "description" : "Authoritative adjudication WASM module identifier."
+              },
+        "ENGINE_WASM_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 hex digest of the deterministic WASM module binary that produced this record."
+              },
+        "EXECUTION_RECEIPT_CID" : {
+                "type" : "string",
+                "description" : "CID of the accompanying $XRC execution receipt."
+              },
+        "TRUTH_STATE_CID" : {
+                "type" : "string",
+                "description" : "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match)."
+              },
+        "NOTIONAL" : {
+                "type" : "boolean",
+                "description" : "True when this record is from a notional wargame or exercise."
+              },
+        "COMBINED_RNG_SEED" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES."
+              },
+        "STATE_HASH_SHA256" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash)."
+              },
+        "INPUT_ORDER_CIDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort)."
+              },
+        "ENGAGEMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADJEngagement"},
+                "description" : "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS]."
+              },
+        "FACTION_BELIEFS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADJFactionBelief"},
+                "description" : "Per-faction compartmentalized belief projections emitted for this turn."
+              },
+        "ATTESTATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADJAttestation"},
+                "description" : "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256."
+              }
+      },
+      "required" : ["ADJUDICATION_ID", "SESSION_ID", "ENGINE_MODULE_ID", "ENGINE_WASM_SHA256", "STATE_HASH_SHA256"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/ADJ"
+}

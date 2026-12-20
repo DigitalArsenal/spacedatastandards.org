@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ENC, ENCT } from './ENC.js';
 import { SRMMember, SRMMemberT } from './SRMMember.js';
+import { srmOperationKind } from './srmOperationKind.js';
 import { srmVisibility } from './srmVisibility.js';
 
 
@@ -328,8 +329,52 @@ signatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+ */
+OPERATION_KIND():srmOperationKind {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : srmOperationKind.UNSPECIFIED;
+}
+
+/**
+ * Optional parent room identifier grouping faction/team compartments under one operation.
+ */
+PARENT_ROOM_ID():string|null
+PARENT_ROOM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_ROOM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CID of the governing $OPS session manifest.
+ */
+SESSION_CID():string|null
+SESSION_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SESSION_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+ */
+EPHEMERAL_TRACKS_PERSIST():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+ */
+MAX_KEY_EPOCH_MEMBERS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 64;
+}
+
 static startSRM(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(31);
 }
 
 static addRoomId(builder:flatbuffers.Builder, ROOM_IDOffset:flatbuffers.Offset) {
@@ -520,6 +565,26 @@ static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addOperationKind(builder:flatbuffers.Builder, OPERATION_KIND:srmOperationKind) {
+  builder.addFieldInt8(26, OPERATION_KIND, srmOperationKind.UNSPECIFIED);
+}
+
+static addParentRoomId(builder:flatbuffers.Builder, PARENT_ROOM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, PARENT_ROOM_IDOffset, 0);
+}
+
+static addSessionCid(builder:flatbuffers.Builder, SESSION_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, SESSION_CIDOffset, 0);
+}
+
+static addEphemeralTracksPersist(builder:flatbuffers.Builder, EPHEMERAL_TRACKS_PERSIST:boolean) {
+  builder.addFieldInt8(29, +EPHEMERAL_TRACKS_PERSIST, +false);
+}
+
+static addMaxKeyEpochMembers(builder:flatbuffers.Builder, MAX_KEY_EPOCH_MEMBERS:number) {
+  builder.addFieldInt32(30, MAX_KEY_EPOCH_MEMBERS, 64);
+}
+
 static endSRM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ROOM_ID
@@ -564,7 +629,12 @@ unpack(): SRMT {
     this.bb!.createScalarList<number>(this.PREV_KEY_CIPHERTEXT.bind(this), this.prevKeyCiphertextLength()),
     this.bb!.createObjList<SRMMember, SRMMemberT>(this.MEMBERS.bind(this), this.membersLength()),
     this.SIGNER_PUBKEY(),
-    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
+    this.OPERATION_KIND(),
+    this.PARENT_ROOM_ID(),
+    this.SESSION_CID(),
+    this.EPHEMERAL_TRACKS_PERSIST(),
+    this.MAX_KEY_EPOCH_MEMBERS()
   );
 }
 
@@ -596,6 +666,11 @@ unpackTo(_o: SRMT): void {
   _o.MEMBERS = this.bb!.createObjList<SRMMember, SRMMemberT>(this.MEMBERS.bind(this), this.membersLength());
   _o.SIGNER_PUBKEY = this.SIGNER_PUBKEY();
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
+  _o.OPERATION_KIND = this.OPERATION_KIND();
+  _o.PARENT_ROOM_ID = this.PARENT_ROOM_ID();
+  _o.SESSION_CID = this.SESSION_CID();
+  _o.EPHEMERAL_TRACKS_PERSIST = this.EPHEMERAL_TRACKS_PERSIST();
+  _o.MAX_KEY_EPOCH_MEMBERS = this.MAX_KEY_EPOCH_MEMBERS();
 }
 }
 
@@ -626,7 +701,12 @@ constructor(
   public PREV_KEY_CIPHERTEXT: (number)[] = [],
   public MEMBERS: (SRMMemberT)[] = [],
   public SIGNER_PUBKEY: string|Uint8Array|null = null,
-  public SIGNATURE: (number)[] = []
+  public SIGNATURE: (number)[] = [],
+  public OPERATION_KIND: srmOperationKind = srmOperationKind.UNSPECIFIED,
+  public PARENT_ROOM_ID: string|Uint8Array|null = null,
+  public SESSION_CID: string|Uint8Array|null = null,
+  public EPHEMERAL_TRACKS_PERSIST: boolean = false,
+  public MAX_KEY_EPOCH_MEMBERS: number = 64
 ){}
 
 
@@ -651,6 +731,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MEMBERS = SRM.createMembersVector(builder, builder.createObjectOffsetList(this.MEMBERS));
   const SIGNER_PUBKEY = (this.SIGNER_PUBKEY !== null ? builder.createString(this.SIGNER_PUBKEY!) : 0);
   const SIGNATURE = SRM.createSignatureVector(builder, this.SIGNATURE);
+  const PARENT_ROOM_ID = (this.PARENT_ROOM_ID !== null ? builder.createString(this.PARENT_ROOM_ID!) : 0);
+  const SESSION_CID = (this.SESSION_CID !== null ? builder.createString(this.SESSION_CID!) : 0);
 
   SRM.startSRM(builder);
   SRM.addRoomId(builder, ROOM_ID);
@@ -679,6 +761,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SRM.addMembers(builder, MEMBERS);
   SRM.addSignerPubkey(builder, SIGNER_PUBKEY);
   SRM.addSignature(builder, SIGNATURE);
+  SRM.addOperationKind(builder, this.OPERATION_KIND);
+  SRM.addParentRoomId(builder, PARENT_ROOM_ID);
+  SRM.addSessionCid(builder, SESSION_CID);
+  SRM.addEphemeralTracksPersist(builder, this.EPHEMERAL_TRACKS_PERSIST);
+  SRM.addMaxKeyEpochMembers(builder, this.MAX_KEY_EPOCH_MEMBERS);
 
   return SRM.endSRM(builder);
 }

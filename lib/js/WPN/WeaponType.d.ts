@@ -12,6 +12,15 @@ export declare enum WeaponType {
     TORPEDO = 10,
     DEPTH_CHARGE = 11,
     MINE = 12,
-    GRENADE = 13
+    GRENADE = 13,
+    KKV_INTERCEPTOR = 14,
+    CO_ORBITAL_ASAT = 15,
+    DIRECT_ASCENT_ASAT = 16,
+    SPACE_LASER_DEW = 17,
+    GROUND_LASER_DAZZLER = 18,
+    HIGH_POWER_MICROWAVE = 19,
+    RF_UPLINK_JAMMER = 20,
+    GNSS_SPOOFER = 21,
+    CYBER_TTC_EXPLOIT = 22
 }
 //# sourceMappingURL=WeaponType.d.ts.map

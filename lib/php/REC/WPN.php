@@ -212,22 +212,65 @@ class WPN extends Table
         return $this->__vector_as_bytes(36);
     }
 
+    /// Canonical host entity identifier owning this weapon/capability.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Human-readable weapon system name or designation.
+    public function getNAME()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Orbital, directed-energy, and EW engagement envelope parameters.
+    public function getENGAGEMENT_ENVELOPE()
+    {
+        $obj = new WPNEngagementEnvelope();
+        $o = $this->__offset(48);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWPN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(23);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WPN
      */
-    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED)
+    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $NAME, $ENGAGEMENT_ENVELOPE)
     {
-        $builder->startObject(17);
+        $builder->startObject(23);
         self::addCALIBER($builder, $CALIBER);
         self::addMUZZLE_VELOCITY($builder, $MUZZLE_VELOCITY);
         self::addRATE_OF_FIRE($builder, $RATE_OF_FIRE);
@@ -245,6 +288,12 @@ class WPN extends Table
         self::addWEAPON_TYPE($builder, $WEAPON_TYPE);
         self::addFUZE_TYPE($builder, $FUZE_TYPE);
         self::addRESERVED($builder, $RESERVED);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
+        self::addNAME($builder, $NAME);
+        self::addENGAGEMENT_ENVELOPE($builder, $ENGAGEMENT_ENVELOPE);
         $o = $builder->endObject();
         return $o;
     }
@@ -441,6 +490,66 @@ class WPN extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(17, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(18, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(19, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(20, $FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addNAME(FlatBufferBuilder $builder, $NAME)
+    {
+        $builder->addOffsetX(21, $NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addENGAGEMENT_ENVELOPE(FlatBufferBuilder $builder, $ENGAGEMENT_ENVELOPE)
+    {
+        $builder->addOffsetX(22, $ENGAGEMENT_ENVELOPE, 0);
     }
 
     /**

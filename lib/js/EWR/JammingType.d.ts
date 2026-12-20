@@ -12,6 +12,11 @@ export declare enum JammingType {
     CROSS_POLARIZATION = 10,
     CHAFF = 11,
     FLARE = 12,
-    TOWED_DECOY = 13
+    TOWED_DECOY = 13,
+    UPLINK_DENIAL = 14,
+    DOWNLINK_DENIAL = 15,
+    GNSS_SPOOFING = 16,
+    SATCOM_TRANSPONDER_CAPTURE = 17,
+    LASER_DAZZLE = 18
 }
 //# sourceMappingURL=JammingType.d.ts.map

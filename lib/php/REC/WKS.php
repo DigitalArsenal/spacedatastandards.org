@@ -144,7 +144,7 @@ class WKS extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
-    /// Ed25519 signature by the owner `$EPM`
+    /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
     /**
      * @param int offset
      * @return byte
@@ -172,22 +172,29 @@ class WKS extends Table
         return $this->__vector_as_bytes(24);
     }
 
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWKS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WKS
      */
-    public static function createWKS(FlatBufferBuilder $builder, $WORKSPACE_ID, $NAME, $DESCRIPTION, $OWNER_EPM_CID, $APP_ID, $SCENE, $QUERIES, $SHARE_GRANTS, $CREATED_AT, $UPDATED_AT, $SIGNATURE)
+    public static function createWKS(FlatBufferBuilder $builder, $WORKSPACE_ID, $NAME, $DESCRIPTION, $OWNER_EPM_CID, $APP_ID, $SCENE, $QUERIES, $SHARE_GRANTS, $CREATED_AT, $UPDATED_AT, $SIGNATURE, $SIGNATURE_ALGORITHM)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addWORKSPACE_ID($builder, $WORKSPACE_ID);
         self::addNAME($builder, $NAME);
         self::addDESCRIPTION($builder, $DESCRIPTION);
@@ -199,6 +206,7 @@ class WKS extends Table
         self::addCREATED_AT($builder, $CREATED_AT);
         self::addUPDATED_AT($builder, $UPDATED_AT);
         self::addSIGNATURE($builder, $SIGNATURE);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
         $o = $builder->endObject();
         $builder->required($o, 4);  // WORKSPACE_ID
         return $o;
@@ -384,6 +392,16 @@ class WKS extends Table
     public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(11, $SIGNATURE_ALGORITHM, 0);
     }
 
     /**

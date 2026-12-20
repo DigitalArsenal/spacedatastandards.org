@@ -345,6 +345,11 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8849,11 +8854,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 345;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 350;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 91] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 96] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8945,6 +8950,11 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 91] = [
     RecordTypeExtended::SSR,
     RecordTypeExtended::TLN,
     RecordTypeExtended::CSA,
+    RecordTypeExtended::ADJ,
+    RecordTypeExtended::DVA,
+    RecordTypeExtended::OPS,
+    RecordTypeExtended::ORD,
+    RecordTypeExtended::WRS,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9051,9 +9061,14 @@ impl RecordTypeExtended {
     pub const SSR: Self = Self(343);
     pub const TLN: Self = Self(344);
     pub const CSA: Self = Self(345);
+    pub const ADJ: Self = Self(346);
+    pub const DVA: Self = Self(347);
+    pub const OPS: Self = Self(348);
+    pub const ORD: Self = Self(349);
+    pub const WRS: Self = Self(350);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 345;
+    pub const ENUM_MAX: u16 = 350;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9146,6 +9161,11 @@ impl RecordTypeExtended {
         Self::SSR,
         Self::TLN,
         Self::CSA,
+        Self::ADJ,
+        Self::DVA,
+        Self::OPS,
+        Self::ORD,
+        Self::WRS,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9242,6 +9262,11 @@ impl RecordTypeExtended {
             Self::SSR => Some("SSR"),
             Self::TLN => Some("TLN"),
             Self::CSA => Some("CSA"),
+            Self::ADJ => Some("ADJ"),
+            Self::DVA => Some("DVA"),
+            Self::OPS => Some("OPS"),
+            Self::ORD => Some("ORD"),
+            Self::WRS => Some("WRS"),
             _ => None,
         }
     }

@@ -49,6 +49,48 @@ public struct FCS : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(24); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(24); }
+  /// Canonical entity identifier hosting this fire-control system.
+  public string ENTITY_ID { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(26); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(28); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(28); }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(30); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(32); }
+  /// Target entity identifier for the active fire-control solution.
+  public string TARGET_ENTITY_ID { get { int o = __p.__offset(34); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetTARGET_ENTITY_IDArray() { return __p.__vector_as_array<byte>(34); }
+  /// Computed time to intercept or closest approach in seconds (-1 if unset).
+  public double TIME_TO_INTERCEPT_S { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)-1.0; } }
 
   public static Offset<FCS> CreateFCS(FlatBufferBuilder builder,
       byte MODE = 0,
@@ -61,10 +103,22 @@ public struct FCS : IFlatbufferObject
       double RANGE_RATE = 0.0,
       ushort ROUNDS_REMAINING = 0,
       float TEMPERATURE = 0.0f,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(11);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset),
+      StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
+      double TIME_TO_INTERCEPT_S = -1.0) {
+    builder.StartTable(17);
+    FCS.AddTIME_TO_INTERCEPT_S(builder, TIME_TO_INTERCEPT_S);
     FCS.AddRANGE_RATE(builder, RANGE_RATE);
     FCS.AddLAST_RANGE(builder, LAST_RANGE);
+    FCS.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
+    FCS.AddFACTION_ID(builder, FACTION_IDOffset);
+    FCS.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    FCS.AddEPOCH(builder, EPOCHOffset);
+    FCS.AddENTITY_ID(builder, ENTITY_IDOffset);
     FCS.AddRESERVED(builder, RESERVEDOffset);
     FCS.AddTEMPERATURE(builder, TEMPERATURE);
     FCS.AddSOLUTION(builder, SOLUTIONOffset);
@@ -77,7 +131,7 @@ public struct FCS : IFlatbufferObject
     return FCS.EndFCS(builder);
   }
 
-  public static void StartFCS(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartFCS(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddMODE(FlatBufferBuilder builder, byte MODE) { builder.AddByte(0, MODE, 0); }
   public static void AddLEAD_METHOD(FlatBufferBuilder builder, byte LEAD_METHOD) { builder.AddByte(1, LEAD_METHOD, 0); }
   public static void AddRANGEFINDER_TYPE(FlatBufferBuilder builder, byte RANGEFINDER_TYPE) { builder.AddByte(2, RANGEFINDER_TYPE, 0); }
@@ -94,6 +148,12 @@ public struct FCS : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(11, ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(12, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(13, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(14, FACTION_IDOffset.Value, 0); }
+  public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(15, TARGET_ENTITY_IDOffset.Value, 0); }
+  public static void AddTIME_TO_INTERCEPT_S(FlatBufferBuilder builder, double TIME_TO_INTERCEPT_S) { builder.AddDouble(16, TIME_TO_INTERCEPT_S, -1.0); }
   public static Offset<FCS> EndFCS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<FCS>(o);
@@ -118,6 +178,12 @@ public struct FCS : IFlatbufferObject
     _o.TEMPERATURE = this.TEMPERATURE;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
+    _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID;
+    _o.TIME_TO_INTERCEPT_S = this.TIME_TO_INTERCEPT_S;
   }
   public static Offset<FCS> Pack(FlatBufferBuilder builder, FCST _o) {
     if (_o == null) return default(Offset<FCS>);
@@ -128,6 +194,11 @@ public struct FCS : IFlatbufferObject
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
     }
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
+    var _TARGET_ENTITY_ID = _o.TARGET_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_ENTITY_ID);
     return CreateFCS(
       builder,
       _o.MODE,
@@ -140,7 +211,13 @@ public struct FCS : IFlatbufferObject
       _o.RANGE_RATE,
       _o.ROUNDS_REMAINING,
       _o.TEMPERATURE,
-      _RESERVED);
+      _RESERVED,
+      _ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID,
+      _TARGET_ENTITY_ID,
+      _o.TIME_TO_INTERCEPT_S);
   }
 }
 
@@ -157,6 +234,12 @@ public class FCST
   public ushort ROUNDS_REMAINING { get; set; }
   public float TEMPERATURE { get; set; }
   public List<byte> RESERVED { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
+  public string TARGET_ENTITY_ID { get; set; }
+  public double TIME_TO_INTERCEPT_S { get; set; }
 
   public FCST() {
     this.MODE = 0;
@@ -170,6 +253,12 @@ public class FCST
     this.ROUNDS_REMAINING = 0;
     this.TEMPERATURE = 0.0f;
     this.RESERVED = null;
+    this.ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
+    this.TARGET_ENTITY_ID = null;
+    this.TIME_TO_INTERCEPT_S = -1.0;
   }
   public static FCST DeserializeFromBinary(byte[] fbBuffer) {
     return FCS.GetRootAsFCS(new ByteBuffer(fbBuffer)).UnPack();
@@ -198,6 +287,12 @@ static public class FCSVerify
       && verifier.VerifyField(tablePos, 20 /*ROUNDS_REMAINING*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyField(tablePos, 22 /*TEMPERATURE*/, 4 /*float*/, 4, false)
       && verifier.VerifyVectorOfData(tablePos, 24 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 26 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 28 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 30 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 32 /*FACTION_ID*/, false)
+      && verifier.VerifyString(tablePos, 34 /*TARGET_ENTITY_ID*/, false)
+      && verifier.VerifyField(tablePos, 36 /*TIME_TO_INTERCEPT_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

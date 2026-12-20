@@ -1,6 +1,112 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "KeyExchange": {
+      "type": "string",
+      "enum": [
+        "X25519",
+        "Secp256k1",
+        "P256",
+        "X25519_MLKEM768",
+        "MLKEM768",
+        "MLKEM1024"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "X25519": {
+          "value": 0
+        },
+        "Secp256k1": {
+          "value": 1
+        },
+        "P256": {
+          "value": 2
+        },
+        "X25519_MLKEM768": {
+          "value": 3,
+          "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+        },
+        "MLKEM768": {
+          "value": 4,
+          "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+        },
+        "MLKEM1024": {
+          "value": 5,
+          "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+        }
+      }
+    },
+    "SymmetricAlgo": {
+      "type": "string",
+      "enum": [
+        "AES_256_CTR",
+        "AES_256_GCM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "AES_256_CTR": {
+          "value": 0
+        },
+        "AES_256_GCM": {
+          "value": 1,
+          "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+        }
+      }
+    },
+    "KDF": {
+      "type": "string",
+      "enum": [
+        "HKDF_SHA256",
+        "HKDF_SHA384",
+        "SHAKE256"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "HKDF_SHA256": {
+          "value": 0
+        },
+        "HKDF_SHA384": {
+          "value": 1,
+          "description": "HKDF (RFC 5869) over SHA-384."
+        },
+        "SHAKE256": {
+          "value": 2,
+          "description": "SHAKE256 (FIPS 202) extendable-output function."
+        }
+      }
+    },
+    "cotDisclosureMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "EXACT",
+        "H3_COARSENED",
+        "SYNTHETIC_OFFSET"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Disclosure mode not specified."
+        },
+        "EXACT": {
+          "value": 1,
+          "description": "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+        },
+        "H3_COARSENED": {
+          "value": 2,
+          "description": "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+        },
+        "SYNTHETIC_OFFSET": {
+          "value": 3,
+          "description": "Real-world movement delta mapped onto a synthetic training/exercise theater."
+        }
+      }
+    },
     "COTHowType": {
       "type": "string",
       "enum": [
@@ -44,6 +150,170 @@
           "description": "Configured"
         }
       }
+    },
+    "ENC": {
+      "type": "object",
+      "description": "Encryption Header containing all parameters needed for decryption",
+      "properties": {
+        "VERSION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Schema version for forward compatibility",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "1"
+        },
+        "KEY_EXCHANGE": {
+          "$ref": "#/definitions/KeyExchange",
+          "description": "Key exchange algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "X25519": {
+              "value": 0
+            },
+            "Secp256k1": {
+              "value": 1
+            },
+            "P256": {
+              "value": 2
+            },
+            "X25519_MLKEM768": {
+              "value": 3,
+              "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            "MLKEM768": {
+              "value": 4,
+              "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            "MLKEM1024": {
+              "value": 5,
+              "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          },
+          "x-flatbuffer-default": "X25519"
+        },
+        "SYMMETRIC": {
+          "$ref": "#/definitions/SymmetricAlgo",
+          "description": "Symmetric encryption algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "AES_256_CTR": {
+              "value": 0
+            },
+            "AES_256_GCM": {
+              "value": 1,
+              "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          },
+          "x-flatbuffer-default": "AES_256_CTR"
+        },
+        "KEY_DERIVATION": {
+          "$ref": "#/definitions/KDF",
+          "description": "Key derivation function used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "HKDF_SHA256": {
+              "value": 0
+            },
+            "HKDF_SHA384": {
+              "value": 1,
+              "description": "HKDF (RFC 5869) over SHA-384."
+            },
+            "SHAKE256": {
+              "value": 2,
+              "description": "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          },
+          "x-flatbuffer-default": "HKDF_SHA256"
+        },
+        "EPHEMERAL_PUBLIC_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "NONCE_START": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "RECIPIENT_KEY_ID": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional identifier for the recipient's public key (up to 32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "CONTEXT": {
+          "type": "string",
+          "description": "Optional domain separation context string",
+          "x-flatbuffer-type": "string"
+        },
+        "SCHEMA_HASH": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ROOT_TYPE": {
+          "type": "string",
+          "description": "Optional root type name from the schema",
+          "x-flatbuffer-type": "string"
+        },
+        "TIMESTAMP": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional Unix timestamp (milliseconds) when encryption was performed",
+          "x-flatbuffer-type": "uint64"
+        },
+        "KEM_CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "AUTH_TAG": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "EPHEMERAL_PUBLIC_KEY",
+        "NONCE_START"
+      ],
+      "additionalProperties": false
     },
     "COTPoint": {
       "type": "object",
@@ -295,13 +565,118 @@
         },
         "POINT": {
           "$ref": "#/definitions/COTPoint",
-          "description": "Point location",
+          "description": "Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)",
           "x-flatbuffer-type": "COTPoint"
         },
         "DETAIL": {
           "$ref": "#/definitions/COTDetail",
-          "description": "Detailed event information",
+          "description": "Detailed event information (empty in E2EE rooms)",
           "x-flatbuffer-type": "COTDetail"
+        },
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Optional room or operational net identifier ($SRM.ROOM_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "AUTHOR_PUBKEY": {
+          "type": "string",
+          "description": "Author signing public key hex (matches $EPM / $DVA).",
+          "x-flatbuffer-type": "string"
+        },
+        "AUTHOR_EPM_CID": {
+          "type": "string",
+          "description": "Optional CID of the author's $EPM profile snapshot.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEVICE_ATTESTATION_CID": {
+          "type": "string",
+          "description": "Optional CID of the emitting device's hardware-attested $DVA delegation certificate.",
+          "x-flatbuffer-type": "string"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Room content-key epoch used for encryption (0 for plaintext).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "DISCLOSURE_MODE": {
+          "$ref": "#/definitions/cotDisclosureMode",
+          "description": "OPSEC location disclosure posture enforced by the emitting client.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Disclosure mode not specified."
+            },
+            "EXACT": {
+              "value": 1,
+              "description": "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+            },
+            "H3_COARSENED": {
+              "value": 2,
+              "description": "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+            },
+            "SYNTHETIC_OFFSET": {
+              "value": 3,
+              "description": "Real-world movement delta mapped onto a synthetic training/exercise theater."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "H3_RESOLUTION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "LOCATION_IS_SIMULATED": {
+          "type": "boolean",
+          "description": "True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "EPHEMERAL_TTL_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "30000"
+        },
+        "ENCRYPTION_HEADER": {
+          "$ref": "#/definitions/ENC",
+          "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Author signature over \"$COT\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
         }
       },
       "additionalProperties": false

@@ -26,8 +26,13 @@ public enum JammingType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case chaff = 11
   case flare = 12
   case towedDecoy = 13
+  case uplinkDenial = 14
+  case downlinkDenial = 15
+  case gnssSpoofing = 16
+  case satcomTransponderCapture = 17
+  case laserDazzle = 18
 
-  public static var max: JammingType { return .towedDecoy }
+  public static var max: JammingType { return .laserDazzle }
   public static var min: JammingType { return .noiseBarrage }
 }
 
@@ -110,6 +115,168 @@ public enum WaveformType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
 }
 
 
+///  Structured active jamming assignment referencing an authoritative $RFE emitter.
+public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EWR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EWRActiveJamming.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EMITTER_RFE_CID: VOffset = 4
+    static let TARGET_ENTITY_ID: VOffset = 6
+    static let TECHNIQUE: VOffset = 8
+    static let FREQUENCY_MHZ: VOffset = 10
+    static let BANDWIDTH_MHZ: VOffset = 12
+    static let EIRP_DBW: VOffset = 14
+    static let WAVEFORM: VOffset = 16
+  }
+
+  ///  Optional CID of the authoritative $RFE emitter record.
+  public var EMITTER_RFE_CID: String? { let o = _accessor.offset(VT.EMITTER_RFE_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EMITTER_RFE_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EMITTER_RFE_CID) }
+  ///  Target entity or satellite link identifier.
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  Jamming technique.
+  public var TECHNIQUE: JammingType { let o = _accessor.offset(VT.TECHNIQUE); return o == 0 ? .noiseBarrage : JammingType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .noiseBarrage }
+  ///  Center frequency in MHz.
+  public var FREQUENCY_MHZ: Double { let o = _accessor.offset(VT.FREQUENCY_MHZ); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bandwidth in MHz.
+  public var BANDWIDTH_MHZ: Double { let o = _accessor.offset(VT.BANDWIDTH_MHZ); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Effective isotropic radiated power in dBW.
+  public var EIRP_DBW: Double { let o = _accessor.offset(VT.EIRP_DBW); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Waveform modulation type.
+  public var WAVEFORM: WaveformType { let o = _accessor.offset(VT.WAVEFORM); return o == 0 ? .cw : WaveformType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .cw }
+  public static func startEWRActiveJamming(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(EMITTER_RFE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMITTER_RFE_CID, at: VT.EMITTER_RFE_CID) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(TECHNIQUE: JammingType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TECHNIQUE.rawValue, def: 0, at: VT.TECHNIQUE) }
+  public static func add(FREQUENCY_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_MHZ, def: 0.0, at: VT.FREQUENCY_MHZ) }
+  public static func add(BANDWIDTH_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANDWIDTH_MHZ, def: 0.0, at: VT.BANDWIDTH_MHZ) }
+  public static func add(EIRP_DBW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EIRP_DBW, def: 0.0, at: VT.EIRP_DBW) }
+  public static func add(WAVEFORM: WaveformType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVEFORM.rawValue, def: 0, at: VT.WAVEFORM) }
+  public static func endEWRActiveJamming(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEWRActiveJamming(
+    _ fbb: inout FlatBufferBuilder,
+    EMITTER_RFE_CIDOffset EMITTER_RFE_CID: Offset = Offset(),
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    TECHNIQUE: JammingType = .noiseBarrage,
+    FREQUENCY_MHZ: Double = 0.0,
+    BANDWIDTH_MHZ: Double = 0.0,
+    EIRP_DBW: Double = 0.0,
+    WAVEFORM: WaveformType = .cw
+  ) -> Offset {
+    let __start = EWRActiveJamming.startEWRActiveJamming(&fbb)
+    EWRActiveJamming.add(EMITTER_RFE_CID: EMITTER_RFE_CID, &fbb)
+    EWRActiveJamming.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    EWRActiveJamming.add(TECHNIQUE: TECHNIQUE, &fbb)
+    EWRActiveJamming.add(FREQUENCY_MHZ: FREQUENCY_MHZ, &fbb)
+    EWRActiveJamming.add(BANDWIDTH_MHZ: BANDWIDTH_MHZ, &fbb)
+    EWRActiveJamming.add(EIRP_DBW: EIRP_DBW, &fbb)
+    EWRActiveJamming.add(WAVEFORM: WAVEFORM, &fbb)
+    return EWRActiveJamming.endEWRActiveJamming(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EMITTER_RFE_CID, fieldName: "EMITTER_RFE_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TECHNIQUE, fieldName: "TECHNIQUE", required: false, type: JammingType.self)
+    try _v.visit(field: VT.FREQUENCY_MHZ, fieldName: "FREQUENCY_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.BANDWIDTH_MHZ, fieldName: "BANDWIDTH_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.EIRP_DBW, fieldName: "EIRP_DBW", required: false, type: Double.self)
+    try _v.visit(field: VT.WAVEFORM, fieldName: "WAVEFORM", required: false, type: WaveformType.self)
+    _v.finish()
+  }
+}
+
+///  Structured ESM/ELINT contact detection.
+public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EWR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EWRContact.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CONTACT_ID: VOffset = 4
+    static let MATCHED_RFE_CID: VOffset = 6
+    static let CATEGORY: VOffset = 8
+    static let FREQUENCY_MHZ: VOffset = 10
+    static let RECEIVED_POWER_DBM: VOffset = 12
+    static let BEARING_DEG: VOffset = 14
+    static let ELEVATION_DEG: VOffset = 16
+  }
+
+  ///  Detected emitter track identifier.
+  public var CONTACT_ID: String? { let o = _accessor.offset(VT.CONTACT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CONTACT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CONTACT_ID) }
+  ///  Optional matched $RFE emitter catalog CID.
+  public var MATCHED_RFE_CID: String? { let o = _accessor.offset(VT.MATCHED_RFE_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MATCHED_RFE_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MATCHED_RFE_CID) }
+  ///  Threat classification category.
+  public var CATEGORY: ThreatCategory { let o = _accessor.offset(VT.CATEGORY); return o == 0 ? .unknown : ThreatCategory(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Measured center frequency in MHz.
+  public var FREQUENCY_MHZ: Double { let o = _accessor.offset(VT.FREQUENCY_MHZ); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Measured received power in dBm.
+  public var RECEIVED_POWER_DBM: Double { let o = _accessor.offset(VT.RECEIVED_POWER_DBM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bearing / azimuth in degrees true (0..360).
+  public var BEARING_DEG: Double { let o = _accessor.offset(VT.BEARING_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Elevation angle in degrees (-90..90).
+  public var ELEVATION_DEG: Double { let o = _accessor.offset(VT.ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startEWRContact(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(CONTACT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTACT_ID, at: VT.CONTACT_ID) }
+  public static func add(MATCHED_RFE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCHED_RFE_CID, at: VT.MATCHED_RFE_CID) }
+  public static func add(CATEGORY: ThreatCategory, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CATEGORY.rawValue, def: 0, at: VT.CATEGORY) }
+  public static func add(FREQUENCY_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_MHZ, def: 0.0, at: VT.FREQUENCY_MHZ) }
+  public static func add(RECEIVED_POWER_DBM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECEIVED_POWER_DBM, def: 0.0, at: VT.RECEIVED_POWER_DBM) }
+  public static func add(BEARING_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEARING_DEG, def: 0.0, at: VT.BEARING_DEG) }
+  public static func add(ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_DEG, def: 0.0, at: VT.ELEVATION_DEG) }
+  public static func endEWRContact(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEWRContact(
+    _ fbb: inout FlatBufferBuilder,
+    CONTACT_IDOffset CONTACT_ID: Offset = Offset(),
+    MATCHED_RFE_CIDOffset MATCHED_RFE_CID: Offset = Offset(),
+    CATEGORY: ThreatCategory = .unknown,
+    FREQUENCY_MHZ: Double = 0.0,
+    RECEIVED_POWER_DBM: Double = 0.0,
+    BEARING_DEG: Double = 0.0,
+    ELEVATION_DEG: Double = 0.0
+  ) -> Offset {
+    let __start = EWRContact.startEWRContact(&fbb)
+    EWRContact.add(CONTACT_ID: CONTACT_ID, &fbb)
+    EWRContact.add(MATCHED_RFE_CID: MATCHED_RFE_CID, &fbb)
+    EWRContact.add(CATEGORY: CATEGORY, &fbb)
+    EWRContact.add(FREQUENCY_MHZ: FREQUENCY_MHZ, &fbb)
+    EWRContact.add(RECEIVED_POWER_DBM: RECEIVED_POWER_DBM, &fbb)
+    EWRContact.add(BEARING_DEG: BEARING_DEG, &fbb)
+    EWRContact.add(ELEVATION_DEG: ELEVATION_DEG, &fbb)
+    return EWRContact.endEWRContact(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CONTACT_ID, fieldName: "CONTACT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MATCHED_RFE_CID, fieldName: "MATCHED_RFE_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CATEGORY, fieldName: "CATEGORY", required: false, type: ThreatCategory.self)
+    try _v.visit(field: VT.FREQUENCY_MHZ, fieldName: "FREQUENCY_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.RECEIVED_POWER_DBM, fieldName: "RECEIVED_POWER_DBM", required: false, type: Double.self)
+    try _v.visit(field: VT.BEARING_DEG, fieldName: "BEARING_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_DEG, fieldName: "ELEVATION_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Electronic Warfare
 public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -134,6 +301,12 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let THREAT_WARNINGS: VOffset = 20
     static let EMCON_LEVEL: VOffset = 22
     static let LAST_UPDATE_MS: VOffset = 24
+    static let HOST_ENTITY_ID: VOffset = 26
+    static let EPOCH: VOffset = 28
+    static let REFERENCE_FRAME: VOffset = 30
+    static let FACTION_ID: VOffset = 32
+    static let TYPED_JAMMING: VOffset = 34
+    static let TYPED_CONTACTS: VOffset = 36
   }
 
   public var SYSTEM_ID: UInt32 { let o = _accessor.offset(VT.SYSTEM_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
@@ -148,7 +321,23 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var THREAT_WARNINGS: FlatbufferVector<String?> { return _accessor.vector(at: VT.THREAT_WARNINGS, byteSize: 4) }
   public var EMCON_LEVEL: UInt8 { let o = _accessor.offset(VT.EMCON_LEVEL); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var LAST_UPDATE_MS: Int64 { let o = _accessor.offset(VT.LAST_UPDATE_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
-  public static func startEWR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Canonical string entity identifier owning this EW suite.
+  public var HOST_ENTITY_ID: String? { let o = _accessor.offset(VT.HOST_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var HOST_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.HOST_ENTITY_ID) }
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  ///  Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+  public var TYPED_JAMMING: FlatbufferVector<EWRActiveJamming> { return _accessor.vector(at: VT.TYPED_JAMMING, byteSize: 4) }
+  ///  Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+  public var TYPED_CONTACTS: FlatbufferVector<EWRContact> { return _accessor.vector(at: VT.TYPED_CONTACTS, byteSize: 4) }
+  public static func startEWR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(SYSTEM_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYSTEM_ID, def: 0, at: VT.SYSTEM_ID) }
   public static func add(ENTITY_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTITY_ID, def: 0, at: VT.ENTITY_ID) }
   public static func add(ESM_ACTIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESM_ACTIVE, def: false,
@@ -163,6 +352,12 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(THREAT_WARNINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THREAT_WARNINGS, at: VT.THREAT_WARNINGS) }
   public static func add(EMCON_LEVEL: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EMCON_LEVEL, def: 0, at: VT.EMCON_LEVEL) }
   public static func add(LAST_UPDATE_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAST_UPDATE_MS, def: 0, at: VT.LAST_UPDATE_MS) }
+  public static func add(HOST_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOST_ENTITY_ID, at: VT.HOST_ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
+  public static func addVectorOf(TYPED_JAMMING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPED_JAMMING, at: VT.TYPED_JAMMING) }
+  public static func addVectorOf(TYPED_CONTACTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPED_CONTACTS, at: VT.TYPED_CONTACTS) }
   public static func endEWR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEWR(
     _ fbb: inout FlatBufferBuilder,
@@ -176,7 +371,13 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COUNTERMEASURESOffset COUNTERMEASURES: Offset = Offset(),
     THREAT_WARNINGSVectorOffset THREAT_WARNINGS: Offset = Offset(),
     EMCON_LEVEL: UInt8 = 0,
-    LAST_UPDATE_MS: Int64 = 0
+    LAST_UPDATE_MS: Int64 = 0,
+    HOST_ENTITY_IDOffset HOST_ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset(),
+    TYPED_JAMMINGVectorOffset TYPED_JAMMING: Offset = Offset(),
+    TYPED_CONTACTSVectorOffset TYPED_CONTACTS: Offset = Offset()
   ) -> Offset {
     let __start = EWR.startEWR(&fbb)
     EWR.add(SYSTEM_ID: SYSTEM_ID, &fbb)
@@ -190,6 +391,12 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EWR.addVectorOf(THREAT_WARNINGS: THREAT_WARNINGS, &fbb)
     EWR.add(EMCON_LEVEL: EMCON_LEVEL, &fbb)
     EWR.add(LAST_UPDATE_MS: LAST_UPDATE_MS, &fbb)
+    EWR.add(HOST_ENTITY_ID: HOST_ENTITY_ID, &fbb)
+    EWR.add(EPOCH: EPOCH, &fbb)
+    EWR.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    EWR.add(FACTION_ID: FACTION_ID, &fbb)
+    EWR.addVectorOf(TYPED_JAMMING: TYPED_JAMMING, &fbb)
+    EWR.addVectorOf(TYPED_CONTACTS: TYPED_CONTACTS, &fbb)
     return EWR.endEWR(&fbb, start: __start)
   }
 
@@ -206,6 +413,12 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.THREAT_WARNINGS, fieldName: "THREAT_WARNINGS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.EMCON_LEVEL, fieldName: "EMCON_LEVEL", required: false, type: UInt8.self)
     try _v.visit(field: VT.LAST_UPDATE_MS, fieldName: "LAST_UPDATE_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.HOST_ENTITY_ID, fieldName: "HOST_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TYPED_JAMMING, fieldName: "TYPED_JAMMING", required: false, type: ForwardOffset<Vector<ForwardOffset<EWRActiveJamming>, EWRActiveJamming>>.self)
+    try _v.visit(field: VT.TYPED_CONTACTS, fieldName: "TYPED_CONTACTS", required: false, type: ForwardOffset<Vector<ForwardOffset<EWRContact>, EWRContact>>.self)
     _v.finish()
   }
 }

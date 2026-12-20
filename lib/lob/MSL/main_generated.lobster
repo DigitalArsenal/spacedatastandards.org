@@ -17,6 +17,10 @@ enum MissileType:
     MissileType_CRUISE = 12
     MissileType_BALLISTIC = 13
     MissileType_TORPEDO = 14
+    MissileType_DIRECT_ASCENT_ASAT = 15
+    MissileType_EXO_KKV = 16
+    MissileType_CO_ORBITAL_INTERCEPTOR = 17
+    MissileType_HYPERSONIC_GLIDE = 18
 
 enum SeekerType:
     SeekerType_NONE = 0
@@ -136,13 +140,31 @@ class MSL : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 66) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 66)
+    /// Canonical interceptor / missile entity identifier.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 68)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 72)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 74)
+    /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Optional originating $ORD order identifier that launched this interceptor.
+    def ORDER_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
 
 def GetRootAsMSL(buf:string): return MSL { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(38)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -239,6 +261,24 @@ struct MSLBuilder:
         return this
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, RESERVED)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(34, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, FACTION_ID)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, TARGET_ENTITY_ID)
+        return this
+    def add_ORDER_ID(ORDER_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, ORDER_ID)
         return this
     def end():
         return b_.EndObject()

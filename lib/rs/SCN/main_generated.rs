@@ -7530,6 +7530,7 @@ impl<'a> SCN<'a> {
     pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 58;
     pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 60;
     pub const VT_EXECUTION_RECEIPT_CIDS: ::flatbuffers::VOffsetT = 62;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7544,6 +7545,7 @@ impl<'a> SCN<'a> {
         let mut builder = SCNBuilder::new(_fbb);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.EXECUTION_RECEIPT_CIDS { builder.add_EXECUTION_RECEIPT_CIDS(x); }
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
         if let Some(x) = args.REVISION_NOTE { builder.add_REVISION_NOTE(x); }
@@ -7652,6 +7654,9 @@ impl<'a> SCN<'a> {
         let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -7683,6 +7688,7 @@ impl<'a> SCN<'a> {
             REVISION_SEQ,
             CREATED_AT,
             EXECUTION_RECEIPT_CIDS,
+            SIGNATURE_ALGORITHM,
         }
     }
 
@@ -7965,6 +7971,16 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCN::VT_EXECUTION_RECEIPT_CIDS, None)}
     }
+
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_SIGNATURE_ALGORITHM, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -8003,6 +8019,7 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<u32>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
             .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("EXECUTION_RECEIPT_CIDS", Self::VT_EXECUTION_RECEIPT_CIDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
             .finish();
         Ok(())
     }
@@ -8039,6 +8056,7 @@ pub struct SCNArgs<'a> {
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
     pub EXECUTION_RECEIPT_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -8075,6 +8093,7 @@ impl<'a> Default for SCNArgs<'a> {
             REVISION_SEQ: 0,
             CREATED_AT: 0,
             EXECUTION_RECEIPT_CIDS: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -8236,6 +8255,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -8284,6 +8308,7 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("REVISION_SEQ", &self.REVISION_SEQ());
         ds.field("CREATED_AT", &self.CREATED_AT());
         ds.field("EXECUTION_RECEIPT_CIDS", &self.EXECUTION_RECEIPT_CIDS());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
         ds.finish()
     }
 }
@@ -8321,6 +8346,7 @@ pub struct SCNT {
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
     pub EXECUTION_RECEIPT_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
 }
 
 impl Default for SCNT {
@@ -8356,6 +8382,7 @@ impl Default for SCNT {
             REVISION_SEQ: 0,
             CREATED_AT: 0,
             EXECUTION_RECEIPT_CIDS: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -8441,6 +8468,9 @@ impl SCNT {
         let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -8472,6 +8502,7 @@ impl SCNT {
             REVISION_SEQ,
             CREATED_AT,
             EXECUTION_RECEIPT_CIDS,
+            SIGNATURE_ALGORITHM,
         })
     }
 }

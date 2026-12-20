@@ -499,6 +499,7 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PRODUCER_ID: VOffset = 48
     static let SIGNATURE: VOffset = 50
     static let CANONICAL_JSON_SIGNATURE: VOffset = 52
+    static let SIGNATURE_ALGORITHM: VOffset = 54
   }
 
   ///  Unique emitter identifier
@@ -564,12 +565,15 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  signature payloads zeroed while preserving their vectors and offsets.
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
-  ///  Ed25519 signature over canonical JSON with IDL field order and
+  ///  Signature over canonical JSON with IDL field order and
   ///  capitalization, no insignificant whitespace, and both signature fields
   ///  omitted.
   public var CANONICAL_JSON_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CANONICAL_JSON_SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToCanonicalJsonSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CANONICAL_JSON_SIGNATURE, body: body) }
-  public static func startRFE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  public static func startRFE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ENTITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ENTITY, at: VT.ID_ENTITY) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -595,6 +599,7 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PRODUCER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCER_ID, at: VT.PRODUCER_ID) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func addVectorOf(CANONICAL_JSON_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANONICAL_JSON_SIGNATURE, at: VT.CANONICAL_JSON_SIGNATURE) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
   public static func endRFE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createRFE(
     _ fbb: inout FlatBufferBuilder,
@@ -622,7 +627,8 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COMPUTED_AT: UInt64 = 0,
     PRODUCER_IDOffset PRODUCER_ID: Offset = Offset(),
     SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
-    CANONICAL_JSON_SIGNATUREVectorOffset CANONICAL_JSON_SIGNATURE: Offset = Offset()
+    CANONICAL_JSON_SIGNATUREVectorOffset CANONICAL_JSON_SIGNATURE: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset()
   ) -> Offset {
     let __start = RFE.startRFE(&fbb)
     RFE.add(ID: ID, &fbb)
@@ -650,6 +656,7 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RFE.add(PRODUCER_ID: PRODUCER_ID, &fbb)
     RFE.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     RFE.addVectorOf(CANONICAL_JSON_SIGNATURE: CANONICAL_JSON_SIGNATURE, &fbb)
+    RFE.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
     return RFE.endRFE(&fbb, start: __start)
   }
 
@@ -680,6 +687,7 @@ public struct RFE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PRODUCER_ID, fieldName: "PRODUCER_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.CANONICAL_JSON_SIGNATURE, fieldName: "CANONICAL_JSON_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

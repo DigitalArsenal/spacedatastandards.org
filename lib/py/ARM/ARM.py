@@ -140,8 +140,40 @@ class ARM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
         return o == 0
 
+    # Canonical protected entity identifier.
+    # ARM
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # ARM
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    # ARM
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # ARM
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def ARMStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(17)
 
 def Start(builder):
     ARMStart(builder)
@@ -240,6 +272,30 @@ def ARMCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return ARMCreateRESERVEDVector(builder, data)
 
+def ARMAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    ARMAddENTITY_ID(builder, ENTITY_ID)
+
+def ARMAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    ARMAddEPOCH(builder, EPOCH)
+
+def ARMAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    ARMAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def ARMAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    ARMAddFACTION_ID(builder, FACTION_ID)
+
 def ARMEnd(builder):
     return builder.EndObject()
 
@@ -269,6 +325,10 @@ class ARMT(object):
         NORMAL_Y = 0.0,
         NORMAL_Z = 0.0,
         RESERVED = None,
+        ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
     ):
         self.THICKNESS = THICKNESS  # type: float
         self.ANGLE = ANGLE  # type: float
@@ -283,6 +343,10 @@ class ARMT(object):
         self.NORMAL_Y = NORMAL_Y  # type: float
         self.NORMAL_Z = NORMAL_Z  # type: float
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -324,6 +388,10 @@ class ARMT(object):
                     self.RESERVED.append(ARM.RESERVED(i))
             else:
                 self.RESERVED = ARM.RESERVEDAsNumpy()
+        self.ENTITY_ID = ARM.ENTITY_ID()
+        self.EPOCH = ARM.EPOCH()
+        self.REFERENCE_FRAME = ARM.REFERENCE_FRAME()
+        self.FACTION_ID = ARM.FACTION_ID()
 
     # ARMT
     def Pack(self, builder):
@@ -335,6 +403,14 @@ class ARMT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
         ARMStart(builder)
         ARMAddTHICKNESS(builder, self.THICKNESS)
         ARMAddANGLE(builder, self.ANGLE)
@@ -350,5 +426,13 @@ class ARMT(object):
         ARMAddNORMAL_Z(builder, self.NORMAL_Z)
         if self.RESERVED is not None:
             ARMAddRESERVED(builder, RESERVED)
+        if self.ENTITY_ID is not None:
+            ARMAddENTITY_ID(builder, ENTITY_ID)
+        if self.EPOCH is not None:
+            ARMAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            ARMAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            ARMAddFACTION_ID(builder, FACTION_ID)
         ARM = ARMEnd(builder)
         return ARM

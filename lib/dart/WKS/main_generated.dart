@@ -160,12 +160,15 @@ class WKS {
   ///  Unix ms the workspace was last updated
   int get UPDATED_AT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 22, 0);
   int get updatedAt => UPDATED_AT;
-  ///  Ed25519 signature by the owner `$EPM`
+  ///  Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
 
   @override
   String toString() {
-    return 'WKS{workspaceId: ${workspaceId}, NAME: ${NAME}, DESCRIPTION: ${DESCRIPTION}, ownerEpmCid: ${ownerEpmCid}, appId: ${appId}, SCENE: ${SCENE}, QUERIES: ${QUERIES}, shareGrants: ${shareGrants}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, SIGNATURE: ${SIGNATURE}}';
+    return 'WKS{workspaceId: ${workspaceId}, NAME: ${NAME}, DESCRIPTION: ${DESCRIPTION}, ownerEpmCid: ${ownerEpmCid}, appId: ${appId}, SCENE: ${SCENE}, QUERIES: ${QUERIES}, shareGrants: ${shareGrants}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, SIGNATURE: ${SIGNATURE}, signatureAlgorithm: ${signatureAlgorithm}}';
   }
 }
 
@@ -183,7 +186,7 @@ class WKSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addWorkspaceIdOffset(int? offset) {
@@ -230,6 +233,10 @@ class WKSBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -248,6 +255,7 @@ class WKSObjectBuilder extends fb.ObjectBuilder {
   final int? _CREATED_AT;
   final int? _UPDATED_AT;
   final List<int>? _SIGNATURE;
+  final String? _SIGNATURE_ALGORITHM;
 
   WKSObjectBuilder({
     String? WORKSPACE_ID,
@@ -267,6 +275,8 @@ class WKSObjectBuilder extends fb.ObjectBuilder {
     int? UPDATED_AT,
     int? updatedAt,
     List<int>? SIGNATURE,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
   })
       : _WORKSPACE_ID = workspaceId ?? WORKSPACE_ID,
         _NAME = NAME,
@@ -278,7 +288,8 @@ class WKSObjectBuilder extends fb.ObjectBuilder {
         _SHARE_GRANTS = shareGrants ?? SHARE_GRANTS,
         _CREATED_AT = createdAt ?? CREATED_AT,
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
-        _SIGNATURE = SIGNATURE;
+        _SIGNATURE = SIGNATURE,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -300,7 +311,9 @@ class WKSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_SHARE_GRANTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? SIGNATUREOffset = _SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_SIGNATURE!);
-    fbBuilder.startTable(11);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, WORKSPACE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, DESCRIPTIONOffset);
@@ -312,6 +325,7 @@ class WKSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint64(8, _CREATED_AT);
     fbBuilder.addUint64(9, _UPDATED_AT);
     fbBuilder.addOffset(10, SIGNATUREOffset);
+    fbBuilder.addOffset(11, SIGNATURE_ALGORITHMOffset);
     return fbBuilder.endTable();
   }
 

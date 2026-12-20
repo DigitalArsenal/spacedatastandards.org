@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct DMGSubsystemState;
+struct DMGSubsystemStateBuilder;
+
 struct DMG;
 struct DMGBuilder;
 
@@ -51,11 +54,22 @@ enum ModuleType : int8_t {
   ModuleType_PROPELLER = 31,
   ModuleType_BRIDGE = 32,
   ModuleType_MAGAZINE = 33,
+  ModuleType_SPACECRAFT_BUS = 34,
+  ModuleType_SOLAR_ARRAY = 35,
+  ModuleType_BATTERY_EPS = 36,
+  ModuleType_PROPULSION_THRUSTER = 37,
+  ModuleType_ADCS_REACTION_WHEEL = 38,
+  ModuleType_STAR_TRACKER = 39,
+  ModuleType_PAYLOAD_EO_IR = 40,
+  ModuleType_PAYLOAD_SAR = 41,
+  ModuleType_PAYLOAD_RF = 42,
+  ModuleType_TTC_TRANSPONDER = 43,
+  ModuleType_THERMAL_LOUVER = 44,
   ModuleType_MIN = ModuleType_ENGINE,
-  ModuleType_MAX = ModuleType_MAGAZINE
+  ModuleType_MAX = ModuleType_THERMAL_LOUVER
 };
 
-inline const ModuleType (&EnumValuesModuleType())[34] {
+inline const ModuleType (&EnumValuesModuleType())[45] {
   static const ModuleType values[] = {
     ModuleType_ENGINE,
     ModuleType_TRANSMISSION,
@@ -90,13 +104,24 @@ inline const ModuleType (&EnumValuesModuleType())[34] {
     ModuleType_TAIL_ROTOR,
     ModuleType_PROPELLER,
     ModuleType_BRIDGE,
-    ModuleType_MAGAZINE
+    ModuleType_MAGAZINE,
+    ModuleType_SPACECRAFT_BUS,
+    ModuleType_SOLAR_ARRAY,
+    ModuleType_BATTERY_EPS,
+    ModuleType_PROPULSION_THRUSTER,
+    ModuleType_ADCS_REACTION_WHEEL,
+    ModuleType_STAR_TRACKER,
+    ModuleType_PAYLOAD_EO_IR,
+    ModuleType_PAYLOAD_SAR,
+    ModuleType_PAYLOAD_RF,
+    ModuleType_TTC_TRANSPONDER,
+    ModuleType_THERMAL_LOUVER
   };
   return values;
 }
 
 inline const char * const *EnumNamesModuleType() {
-  static const char * const names[35] = {
+  static const char * const names[46] = {
     "ENGINE",
     "TRANSMISSION",
     "FUEL_TANK",
@@ -131,13 +156,24 @@ inline const char * const *EnumNamesModuleType() {
     "PROPELLER",
     "BRIDGE",
     "MAGAZINE",
+    "SPACECRAFT_BUS",
+    "SOLAR_ARRAY",
+    "BATTERY_EPS",
+    "PROPULSION_THRUSTER",
+    "ADCS_REACTION_WHEEL",
+    "STAR_TRACKER",
+    "PAYLOAD_EO_IR",
+    "PAYLOAD_SAR",
+    "PAYLOAD_RF",
+    "TTC_TRANSPONDER",
+    "THERMAL_LOUVER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameModuleType(ModuleType e) {
-  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_MAGAZINE)) return "";
+  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_THERMAL_LOUVER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesModuleType()[index];
 }
@@ -278,39 +314,178 @@ enum DestructionCause : int8_t {
   DestructionCause_CREW_LOST = 3,
   DestructionCause_STRUCTURAL_FAILURE = 4,
   DestructionCause_FLOODING = 5,
+  DestructionCause_HYPERVELOCITY_IMPACT = 6,
+  DestructionCause_DEW_THERMAL_KILL = 7,
+  DestructionCause_HPM_ELECTRONICS_KILL = 8,
+  DestructionCause_OPTICAL_SENSOR_BLINDED = 9,
+  DestructionCause_RF_COMMS_DENIED = 10,
+  DestructionCause_CYBER_BUS_TAKEOVER = 11,
   DestructionCause_MIN = DestructionCause_NONE,
-  DestructionCause_MAX = DestructionCause_FLOODING
+  DestructionCause_MAX = DestructionCause_CYBER_BUS_TAKEOVER
 };
 
-inline const DestructionCause (&EnumValuesDestructionCause())[6] {
+inline const DestructionCause (&EnumValuesDestructionCause())[12] {
   static const DestructionCause values[] = {
     DestructionCause_NONE,
     DestructionCause_AMMO_DETONATION,
     DestructionCause_FUEL_FIRE,
     DestructionCause_CREW_LOST,
     DestructionCause_STRUCTURAL_FAILURE,
-    DestructionCause_FLOODING
+    DestructionCause_FLOODING,
+    DestructionCause_HYPERVELOCITY_IMPACT,
+    DestructionCause_DEW_THERMAL_KILL,
+    DestructionCause_HPM_ELECTRONICS_KILL,
+    DestructionCause_OPTICAL_SENSOR_BLINDED,
+    DestructionCause_RF_COMMS_DENIED,
+    DestructionCause_CYBER_BUS_TAKEOVER
   };
   return values;
 }
 
 inline const char * const *EnumNamesDestructionCause() {
-  static const char * const names[7] = {
+  static const char * const names[13] = {
     "NONE",
     "AMMO_DETONATION",
     "FUEL_FIRE",
     "CREW_LOST",
     "STRUCTURAL_FAILURE",
     "FLOODING",
+    "HYPERVELOCITY_IMPACT",
+    "DEW_THERMAL_KILL",
+    "HPM_ELECTRONICS_KILL",
+    "OPTICAL_SENSOR_BLINDED",
+    "RF_COMMS_DENIED",
+    "CYBER_BUS_TAKEOVER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDestructionCause(DestructionCause e) {
-  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_FLOODING)) return "";
+  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_CYBER_BUS_TAKEOVER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDestructionCause()[index];
+}
+
+/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+struct DMGSubsystemState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef DMGSubsystemStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SUBSYSTEM = 4,
+    VT_STATE = 6,
+    VT_HEALTH_BPS = 8,
+    VT_CAUSE = 10,
+    VT_EVENT_CID = 12,
+    VT_LABEL = 14
+  };
+  /// Subsystem or component type.
+  ModuleType SUBSYSTEM() const {
+    return static_cast<ModuleType>(GetField<int8_t>(VT_SUBSYSTEM, 0));
+  }
+  /// Operational health state.
+  ModuleState STATE() const {
+    return static_cast<ModuleState>(GetField<int8_t>(VT_STATE, 0));
+  }
+  /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+  uint16_t HEALTH_BPS() const {
+    return GetField<uint16_t>(VT_HEALTH_BPS, 10000);
+  }
+  /// Primary cause of damage or degradation.
+  DestructionCause CAUSE() const {
+    return static_cast<DestructionCause>(GetField<int8_t>(VT_CAUSE, 0));
+  }
+  /// Optional originating adjudication event CID ($ADJ).
+  const ::flatbuffers::String *EVENT_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EVENT_CID);
+  }
+  /// Optional human-readable subsystem label or instance index.
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_SUBSYSTEM, 1) &&
+           VerifyField<int8_t>(verifier, VT_STATE, 1) &&
+           VerifyField<uint16_t>(verifier, VT_HEALTH_BPS, 2) &&
+           VerifyField<int8_t>(verifier, VT_CAUSE, 1) &&
+           VerifyOffset(verifier, VT_EVENT_CID) &&
+           verifier.VerifyString(EVENT_CID()) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct DMGSubsystemStateBuilder {
+  typedef DMGSubsystemState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SUBSYSTEM(ModuleType SUBSYSTEM) {
+    fbb_.AddElement<int8_t>(DMGSubsystemState::VT_SUBSYSTEM, static_cast<int8_t>(SUBSYSTEM), 0);
+  }
+  void add_STATE(ModuleState STATE) {
+    fbb_.AddElement<int8_t>(DMGSubsystemState::VT_STATE, static_cast<int8_t>(STATE), 0);
+  }
+  void add_HEALTH_BPS(uint16_t HEALTH_BPS) {
+    fbb_.AddElement<uint16_t>(DMGSubsystemState::VT_HEALTH_BPS, HEALTH_BPS, 10000);
+  }
+  void add_CAUSE(DestructionCause CAUSE) {
+    fbb_.AddElement<int8_t>(DMGSubsystemState::VT_CAUSE, static_cast<int8_t>(CAUSE), 0);
+  }
+  void add_EVENT_CID(::flatbuffers::Offset<::flatbuffers::String> EVENT_CID) {
+    fbb_.AddOffset(DMGSubsystemState::VT_EVENT_CID, EVENT_CID);
+  }
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(DMGSubsystemState::VT_LABEL, LABEL);
+  }
+  explicit DMGSubsystemStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<DMGSubsystemState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<DMGSubsystemState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<DMGSubsystemState> CreateDMGSubsystemState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ModuleType SUBSYSTEM = ModuleType_ENGINE,
+    ModuleState STATE = ModuleState_OPERATIONAL,
+    uint16_t HEALTH_BPS = 10000,
+    DestructionCause CAUSE = DestructionCause_NONE,
+    ::flatbuffers::Offset<::flatbuffers::String> EVENT_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0) {
+  DMGSubsystemStateBuilder builder_(_fbb);
+  builder_.add_LABEL(LABEL);
+  builder_.add_EVENT_CID(EVENT_CID);
+  builder_.add_HEALTH_BPS(HEALTH_BPS);
+  builder_.add_CAUSE(CAUSE);
+  builder_.add_STATE(STATE);
+  builder_.add_SUBSYSTEM(SUBSYSTEM);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<DMGSubsystemState> CreateDMGSubsystemStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ModuleType SUBSYSTEM = ModuleType_ENGINE,
+    ModuleState STATE = ModuleState_OPERATIONAL,
+    uint16_t HEALTH_BPS = 10000,
+    DestructionCause CAUSE = DestructionCause_NONE,
+    const char *EVENT_CID = nullptr,
+    const char *LABEL = nullptr) {
+  auto EVENT_CID__ = EVENT_CID ? _fbb.CreateString(EVENT_CID) : 0;
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  return CreateDMGSubsystemState(
+      _fbb,
+      SUBSYSTEM,
+      STATE,
+      HEALTH_BPS,
+      CAUSE,
+      EVENT_CID__,
+      LABEL__);
 }
 
 /// Damage Models
@@ -332,7 +507,13 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ACCURACY_MULTIPLIER = 28,
     VT_CREW_ALIVE = 30,
     VT_CREW_WOUNDED = 32,
-    VT_RESERVED = 34
+    VT_RESERVED = 34,
+    VT_ENTITY_ID = 36,
+    VT_EPOCH = 38,
+    VT_REFERENCE_FRAME = 40,
+    VT_FACTION_ID = 42,
+    VT_ADJUDICATION_CID = 44,
+    VT_SUBSYSTEMS = 46
   };
   float OVERALL_HEALTH() const {
     return GetField<float>(VT_OVERALL_HEALTH, 0.0f);
@@ -382,6 +563,30 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Canonical damaged entity identifier.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Optional originating $ADJ adjudication CID that produced this state.
+  const ::flatbuffers::String *ADJUDICATION_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ADJUDICATION_CID);
+  }
+  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>> *>(VT_SUBSYSTEMS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -402,6 +607,19 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_CREW_WOUNDED, 1) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyOffset(verifier, VT_ADJUDICATION_CID) &&
+           verifier.VerifyString(ADJUDICATION_CID()) &&
+           VerifyOffset(verifier, VT_SUBSYSTEMS) &&
+           verifier.VerifyVector(SUBSYSTEMS()) &&
+           verifier.VerifyVectorOfTables(SUBSYSTEMS()) &&
            verifier.EndTable();
   }
 };
@@ -458,6 +676,24 @@ struct DMGBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(DMG::VT_RESERVED, RESERVED);
   }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(DMG::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(DMG::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(DMG::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(DMG::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_ADJUDICATION_CID(::flatbuffers::Offset<::flatbuffers::String> ADJUDICATION_CID) {
+    fbb_.AddOffset(DMG::VT_ADJUDICATION_CID, ADJUDICATION_CID);
+  }
+  void add_SUBSYSTEMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS) {
+    fbb_.AddOffset(DMG::VT_SUBSYSTEMS, SUBSYSTEMS);
+  }
   explicit DMGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -486,8 +722,20 @@ inline ::flatbuffers::Offset<DMG> CreateDMG(
     float ACCURACY_MULTIPLIER = 0.0f,
     uint8_t CREW_ALIVE = 0,
     uint8_t CREW_WOUNDED = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ADJUDICATION_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS = 0) {
   DMGBuilder builder_(_fbb);
+  builder_.add_SUBSYSTEMS(SUBSYSTEMS);
+  builder_.add_ADJUDICATION_CID(ADJUDICATION_CID);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_RESERVED(RESERVED);
   builder_.add_ACCURACY_MULTIPLIER(ACCURACY_MULTIPLIER);
   builder_.add_RELOAD_MULTIPLIER(RELOAD_MULTIPLIER);
@@ -524,8 +772,20 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
     float ACCURACY_MULTIPLIER = 0.0f,
     uint8_t CREW_ALIVE = 0,
     uint8_t CREW_WOUNDED = 0,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr,
+    const char *ADJUDICATION_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS = nullptr) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto ADJUDICATION_CID__ = ADJUDICATION_CID ? _fbb.CreateString(ADJUDICATION_CID) : 0;
+  auto SUBSYSTEMS__ = SUBSYSTEMS ? _fbb.CreateVector<::flatbuffers::Offset<DMGSubsystemState>>(*SUBSYSTEMS) : 0;
   return CreateDMG(
       _fbb,
       OVERALL_HEALTH,
@@ -543,7 +803,13 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
       ACCURACY_MULTIPLIER,
       CREW_ALIVE,
       CREW_WOUNDED,
-      RESERVED__);
+      RESERVED__,
+      ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__,
+      ADJUDICATION_CID__,
+      SUBSYSTEMS__);
 }
 
 inline const DMG *GetDMG(const void *buf) {

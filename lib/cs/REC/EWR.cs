@@ -39,6 +39,44 @@ public struct EWR : IFlatbufferObject
   public int THREAT_WARNINGSLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
   public byte EMCON_LEVEL { get { int o = __p.__offset(22); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
   public long LAST_UPDATE_MS { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
+  /// Canonical string entity identifier owning this EW suite.
+  public string HOST_ENTITY_ID { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetHOST_ENTITY_IDBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetHOST_ENTITY_IDBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetHOST_ENTITY_IDArray() { return __p.__vector_as_array<byte>(26); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(28); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(28); }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(30); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(32); }
+  /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+  public EWRActiveJamming? TYPED_JAMMING(int j) { int o = __p.__offset(34); return o != 0 ? (EWRActiveJamming?)(new EWRActiveJamming()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int TYPED_JAMMINGLength { get { int o = __p.__offset(34); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+  public EWRContact? TYPED_CONTACTS(int j) { int o = __p.__offset(36); return o != 0 ? (EWRContact?)(new EWRContact()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int TYPED_CONTACTSLength { get { int o = __p.__offset(36); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<EWR> CreateEWR(FlatBufferBuilder builder,
       uint SYSTEM_ID = 0,
@@ -51,9 +89,21 @@ public struct EWR : IFlatbufferObject
       StringOffset COUNTERMEASURESOffset = default(StringOffset),
       VectorOffset THREAT_WARNINGSOffset = default(VectorOffset),
       byte EMCON_LEVEL = 0,
-      long LAST_UPDATE_MS = 0) {
-    builder.StartTable(11);
+      long LAST_UPDATE_MS = 0,
+      StringOffset HOST_ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset),
+      VectorOffset TYPED_JAMMINGOffset = default(VectorOffset),
+      VectorOffset TYPED_CONTACTSOffset = default(VectorOffset)) {
+    builder.StartTable(17);
     EWR.AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS);
+    EWR.AddTYPED_CONTACTS(builder, TYPED_CONTACTSOffset);
+    EWR.AddTYPED_JAMMING(builder, TYPED_JAMMINGOffset);
+    EWR.AddFACTION_ID(builder, FACTION_IDOffset);
+    EWR.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    EWR.AddEPOCH(builder, EPOCHOffset);
+    EWR.AddHOST_ENTITY_ID(builder, HOST_ENTITY_IDOffset);
     EWR.AddTHREAT_WARNINGS(builder, THREAT_WARNINGSOffset);
     EWR.AddCOUNTERMEASURES(builder, COUNTERMEASURESOffset);
     EWR.AddACTIVE_JAMMING(builder, ACTIVE_JAMMINGOffset);
@@ -67,7 +117,7 @@ public struct EWR : IFlatbufferObject
     return EWR.EndEWR(builder);
   }
 
-  public static void StartEWR(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartEWR(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddSYSTEM_ID(FlatBufferBuilder builder, uint SYSTEM_ID) { builder.AddUint(0, SYSTEM_ID, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, uint ENTITY_ID) { builder.AddUint(1, ENTITY_ID, 0); }
   public static void AddESM_ACTIVE(FlatBufferBuilder builder, bool ESM_ACTIVE) { builder.AddBool(2, ESM_ACTIVE, false); }
@@ -94,6 +144,22 @@ public struct EWR : IFlatbufferObject
   public static void StartTHREAT_WARNINGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddEMCON_LEVEL(FlatBufferBuilder builder, byte EMCON_LEVEL) { builder.AddByte(9, EMCON_LEVEL, 0); }
   public static void AddLAST_UPDATE_MS(FlatBufferBuilder builder, long LAST_UPDATE_MS) { builder.AddLong(10, LAST_UPDATE_MS, 0); }
+  public static void AddHOST_ENTITY_ID(FlatBufferBuilder builder, StringOffset HOST_ENTITY_IDOffset) { builder.AddOffset(11, HOST_ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(12, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(13, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(14, FACTION_IDOffset.Value, 0); }
+  public static void AddTYPED_JAMMING(FlatBufferBuilder builder, VectorOffset TYPED_JAMMINGOffset) { builder.AddOffset(15, TYPED_JAMMINGOffset.Value, 0); }
+  public static VectorOffset CreateTYPED_JAMMINGVector(FlatBufferBuilder builder, Offset<EWRActiveJamming>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_JAMMINGVectorBlock(FlatBufferBuilder builder, Offset<EWRActiveJamming>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_JAMMINGVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EWRActiveJamming>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_JAMMINGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EWRActiveJamming>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTYPED_JAMMINGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddTYPED_CONTACTS(FlatBufferBuilder builder, VectorOffset TYPED_CONTACTSOffset) { builder.AddOffset(16, TYPED_CONTACTSOffset.Value, 0); }
+  public static VectorOffset CreateTYPED_CONTACTSVector(FlatBufferBuilder builder, Offset<EWRContact>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_CONTACTSVectorBlock(FlatBufferBuilder builder, Offset<EWRContact>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_CONTACTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EWRContact>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTYPED_CONTACTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EWRContact>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTYPED_CONTACTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<EWR> EndEWR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EWR>(o);
@@ -120,6 +186,14 @@ public struct EWR : IFlatbufferObject
     for (var _j = 0; _j < this.THREAT_WARNINGSLength; ++_j) {_o.THREAT_WARNINGS.Add(this.THREAT_WARNINGS(_j));}
     _o.EMCON_LEVEL = this.EMCON_LEVEL;
     _o.LAST_UPDATE_MS = this.LAST_UPDATE_MS;
+    _o.HOST_ENTITY_ID = this.HOST_ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
+    _o.TYPED_JAMMING = new List<EWRActiveJammingT>();
+    for (var _j = 0; _j < this.TYPED_JAMMINGLength; ++_j) {_o.TYPED_JAMMING.Add(this.TYPED_JAMMING(_j).HasValue ? this.TYPED_JAMMING(_j).Value.UnPack() : null);}
+    _o.TYPED_CONTACTS = new List<EWRContactT>();
+    for (var _j = 0; _j < this.TYPED_CONTACTSLength; ++_j) {_o.TYPED_CONTACTS.Add(this.TYPED_CONTACTS(_j).HasValue ? this.TYPED_CONTACTS(_j).Value.UnPack() : null);}
   }
   public static Offset<EWR> Pack(FlatBufferBuilder builder, EWRT _o) {
     if (_o == null) return default(Offset<EWR>);
@@ -142,6 +216,22 @@ public struct EWR : IFlatbufferObject
       for (var _j = 0; _j < __THREAT_WARNINGS.Length; ++_j) { __THREAT_WARNINGS[_j] = builder.CreateString(_o.THREAT_WARNINGS[_j]); }
       _THREAT_WARNINGS = CreateTHREAT_WARNINGSVector(builder, __THREAT_WARNINGS);
     }
+    var _HOST_ENTITY_ID = _o.HOST_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.HOST_ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
+    var _TYPED_JAMMING = default(VectorOffset);
+    if (_o.TYPED_JAMMING != null) {
+      var __TYPED_JAMMING = new Offset<EWRActiveJamming>[_o.TYPED_JAMMING.Count];
+      for (var _j = 0; _j < __TYPED_JAMMING.Length; ++_j) { __TYPED_JAMMING[_j] = EWRActiveJamming.Pack(builder, _o.TYPED_JAMMING[_j]); }
+      _TYPED_JAMMING = CreateTYPED_JAMMINGVector(builder, __TYPED_JAMMING);
+    }
+    var _TYPED_CONTACTS = default(VectorOffset);
+    if (_o.TYPED_CONTACTS != null) {
+      var __TYPED_CONTACTS = new Offset<EWRContact>[_o.TYPED_CONTACTS.Count];
+      for (var _j = 0; _j < __TYPED_CONTACTS.Length; ++_j) { __TYPED_CONTACTS[_j] = EWRContact.Pack(builder, _o.TYPED_CONTACTS[_j]); }
+      _TYPED_CONTACTS = CreateTYPED_CONTACTSVector(builder, __TYPED_CONTACTS);
+    }
     return CreateEWR(
       builder,
       _o.SYSTEM_ID,
@@ -154,7 +244,13 @@ public struct EWR : IFlatbufferObject
       _COUNTERMEASURES,
       _THREAT_WARNINGS,
       _o.EMCON_LEVEL,
-      _o.LAST_UPDATE_MS);
+      _o.LAST_UPDATE_MS,
+      _HOST_ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID,
+      _TYPED_JAMMING,
+      _TYPED_CONTACTS);
   }
 }
 
@@ -171,6 +267,12 @@ public class EWRT
   public List<string> THREAT_WARNINGS { get; set; }
   public byte EMCON_LEVEL { get; set; }
   public long LAST_UPDATE_MS { get; set; }
+  public string HOST_ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
+  public List<EWRActiveJammingT> TYPED_JAMMING { get; set; }
+  public List<EWRContactT> TYPED_CONTACTS { get; set; }
 
   public EWRT() {
     this.SYSTEM_ID = 0;
@@ -184,6 +286,12 @@ public class EWRT
     this.THREAT_WARNINGS = null;
     this.EMCON_LEVEL = 0;
     this.LAST_UPDATE_MS = 0;
+    this.HOST_ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
+    this.TYPED_JAMMING = null;
+    this.TYPED_CONTACTS = null;
   }
   public static EWRT DeserializeFromBinary(byte[] fbBuffer) {
     return EWR.GetRootAsEWR(new ByteBuffer(fbBuffer)).UnPack();
@@ -212,6 +320,12 @@ static public class EWRVerify
       && verifier.VerifyVectorOfStrings(tablePos, 20 /*THREAT_WARNINGS*/, false)
       && verifier.VerifyField(tablePos, 22 /*EMCON_LEVEL*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 24 /*LAST_UPDATE_MS*/, 8 /*long*/, 8, false)
+      && verifier.VerifyString(tablePos, 26 /*HOST_ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 28 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 30 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 32 /*FACTION_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 34 /*TYPED_JAMMING*/, EWRActiveJammingVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 36 /*TYPED_CONTACTS*/, EWRContactVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

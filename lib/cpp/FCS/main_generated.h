@@ -25,11 +25,14 @@ enum FCSMode : int8_t {
   FCSMode_CCIP = 5,
   FCSMode_CCRP = 6,
   FCSMode_MANUAL = 7,
+  FCSMode_ORBITAL_INTERCEPT = 8,
+  FCSMode_DEW_BEAM_TRACK = 9,
+  FCSMode_EW_EMITTER_SLAVE = 10,
   FCSMode_MIN = FCSMode_OFF,
-  FCSMode_MAX = FCSMode_MANUAL
+  FCSMode_MAX = FCSMode_EW_EMITTER_SLAVE
 };
 
-inline const FCSMode (&EnumValuesFCSMode())[8] {
+inline const FCSMode (&EnumValuesFCSMode())[11] {
   static const FCSMode values[] = {
     FCSMode_OFF,
     FCSMode_STANDBY,
@@ -38,13 +41,16 @@ inline const FCSMode (&EnumValuesFCSMode())[8] {
     FCSMode_SOLUTION,
     FCSMode_CCIP,
     FCSMode_CCRP,
-    FCSMode_MANUAL
+    FCSMode_MANUAL,
+    FCSMode_ORBITAL_INTERCEPT,
+    FCSMode_DEW_BEAM_TRACK,
+    FCSMode_EW_EMITTER_SLAVE
   };
   return values;
 }
 
 inline const char * const *EnumNamesFCSMode() {
-  static const char * const names[9] = {
+  static const char * const names[12] = {
     "OFF",
     "STANDBY",
     "RANGING",
@@ -53,13 +59,16 @@ inline const char * const *EnumNamesFCSMode() {
     "CCIP",
     "CCRP",
     "MANUAL",
+    "ORBITAL_INTERCEPT",
+    "DEW_BEAM_TRACK",
+    "EW_EMITTER_SLAVE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameFCSMode(FCSMode e) {
-  if (::flatbuffers::IsOutRange(e, FCSMode_OFF, FCSMode_MANUAL)) return "";
+  if (::flatbuffers::IsOutRange(e, FCSMode_OFF, FCSMode_EW_EMITTER_SLAVE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesFCSMode()[index];
 }
@@ -156,7 +165,13 @@ struct FCS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RANGE_RATE = 18,
     VT_ROUNDS_REMAINING = 20,
     VT_TEMPERATURE = 22,
-    VT_RESERVED = 24
+    VT_RESERVED = 24,
+    VT_ENTITY_ID = 26,
+    VT_EPOCH = 28,
+    VT_REFERENCE_FRAME = 30,
+    VT_FACTION_ID = 32,
+    VT_TARGET_ENTITY_ID = 34,
+    VT_TIME_TO_INTERCEPT_S = 36
   };
   uint8_t MODE() const {
     return GetField<uint8_t>(VT_MODE, 0);
@@ -191,6 +206,30 @@ struct FCS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Canonical entity identifier hosting this fire-control system.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Target entity identifier for the active fire-control solution.
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// Computed time to intercept or closest approach in seconds (-1 if unset).
+  double TIME_TO_INTERCEPT_S() const {
+    return GetField<double>(VT_TIME_TO_INTERCEPT_S, -1.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -208,6 +247,17 @@ struct FCS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_TEMPERATURE, 4) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyField<double>(verifier, VT_TIME_TO_INTERCEPT_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -249,6 +299,24 @@ struct FCSBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(FCS::VT_RESERVED, RESERVED);
   }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(FCS::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(FCS::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(FCS::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(FCS::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(FCS::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_TIME_TO_INTERCEPT_S(double TIME_TO_INTERCEPT_S) {
+    fbb_.AddElement<double>(FCS::VT_TIME_TO_INTERCEPT_S, TIME_TO_INTERCEPT_S, -1.0);
+  }
   explicit FCSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -272,10 +340,22 @@ inline ::flatbuffers::Offset<FCS> CreateFCS(
     double RANGE_RATE = 0.0,
     uint16_t ROUNDS_REMAINING = 0,
     float TEMPERATURE = 0.0f,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    double TIME_TO_INTERCEPT_S = -1.0) {
   FCSBuilder builder_(_fbb);
+  builder_.add_TIME_TO_INTERCEPT_S(TIME_TO_INTERCEPT_S);
   builder_.add_RANGE_RATE(RANGE_RATE);
   builder_.add_LAST_RANGE(LAST_RANGE);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_RESERVED(RESERVED);
   builder_.add_TEMPERATURE(TEMPERATURE);
   builder_.add_SOLUTION(SOLUTION);
@@ -300,10 +380,21 @@ inline ::flatbuffers::Offset<FCS> CreateFCSDirect(
     double RANGE_RATE = 0.0,
     uint16_t ROUNDS_REMAINING = 0,
     float TEMPERATURE = 0.0f,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr,
+    const char *TARGET_ENTITY_ID = nullptr,
+    double TIME_TO_INTERCEPT_S = -1.0) {
   auto TARGET__ = TARGET ? _fbb.CreateString(TARGET) : 0;
   auto SOLUTION__ = SOLUTION ? _fbb.CreateString(SOLUTION) : 0;
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
   return CreateFCS(
       _fbb,
       MODE,
@@ -316,7 +407,13 @@ inline ::flatbuffers::Offset<FCS> CreateFCSDirect(
       RANGE_RATE,
       ROUNDS_REMAINING,
       TEMPERATURE,
-      RESERVED__);
+      RESERVED__,
+      ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__,
+      TARGET_ENTITY_ID__,
+      TIME_TO_INTERCEPT_S);
 }
 
 inline const FCS *GetFCS(const void *buf) {

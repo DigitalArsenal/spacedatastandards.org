@@ -172,7 +172,7 @@ class RPC extends Table
         return $this->__vector_as_bytes(18);
     }
 
-    /// Ed25519 public key (32 bytes) that verifies both signatures.
+    /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
     /**
      * @param int offset
      * @return byte
@@ -200,7 +200,7 @@ class RPC extends Table
         return $this->__vector_as_bytes(20);
     }
 
-    /// Signature algorithm name. Version 1 defines "Ed25519".
+    /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
     public function getSIGNATURE_TYPE()
     {
         $o = $this->__offset(22);

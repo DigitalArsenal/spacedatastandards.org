@@ -174,6 +174,12 @@ export declare class SCN implements flatbuffers.IUnpackableObject<SCNT> {
     EXECUTION_RECEIPT_CIDS(index: number): string;
     EXECUTION_RECEIPT_CIDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     executionReceiptCidsLength(): number;
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+     * Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+     */
+    SIGNATURE_ALGORITHM(): string | null;
+    SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSCN(builder: flatbuffers.Builder): void;
     static addScenarioId(builder: flatbuffers.Builder, SCENARIO_IDOffset: flatbuffers.Offset): void;
     static addReferences(builder: flatbuffers.Builder, REFERENCESOffset: flatbuffers.Offset): void;
@@ -213,6 +219,7 @@ export declare class SCN implements flatbuffers.IUnpackableObject<SCNT> {
     static addExecutionReceiptCids(builder: flatbuffers.Builder, EXECUTION_RECEIPT_CIDSOffset: flatbuffers.Offset): void;
     static createExecutionReceiptCidsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startExecutionReceiptCidsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSignatureAlgorithm(builder: flatbuffers.Builder, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
     static endSCN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSCNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSCNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -250,7 +257,8 @@ export declare class SCNT implements flatbuffers.IGeneratedObject {
     REVISION_SEQ: number;
     CREATED_AT: bigint;
     EXECUTION_RECEIPT_CIDS: (string)[];
-    constructor(SCENARIO_ID?: string | Uint8Array | null, REFERENCES?: (SCNReferenceT)[], EVENT?: SCNEventT | null, FOCUSED_REFERENCE_INDEX?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, USE_BODY_FIXED_FRAME?: boolean, REFERENCE_FRAME?: RFMT | null, ACTION?: scenarioActionCode, VIEW_STATE?: VSTT | null, ASSETS_CHANGED?: SCNAssetsChangedT | null, START_EPOCH?: string | Uint8Array | null, STOP_EPOCH?: string | Uint8Array | null, ANIMATING?: boolean, WINDOW_START?: string | Uint8Array | null, WINDOW_STOP?: string | Uint8Array | null, PROPAGATOR_MODULE_ID?: string | Uint8Array | null, PINNED_ROWS?: (SCNPinnedRowT)[], SIGNATURE?: (number)[], RIC_BOX?: SCNRicBoxT | null, SCENE_SETTINGS?: SCNSceneSettingsT | null, PARENT_CID?: string | Uint8Array | null, ROOM_ID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REVISION_NOTE?: string | Uint8Array | null, REVISION_SEQ?: number, CREATED_AT?: bigint, EXECUTION_RECEIPT_CIDS?: (string)[]);
+    SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    constructor(SCENARIO_ID?: string | Uint8Array | null, REFERENCES?: (SCNReferenceT)[], EVENT?: SCNEventT | null, FOCUSED_REFERENCE_INDEX?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, USE_BODY_FIXED_FRAME?: boolean, REFERENCE_FRAME?: RFMT | null, ACTION?: scenarioActionCode, VIEW_STATE?: VSTT | null, ASSETS_CHANGED?: SCNAssetsChangedT | null, START_EPOCH?: string | Uint8Array | null, STOP_EPOCH?: string | Uint8Array | null, ANIMATING?: boolean, WINDOW_START?: string | Uint8Array | null, WINDOW_STOP?: string | Uint8Array | null, PROPAGATOR_MODULE_ID?: string | Uint8Array | null, PINNED_ROWS?: (SCNPinnedRowT)[], SIGNATURE?: (number)[], RIC_BOX?: SCNRicBoxT | null, SCENE_SETTINGS?: SCNSceneSettingsT | null, PARENT_CID?: string | Uint8Array | null, ROOM_ID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REVISION_NOTE?: string | Uint8Array | null, REVISION_SEQ?: number, CREATED_AT?: bigint, EXECUTION_RECEIPT_CIDS?: (string)[], SIGNATURE_ALGORITHM?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCN.d.ts.map

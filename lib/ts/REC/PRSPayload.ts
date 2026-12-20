@@ -107,8 +107,56 @@ LOADED_SCENARIO_CID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+ */
+CLOCK_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+ */
+WALL_ANCHOR_UTC_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+ */
+SIM_EPOCH_TAI_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Target multi-station drift bound in milliseconds (default 150 ms).
+ */
+DRIFT_BOUND_MS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 150;
+}
+
+/**
+ * True when the sender is broadcasting as the session's active clock authority.
+ */
+IS_CLOCK_AUTHORITY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+ */
+RTT_PROBE_NONCE():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startPRSPayload(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(15);
 }
 
 static addActivity(builder:flatbuffers.Builder, ACTIVITY:prsActivity) {
@@ -147,6 +195,30 @@ static addLoadedScenarioCid(builder:flatbuffers.Builder, LOADED_SCENARIO_CIDOffs
   builder.addFieldOffset(8, LOADED_SCENARIO_CIDOffset, 0);
 }
 
+static addClockSeq(builder:flatbuffers.Builder, CLOCK_SEQ:bigint) {
+  builder.addFieldInt64(9, CLOCK_SEQ, BigInt('0'));
+}
+
+static addWallAnchorUtcMs(builder:flatbuffers.Builder, WALL_ANCHOR_UTC_MS:bigint) {
+  builder.addFieldInt64(10, WALL_ANCHOR_UTC_MS, BigInt('0'));
+}
+
+static addSimEpochTaiMs(builder:flatbuffers.Builder, SIM_EPOCH_TAI_MS:bigint) {
+  builder.addFieldInt64(11, SIM_EPOCH_TAI_MS, BigInt('0'));
+}
+
+static addDriftBoundMs(builder:flatbuffers.Builder, DRIFT_BOUND_MS:number) {
+  builder.addFieldInt32(12, DRIFT_BOUND_MS, 150);
+}
+
+static addIsClockAuthority(builder:flatbuffers.Builder, IS_CLOCK_AUTHORITY:boolean) {
+  builder.addFieldInt8(13, +IS_CLOCK_AUTHORITY, +false);
+}
+
+static addRttProbeNonce(builder:flatbuffers.Builder, RTT_PROBE_NONCE:bigint) {
+  builder.addFieldInt64(14, RTT_PROBE_NONCE, BigInt('0'));
+}
+
 static endPRSPayload(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -163,7 +235,13 @@ unpack(): PRSPayloadT {
     this.CENTER_BODY_NAIF_ID(),
     this.FOCUSED_REFERENCE_ID(),
     (this.VIEW_STATE() !== null ? this.VIEW_STATE()!.unpack() : null),
-    this.LOADED_SCENARIO_CID()
+    this.LOADED_SCENARIO_CID(),
+    this.CLOCK_SEQ(),
+    this.WALL_ANCHOR_UTC_MS(),
+    this.SIM_EPOCH_TAI_MS(),
+    this.DRIFT_BOUND_MS(),
+    this.IS_CLOCK_AUTHORITY(),
+    this.RTT_PROBE_NONCE()
   );
 }
 
@@ -178,6 +256,12 @@ unpackTo(_o: PRSPayloadT): void {
   _o.FOCUSED_REFERENCE_ID = this.FOCUSED_REFERENCE_ID();
   _o.VIEW_STATE = (this.VIEW_STATE() !== null ? this.VIEW_STATE()!.unpack() : null);
   _o.LOADED_SCENARIO_CID = this.LOADED_SCENARIO_CID();
+  _o.CLOCK_SEQ = this.CLOCK_SEQ();
+  _o.WALL_ANCHOR_UTC_MS = this.WALL_ANCHOR_UTC_MS();
+  _o.SIM_EPOCH_TAI_MS = this.SIM_EPOCH_TAI_MS();
+  _o.DRIFT_BOUND_MS = this.DRIFT_BOUND_MS();
+  _o.IS_CLOCK_AUTHORITY = this.IS_CLOCK_AUTHORITY();
+  _o.RTT_PROBE_NONCE = this.RTT_PROBE_NONCE();
 }
 }
 
@@ -191,7 +275,13 @@ constructor(
   public CENTER_BODY_NAIF_ID: number = 399,
   public FOCUSED_REFERENCE_ID: string|Uint8Array|null = null,
   public VIEW_STATE: VSTT|null = null,
-  public LOADED_SCENARIO_CID: string|Uint8Array|null = null
+  public LOADED_SCENARIO_CID: string|Uint8Array|null = null,
+  public CLOCK_SEQ: bigint = BigInt('0'),
+  public WALL_ANCHOR_UTC_MS: bigint = BigInt('0'),
+  public SIM_EPOCH_TAI_MS: bigint = BigInt('0'),
+  public DRIFT_BOUND_MS: number = 150,
+  public IS_CLOCK_AUTHORITY: boolean = false,
+  public RTT_PROBE_NONCE: bigint = BigInt('0')
 ){}
 
 
@@ -211,6 +301,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PRSPayload.addFocusedReferenceId(builder, FOCUSED_REFERENCE_ID);
   PRSPayload.addViewState(builder, VIEW_STATE);
   PRSPayload.addLoadedScenarioCid(builder, LOADED_SCENARIO_CID);
+  PRSPayload.addClockSeq(builder, this.CLOCK_SEQ);
+  PRSPayload.addWallAnchorUtcMs(builder, this.WALL_ANCHOR_UTC_MS);
+  PRSPayload.addSimEpochTaiMs(builder, this.SIM_EPOCH_TAI_MS);
+  PRSPayload.addDriftBoundMs(builder, this.DRIFT_BOUND_MS);
+  PRSPayload.addIsClockAuthority(builder, this.IS_CLOCK_AUTHORITY);
+  PRSPayload.addRttProbeNonce(builder, this.RTT_PROBE_NONCE);
 
   return PRSPayload.endPRSPayload(builder);
 }

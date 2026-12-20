@@ -7,36 +7,45 @@ import "strconv"
 type FCSMode int8
 
 const (
-	FCSModeOFF      FCSMode = 0
-	FCSModeSTANDBY  FCSMode = 1
-	FCSModeRANGING  FCSMode = 2
-	FCSModeTRACKING FCSMode = 3
-	FCSModeSOLUTION FCSMode = 4
-	FCSModeCCIP     FCSMode = 5
-	FCSModeCCRP     FCSMode = 6
-	FCSModeMANUAL   FCSMode = 7
+	FCSModeOFF               FCSMode = 0
+	FCSModeSTANDBY           FCSMode = 1
+	FCSModeRANGING           FCSMode = 2
+	FCSModeTRACKING          FCSMode = 3
+	FCSModeSOLUTION          FCSMode = 4
+	FCSModeCCIP              FCSMode = 5
+	FCSModeCCRP              FCSMode = 6
+	FCSModeMANUAL            FCSMode = 7
+	FCSModeORBITAL_INTERCEPT FCSMode = 8
+	FCSModeDEW_BEAM_TRACK    FCSMode = 9
+	FCSModeEW_EMITTER_SLAVE  FCSMode = 10
 )
 
 var EnumNamesFCSMode = map[FCSMode]string{
-	FCSModeOFF:      "OFF",
-	FCSModeSTANDBY:  "STANDBY",
-	FCSModeRANGING:  "RANGING",
-	FCSModeTRACKING: "TRACKING",
-	FCSModeSOLUTION: "SOLUTION",
-	FCSModeCCIP:     "CCIP",
-	FCSModeCCRP:     "CCRP",
-	FCSModeMANUAL:   "MANUAL",
+	FCSModeOFF:               "OFF",
+	FCSModeSTANDBY:           "STANDBY",
+	FCSModeRANGING:           "RANGING",
+	FCSModeTRACKING:          "TRACKING",
+	FCSModeSOLUTION:          "SOLUTION",
+	FCSModeCCIP:              "CCIP",
+	FCSModeCCRP:              "CCRP",
+	FCSModeMANUAL:            "MANUAL",
+	FCSModeORBITAL_INTERCEPT: "ORBITAL_INTERCEPT",
+	FCSModeDEW_BEAM_TRACK:    "DEW_BEAM_TRACK",
+	FCSModeEW_EMITTER_SLAVE:  "EW_EMITTER_SLAVE",
 }
 
 var EnumValuesFCSMode = map[string]FCSMode{
-	"OFF":      FCSModeOFF,
-	"STANDBY":  FCSModeSTANDBY,
-	"RANGING":  FCSModeRANGING,
-	"TRACKING": FCSModeTRACKING,
-	"SOLUTION": FCSModeSOLUTION,
-	"CCIP":     FCSModeCCIP,
-	"CCRP":     FCSModeCCRP,
-	"MANUAL":   FCSModeMANUAL,
+	"OFF":               FCSModeOFF,
+	"STANDBY":           FCSModeSTANDBY,
+	"RANGING":           FCSModeRANGING,
+	"TRACKING":          FCSModeTRACKING,
+	"SOLUTION":          FCSModeSOLUTION,
+	"CCIP":              FCSModeCCIP,
+	"CCRP":              FCSModeCCRP,
+	"MANUAL":            FCSModeMANUAL,
+	"ORBITAL_INTERCEPT": FCSModeORBITAL_INTERCEPT,
+	"DEW_BEAM_TRACK":    FCSModeDEW_BEAM_TRACK,
+	"EW_EMITTER_SLAVE":  FCSModeEW_EMITTER_SLAVE,
 }
 
 func (v FCSMode) String() string {

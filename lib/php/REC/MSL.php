@@ -338,22 +338,64 @@ class MSL extends Table
         return $this->__vector_as_bytes(66);
     }
 
+    /// Canonical interceptor / missile entity identifier.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+    public function getTARGET_ENTITY_ID()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional originating $ORD order identifier that launched this interceptor.
+    public function getORDER_ID()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSL
      */
-    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED)
+    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $ORDER_ID)
     {
-        $builder->startObject(32);
+        $builder->startObject(38);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -386,6 +428,12 @@ class MSL extends Table
         self::addTIME_OF_FLIGHT($builder, $TIME_OF_FLIGHT);
         self::addMAX_G($builder, $MAX_G);
         self::addRESERVED($builder, $RESERVED);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
+        self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
+        self::addORDER_ID($builder, $ORDER_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -732,6 +780,66 @@ class MSL extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(32, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(33, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(34, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(35, $FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_ENTITY_ID(FlatBufferBuilder $builder, $TARGET_ENTITY_ID)
+    {
+        $builder->addOffsetX(36, $TARGET_ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addORDER_ID(FlatBufferBuilder $builder, $ORDER_ID)
+    {
+        $builder->addOffsetX(37, $ORDER_ID, 0);
     }
 
     /**

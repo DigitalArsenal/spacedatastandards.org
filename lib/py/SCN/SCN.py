@@ -379,8 +379,17 @@ class SCN(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
         return o == 0
 
+    # Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    # Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+    # SCN
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SCNStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(31)
 
 def Start(builder):
     SCNStart(builder)
@@ -617,6 +626,12 @@ def SCNCreateEXECUTION_RECEIPT_CIDSVector(builder, data):
 def CreateEXECUTION_RECEIPT_CIDSVector(builder, data):
     return SCNCreateEXECUTION_RECEIPT_CIDSVector(builder, data)
 
+def SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
 def SCNEnd(builder):
     return builder.EndObject()
 
@@ -671,6 +686,7 @@ class SCNT(object):
         REVISION_SEQ = 0,
         CREATED_AT = 0,
         EXECUTION_RECEIPT_CIDS = None,
+        SIGNATURE_ALGORITHM = None,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.REFERENCES = REFERENCES  # type: Optional[List[SCNReference.SCNReferenceT]]
@@ -702,6 +718,7 @@ class SCNT(object):
         self.REVISION_SEQ = REVISION_SEQ  # type: int
         self.CREATED_AT = CREATED_AT  # type: int
         self.EXECUTION_RECEIPT_CIDS = EXECUTION_RECEIPT_CIDS  # type: Optional[List[Optional[str]]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -783,6 +800,7 @@ class SCNT(object):
             self.EXECUTION_RECEIPT_CIDS = []
             for i in range(SCN.EXECUTION_RECEIPT_CIDSLength()):
                 self.EXECUTION_RECEIPT_CIDS.append(SCN.EXECUTION_RECEIPT_CIDS(i))
+        self.SIGNATURE_ALGORITHM = SCN.SIGNATURE_ALGORITHM()
 
     # SCNT
     def Pack(self, builder):
@@ -856,6 +874,8 @@ class SCNT(object):
             for i in reversed(range(len(self.EXECUTION_RECEIPT_CIDS))):
                 builder.PrependUOffsetTRelative(EXECUTION_RECEIPT_CIDSlist[i])
             EXECUTION_RECEIPT_CIDS = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
         SCNStart(builder)
         if self.SCENARIO_ID is not None:
             SCNAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -910,5 +930,7 @@ class SCNT(object):
         SCNAddCREATED_AT(builder, self.CREATED_AT)
         if self.EXECUTION_RECEIPT_CIDS is not None:
             SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS)
+        if self.SIGNATURE_ALGORITHM is not None:
+            SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
         SCN = SCNEnd(builder)
         return SCN
