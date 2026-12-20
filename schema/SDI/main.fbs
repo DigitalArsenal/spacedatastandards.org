@@ -125,6 +125,9 @@ table SDI {
   /// Where the image bytes are on the upstream server (a proxy record points here and SDN stores no image bytes).
   /// IMAGE_DIGEST, when stated, is the SHA-256 of what this URL serves. Empty: no upstream locator; the bytes are IMAGE_CID.
   IMAGE_URL: string;
+  /// Central body or origin of the OBSERVER_* state, CCSDS CENTER_NAME style, e.g. "SUN", "EARTH" (as in $EOO).
+  /// Empty: not stated; then the center is the one OBSERVER_REF_FRAME implies.
+  OBSERVER_CENTER_NAME: string;
 }
 
 table SDICOLLECTION {

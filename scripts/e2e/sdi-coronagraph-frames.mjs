@@ -8,7 +8,7 @@ import { checkAdditive } from './lib/additive-fields.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const base = { OBSERVATORY: 'SOHO', INSTRUMENT: 'LASCO', OBSERVED_AT: '2026-12-15T12:00:05Z', CTYPE1: 'HPLN-TAN', CRPIX1: 512.5, CDELT1: 11.9, PROVENANCE: { SOURCE_ID: 'lasco' } };
-const keys = ['DETECTOR', 'FILTER', 'POLAR', 'OBSERVER_REF_FRAME', 'OBSERVER_X_M', 'OBSERVER_Y_M', 'OBSERVER_Z_M', 'OBSERVER_VX_M_PER_S', 'OBSERVER_VY_M_PER_S', 'OBSERVER_VZ_M_PER_S', 'IMAGE_URL'];
+const keys = ['DETECTOR', 'FILTER', 'POLAR', 'OBSERVER_REF_FRAME', 'OBSERVER_X_M', 'OBSERVER_Y_M', 'OBSERVER_Z_M', 'OBSERVER_VX_M_PER_S', 'OBSERVER_VY_M_PER_S', 'OBSERVER_VZ_M_PER_S', 'IMAGE_URL', 'OBSERVER_CENTER_NAME'];
 const pick = (j) => Object.fromEntries(keys.map((k) => [k, j[k]]));
 try {
   const r = await checkAdditive({
@@ -16,10 +16,10 @@ try {
     tables: { SDI: [
       'DETECTOR:string=()', 'FILTER:string=()', 'POLAR:string=()', 'OBSERVER_REF_FRAME:string=()',
       'OBSERVER_X_M:double=nan()', 'OBSERVER_Y_M:double=nan()', 'OBSERVER_Z_M:double=nan()',
-      'OBSERVER_VX_M_PER_S:double=nan()', 'OBSERVER_VY_M_PER_S:double=nan()', 'OBSERVER_VZ_M_PER_S:double=nan()', 'IMAGE_URL:string=()'] },
+      'OBSERVER_VX_M_PER_S:double=nan()', 'OBSERVER_VY_M_PER_S:double=nan()', 'OBSERVER_VZ_M_PER_S:double=nan()', 'IMAGE_URL:string=()', 'OBSERVER_CENTER_NAME:string=()'] },
     enums: {},
     // 1.5e9 m with a 10 m step: needs double precision.
-    full: { ...base, DETECTOR: 'C3', FILTER: 'Clear', POLAR: '+60 Deg', OBSERVER_REF_FRAME: 'HAE',
+    full: { ...base, DETECTOR: 'C3', FILTER: 'Clear', POLAR: '+60 Deg', OBSERVER_REF_FRAME: 'HAE', OBSERVER_CENTER_NAME: 'SUN',
       OBSERVER_X_M: -1.4812345678e9, OBSERVER_Y_M: 123456789.125, OBSERVER_Z_M: 9876543.5, OBSERVER_VX_M_PER_S: 123.5, OBSERVER_VY_M_PER_S: -29780.25, OBSERVER_VZ_M_PER_S: 0.75,
       IMAGE_URL: 'https://sohowww.nascom.nasa.gov/data/example/c3.fts' },
     bare: base,
