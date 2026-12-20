@@ -109,6 +109,58 @@ public enum spcDimensionBasis: Int8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  Which view of the product a photo shows.
+public enum spcPhotoView: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  The whole product, as the maker presents it.
+  case whole = 1
+  ///  A detail: a connector, a face, a mechanism.
+  case detail = 2
+  ///  The product installed or in use.
+  case inContext = 3
+
+  public static var max: spcPhotoView { return .inContext }
+  public static var min: spcPhotoView { return .unspecified }
+}
+
+
+///  File format of a 3D model.
+public enum spcModelFormat: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  glTF 2.0 binary (.glb)
+  case glb = 1
+
+  public static var max: spcModelFormat { return .glb }
+  public static var min: spcModelFormat { return .unspecified }
+}
+
+
+///  How a 3D model was made.
+public enum spcModelMethod: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  Modelled by hand from the photos and the published dimensions.
+  case manual = 1
+  ///  Reconstructed from several photos of the product.
+  case photogrammetry = 2
+  ///  Built by a program from the published dimensions, shaped and textured from the photos.
+  case parametric = 3
+  ///  Produced by an image-to-3D model from the photos.
+  case generative = 4
+
+  public static var max: spcModelMethod { return .generative }
+  public static var min: spcModelMethod { return .unspecified }
+}
+
+
 ///  A source of one or more facts in the record, with its own link and access date.
 public struct SPCSource: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -191,6 +243,191 @@ public struct SPCSource: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.LOCATOR, fieldName: "LOCATOR", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FIELDS, fieldName: "FIELDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
+///  One product photo, by content address. The bytes are never in the record.
+public struct SPCPhoto: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SPC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SPCPhoto.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CID: VOffset = 4
+    static let MEDIA_TYPE: VOffset = 6
+    static let WIDTH_PX: VOffset = 8
+    static let HEIGHT_PX: VOffset = 10
+    static let VIEW: VOffset = 12
+    static let SOURCE_URL: VOffset = 14
+    static let RETRIEVED_AT: VOffset = 16
+    static let SOURCE_SHA256: VOffset = 18
+    static let LICENSE: VOffset = 20
+    static let ATTRIBUTION: VOffset = 22
+  }
+
+  ///  Content address of the image bytes on SDN.
+  public var CID: String! { let o = _accessor.offset(VT.CID); return _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CID) }
+  ///  IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+  public var MEDIA_TYPE: String? { let o = _accessor.offset(VT.MEDIA_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MEDIA_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MEDIA_TYPE) }
+  ///  -1: not stated.
+  public var WIDTH_PX: Int32 { let o = _accessor.offset(VT.WIDTH_PX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var HEIGHT_PX: Int32 { let o = _accessor.offset(VT.HEIGHT_PX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var VIEW: spcPhotoView { let o = _accessor.offset(VT.VIEW); return o == 0 ? .unspecified : spcPhotoView(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  When the bytes were retrieved, ISO 8601 UTC.
+  public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
+  ///  SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+  public var SOURCE_SHA256: String? { let o = _accessor.offset(VT.SOURCE_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_SHA256) }
+  ///  Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+  public var LICENSE: String? { let o = _accessor.offset(VT.LICENSE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE) }
+  ///  Credit the source asks to be shown with the photo.
+  public var ATTRIBUTION: String? { let o = _accessor.offset(VT.ATTRIBUTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTRIBUTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTRIBUTION) }
+  public static func startSPCPhoto(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func add(MEDIA_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEDIA_TYPE, at: VT.MEDIA_TYPE) }
+  public static func add(WIDTH_PX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIDTH_PX, def: -1, at: VT.WIDTH_PX) }
+  public static func add(HEIGHT_PX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEIGHT_PX, def: -1, at: VT.HEIGHT_PX) }
+  public static func add(VIEW: spcPhotoView, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VIEW.rawValue, def: 0, at: VT.VIEW) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(SOURCE_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SHA256, at: VT.SOURCE_SHA256) }
+  public static func add(LICENSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE, at: VT.LICENSE) }
+  public static func add(ATTRIBUTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTRIBUTION, at: VT.ATTRIBUTION) }
+  public static func endSPCPhoto(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createSPCPhoto(
+    _ fbb: inout FlatBufferBuilder,
+    CIDOffset CID: Offset,
+    MEDIA_TYPEOffset MEDIA_TYPE: Offset = Offset(),
+    WIDTH_PX: Int32 = -1,
+    HEIGHT_PX: Int32 = -1,
+    VIEW: spcPhotoView = .unspecified,
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    SOURCE_SHA256Offset SOURCE_SHA256: Offset = Offset(),
+    LICENSEOffset LICENSE: Offset = Offset(),
+    ATTRIBUTIONOffset ATTRIBUTION: Offset = Offset()
+  ) -> Offset {
+    let __start = SPCPhoto.startSPCPhoto(&fbb)
+    SPCPhoto.add(CID: CID, &fbb)
+    SPCPhoto.add(MEDIA_TYPE: MEDIA_TYPE, &fbb)
+    SPCPhoto.add(WIDTH_PX: WIDTH_PX, &fbb)
+    SPCPhoto.add(HEIGHT_PX: HEIGHT_PX, &fbb)
+    SPCPhoto.add(VIEW: VIEW, &fbb)
+    SPCPhoto.add(SOURCE_URL: SOURCE_URL, &fbb)
+    SPCPhoto.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    SPCPhoto.add(SOURCE_SHA256: SOURCE_SHA256, &fbb)
+    SPCPhoto.add(LICENSE: LICENSE, &fbb)
+    SPCPhoto.add(ATTRIBUTION: ATTRIBUTION, &fbb)
+    return SPCPhoto.endSPCPhoto(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MEDIA_TYPE, fieldName: "MEDIA_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WIDTH_PX, fieldName: "WIDTH_PX", required: false, type: Int32.self)
+    try _v.visit(field: VT.HEIGHT_PX, fieldName: "HEIGHT_PX", required: false, type: Int32.self)
+    try _v.visit(field: VT.VIEW, fieldName: "VIEW", required: false, type: spcPhotoView.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_SHA256, fieldName: "SOURCE_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE, fieldName: "LICENSE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTRIBUTION, fieldName: "ATTRIBUTION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Our own 3D model of the product (never vendor CAD), by content address.
+public struct SPCModel3D: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SPC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SPCModel3D.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CID: VOffset = 4
+    static let FORMAT: VOffset = 6
+    static let METHOD: VOffset = 8
+    static let METHOD_NOTES: VOffset = 10
+    static let PHOTO_CIDS: VOffset = 12
+    static let VERSION: VOffset = 14
+    static let CREATED_AT: VOffset = 16
+  }
+
+  ///  Content address of the model bytes on SDN.
+  public var CID: String! { let o = _accessor.offset(VT.CID); return _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CID) }
+  public var FORMAT: spcModelFormat { let o = _accessor.offset(VT.FORMAT); return o == 0 ? .unspecified : spcModelFormat(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public var METHOD: spcModelMethod { let o = _accessor.offset(VT.METHOD); return o == 0 ? .unspecified : spcModelMethod(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Tool and settings, free text (for example the software and its version).
+  public var METHOD_NOTES: String? { let o = _accessor.offset(VT.METHOD_NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var METHOD_NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.METHOD_NOTES) }
+  ///  CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+  public var PHOTO_CIDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.PHOTO_CIDS, byteSize: 4) }
+  ///  Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+  public var VERSION: Int32 { let o = _accessor.offset(VT.VERSION); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  When the model was made, ISO 8601 UTC.
+  public var CREATED_AT: String? { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CREATED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CREATED_AT) }
+  public static func startSPCModel3D(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func add(FORMAT: spcModelFormat, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FORMAT.rawValue, def: 0, at: VT.FORMAT) }
+  public static func add(METHOD: spcModelMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: METHOD.rawValue, def: 0, at: VT.METHOD) }
+  public static func add(METHOD_NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METHOD_NOTES, at: VT.METHOD_NOTES) }
+  public static func addVectorOf(PHOTO_CIDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTO_CIDS, at: VT.PHOTO_CIDS) }
+  public static func add(VERSION: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERSION, def: -1, at: VT.VERSION) }
+  public static func add(CREATED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATED_AT, at: VT.CREATED_AT) }
+  public static func endSPCModel3D(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createSPCModel3D(
+    _ fbb: inout FlatBufferBuilder,
+    CIDOffset CID: Offset,
+    FORMAT: spcModelFormat = .unspecified,
+    METHOD: spcModelMethod = .unspecified,
+    METHOD_NOTESOffset METHOD_NOTES: Offset = Offset(),
+    PHOTO_CIDSVectorOffset PHOTO_CIDS: Offset = Offset(),
+    VERSION: Int32 = -1,
+    CREATED_ATOffset CREATED_AT: Offset = Offset()
+  ) -> Offset {
+    let __start = SPCModel3D.startSPCModel3D(&fbb)
+    SPCModel3D.add(CID: CID, &fbb)
+    SPCModel3D.add(FORMAT: FORMAT, &fbb)
+    SPCModel3D.add(METHOD: METHOD, &fbb)
+    SPCModel3D.add(METHOD_NOTES: METHOD_NOTES, &fbb)
+    SPCModel3D.addVectorOf(PHOTO_CIDS: PHOTO_CIDS, &fbb)
+    SPCModel3D.add(VERSION: VERSION, &fbb)
+    SPCModel3D.add(CREATED_AT: CREATED_AT, &fbb)
+    return SPCModel3D.endSPCModel3D(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FORMAT, fieldName: "FORMAT", required: false, type: spcModelFormat.self)
+    try _v.visit(field: VT.METHOD, fieldName: "METHOD", required: false, type: spcModelMethod.self)
+    try _v.visit(field: VT.METHOD_NOTES, fieldName: "METHOD_NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PHOTO_CIDS, fieldName: "PHOTO_CIDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.VERSION, fieldName: "VERSION", required: false, type: Int32.self)
+    try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }
@@ -1249,6 +1486,8 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SENSING: VOffset = 42
     static let ACTUATION: VOffset = 44
     static let MAKER_ORGANIZATION_ID: VOffset = 46
+    static let PHOTOS: VOffset = 48
+    static let MODEL_3D: VOffset = 50
   }
 
   ///  Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
@@ -1290,7 +1529,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  unresolved (show MAKER), never filled by a guess.
   public var MAKER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MAKER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var MAKER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MAKER_ORGANIZATION_ID) }
-  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+  public var PHOTOS: FlatbufferVector<SPCPhoto> { return _accessor.vector(at: VT.PHOTOS, byteSize: 4) }
+  ///  Our 3D model of the product. Absent: none made.
+  public var MODEL_3D: SPCModel3D? { let o = _accessor.offset(VT.MODEL_3D); return o == 0 ? nil : SPCModel3D(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(KIND: spcProductKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(ROLE: spcProductRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
@@ -1313,6 +1556,8 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SENSING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSING, at: VT.SENSING) }
   public static func add(ACTUATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTUATION, at: VT.ACTUATION) }
   public static func add(MAKER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MAKER_ORGANIZATION_ID, at: VT.MAKER_ORGANIZATION_ID) }
+  public static func addVectorOf(PHOTOS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTOS, at: VT.PHOTOS) }
+  public static func add(MODEL_3D: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_3D, at: VT.MODEL_3D) }
   public static func endSPC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createSPC(
     _ fbb: inout FlatBufferBuilder,
@@ -1337,7 +1582,9 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOLAROffset SOLAR: Offset = Offset(),
     SENSINGOffset SENSING: Offset = Offset(),
     ACTUATIONOffset ACTUATION: Offset = Offset(),
-    MAKER_ORGANIZATION_IDOffset MAKER_ORGANIZATION_ID: Offset = Offset()
+    MAKER_ORGANIZATION_IDOffset MAKER_ORGANIZATION_ID: Offset = Offset(),
+    PHOTOSVectorOffset PHOTOS: Offset = Offset(),
+    MODEL_3DOffset MODEL_3D: Offset = Offset()
   ) -> Offset {
     let __start = SPC.startSPC(&fbb)
     SPC.add(ID: ID, &fbb)
@@ -1362,6 +1609,8 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SPC.add(SENSING: SENSING, &fbb)
     SPC.add(ACTUATION: ACTUATION, &fbb)
     SPC.add(MAKER_ORGANIZATION_ID: MAKER_ORGANIZATION_ID, &fbb)
+    SPC.addVectorOf(PHOTOS: PHOTOS, &fbb)
+    SPC.add(MODEL_3D: MODEL_3D, &fbb)
     return SPC.endSPC(&fbb, start: __start)
   }
 
@@ -1389,6 +1638,8 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SENSING, fieldName: "SENSING", required: false, type: ForwardOffset<SPCSensing>.self)
     try _v.visit(field: VT.ACTUATION, fieldName: "ACTUATION", required: false, type: ForwardOffset<SPCActuation>.self)
     try _v.visit(field: VT.MAKER_ORGANIZATION_ID, fieldName: "MAKER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PHOTOS, fieldName: "PHOTOS", required: false, type: ForwardOffset<Vector<ForwardOffset<SPCPhoto>, SPCPhoto>>.self)
+    try _v.visit(field: VT.MODEL_3D, fieldName: "MODEL_3D", required: false, type: ForwardOffset<SPCModel3D>.self)
     _v.finish()
   }
 }

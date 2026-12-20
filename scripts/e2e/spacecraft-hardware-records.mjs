@@ -2,14 +2,14 @@
 // One E2E for the spacecraft hardware catalog records $SPC, $SUE and $CAR (DigitalArsenal/spacedatanetwork-stack#3008, for
 // spacedatastandards.org#114 and stack #2992), the typed form of the three sheets the spacecraft-products module publishes
 // (space-data-network-modules #390):
-//   a. the IDL against the 1.347.0 release (cefa2e395ca): nothing existing changed, $REC only appended its three wide
+//   a. the IDL against the 1.357.0 release (cefa2e395ca): nothing existing changed, $REC only appended its three wide
 //      ordinals (CAR 335, SPC 336, SUE 337), the new schemas follow the naming and unknown-is-not-zero rules, and every
 //      column of the module's three sheets is exactly one IDL field;
 //   b. the module's real rows (a sample that covers every column and every enum value, scripts/e2e/fixtures/spacecraft-
 //      hardware/module-sample.json) become records, are byte-equal after JS -> C++ -> Go -> JS, and read back as the same
 //      sheet cells; a fully populated record of each standard does the same; copies that drop a field are caught;
-//   c. across releases: the 1.347.0 bindings read $BUS and $OPP records written by this release field for field, and a
-//      $REC that carries the new wide records is read by the 1.347.0 bindings with the same records and bytes;
+//   c. across releases: the 1.357.0 bindings read $BUS and $OPP records written by this release field for field, and a
+//      $REC that carries the new wide records is read by the 1.357.0 bindings with the same records and bytes;
 //   d. fbjson defines every field.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ import { civilRecord, civilRow, productRecord, productRow, supplierRecord, suppl
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const schemaRoot = path.join(root, 'schema');
-const RELEASE = 'cefa2e395ca'; // 1.347.0, the last release before these standards
+const RELEASE = '3bed9c8dc5'; // 1.357.0, the last release before the photos and the 3D model (stack #3276)
 const WIDE = { CAR: 335, SPC: 336, SUE: 337 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-spacecraft-hardware-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
@@ -34,6 +34,9 @@ const sameCell = (a, b) => a === b || (a !== '' && b !== '' && a.split('|').leng
 
 try {
   const sample = JSON.parse(fs.readFileSync(path.join(root, 'scripts/e2e/fixtures/spacecraft-hardware/module-sample.json'), 'utf8'));
+  // 1.353.0 added MAKER_ORGANIZATION_ID, which the module's sheet does not have yet: the sample carries it empty, and on the first product set.
+  sample.products.forEach((p, i) => { p.row.maker_organization_id = i === 0 ? 'maker-inc' : ''; });
+  sample.suppliers.forEach((r, i) => { r.supplier_organization_id = i === 0 ? 'maker-inc' : ''; });
   const columns = {
     product: Object.keys(sample.products[0].row), supplier: Object.keys(sample.suppliers[0]), civil: Object.keys(sample.civil[0]),
   };
@@ -41,21 +44,25 @@ try {
   // ---- a. The IDL.
   const before = path.join(tmp, 'before');
   fs.mkdirSync(before);
-  run('sh', ['-c', `git -C "${root}" archive ${RELEASE} schema lib/js/BUS lib/js/OPP lib/js/REC | tar -x -C "${before}"`]);
+  run('sh', ['-c', `git -C "${root}" archive ${RELEASE} schema lib/js/BUS lib/js/OPP lib/js/REC lib/js/SPC | tar -x -C "${before}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const release = fs.readdirSync(path.join(before, 'schema'));
   let unchanged = 0;
-  for (const dir of release.filter((d) => d !== 'REC')) {
+  for (const dir of release.filter((d) => d !== 'SPC')) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(before, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
-  const added = fs.readdirSync(schemaRoot).filter((d) => !release.includes(d)).sort();
-  assert.deepEqual(added, ['CAR', 'SPC', 'SUE'], 'exactly three new standards');
-  const recNow = parseIdl(schemaRoot, 'REC'), recWas = parseIdl(path.join(before, 'schema'), 'REC');
-  assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
-  const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
-  assert.deepEqual(wide(recNow).slice(0, wide(recWas).length), wide(recWas), 'wide ordinals: the released ones are untouched');
-  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['CAR=335', 'SPC=336', 'SUE=337'], 'wide ordinals: the three appended, last');
+  const added = ['CAR', 'SPC', 'SUE'];
+  assert.deepEqual(fs.readdirSync(schemaRoot).filter((d) => !release.includes(d)), [], 'no new standard, so no new ordinal');
+  // $SPC changed by appending only: every released table keeps its fields in order; the new fields and tables come after.
+  const spcNow = parseIdl(schemaRoot, 'SPC'), spcWas = parseIdl(path.join(before, 'schema'), 'SPC');
+  for (const [name, t] of spcWas.tables) {
+    const sig = (f) => [f.name, f.elem, f.def, f.vector];
+    assert.deepEqual(spcNow.tables.get(name).fields.slice(0, t.fields.length).map(sig), t.fields.map(sig), `${name}: released fields unchanged, in place`);
+  }
+  assert.deepEqual(spcNow.tables.get('SPC').fields.slice(spcWas.tables.get('SPC').fields.length).map((f) => f.name), ['PHOTOS', 'MODEL_3D'], '$SPC appends exactly PHOTOS and MODEL_3D');
+  assert.deepEqual([...spcNow.tables.keys()].filter((n) => !spcWas.tables.has(n)), ['SPCPhoto', 'SPCModel3D'], 'two new tables');
+  for (const [name, e] of spcWas.enums) assert.deepEqual(spcNow.enums.get(name).members, e.members, `enum ${name} unchanged`);
   const ordinals = JSON.parse(fs.readFileSync(path.join(schemaRoot, 'REC/RECORDTYPE_ORDINALS.json'), 'utf8')).extended_ordinals;
   for (const [code, n] of Object.entries(WIDE)) assert.equal(ordinals[code], n, `the ordinal contract records ${code}`);
 
@@ -82,7 +89,7 @@ try {
     for (const e of model.enums.values()) for (const m of e.members) assert.ok(!/^(MIN|MAX)$/i.test(m.name), `${e.name}.${m.name} is not reserved`);
   }
   // Every column of the module's sheets is exactly one IDL field (productRecord throws otherwise), and no field is left without one.
-  const spcFields = [...models.SPC.tables].filter(([n]) => n !== 'SPCSource').flatMap(([, t]) => t.fields.filter((f) => kindOf(models.SPC, f.elem) !== 'table').map((f) => f.name.toLowerCase()));
+  const spcFields = [...models.SPC.tables].filter(([n]) => !['SPCSource', 'SPCPhoto', 'SPCModel3D'].includes(n)).flatMap(([, t]) => t.fields.filter((f) => kindOf(models.SPC, f.elem) !== 'table').map((f) => f.name.toLowerCase()));
   assert.deepEqual([...spcFields].sort(), [...columns.product.filter((c) => c !== 'source_urls')].sort(), 'the $SPC fields are the product sheet columns, one each');
   assert.equal(new Set(spcFields).size, spcFields.length, 'no field is in two $SPC tables');
   assert.deepEqual(models.SUE.tables.get('SUE').fields.map((f) => f.name.toLowerCase()).sort(),
@@ -156,6 +163,42 @@ try {
     }
   });
   summary.push(`${sample.products.length} $SPC`);
+  // Photos and our 3D model (stack #3276): a product with two photos (one with LICENSE empty) and a model, byte-equal across the legs.
+  const photoBase = sample.products[0];
+  const sha = (c) => c.repeat(64);
+  const withMedia = productRecord({ model: models.SPC, M: lib.SPC, row: photoBase.row, sources: photoBase.sources });
+  withMedia.PHOTOS = [
+    Object.assign(new lib.SPC.SPCPhotoT(), { CID: 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi', MEDIA_TYPE: 'image/jpeg', WIDTH_PX: 1600, HEIGHT_PX: 1200,
+      VIEW: lib.SPC.spcPhotoView.WHOLE, SOURCE_URL: 'https://maker.example/press/product.jpg', RETRIEVED_AT: '2026-12-20T10:00:00Z', SOURCE_SHA256: sha('a'),
+      LICENSE: 'Press kit: editorial and reseller use permitted with credit.', ATTRIBUTION: 'Photo: Maker Inc.' }),
+    Object.assign(new lib.SPC.SPCPhotoT(), { CID: 'bafybeihkoviema7g3gxyt6la7vd5ho32ictqbilu3wnlo3rk4qowvuetpi', MEDIA_TYPE: 'image/png', WIDTH_PX: 800, HEIGHT_PX: 600,
+      VIEW: lib.SPC.spcPhotoView.DETAIL, SOURCE_URL: 'https://maker.example/product', RETRIEVED_AT: '2026-12-20T10:01:00Z', SOURCE_SHA256: sha('b'), LICENSE: '', ATTRIBUTION: '' }),
+  ];
+  withMedia.MODEL_3D = Object.assign(new lib.SPC.SPCModel3DT(), { CID: 'bafybeif2tqzjtgdt6hphm2cbfzxqv5vgvkdcg4m6wopr6g7c5mq5jhv4xe', FORMAT: lib.SPC.spcModelFormat.GLB,
+    METHOD: lib.SPC.spcModelMethod.PARAMETRIC, METHOD_NOTES: 'orbpro part builder 1', PHOTO_CIDS: withMedia.PHOTOS.map((p) => p.CID), VERSION: 2, CREATED_AT: '2026-12-20T11:00:00Z' });
+  const mediaBack = wire('SPC', [['media', withMedia]]);
+  for (const l of ['first', 'cpp', 'go']) {
+    const got = mediaBack.media[l];
+    assert.equal(got.PHOTOS.length, 2, `${l}: two photos`);
+    assert.deepStrictEqual(got.PHOTOS, withMedia.PHOTOS, `${l}: every photo field survives`);
+    assert.equal(got.PHOTOS[1].LICENSE, '', `${l}: an empty LICENSE stays empty`);
+    assert.notEqual(got.PHOTOS[0].LICENSE, '', `${l}: a stated LICENSE stays verbatim`);
+    assert.deepStrictEqual(got.MODEL_3D, withMedia.MODEL_3D, `${l}: the model survives`);
+    assert.deepStrictEqual(got.MODEL_3D.PHOTO_CIDS, got.PHOTOS.map((p) => p.CID), `${l}: the model names the photos it was made from`);
+    assert.deepStrictEqual(spcRows(got), spcRows(spcBack[photoBase.row.id][l]), `${l}: the sheet columns are untouched by the media`);
+  }
+  assert.equal(Buffer.compare(mediaBack.media.js, encode('SPC', withMedia)), 0, 'media bytes are the JS bytes');
+  const noMedia = decode('SPC', encode('SPC', Object.assign(new lib.SPC.SPCT(), { ID: 'plain' })));
+  assert.equal(noMedia.PHOTOS.length, 0, 'no photos reads none');
+  assert.equal(noMedia.MODEL_3D, null, 'no model reads absent');
+  assert.equal(new lib.SPC.SPCPhotoT().WIDTH_PX, -1, 'unset pixel size reads -1');
+  assert.equal(new lib.SPC.SPCModel3DT().VERSION, -1, 'unset model version reads -1');
+  // A product record before this release (no PHOTOS, no MODEL_3D) reads in this release with both unset: the sample's bytes are the 1.356.0 layout plus two trailing slots.
+  const mediaDroppedGo = wire('SPC', [['media', withMedia]], { goDrop: 'SPCPhotoAddSOURCE_SHA256(b, v_SOURCE_SHA256)' });
+  assert.notDeepStrictEqual(mediaDroppedGo.media.go.PHOTOS, withMedia.PHOTOS, 'a Go copy without SOURCE_SHA256 is caught');
+  const mediaDroppedCpp = wire('SPC', [['media', withMedia]], { cppDrop: 'x.add_PHOTO_CIDS(v_PHOTO_CIDS);' });
+  assert.equal(mediaDroppedCpp.media.cpp.MODEL_3D.PHOTO_CIDS.length, 0, 'a C++ copy without PHOTO_CIDS loses the join');
+  summary.push('1 $SPC with two photos and a model');
   // Per-fact sources: at least one real source names the fields it supports, and sources keep their publisher and hash.
   assert.ok(sample.products.some((p) => p.sources.some((s) => s.fields.length)), 'the sample has a source that names its fields');
   assert.ok(sample.products.some((p) => p.sources.some((s) => s.sha256)), 'the sample has a source with a hash');
@@ -211,12 +254,12 @@ try {
   assert.equal(carDropped[four[0]].go.EVIDENCE.length, 0, 'a Go copy without EVIDENCE loses every source');
   assert.notDeepStrictEqual(carDropped[four[0]].go, carDropped[four[0]].first, 'and the comparison catches it');
 
-  // ---- c. Across releases, with the 1.347.0 bindings.
+  // ---- c. Across releases, with the 1.357.0 bindings.
   const Old = {};
   for (const c of ['BUS', 'OPP', 'REC']) Old[c] = await import(pathToFileURL(path.join(before, `lib/js/${c}/main.js`)));
   const New = {};
   for (const c of ['BUS', 'OPP', 'REC']) New[c] = await import(pathToFileURL(path.join(root, `lib/js/${c}/main.js`)));
-  assert.equal(fs.existsSync(path.join(before, 'lib/js/SPC')), false, 'the 1.347.0 bindings predate $SPC');
+  assert.equal(fs.existsSync(path.join(before, 'lib/js/SPC')), true, 'the 1.357.0 bindings carry $SPC');
   const buses = sample.products.filter((p) => p.row.kind === 'bus').map((p) => p.row);
   assert.ok(buses.length > 0, 'the sample has buses');
   const wrote = (L, code, o) => { const b = new fb.Builder(1024); L[code][code][`finish${code}Buffer`](b, o.pack(b)); return Buffer.from(b.asUint8Array()); };
@@ -226,15 +269,15 @@ try {
     ...(r.average_w ? { PAYLOAD_POWER: Number(r.average_w) } : {}), ...(r.battery_wh ? { BATTERY_CAPACITY: Number(r.battery_wh) } : {}), NOTES: `${r.role}. ${r.conditions} ${r.url}` });
   for (const r of buses) {
     const bytes = wrote(New, 'BUS', busOf(r));
-    assert.deepStrictEqual(plain(read(Old, 'BUS', bytes)), plain(read(New, 'BUS', bytes)), `${r.id}: 1.347.0 reads the $BUS record`);
+    assert.deepStrictEqual(plain(read(Old, 'BUS', bytes)), plain(read(New, 'BUS', bytes)), `${r.id}: 1.357.0 reads the $BUS record`);
     const q = Object.assign(new New.OPP.OPPQuantityT(), { VALUE: r.mass_kg ? Number(r.mass_kg) : 1, UNITS: 'kg',
       PROVENANCE: Object.assign(new New.OPP.OPPProvenanceT(), { SOURCE: r.maker, SOURCE_URL: r.url, RETRIEVED_AT: r.retrieved_utc }) });
     const opp = Object.assign(new New.OPP.OPPT(), { ID: r.id, ENTITY_ID: r.id, BUS_ID: r.id, OBJECT_NAME: r.model, MANUFACTURER: r.maker,
       MASS: Object.assign(new New.OPP.OPPMassT(), { CURRENT: q }) });
     const oppBytes = wrote(New, 'OPP', opp);
-    assert.deepStrictEqual(plain(read(Old, 'OPP', oppBytes)), plain(read(New, 'OPP', oppBytes)), `${r.id}: 1.347.0 reads the $OPP record`);
+    assert.deepStrictEqual(plain(read(Old, 'OPP', oppBytes)), plain(read(New, 'OPP', oppBytes)), `${r.id}: 1.357.0 reads the $OPP record`);
   }
-  // A $REC with the new wide records beside a released one: the 1.347.0 bindings read the records and the wide bytes unchanged.
+  // A $REC with the new wide records beside a released one: the 1.357.0 bindings read the records and the wide bytes unchanged.
   const wideRecord = (L, code, bytes) => Object.assign(new L.REC.RecordT(), { value_type: L.REC.RecordType.NONE, standard: code,
     EXTENDED_TYPE: L.REC.RecordTypeExtended[code], EXTENDED_VALUE: [...bytes] });
   const bus0 = busOf(buses[0]);
@@ -246,17 +289,28 @@ try {
   assert.ok(New.REC.REC.bufferHasIdentifier(new fb.ByteBuffer(new Uint8Array(recBytes))), '$REC identifier present');
   const viaOld = read(Old, 'REC', recBytes);
   assert.deepStrictEqual(plain(viaOld.RECORDS.map((r) => [r.standard, r.value_type, r.EXTENDED_TYPE])), [['BUS', Old.REC.RecordType.BUS, 0],
-    ['SPC', 0, 336], ['SUE', 0, 337], ['CAR', 0, 335]], '1.347.0 reads each record\'s standard and ordinal');
-  assert.deepStrictEqual(plain(viaOld.RECORDS[0].value), plain(read(New, 'REC', recBytes).RECORDS[0].value), '1.347.0 reads the $BUS record inside the $REC');
+    ['SPC', 0, 336], ['SUE', 0, 337], ['CAR', 0, 335]], '1.357.0 reads each record\'s standard and ordinal');
+  assert.deepStrictEqual(plain(viaOld.RECORDS[0].value), plain(read(New, 'REC', recBytes).RECORDS[0].value), '1.357.0 reads the $BUS record inside the $REC');
   for (const [i, bytes] of [[1, spcBack[spc[0][0]].js], [2, sueBack.sue0.js], [3, carBack[car[0][0]].js]]) {
-    assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[i].EXTENDED_VALUE), bytes), 0, `1.347.0 carries the ${viaOld.RECORDS[i].standard} bytes unchanged`);
+    assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[i].EXTENDED_VALUE), bytes), 0, `1.357.0 carries the ${viaOld.RECORDS[i].standard} bytes unchanged`);
   }
   assert.deepStrictEqual(plain(decode('SPC', Buffer.from(viaOld.RECORDS[1].EXTENDED_VALUE))), plain(spcBack[spc[0][0]].first), 'and this release reads them back as the same $SPC');
-  // A $REC the 1.347.0 bindings wrote (a $BUS only) reads in this release as the same record.
-  const oldRec = Object.assign(new Old.REC.RECT(), { version: 'written-by-1.347.0', RECORDS: [Object.assign(new Old.REC.RecordT(), { value_type: Old.REC.RecordType.BUS,
+  // A $REC the 1.357.0 bindings wrote (a $BUS only) reads in this release as the same record.
+  const oldRec = Object.assign(new Old.REC.RECT(), { version: 'written-by-1.357.0', RECORDS: [Object.assign(new Old.REC.RecordT(), { value_type: Old.REC.RecordType.BUS,
     value: Object.assign(new Old.BUS.BUST(), bus0), standard: 'BUS' })] });
   const oldBytes = wrote(Old, 'REC', oldRec);
-  assert.deepStrictEqual(plain(read(New, 'REC', oldBytes)), plain(read(Old, 'REC', oldBytes)), 'a $REC written by 1.347.0 reads the same in this release');
+  assert.deepStrictEqual(plain(read(New, 'REC', oldBytes)), plain(read(Old, 'REC', oldBytes)), 'a $REC written by 1.357.0 reads the same in this release');
+
+  // Photos and the model across the release: 1.357.0's $SPC bindings read a record that carries them with every released field unchanged,
+  // and this release reads a 1.357.0 record (no PHOTOS, no MODEL_3D) as the same product with both unset.
+  Old.SPC = await import(pathToFileURL(path.join(before, 'lib/js/SPC/main.js')));
+  const newBytes = Buffer.from(mediaBack.media.js);
+  const viaOldSpc = plain(read(Old, 'SPC', newBytes));
+  const viaNewSpc = plain(read({ SPC: { SPC: lib.SPC.SPC } }, 'SPC', newBytes));
+  for (const k of Object.keys(viaOldSpc)) assert.deepStrictEqual(viaOldSpc[k], viaNewSpc[k], `1.357.0 reads $SPC.${k} of a record with photos unchanged`);
+  const oldSpcBytes = wrote(Old, 'SPC', Object.assign(new Old.SPC.SPCT(), { ID: 'was', MAKER: 'Maker' }));
+  const newFromOld = plain(read({ SPC: { SPC: lib.SPC.SPC } }, 'SPC', oldSpcBytes));
+  assert.deepStrictEqual([newFromOld.ID, newFromOld.MAKER, newFromOld.PHOTOS, newFromOld.MODEL_3D], ['was', 'Maker', [], null], 'a 1.357.0 $SPC reads here with no photos and no model');
 
   // ---- d. fbjson.
   for (const code of added) {
@@ -265,10 +319,10 @@ try {
   }
 
   const versions = added.map((c) => `$${c} ${fs.readFileSync(path.join(schemaRoot, c, 'main.fbs'), 'utf8').match(/^\/\/ Version: (\S+)$/m)[1]}`).join(', ');
-  console.log(`PASS: ${versions} added (wide ordinals CAR 335, SPC 336, SUE 337), ${unchanged} released standards byte-identical, $REC appended only; `
+  console.log(`PASS: ${versions} added (wide ordinals CAR 335, SPC 336, SUE 337), ${unchanged} released standards byte-identical, no new ordinal; $SPC appended PHOTOS and MODEL_3D only; `
     + `the module's real rows (${summary.join(', ')}, covering every column and enum value) are byte-equal JS -> C++ -> Go -> JS and read back as the same sheet cells; `
     + 'unset reads NaN, zero is data; dropped GSD_M (C++), RAIL_CURRENT_A (Go), PRODUCT_IDS (C++) and EVIDENCE (Go) caught; '
-    + '1.347.0 bindings read $BUS, $OPP and a $REC carrying the wide records; fbjson defines every field');
+    + '1.357.0 bindings read $BUS, $OPP and a $REC carrying the wide records; fbjson defines every field');
 } catch (error) {
   console.error(error.stderr?.toString() || error.stack || error);
   process.exitCode = 1;

@@ -99,6 +99,19 @@ public final class SPC extends com.google.flatbuffers.Table {
   public String MAKER_ORGANIZATION_ID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer MAKER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
   public ByteBuffer MAKER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+   */
+  public SPCPhoto PHOTOS(int j) { return PHOTOS(new SPCPhoto(), j); }
+  public SPCPhoto PHOTOS(SPCPhoto obj, int j) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PHOTOSLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public SPCPhoto.Vector photosVector() { return photosVector(new SPCPhoto.Vector()); }
+  public SPCPhoto.Vector photosVector(SPCPhoto.Vector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Our 3D model of the product. Absent: none made.
+   */
+  public SPCModel3D MODEL_3D() { return MODEL_3D(new SPCModel3D()); }
+  public SPCModel3D MODEL_3D(SPCModel3D obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSPC(FlatBufferBuilder builder,
       int IDOffset,
@@ -122,8 +135,12 @@ public final class SPC extends com.google.flatbuffers.Table {
       int SOLAROffset,
       int SENSINGOffset,
       int ACTUATIONOffset,
-      int MAKER_ORGANIZATION_IDOffset) {
-    builder.startTable(22);
+      int MAKER_ORGANIZATION_IDOffset,
+      int PHOTOSOffset,
+      int MODEL_3DOffset) {
+    builder.startTable(24);
+    SPC.addModel3D(builder, MODEL_3DOffset);
+    SPC.addPhotos(builder, PHOTOSOffset);
     SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_IDOffset);
     SPC.addActuation(builder, ACTUATIONOffset);
     SPC.addSensing(builder, SENSINGOffset);
@@ -149,7 +166,7 @@ public final class SPC extends com.google.flatbuffers.Table {
     return SPC.endSPC(builder);
   }
 
-  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addRole(FlatBufferBuilder builder, byte ROLE) { builder.addByte(2, ROLE, 0); }
@@ -174,6 +191,10 @@ public final class SPC extends com.google.flatbuffers.Table {
   public static void addSensing(FlatBufferBuilder builder, int SENSINGOffset) { builder.addOffset(19, SENSINGOffset, 0); }
   public static void addActuation(FlatBufferBuilder builder, int ACTUATIONOffset) { builder.addOffset(20, ACTUATIONOffset, 0); }
   public static void addMakerOrganizationId(FlatBufferBuilder builder, int MAKER_ORGANIZATION_IDOffset) { builder.addOffset(21, MAKER_ORGANIZATION_IDOffset, 0); }
+  public static void addPhotos(FlatBufferBuilder builder, int PHOTOSOffset) { builder.addOffset(22, PHOTOSOffset, 0); }
+  public static int createPhotosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPhotosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addModel3D(FlatBufferBuilder builder, int MODEL_3DOffset) { builder.addOffset(23, MODEL_3DOffset, 0); }
   public static int endSPC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

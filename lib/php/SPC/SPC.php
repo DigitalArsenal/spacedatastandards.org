@@ -207,22 +207,50 @@ class SPC extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPHOTOS($j)
+    {
+        $o = $this->__offset(48);
+        $obj = new SPCPhoto();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPHOTOSLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Our 3D model of the product. Absent: none made.
+    public function getMODEL_3D()
+    {
+        $obj = new SPCModel3D();
+        $o = $this->__offset(50);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSPC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SPC
      */
-    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION, $MAKER_ORGANIZATION_ID)
+    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION, $MAKER_ORGANIZATION_ID, $PHOTOS, $MODEL_3D)
     {
-        $builder->startObject(22);
+        $builder->startObject(24);
         self::addID($builder, $ID);
         self::addKIND($builder, $KIND);
         self::addROLE($builder, $ROLE);
@@ -245,6 +273,8 @@ class SPC extends Table
         self::addSENSING($builder, $SENSING);
         self::addACTUATION($builder, $ACTUATION);
         self::addMAKER_ORGANIZATION_ID($builder, $MAKER_ORGANIZATION_ID);
+        self::addPHOTOS($builder, $PHOTOS);
+        self::addMODEL_3D($builder, $MODEL_3D);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -492,6 +522,50 @@ class SPC extends Table
     public static function addMAKER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MAKER_ORGANIZATION_ID)
     {
         $builder->addOffsetX(21, $MAKER_ORGANIZATION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPHOTOS(FlatBufferBuilder $builder, $PHOTOS)
+    {
+        $builder->addOffsetX(22, $PHOTOS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPHOTOSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPHOTOSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMODEL_3D(FlatBufferBuilder $builder, $MODEL_3D)
+    {
+        $builder->addOffsetX(23, $MODEL_3D, 0);
     }
 
     /**

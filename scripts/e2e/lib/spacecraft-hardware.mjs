@@ -19,7 +19,7 @@ export function productColumns(model) {
   for (const [table, def] of model.tables) {
     if (!def.fields.length) continue;
     for (const f of def.fields) {
-      if (table === 'SPCSource') continue;
+      if (['SPCSource', 'SPCPhoto', 'SPCModel3D'].includes(table)) continue;
       const hit = where.get(f.name);
       where.set(f.name, hit ? [...hit, table] : [table]);
     }
@@ -116,7 +116,7 @@ export function productRow({ model, record, columns }) {
   };
   take('SPC', record);
   for (const f of model.tables.get('SPC').fields) {
-    if (kindOf(model, f.elem) === 'table' && f.elem !== 'SPCSource') take(f.elem, record[f.name]);
+    if (kindOf(model, f.elem) === 'table' && !['SPCSource', 'SPCPhoto', 'SPCModel3D'].includes(f.elem)) take(f.elem, record[f.name]);
   }
   out.source_urls = record.SOURCES.map((s) => s.URL).join('|');
   return out;
@@ -124,13 +124,14 @@ export function productRow({ model, record, columns }) {
 
 export function supplierRecord({ M, row }) {
   const v = { SUPPLIER: row.supplier, OFFERING: row.offering, URL: row.url, RETRIEVED_UTC: row.retrieved_utc };
-  for (const k of ['country', 'category', 'status']) if (row[k]) v[k.toUpperCase()] = row[k];
+  for (const k of ['country', 'category', 'status', 'supplier_organization_id']) if (row[k]) v[k.toUpperCase()] = row[k];
   if (row.profile_ids) v.PRODUCT_IDS = names(row.profile_ids);
   return Object.assign(new M.SUET(), v);
 }
 export function supplierRow({ record }) {
   return { supplier: record.SUPPLIER, country: record.COUNTRY ?? '', category: record.CATEGORY ?? '', offering: record.OFFERING,
-    status: record.STATUS ?? '', url: record.URL, retrieved_utc: record.RETRIEVED_UTC, profile_ids: (record.PRODUCT_IDS ?? []).join('|') };
+    status: record.STATUS ?? '', url: record.URL, retrieved_utc: record.RETRIEVED_UTC, profile_ids: (record.PRODUCT_IDS ?? []).join('|'),
+    supplier_organization_id: record.SUPPLIER_ORGANIZATION_ID ?? '' };
 }
 
 const CIVIL_STRINGS = ['id', 'category', 'provider', 'operator', 'country', 'model', 'variant', 'status', 'application', 'measurement',

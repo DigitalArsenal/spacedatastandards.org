@@ -1,5 +1,5 @@
-// Hash: 1a33283d9a55876ea36b163c03b3292305008857027969b6bf58d291cec79f4e
-// Version: 1.347.1
+// Hash: f675872d0938a006e41bec1eaf4f8d0cbf37f95e1626cd9d66c439e33e2e37f5
+// Version: 1.347.2
 // -----------------------------------END_HEADER
 // Spacecraft Product (SPC)
 // Description
@@ -21,14 +21,24 @@
 // ampere-hours, _V volts, _A amperes, _C degrees Celsius, _K kelvin, _MHZ megahertz, _KBPS
 // kilobits per second, _DBI and _DBM decibels, _DEG degrees, _ARCSEC arcseconds, _KM kilometres,
 // _M metres, _HZ hertz, _RPM revolutions per minute, _PCT percent, _MNM millinewton-metres,
-// _MNMS millinewton-metre-seconds, _L litres, _U CubeSat units. A value is kept in the supplier's
+// _MNMS millinewton-metre-seconds, _L litres, _U CubeSat units, _PX pixels. A value is kept in the supplier's
 // unit where this standard names that unit; a conversion is never silent.
 //
 // Evidence. URL and RETRIEVED_UTC are the product's primary source. Each further source is an
 // SPCSource with its own URL and retrieval time, and FIELDS names the fields it supports (by their
 // IDL names, which are unique within this standard), so a single fact such as an envelope or a
 // rating can carry its own source and date. Vendor data is facts with a source link and an access
-// date: no datasheet text, image, logo or CAD is carried. Times are ISO 8601 UTC with a trailing Z.
+// date: no vendor datasheet text, no vendor CAD and no logo is carried. Product photos are carried by
+// reference (PHOTOS), and so is our own 3D model of the product (MODEL_3D), made from those photos; the
+// bytes of either live at their content address (CID) on SDN and are never inlined, so the catalog stays
+// small to fetch. Times are ISO 8601 UTC with a trailing Z.
+//
+// Photos and model. Each photo states the maker's page it came from (SOURCE_URL), when (RETRIEVED_AT), the
+// SHA-256 of the exact bytes retrieved (SOURCE_SHA256, before any conversion or resize), and the terms
+// (LICENSE, verbatim; empty means unknown terms, never public domain, as in $EPM) with ATTRIBUTION. A
+// record with an empty LICENSE is still carried (owner decision 2026-12-20): the reader shows what the
+// record states and never reads empty as a grant. MODEL_3D is our own work (never vendor CAD): a reader
+// that wants the product's form draws it from MODEL_3D and falls back to the dimensions where absent.
 //
 // Reading rules a consumer applies, restated from the source catalog:
 //   * ROLE REFERENCE is a specific mission design, historical profile or launch dispenser, not a
@@ -121,6 +131,75 @@ table SPCSource {
   /// IDL names of the fields this source supports (MANUFACTURER, X_MM, GENERATION_W ...).
   /// Empty: the record as a whole.
   FIELDS:[string];
+}
+
+/// Which view of the product a photo shows.
+enum spcPhotoView : byte {
+  UNSPECIFIED = 0,
+  /// The whole product, as the maker presents it.
+  WHOLE = 1,
+  /// A detail: a connector, a face, a mechanism.
+  DETAIL = 2,
+  /// The product installed or in use.
+  IN_CONTEXT = 3
+}
+
+/// File format of a 3D model.
+enum spcModelFormat : byte {
+  UNSPECIFIED = 0,
+  /// glTF 2.0 binary (.glb)
+  GLB = 1
+}
+
+/// How a 3D model was made.
+enum spcModelMethod : byte {
+  UNSPECIFIED = 0,
+  /// Modelled by hand from the photos and the published dimensions.
+  MANUAL = 1,
+  /// Reconstructed from several photos of the product.
+  PHOTOGRAMMETRY = 2,
+  /// Built by a program from the published dimensions, shaped and textured from the photos.
+  PARAMETRIC = 3,
+  /// Produced by an image-to-3D model from the photos.
+  GENERATIVE = 4
+}
+
+/// One product photo, by content address. The bytes are never in the record.
+table SPCPhoto {
+  /// Content address of the image bytes on SDN.
+  CID:string (required);
+  /// IANA media type of the bytes at CID (image/jpeg, image/png, image/webp).
+  MEDIA_TYPE:string;
+  /// -1: not stated.
+  WIDTH_PX:int32 = -1;
+  HEIGHT_PX:int32 = -1;
+  VIEW:spcPhotoView;
+  /// The exact URL the bytes were retrieved from (the maker's page or press kit, https).
+  SOURCE_URL:string;
+  /// When the bytes were retrieved, ISO 8601 UTC.
+  RETRIEVED_AT:string;
+  /// SHA-256 of the exact bytes retrieved from SOURCE_URL, 64 lowercase hex, before any conversion or resize.
+  SOURCE_SHA256:string;
+  /// Terms the source states for redistribution, verbatim. Empty means unknown terms, never public domain.
+  LICENSE:string;
+  /// Credit the source asks to be shown with the photo.
+  ATTRIBUTION:string;
+}
+
+/// Our own 3D model of the product (never vendor CAD), by content address.
+table SPCModel3D {
+  /// Content address of the model bytes on SDN.
+  CID:string (required);
+  FORMAT:spcModelFormat;
+  METHOD:spcModelMethod;
+  /// Tool and settings, free text (for example the software and its version).
+  METHOD_NOTES:string;
+  /// CID of each SPCPhoto the model was made from. Each is a PHOTOS[].CID of the same record.
+  PHOTO_CIDS:[string];
+  /// Revision of this model of this product, from 1; -1: not stated. A new revision is a new CID.
+  VERSION:int32 = -1;
+  /// When the model was made, ISO 8601 UTC.
+  CREATED_AT:string;
 }
 
 /// Mass ratings, kg. Article mass, bounds, dry and wet spacecraft mass and capacities are distinct.
@@ -344,6 +423,10 @@ table SPC {
   /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
   /// unresolved (show MAKER), never filled by a guess.
   MAKER_ORGANIZATION_ID:string;
+  /// Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+  PHOTOS:[SPCPhoto];
+  /// Our 3D model of the product. Absent: none made.
+  MODEL_3D:SPCModel3D;
 }
 
 root_type SPC;

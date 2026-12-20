@@ -259,6 +259,34 @@ class SPC : Table() {
         }
     val makerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
     fun makerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Photos of the product in the maker's presentation order; the first WHOLE one is the card picture.
+     */
+    fun photos(j: Int) : SPCPhoto? = photos(SPCPhoto(), j)
+    fun photos(obj: SPCPhoto, j: Int) : SPCPhoto? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val photosLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Our 3D model of the product. Absent: none made.
+     */
+    val model3D : SPCModel3D? get() = model3D(SPCModel3D())
+    fun model3D(obj: SPCModel3D) : SPCModel3D? {
+        val o = __offset(50)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSPC(_bb: ByteBuffer): SPC = getRootAsSPC(_bb, SPC())
@@ -267,8 +295,10 @@ class SPC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SPCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SPC")
-        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int, makerOrganizationIdOffset: Int) : Int {
-            builder.startTable(22)
+        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int, makerOrganizationIdOffset: Int, photosOffset: Int, model3DOffset: Int) : Int {
+            builder.startTable(24)
+            addMODEL3D(builder, model3DOffset)
+            addPHOTOS(builder, photosOffset)
             addMAKERORGANIZATIONID(builder, makerOrganizationIdOffset)
             addACTUATION(builder, actuationOffset)
             addSENSING(builder, sensingOffset)
@@ -293,7 +323,7 @@ class SPC : Table() {
             addKIND(builder, kind)
             return endSPC(builder)
         }
-        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addROLE(builder: FlatBufferBuilder, role: Byte) = builder.addByte(2, role, 0)
@@ -324,6 +354,16 @@ class SPC : Table() {
         fun addSENSING(builder: FlatBufferBuilder, sensing: Int) = builder.addOffset(19, sensing, 0)
         fun addACTUATION(builder: FlatBufferBuilder, actuation: Int) = builder.addOffset(20, actuation, 0)
         fun addMAKERORGANIZATIONID(builder: FlatBufferBuilder, makerOrganizationId: Int) = builder.addOffset(21, makerOrganizationId, 0)
+        fun addPHOTOS(builder: FlatBufferBuilder, photos: Int) = builder.addOffset(22, photos, 0)
+        fun createPhotosVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPhotosVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMODEL3D(builder: FlatBufferBuilder, model3D: Int) = builder.addOffset(23, model3D, 0)
         fun endSPC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)
