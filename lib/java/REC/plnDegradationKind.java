@@ -24,7 +24,10 @@ public final class plnDegradationKind {
    */
   public static final byte REMOVE_LINK = 3;
   /**
-   * A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+   * A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+   * measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+   * $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+   * $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
    */
   public static final byte ADD_JAMMER = 4;
   /**

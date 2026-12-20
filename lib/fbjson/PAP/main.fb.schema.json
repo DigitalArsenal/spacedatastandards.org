@@ -553,7 +553,8 @@
         "BLOCK_ERROR_RATE",
         "SPECTRAL_EFFICIENCY",
         "ACHIEVED_DATA_RATE",
-        "ACM_MARGIN"
+        "ACM_MARGIN",
+        "JAMMER_TO_SIGNAL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -671,6 +672,10 @@
         "ACM_MARGIN": {
           "value": 35,
           "description": "Margin above the threshold of the selected adaptive entry."
+        },
+        "JAMMER_TO_SIGNAL": {
+          "value": 36,
+          "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
         }
       }
     },
@@ -2729,6 +2734,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -3018,6 +3027,10 @@
             "ACM_MARGIN": {
               "value": 35,
               "description": "Margin above the threshold of the selected adaptive entry."
+            },
+            "JAMMER_TO_SIGNAL": {
+              "value": 36,
+              "description": "The jammer's received power over the wanted signal's received power at the receiver, in dB (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

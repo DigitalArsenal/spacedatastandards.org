@@ -93,6 +93,9 @@ public struct PLNTask : IFlatbufferObject
   public double MOP_MIN_SUN_ELEVATION_DEG { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Largest off-nadir angle, in degrees, for an optical access to be usable.
   public double MOP_MAX_OFF_NADIR_DEG { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+  /// no unit) for the fix to count. NaN: not stated, not applied.
+  public double MOP_MAX_PDOP { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PLNTask> CreatePLNTask(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -111,8 +114,10 @@ public struct PLNTask : IFlatbufferObject
       double MOP_MAX_CLOUD_FRACTION = Double.NaN,
       double MOP_MIN_LINK_MARGIN_DB = Double.NaN,
       double MOP_MIN_SUN_ELEVATION_DEG = Double.NaN,
-      double MOP_MAX_OFF_NADIR_DEG = Double.NaN) {
-    builder.StartTable(17);
+      double MOP_MAX_OFF_NADIR_DEG = Double.NaN,
+      double MOP_MAX_PDOP = Double.NaN) {
+    builder.StartTable(18);
+    PLNTask.AddMOP_MAX_PDOP(builder, MOP_MAX_PDOP);
     PLNTask.AddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG);
     PLNTask.AddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG);
     PLNTask.AddMOP_MIN_LINK_MARGIN_DB(builder, MOP_MIN_LINK_MARGIN_DB);
@@ -133,7 +138,7 @@ public struct PLNTask : IFlatbufferObject
     return PLNTask.EndPLNTask(builder);
   }
 
-  public static void StartPLNTask(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartPLNTask(FlatBufferBuilder builder) { builder.StartTable(18); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddOBJECTIVE(FlatBufferBuilder builder, StringOffset OBJECTIVEOffset) { builder.AddOffset(1, OBJECTIVEOffset.Value, 0); }
   public static void AddTASK_TEXT(FlatBufferBuilder builder, StringOffset TASK_TEXTOffset) { builder.AddOffset(2, TASK_TEXTOffset.Value, 0); }
@@ -161,6 +166,7 @@ public struct PLNTask : IFlatbufferObject
   public static void AddMOP_MIN_LINK_MARGIN_DB(FlatBufferBuilder builder, double MOP_MIN_LINK_MARGIN_DB) { builder.AddDouble(14, MOP_MIN_LINK_MARGIN_DB, Double.NaN); }
   public static void AddMOP_MIN_SUN_ELEVATION_DEG(FlatBufferBuilder builder, double MOP_MIN_SUN_ELEVATION_DEG) { builder.AddDouble(15, MOP_MIN_SUN_ELEVATION_DEG, Double.NaN); }
   public static void AddMOP_MAX_OFF_NADIR_DEG(FlatBufferBuilder builder, double MOP_MAX_OFF_NADIR_DEG) { builder.AddDouble(16, MOP_MAX_OFF_NADIR_DEG, Double.NaN); }
+  public static void AddMOP_MAX_PDOP(FlatBufferBuilder builder, double MOP_MAX_PDOP) { builder.AddDouble(17, MOP_MAX_PDOP, Double.NaN); }
   public static Offset<PLNTask> EndPLNTask(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -191,6 +197,7 @@ public struct PLNTask : IFlatbufferObject
     _o.MOP_MIN_LINK_MARGIN_DB = this.MOP_MIN_LINK_MARGIN_DB;
     _o.MOP_MIN_SUN_ELEVATION_DEG = this.MOP_MIN_SUN_ELEVATION_DEG;
     _o.MOP_MAX_OFF_NADIR_DEG = this.MOP_MAX_OFF_NADIR_DEG;
+    _o.MOP_MAX_PDOP = this.MOP_MAX_PDOP;
   }
   public static Offset<PLNTask> Pack(FlatBufferBuilder builder, PLNTaskT _o) {
     if (_o == null) return default(Offset<PLNTask>);
@@ -229,7 +236,8 @@ public struct PLNTask : IFlatbufferObject
       _o.MOP_MAX_CLOUD_FRACTION,
       _o.MOP_MIN_LINK_MARGIN_DB,
       _o.MOP_MIN_SUN_ELEVATION_DEG,
-      _o.MOP_MAX_OFF_NADIR_DEG);
+      _o.MOP_MAX_OFF_NADIR_DEG,
+      _o.MOP_MAX_PDOP);
   }
 }
 
@@ -252,6 +260,7 @@ public class PLNTaskT
   public double MOP_MIN_LINK_MARGIN_DB { get; set; }
   public double MOP_MIN_SUN_ELEVATION_DEG { get; set; }
   public double MOP_MAX_OFF_NADIR_DEG { get; set; }
+  public double MOP_MAX_PDOP { get; set; }
 
   public PLNTaskT() {
     this.ID = null;
@@ -271,6 +280,7 @@ public class PLNTaskT
     this.MOP_MIN_LINK_MARGIN_DB = Double.NaN;
     this.MOP_MIN_SUN_ELEVATION_DEG = Double.NaN;
     this.MOP_MAX_OFF_NADIR_DEG = Double.NaN;
+    this.MOP_MAX_PDOP = Double.NaN;
   }
 }
 
@@ -297,6 +307,7 @@ static public class PLNTaskVerify
       && verifier.VerifyField(tablePos, 32 /*MOP_MIN_LINK_MARGIN_DB*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 34 /*MOP_MIN_SUN_ELEVATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 36 /*MOP_MAX_OFF_NADIR_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*MOP_MAX_PDOP*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

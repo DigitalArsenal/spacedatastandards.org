@@ -4,6 +4,7 @@ package SBM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Satellite Breakup Model
@@ -774,8 +775,138 @@ func (rcv *SBM) Comment() []byte {
 }
 
 /// Additional comments.
+/// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+/// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+func (rcv *SBM) IMPACTOR_VELOCITY_X_KM_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SBM) ImpactorVelocityXKmPerS() float64 {
+	return rcv.IMPACTOR_VELOCITY_X_KM_PER_S()
+}
+
+/// Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+/// NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+func (rcv *SBM) MutateIMPACTOR_VELOCITY_X_KM_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *SBM) MutateImpactorVelocityXKmPerS(n float64) bool {
+	return rcv.MutateIMPACTOR_VELOCITY_X_KM_PER_S(n)
+}
+
+func (rcv *SBM) IMPACTOR_VELOCITY_Y_KM_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SBM) ImpactorVelocityYKmPerS() float64 {
+	return rcv.IMPACTOR_VELOCITY_Y_KM_PER_S()
+}
+
+func (rcv *SBM) MutateIMPACTOR_VELOCITY_Y_KM_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *SBM) MutateImpactorVelocityYKmPerS(n float64) bool {
+	return rcv.MutateIMPACTOR_VELOCITY_Y_KM_PER_S(n)
+}
+
+func (rcv *SBM) IMPACTOR_VELOCITY_Z_KM_PER_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SBM) ImpactorVelocityZKmPerS() float64 {
+	return rcv.IMPACTOR_VELOCITY_Z_KM_PER_S()
+}
+
+func (rcv *SBM) MutateIMPACTOR_VELOCITY_Z_KM_PER_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(78, n)
+}
+
+func (rcv *SBM) MutateImpactorVelocityZKmPerS(n float64) bool {
+	return rcv.MutateIMPACTOR_VELOCITY_Z_KM_PER_S(n)
+}
+
+/// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+func (rcv *SBM) IMPACTOR_OBJECT_CLASS() sbmObjectClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return sbmObjectClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SBM) ImpactorObjectClass() sbmObjectClass {
+	return rcv.IMPACTOR_OBJECT_CLASS()
+}
+
+/// Impactor object class. COLLISION events only. UNKNOWN: not stated.
+func (rcv *SBM) MutateIMPACTOR_OBJECT_CLASS(n sbmObjectClass) bool {
+	return rcv._tab.MutateInt8Slot(80, int8(n))
+}
+
+func (rcv *SBM) MutateImpactorObjectClass(n sbmObjectClass) bool {
+	return rcv.MutateIMPACTOR_OBJECT_CLASS(n)
+}
+
+/// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+func (rcv *SBM) ENFORCE_MASS_CONSERVATION() sbmMassConservation {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return sbmMassConservation(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SBM) EnforceMassConservation() sbmMassConservation {
+	return rcv.ENFORCE_MASS_CONSERVATION()
+}
+
+/// Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+func (rcv *SBM) MutateENFORCE_MASS_CONSERVATION(n sbmMassConservation) bool {
+	return rcv._tab.MutateInt8Slot(82, int8(n))
+}
+
+func (rcv *SBM) MutateEnforceMassConservation(n sbmMassConservation) bool {
+	return rcv.MutateENFORCE_MASS_CONSERVATION(n)
+}
+
+/// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+func (rcv *SBM) EXPLOSION_SCALE_FACTOR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SBM) ExplosionScaleFactor() float64 {
+	return rcv.EXPLOSION_SCALE_FACTOR()
+}
+
+/// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+func (rcv *SBM) MutateEXPLOSION_SCALE_FACTOR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(84, n)
+}
+
+func (rcv *SBM) MutateExplosionScaleFactor(n float64) bool {
+	return rcv.MutateEXPLOSION_SCALE_FACTOR(n)
+}
+
 func SBMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(41)
 }
 func SBMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -998,6 +1129,42 @@ func SBMAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 }
 func SBMAddComment(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	SBMAddCOMMENT(builder, COMMENT)
+}
+func SBMAddIMPACTOR_VELOCITY_X_KM_PER_S(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_X_KM_PER_S float64) {
+	builder.PrependFloat64Slot(35, IMPACTOR_VELOCITY_X_KM_PER_S, float64(math.NaN()))
+}
+func SBMAddImpactorVelocityXKmPerS(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_X_KM_PER_S float64) {
+	SBMAddIMPACTOR_VELOCITY_X_KM_PER_S(builder, IMPACTOR_VELOCITY_X_KM_PER_S)
+}
+func SBMAddIMPACTOR_VELOCITY_Y_KM_PER_S(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_Y_KM_PER_S float64) {
+	builder.PrependFloat64Slot(36, IMPACTOR_VELOCITY_Y_KM_PER_S, float64(math.NaN()))
+}
+func SBMAddImpactorVelocityYKmPerS(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_Y_KM_PER_S float64) {
+	SBMAddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, IMPACTOR_VELOCITY_Y_KM_PER_S)
+}
+func SBMAddIMPACTOR_VELOCITY_Z_KM_PER_S(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_Z_KM_PER_S float64) {
+	builder.PrependFloat64Slot(37, IMPACTOR_VELOCITY_Z_KM_PER_S, float64(math.NaN()))
+}
+func SBMAddImpactorVelocityZKmPerS(builder *flatbuffers.Builder, IMPACTOR_VELOCITY_Z_KM_PER_S float64) {
+	SBMAddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, IMPACTOR_VELOCITY_Z_KM_PER_S)
+}
+func SBMAddIMPACTOR_OBJECT_CLASS(builder *flatbuffers.Builder, IMPACTOR_OBJECT_CLASS sbmObjectClass) {
+	builder.PrependInt8Slot(38, int8(IMPACTOR_OBJECT_CLASS), 0)
+}
+func SBMAddImpactorObjectClass(builder *flatbuffers.Builder, IMPACTOR_OBJECT_CLASS sbmObjectClass) {
+	SBMAddIMPACTOR_OBJECT_CLASS(builder, IMPACTOR_OBJECT_CLASS)
+}
+func SBMAddENFORCE_MASS_CONSERVATION(builder *flatbuffers.Builder, ENFORCE_MASS_CONSERVATION sbmMassConservation) {
+	builder.PrependInt8Slot(39, int8(ENFORCE_MASS_CONSERVATION), 0)
+}
+func SBMAddEnforceMassConservation(builder *flatbuffers.Builder, ENFORCE_MASS_CONSERVATION sbmMassConservation) {
+	SBMAddENFORCE_MASS_CONSERVATION(builder, ENFORCE_MASS_CONSERVATION)
+}
+func SBMAddEXPLOSION_SCALE_FACTOR(builder *flatbuffers.Builder, EXPLOSION_SCALE_FACTOR float64) {
+	builder.PrependFloat64Slot(40, EXPLOSION_SCALE_FACTOR, float64(math.NaN()))
+}
+func SBMAddExplosionScaleFactor(builder *flatbuffers.Builder, EXPLOSION_SCALE_FACTOR float64) {
+	SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR)
 }
 func SBMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

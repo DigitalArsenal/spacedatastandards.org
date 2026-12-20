@@ -419,6 +419,49 @@ class SBM : Table() {
         }
     val commentAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
     fun commentInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+     * NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+     */
+    val impactorVelocityXKmPerS : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val impactorVelocityYKmPerS : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val impactorVelocityZKmPerS : Double
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Impactor object class. COLLISION events only. UNKNOWN: not stated.
+     */
+    val impactorObjectClass : Byte
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+     */
+    val enforceMassConservation : Byte
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+     */
+    val explosionScaleFactor : Double
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSBM(_bb: ByteBuffer): SBM = getRootAsSBM(_bb, SBM())
@@ -427,8 +470,12 @@ class SBM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SBMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SBM")
-        fun createSBM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, eventType: Byte, objectClass: Byte, epochOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, impactorObjectNameOffset: Int, impactorNoradCatId: UInt, targetMassKg: Double, targetLCM: Double, impactorMassKg: Double, impactorLCM: Double, relativeVelocityMPerS: Double, catastrophic: Boolean, parentPositionXKm: Double, parentPositionYKm: Double, parentPositionZKm: Double, parentVelocityXKmPerS: Double, parentVelocityYKmPerS: Double, parentVelocityZKmPerS: Double, minLcM: Double, seed: UInt, modelNameOffset: Int, modelVersionOffset: Int, fragmentCount: UInt, inputMassKg: Double, outputMassKg: Double, fragmentsOffset: Int, assumptionsOffset: Int, commentOffset: Int) : Int {
-            builder.startTable(35)
+        fun createSBM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, eventType: Byte, objectClass: Byte, epochOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, impactorObjectNameOffset: Int, impactorNoradCatId: UInt, targetMassKg: Double, targetLCM: Double, impactorMassKg: Double, impactorLCM: Double, relativeVelocityMPerS: Double, catastrophic: Boolean, parentPositionXKm: Double, parentPositionYKm: Double, parentPositionZKm: Double, parentVelocityXKmPerS: Double, parentVelocityYKmPerS: Double, parentVelocityZKmPerS: Double, minLcM: Double, seed: UInt, modelNameOffset: Int, modelVersionOffset: Int, fragmentCount: UInt, inputMassKg: Double, outputMassKg: Double, fragmentsOffset: Int, assumptionsOffset: Int, commentOffset: Int, impactorVelocityXKmPerS: Double, impactorVelocityYKmPerS: Double, impactorVelocityZKmPerS: Double, impactorObjectClass: Byte, enforceMassConservation: Byte, explosionScaleFactor: Double) : Int {
+            builder.startTable(41)
+            addEXPLOSIONSCALEFACTOR(builder, explosionScaleFactor)
+            addIMPACTORVELOCITYZKMPERS(builder, impactorVelocityZKmPerS)
+            addIMPACTORVELOCITYYKMPERS(builder, impactorVelocityYKmPerS)
+            addIMPACTORVELOCITYXKMPERS(builder, impactorVelocityXKmPerS)
             addOUTPUTMASSKG(builder, outputMassKg)
             addINPUTMASSKG(builder, inputMassKg)
             addMINLCM(builder, minLcM)
@@ -461,12 +508,14 @@ class SBM : Table() {
             addORIGINATOR(builder, originatorOffset)
             addCREATIONDATE(builder, creationDateOffset)
             addMESSAGEID(builder, messageIdOffset)
+            addENFORCEMASSCONSERVATION(builder, enforceMassConservation)
+            addIMPACTOROBJECTCLASS(builder, impactorObjectClass)
             addCATASTROPHIC(builder, catastrophic)
             addOBJECTCLASS(builder, objectClass)
             addEVENTTYPE(builder, eventType)
             return endSBM(builder)
         }
-        fun startSBM(builder: FlatBufferBuilder) = builder.startTable(35)
+        fun startSBM(builder: FlatBufferBuilder) = builder.startTable(41)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -518,6 +567,12 @@ class SBM : Table() {
         }
         fun startAssumptionsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(34, comment, 0)
+        fun addIMPACTORVELOCITYXKMPERS(builder: FlatBufferBuilder, impactorVelocityXKmPerS: Double) = builder.addDouble(35, impactorVelocityXKmPerS, Double.NaN)
+        fun addIMPACTORVELOCITYYKMPERS(builder: FlatBufferBuilder, impactorVelocityYKmPerS: Double) = builder.addDouble(36, impactorVelocityYKmPerS, Double.NaN)
+        fun addIMPACTORVELOCITYZKMPERS(builder: FlatBufferBuilder, impactorVelocityZKmPerS: Double) = builder.addDouble(37, impactorVelocityZKmPerS, Double.NaN)
+        fun addIMPACTOROBJECTCLASS(builder: FlatBufferBuilder, impactorObjectClass: Byte) = builder.addByte(38, impactorObjectClass, 0)
+        fun addENFORCEMASSCONSERVATION(builder: FlatBufferBuilder, enforceMassConservation: Byte) = builder.addByte(39, enforceMassConservation, 0)
+        fun addEXPLOSIONSCALEFACTOR(builder: FlatBufferBuilder, explosionScaleFactor: Double) = builder.addDouble(40, explosionScaleFactor, Double.NaN)
         fun endSBM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

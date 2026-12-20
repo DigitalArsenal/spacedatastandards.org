@@ -1,5 +1,5 @@
-// Hash: 4e018a4ad958ddb0e630ce22eccceec64a1769cf016b0a415124eda76efb9184
-// Version: 1.186.4
+// Hash: 6772953ace2f8a11ead58e44e59203711fcf4029259d519126e14ec878be4a9c
+// Version: 1.186.5
 // -----------------------------------END_HEADER
 include "../RFB/main.fbs";
 include "../TIM/main.fbs";
@@ -117,7 +117,11 @@ enum rflBudgetTerm : byte {
   /// Data rate delivered by the selected modulation and coding entry.
   ACHIEVED_DATA_RATE,
   /// Margin above the threshold of the selected adaptive entry.
-  ACM_MARGIN
+  ACM_MARGIN,
+  /// The jammer's received power over the wanted signal's received power at the receiver, in dB
+  /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+  /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+  JAMMER_TO_SIGNAL
 }
 
 /// The single condition that bound the link at a sample epoch — the answer to

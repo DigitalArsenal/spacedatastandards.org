@@ -221,6 +221,110 @@ impl<'a> ::flatbuffers::Verifiable for msrWeatherSource {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for msrWeatherSource {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSR_AREA_PART: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSR_AREA_PART: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSR_AREA_PART: [msrAreaPart; 3] = [
+    msrAreaPart::UNSPECIFIED,
+    msrAreaPart::INSIDE_DENIAL,
+    msrAreaPart::OUTSIDE_DENIAL,
+];
+
+/// Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct msrAreaPart(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl msrAreaPart {
+    /// Not partitioned: the row covers the task's whole AREA, as every row written before this enum
+    /// does and every row of a task with no jammer. There is no separate WHOLE value.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations.
+    pub const INSIDE_DENIAL: Self = Self(1);
+    /// Only the sampled points of AREA outside it.
+    pub const OUTSIDE_DENIAL: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::INSIDE_DENIAL,
+        Self::OUTSIDE_DENIAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::INSIDE_DENIAL => Some("INSIDE_DENIAL"),
+            Self::OUTSIDE_DENIAL => Some("OUTSIDE_DENIAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for msrAreaPart {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for msrAreaPart {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for msrAreaPart {
+    type Output = msrAreaPart;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for msrAreaPart {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for msrAreaPart {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for msrAreaPart {}
+
 pub enum MSRProviderOffset {}
 
 /// One member of the task's set that counted toward the condition in the block.
@@ -461,6 +565,18 @@ impl<'a> MSR<'a> {
     pub const VT_VALUE_DELTA: ::flatbuffers::VOffsetT = 46;
     pub const VT_LONGEST_GAP_DELTA_S: ::flatbuffers::VOffsetT = 48;
     pub const VT_RANK: ::flatbuffers::VOffsetT = 50;
+    pub const VT_MIN_IN_VIEW: ::flatbuffers::VOffsetT = 52;
+    pub const VT_GDOP_MAX: ::flatbuffers::VOffsetT = 54;
+    pub const VT_PDOP_MAX: ::flatbuffers::VOffsetT = 56;
+    pub const VT_HDOP_MAX: ::flatbuffers::VOffsetT = 58;
+    pub const VT_VDOP_MAX: ::flatbuffers::VOffsetT = 60;
+    pub const VT_GDOP_MEAN: ::flatbuffers::VOffsetT = 62;
+    pub const VT_PDOP_MEAN: ::flatbuffers::VOffsetT = 64;
+    pub const VT_HDOP_MEAN: ::flatbuffers::VOffsetT = 66;
+    pub const VT_VDOP_MEAN: ::flatbuffers::VOffsetT = 68;
+    pub const VT_NO_FIX_S: ::flatbuffers::VOffsetT = 70;
+    pub const VT_AREA_PART: ::flatbuffers::VOffsetT = 72;
+    pub const VT_POINT_COUNT: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -473,12 +589,23 @@ impl<'a> MSR<'a> {
         args: &'args MSRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MSR<'bldr>> {
         let mut builder = MSRBuilder::new(_fbb);
+        builder.add_NO_FIX_S(args.NO_FIX_S);
+        builder.add_VDOP_MEAN(args.VDOP_MEAN);
+        builder.add_HDOP_MEAN(args.HDOP_MEAN);
+        builder.add_PDOP_MEAN(args.PDOP_MEAN);
+        builder.add_GDOP_MEAN(args.GDOP_MEAN);
+        builder.add_VDOP_MAX(args.VDOP_MAX);
+        builder.add_HDOP_MAX(args.HDOP_MAX);
+        builder.add_PDOP_MAX(args.PDOP_MAX);
+        builder.add_GDOP_MAX(args.GDOP_MAX);
         builder.add_LONGEST_GAP_DELTA_S(args.LONGEST_GAP_DELTA_S);
         builder.add_VALUE_DELTA(args.VALUE_DELTA);
         builder.add_GRID_SPACING_KM(args.GRID_SPACING_KM);
         builder.add_STEP_S(args.STEP_S);
         builder.add_LONGEST_GAP_S(args.LONGEST_GAP_S);
         builder.add_VALUE(args.VALUE);
+        builder.add_POINT_COUNT(args.POINT_COUNT);
+        builder.add_MIN_IN_VIEW(args.MIN_IN_VIEW);
         builder.add_RANK(args.RANK);
         if let Some(x) = args.BASELINE_VARIANT_ID { builder.add_BASELINE_VARIANT_ID(x); }
         if let Some(x) = args.PROVIDERS { builder.add_PROVIDERS(x); }
@@ -493,6 +620,7 @@ impl<'a> MSR<'a> {
         if let Some(x) = args.VARIANT_ID { builder.add_VARIANT_ID(x); }
         if let Some(x) = args.TASK_ID { builder.add_TASK_ID(x); }
         if let Some(x) = args.PLAN_ID { builder.add_PLAN_ID(x); }
+        builder.add_AREA_PART(args.AREA_PART);
         builder.add_WEATHER_SOURCE(args.WEATHER_SOURCE);
         builder.add_PROPAGATOR(args.PROPAGATOR);
         builder.add_BASIS(args.BASIS);
@@ -551,6 +679,18 @@ impl<'a> MSR<'a> {
         let VALUE_DELTA = self.VALUE_DELTA();
         let LONGEST_GAP_DELTA_S = self.LONGEST_GAP_DELTA_S();
         let RANK = self.RANK();
+        let MIN_IN_VIEW = self.MIN_IN_VIEW();
+        let GDOP_MAX = self.GDOP_MAX();
+        let PDOP_MAX = self.PDOP_MAX();
+        let HDOP_MAX = self.HDOP_MAX();
+        let VDOP_MAX = self.VDOP_MAX();
+        let GDOP_MEAN = self.GDOP_MEAN();
+        let PDOP_MEAN = self.PDOP_MEAN();
+        let HDOP_MEAN = self.HDOP_MEAN();
+        let VDOP_MEAN = self.VDOP_MEAN();
+        let NO_FIX_S = self.NO_FIX_S();
+        let AREA_PART = self.AREA_PART();
+        let POINT_COUNT = self.POINT_COUNT();
         MSRT {
             PLAN_ID,
             TASK_ID,
@@ -575,6 +715,18 @@ impl<'a> MSR<'a> {
             VALUE_DELTA,
             LONGEST_GAP_DELTA_S,
             RANK,
+            MIN_IN_VIEW,
+            GDOP_MAX,
+            PDOP_MAX,
+            HDOP_MAX,
+            VDOP_MAX,
+            GDOP_MEAN,
+            PDOP_MEAN,
+            HDOP_MEAN,
+            VDOP_MEAN,
+            NO_FIX_S,
+            AREA_PART,
+            POINT_COUNT,
         }
     }
 
@@ -789,6 +941,113 @@ impl<'a> MSR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(MSR::VT_RANK, Some(0)).unwrap()}
     }
+
+    /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+    /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+    /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+    /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+    /// time-weighted mean of the worst sampled point's value over the times in the block when every
+    /// sampled point had at least four.
+    #[inline]
+    pub fn MIN_IN_VIEW(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MSR::VT_MIN_IN_VIEW, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn GDOP_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_GDOP_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PDOP_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_PDOP_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HDOP_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_HDOP_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn VDOP_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_VDOP_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn GDOP_MEAN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_GDOP_MEAN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PDOP_MEAN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_PDOP_MEAN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HDOP_MEAN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_HDOP_MEAN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn VDOP_MEAN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_VDOP_MEAN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+    #[inline]
+    pub fn NO_FIX_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_NO_FIX_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+    /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+    /// no jammer.
+    #[inline]
+    pub fn AREA_PART(&self) -> msrAreaPart {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<msrAreaPart>(MSR::VT_AREA_PART, Some(msrAreaPart::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Sampled points in the part the row covers. -1: not stated.
+    #[inline]
+    pub fn POINT_COUNT(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MSR::VT_POINT_COUNT, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSR<'_> {
@@ -820,6 +1079,18 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<f64>("VALUE_DELTA", Self::VT_VALUE_DELTA, false)?
             .visit_field::<f64>("LONGEST_GAP_DELTA_S", Self::VT_LONGEST_GAP_DELTA_S, false)?
             .visit_field::<u32>("RANK", Self::VT_RANK, false)?
+            .visit_field::<i32>("MIN_IN_VIEW", Self::VT_MIN_IN_VIEW, false)?
+            .visit_field::<f64>("GDOP_MAX", Self::VT_GDOP_MAX, false)?
+            .visit_field::<f64>("PDOP_MAX", Self::VT_PDOP_MAX, false)?
+            .visit_field::<f64>("HDOP_MAX", Self::VT_HDOP_MAX, false)?
+            .visit_field::<f64>("VDOP_MAX", Self::VT_VDOP_MAX, false)?
+            .visit_field::<f64>("GDOP_MEAN", Self::VT_GDOP_MEAN, false)?
+            .visit_field::<f64>("PDOP_MEAN", Self::VT_PDOP_MEAN, false)?
+            .visit_field::<f64>("HDOP_MEAN", Self::VT_HDOP_MEAN, false)?
+            .visit_field::<f64>("VDOP_MEAN", Self::VT_VDOP_MEAN, false)?
+            .visit_field::<f64>("NO_FIX_S", Self::VT_NO_FIX_S, false)?
+            .visit_field::<msrAreaPart>("AREA_PART", Self::VT_AREA_PART, false)?
+            .visit_field::<i32>("POINT_COUNT", Self::VT_POINT_COUNT, false)?
             .finish();
         Ok(())
     }
@@ -849,6 +1120,18 @@ pub struct MSRArgs<'a> {
     pub VALUE_DELTA: f64,
     pub LONGEST_GAP_DELTA_S: f64,
     pub RANK: u32,
+    pub MIN_IN_VIEW: i32,
+    pub GDOP_MAX: f64,
+    pub PDOP_MAX: f64,
+    pub HDOP_MAX: f64,
+    pub VDOP_MAX: f64,
+    pub GDOP_MEAN: f64,
+    pub PDOP_MEAN: f64,
+    pub HDOP_MEAN: f64,
+    pub VDOP_MEAN: f64,
+    pub NO_FIX_S: f64,
+    pub AREA_PART: msrAreaPart,
+    pub POINT_COUNT: i32,
 }
 
 impl<'a> Default for MSRArgs<'a> {
@@ -878,6 +1161,18 @@ impl<'a> Default for MSRArgs<'a> {
             VALUE_DELTA: f64::NAN,
             LONGEST_GAP_DELTA_S: f64::NAN,
             RANK: 0,
+            MIN_IN_VIEW: -1,
+            GDOP_MAX: f64::NAN,
+            PDOP_MAX: f64::NAN,
+            HDOP_MAX: f64::NAN,
+            VDOP_MAX: f64::NAN,
+            GDOP_MEAN: f64::NAN,
+            PDOP_MEAN: f64::NAN,
+            HDOP_MEAN: f64::NAN,
+            VDOP_MEAN: f64::NAN,
+            NO_FIX_S: f64::NAN,
+            AREA_PART: msrAreaPart::UNSPECIFIED,
+            POINT_COUNT: -1,
         }
     }
 }
@@ -1004,6 +1299,66 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MIN_IN_VIEW(&mut self, MIN_IN_VIEW: i32) {
+        self.fbb_.push_slot::<i32>(MSR::VT_MIN_IN_VIEW, MIN_IN_VIEW, -1);
+    }
+
+    #[inline]
+    pub fn add_GDOP_MAX(&mut self, GDOP_MAX: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_GDOP_MAX, GDOP_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PDOP_MAX(&mut self, PDOP_MAX: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_PDOP_MAX, PDOP_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HDOP_MAX(&mut self, HDOP_MAX: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_HDOP_MAX, HDOP_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VDOP_MAX(&mut self, VDOP_MAX: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_VDOP_MAX, VDOP_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GDOP_MEAN(&mut self, GDOP_MEAN: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_GDOP_MEAN, GDOP_MEAN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PDOP_MEAN(&mut self, PDOP_MEAN: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_PDOP_MEAN, PDOP_MEAN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HDOP_MEAN(&mut self, HDOP_MEAN: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_HDOP_MEAN, HDOP_MEAN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VDOP_MEAN(&mut self, VDOP_MEAN: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_VDOP_MEAN, VDOP_MEAN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NO_FIX_S(&mut self, NO_FIX_S: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_NO_FIX_S, NO_FIX_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AREA_PART(&mut self, AREA_PART: msrAreaPart) {
+        self.fbb_.push_slot::<msrAreaPart>(MSR::VT_AREA_PART, AREA_PART, msrAreaPart::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_POINT_COUNT(&mut self, POINT_COUNT: i32) {
+        self.fbb_.push_slot::<i32>(MSR::VT_POINT_COUNT, POINT_COUNT, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSRBuilder {
@@ -1047,6 +1402,18 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("VALUE_DELTA", &self.VALUE_DELTA());
         ds.field("LONGEST_GAP_DELTA_S", &self.LONGEST_GAP_DELTA_S());
         ds.field("RANK", &self.RANK());
+        ds.field("MIN_IN_VIEW", &self.MIN_IN_VIEW());
+        ds.field("GDOP_MAX", &self.GDOP_MAX());
+        ds.field("PDOP_MAX", &self.PDOP_MAX());
+        ds.field("HDOP_MAX", &self.HDOP_MAX());
+        ds.field("VDOP_MAX", &self.VDOP_MAX());
+        ds.field("GDOP_MEAN", &self.GDOP_MEAN());
+        ds.field("PDOP_MEAN", &self.PDOP_MEAN());
+        ds.field("HDOP_MEAN", &self.HDOP_MEAN());
+        ds.field("VDOP_MEAN", &self.VDOP_MEAN());
+        ds.field("NO_FIX_S", &self.NO_FIX_S());
+        ds.field("AREA_PART", &self.AREA_PART());
+        ds.field("POINT_COUNT", &self.POINT_COUNT());
         ds.finish()
     }
 }
@@ -1077,6 +1444,18 @@ pub struct MSRT {
     pub VALUE_DELTA: f64,
     pub LONGEST_GAP_DELTA_S: f64,
     pub RANK: u32,
+    pub MIN_IN_VIEW: i32,
+    pub GDOP_MAX: f64,
+    pub PDOP_MAX: f64,
+    pub HDOP_MAX: f64,
+    pub VDOP_MAX: f64,
+    pub GDOP_MEAN: f64,
+    pub PDOP_MEAN: f64,
+    pub HDOP_MEAN: f64,
+    pub VDOP_MEAN: f64,
+    pub NO_FIX_S: f64,
+    pub AREA_PART: msrAreaPart,
+    pub POINT_COUNT: i32,
 }
 
 impl Default for MSRT {
@@ -1105,6 +1484,18 @@ impl Default for MSRT {
             VALUE_DELTA: f64::NAN,
             LONGEST_GAP_DELTA_S: f64::NAN,
             RANK: 0,
+            MIN_IN_VIEW: -1,
+            GDOP_MAX: f64::NAN,
+            PDOP_MAX: f64::NAN,
+            HDOP_MAX: f64::NAN,
+            VDOP_MAX: f64::NAN,
+            GDOP_MEAN: f64::NAN,
+            PDOP_MEAN: f64::NAN,
+            HDOP_MEAN: f64::NAN,
+            VDOP_MEAN: f64::NAN,
+            NO_FIX_S: f64::NAN,
+            AREA_PART: msrAreaPart::UNSPECIFIED,
+            POINT_COUNT: -1,
         }
     }
 }
@@ -1165,6 +1556,18 @@ impl MSRT {
         let VALUE_DELTA = self.VALUE_DELTA;
         let LONGEST_GAP_DELTA_S = self.LONGEST_GAP_DELTA_S;
         let RANK = self.RANK;
+        let MIN_IN_VIEW = self.MIN_IN_VIEW;
+        let GDOP_MAX = self.GDOP_MAX;
+        let PDOP_MAX = self.PDOP_MAX;
+        let HDOP_MAX = self.HDOP_MAX;
+        let VDOP_MAX = self.VDOP_MAX;
+        let GDOP_MEAN = self.GDOP_MEAN;
+        let PDOP_MEAN = self.PDOP_MEAN;
+        let HDOP_MEAN = self.HDOP_MEAN;
+        let VDOP_MEAN = self.VDOP_MEAN;
+        let NO_FIX_S = self.NO_FIX_S;
+        let AREA_PART = self.AREA_PART;
+        let POINT_COUNT = self.POINT_COUNT;
         MSR::create(_fbb, &MSRArgs{
             PLAN_ID,
             TASK_ID,
@@ -1189,6 +1592,18 @@ impl MSRT {
             VALUE_DELTA,
             LONGEST_GAP_DELTA_S,
             RANK,
+            MIN_IN_VIEW,
+            GDOP_MAX,
+            PDOP_MAX,
+            HDOP_MAX,
+            VDOP_MAX,
+            GDOP_MEAN,
+            PDOP_MEAN,
+            HDOP_MEAN,
+            VDOP_MEAN,
+            NO_FIX_S,
+            AREA_PART,
+            POINT_COUNT,
         })
     }
 }

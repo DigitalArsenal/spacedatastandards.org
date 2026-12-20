@@ -26,6 +26,16 @@ enum msrWeatherSource:
     /// forecast field.
     msrWeatherSource_ITU_STATISTICAL = 3
 
+/// Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+enum msrAreaPart:
+    /// Not partitioned: the row covers the task's whole AREA, as every row written before this enum
+    /// does and every row of a task with no jammer. There is no separate WHOLE value.
+    msrAreaPart_UNSPECIFIED = 0
+    /// Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations.
+    msrAreaPart_INSIDE_DENIAL = 1
+    /// Only the sampled points of AREA outside it.
+    msrAreaPart_OUTSIDE_DENIAL = 2
+
 class MSRProvider
 
 class MSR
@@ -145,13 +155,48 @@ class MSR : flatbuffers.handle
     /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
     def RANK() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 50, 0)
+    /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+    /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+    /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+    /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+    /// time-weighted mean of the worst sampled point's value over the times in the block when every
+    /// sampled point had at least four.
+    def MIN_IN_VIEW() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 52, -1)
+    def GDOP_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
+    def PDOP_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    def HDOP_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    def VDOP_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    def GDOP_MEAN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    def PDOP_MEAN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 64, nan)
+    def HDOP_MEAN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 66, nan)
+    def VDOP_MEAN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 68, nan)
+    /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+    def NO_FIX_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 70, nan)
+    /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+    /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+    /// no jammer.
+    def AREA_PART() -> msrAreaPart:
+        return msrAreaPart(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// Sampled points in the part the row covers. -1: not stated.
+    def POINT_COUNT() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 74, -1)
 
 def GetRootAsMSR(buf:string): return MSR { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(36)
         return this
     def add_PLAN_ID(PLAN_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PLAN_ID)
@@ -221,6 +266,42 @@ struct MSRBuilder:
         return this
     def add_RANK(RANK:int):
         b_.PrependUint32Slot(23, RANK, 0)
+        return this
+    def add_MIN_IN_VIEW(MIN_IN_VIEW:int):
+        b_.PrependInt32Slot(24, MIN_IN_VIEW, -1)
+        return this
+    def add_GDOP_MAX(GDOP_MAX:float):
+        b_.PrependFloat64Slot(25, GDOP_MAX, nan)
+        return this
+    def add_PDOP_MAX(PDOP_MAX:float):
+        b_.PrependFloat64Slot(26, PDOP_MAX, nan)
+        return this
+    def add_HDOP_MAX(HDOP_MAX:float):
+        b_.PrependFloat64Slot(27, HDOP_MAX, nan)
+        return this
+    def add_VDOP_MAX(VDOP_MAX:float):
+        b_.PrependFloat64Slot(28, VDOP_MAX, nan)
+        return this
+    def add_GDOP_MEAN(GDOP_MEAN:float):
+        b_.PrependFloat64Slot(29, GDOP_MEAN, nan)
+        return this
+    def add_PDOP_MEAN(PDOP_MEAN:float):
+        b_.PrependFloat64Slot(30, PDOP_MEAN, nan)
+        return this
+    def add_HDOP_MEAN(HDOP_MEAN:float):
+        b_.PrependFloat64Slot(31, HDOP_MEAN, nan)
+        return this
+    def add_VDOP_MEAN(VDOP_MEAN:float):
+        b_.PrependFloat64Slot(32, VDOP_MEAN, nan)
+        return this
+    def add_NO_FIX_S(NO_FIX_S:float):
+        b_.PrependFloat64Slot(33, NO_FIX_S, nan)
+        return this
+    def add_AREA_PART(AREA_PART:msrAreaPart):
+        b_.PrependInt8Slot(34, AREA_PART, 0)
+        return this
+    def add_POINT_COUNT(POINT_COUNT:int):
+        b_.PrependInt32Slot(35, POINT_COUNT, -1)
         return this
     def end():
         return b_.EndObject()

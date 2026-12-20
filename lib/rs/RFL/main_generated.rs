@@ -140,11 +140,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rflAccessState {}
 pub const ENUM_MIN_RFL_BUDGET_TERM: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 35;
+pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 36;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 36] = [
+pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 37] = [
     rflBudgetTerm::UNSPECIFIED,
     rflBudgetTerm::RANGE,
     rflBudgetTerm::RANGE_RATE,
@@ -181,6 +181,7 @@ pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 36] = [
     rflBudgetTerm::SPECTRAL_EFFICIENCY,
     rflBudgetTerm::ACHIEVED_DATA_RATE,
     rflBudgetTerm::ACM_MARGIN,
+    rflBudgetTerm::JAMMER_TO_SIGNAL,
 ];
 
 /// A named term of the link budget. Used to declare which quantity a
@@ -236,9 +237,13 @@ impl rflBudgetTerm {
     pub const ACHIEVED_DATA_RATE: Self = Self(34);
     /// Margin above the threshold of the selected adaptive entry.
     pub const ACM_MARGIN: Self = Self(35);
+    /// The jammer's received power over the wanted signal's received power at the receiver, in dB
+    /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+    /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+    pub const JAMMER_TO_SIGNAL: Self = Self(36);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 35;
+    pub const ENUM_MAX: i8 = 36;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RANGE,
@@ -276,6 +281,7 @@ impl rflBudgetTerm {
         Self::SPECTRAL_EFFICIENCY,
         Self::ACHIEVED_DATA_RATE,
         Self::ACM_MARGIN,
+        Self::JAMMER_TO_SIGNAL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -317,6 +323,7 @@ impl rflBudgetTerm {
             Self::SPECTRAL_EFFICIENCY => Some("SPECTRAL_EFFICIENCY"),
             Self::ACHIEVED_DATA_RATE => Some("ACHIEVED_DATA_RATE"),
             Self::ACM_MARGIN => Some("ACM_MARGIN"),
+            Self::JAMMER_TO_SIGNAL => Some("JAMMER_TO_SIGNAL"),
             _ => None,
         }
     }

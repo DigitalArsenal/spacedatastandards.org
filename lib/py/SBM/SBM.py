@@ -363,8 +363,55 @@ class SBM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+    # NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+    # SBM
+    def IMPACTOR_VELOCITY_X_KM_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # SBM
+    def IMPACTOR_VELOCITY_Y_KM_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # SBM
+    def IMPACTOR_VELOCITY_Z_KM_PER_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Impactor object class. COLLISION events only. UNKNOWN: not stated.
+    # SBM
+    def IMPACTOR_OBJECT_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+    # SBM
+    def ENFORCE_MASS_CONSERVATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+    # SBM
+    def EXPLOSION_SCALE_FACTOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SBMStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(41)
 
 def Start(builder):
     SBMStart(builder)
@@ -603,6 +650,42 @@ def SBMAddCOMMENT(builder, COMMENT):
 def AddCOMMENT(builder, COMMENT):
     SBMAddCOMMENT(builder, COMMENT)
 
+def SBMAddIMPACTOR_VELOCITY_X_KM_PER_S(builder, IMPACTOR_VELOCITY_X_KM_PER_S):
+    builder.PrependFloat64Slot(35, IMPACTOR_VELOCITY_X_KM_PER_S, float('nan'))
+
+def AddIMPACTOR_VELOCITY_X_KM_PER_S(builder, IMPACTOR_VELOCITY_X_KM_PER_S):
+    SBMAddIMPACTOR_VELOCITY_X_KM_PER_S(builder, IMPACTOR_VELOCITY_X_KM_PER_S)
+
+def SBMAddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, IMPACTOR_VELOCITY_Y_KM_PER_S):
+    builder.PrependFloat64Slot(36, IMPACTOR_VELOCITY_Y_KM_PER_S, float('nan'))
+
+def AddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, IMPACTOR_VELOCITY_Y_KM_PER_S):
+    SBMAddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, IMPACTOR_VELOCITY_Y_KM_PER_S)
+
+def SBMAddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, IMPACTOR_VELOCITY_Z_KM_PER_S):
+    builder.PrependFloat64Slot(37, IMPACTOR_VELOCITY_Z_KM_PER_S, float('nan'))
+
+def AddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, IMPACTOR_VELOCITY_Z_KM_PER_S):
+    SBMAddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, IMPACTOR_VELOCITY_Z_KM_PER_S)
+
+def SBMAddIMPACTOR_OBJECT_CLASS(builder, IMPACTOR_OBJECT_CLASS):
+    builder.PrependInt8Slot(38, IMPACTOR_OBJECT_CLASS, 0)
+
+def AddIMPACTOR_OBJECT_CLASS(builder, IMPACTOR_OBJECT_CLASS):
+    SBMAddIMPACTOR_OBJECT_CLASS(builder, IMPACTOR_OBJECT_CLASS)
+
+def SBMAddENFORCE_MASS_CONSERVATION(builder, ENFORCE_MASS_CONSERVATION):
+    builder.PrependInt8Slot(39, ENFORCE_MASS_CONSERVATION, 0)
+
+def AddENFORCE_MASS_CONSERVATION(builder, ENFORCE_MASS_CONSERVATION):
+    SBMAddENFORCE_MASS_CONSERVATION(builder, ENFORCE_MASS_CONSERVATION)
+
+def SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR):
+    builder.PrependFloat64Slot(40, EXPLOSION_SCALE_FACTOR, float('nan'))
+
+def AddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR):
+    SBMAddEXPLOSION_SCALE_FACTOR(builder, EXPLOSION_SCALE_FACTOR)
+
 def SBMEnd(builder):
     return builder.EndObject()
 
@@ -655,6 +738,12 @@ class SBMT(object):
         FRAGMENTS = None,
         ASSUMPTIONS = None,
         COMMENT = None,
+        IMPACTOR_VELOCITY_X_KM_PER_S = float('nan'),
+        IMPACTOR_VELOCITY_Y_KM_PER_S = float('nan'),
+        IMPACTOR_VELOCITY_Z_KM_PER_S = float('nan'),
+        IMPACTOR_OBJECT_CLASS = 0,
+        ENFORCE_MASS_CONSERVATION = 0,
+        EXPLOSION_SCALE_FACTOR = float('nan'),
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -691,6 +780,12 @@ class SBMT(object):
         self.FRAGMENTS = FRAGMENTS  # type: Optional[List[sbmFragment.sbmFragmentT]]
         self.ASSUMPTIONS = ASSUMPTIONS  # type: Optional[List[Optional[str]]]
         self.COMMENT = COMMENT  # type: Optional[str]
+        self.IMPACTOR_VELOCITY_X_KM_PER_S = IMPACTOR_VELOCITY_X_KM_PER_S  # type: float
+        self.IMPACTOR_VELOCITY_Y_KM_PER_S = IMPACTOR_VELOCITY_Y_KM_PER_S  # type: float
+        self.IMPACTOR_VELOCITY_Z_KM_PER_S = IMPACTOR_VELOCITY_Z_KM_PER_S  # type: float
+        self.IMPACTOR_OBJECT_CLASS = IMPACTOR_OBJECT_CLASS  # type: int
+        self.ENFORCE_MASS_CONSERVATION = ENFORCE_MASS_CONSERVATION  # type: int
+        self.EXPLOSION_SCALE_FACTOR = EXPLOSION_SCALE_FACTOR  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -758,6 +853,12 @@ class SBMT(object):
             for i in range(SBM.ASSUMPTIONSLength()):
                 self.ASSUMPTIONS.append(SBM.ASSUMPTIONS(i))
         self.COMMENT = SBM.COMMENT()
+        self.IMPACTOR_VELOCITY_X_KM_PER_S = SBM.IMPACTOR_VELOCITY_X_KM_PER_S()
+        self.IMPACTOR_VELOCITY_Y_KM_PER_S = SBM.IMPACTOR_VELOCITY_Y_KM_PER_S()
+        self.IMPACTOR_VELOCITY_Z_KM_PER_S = SBM.IMPACTOR_VELOCITY_Z_KM_PER_S()
+        self.IMPACTOR_OBJECT_CLASS = SBM.IMPACTOR_OBJECT_CLASS()
+        self.ENFORCE_MASS_CONSERVATION = SBM.ENFORCE_MASS_CONSERVATION()
+        self.EXPLOSION_SCALE_FACTOR = SBM.EXPLOSION_SCALE_FACTOR()
 
     # SBMT
     def Pack(self, builder):
@@ -851,5 +952,11 @@ class SBMT(object):
             SBMAddASSUMPTIONS(builder, ASSUMPTIONS)
         if self.COMMENT is not None:
             SBMAddCOMMENT(builder, COMMENT)
+        SBMAddIMPACTOR_VELOCITY_X_KM_PER_S(builder, self.IMPACTOR_VELOCITY_X_KM_PER_S)
+        SBMAddIMPACTOR_VELOCITY_Y_KM_PER_S(builder, self.IMPACTOR_VELOCITY_Y_KM_PER_S)
+        SBMAddIMPACTOR_VELOCITY_Z_KM_PER_S(builder, self.IMPACTOR_VELOCITY_Z_KM_PER_S)
+        SBMAddIMPACTOR_OBJECT_CLASS(builder, self.IMPACTOR_OBJECT_CLASS)
+        SBMAddENFORCE_MASS_CONSERVATION(builder, self.ENFORCE_MASS_CONSERVATION)
+        SBMAddEXPLOSION_SCALE_FACTOR(builder, self.EXPLOSION_SCALE_FACTOR)
         SBM = SBMEnd(builder)
         return SBM

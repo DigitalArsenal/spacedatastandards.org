@@ -64,6 +64,28 @@
         }
       }
     },
+    "sbmMassConservation": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OFF",
+        "ON"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "OFF": {
+          "value": 1
+        },
+        "ON": {
+          "value": 2
+        }
+      }
+    },
     "sbmFragment": {
       "type": "object",
       "description": "One debris fragment produced by a breakup event.\n\nVector components are expressed in the parent SBM.REF_FRAME axes.\nPosition and velocity are the fragment's state at SBM.EPOCH, i.e. the\nparent state plus the ejection delta-V, before any propagation.",
@@ -374,6 +396,64 @@
           "type": "string",
           "description": "Additional comments.",
           "x-flatbuffer-type": "string"
+        },
+        "IMPACTOR_VELOCITY_X_KM_PER_S": {
+          "type": "number",
+          "description": "Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.\nNaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_VELOCITY_Y_KM_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_VELOCITY_Z_KM_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACTOR_OBJECT_CLASS": {
+          "$ref": "#/definitions/sbmObjectClass",
+          "description": "Impactor object class. COLLISION events only. UNKNOWN: not stated.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "SPACECRAFT": {
+              "value": 1
+            },
+            "ROCKET_BODY": {
+              "value": 2
+            }
+          }
+        },
+        "ENFORCE_MASS_CONSERVATION": {
+          "$ref": "#/definitions/sbmMassConservation",
+          "description": "Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EXPLOSION_SCALE_FACTOR": {
+          "type": "number",
+          "description": "Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

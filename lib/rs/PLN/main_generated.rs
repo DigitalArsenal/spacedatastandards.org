@@ -131,15 +131,16 @@ impl ::flatbuffers::SimpleToVerifyInSlice for plnCapability {}
 pub const ENUM_MIN_PLN_MEASURE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PLN_MEASURE_KIND: i8 = 3;
+pub const ENUM_MAX_PLN_MEASURE_KIND: i8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PLN_MEASURE_KIND: [plnMeasureKind; 4] = [
+pub const ENUM_VALUES_PLN_MEASURE_KIND: [plnMeasureKind; 5] = [
     plnMeasureKind::UNSPECIFIED,
     plnMeasureKind::PERCENT_TIME_IN_VIEW,
     plnMeasureKind::PERCENT_USABLE_ACCESS_TIME,
     plnMeasureKind::PERCENT_PATH_AVAILABILITY,
+    plnMeasureKind::PERCENT_TIME_DOP_UNDER_LIMIT,
 ];
 
 /// What a task's measure of performance computes, and in which units its value is stated. Append
@@ -168,14 +169,23 @@ impl plnMeasureKind {
     /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
     /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
     pub const PERCENT_PATH_AVAILABILITY: Self = Self(3);
+    /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+    /// positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+    /// AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+    /// members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+    /// sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+    /// interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+    /// degradation counts no member in view.
+    pub const PERCENT_TIME_DOP_UNDER_LIMIT: Self = Self(4);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_MAX: i8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::PERCENT_TIME_IN_VIEW,
         Self::PERCENT_USABLE_ACCESS_TIME,
         Self::PERCENT_PATH_AVAILABILITY,
+        Self::PERCENT_TIME_DOP_UNDER_LIMIT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -185,6 +195,7 @@ impl plnMeasureKind {
             Self::PERCENT_TIME_IN_VIEW => Some("PERCENT_TIME_IN_VIEW"),
             Self::PERCENT_USABLE_ACCESS_TIME => Some("PERCENT_USABLE_ACCESS_TIME"),
             Self::PERCENT_PATH_AVAILABILITY => Some("PERCENT_PATH_AVAILABILITY"),
+            Self::PERCENT_TIME_DOP_UNDER_LIMIT => Some("PERCENT_TIME_DOP_UNDER_LIMIT"),
             _ => None,
         }
     }
@@ -279,7 +290,10 @@ impl plnDegradationKind {
     pub const REMOVE_SITE: Self = Self(2);
     /// A link is lost: TARGET_ID is the link's ID in the scenario.
     pub const REMOVE_LINK: Self = Self(3);
-    /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+    /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+    /// measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+    /// $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+    /// $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
     pub const ADD_JAMMER: Self = Self(4);
     /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
     pub const ADD_WEATHER: Self = Self(5);
@@ -823,6 +837,7 @@ impl<'a> PLNTask<'a> {
     pub const VT_MOP_MIN_LINK_MARGIN_DB: ::flatbuffers::VOffsetT = 32;
     pub const VT_MOP_MIN_SUN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 34;
     pub const VT_MOP_MAX_OFF_NADIR_DEG: ::flatbuffers::VOffsetT = 36;
+    pub const VT_MOP_MAX_PDOP: ::flatbuffers::VOffsetT = 38;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -835,6 +850,7 @@ impl<'a> PLNTask<'a> {
         args: &'args PLNTaskArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLNTask<'bldr>> {
         let mut builder = PLNTaskBuilder::new(_fbb);
+        builder.add_MOP_MAX_PDOP(args.MOP_MAX_PDOP);
         builder.add_MOP_MAX_OFF_NADIR_DEG(args.MOP_MAX_OFF_NADIR_DEG);
         builder.add_MOP_MIN_SUN_ELEVATION_DEG(args.MOP_MIN_SUN_ELEVATION_DEG);
         builder.add_MOP_MIN_LINK_MARGIN_DB(args.MOP_MIN_LINK_MARGIN_DB);
@@ -890,6 +906,7 @@ impl<'a> PLNTask<'a> {
         let MOP_MIN_LINK_MARGIN_DB = self.MOP_MIN_LINK_MARGIN_DB();
         let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG();
         let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG();
+        let MOP_MAX_PDOP = self.MOP_MAX_PDOP();
         PLNTaskT {
             ID,
             OBJECTIVE,
@@ -908,6 +925,7 @@ impl<'a> PLNTask<'a> {
             MOP_MIN_LINK_MARGIN_DB,
             MOP_MIN_SUN_ELEVATION_DEG,
             MOP_MAX_OFF_NADIR_DEG,
+            MOP_MAX_PDOP,
         }
     }
 
@@ -1067,6 +1085,16 @@ impl<'a> PLNTask<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MAX_OFF_NADIR_DEG, Some(f64::NAN)).unwrap()}
     }
+
+    /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+    /// no unit) for the fix to count. NaN: not stated, not applied.
+    #[inline]
+    pub fn MOP_MAX_PDOP(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MAX_PDOP, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLNTask<'_> {
@@ -1092,6 +1120,7 @@ impl ::flatbuffers::Verifiable for PLNTask<'_> {
             .visit_field::<f64>("MOP_MIN_LINK_MARGIN_DB", Self::VT_MOP_MIN_LINK_MARGIN_DB, false)?
             .visit_field::<f64>("MOP_MIN_SUN_ELEVATION_DEG", Self::VT_MOP_MIN_SUN_ELEVATION_DEG, false)?
             .visit_field::<f64>("MOP_MAX_OFF_NADIR_DEG", Self::VT_MOP_MAX_OFF_NADIR_DEG, false)?
+            .visit_field::<f64>("MOP_MAX_PDOP", Self::VT_MOP_MAX_PDOP, false)?
             .finish();
         Ok(())
     }
@@ -1115,6 +1144,7 @@ pub struct PLNTaskArgs<'a> {
     pub MOP_MIN_LINK_MARGIN_DB: f64,
     pub MOP_MIN_SUN_ELEVATION_DEG: f64,
     pub MOP_MAX_OFF_NADIR_DEG: f64,
+    pub MOP_MAX_PDOP: f64,
 }
 
 impl<'a> Default for PLNTaskArgs<'a> {
@@ -1138,6 +1168,7 @@ impl<'a> Default for PLNTaskArgs<'a> {
             MOP_MIN_LINK_MARGIN_DB: f64::NAN,
             MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
             MOP_MAX_OFF_NADIR_DEG: f64::NAN,
+            MOP_MAX_PDOP: f64::NAN,
         }
     }
 }
@@ -1234,6 +1265,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNTaskBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MOP_MAX_PDOP(&mut self, MOP_MAX_PDOP: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_MAX_PDOP, MOP_MAX_PDOP, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNTaskBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLNTaskBuilder {
@@ -1270,6 +1306,7 @@ impl ::core::fmt::Debug for PLNTask<'_> {
         ds.field("MOP_MIN_LINK_MARGIN_DB", &self.MOP_MIN_LINK_MARGIN_DB());
         ds.field("MOP_MIN_SUN_ELEVATION_DEG", &self.MOP_MIN_SUN_ELEVATION_DEG());
         ds.field("MOP_MAX_OFF_NADIR_DEG", &self.MOP_MAX_OFF_NADIR_DEG());
+        ds.field("MOP_MAX_PDOP", &self.MOP_MAX_PDOP());
         ds.finish()
     }
 }
@@ -1294,6 +1331,7 @@ pub struct PLNTaskT {
     pub MOP_MIN_LINK_MARGIN_DB: f64,
     pub MOP_MIN_SUN_ELEVATION_DEG: f64,
     pub MOP_MAX_OFF_NADIR_DEG: f64,
+    pub MOP_MAX_PDOP: f64,
 }
 
 impl Default for PLNTaskT {
@@ -1316,6 +1354,7 @@ impl Default for PLNTaskT {
             MOP_MIN_LINK_MARGIN_DB: f64::NAN,
             MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
             MOP_MAX_OFF_NADIR_DEG: f64::NAN,
+            MOP_MAX_PDOP: f64::NAN,
         }
     }
 }
@@ -1359,6 +1398,7 @@ impl PLNTaskT {
         let MOP_MIN_LINK_MARGIN_DB = self.MOP_MIN_LINK_MARGIN_DB;
         let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG;
         let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG;
+        let MOP_MAX_PDOP = self.MOP_MAX_PDOP;
         PLNTask::create(_fbb, &PLNTaskArgs{
             ID,
             OBJECTIVE,
@@ -1377,6 +1417,7 @@ impl PLNTaskT {
             MOP_MIN_LINK_MARGIN_DB,
             MOP_MIN_SUN_ELEVATION_DEG,
             MOP_MAX_OFF_NADIR_DEG,
+            MOP_MAX_PDOP,
         })
     }
 }

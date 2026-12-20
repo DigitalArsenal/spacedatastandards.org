@@ -410,6 +410,30 @@
         }
       }
     },
+    "msrAreaPart": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "INSIDE_DENIAL",
+        "OUTSIDE_DENIAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not partitioned: the row covers the task's whole AREA, as every row written before this enum does and every row of a task with no jammer. There is no separate WHOLE value."
+        },
+        "INSIDE_DENIAL": {
+          "value": 1,
+          "description": "Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations."
+        },
+        "OUTSIDE_DENIAL": {
+          "value": 2,
+          "description": "Only the sampled points of AREA outside it."
+        }
+      }
+    },
     "TMXRequest": {
       "type": "object",
       "description": "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
@@ -2042,6 +2066,89 @@
           "maximum": 4294967295,
           "description": "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked.",
           "x-flatbuffer-type": "uint"
+        },
+        "MIN_IN_VIEW": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP\nrow, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the\npart the row covers at any time in the block (-1: not stated). Each MAX is the largest value at\nany sampled point and time in the block when at least four members were in view; each MEAN is the\ntime-weighted mean of the worst sampled point's value over the times in the block when every\nsampled point had at least four.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "GDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VDOP_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VDOP_MEAN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NO_FIX_S": {
+          "type": "number",
+          "description": "Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_PART": {
+          "$ref": "#/definitions/msrAreaPart",
+          "description": "Which part of the task's AREA the row covers. A comparison row compares rows of the same task,\nblock and part, and a part row against the baseline's unpartitioned row when the baseline adds\nno jammer.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not partitioned: the row covers the task's whole AREA, as every row written before this enum does and every row of a task with no jammer. There is no separate WHOLE value."
+            },
+            "INSIDE_DENIAL": {
+              "value": 1,
+              "description": "Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations."
+            },
+            "OUTSIDE_DENIAL": {
+              "value": 2,
+              "description": "Only the sampled points of AREA outside it."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "POINT_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Sampled points in the part the row covers. -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
         }
       },
       "required": [

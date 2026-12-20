@@ -111,33 +111,43 @@ enum plnMeasureKind : int8_t {
   /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
   /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
   plnMeasureKind_PERCENT_PATH_AVAILABILITY = 3,
+  /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+  /// positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+  /// AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+  /// members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+  /// sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+  /// interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+  /// degradation counts no member in view.
+  plnMeasureKind_PERCENT_TIME_DOP_UNDER_LIMIT = 4,
   plnMeasureKind_MIN = plnMeasureKind_UNSPECIFIED,
-  plnMeasureKind_MAX = plnMeasureKind_PERCENT_PATH_AVAILABILITY
+  plnMeasureKind_MAX = plnMeasureKind_PERCENT_TIME_DOP_UNDER_LIMIT
 };
 
-inline const plnMeasureKind (&EnumValuesplnMeasureKind())[4] {
+inline const plnMeasureKind (&EnumValuesplnMeasureKind())[5] {
   static const plnMeasureKind values[] = {
     plnMeasureKind_UNSPECIFIED,
     plnMeasureKind_PERCENT_TIME_IN_VIEW,
     plnMeasureKind_PERCENT_USABLE_ACCESS_TIME,
-    plnMeasureKind_PERCENT_PATH_AVAILABILITY
+    plnMeasureKind_PERCENT_PATH_AVAILABILITY,
+    plnMeasureKind_PERCENT_TIME_DOP_UNDER_LIMIT
   };
   return values;
 }
 
 inline const char * const *EnumNamesplnMeasureKind() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "UNSPECIFIED",
     "PERCENT_TIME_IN_VIEW",
     "PERCENT_USABLE_ACCESS_TIME",
     "PERCENT_PATH_AVAILABILITY",
+    "PERCENT_TIME_DOP_UNDER_LIMIT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameplnMeasureKind(plnMeasureKind e) {
-  if (::flatbuffers::IsOutRange(e, plnMeasureKind_UNSPECIFIED, plnMeasureKind_PERCENT_PATH_AVAILABILITY)) return "";
+  if (::flatbuffers::IsOutRange(e, plnMeasureKind_UNSPECIFIED, plnMeasureKind_PERCENT_TIME_DOP_UNDER_LIMIT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesplnMeasureKind()[index];
 }
@@ -153,7 +163,10 @@ enum plnDegradationKind : int8_t {
   plnDegradationKind_REMOVE_SITE = 2,
   /// A link is lost: TARGET_ID is the link's ID in the scenario.
   plnDegradationKind_REMOVE_LINK = 3,
-  /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+  /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+  /// measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+  /// $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+  /// $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
   plnDegradationKind_ADD_JAMMER = 4,
   /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
   plnDegradationKind_ADD_WEATHER = 5,
@@ -389,7 +402,8 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MOP_MAX_CLOUD_FRACTION = 30,
     VT_MOP_MIN_LINK_MARGIN_DB = 32,
     VT_MOP_MIN_SUN_ELEVATION_DEG = 34,
-    VT_MOP_MAX_OFF_NADIR_DEG = 36
+    VT_MOP_MAX_OFF_NADIR_DEG = 36,
+    VT_MOP_MAX_PDOP = 38
   };
   /// Unique within the plan; $MSR.TASK_ID refers to it.
   const ::flatbuffers::String *ID() const {
@@ -463,6 +477,11 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double MOP_MAX_OFF_NADIR_DEG() const {
     return GetField<double>(VT_MOP_MAX_OFF_NADIR_DEG, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+  /// no unit) for the fix to count. NaN: not stated, not applied.
+  double MOP_MAX_PDOP() const {
+    return GetField<double>(VT_MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -492,6 +511,7 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MOP_MIN_LINK_MARGIN_DB, 8) &&
            VerifyField<double>(verifier, VT_MOP_MIN_SUN_ELEVATION_DEG, 8) &&
            VerifyField<double>(verifier, VT_MOP_MAX_OFF_NADIR_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MOP_MAX_PDOP, 8) &&
            verifier.EndTable();
   }
 };
@@ -551,6 +571,9 @@ struct PLNTaskBuilder {
   void add_MOP_MAX_OFF_NADIR_DEG(double MOP_MAX_OFF_NADIR_DEG) {
     fbb_.AddElement<double>(PLNTask::VT_MOP_MAX_OFF_NADIR_DEG, MOP_MAX_OFF_NADIR_DEG, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_MOP_MAX_PDOP(double MOP_MAX_PDOP) {
+    fbb_.AddElement<double>(PLNTask::VT_MOP_MAX_PDOP, MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit PLNTaskBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -581,8 +604,10 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTask(
     double MOP_MAX_CLOUD_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
   PLNTaskBuilder builder_(_fbb);
+  builder_.add_MOP_MAX_PDOP(MOP_MAX_PDOP);
   builder_.add_MOP_MAX_OFF_NADIR_DEG(MOP_MAX_OFF_NADIR_DEG);
   builder_.add_MOP_MIN_SUN_ELEVATION_DEG(MOP_MIN_SUN_ELEVATION_DEG);
   builder_.add_MOP_MIN_LINK_MARGIN_DB(MOP_MIN_LINK_MARGIN_DB);
@@ -621,7 +646,8 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
     double MOP_MAX_CLOUD_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto OBJECTIVE__ = OBJECTIVE ? _fbb.CreateString(OBJECTIVE) : 0;
   auto TASK_TEXT__ = TASK_TEXT ? _fbb.CreateString(TASK_TEXT) : 0;
@@ -647,7 +673,8 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
       MOP_MAX_CLOUD_FRACTION,
       MOP_MIN_LINK_MARGIN_DB,
       MOP_MIN_SUN_ELEVATION_DEG,
-      MOP_MAX_OFF_NADIR_DEG);
+      MOP_MAX_OFF_NADIR_DEG,
+      MOP_MAX_PDOP);
 }
 
 /// A decision the commander expects to make on this course of action.

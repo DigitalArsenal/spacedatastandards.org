@@ -54,6 +54,10 @@ const (
 	rflBudgetTermACHIEVED_DATA_RATE                 rflBudgetTerm = 34
 	/// Margin above the threshold of the selected adaptive entry.
 	rflBudgetTermACM_MARGIN                         rflBudgetTerm = 35
+	/// The jammer's received power over the wanted signal's received power at the receiver, in dB
+	/// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
+	/// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
+	rflBudgetTermJAMMER_TO_SIGNAL                   rflBudgetTerm = 36
 )
 
 var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
@@ -93,6 +97,7 @@ var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
 	rflBudgetTermSPECTRAL_EFFICIENCY:                "SPECTRAL_EFFICIENCY",
 	rflBudgetTermACHIEVED_DATA_RATE:                 "ACHIEVED_DATA_RATE",
 	rflBudgetTermACM_MARGIN:                         "ACM_MARGIN",
+	rflBudgetTermJAMMER_TO_SIGNAL:                   "JAMMER_TO_SIGNAL",
 }
 
 var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
@@ -132,6 +137,7 @@ var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
 	"SPECTRAL_EFFICIENCY":                rflBudgetTermSPECTRAL_EFFICIENCY,
 	"ACHIEVED_DATA_RATE":                 rflBudgetTermACHIEVED_DATA_RATE,
 	"ACM_MARGIN":                         rflBudgetTermACM_MARGIN,
+	"JAMMER_TO_SIGNAL":                   rflBudgetTermJAMMER_TO_SIGNAL,
 }
 
 func (v rflBudgetTerm) String() string {

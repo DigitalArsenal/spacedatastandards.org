@@ -133,6 +133,29 @@ public struct MSR : IFlatbufferObject
   /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
   /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
   public uint RANK { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+  /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+  /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+  /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+  /// time-weighted mean of the worst sampled point's value over the times in the block when every
+  /// sampled point had at least four.
+  public int MIN_IN_VIEW { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  public double GDOP_MAX { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double PDOP_MAX { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double HDOP_MAX { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double VDOP_MAX { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double GDOP_MEAN { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double PDOP_MEAN { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double HDOP_MEAN { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double VDOP_MEAN { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+  public double NO_FIX_S { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+  /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+  /// no jammer.
+  public msrAreaPart AREA_PART { get { int o = __p.__offset(72); return o != 0 ? (msrAreaPart)__p.bb.GetSbyte(o + __p.bb_pos) : msrAreaPart.UNSPECIFIED; } }
+  /// Sampled points in the part the row covers. -1: not stated.
+  public int POINT_COUNT { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
 
   public static Offset<MSR> CreateMSR(FlatBufferBuilder builder,
       StringOffset PLAN_IDOffset = default(StringOffset),
@@ -157,14 +180,37 @@ public struct MSR : IFlatbufferObject
       StringOffset BASELINE_VARIANT_IDOffset = default(StringOffset),
       double VALUE_DELTA = Double.NaN,
       double LONGEST_GAP_DELTA_S = Double.NaN,
-      uint RANK = 0) {
-    builder.StartTable(24);
+      uint RANK = 0,
+      int MIN_IN_VIEW = -1,
+      double GDOP_MAX = Double.NaN,
+      double PDOP_MAX = Double.NaN,
+      double HDOP_MAX = Double.NaN,
+      double VDOP_MAX = Double.NaN,
+      double GDOP_MEAN = Double.NaN,
+      double PDOP_MEAN = Double.NaN,
+      double HDOP_MEAN = Double.NaN,
+      double VDOP_MEAN = Double.NaN,
+      double NO_FIX_S = Double.NaN,
+      msrAreaPart AREA_PART = msrAreaPart.UNSPECIFIED,
+      int POINT_COUNT = -1) {
+    builder.StartTable(36);
+    MSR.AddNO_FIX_S(builder, NO_FIX_S);
+    MSR.AddVDOP_MEAN(builder, VDOP_MEAN);
+    MSR.AddHDOP_MEAN(builder, HDOP_MEAN);
+    MSR.AddPDOP_MEAN(builder, PDOP_MEAN);
+    MSR.AddGDOP_MEAN(builder, GDOP_MEAN);
+    MSR.AddVDOP_MAX(builder, VDOP_MAX);
+    MSR.AddHDOP_MAX(builder, HDOP_MAX);
+    MSR.AddPDOP_MAX(builder, PDOP_MAX);
+    MSR.AddGDOP_MAX(builder, GDOP_MAX);
     MSR.AddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S);
     MSR.AddVALUE_DELTA(builder, VALUE_DELTA);
     MSR.AddGRID_SPACING_KM(builder, GRID_SPACING_KM);
     MSR.AddSTEP_S(builder, STEP_S);
     MSR.AddLONGEST_GAP_S(builder, LONGEST_GAP_S);
     MSR.AddVALUE(builder, VALUE);
+    MSR.AddPOINT_COUNT(builder, POINT_COUNT);
+    MSR.AddMIN_IN_VIEW(builder, MIN_IN_VIEW);
     MSR.AddRANK(builder, RANK);
     MSR.AddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_IDOffset);
     MSR.AddPROVIDERS(builder, PROVIDERSOffset);
@@ -179,13 +225,14 @@ public struct MSR : IFlatbufferObject
     MSR.AddVARIANT_ID(builder, VARIANT_IDOffset);
     MSR.AddTASK_ID(builder, TASK_IDOffset);
     MSR.AddPLAN_ID(builder, PLAN_IDOffset);
+    MSR.AddAREA_PART(builder, AREA_PART);
     MSR.AddWEATHER_SOURCE(builder, WEATHER_SOURCE);
     MSR.AddPROPAGATOR(builder, PROPAGATOR);
     MSR.AddBASIS(builder, BASIS);
     return MSR.EndMSR(builder);
   }
 
-  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddPLAN_ID(FlatBufferBuilder builder, StringOffset PLAN_IDOffset) { builder.AddOffset(0, PLAN_IDOffset.Value, 0); }
   public static void AddTASK_ID(FlatBufferBuilder builder, StringOffset TASK_IDOffset) { builder.AddOffset(1, TASK_IDOffset.Value, 0); }
   public static void AddVARIANT_ID(FlatBufferBuilder builder, StringOffset VARIANT_IDOffset) { builder.AddOffset(2, VARIANT_IDOffset.Value, 0); }
@@ -224,6 +271,18 @@ public struct MSR : IFlatbufferObject
   public static void AddVALUE_DELTA(FlatBufferBuilder builder, double VALUE_DELTA) { builder.AddDouble(21, VALUE_DELTA, Double.NaN); }
   public static void AddLONGEST_GAP_DELTA_S(FlatBufferBuilder builder, double LONGEST_GAP_DELTA_S) { builder.AddDouble(22, LONGEST_GAP_DELTA_S, Double.NaN); }
   public static void AddRANK(FlatBufferBuilder builder, uint RANK) { builder.AddUint(23, RANK, 0); }
+  public static void AddMIN_IN_VIEW(FlatBufferBuilder builder, int MIN_IN_VIEW) { builder.AddInt(24, MIN_IN_VIEW, -1); }
+  public static void AddGDOP_MAX(FlatBufferBuilder builder, double GDOP_MAX) { builder.AddDouble(25, GDOP_MAX, Double.NaN); }
+  public static void AddPDOP_MAX(FlatBufferBuilder builder, double PDOP_MAX) { builder.AddDouble(26, PDOP_MAX, Double.NaN); }
+  public static void AddHDOP_MAX(FlatBufferBuilder builder, double HDOP_MAX) { builder.AddDouble(27, HDOP_MAX, Double.NaN); }
+  public static void AddVDOP_MAX(FlatBufferBuilder builder, double VDOP_MAX) { builder.AddDouble(28, VDOP_MAX, Double.NaN); }
+  public static void AddGDOP_MEAN(FlatBufferBuilder builder, double GDOP_MEAN) { builder.AddDouble(29, GDOP_MEAN, Double.NaN); }
+  public static void AddPDOP_MEAN(FlatBufferBuilder builder, double PDOP_MEAN) { builder.AddDouble(30, PDOP_MEAN, Double.NaN); }
+  public static void AddHDOP_MEAN(FlatBufferBuilder builder, double HDOP_MEAN) { builder.AddDouble(31, HDOP_MEAN, Double.NaN); }
+  public static void AddVDOP_MEAN(FlatBufferBuilder builder, double VDOP_MEAN) { builder.AddDouble(32, VDOP_MEAN, Double.NaN); }
+  public static void AddNO_FIX_S(FlatBufferBuilder builder, double NO_FIX_S) { builder.AddDouble(33, NO_FIX_S, Double.NaN); }
+  public static void AddAREA_PART(FlatBufferBuilder builder, msrAreaPart AREA_PART) { builder.AddSbyte(34, (sbyte)AREA_PART, 0); }
+  public static void AddPOINT_COUNT(FlatBufferBuilder builder, int POINT_COUNT) { builder.AddInt(35, POINT_COUNT, -1); }
   public static Offset<MSR> EndMSR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PLAN_ID
@@ -264,6 +323,18 @@ public struct MSR : IFlatbufferObject
     _o.VALUE_DELTA = this.VALUE_DELTA;
     _o.LONGEST_GAP_DELTA_S = this.LONGEST_GAP_DELTA_S;
     _o.RANK = this.RANK;
+    _o.MIN_IN_VIEW = this.MIN_IN_VIEW;
+    _o.GDOP_MAX = this.GDOP_MAX;
+    _o.PDOP_MAX = this.PDOP_MAX;
+    _o.HDOP_MAX = this.HDOP_MAX;
+    _o.VDOP_MAX = this.VDOP_MAX;
+    _o.GDOP_MEAN = this.GDOP_MEAN;
+    _o.PDOP_MEAN = this.PDOP_MEAN;
+    _o.HDOP_MEAN = this.HDOP_MEAN;
+    _o.VDOP_MEAN = this.VDOP_MEAN;
+    _o.NO_FIX_S = this.NO_FIX_S;
+    _o.AREA_PART = this.AREA_PART;
+    _o.POINT_COUNT = this.POINT_COUNT;
   }
   public static Offset<MSR> Pack(FlatBufferBuilder builder, MSRT _o) {
     if (_o == null) return default(Offset<MSR>);
@@ -319,7 +390,19 @@ public struct MSR : IFlatbufferObject
       _BASELINE_VARIANT_ID,
       _o.VALUE_DELTA,
       _o.LONGEST_GAP_DELTA_S,
-      _o.RANK);
+      _o.RANK,
+      _o.MIN_IN_VIEW,
+      _o.GDOP_MAX,
+      _o.PDOP_MAX,
+      _o.HDOP_MAX,
+      _o.VDOP_MAX,
+      _o.GDOP_MEAN,
+      _o.PDOP_MEAN,
+      _o.HDOP_MEAN,
+      _o.VDOP_MEAN,
+      _o.NO_FIX_S,
+      _o.AREA_PART,
+      _o.POINT_COUNT);
   }
 }
 
@@ -348,6 +431,18 @@ public class MSRT
   public double VALUE_DELTA { get; set; }
   public double LONGEST_GAP_DELTA_S { get; set; }
   public uint RANK { get; set; }
+  public int MIN_IN_VIEW { get; set; }
+  public double GDOP_MAX { get; set; }
+  public double PDOP_MAX { get; set; }
+  public double HDOP_MAX { get; set; }
+  public double VDOP_MAX { get; set; }
+  public double GDOP_MEAN { get; set; }
+  public double PDOP_MEAN { get; set; }
+  public double HDOP_MEAN { get; set; }
+  public double VDOP_MEAN { get; set; }
+  public double NO_FIX_S { get; set; }
+  public msrAreaPart AREA_PART { get; set; }
+  public int POINT_COUNT { get; set; }
 
   public MSRT() {
     this.PLAN_ID = null;
@@ -373,6 +468,18 @@ public class MSRT
     this.VALUE_DELTA = Double.NaN;
     this.LONGEST_GAP_DELTA_S = Double.NaN;
     this.RANK = 0;
+    this.MIN_IN_VIEW = -1;
+    this.GDOP_MAX = Double.NaN;
+    this.PDOP_MAX = Double.NaN;
+    this.HDOP_MAX = Double.NaN;
+    this.VDOP_MAX = Double.NaN;
+    this.GDOP_MEAN = Double.NaN;
+    this.PDOP_MEAN = Double.NaN;
+    this.HDOP_MEAN = Double.NaN;
+    this.VDOP_MEAN = Double.NaN;
+    this.NO_FIX_S = Double.NaN;
+    this.AREA_PART = msrAreaPart.UNSPECIFIED;
+    this.POINT_COUNT = -1;
   }
   public static MSRT DeserializeFromBinary(byte[] fbBuffer) {
     return MSR.GetRootAsMSR(new ByteBuffer(fbBuffer)).UnPack();
@@ -413,6 +520,18 @@ static public class MSRVerify
       && verifier.VerifyField(tablePos, 46 /*VALUE_DELTA*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 48 /*LONGEST_GAP_DELTA_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 50 /*RANK*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 52 /*MIN_IN_VIEW*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 54 /*GDOP_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*PDOP_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*HDOP_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*VDOP_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*GDOP_MEAN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*PDOP_MEAN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 66 /*HDOP_MEAN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 68 /*VDOP_MEAN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 70 /*NO_FIX_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*AREA_PART*/, 1 /*msrAreaPart*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*POINT_COUNT*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

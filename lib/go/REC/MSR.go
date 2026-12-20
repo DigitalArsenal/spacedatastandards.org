@@ -518,8 +518,270 @@ func (rcv *MSR) MutateRank(n uint32) bool {
 	return rcv.MutateRANK(n)
 }
 
+/// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+/// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+/// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+/// any sampled point and time in the block when at least four members were in view; each MEAN is the
+/// time-weighted mean of the worst sampled point's value over the times in the block when every
+/// sampled point had at least four.
+func (rcv *MSR) MIN_IN_VIEW() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *MSR) MinInView() int32 {
+	return rcv.MIN_IN_VIEW()
+}
+
+/// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+/// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+/// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+/// any sampled point and time in the block when at least four members were in view; each MEAN is the
+/// time-weighted mean of the worst sampled point's value over the times in the block when every
+/// sampled point had at least four.
+func (rcv *MSR) MutateMIN_IN_VIEW(n int32) bool {
+	return rcv._tab.MutateInt32Slot(52, n)
+}
+
+func (rcv *MSR) MutateMinInView(n int32) bool {
+	return rcv.MutateMIN_IN_VIEW(n)
+}
+
+func (rcv *MSR) GDOP_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) GdopMax() float64 {
+	return rcv.GDOP_MAX()
+}
+
+func (rcv *MSR) MutateGDOP_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *MSR) MutateGdopMax(n float64) bool {
+	return rcv.MutateGDOP_MAX(n)
+}
+
+func (rcv *MSR) PDOP_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) PdopMax() float64 {
+	return rcv.PDOP_MAX()
+}
+
+func (rcv *MSR) MutatePDOP_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *MSR) MutatePdopMax(n float64) bool {
+	return rcv.MutatePDOP_MAX(n)
+}
+
+func (rcv *MSR) HDOP_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) HdopMax() float64 {
+	return rcv.HDOP_MAX()
+}
+
+func (rcv *MSR) MutateHDOP_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *MSR) MutateHdopMax(n float64) bool {
+	return rcv.MutateHDOP_MAX(n)
+}
+
+func (rcv *MSR) VDOP_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) VdopMax() float64 {
+	return rcv.VDOP_MAX()
+}
+
+func (rcv *MSR) MutateVDOP_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *MSR) MutateVdopMax(n float64) bool {
+	return rcv.MutateVDOP_MAX(n)
+}
+
+func (rcv *MSR) GDOP_MEAN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) GdopMean() float64 {
+	return rcv.GDOP_MEAN()
+}
+
+func (rcv *MSR) MutateGDOP_MEAN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *MSR) MutateGdopMean(n float64) bool {
+	return rcv.MutateGDOP_MEAN(n)
+}
+
+func (rcv *MSR) PDOP_MEAN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) PdopMean() float64 {
+	return rcv.PDOP_MEAN()
+}
+
+func (rcv *MSR) MutatePDOP_MEAN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(64, n)
+}
+
+func (rcv *MSR) MutatePdopMean(n float64) bool {
+	return rcv.MutatePDOP_MEAN(n)
+}
+
+func (rcv *MSR) HDOP_MEAN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) HdopMean() float64 {
+	return rcv.HDOP_MEAN()
+}
+
+func (rcv *MSR) MutateHDOP_MEAN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(66, n)
+}
+
+func (rcv *MSR) MutateHdopMean(n float64) bool {
+	return rcv.MutateHDOP_MEAN(n)
+}
+
+func (rcv *MSR) VDOP_MEAN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) VdopMean() float64 {
+	return rcv.VDOP_MEAN()
+}
+
+func (rcv *MSR) MutateVDOP_MEAN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *MSR) MutateVdopMean(n float64) bool {
+	return rcv.MutateVDOP_MEAN(n)
+}
+
+/// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+func (rcv *MSR) NO_FIX_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) NoFixS() float64 {
+	return rcv.NO_FIX_S()
+}
+
+/// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+func (rcv *MSR) MutateNO_FIX_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(70, n)
+}
+
+func (rcv *MSR) MutateNoFixS(n float64) bool {
+	return rcv.MutateNO_FIX_S(n)
+}
+
+/// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+/// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+/// no jammer.
+func (rcv *MSR) AREA_PART() msrAreaPart {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return msrAreaPart(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MSR) AreaPart() msrAreaPart {
+	return rcv.AREA_PART()
+}
+
+/// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+/// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+/// no jammer.
+func (rcv *MSR) MutateAREA_PART(n msrAreaPart) bool {
+	return rcv._tab.MutateInt8Slot(72, int8(n))
+}
+
+func (rcv *MSR) MutateAreaPart(n msrAreaPart) bool {
+	return rcv.MutateAREA_PART(n)
+}
+
+/// Sampled points in the part the row covers. -1: not stated.
+func (rcv *MSR) POINT_COUNT() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *MSR) PointCount() int32 {
+	return rcv.POINT_COUNT()
+}
+
+/// Sampled points in the part the row covers. -1: not stated.
+func (rcv *MSR) MutatePOINT_COUNT(n int32) bool {
+	return rcv._tab.MutateInt32Slot(74, n)
+}
+
+func (rcv *MSR) MutatePointCount(n int32) bool {
+	return rcv.MutatePOINT_COUNT(n)
+}
+
 func MSRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(36)
 }
 func MSRAddPLAN_ID(builder *flatbuffers.Builder, PLAN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLAN_ID), 0)
@@ -676,6 +938,78 @@ func MSRAddRANK(builder *flatbuffers.Builder, RANK uint32) {
 }
 func MSRAddRank(builder *flatbuffers.Builder, RANK uint32) {
 	MSRAddRANK(builder, RANK)
+}
+func MSRAddMIN_IN_VIEW(builder *flatbuffers.Builder, MIN_IN_VIEW int32) {
+	builder.PrependInt32Slot(24, MIN_IN_VIEW, -1)
+}
+func MSRAddMinInView(builder *flatbuffers.Builder, MIN_IN_VIEW int32) {
+	MSRAddMIN_IN_VIEW(builder, MIN_IN_VIEW)
+}
+func MSRAddGDOP_MAX(builder *flatbuffers.Builder, GDOP_MAX float64) {
+	builder.PrependFloat64Slot(25, GDOP_MAX, float64(math.NaN()))
+}
+func MSRAddGdopMax(builder *flatbuffers.Builder, GDOP_MAX float64) {
+	MSRAddGDOP_MAX(builder, GDOP_MAX)
+}
+func MSRAddPDOP_MAX(builder *flatbuffers.Builder, PDOP_MAX float64) {
+	builder.PrependFloat64Slot(26, PDOP_MAX, float64(math.NaN()))
+}
+func MSRAddPdopMax(builder *flatbuffers.Builder, PDOP_MAX float64) {
+	MSRAddPDOP_MAX(builder, PDOP_MAX)
+}
+func MSRAddHDOP_MAX(builder *flatbuffers.Builder, HDOP_MAX float64) {
+	builder.PrependFloat64Slot(27, HDOP_MAX, float64(math.NaN()))
+}
+func MSRAddHdopMax(builder *flatbuffers.Builder, HDOP_MAX float64) {
+	MSRAddHDOP_MAX(builder, HDOP_MAX)
+}
+func MSRAddVDOP_MAX(builder *flatbuffers.Builder, VDOP_MAX float64) {
+	builder.PrependFloat64Slot(28, VDOP_MAX, float64(math.NaN()))
+}
+func MSRAddVdopMax(builder *flatbuffers.Builder, VDOP_MAX float64) {
+	MSRAddVDOP_MAX(builder, VDOP_MAX)
+}
+func MSRAddGDOP_MEAN(builder *flatbuffers.Builder, GDOP_MEAN float64) {
+	builder.PrependFloat64Slot(29, GDOP_MEAN, float64(math.NaN()))
+}
+func MSRAddGdopMean(builder *flatbuffers.Builder, GDOP_MEAN float64) {
+	MSRAddGDOP_MEAN(builder, GDOP_MEAN)
+}
+func MSRAddPDOP_MEAN(builder *flatbuffers.Builder, PDOP_MEAN float64) {
+	builder.PrependFloat64Slot(30, PDOP_MEAN, float64(math.NaN()))
+}
+func MSRAddPdopMean(builder *flatbuffers.Builder, PDOP_MEAN float64) {
+	MSRAddPDOP_MEAN(builder, PDOP_MEAN)
+}
+func MSRAddHDOP_MEAN(builder *flatbuffers.Builder, HDOP_MEAN float64) {
+	builder.PrependFloat64Slot(31, HDOP_MEAN, float64(math.NaN()))
+}
+func MSRAddHdopMean(builder *flatbuffers.Builder, HDOP_MEAN float64) {
+	MSRAddHDOP_MEAN(builder, HDOP_MEAN)
+}
+func MSRAddVDOP_MEAN(builder *flatbuffers.Builder, VDOP_MEAN float64) {
+	builder.PrependFloat64Slot(32, VDOP_MEAN, float64(math.NaN()))
+}
+func MSRAddVdopMean(builder *flatbuffers.Builder, VDOP_MEAN float64) {
+	MSRAddVDOP_MEAN(builder, VDOP_MEAN)
+}
+func MSRAddNO_FIX_S(builder *flatbuffers.Builder, NO_FIX_S float64) {
+	builder.PrependFloat64Slot(33, NO_FIX_S, float64(math.NaN()))
+}
+func MSRAddNoFixS(builder *flatbuffers.Builder, NO_FIX_S float64) {
+	MSRAddNO_FIX_S(builder, NO_FIX_S)
+}
+func MSRAddAREA_PART(builder *flatbuffers.Builder, AREA_PART msrAreaPart) {
+	builder.PrependInt8Slot(34, int8(AREA_PART), 0)
+}
+func MSRAddAreaPart(builder *flatbuffers.Builder, AREA_PART msrAreaPart) {
+	MSRAddAREA_PART(builder, AREA_PART)
+}
+func MSRAddPOINT_COUNT(builder *flatbuffers.Builder, POINT_COUNT int32) {
+	builder.PrependInt32Slot(35, POINT_COUNT, -1)
+}
+func MSRAddPointCount(builder *flatbuffers.Builder, POINT_COUNT int32) {
+	MSRAddPOINT_COUNT(builder, POINT_COUNT)
 }
 func MSREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

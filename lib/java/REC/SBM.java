@@ -222,6 +222,25 @@ public final class SBM extends com.google.flatbuffers.Table {
   public String COMMENT() { int o = __offset(72); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer COMMENTAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
   public ByteBuffer COMMENTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+   * NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+   */
+  public double IMPACTOR_VELOCITY_X_KM_PER_S() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double IMPACTOR_VELOCITY_Y_KM_PER_S() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double IMPACTOR_VELOCITY_Z_KM_PER_S() { int o = __offset(78); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Impactor object class. COLLISION events only. UNKNOWN: not stated.
+   */
+  public byte IMPACTOR_OBJECT_CLASS() { int o = __offset(80); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+   */
+  public byte ENFORCE_MASS_CONSERVATION() { int o = __offset(82); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+   */
+  public double EXPLOSION_SCALE_FACTOR() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSBM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -258,8 +277,18 @@ public final class SBM extends com.google.flatbuffers.Table {
       double OUTPUT_MASS_KG,
       int FRAGMENTSOffset,
       int ASSUMPTIONSOffset,
-      int COMMENTOffset) {
-    builder.startTable(35);
+      int COMMENTOffset,
+      double IMPACTOR_VELOCITY_X_KM_PER_S,
+      double IMPACTOR_VELOCITY_Y_KM_PER_S,
+      double IMPACTOR_VELOCITY_Z_KM_PER_S,
+      byte IMPACTOR_OBJECT_CLASS,
+      byte ENFORCE_MASS_CONSERVATION,
+      double EXPLOSION_SCALE_FACTOR) {
+    builder.startTable(41);
+    SBM.addExplosionScaleFactor(builder, EXPLOSION_SCALE_FACTOR);
+    SBM.addImpactorVelocityZKmPerS(builder, IMPACTOR_VELOCITY_Z_KM_PER_S);
+    SBM.addImpactorVelocityYKmPerS(builder, IMPACTOR_VELOCITY_Y_KM_PER_S);
+    SBM.addImpactorVelocityXKmPerS(builder, IMPACTOR_VELOCITY_X_KM_PER_S);
     SBM.addOutputMassKg(builder, OUTPUT_MASS_KG);
     SBM.addInputMassKg(builder, INPUT_MASS_KG);
     SBM.addMinLcM(builder, MIN_LC_M);
@@ -292,13 +321,15 @@ public final class SBM extends com.google.flatbuffers.Table {
     SBM.addOriginator(builder, ORIGINATOROffset);
     SBM.addCreationDate(builder, CREATION_DATEOffset);
     SBM.addMessageId(builder, MESSAGE_IDOffset);
+    SBM.addEnforceMassConservation(builder, ENFORCE_MASS_CONSERVATION);
+    SBM.addImpactorObjectClass(builder, IMPACTOR_OBJECT_CLASS);
     SBM.addCatastrophic(builder, CATASTROPHIC);
     SBM.addObjectClass(builder, OBJECT_CLASS);
     SBM.addEventType(builder, EVENT_TYPE);
     return SBM.endSBM(builder);
   }
 
-  public static void startSBM(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startSBM(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -338,6 +369,12 @@ public final class SBM extends com.google.flatbuffers.Table {
   public static int createAssumptionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAssumptionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(34, COMMENTOffset, 0); }
+  public static void addImpactorVelocityXKmPerS(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_X_KM_PER_S) { builder.addDouble(35, IMPACTOR_VELOCITY_X_KM_PER_S, Double.NaN); }
+  public static void addImpactorVelocityYKmPerS(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_Y_KM_PER_S) { builder.addDouble(36, IMPACTOR_VELOCITY_Y_KM_PER_S, Double.NaN); }
+  public static void addImpactorVelocityZKmPerS(FlatBufferBuilder builder, double IMPACTOR_VELOCITY_Z_KM_PER_S) { builder.addDouble(37, IMPACTOR_VELOCITY_Z_KM_PER_S, Double.NaN); }
+  public static void addImpactorObjectClass(FlatBufferBuilder builder, byte IMPACTOR_OBJECT_CLASS) { builder.addByte(38, IMPACTOR_OBJECT_CLASS, 0); }
+  public static void addEnforceMassConservation(FlatBufferBuilder builder, byte ENFORCE_MASS_CONSERVATION) { builder.addByte(39, ENFORCE_MASS_CONSERVATION, 0); }
+  public static void addExplosionScaleFactor(FlatBufferBuilder builder, double EXPLOSION_SCALE_FACTOR) { builder.addDouble(40, EXPLOSION_SCALE_FACTOR, Double.NaN); }
   public static int endSBM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

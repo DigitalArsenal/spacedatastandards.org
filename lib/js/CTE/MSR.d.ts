@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
+import { msrAreaPart } from './msrAreaPart.js';
 import { msrBasis } from './msrBasis.js';
 import { msrWeatherSource } from './msrWeatherSource.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
@@ -117,6 +118,37 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
      * LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
      */
     RANK(): number;
+    /**
+     * Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+     * row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+     * part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+     * any sampled point and time in the block when at least four members were in view; each MEAN is the
+     * time-weighted mean of the worst sampled point's value over the times in the block when every
+     * sampled point had at least four.
+     */
+    MIN_IN_VIEW(): number;
+    GDOP_MAX(): number;
+    PDOP_MAX(): number;
+    HDOP_MAX(): number;
+    VDOP_MAX(): number;
+    GDOP_MEAN(): number;
+    PDOP_MEAN(): number;
+    HDOP_MEAN(): number;
+    VDOP_MEAN(): number;
+    /**
+     * Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+     */
+    NO_FIX_S(): number;
+    /**
+     * Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+     * block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+     * no jammer.
+     */
+    AREA_PART(): msrAreaPart;
+    /**
+     * Sampled points in the part the row covers. -1: not stated.
+     */
+    POINT_COUNT(): number;
     static startMSR(builder: flatbuffers.Builder): void;
     static addPlanId(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset): void;
     static addTaskId(builder: flatbuffers.Builder, TASK_IDOffset: flatbuffers.Offset): void;
@@ -147,10 +179,22 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
     static addValueDelta(builder: flatbuffers.Builder, VALUE_DELTA: number): void;
     static addLongestGapDeltaS(builder: flatbuffers.Builder, LONGEST_GAP_DELTA_S: number): void;
     static addRank(builder: flatbuffers.Builder, RANK: number): void;
+    static addMinInView(builder: flatbuffers.Builder, MIN_IN_VIEW: number): void;
+    static addGdopMax(builder: flatbuffers.Builder, GDOP_MAX: number): void;
+    static addPdopMax(builder: flatbuffers.Builder, PDOP_MAX: number): void;
+    static addHdopMax(builder: flatbuffers.Builder, HDOP_MAX: number): void;
+    static addVdopMax(builder: flatbuffers.Builder, VDOP_MAX: number): void;
+    static addGdopMean(builder: flatbuffers.Builder, GDOP_MEAN: number): void;
+    static addPdopMean(builder: flatbuffers.Builder, PDOP_MEAN: number): void;
+    static addHdopMean(builder: flatbuffers.Builder, HDOP_MEAN: number): void;
+    static addVdopMean(builder: flatbuffers.Builder, VDOP_MEAN: number): void;
+    static addNoFixS(builder: flatbuffers.Builder, NO_FIX_S: number): void;
+    static addAreaPart(builder: flatbuffers.Builder, AREA_PART: msrAreaPart): void;
+    static addPointCount(builder: flatbuffers.Builder, POINT_COUNT: number): void;
     static endMSR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset, PROVIDERSOffset: flatbuffers.Offset, WEATHER_SOURCE: msrWeatherSource, BASELINE_VARIANT_IDOffset: flatbuffers.Offset, VALUE_DELTA: number, LONGEST_GAP_DELTA_S: number, RANK: number): flatbuffers.Offset;
+    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset, PROVIDERSOffset: flatbuffers.Offset, WEATHER_SOURCE: msrWeatherSource, BASELINE_VARIANT_IDOffset: flatbuffers.Offset, VALUE_DELTA: number, LONGEST_GAP_DELTA_S: number, RANK: number, MIN_IN_VIEW: number, GDOP_MAX: number, PDOP_MAX: number, HDOP_MAX: number, VDOP_MAX: number, GDOP_MEAN: number, PDOP_MEAN: number, HDOP_MEAN: number, VDOP_MEAN: number, NO_FIX_S: number, AREA_PART: msrAreaPart, POINT_COUNT: number): flatbuffers.Offset;
     unpack(): MSRT;
     unpackTo(_o: MSRT): void;
 }
@@ -178,7 +222,19 @@ export declare class MSRT implements flatbuffers.IGeneratedObject {
     VALUE_DELTA: number;
     LONGEST_GAP_DELTA_S: number;
     RANK: number;
-    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null, PROVIDERS?: (MSRProviderT)[], WEATHER_SOURCE?: msrWeatherSource, BASELINE_VARIANT_ID?: string | Uint8Array | null, VALUE_DELTA?: number, LONGEST_GAP_DELTA_S?: number, RANK?: number);
+    MIN_IN_VIEW: number;
+    GDOP_MAX: number;
+    PDOP_MAX: number;
+    HDOP_MAX: number;
+    VDOP_MAX: number;
+    GDOP_MEAN: number;
+    PDOP_MEAN: number;
+    HDOP_MEAN: number;
+    VDOP_MEAN: number;
+    NO_FIX_S: number;
+    AREA_PART: msrAreaPart;
+    POINT_COUNT: number;
+    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null, PROVIDERS?: (MSRProviderT)[], WEATHER_SOURCE?: msrWeatherSource, BASELINE_VARIANT_ID?: string | Uint8Array | null, VALUE_DELTA?: number, LONGEST_GAP_DELTA_S?: number, RANK?: number, MIN_IN_VIEW?: number, GDOP_MAX?: number, PDOP_MAX?: number, HDOP_MAX?: number, VDOP_MAX?: number, GDOP_MEAN?: number, PDOP_MEAN?: number, HDOP_MEAN?: number, VDOP_MEAN?: number, NO_FIX_S?: number, AREA_PART?: msrAreaPart, POINT_COUNT?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MSR.d.ts.map

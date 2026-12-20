@@ -1,0 +1,133 @@
+// Hash: dbe92ee92eb8ea8afc67a384a8b77dcafe33c8420187919d673154e8d9db2d0c
+// Version: 0.0.2
+// -----------------------------------END_HEADER
+// Consequence Assessment (CSA)
+// Description
+// Who one stated event affects, per third party and by owner and operator: the answer a planner
+// reads instead of computing it. The event is a debris cloud ($SBM, flown over a period and screened
+// against the catalog) or an RF denial area (the jammer's $CVP of GEOMETRY_KIND INTERFERENCE_ZONE,
+// against catalog ground sites $SIT). The pair-level encounters stay in $CQR; this record is the
+// result per affected object or site and the rollup by owner and by operator, so no reader sorts,
+// counts or groups.
+//
+// $CTE cites this record in CONSEQUENCES.DEBRIS_REFS and holds no figure itself. $CQR is pair-level
+// and holds no site; $CSM is one pair; $TMX scores threats to our own assets.
+//
+// Unknown is NaN, never zero; a count that is not stated is -1. OWNER is the catalog's own code as
+// written ($CAT OWNER for an object, the $SIT CTR_ID for a site), with its scheme named; it is never
+// converted between schemes. NOTIONAL defaults to true: a writer states false only for an
+// assessment that is not an exercise. Times are RFC 3339 UTC.
+//
+// Order. AFFECTED is listed by MAX_PROBABILITY (highest first, NaN last), then ENCOUNTER_COUNT, then
+// MIN_MISS_DISTANCE_M (smallest first), then ID. GROUPS are listed by AFFECTED_COUNT (highest first),
+// then KEY_KIND, then KEY. The module orders them; the reader does not.
+include "../XRC/main.fbs";
+include "../MSR/main.fbs";
+include "../CQR/main.fbs";
+
+/// What the assessed event is. Append new values only; never reorder or reuse a value.
+enum csaEventKind : byte {
+  UNSPECIFIED = 0,
+  /// A debris cloud: EVENT is a $SBM.
+  DEBRIS_CLOUD = 1,
+  /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
+  RF_DENIAL_AREA = 2
+}
+
+/// What an affected row is. Append new values only; never reorder or reuse a value.
+enum csaAffectedKind : byte {
+  UNSPECIFIED = 0,
+  SPACE_OBJECT = 1,
+  GROUND_SITE = 2
+}
+
+/// How OWNER is coded. Append new values only; never reorder or reuse a value.
+enum csaOwnerScheme : byte {
+  UNSPECIFIED = 0,
+  /// The catalog's own owner code, as $CAT OWNER writes it.
+  LEGACY_COUNTRY_CODE = 1,
+  /// ISO 3166-1 numeric, as $SIT CTR_ID.
+  ISO_3166_NUMERIC = 2
+}
+
+/// What a group's KEY is. Append new values only; never reorder or reuse a value.
+enum csaGroupKind : byte {
+  UNSPECIFIED = 0,
+  OWNER = 1,
+  OPERATOR = 2
+}
+
+/// One third party the event affects.
+table CSAAffected {
+  KIND:csaAffectedKind = UNSPECIFIED;
+  /// The entity ID the run used, or the $SIT ID.
+  ID:string (required);
+  /// NORAD catalog number. 0: a site, or an object that has none.
+  NORAD_CAT_ID:uint;
+  NAME:string;
+  /// The owner code as the catalog writes it, and how it is coded.
+  OWNER:string;
+  OWNER_SCHEME:csaOwnerScheme = UNSPECIFIED;
+  /// Operators: for an object the $EGP group IDs of class operator, for a site the $EPM
+  /// ORGANIZATION_IDs of role OPERATOR.
+  OPERATOR_IDS:[string];
+  /// Encounters of the debris cloud with this object in the period (SPACE_OBJECT only; -1 not stated).
+  ENCOUNTER_COUNT:int = -1;
+  /// Distinct fragments that had an encounter with it (-1 not stated).
+  FRAGMENT_COUNT:int = -1;
+  /// Smallest miss distance over the encounters, in meters. NaN: none.
+  MIN_MISS_DISTANCE_M:double = nan;
+  /// Time of closest approach of the first encounter.
+  FIRST_TCA:string;
+  /// Largest collision probability over the encounters, by PROBABILITY_ALGORITHM. NaN: none computed.
+  MAX_PROBABILITY:double = nan;
+}
+
+/// The rollup of the affected rows by owner or by operator.
+table CSAGroup {
+  KEY_KIND:csaGroupKind = UNSPECIFIED;
+  /// The owner code or the operator ID.
+  KEY:string (required);
+  AFFECTED_COUNT:int = -1;
+  ENCOUNTER_COUNT:int = -1;
+  /// Largest MAX_PROBABILITY among the group's rows. NaN: none computed.
+  MAX_PROBABILITY:double = nan;
+}
+
+/// Consequence Assessment
+table CSA {
+  ID:string (required);
+  /// A notional assessment is an exercise unless the writer states otherwise.
+  NOTIONAL:bool = true;
+  EVENT_KIND:csaEventKind = UNSPECIFIED;
+  /// The $SBM or $CVP assessed, by CID.
+  EVENT:XRCArtifact;
+  /// The period screened. For an area, the $CVP's interval.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// What computed the figures: the method, and the module (reverse-DNS ID) and version.
+  METHOD_ID:string;
+  IMPLEMENTATION_ID:string;
+  IMPLEMENTATION_VERSION:string;
+  /// Propagator family the run used for the fragments.
+  PROPAGATOR:tmxPropagatorKind = UNSPECIFIED;
+  /// Time step, in seconds. NaN: the method locates the times exactly instead of sampling.
+  STEP_S:double = nan;
+  /// Screening distance, in meters. NaN: not a distance screen (an area).
+  THRESHOLD_M:double = nan;
+  PROBABILITY_ALGORITHM:cqrProbabilityAlgorithm = UNSPECIFIED;
+  BASIS:msrBasis = UNSPECIFIED;
+  /// Every record the figures were computed from, each with the time it became available to the run.
+  INPUTS:[XRCArtifact];
+  COMPUTED_AT:string;
+  /// Fragments screened (the $SBM's own count). -1: not stated.
+  FRAGMENT_COUNT:int = -1;
+  /// Catalog objects or sites screened. -1: not stated.
+  SCREENED_COUNT:int = -1;
+  AFFECTED:[CSAAffected];
+  GROUPS:[CSAGroup];
+}
+
+root_type CSA;
+
+file_identifier "$CSA";

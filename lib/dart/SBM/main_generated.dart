@@ -123,6 +123,44 @@ class _sbmFragmentOriginReader extends fb.Reader<sbmFragmentOrigin> {
       sbmFragmentOrigin.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Whether a run limited the fragment masses to the parent mass budget.
+///  Append new values only; never reorder or reuse existing values.
+enum sbmMassConservation {
+  UNSPECIFIED(0),
+  OFF(1),
+  ON(2);
+
+  final int value;
+  const sbmMassConservation(this.value);
+
+  factory sbmMassConservation.fromValue(int value) {
+    switch (value) {
+      case 0: return sbmMassConservation.UNSPECIFIED;
+      case 1: return sbmMassConservation.OFF;
+      case 2: return sbmMassConservation.ON;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static sbmMassConservation? _createOrNull(int? value) =>
+      value == null ? null : sbmMassConservation.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<sbmMassConservation> reader = _sbmMassConservationReader();
+}
+
+class _sbmMassConservationReader extends fb.Reader<sbmMassConservation> {
+  const _sbmMassConservationReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  sbmMassConservation read(fb.BufferContext bc, int offset) =>
+      sbmMassConservation.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One debris fragment produced by a breakup event.
 ///
 ///  Vector components are expressed in the parent SBM.REF_FRAME axes.
@@ -502,10 +540,27 @@ class SBM {
   List<String>? get ASSUMPTIONS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 70);
   ///  Additional comments.
   String? get COMMENT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 72);
+  ///  Impactor velocity at EPOCH in REF_FRAME axes, kilometers per second. COLLISION events only.
+  ///  NaN: not stated, never zero; the producer's own assumption applies and is listed in ASSUMPTIONS.
+  double get IMPACTOR_VELOCITY_X_KM_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get impactorVelocityXKmPerS => IMPACTOR_VELOCITY_X_KM_PER_S;
+  double get IMPACTOR_VELOCITY_Y_KM_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get impactorVelocityYKmPerS => IMPACTOR_VELOCITY_Y_KM_PER_S;
+  double get IMPACTOR_VELOCITY_Z_KM_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 78, double.nan);
+  double get impactorVelocityZKmPerS => IMPACTOR_VELOCITY_Z_KM_PER_S;
+  ///  Impactor object class. COLLISION events only. UNKNOWN: not stated.
+  sbmObjectClass get IMPACTOR_OBJECT_CLASS => sbmObjectClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 80, 0));
+  sbmObjectClass get impactorObjectClass => IMPACTOR_OBJECT_CLASS;
+  ///  Whether the run limited the fragment masses to the parent mass budget. UNSPECIFIED: not stated.
+  sbmMassConservation get ENFORCE_MASS_CONSERVATION => sbmMassConservation.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 82, 0));
+  sbmMassConservation get enforceMassConservation => ENFORCE_MASS_CONSERVATION;
+  ///  Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
+  double get EXPLOSION_SCALE_FACTOR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, double.nan);
+  double get explosionScaleFactor => EXPLOSION_SCALE_FACTOR;
 
   @override
   String toString() {
-    return 'SBM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, eventType: ${eventType}, objectClass: ${objectClass}, EPOCH: ${EPOCH}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, impactorObjectName: ${impactorObjectName}, impactorNoradCatId: ${impactorNoradCatId}, targetMassKg: ${targetMassKg}, targetLCM: ${targetLCM}, impactorMassKg: ${impactorMassKg}, impactorLCM: ${impactorLCM}, relativeVelocityMPerS: ${relativeVelocityMPerS}, CATASTROPHIC: ${CATASTROPHIC}, parentPositionXKm: ${parentPositionXKm}, parentPositionYKm: ${parentPositionYKm}, parentPositionZKm: ${parentPositionZKm}, parentVelocityXKmPerS: ${parentVelocityXKmPerS}, parentVelocityYKmPerS: ${parentVelocityYKmPerS}, parentVelocityZKmPerS: ${parentVelocityZKmPerS}, minLcM: ${minLcM}, SEED: ${SEED}, modelName: ${modelName}, modelVersion: ${modelVersion}, fragmentCount: ${fragmentCount}, inputMassKg: ${inputMassKg}, outputMassKg: ${outputMassKg}, FRAGMENTS: ${FRAGMENTS}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}}';
+    return 'SBM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, eventType: ${eventType}, objectClass: ${objectClass}, EPOCH: ${EPOCH}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, impactorObjectName: ${impactorObjectName}, impactorNoradCatId: ${impactorNoradCatId}, targetMassKg: ${targetMassKg}, targetLCM: ${targetLCM}, impactorMassKg: ${impactorMassKg}, impactorLCM: ${impactorLCM}, relativeVelocityMPerS: ${relativeVelocityMPerS}, CATASTROPHIC: ${CATASTROPHIC}, parentPositionXKm: ${parentPositionXKm}, parentPositionYKm: ${parentPositionYKm}, parentPositionZKm: ${parentPositionZKm}, parentVelocityXKmPerS: ${parentVelocityXKmPerS}, parentVelocityYKmPerS: ${parentVelocityYKmPerS}, parentVelocityZKmPerS: ${parentVelocityZKmPerS}, minLcM: ${minLcM}, SEED: ${SEED}, modelName: ${modelName}, modelVersion: ${modelVersion}, fragmentCount: ${fragmentCount}, inputMassKg: ${inputMassKg}, outputMassKg: ${outputMassKg}, FRAGMENTS: ${FRAGMENTS}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, impactorVelocityXKmPerS: ${impactorVelocityXKmPerS}, impactorVelocityYKmPerS: ${impactorVelocityYKmPerS}, impactorVelocityZKmPerS: ${impactorVelocityZKmPerS}, impactorObjectClass: ${impactorObjectClass}, enforceMassConservation: ${enforceMassConservation}, explosionScaleFactor: ${explosionScaleFactor}}';
   }
 }
 
@@ -523,7 +578,7 @@ class SBMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(41);
   }
 
   int addMessageIdOffset(int? offset) {
@@ -666,6 +721,30 @@ class SBMBuilder {
     fbBuilder.addOffset(34, offset);
     return fbBuilder.offset;
   }
+  int addImpactorVelocityXKmPerS(double? IMPACTOR_VELOCITY_X_KM_PER_S) {
+    fbBuilder.addFloat64(35, IMPACTOR_VELOCITY_X_KM_PER_S);
+    return fbBuilder.offset;
+  }
+  int addImpactorVelocityYKmPerS(double? IMPACTOR_VELOCITY_Y_KM_PER_S) {
+    fbBuilder.addFloat64(36, IMPACTOR_VELOCITY_Y_KM_PER_S);
+    return fbBuilder.offset;
+  }
+  int addImpactorVelocityZKmPerS(double? IMPACTOR_VELOCITY_Z_KM_PER_S) {
+    fbBuilder.addFloat64(37, IMPACTOR_VELOCITY_Z_KM_PER_S);
+    return fbBuilder.offset;
+  }
+  int addImpactorObjectClass(sbmObjectClass? IMPACTOR_OBJECT_CLASS) {
+    fbBuilder.addInt8(38, IMPACTOR_OBJECT_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addEnforceMassConservation(sbmMassConservation? ENFORCE_MASS_CONSERVATION) {
+    fbBuilder.addInt8(39, ENFORCE_MASS_CONSERVATION?.value);
+    return fbBuilder.offset;
+  }
+  int addExplosionScaleFactor(double? EXPLOSION_SCALE_FACTOR) {
+    fbBuilder.addFloat64(40, EXPLOSION_SCALE_FACTOR);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -708,6 +787,12 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
   final List<sbmFragmentObjectBuilder>? _FRAGMENTS;
   final List<String>? _ASSUMPTIONS;
   final String? _COMMENT;
+  final double? _IMPACTOR_VELOCITY_X_KM_PER_S;
+  final double? _IMPACTOR_VELOCITY_Y_KM_PER_S;
+  final double? _IMPACTOR_VELOCITY_Z_KM_PER_S;
+  final sbmObjectClass? _IMPACTOR_OBJECT_CLASS;
+  final sbmMassConservation? _ENFORCE_MASS_CONSERVATION;
+  final double? _EXPLOSION_SCALE_FACTOR;
 
   SBMObjectBuilder({
     String? MESSAGE_ID,
@@ -773,6 +858,18 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
     List<sbmFragmentObjectBuilder>? FRAGMENTS,
     List<String>? ASSUMPTIONS,
     String? COMMENT,
+    double? IMPACTOR_VELOCITY_X_KM_PER_S,
+    double? impactorVelocityXKmPerS,
+    double? IMPACTOR_VELOCITY_Y_KM_PER_S,
+    double? impactorVelocityYKmPerS,
+    double? IMPACTOR_VELOCITY_Z_KM_PER_S,
+    double? impactorVelocityZKmPerS,
+    sbmObjectClass? IMPACTOR_OBJECT_CLASS,
+    sbmObjectClass? impactorObjectClass,
+    sbmMassConservation? ENFORCE_MASS_CONSERVATION,
+    sbmMassConservation? enforceMassConservation,
+    double? EXPLOSION_SCALE_FACTOR,
+    double? explosionScaleFactor,
   })
       : _MESSAGE_ID = messageId ?? MESSAGE_ID,
         _CREATION_DATE = creationDate ?? CREATION_DATE,
@@ -808,7 +905,13 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
         _OUTPUT_MASS_KG = outputMassKg ?? OUTPUT_MASS_KG,
         _FRAGMENTS = FRAGMENTS,
         _ASSUMPTIONS = ASSUMPTIONS,
-        _COMMENT = COMMENT;
+        _COMMENT = COMMENT,
+        _IMPACTOR_VELOCITY_X_KM_PER_S = impactorVelocityXKmPerS ?? IMPACTOR_VELOCITY_X_KM_PER_S,
+        _IMPACTOR_VELOCITY_Y_KM_PER_S = impactorVelocityYKmPerS ?? IMPACTOR_VELOCITY_Y_KM_PER_S,
+        _IMPACTOR_VELOCITY_Z_KM_PER_S = impactorVelocityZKmPerS ?? IMPACTOR_VELOCITY_Z_KM_PER_S,
+        _IMPACTOR_OBJECT_CLASS = impactorObjectClass ?? IMPACTOR_OBJECT_CLASS,
+        _ENFORCE_MASS_CONSERVATION = enforceMassConservation ?? ENFORCE_MASS_CONSERVATION,
+        _EXPLOSION_SCALE_FACTOR = explosionScaleFactor ?? EXPLOSION_SCALE_FACTOR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -841,7 +944,7 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_ASSUMPTIONS!.map(fbBuilder.writeString).toList());
     final int? COMMENTOffset = _COMMENT == null ? null
         : fbBuilder.writeString(_COMMENT!);
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(41);
     fbBuilder.addOffset(0, MESSAGE_IDOffset);
     fbBuilder.addOffset(1, CREATION_DATEOffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -877,6 +980,12 @@ class SBMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(32, FRAGMENTSOffset);
     fbBuilder.addOffset(33, ASSUMPTIONSOffset);
     fbBuilder.addOffset(34, COMMENTOffset);
+    fbBuilder.addFloat64(35, _IMPACTOR_VELOCITY_X_KM_PER_S);
+    fbBuilder.addFloat64(36, _IMPACTOR_VELOCITY_Y_KM_PER_S);
+    fbBuilder.addFloat64(37, _IMPACTOR_VELOCITY_Z_KM_PER_S);
+    fbBuilder.addInt8(38, _IMPACTOR_OBJECT_CLASS?.value);
+    fbBuilder.addInt8(39, _ENFORCE_MASS_CONSERVATION?.value);
+    fbBuilder.addFloat64(40, _EXPLOSION_SCALE_FACTOR);
     return fbBuilder.endTable();
   }
 

@@ -57,6 +57,7 @@ export * as CPS from './CPS/main.js';
 export * as CQR from './CQR/main.js';
 export * as CRD from './CRD/main.js';
 export * as CRM from './CRM/main.js';
+export * as CSA from './CSA/main.js';
 export * as CSM from './CSM/main.js';
 export * as CSO from './CSO/main.js';
 export * as CTE from './CTE/main.js';

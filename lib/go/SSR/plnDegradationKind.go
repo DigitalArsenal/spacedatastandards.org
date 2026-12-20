@@ -17,7 +17,10 @@ const (
 	plnDegradationKindREMOVE_SITE   plnDegradationKind = 2
 	/// A link is lost: TARGET_ID is the link's ID in the scenario.
 	plnDegradationKindREMOVE_LINK   plnDegradationKind = 3
-	/// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+	/// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+	/// measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+	/// $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+	/// $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
 	plnDegradationKindADD_JAMMER    plnDegradationKind = 4
 	/// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
 	plnDegradationKindADD_WEATHER   plnDegradationKind = 5

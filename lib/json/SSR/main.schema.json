@@ -11,7 +11,7 @@
     },
     "plnMeasureKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "PERCENT_TIME_IN_VIEW", "PERCENT_USABLE_ACCESS_TIME", "PERCENT_PATH_AVAILABILITY"]
+      "enum": ["UNSPECIFIED", "PERCENT_TIME_IN_VIEW", "PERCENT_USABLE_ACCESS_TIME", "PERCENT_PATH_AVAILABILITY", "PERCENT_TIME_DOP_UNDER_LIMIT"]
     },
     "plnDegradationKind" : {
       "type" : "string",
@@ -348,6 +348,10 @@
         "MOP_MAX_OFF_NADIR_DEG" : {
                 "type" : "number",
                 "description" : "Largest off-nadir angle, in degrees, for an optical access to be usable."
+              },
+        "MOP_MAX_PDOP" : {
+                "type" : "number",
+                "description" : "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
               }
       },
       "required" : ["ID"],

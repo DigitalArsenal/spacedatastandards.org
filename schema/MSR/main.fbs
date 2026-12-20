@@ -1,5 +1,5 @@
-// Hash: 0d697018a394b97c3061e2158d63d11830b50d00e5a5a11a37c74e7b05432669
-// Version: 1.350.2
+// Hash: 13f4efe7375fe407e03a0e4ff643f9a2808c6515f3277efdc74b636403246085
+// Version: 1.350.3
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -41,6 +41,17 @@ enum msrWeatherSource : byte {
   /// The ITU-R statistical model of the site and the percentage of time, not an observed or
   /// forecast field.
   ITU_STATISTICAL = 3
+}
+
+/// Which part of the task's AREA a row covers. Append new values only; never reorder or reuse a value.
+enum msrAreaPart : byte {
+  /// Not partitioned: the row covers the task's whole AREA, as every row written before this enum
+  /// does and every row of a task with no jammer. There is no separate WHOLE value.
+  UNSPECIFIED = 0,
+  /// Only the sampled points of AREA inside the denial area of the case's ADD_JAMMER degradations.
+  INSIDE_DENIAL = 1,
+  /// Only the sampled points of AREA outside it.
+  OUTSIDE_DENIAL = 2
 }
 
 /// One member of the task's set that counted toward the condition in the block.
@@ -110,6 +121,29 @@ table MSR {
   /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
   /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
   RANK:uint;
+  /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+  /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+  /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+  /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+  /// time-weighted mean of the worst sampled point's value over the times in the block when every
+  /// sampled point had at least four.
+  MIN_IN_VIEW:int = -1;
+  GDOP_MAX:double = nan;
+  PDOP_MAX:double = nan;
+  HDOP_MAX:double = nan;
+  VDOP_MAX:double = nan;
+  GDOP_MEAN:double = nan;
+  PDOP_MEAN:double = nan;
+  HDOP_MEAN:double = nan;
+  VDOP_MEAN:double = nan;
+  /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+  NO_FIX_S:double = nan;
+  /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+  /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+  /// no jammer.
+  AREA_PART:msrAreaPart = UNSPECIFIED;
+  /// Sampled points in the part the row covers. -1: not stated.
+  POINT_COUNT:int = -1;
 }
 
 root_type MSR;

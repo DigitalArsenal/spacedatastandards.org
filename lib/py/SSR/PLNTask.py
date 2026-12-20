@@ -206,8 +206,17 @@ class PLNTask(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+    # no unit) for the fix to count. NaN: not stated, not applied.
+    # PLNTask
+    def MOP_MAX_PDOP(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PLNTaskStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(18)
 
 def Start(builder):
     PLNTaskStart(builder)
@@ -342,6 +351,12 @@ def PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG):
 def AddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG):
     PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG)
 
+def PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP):
+    builder.PrependFloat64Slot(17, MOP_MAX_PDOP, float('nan'))
+
+def AddMOP_MAX_PDOP(builder, MOP_MAX_PDOP):
+    PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP)
+
 def PLNTaskEnd(builder):
     return builder.EndObject()
 
@@ -376,6 +391,7 @@ class PLNTaskT(object):
         MOP_MIN_LINK_MARGIN_DB = float('nan'),
         MOP_MIN_SUN_ELEVATION_DEG = float('nan'),
         MOP_MAX_OFF_NADIR_DEG = float('nan'),
+        MOP_MAX_PDOP = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.OBJECTIVE = OBJECTIVE  # type: Optional[str]
@@ -394,6 +410,7 @@ class PLNTaskT(object):
         self.MOP_MIN_LINK_MARGIN_DB = MOP_MIN_LINK_MARGIN_DB  # type: float
         self.MOP_MIN_SUN_ELEVATION_DEG = MOP_MIN_SUN_ELEVATION_DEG  # type: float
         self.MOP_MAX_OFF_NADIR_DEG = MOP_MAX_OFF_NADIR_DEG  # type: float
+        self.MOP_MAX_PDOP = MOP_MAX_PDOP  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -443,6 +460,7 @@ class PLNTaskT(object):
         self.MOP_MIN_LINK_MARGIN_DB = PLNTask.MOP_MIN_LINK_MARGIN_DB()
         self.MOP_MIN_SUN_ELEVATION_DEG = PLNTask.MOP_MIN_SUN_ELEVATION_DEG()
         self.MOP_MAX_OFF_NADIR_DEG = PLNTask.MOP_MAX_OFF_NADIR_DEG()
+        self.MOP_MAX_PDOP = PLNTask.MOP_MAX_PDOP()
 
     # PLNTaskT
     def Pack(self, builder):
@@ -500,5 +518,6 @@ class PLNTaskT(object):
         PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder, self.MOP_MIN_LINK_MARGIN_DB)
         PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, self.MOP_MIN_SUN_ELEVATION_DEG)
         PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, self.MOP_MAX_OFF_NADIR_DEG)
+        PLNTaskAddMOP_MAX_PDOP(builder, self.MOP_MAX_PDOP)
         PLNTask = PLNTaskEnd(builder)
         return PLNTask

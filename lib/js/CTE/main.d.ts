@@ -2,6 +2,7 @@ export * from './CTE.js';
 export * from './CTEConsequences.js';
 export * from './cteLegalReview.js';
 export * from './MSR.js';
+export * from './msrAreaPart.js';
 export * from './msrBasis.js';
 export * from './MSRProvider.js';
 export * from './msrWeatherSource.js';

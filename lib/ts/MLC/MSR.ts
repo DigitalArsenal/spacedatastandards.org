@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
+import { msrAreaPart } from './msrAreaPart.js';
 import { msrBasis } from './msrBasis.js';
 import { msrWeatherSource } from './msrWeatherSource.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
@@ -254,8 +255,87 @@ RANK():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+ * row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+ * part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+ * any sampled point and time in the block when at least four members were in view; each MEAN is the
+ * time-weighted mean of the worst sampled point's value over the times in the block when every
+ * sampled point had at least four.
+ */
+MIN_IN_VIEW():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
+GDOP_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+PDOP_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+HDOP_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+VDOP_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+GDOP_MEAN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+PDOP_MEAN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+HDOP_MEAN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+VDOP_MEAN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+ */
+NO_FIX_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+ * block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+ * no jammer.
+ */
+AREA_PART():msrAreaPart {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : msrAreaPart.UNSPECIFIED;
+}
+
+/**
+ * Sampled points in the part the row covers. -1: not stated.
+ */
+POINT_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
 static startMSR(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(36);
 }
 
 static addPlanId(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset) {
@@ -386,6 +466,54 @@ static addRank(builder:flatbuffers.Builder, RANK:number) {
   builder.addFieldInt32(23, RANK, 0);
 }
 
+static addMinInView(builder:flatbuffers.Builder, MIN_IN_VIEW:number) {
+  builder.addFieldInt32(24, MIN_IN_VIEW, -1);
+}
+
+static addGdopMax(builder:flatbuffers.Builder, GDOP_MAX:number) {
+  builder.addFieldFloat64(25, GDOP_MAX, NaN);
+}
+
+static addPdopMax(builder:flatbuffers.Builder, PDOP_MAX:number) {
+  builder.addFieldFloat64(26, PDOP_MAX, NaN);
+}
+
+static addHdopMax(builder:flatbuffers.Builder, HDOP_MAX:number) {
+  builder.addFieldFloat64(27, HDOP_MAX, NaN);
+}
+
+static addVdopMax(builder:flatbuffers.Builder, VDOP_MAX:number) {
+  builder.addFieldFloat64(28, VDOP_MAX, NaN);
+}
+
+static addGdopMean(builder:flatbuffers.Builder, GDOP_MEAN:number) {
+  builder.addFieldFloat64(29, GDOP_MEAN, NaN);
+}
+
+static addPdopMean(builder:flatbuffers.Builder, PDOP_MEAN:number) {
+  builder.addFieldFloat64(30, PDOP_MEAN, NaN);
+}
+
+static addHdopMean(builder:flatbuffers.Builder, HDOP_MEAN:number) {
+  builder.addFieldFloat64(31, HDOP_MEAN, NaN);
+}
+
+static addVdopMean(builder:flatbuffers.Builder, VDOP_MEAN:number) {
+  builder.addFieldFloat64(32, VDOP_MEAN, NaN);
+}
+
+static addNoFixS(builder:flatbuffers.Builder, NO_FIX_S:number) {
+  builder.addFieldFloat64(33, NO_FIX_S, NaN);
+}
+
+static addAreaPart(builder:flatbuffers.Builder, AREA_PART:msrAreaPart) {
+  builder.addFieldInt8(34, AREA_PART, msrAreaPart.UNSPECIFIED);
+}
+
+static addPointCount(builder:flatbuffers.Builder, POINT_COUNT:number) {
+  builder.addFieldInt32(35, POINT_COUNT, -1);
+}
+
 static endMSR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PLAN_ID
@@ -401,7 +529,7 @@ static finishSizePrefixedMSRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSR', true);
 }
 
-static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number):flatbuffers.Offset {
+static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number, MIN_IN_VIEW:number, GDOP_MAX:number, PDOP_MAX:number, HDOP_MAX:number, VDOP_MAX:number, GDOP_MEAN:number, PDOP_MEAN:number, HDOP_MEAN:number, VDOP_MEAN:number, NO_FIX_S:number, AREA_PART:msrAreaPart, POINT_COUNT:number):flatbuffers.Offset {
   MSR.startMSR(builder);
   MSR.addPlanId(builder, PLAN_IDOffset);
   MSR.addTaskId(builder, TASK_IDOffset);
@@ -426,6 +554,18 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addValueDelta(builder, VALUE_DELTA);
   MSR.addLongestGapDeltaS(builder, LONGEST_GAP_DELTA_S);
   MSR.addRank(builder, RANK);
+  MSR.addMinInView(builder, MIN_IN_VIEW);
+  MSR.addGdopMax(builder, GDOP_MAX);
+  MSR.addPdopMax(builder, PDOP_MAX);
+  MSR.addHdopMax(builder, HDOP_MAX);
+  MSR.addVdopMax(builder, VDOP_MAX);
+  MSR.addGdopMean(builder, GDOP_MEAN);
+  MSR.addPdopMean(builder, PDOP_MEAN);
+  MSR.addHdopMean(builder, HDOP_MEAN);
+  MSR.addVdopMean(builder, VDOP_MEAN);
+  MSR.addNoFixS(builder, NO_FIX_S);
+  MSR.addAreaPart(builder, AREA_PART);
+  MSR.addPointCount(builder, POINT_COUNT);
   return MSR.endMSR(builder);
 }
 
@@ -453,7 +593,19 @@ unpack(): MSRT {
     this.BASELINE_VARIANT_ID(),
     this.VALUE_DELTA(),
     this.LONGEST_GAP_DELTA_S(),
-    this.RANK()
+    this.RANK(),
+    this.MIN_IN_VIEW(),
+    this.GDOP_MAX(),
+    this.PDOP_MAX(),
+    this.HDOP_MAX(),
+    this.VDOP_MAX(),
+    this.GDOP_MEAN(),
+    this.PDOP_MEAN(),
+    this.HDOP_MEAN(),
+    this.VDOP_MEAN(),
+    this.NO_FIX_S(),
+    this.AREA_PART(),
+    this.POINT_COUNT()
   );
 }
 
@@ -482,6 +634,18 @@ unpackTo(_o: MSRT): void {
   _o.VALUE_DELTA = this.VALUE_DELTA();
   _o.LONGEST_GAP_DELTA_S = this.LONGEST_GAP_DELTA_S();
   _o.RANK = this.RANK();
+  _o.MIN_IN_VIEW = this.MIN_IN_VIEW();
+  _o.GDOP_MAX = this.GDOP_MAX();
+  _o.PDOP_MAX = this.PDOP_MAX();
+  _o.HDOP_MAX = this.HDOP_MAX();
+  _o.VDOP_MAX = this.VDOP_MAX();
+  _o.GDOP_MEAN = this.GDOP_MEAN();
+  _o.PDOP_MEAN = this.PDOP_MEAN();
+  _o.HDOP_MEAN = this.HDOP_MEAN();
+  _o.VDOP_MEAN = this.VDOP_MEAN();
+  _o.NO_FIX_S = this.NO_FIX_S();
+  _o.AREA_PART = this.AREA_PART();
+  _o.POINT_COUNT = this.POINT_COUNT();
 }
 }
 
@@ -509,7 +673,19 @@ constructor(
   public BASELINE_VARIANT_ID: string|Uint8Array|null = null,
   public VALUE_DELTA: number = NaN,
   public LONGEST_GAP_DELTA_S: number = NaN,
-  public RANK: number = 0
+  public RANK: number = 0,
+  public MIN_IN_VIEW: number = -1,
+  public GDOP_MAX: number = NaN,
+  public PDOP_MAX: number = NaN,
+  public HDOP_MAX: number = NaN,
+  public VDOP_MAX: number = NaN,
+  public GDOP_MEAN: number = NaN,
+  public PDOP_MEAN: number = NaN,
+  public HDOP_MEAN: number = NaN,
+  public VDOP_MEAN: number = NaN,
+  public NO_FIX_S: number = NaN,
+  public AREA_PART: msrAreaPart = msrAreaPart.UNSPECIFIED,
+  public POINT_COUNT: number = -1
 ){}
 
 
@@ -551,7 +727,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     BASELINE_VARIANT_ID,
     this.VALUE_DELTA,
     this.LONGEST_GAP_DELTA_S,
-    this.RANK
+    this.RANK,
+    this.MIN_IN_VIEW,
+    this.GDOP_MAX,
+    this.PDOP_MAX,
+    this.HDOP_MAX,
+    this.VDOP_MAX,
+    this.GDOP_MEAN,
+    this.PDOP_MEAN,
+    this.HDOP_MEAN,
+    this.VDOP_MEAN,
+    this.NO_FIX_S,
+    this.AREA_PART,
+    this.POINT_COUNT
   );
 }
 }

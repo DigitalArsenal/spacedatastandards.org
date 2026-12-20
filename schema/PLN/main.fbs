@@ -1,5 +1,5 @@
-// Hash: 1bd0a97c676cf1181dde64f1b8759b31244831e86f2c2b111faa8e6df41f5b05
-// Version: 1.350.1
+// Hash: 14055b4d704f3474ad4f1adede3584bd26b306d8f82c8a7b165913d1a0780022
+// Version: 1.350.2
 // -----------------------------------END_HEADER
 // Space Plan (PLN)
 // Description
@@ -58,7 +58,15 @@ enum plnMeasureKind : byte {
   /// Percent (0 to 100) of each block during which the communication path from AREA through at
   /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
   /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
-  PERCENT_PATH_AVAILABILITY = 3
+  PERCENT_PATH_AVAILABILITY = 3,
+  /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set (a
+  /// positioning, navigation and timing constellation) are above MOP_MASK_DEG elevation as seen from
+  /// AREA and the PDOP of the members in view is at most MOP_MAX_PDOP. A PDOP needs at least four
+  /// members, so MOP_MIN_COUNT below 4 is read as 4. From the point when AREA is a Point, at every
+  /// sampled point of it at once when it is a Polygon or MultiPolygon. LONGEST_GAP_S is the longest
+  /// interval in the block when that did not hold. A point inside the denial area of an ADD_JAMMER
+  /// degradation counts no member in view.
+  PERCENT_TIME_DOP_UNDER_LIMIT = 4
 }
 
 /// How a degraded case changes the plan's scenario. Append new values only; never reorder or reuse
@@ -72,7 +80,10 @@ enum plnDegradationKind : byte {
   REMOVE_SITE = 2,
   /// A link is lost: TARGET_ID is the link's ID in the scenario.
   REMOVE_LINK = 3,
-  /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID.
+  /// A jammer is added, as described by the record RECORD_STANDARD / RECORD_CID. For a task whose
+  /// measure depends on a navigation signal (PERCENT_TIME_DOP_UNDER_LIMIT) the record is the jammer's
+  /// $CVP of GEOMETRY_KIND INTERFERENCE_ZONE, RECORD_STANDARD "CVP", whose METRIC is
+  /// $RFL rflBudgetTerm JAMMER_TO_SIGNAL: a sampled point inside the zone loses every member's signal.
   ADD_JAMMER = 4,
   /// A weather condition is added, as described by the record RECORD_STANDARD / RECORD_CID.
   ADD_WEATHER = 5
@@ -137,6 +148,9 @@ table PLNTask {
   MOP_MIN_SUN_ELEVATION_DEG:double = nan;
   /// Largest off-nadir angle, in degrees, for an optical access to be usable.
   MOP_MAX_OFF_NADIR_DEG:double = nan;
+  /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+  /// no unit) for the fix to count. NaN: not stated, not applied.
+  MOP_MAX_PDOP:double = nan;
 }
 
 /// A decision the commander expects to make on this course of action.

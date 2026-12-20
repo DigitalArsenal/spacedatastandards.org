@@ -276,22 +276,141 @@ class MSR extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// Dilution of precision of a PERCENT_TIME_DOP_UNDER_LIMIT row (ratios, no unit; NaN: not a DOP
+    /// row, never zero). MIN_IN_VIEW is the fewest members above the mask at any sampled point of the
+    /// part the row covers at any time in the block (-1: not stated). Each MAX is the largest value at
+    /// any sampled point and time in the block when at least four members were in view; each MEAN is the
+    /// time-weighted mean of the worst sampled point's value over the times in the block when every
+    /// sampled point had at least four.
+    /**
+     * @return int
+     */
+    public function getMIN_IN_VIEW()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
+    /**
+     * @return double
+     */
+    public function getGDOP_MAX()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getPDOP_MAX()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getHDOP_MAX()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getVDOP_MAX()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getGDOP_MEAN()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getPDOP_MEAN()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getHDOP_MEAN()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getVDOP_MEAN()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Seconds of the block when some sampled point had fewer than four members in view. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getNO_FIX_S()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Which part of the task's AREA the row covers. A comparison row compares rows of the same task,
+    /// block and part, and a part row against the baseline's unpartitioned row when the baseline adds
+    /// no jammer.
+    /**
+     * @return sbyte
+     */
+    public function getAREA_PART()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \msrAreaPart::UNSPECIFIED;
+    }
+
+    /// Sampled points in the part the row covers. -1: not stated.
+    /**
+     * @return int
+     */
+    public function getPOINT_COUNT()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSR
      */
-    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS, $WEATHER_SOURCE, $BASELINE_VARIANT_ID, $VALUE_DELTA, $LONGEST_GAP_DELTA_S, $RANK)
+    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS, $WEATHER_SOURCE, $BASELINE_VARIANT_ID, $VALUE_DELTA, $LONGEST_GAP_DELTA_S, $RANK, $MIN_IN_VIEW, $GDOP_MAX, $PDOP_MAX, $HDOP_MAX, $VDOP_MAX, $GDOP_MEAN, $PDOP_MEAN, $HDOP_MEAN, $VDOP_MEAN, $NO_FIX_S, $AREA_PART, $POINT_COUNT)
     {
-        $builder->startObject(24);
+        $builder->startObject(36);
         self::addPLAN_ID($builder, $PLAN_ID);
         self::addTASK_ID($builder, $TASK_ID);
         self::addVARIANT_ID($builder, $VARIANT_ID);
@@ -315,6 +434,18 @@ class MSR extends Table
         self::addVALUE_DELTA($builder, $VALUE_DELTA);
         self::addLONGEST_GAP_DELTA_S($builder, $LONGEST_GAP_DELTA_S);
         self::addRANK($builder, $RANK);
+        self::addMIN_IN_VIEW($builder, $MIN_IN_VIEW);
+        self::addGDOP_MAX($builder, $GDOP_MAX);
+        self::addPDOP_MAX($builder, $PDOP_MAX);
+        self::addHDOP_MAX($builder, $HDOP_MAX);
+        self::addVDOP_MAX($builder, $VDOP_MAX);
+        self::addGDOP_MEAN($builder, $GDOP_MEAN);
+        self::addPDOP_MEAN($builder, $PDOP_MEAN);
+        self::addHDOP_MEAN($builder, $HDOP_MEAN);
+        self::addVDOP_MEAN($builder, $VDOP_MEAN);
+        self::addNO_FIX_S($builder, $NO_FIX_S);
+        self::addAREA_PART($builder, $AREA_PART);
+        self::addPOINT_COUNT($builder, $POINT_COUNT);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PLAN_ID
         $builder->required($o, 6);  // TASK_ID
@@ -621,6 +752,126 @@ class MSR extends Table
     public static function addRANK(FlatBufferBuilder $builder, $RANK)
     {
         $builder->addUintX(23, $RANK, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addMIN_IN_VIEW(FlatBufferBuilder $builder, $MIN_IN_VIEW)
+    {
+        $builder->addIntX(24, $MIN_IN_VIEW, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGDOP_MAX(FlatBufferBuilder $builder, $GDOP_MAX)
+    {
+        $builder->addDoubleX(25, $GDOP_MAX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPDOP_MAX(FlatBufferBuilder $builder, $PDOP_MAX)
+    {
+        $builder->addDoubleX(26, $PDOP_MAX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHDOP_MAX(FlatBufferBuilder $builder, $HDOP_MAX)
+    {
+        $builder->addDoubleX(27, $HDOP_MAX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addVDOP_MAX(FlatBufferBuilder $builder, $VDOP_MAX)
+    {
+        $builder->addDoubleX(28, $VDOP_MAX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGDOP_MEAN(FlatBufferBuilder $builder, $GDOP_MEAN)
+    {
+        $builder->addDoubleX(29, $GDOP_MEAN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPDOP_MEAN(FlatBufferBuilder $builder, $PDOP_MEAN)
+    {
+        $builder->addDoubleX(30, $PDOP_MEAN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHDOP_MEAN(FlatBufferBuilder $builder, $HDOP_MEAN)
+    {
+        $builder->addDoubleX(31, $HDOP_MEAN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addVDOP_MEAN(FlatBufferBuilder $builder, $VDOP_MEAN)
+    {
+        $builder->addDoubleX(32, $VDOP_MEAN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNO_FIX_S(FlatBufferBuilder $builder, $NO_FIX_S)
+    {
+        $builder->addDoubleX(33, $NO_FIX_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAREA_PART(FlatBufferBuilder $builder, $AREA_PART)
+    {
+        $builder->addSbyteX(34, $AREA_PART, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addPOINT_COUNT(FlatBufferBuilder $builder, $POINT_COUNT)
+    {
+        $builder->addIntX(35, $POINT_COUNT, -1);
     }
 
     /**

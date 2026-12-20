@@ -405,8 +405,32 @@ func (rcv *PLNTask) MutateMopMaxOffNadirDeg(n float64) bool {
 	return rcv.MutateMOP_MAX_OFF_NADIR_DEG(n)
 }
 
+/// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+/// no unit) for the fix to count. NaN: not stated, not applied.
+func (rcv *PLNTask) MOP_MAX_PDOP() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLNTask) MopMaxPdop() float64 {
+	return rcv.MOP_MAX_PDOP()
+}
+
+/// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
+/// no unit) for the fix to count. NaN: not stated, not applied.
+func (rcv *PLNTask) MutateMOP_MAX_PDOP(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *PLNTask) MutateMopMaxPdop(n float64) bool {
+	return rcv.MutateMOP_MAX_PDOP(n)
+}
+
 func PLNTaskStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(18)
 }
 func PLNTaskAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -521,6 +545,12 @@ func PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder *flatbuffers.Builder, MOP_MAX_OFF_N
 }
 func PLNTaskAddMopMaxOffNadirDeg(builder *flatbuffers.Builder, MOP_MAX_OFF_NADIR_DEG float64) {
 	PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG)
+}
+func PLNTaskAddMOP_MAX_PDOP(builder *flatbuffers.Builder, MOP_MAX_PDOP float64) {
+	builder.PrependFloat64Slot(17, MOP_MAX_PDOP, float64(math.NaN()))
+}
+func PLNTaskAddMopMaxPdop(builder *flatbuffers.Builder, MOP_MAX_PDOP float64) {
+	PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP)
 }
 func PLNTaskEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
