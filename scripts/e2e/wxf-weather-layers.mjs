@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Offline E2E for the $WXF weather-layer variables (stack #3216). Fixture: 4 x 4 patches of public forecasts for
 // 2026-12-19 00Z +6 h, each on its producer's own regular latitude-longitude grid, decoded by ecCodes from the
-// objects named in it - NOAA GFS 0.25 deg GUST and CAPE, NOAA GEFS control 0.5 deg SNOD, WEASD and SNOWC, ECMWF IFS
-// open-data wave model 0.25 deg swh, mwd and mwp (CC BY 4.0) - and the CAMS European air quality forecast 0.1 deg
-// cells over Milan valid 2026-12-19 00Z as the Open-Meteo Air Quality API serves them (CC BY 4.0). Each is written as
-// a size-prefixed $WXF with its new standard variable, read back and checked value for value; the GRIB2 code ecCodes
-// decoded for each must be the one the IDL comment names. Bundles the committed generated TypeScript.
+// objects named in it - NOAA GFS 0.25 deg GUST, CAPE and APTMP at 2 m (stack #3264), NOAA GEFS control 0.5 deg SNOD,
+// WEASD and SNOWC, ECMWF IFS open-data wave model 0.25 deg swh, mwd and mwp (CC BY 4.0) - and the CAMS European air
+// quality forecast 0.1 deg cells over Milan valid 2026-12-19 00Z as the Open-Meteo Air Quality API serves them
+// (CC BY 4.0). Each is written as a size-prefixed $WXF with its new standard variable, read back and checked value for
+// value; the GRIB2 code (and, for a height above ground, the level) ecCodes decoded for each must be the one the IDL
+// comment and the record name. Bundles the committed generated TypeScript.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,7 +24,8 @@ try {
   const fix = JSON.parse(fs.readFileSync(path.join(root, 'scripts/fixtures/wxf-weather-layers.json')));
   const names = ['WindGust10m', 'ConvectiveAvailablePotentialEnergy', 'SignificantWaveHeight', 'MeanWaveDirection',
     'MeanWavePeriod', 'SnowDepth', 'SnowCoverFraction', 'SnowWaterEquivalent', 'PM2p5MassConcentration',
-    'PM10MassConcentration', 'OzoneSurfaceConcentration', 'NitrogenDioxideSurfaceConcentration', 'AirQualityIndex'];
+    'PM10MassConcentration', 'OzoneSurfaceConcentration', 'NitrogenDioxideSurfaceConcentration', 'AirQualityIndex',
+    'ApparentTemperature2m'];
   names.forEach((n, i) => assert.equal(S.wxfVariable[n], S.wxfVariable.WaterSurfaceElevation + 1 + i, n)); // append-only, in order
 
   // The GRIB2 (discipline, category, number) triplets each new value's IDL comment names.
@@ -52,6 +54,8 @@ try {
   const cases = [
     { name: 'WindGust10m', grib: g.GUST, grid: g.GUST.grid, values: g.GUST.values, units: 'm s-1', vn: 'GUST', meta: { ...gfs, SOURCE_URL: g.source }, ok: (v) => v >= 0 && v < 120 },
     { name: 'ConvectiveAvailablePotentialEnergy', grib: g.CAPE, grid: g.CAPE.grid, values: g.CAPE.values, units: 'J kg-1', vn: 'CAPE surface', meta: { ...gfs, SOURCE_URL: g.source }, ok: (v) => v >= 0 && v < 10000 },
+    { name: 'ApparentTemperature2m', grib: g.APTMP, grid: g.APTMP.grid, values: g.APTMP.values, units: 'K', vn: 'APTMP', meta: { ...gfs, SOURCE_URL: g.source },
+      level: { LEVEL_KIND: S.wxfLevelKind.HeightAboveGround, LEVEL_VALUE: 2 }, ok: (v) => v > 150 && v < 350 },
     { name: 'SignificantWaveHeight', grib: w.swh, grid: w.grid, values: w.swh.values, units: 'm', vn: 'swh', meta: ecmwf, ok: (v) => v > 0 && v < 30 },
     { name: 'MeanWaveDirection', grib: w.mwd, grid: w.grid, values: w.mwd.values, units: 'degree', vn: 'mwd', meta: ecmwf, ok: (v) => v >= 0 && v <= 360 },
     { name: 'MeanWavePeriod', grib: w.mwp, grid: w.grid, values: w.mwp.values, units: 's', vn: 'mwp', meta: ecmwf, ok: (v) => v > 0 && v < 30 },
@@ -71,12 +75,14 @@ try {
   });
   for (const k of cases) {
     if (k.grib) assert.ok(commentCodes(k.name).includes(`${k.grib.grib2.discipline}/${k.grib.grib2.category}/${k.grib.grib2.number}`), `${k.name}: decoded GRIB2 code is the one the IDL names`);
+    // GRIB2 code table 4.5, 103: specified height level above ground, in metres.
+    if (k.level) assert.deepEqual(k.grib.level, { typeOfFirstFixedSurface: 103, level: k.level.LEVEL_VALUE }, `${k.name}: decoded level is the record's`);
     const values = Float32Array.from(k.values);
     assert.equal(values.length, 16, `${k.name}: 16 cells`);
     assert.ok(values.every((v) => Number.isFinite(v) && k.ok(v)), `${k.name}: plausible values`);
     assert.ok(new Set(values).size > 1, `${k.name}: the patch varies`);
     const record = Object.assign(new S.WXFT(), {
-      FIELD_ID: `layers:${k.name}:${k.vn}`, VARIABLE: S.wxfVariable[k.name], VARIABLE_NAME: k.vn, UNITS: k.units, ...surface, ...(k.temporal || {}), ...k.meta,
+      FIELD_ID: `layers:${k.name}:${k.vn}`, VARIABLE: S.wxfVariable[k.name], VARIABLE_NAME: k.vn, UNITS: k.units, ...surface, ...(k.level || {}), ...(k.temporal || {}), ...k.meta,
       GRID: Object.assign(new S.WXFGridT(), { LAT0: k.grid.LAT0, LON0: k.grid.LON0, DLAT: k.grid.DLAT, DLON: k.grid.DLON, NLAT: 4, NLON: 4 }),
       VALUES_ENCODING: S.wxfValuesEncoding.InlineFloat32, VALUES: Array.from(values),
       VALUE_MIN: Math.min(...values), VALUE_MAX: Math.max(...values),
@@ -91,7 +97,8 @@ try {
     assert.equal(S.wxfVariable[back.VARIABLE()], k.name);
     assert.equal(back.VARIABLE_NAME(), k.vn);
     assert.equal(back.UNITS(), k.units);
-    assert.equal(back.LEVEL_KIND(), S.wxfLevelKind.Surface);
+    assert.equal(back.LEVEL_KIND(), k.level ? k.level.LEVEL_KIND : S.wxfLevelKind.Surface);
+    assert.equal(back.LEVEL_VALUE(), k.level ? k.level.LEVEL_VALUE : 0);
     assert.equal(back.TEMPORAL_KIND(), k.temporal ? k.temporal.TEMPORAL_KIND : S.wxfTemporalKind.Instantaneous);
     assert.equal(back.TIME_BASIS(), k.meta.TIME_BASIS ?? S.wxfTimeBasis.Initialization);
     assert.equal(back.VALID_TIME_MS(), k.meta.VALID_TIME_MS);
