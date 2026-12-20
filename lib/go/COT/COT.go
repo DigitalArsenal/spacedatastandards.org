@@ -204,7 +204,7 @@ func (rcv *COT) Opex() []byte {
 }
 
 /// Operational status
-/// Point location
+/// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
 func (rcv *COT) POINT(obj *COTPoint) *COTPoint {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
 	if o != 0 {
@@ -222,8 +222,8 @@ func (rcv *COT) Point(obj *COTPoint) *COTPoint {
 	return rcv.POINT(obj)
 }
 
-/// Point location
-/// Detailed event information
+/// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
+/// Detailed event information (empty in E2EE rooms)
 func (rcv *COT) DETAIL(obj *COTDetail) *COTDetail {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
 	if o != 0 {
@@ -241,9 +241,312 @@ func (rcv *COT) Detail(obj *COTDetail) *COTDetail {
 	return rcv.DETAIL(obj)
 }
 
-/// Detailed event information
+/// Detailed event information (empty in E2EE rooms)
+/// Optional room or operational net identifier ($SRM.ROOM_ID).
+func (rcv *COT) ROOM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) RoomId() []byte {
+	return rcv.ROOM_ID()
+}
+
+/// Optional room or operational net identifier ($SRM.ROOM_ID).
+/// Author signing public key hex (matches $EPM / $DVA).
+func (rcv *COT) AUTHOR_PUBKEY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) AuthorPubkey() []byte {
+	return rcv.AUTHOR_PUBKEY()
+}
+
+/// Author signing public key hex (matches $EPM / $DVA).
+/// Optional CID of the author's $EPM profile snapshot.
+func (rcv *COT) AUTHOR_EPM_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) AuthorEpmCid() []byte {
+	return rcv.AUTHOR_EPM_CID()
+}
+
+/// Optional CID of the author's $EPM profile snapshot.
+/// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+func (rcv *COT) DEVICE_ATTESTATION_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) DeviceAttestationCid() []byte {
+	return rcv.DEVICE_ATTESTATION_CID()
+}
+
+/// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+/// Room content-key epoch used for encryption (0 for plaintext).
+func (rcv *COT) KEY_EPOCH() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *COT) KeyEpoch() uint64 {
+	return rcv.KEY_EPOCH()
+}
+
+/// Room content-key epoch used for encryption (0 for plaintext).
+func (rcv *COT) MutateKEY_EPOCH(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(36, n)
+}
+
+func (rcv *COT) MutateKeyEpoch(n uint64) bool {
+	return rcv.MutateKEY_EPOCH(n)
+}
+
+/// OPSEC location disclosure posture enforced by the emitting client.
+func (rcv *COT) DISCLOSURE_MODE() cotDisclosureMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return cotDisclosureMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *COT) DisclosureMode() cotDisclosureMode {
+	return rcv.DISCLOSURE_MODE()
+}
+
+/// OPSEC location disclosure posture enforced by the emitting client.
+func (rcv *COT) MutateDISCLOSURE_MODE(n cotDisclosureMode) bool {
+	return rcv._tab.MutateInt8Slot(38, int8(n))
+}
+
+func (rcv *COT) MutateDisclosureMode(n cotDisclosureMode) bool {
+	return rcv.MutateDISCLOSURE_MODE(n)
+}
+
+/// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+func (rcv *COT) H3_RESOLUTION() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *COT) H3Resolution() byte {
+	return rcv.H3_RESOLUTION()
+}
+
+/// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+func (rcv *COT) MutateH3_RESOLUTION(n byte) bool {
+	return rcv._tab.MutateByteSlot(40, n)
+}
+
+func (rcv *COT) MutateH3Resolution(n byte) bool {
+	return rcv.MutateH3_RESOLUTION(n)
+}
+
+/// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+func (rcv *COT) LOCATION_IS_SIMULATED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *COT) LocationIsSimulated() bool {
+	return rcv.LOCATION_IS_SIMULATED()
+}
+
+/// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+func (rcv *COT) MutateLOCATION_IS_SIMULATED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(42, n)
+}
+
+func (rcv *COT) MutateLocationIsSimulated(n bool) bool {
+	return rcv.MutateLOCATION_IS_SIMULATED(n)
+}
+
+/// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+func (rcv *COT) EPHEMERAL_TTL_MS() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 30000
+}
+
+func (rcv *COT) EphemeralTtlMs() uint32 {
+	return rcv.EPHEMERAL_TTL_MS()
+}
+
+/// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+func (rcv *COT) MutateEPHEMERAL_TTL_MS(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(44, n)
+}
+
+func (rcv *COT) MutateEphemeralTtlMs(n uint32) bool {
+	return rcv.MutateEPHEMERAL_TTL_MS(n)
+}
+
+/// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+func (rcv *COT) ENCRYPTION_HEADER(obj *ENC) *ENC {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ENC)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *COT) EncryptionHeader(obj *ENC) *ENC {
+	return rcv.ENCRYPTION_HEADER(obj)
+}
+
+/// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+/// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+func (rcv *COT) CIPHERTEXT(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *COT) Ciphertext(j int) byte {
+	return rcv.CIPHERTEXT(j)
+}
+
+func (rcv *COT) CIPHERTEXTLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COT) CiphertextLength() int {
+	return rcv.CIPHERTEXTLength()
+}
+
+func (rcv *COT) CIPHERTEXTBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) CiphertextBytes() []byte {
+	return rcv.CIPHERTEXTBytes()
+}
+
+/// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+func (rcv *COT) MutateCIPHERTEXT(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *COT) MutateCiphertext(j int, n byte) bool {
+	return rcv.MutateCIPHERTEXT(j, n)
+}
+
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+func (rcv *COT) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+/// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+func (rcv *COT) SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *COT) Signature(j int) byte {
+	return rcv.SIGNATURE(j)
+}
+
+func (rcv *COT) SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COT) SignatureLength() int {
+	return rcv.SIGNATURELength()
+}
+
+func (rcv *COT) SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COT) SignatureBytes() []byte {
+	return rcv.SIGNATUREBytes()
+}
+
+/// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+func (rcv *COT) MutateSIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *COT) MutateSignature(j int, n byte) bool {
+	return rcv.MutateSIGNATURE(j, n)
+}
+
 func COTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(25)
 }
 func COTAddVERSION(builder *flatbuffers.Builder, VERSION flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VERSION), 0)
@@ -316,6 +619,96 @@ func COTAddDETAIL(builder *flatbuffers.Builder, DETAIL flatbuffers.UOffsetT) {
 }
 func COTAddDetail(builder *flatbuffers.Builder, DETAIL flatbuffers.UOffsetT) {
 	COTAddDETAIL(builder, DETAIL)
+}
+func COTAddROOM_ID(builder *flatbuffers.Builder, ROOM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(ROOM_ID), 0)
+}
+func COTAddRoomId(builder *flatbuffers.Builder, ROOM_ID flatbuffers.UOffsetT) {
+	COTAddROOM_ID(builder, ROOM_ID)
+}
+func COTAddAUTHOR_PUBKEY(builder *flatbuffers.Builder, AUTHOR_PUBKEY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(AUTHOR_PUBKEY), 0)
+}
+func COTAddAuthorPubkey(builder *flatbuffers.Builder, AUTHOR_PUBKEY flatbuffers.UOffsetT) {
+	COTAddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEY)
+}
+func COTAddAUTHOR_EPM_CID(builder *flatbuffers.Builder, AUTHOR_EPM_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(AUTHOR_EPM_CID), 0)
+}
+func COTAddAuthorEpmCid(builder *flatbuffers.Builder, AUTHOR_EPM_CID flatbuffers.UOffsetT) {
+	COTAddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CID)
+}
+func COTAddDEVICE_ATTESTATION_CID(builder *flatbuffers.Builder, DEVICE_ATTESTATION_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(DEVICE_ATTESTATION_CID), 0)
+}
+func COTAddDeviceAttestationCid(builder *flatbuffers.Builder, DEVICE_ATTESTATION_CID flatbuffers.UOffsetT) {
+	COTAddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CID)
+}
+func COTAddKEY_EPOCH(builder *flatbuffers.Builder, KEY_EPOCH uint64) {
+	builder.PrependUint64Slot(16, KEY_EPOCH, 0)
+}
+func COTAddKeyEpoch(builder *flatbuffers.Builder, KEY_EPOCH uint64) {
+	COTAddKEY_EPOCH(builder, KEY_EPOCH)
+}
+func COTAddDISCLOSURE_MODE(builder *flatbuffers.Builder, DISCLOSURE_MODE cotDisclosureMode) {
+	builder.PrependInt8Slot(17, int8(DISCLOSURE_MODE), 0)
+}
+func COTAddDisclosureMode(builder *flatbuffers.Builder, DISCLOSURE_MODE cotDisclosureMode) {
+	COTAddDISCLOSURE_MODE(builder, DISCLOSURE_MODE)
+}
+func COTAddH3_RESOLUTION(builder *flatbuffers.Builder, H3_RESOLUTION byte) {
+	builder.PrependByteSlot(18, H3_RESOLUTION, 0)
+}
+func COTAddH3Resolution(builder *flatbuffers.Builder, H3_RESOLUTION byte) {
+	COTAddH3_RESOLUTION(builder, H3_RESOLUTION)
+}
+func COTAddLOCATION_IS_SIMULATED(builder *flatbuffers.Builder, LOCATION_IS_SIMULATED bool) {
+	builder.PrependBoolSlot(19, LOCATION_IS_SIMULATED, false)
+}
+func COTAddLocationIsSimulated(builder *flatbuffers.Builder, LOCATION_IS_SIMULATED bool) {
+	COTAddLOCATION_IS_SIMULATED(builder, LOCATION_IS_SIMULATED)
+}
+func COTAddEPHEMERAL_TTL_MS(builder *flatbuffers.Builder, EPHEMERAL_TTL_MS uint32) {
+	builder.PrependUint32Slot(20, EPHEMERAL_TTL_MS, 30000)
+}
+func COTAddEphemeralTtlMs(builder *flatbuffers.Builder, EPHEMERAL_TTL_MS uint32) {
+	COTAddEPHEMERAL_TTL_MS(builder, EPHEMERAL_TTL_MS)
+}
+func COTAddENCRYPTION_HEADER(builder *flatbuffers.Builder, ENCRYPTION_HEADER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(ENCRYPTION_HEADER), 0)
+}
+func COTAddEncryptionHeader(builder *flatbuffers.Builder, ENCRYPTION_HEADER flatbuffers.UOffsetT) {
+	COTAddENCRYPTION_HEADER(builder, ENCRYPTION_HEADER)
+}
+func COTAddCIPHERTEXT(builder *flatbuffers.Builder, CIPHERTEXT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(CIPHERTEXT), 0)
+}
+func COTAddCiphertext(builder *flatbuffers.Builder, CIPHERTEXT flatbuffers.UOffsetT) {
+	COTAddCIPHERTEXT(builder, CIPHERTEXT)
+}
+func COTStartCIPHERTEXTVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func COTStartCiphertextVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COTStartCIPHERTEXTVector(builder, numElems)
+}
+func COTAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func COTAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	COTAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func COTAddSIGNATURE(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(SIGNATURE), 0)
+}
+func COTAddSignature(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	COTAddSIGNATURE(builder, SIGNATURE)
+}
+func COTStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func COTStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COTStartSIGNATUREVector(builder, numElems)
 }
 func COTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

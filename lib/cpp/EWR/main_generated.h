@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct EWRActiveJamming;
+struct EWRActiveJammingBuilder;
+
+struct EWRContact;
+struct EWRContactBuilder;
+
 struct EWR;
 struct EWRBuilder;
 
@@ -31,11 +37,16 @@ enum JammingType : int8_t {
   JammingType_CHAFF = 11,
   JammingType_FLARE = 12,
   JammingType_TOWED_DECOY = 13,
+  JammingType_UPLINK_DENIAL = 14,
+  JammingType_DOWNLINK_DENIAL = 15,
+  JammingType_GNSS_SPOOFING = 16,
+  JammingType_SATCOM_TRANSPONDER_CAPTURE = 17,
+  JammingType_LASER_DAZZLE = 18,
   JammingType_MIN = JammingType_NOISE_BARRAGE,
-  JammingType_MAX = JammingType_TOWED_DECOY
+  JammingType_MAX = JammingType_LASER_DAZZLE
 };
 
-inline const JammingType (&EnumValuesJammingType())[14] {
+inline const JammingType (&EnumValuesJammingType())[19] {
   static const JammingType values[] = {
     JammingType_NOISE_BARRAGE,
     JammingType_NOISE_SPOT,
@@ -50,13 +61,18 @@ inline const JammingType (&EnumValuesJammingType())[14] {
     JammingType_CROSS_POLARIZATION,
     JammingType_CHAFF,
     JammingType_FLARE,
-    JammingType_TOWED_DECOY
+    JammingType_TOWED_DECOY,
+    JammingType_UPLINK_DENIAL,
+    JammingType_DOWNLINK_DENIAL,
+    JammingType_GNSS_SPOOFING,
+    JammingType_SATCOM_TRANSPONDER_CAPTURE,
+    JammingType_LASER_DAZZLE
   };
   return values;
 }
 
 inline const char * const *EnumNamesJammingType() {
-  static const char * const names[15] = {
+  static const char * const names[20] = {
     "NOISE_BARRAGE",
     "NOISE_SPOT",
     "NOISE_SWEPT",
@@ -71,13 +87,18 @@ inline const char * const *EnumNamesJammingType() {
     "CHAFF",
     "FLARE",
     "TOWED_DECOY",
+    "UPLINK_DENIAL",
+    "DOWNLINK_DENIAL",
+    "GNSS_SPOOFING",
+    "SATCOM_TRANSPONDER_CAPTURE",
+    "LASER_DAZZLE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameJammingType(JammingType e) {
-  if (::flatbuffers::IsOutRange(e, JammingType_NOISE_BARRAGE, JammingType_TOWED_DECOY)) return "";
+  if (::flatbuffers::IsOutRange(e, JammingType_NOISE_BARRAGE, JammingType_LASER_DAZZLE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesJammingType()[index];
 }
@@ -292,6 +313,274 @@ inline const char *EnumNameWaveformType(WaveformType e) {
   return EnumNamesWaveformType()[index];
 }
 
+/// Structured active jamming assignment referencing an authoritative $RFE emitter.
+struct EWRActiveJamming FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EWRActiveJammingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EMITTER_RFE_CID = 4,
+    VT_TARGET_ENTITY_ID = 6,
+    VT_TECHNIQUE = 8,
+    VT_FREQUENCY_MHZ = 10,
+    VT_BANDWIDTH_MHZ = 12,
+    VT_EIRP_DBW = 14,
+    VT_WAVEFORM = 16
+  };
+  /// Optional CID of the authoritative $RFE emitter record.
+  const ::flatbuffers::String *EMITTER_RFE_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EMITTER_RFE_CID);
+  }
+  /// Target entity or satellite link identifier.
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// Jamming technique.
+  JammingType TECHNIQUE() const {
+    return static_cast<JammingType>(GetField<int8_t>(VT_TECHNIQUE, 0));
+  }
+  /// Center frequency in MHz.
+  double FREQUENCY_MHZ() const {
+    return GetField<double>(VT_FREQUENCY_MHZ, 0.0);
+  }
+  /// Bandwidth in MHz.
+  double BANDWIDTH_MHZ() const {
+    return GetField<double>(VT_BANDWIDTH_MHZ, 0.0);
+  }
+  /// Effective isotropic radiated power in dBW.
+  double EIRP_DBW() const {
+    return GetField<double>(VT_EIRP_DBW, 0.0);
+  }
+  /// Waveform modulation type.
+  WaveformType WAVEFORM() const {
+    return static_cast<WaveformType>(GetField<int8_t>(VT_WAVEFORM, 0));
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EMITTER_RFE_CID) &&
+           verifier.VerifyString(EMITTER_RFE_CID()) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyField<int8_t>(verifier, VT_TECHNIQUE, 1) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_BANDWIDTH_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_EIRP_DBW, 8) &&
+           VerifyField<int8_t>(verifier, VT_WAVEFORM, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct EWRActiveJammingBuilder {
+  typedef EWRActiveJamming Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EMITTER_RFE_CID(::flatbuffers::Offset<::flatbuffers::String> EMITTER_RFE_CID) {
+    fbb_.AddOffset(EWRActiveJamming::VT_EMITTER_RFE_CID, EMITTER_RFE_CID);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(EWRActiveJamming::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_TECHNIQUE(JammingType TECHNIQUE) {
+    fbb_.AddElement<int8_t>(EWRActiveJamming::VT_TECHNIQUE, static_cast<int8_t>(TECHNIQUE), 0);
+  }
+  void add_FREQUENCY_MHZ(double FREQUENCY_MHZ) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_FREQUENCY_MHZ, FREQUENCY_MHZ, 0.0);
+  }
+  void add_BANDWIDTH_MHZ(double BANDWIDTH_MHZ) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, 0.0);
+  }
+  void add_EIRP_DBW(double EIRP_DBW) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_EIRP_DBW, EIRP_DBW, 0.0);
+  }
+  void add_WAVEFORM(WaveformType WAVEFORM) {
+    fbb_.AddElement<int8_t>(EWRActiveJamming::VT_WAVEFORM, static_cast<int8_t>(WAVEFORM), 0);
+  }
+  explicit EWRActiveJammingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EWRActiveJamming> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EWRActiveJamming>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJamming(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EMITTER_RFE_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    JammingType TECHNIQUE = JammingType_NOISE_BARRAGE,
+    double FREQUENCY_MHZ = 0.0,
+    double BANDWIDTH_MHZ = 0.0,
+    double EIRP_DBW = 0.0,
+    WaveformType WAVEFORM = WaveformType_CW) {
+  EWRActiveJammingBuilder builder_(_fbb);
+  builder_.add_EIRP_DBW(EIRP_DBW);
+  builder_.add_BANDWIDTH_MHZ(BANDWIDTH_MHZ);
+  builder_.add_FREQUENCY_MHZ(FREQUENCY_MHZ);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_EMITTER_RFE_CID(EMITTER_RFE_CID);
+  builder_.add_WAVEFORM(WAVEFORM);
+  builder_.add_TECHNIQUE(TECHNIQUE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJammingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EMITTER_RFE_CID = nullptr,
+    const char *TARGET_ENTITY_ID = nullptr,
+    JammingType TECHNIQUE = JammingType_NOISE_BARRAGE,
+    double FREQUENCY_MHZ = 0.0,
+    double BANDWIDTH_MHZ = 0.0,
+    double EIRP_DBW = 0.0,
+    WaveformType WAVEFORM = WaveformType_CW) {
+  auto EMITTER_RFE_CID__ = EMITTER_RFE_CID ? _fbb.CreateString(EMITTER_RFE_CID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  return CreateEWRActiveJamming(
+      _fbb,
+      EMITTER_RFE_CID__,
+      TARGET_ENTITY_ID__,
+      TECHNIQUE,
+      FREQUENCY_MHZ,
+      BANDWIDTH_MHZ,
+      EIRP_DBW,
+      WAVEFORM);
+}
+
+/// Structured ESM/ELINT contact detection.
+struct EWRContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EWRContactBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CONTACT_ID = 4,
+    VT_MATCHED_RFE_CID = 6,
+    VT_CATEGORY = 8,
+    VT_FREQUENCY_MHZ = 10,
+    VT_RECEIVED_POWER_DBM = 12,
+    VT_BEARING_DEG = 14,
+    VT_ELEVATION_DEG = 16
+  };
+  /// Detected emitter track identifier.
+  const ::flatbuffers::String *CONTACT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CONTACT_ID);
+  }
+  /// Optional matched $RFE emitter catalog CID.
+  const ::flatbuffers::String *MATCHED_RFE_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MATCHED_RFE_CID);
+  }
+  /// Threat classification category.
+  ThreatCategory CATEGORY() const {
+    return static_cast<ThreatCategory>(GetField<int8_t>(VT_CATEGORY, 0));
+  }
+  /// Measured center frequency in MHz.
+  double FREQUENCY_MHZ() const {
+    return GetField<double>(VT_FREQUENCY_MHZ, 0.0);
+  }
+  /// Measured received power in dBm.
+  double RECEIVED_POWER_DBM() const {
+    return GetField<double>(VT_RECEIVED_POWER_DBM, 0.0);
+  }
+  /// Bearing / azimuth in degrees true (0..360).
+  double BEARING_DEG() const {
+    return GetField<double>(VT_BEARING_DEG, 0.0);
+  }
+  /// Elevation angle in degrees (-90..90).
+  double ELEVATION_DEG() const {
+    return GetField<double>(VT_ELEVATION_DEG, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_CONTACT_ID) &&
+           verifier.VerifyString(CONTACT_ID()) &&
+           VerifyOffset(verifier, VT_MATCHED_RFE_CID) &&
+           verifier.VerifyString(MATCHED_RFE_CID()) &&
+           VerifyField<int8_t>(verifier, VT_CATEGORY, 1) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_RECEIVED_POWER_DBM, 8) &&
+           VerifyField<double>(verifier, VT_BEARING_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct EWRContactBuilder {
+  typedef EWRContact Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CONTACT_ID(::flatbuffers::Offset<::flatbuffers::String> CONTACT_ID) {
+    fbb_.AddOffset(EWRContact::VT_CONTACT_ID, CONTACT_ID);
+  }
+  void add_MATCHED_RFE_CID(::flatbuffers::Offset<::flatbuffers::String> MATCHED_RFE_CID) {
+    fbb_.AddOffset(EWRContact::VT_MATCHED_RFE_CID, MATCHED_RFE_CID);
+  }
+  void add_CATEGORY(ThreatCategory CATEGORY) {
+    fbb_.AddElement<int8_t>(EWRContact::VT_CATEGORY, static_cast<int8_t>(CATEGORY), 0);
+  }
+  void add_FREQUENCY_MHZ(double FREQUENCY_MHZ) {
+    fbb_.AddElement<double>(EWRContact::VT_FREQUENCY_MHZ, FREQUENCY_MHZ, 0.0);
+  }
+  void add_RECEIVED_POWER_DBM(double RECEIVED_POWER_DBM) {
+    fbb_.AddElement<double>(EWRContact::VT_RECEIVED_POWER_DBM, RECEIVED_POWER_DBM, 0.0);
+  }
+  void add_BEARING_DEG(double BEARING_DEG) {
+    fbb_.AddElement<double>(EWRContact::VT_BEARING_DEG, BEARING_DEG, 0.0);
+  }
+  void add_ELEVATION_DEG(double ELEVATION_DEG) {
+    fbb_.AddElement<double>(EWRContact::VT_ELEVATION_DEG, ELEVATION_DEG, 0.0);
+  }
+  explicit EWRContactBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EWRContact> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EWRContact>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EWRContact> CreateEWRContact(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CONTACT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MATCHED_RFE_CID = 0,
+    ThreatCategory CATEGORY = ThreatCategory_UNKNOWN,
+    double FREQUENCY_MHZ = 0.0,
+    double RECEIVED_POWER_DBM = 0.0,
+    double BEARING_DEG = 0.0,
+    double ELEVATION_DEG = 0.0) {
+  EWRContactBuilder builder_(_fbb);
+  builder_.add_ELEVATION_DEG(ELEVATION_DEG);
+  builder_.add_BEARING_DEG(BEARING_DEG);
+  builder_.add_RECEIVED_POWER_DBM(RECEIVED_POWER_DBM);
+  builder_.add_FREQUENCY_MHZ(FREQUENCY_MHZ);
+  builder_.add_MATCHED_RFE_CID(MATCHED_RFE_CID);
+  builder_.add_CONTACT_ID(CONTACT_ID);
+  builder_.add_CATEGORY(CATEGORY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EWRContact> CreateEWRContactDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CONTACT_ID = nullptr,
+    const char *MATCHED_RFE_CID = nullptr,
+    ThreatCategory CATEGORY = ThreatCategory_UNKNOWN,
+    double FREQUENCY_MHZ = 0.0,
+    double RECEIVED_POWER_DBM = 0.0,
+    double BEARING_DEG = 0.0,
+    double ELEVATION_DEG = 0.0) {
+  auto CONTACT_ID__ = CONTACT_ID ? _fbb.CreateString(CONTACT_ID) : 0;
+  auto MATCHED_RFE_CID__ = MATCHED_RFE_CID ? _fbb.CreateString(MATCHED_RFE_CID) : 0;
+  return CreateEWRContact(
+      _fbb,
+      CONTACT_ID__,
+      MATCHED_RFE_CID__,
+      CATEGORY,
+      FREQUENCY_MHZ,
+      RECEIVED_POWER_DBM,
+      BEARING_DEG,
+      ELEVATION_DEG);
+}
+
 /// Electronic Warfare
 struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EWRBuilder Builder;
@@ -306,7 +595,13 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COUNTERMEASURES = 18,
     VT_THREAT_WARNINGS = 20,
     VT_EMCON_LEVEL = 22,
-    VT_LAST_UPDATE_MS = 24
+    VT_LAST_UPDATE_MS = 24,
+    VT_HOST_ENTITY_ID = 26,
+    VT_EPOCH = 28,
+    VT_REFERENCE_FRAME = 30,
+    VT_FACTION_ID = 32,
+    VT_TYPED_JAMMING = 34,
+    VT_TYPED_CONTACTS = 36
   };
   uint32_t SYSTEM_ID() const {
     return GetField<uint32_t>(VT_SYSTEM_ID, 0);
@@ -341,6 +636,30 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int64_t LAST_UPDATE_MS() const {
     return GetField<int64_t>(VT_LAST_UPDATE_MS, 0);
   }
+  /// Canonical string entity identifier owning this EW suite.
+  const ::flatbuffers::String *HOST_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_HOST_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EWRActiveJamming>> *TYPED_JAMMING() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EWRActiveJamming>> *>(VT_TYPED_JAMMING);
+  }
+  /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>> *TYPED_CONTACTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>> *>(VT_TYPED_CONTACTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -362,6 +681,20 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(THREAT_WARNINGS()) &&
            VerifyField<uint8_t>(verifier, VT_EMCON_LEVEL, 1) &&
            VerifyField<int64_t>(verifier, VT_LAST_UPDATE_MS, 8) &&
+           VerifyOffset(verifier, VT_HOST_ENTITY_ID) &&
+           verifier.VerifyString(HOST_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyOffset(verifier, VT_TYPED_JAMMING) &&
+           verifier.VerifyVector(TYPED_JAMMING()) &&
+           verifier.VerifyVectorOfTables(TYPED_JAMMING()) &&
+           VerifyOffset(verifier, VT_TYPED_CONTACTS) &&
+           verifier.VerifyVector(TYPED_CONTACTS()) &&
+           verifier.VerifyVectorOfTables(TYPED_CONTACTS()) &&
            verifier.EndTable();
   }
 };
@@ -403,6 +736,24 @@ struct EWRBuilder {
   void add_LAST_UPDATE_MS(int64_t LAST_UPDATE_MS) {
     fbb_.AddElement<int64_t>(EWR::VT_LAST_UPDATE_MS, LAST_UPDATE_MS, 0);
   }
+  void add_HOST_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> HOST_ENTITY_ID) {
+    fbb_.AddOffset(EWR::VT_HOST_ENTITY_ID, HOST_ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(EWR::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(EWR::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(EWR::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_TYPED_JAMMING(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRActiveJamming>>> TYPED_JAMMING) {
+    fbb_.AddOffset(EWR::VT_TYPED_JAMMING, TYPED_JAMMING);
+  }
+  void add_TYPED_CONTACTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>>> TYPED_CONTACTS) {
+    fbb_.AddOffset(EWR::VT_TYPED_CONTACTS, TYPED_CONTACTS);
+  }
   explicit EWRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -426,9 +777,21 @@ inline ::flatbuffers::Offset<EWR> CreateEWR(
     ::flatbuffers::Offset<::flatbuffers::String> COUNTERMEASURES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> THREAT_WARNINGS = 0,
     uint8_t EMCON_LEVEL = 0,
-    int64_t LAST_UPDATE_MS = 0) {
+    int64_t LAST_UPDATE_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> HOST_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRActiveJamming>>> TYPED_JAMMING = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>>> TYPED_CONTACTS = 0) {
   EWRBuilder builder_(_fbb);
   builder_.add_LAST_UPDATE_MS(LAST_UPDATE_MS);
+  builder_.add_TYPED_CONTACTS(TYPED_CONTACTS);
+  builder_.add_TYPED_JAMMING(TYPED_JAMMING);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_HOST_ENTITY_ID(HOST_ENTITY_ID);
   builder_.add_THREAT_WARNINGS(THREAT_WARNINGS);
   builder_.add_COUNTERMEASURES(COUNTERMEASURES);
   builder_.add_ACTIVE_JAMMING(ACTIVE_JAMMING);
@@ -454,11 +817,23 @@ inline ::flatbuffers::Offset<EWR> CreateEWRDirect(
     const char *COUNTERMEASURES = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *THREAT_WARNINGS = nullptr,
     uint8_t EMCON_LEVEL = 0,
-    int64_t LAST_UPDATE_MS = 0) {
+    int64_t LAST_UPDATE_MS = 0,
+    const char *HOST_ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<EWRActiveJamming>> *TYPED_JAMMING = nullptr,
+    const std::vector<::flatbuffers::Offset<EWRContact>> *TYPED_CONTACTS = nullptr) {
   auto ESM_CONTACTS__ = ESM_CONTACTS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ESM_CONTACTS) : 0;
   auto ACTIVE_JAMMING__ = ACTIVE_JAMMING ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ACTIVE_JAMMING) : 0;
   auto COUNTERMEASURES__ = COUNTERMEASURES ? _fbb.CreateString(COUNTERMEASURES) : 0;
   auto THREAT_WARNINGS__ = THREAT_WARNINGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*THREAT_WARNINGS) : 0;
+  auto HOST_ENTITY_ID__ = HOST_ENTITY_ID ? _fbb.CreateString(HOST_ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto TYPED_JAMMING__ = TYPED_JAMMING ? _fbb.CreateVector<::flatbuffers::Offset<EWRActiveJamming>>(*TYPED_JAMMING) : 0;
+  auto TYPED_CONTACTS__ = TYPED_CONTACTS ? _fbb.CreateVector<::flatbuffers::Offset<EWRContact>>(*TYPED_CONTACTS) : 0;
   return CreateEWR(
       _fbb,
       SYSTEM_ID,
@@ -471,7 +846,13 @@ inline ::flatbuffers::Offset<EWR> CreateEWRDirect(
       COUNTERMEASURES__,
       THREAT_WARNINGS__,
       EMCON_LEVEL,
-      LAST_UPDATE_MS);
+      LAST_UPDATE_MS,
+      HOST_ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__,
+      TYPED_JAMMING__,
+      TYPED_CONTACTS__);
 }
 
 inline const EWR *GetEWR(const void *buf) {

@@ -9,8 +9,14 @@ public final class DestructionCause {
   public static final byte CREW_LOST = 3;
   public static final byte STRUCTURAL_FAILURE = 4;
   public static final byte FLOODING = 5;
+  public static final byte HYPERVELOCITY_IMPACT = 6;
+  public static final byte DEW_THERMAL_KILL = 7;
+  public static final byte HPM_ELECTRONICS_KILL = 8;
+  public static final byte OPTICAL_SENSOR_BLINDED = 9;
+  public static final byte RF_COMMS_DENIED = 10;
+  public static final byte CYBER_BUS_TAKEOVER = 11;
 
-  public static final String[] names = { "NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", };
+  public static final String[] names = { "NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", };
 
   public static String name(int e) { return names[e]; }
 }

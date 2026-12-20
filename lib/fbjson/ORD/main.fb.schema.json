@@ -1,0 +1,676 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "KeyExchange": {
+      "type": "string",
+      "enum": [
+        "X25519",
+        "Secp256k1",
+        "P256",
+        "X25519_MLKEM768",
+        "MLKEM768",
+        "MLKEM1024"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "X25519": {
+          "value": 0
+        },
+        "Secp256k1": {
+          "value": 1
+        },
+        "P256": {
+          "value": 2
+        },
+        "X25519_MLKEM768": {
+          "value": 3,
+          "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+        },
+        "MLKEM768": {
+          "value": 4,
+          "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+        },
+        "MLKEM1024": {
+          "value": 5,
+          "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+        }
+      }
+    },
+    "SymmetricAlgo": {
+      "type": "string",
+      "enum": [
+        "AES_256_CTR",
+        "AES_256_GCM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "AES_256_CTR": {
+          "value": 0
+        },
+        "AES_256_GCM": {
+          "value": 1,
+          "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+        }
+      }
+    },
+    "KDF": {
+      "type": "string",
+      "enum": [
+        "HKDF_SHA256",
+        "HKDF_SHA384",
+        "SHAKE256"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "HKDF_SHA256": {
+          "value": 0
+        },
+        "HKDF_SHA384": {
+          "value": 1,
+          "description": "HKDF (RFC 5869) over SHA-384."
+        },
+        "SHAKE256": {
+          "value": 2,
+          "description": "SHAKE256 (FIPS 202) extendable-output function."
+        }
+      }
+    },
+    "ordKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SCENARIO_PATCH",
+        "MANEUVER_BURN",
+        "SENSOR_TASK",
+        "RF_EW_ACTION",
+        "WEAPON_ENGAGE",
+        "CYBER_ACTION",
+        "EXERCISE_INJECT",
+        "CLOCK_CONTROL",
+        "TURN_COMMIT",
+        "TURN_REVEAL",
+        "CANCEL_ORDER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Order kind not specified."
+        },
+        "SCENARIO_PATCH": {
+          "value": 1,
+          "description": "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+        },
+        "MANEUVER_BURN": {
+          "value": 2,
+          "description": "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+        },
+        "SENSOR_TASK": {
+          "value": 3,
+          "description": "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+        },
+        "RF_EW_ACTION": {
+          "value": 4,
+          "description": "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+        },
+        "WEAPON_ENGAGE": {
+          "value": 5,
+          "description": "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+        },
+        "CYBER_ACTION": {
+          "value": 6,
+          "description": "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+        },
+        "EXERCISE_INJECT": {
+          "value": 7,
+          "description": "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+        },
+        "CLOCK_CONTROL": {
+          "value": 8,
+          "description": "Synchronized clock control or authority transfer command."
+        },
+        "TURN_COMMIT": {
+          "value": 9,
+          "description": "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+        },
+        "TURN_REVEAL": {
+          "value": 10,
+          "description": "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+        },
+        "CANCEL_ORDER": {
+          "value": 11,
+          "description": "Cancellation or revocation of a previously submitted unexecuted order."
+        }
+      }
+    },
+    "ordPatchScope": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SITE_STATE",
+        "SENSOR_CONFIG",
+        "MANEUVER_PLAN",
+        "RIC_BOX",
+        "ENTITY_GROUP",
+        "CARD_INPUT",
+        "DISPLAY_STYLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not a scenario patch or scope unspecified."
+        },
+        "SITE_STATE": {
+          "value": 1,
+          "description": "Ground site position or radio definition ($SIT)."
+        },
+        "SENSOR_CONFIG": {
+          "value": 2,
+          "description": "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+        },
+        "MANEUVER_PLAN": {
+          "value": 3,
+          "description": "Spacecraft maneuver sequence ($MNV / $MPL)."
+        },
+        "RIC_BOX": {
+          "value": 4,
+          "description": "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+        },
+        "ENTITY_GROUP": {
+          "value": 5,
+          "description": "Entity group membership or styling ($EGP)."
+        },
+        "CARD_INPUT": {
+          "value": 6,
+          "description": "Analysis card input parameters."
+        },
+        "DISPLAY_STYLE": {
+          "value": 7,
+          "description": "Visual display style or reference frame override."
+        }
+      }
+    },
+    "ENC": {
+      "type": "object",
+      "description": "Encryption Header containing all parameters needed for decryption",
+      "properties": {
+        "VERSION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Schema version for forward compatibility",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "1"
+        },
+        "KEY_EXCHANGE": {
+          "$ref": "#/definitions/KeyExchange",
+          "description": "Key exchange algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "X25519": {
+              "value": 0
+            },
+            "Secp256k1": {
+              "value": 1
+            },
+            "P256": {
+              "value": 2
+            },
+            "X25519_MLKEM768": {
+              "value": 3,
+              "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            "MLKEM768": {
+              "value": 4,
+              "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            "MLKEM1024": {
+              "value": 5,
+              "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          },
+          "x-flatbuffer-default": "X25519"
+        },
+        "SYMMETRIC": {
+          "$ref": "#/definitions/SymmetricAlgo",
+          "description": "Symmetric encryption algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "AES_256_CTR": {
+              "value": 0
+            },
+            "AES_256_GCM": {
+              "value": 1,
+              "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          },
+          "x-flatbuffer-default": "AES_256_CTR"
+        },
+        "KEY_DERIVATION": {
+          "$ref": "#/definitions/KDF",
+          "description": "Key derivation function used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "HKDF_SHA256": {
+              "value": 0
+            },
+            "HKDF_SHA384": {
+              "value": 1,
+              "description": "HKDF (RFC 5869) over SHA-384."
+            },
+            "SHAKE256": {
+              "value": 2,
+              "description": "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          },
+          "x-flatbuffer-default": "HKDF_SHA256"
+        },
+        "EPHEMERAL_PUBLIC_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "NONCE_START": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "RECIPIENT_KEY_ID": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional identifier for the recipient's public key (up to 32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "CONTEXT": {
+          "type": "string",
+          "description": "Optional domain separation context string",
+          "x-flatbuffer-type": "string"
+        },
+        "SCHEMA_HASH": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ROOT_TYPE": {
+          "type": "string",
+          "description": "Optional root type name from the schema",
+          "x-flatbuffer-type": "string"
+        },
+        "TIMESTAMP": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional Unix timestamp (milliseconds) when encryption was performed",
+          "x-flatbuffer-type": "uint64"
+        },
+        "KEM_CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "AUTH_TAG": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "EPHEMERAL_PUBLIC_KEY",
+        "NONCE_START"
+      ],
+      "additionalProperties": false
+    },
+    "ORDPayload": {
+      "type": "object",
+      "description": "Plaintext or decrypted operational order payload.",
+      "properties": {
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity or catalog object identifier (empty for session-wide commands).",
+          "x-flatbuffer-type": "string"
+        },
+        "SECONDARY_TARGET_ID": {
+          "type": "string",
+          "description": "Optional secondary target entity identifier (e.g. intercept or jam target).",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD_STANDARD": {
+          "type": "string",
+          "description": "Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. \"MNV\", \"MPL\", \"SIT\", \"RFE\", \"WPN\", \"GSD\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD_CID": {
+          "type": "string",
+          "description": "Optional CID of an out-of-band SDS record when payload exceeds inline threshold.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional inline canonical SDS FlatBuffer record bytes (with file identifier).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "REVEAL_NONCE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional 32-byte random blinding nonce revealed during TURN_REVEAL.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "RNG_SEED_SHARE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "NOTE": {
+          "type": "string",
+          "description": "Optional human-readable rationale or instructor note.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ORD": {
+      "type": "object",
+      "description": "Signed Operational Order, Live Patch & Exercise Inject ($ORD)",
+      "properties": {
+        "ORDER_ID": {
+          "type": "string",
+          "description": "Globally unique author-scoped order identifier (\"<16-hex-pubkey-prefix>:<ULID>\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SESSION_ID": {
+          "type": "string",
+          "description": "Operational session identifier ($OPS.SESSION_ID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab).",
+          "x-flatbuffer-type": "string"
+        },
+        "ISSUER_PUBKEY": {
+          "type": "string",
+          "description": "Issuer signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ISSUER_EPM_CID": {
+          "type": "string",
+          "description": "Optional CID of the issuer's $EPM profile or $DVA device attestation.",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/ordKind",
+          "description": "Command kind.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Order kind not specified."
+            },
+            "SCENARIO_PATCH": {
+              "value": 1,
+              "description": "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+            },
+            "MANEUVER_BURN": {
+              "value": 2,
+              "description": "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+            },
+            "SENSOR_TASK": {
+              "value": 3,
+              "description": "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+            },
+            "RF_EW_ACTION": {
+              "value": 4,
+              "description": "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+            },
+            "WEAPON_ENGAGE": {
+              "value": 5,
+              "description": "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+            },
+            "CYBER_ACTION": {
+              "value": 6,
+              "description": "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+            },
+            "EXERCISE_INJECT": {
+              "value": 7,
+              "description": "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+            },
+            "CLOCK_CONTROL": {
+              "value": 8,
+              "description": "Synchronized clock control or authority transfer command."
+            },
+            "TURN_COMMIT": {
+              "value": 9,
+              "description": "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+            },
+            "TURN_REVEAL": {
+              "value": 10,
+              "description": "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+            },
+            "CANCEL_ORDER": {
+              "value": 11,
+              "description": "Cancellation or revocation of a previously submitted unexecuted order."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PATCH_SCOPE": {
+          "$ref": "#/definitions/ordPatchScope",
+          "description": "Mutation scope key when KIND == SCENARIO_PATCH.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not a scenario patch or scope unspecified."
+            },
+            "SITE_STATE": {
+              "value": 1,
+              "description": "Ground site position or radio definition ($SIT)."
+            },
+            "SENSOR_CONFIG": {
+              "value": 2,
+              "description": "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+            },
+            "MANEUVER_PLAN": {
+              "value": 3,
+              "description": "Spacecraft maneuver sequence ($MNV / $MPL)."
+            },
+            "RIC_BOX": {
+              "value": 4,
+              "description": "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+            },
+            "ENTITY_GROUP": {
+              "value": 5,
+              "description": "Entity group membership or styling ($EGP)."
+            },
+            "CARD_INPUT": {
+              "value": 6,
+              "description": "Analysis card input parameters."
+            },
+            "DISPLAY_STYLE": {
+              "value": 7,
+              "description": "Visual display style or reference frame override."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE).",
+          "x-flatbuffer-type": "string"
+        },
+        "TURN_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Wargame turn sequence number (0 for continuous non-turn sessions).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LAMPORT_CLOCK": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Causal Lamport clock for deterministic zero-tie CRDT ordering.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "EFFECTIVE_EPOCH_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect.",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Wall-clock creation timestamp in milliseconds since Unix epoch (UTC).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "REF_ORDER_ID": {
+          "type": "string",
+          "description": "Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PREV_ORDER_CIDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to 4 causal parent order CIDs for Merkle-DAG gap-fill.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "COMMIT_HASH_SHA256": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "32-byte SHA-256 commitment digest for TURN_COMMIT:\nSHA-256(\"SDN-ORD-COMMIT\\0\" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "PAYLOAD": {
+          "$ref": "#/definitions/ORDPayload",
+          "description": "Plaintext order payload (PUBLIC rooms only).",
+          "x-flatbuffer-type": "ORDPayload"
+        },
+        "ENCRYPTION_HEADER": {
+          "$ref": "#/definitions/ENC",
+          "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Signature over \"$ORD\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "ORDER_ID",
+        "SESSION_ID",
+        "ROOM_ID",
+        "ISSUER_PUBKEY"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/ORD",
+  "x-flatbuffer-root-type": "ORD",
+  "x-flatbuffer-file-identifier": "$ORD"
+}

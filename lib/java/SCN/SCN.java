@@ -213,6 +213,13 @@ public final class SCN extends com.google.flatbuffers.Table {
   public int EXECUTION_RECEIPT_CIDSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
   public StringVector executionReceiptCidsVector() { return executionReceiptCidsVector(new StringVector()); }
   public StringVector executionReceiptCidsVector(StringVector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+   * Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
 
   public static int createSCN(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -244,10 +251,12 @@ public final class SCN extends com.google.flatbuffers.Table {
       int REVISION_NOTEOffset,
       long REVISION_SEQ,
       long CREATED_AT,
-      int EXECUTION_RECEIPT_CIDSOffset) {
-    builder.startTable(30);
+      int EXECUTION_RECEIPT_CIDSOffset,
+      int SIGNATURE_ALGORITHMOffset) {
+    builder.startTable(31);
     SCN.addCreatedAt(builder, CREATED_AT);
     SCN.addSimSpeed(builder, SIM_SPEED);
+    SCN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDSOffset);
     SCN.addRevisionSeq(builder, REVISION_SEQ);
     SCN.addRevisionNote(builder, REVISION_NOTEOffset);
@@ -279,7 +288,7 @@ public final class SCN extends com.google.flatbuffers.Table {
     return SCN.endSCN(builder);
   }
 
-  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(1, REFERENCESOffset, 0); }
   public static int createReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -319,6 +328,7 @@ public final class SCN extends com.google.flatbuffers.Table {
   public static void addExecutionReceiptCids(FlatBufferBuilder builder, int EXECUTION_RECEIPT_CIDSOffset) { builder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset, 0); }
   public static int createExecutionReceiptCidsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startExecutionReceiptCidsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(30, SIGNATURE_ALGORITHMOffset, 0); }
   public static int endSCN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -17,5 +17,14 @@ class WeaponType private constructor() {
         const val DEPTH_CHARGE: Byte = 11
         const val MINE: Byte = 12
         const val GRENADE: Byte = 13
+        const val KKV_INTERCEPTOR: Byte = 14
+        const val CO_ORBITAL_ASAT: Byte = 15
+        const val DIRECT_ASCENT_ASAT: Byte = 16
+        const val SPACE_LASER_DEW: Byte = 17
+        const val GROUND_LASER_DAZZLER: Byte = 18
+        const val HIGH_POWER_MICROWAVE: Byte = 19
+        const val RF_UPLINK_JAMMER: Byte = 20
+        const val GNSS_SPOOFER: Byte = 21
+        const val CYBER_TTC_EXPLOIT: Byte = 22
     }
 }

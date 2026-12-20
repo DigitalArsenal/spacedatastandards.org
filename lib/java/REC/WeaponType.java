@@ -17,8 +17,17 @@ public final class WeaponType {
   public static final byte DEPTH_CHARGE = 11;
   public static final byte MINE = 12;
   public static final byte GRENADE = 13;
+  public static final byte KKV_INTERCEPTOR = 14;
+  public static final byte CO_ORBITAL_ASAT = 15;
+  public static final byte DIRECT_ASCENT_ASAT = 16;
+  public static final byte SPACE_LASER_DEW = 17;
+  public static final byte GROUND_LASER_DAZZLER = 18;
+  public static final byte HIGH_POWER_MICROWAVE = 19;
+  public static final byte RF_UPLINK_JAMMER = 20;
+  public static final byte GNSS_SPOOFER = 21;
+  public static final byte CYBER_TTC_EXPLOIT = 22;
 
-  public static final String[] names = { "MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", };
+  public static final String[] names = { "MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT", };
 
   public static String name(int e) { return names[e]; }
 }

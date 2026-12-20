@@ -28,6 +28,21 @@ enum srmMemberRole:
     /// Room owner with full membership, key-rotation, and archival authority.
     srmMemberRole_OWNER = 4
 
+/// Operational purpose of a room or compartment. Append new values only.
+enum srmOperationKind:
+    /// Purpose not specified (defaults to general social/scenario chat).
+    srmOperationKind_UNSPECIFIED = 0
+    /// General social chat or 1:1 DM room.
+    srmOperationKind_SOCIAL_CHAT = 1
+    /// Collaborative 4D scenario authoring room.
+    srmOperationKind_COLLAB_SCENARIO = 2
+    /// Instructor-led training or LVC exercise room.
+    srmOperationKind_EXERCISE_TRAINING = 3
+    /// PvP wargaming lobby or faction compartment room.
+    srmOperationKind_PVP_WARGAME = 4
+    /// Live operational common operating picture (COP) and BFT tracking net.
+    srmOperationKind_LIVE_OPS_NET = 5
+
 class SRMMember
 
 class SRMMetadata
@@ -293,13 +308,28 @@ class SRM : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 54) + i * 1)
     def SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+    def OPERATION_KIND() -> srmOperationKind:
+        return srmOperationKind(flatbuffers.field_int8(buf_, pos_, 56, 0))
+    /// Optional parent room identifier grouping faction/team compartments under one operation.
+    def PARENT_ROOM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 58)
+    /// Optional CID of the governing $OPS session manifest.
+    def SESSION_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 60)
+    /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+    def EPHEMERAL_TRACKS_PERSIST() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 62, 0))
+    /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+    def MAX_KEY_EPOCH_MEMBERS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 64, 64)
 
 def GetRootAsSRM(buf:string): return SRM { buf, flatbuffers.indirect(buf, 0) }
 
 struct SRMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(31)
         return this
     def add_ROOM_ID(ROOM_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ROOM_ID)
@@ -378,6 +408,21 @@ struct SRMBuilder:
         return this
     def add_SIGNATURE(SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, SIGNATURE)
+        return this
+    def add_OPERATION_KIND(OPERATION_KIND:srmOperationKind):
+        b_.PrependInt8Slot(26, OPERATION_KIND, 0)
+        return this
+    def add_PARENT_ROOM_ID(PARENT_ROOM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, PARENT_ROOM_ID)
+        return this
+    def add_SESSION_CID(SESSION_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, SESSION_CID)
+        return this
+    def add_EPHEMERAL_TRACKS_PERSIST(EPHEMERAL_TRACKS_PERSIST:bool):
+        b_.PrependBoolSlot(29, EPHEMERAL_TRACKS_PERSIST, 0)
+        return this
+    def add_MAX_KEY_EPOCH_MEMBERS(MAX_KEY_EPOCH_MEMBERS:int):
+        b_.PrependUint32Slot(30, MAX_KEY_EPOCH_MEMBERS, 64)
         return this
     def end():
         return b_.EndObject()

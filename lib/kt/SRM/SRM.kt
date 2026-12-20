@@ -374,6 +374,58 @@ class SRM : Table() {
         }
     val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
     fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+     */
+    val operationKind : Byte
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Optional parent room identifier grouping faction/team compartments under one operation.
+     */
+    val parentRoomId : String?
+        get() {
+            val o = __offset(58)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentRoomIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
+    fun parentRoomIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * Optional CID of the governing $OPS session manifest.
+     */
+    val sessionCid : String?
+        get() {
+            val o = __offset(60)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sessionCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 1)
+    fun sessionCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 1)
+    /**
+     * True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+     */
+    val ephemeralTracksPersist : Boolean
+        get() {
+            val o = __offset(62)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+     */
+    val maxKeyEpochMembers : UInt
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 64u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSRM(_bb: ByteBuffer): SRM = getRootAsSRM(_bb, SRM())
@@ -382,11 +434,14 @@ class SRM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SRMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SRM")
-        fun createSRM(builder: FlatBufferBuilder, roomIdOffset: Int, prevManifestCidOffset: Int, titleOffset: Int, visibility: Byte, scenarioIdOffset: Int, headScenarioCidOffset: Int, creatorPubkeyOffset: Int, issuerPeerIdOffset: Int, keyEpoch: ULong, createdAt: ULong, updatedAt: ULong, deleted: Boolean, shareHistoryOnJoin: Boolean, signatureAlgorithmOffset: Int, descriptionOffset: Int, tagsOffset: Int, avatarCidOffset: Int, recommendedSourcesOffset: Int, keyCommitmentOffset: Int, encryptedMetadataEncOffset: Int, encryptedMetadataOffset: Int, prevKeyEncOffset: Int, prevKeyCiphertextOffset: Int, membersOffset: Int, signerPubkeyOffset: Int, signatureOffset: Int) : Int {
-            builder.startTable(26)
+        fun createSRM(builder: FlatBufferBuilder, roomIdOffset: Int, prevManifestCidOffset: Int, titleOffset: Int, visibility: Byte, scenarioIdOffset: Int, headScenarioCidOffset: Int, creatorPubkeyOffset: Int, issuerPeerIdOffset: Int, keyEpoch: ULong, createdAt: ULong, updatedAt: ULong, deleted: Boolean, shareHistoryOnJoin: Boolean, signatureAlgorithmOffset: Int, descriptionOffset: Int, tagsOffset: Int, avatarCidOffset: Int, recommendedSourcesOffset: Int, keyCommitmentOffset: Int, encryptedMetadataEncOffset: Int, encryptedMetadataOffset: Int, prevKeyEncOffset: Int, prevKeyCiphertextOffset: Int, membersOffset: Int, signerPubkeyOffset: Int, signatureOffset: Int, operationKind: Byte, parentRoomIdOffset: Int, sessionCidOffset: Int, ephemeralTracksPersist: Boolean, maxKeyEpochMembers: UInt) : Int {
+            builder.startTable(31)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
             addKEYEPOCH(builder, keyEpoch)
+            addMAXKEYEPOCHMEMBERS(builder, maxKeyEpochMembers)
+            addSESSIONCID(builder, sessionCidOffset)
+            addPARENTROOMID(builder, parentRoomIdOffset)
             addSIGNATURE(builder, signatureOffset)
             addSIGNERPUBKEY(builder, signerPubkeyOffset)
             addMEMBERS(builder, membersOffset)
@@ -407,12 +462,14 @@ class SRM : Table() {
             addTITLE(builder, titleOffset)
             addPREVMANIFESTCID(builder, prevManifestCidOffset)
             addROOMID(builder, roomIdOffset)
+            addEPHEMERALTRACKSPERSIST(builder, ephemeralTracksPersist)
+            addOPERATIONKIND(builder, operationKind)
             addSHAREHISTORYONJOIN(builder, shareHistoryOnJoin)
             addDELETED(builder, deleted)
             addVISIBILITY(builder, visibility)
             return endSRM(builder)
         }
-        fun startSRM(builder: FlatBufferBuilder) = builder.startTable(26)
+        fun startSRM(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addROOMID(builder: FlatBufferBuilder, roomId: Int) = builder.addOffset(0, roomId, 0)
         fun addPREVMANIFESTCID(builder: FlatBufferBuilder, prevManifestCid: Int) = builder.addOffset(1, prevManifestCid, 0)
         fun addTITLE(builder: FlatBufferBuilder, title: Int) = builder.addOffset(2, title, 0)
@@ -499,6 +556,11 @@ class SRM : Table() {
             return builder.endVector()
         }
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addOPERATIONKIND(builder: FlatBufferBuilder, operationKind: Byte) = builder.addByte(26, operationKind, 0)
+        fun addPARENTROOMID(builder: FlatBufferBuilder, parentRoomId: Int) = builder.addOffset(27, parentRoomId, 0)
+        fun addSESSIONCID(builder: FlatBufferBuilder, sessionCid: Int) = builder.addOffset(28, sessionCid, 0)
+        fun addEPHEMERALTRACKSPERSIST(builder: FlatBufferBuilder, ephemeralTracksPersist: Boolean) = builder.addBoolean(29, ephemeralTracksPersist, false)
+        fun addMAXKEYEPOCHMEMBERS(builder: FlatBufferBuilder, maxKeyEpochMembers: UInt) = builder.addInt(30, maxKeyEpochMembers.toInt(), 64)
         fun endSRM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -106,8 +106,48 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Canonical protected entity identifier.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch as an ISO-8601 UTC timestamp.
+ */
+EPOCH():string|null
+EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+ */
+FACTION_ID():string|null
+FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startARM(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(17);
 }
 
 static addThickness(builder:flatbuffers.Builder, THICKNESS:number) {
@@ -174,6 +214,22 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, ENTITY_IDOffset, 0);
+}
+
+static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, EPOCHOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, REFERENCE_FRAMEOffset, 0);
+}
+
+static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, FACTION_IDOffset, 0);
+}
+
 static endARM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -187,7 +243,7 @@ static finishSizePrefixedARMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ARM', true);
 }
 
-static createARM(builder:flatbuffers.Builder, THICKNESS:number, ANGLE:number, MATERIAL:number, HARDNESS:number, QUALITY:number, ERA_TYPE:number, ERA_EFFECTIVENESS:number, ERA_VS_KE:number, RHA_EQUIVALENT:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createARM(builder:flatbuffers.Builder, THICKNESS:number, ANGLE:number, MATERIAL:number, HARDNESS:number, QUALITY:number, ERA_TYPE:number, ERA_EFFECTIVENESS:number, ERA_VS_KE:number, RHA_EQUIVALENT:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   ARM.startARM(builder);
   ARM.addThickness(builder, THICKNESS);
   ARM.addAngle(builder, ANGLE);
@@ -202,6 +258,10 @@ static createARM(builder:flatbuffers.Builder, THICKNESS:number, ANGLE:number, MA
   ARM.addNormalY(builder, NORMAL_Y);
   ARM.addNormalZ(builder, NORMAL_Z);
   ARM.addReserved(builder, RESERVEDOffset);
+  ARM.addEntityId(builder, ENTITY_IDOffset);
+  ARM.addEpoch(builder, EPOCHOffset);
+  ARM.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+  ARM.addFactionId(builder, FACTION_IDOffset);
   return ARM.endARM(builder);
 }
 
@@ -219,7 +279,11 @@ unpack(): ARMT {
     this.NORMAL_X(),
     this.NORMAL_Y(),
     this.NORMAL_Z(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    this.ENTITY_ID(),
+    this.EPOCH(),
+    this.REFERENCE_FRAME(),
+    this.FACTION_ID()
   );
 }
 
@@ -238,6 +302,10 @@ unpackTo(_o: ARMT): void {
   _o.NORMAL_Y = this.NORMAL_Y();
   _o.NORMAL_Z = this.NORMAL_Z();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.EPOCH = this.EPOCH();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.FACTION_ID = this.FACTION_ID();
 }
 }
 
@@ -255,12 +323,20 @@ constructor(
   public NORMAL_X: number = 0.0,
   public NORMAL_Y: number = 0.0,
   public NORMAL_Z: number = 0.0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public EPOCH: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public FACTION_ID: string|Uint8Array|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RESERVED = ARM.createReservedVector(builder, this.RESERVED);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
+  const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
 
   return ARM.createARM(builder,
     this.THICKNESS,
@@ -275,7 +351,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.NORMAL_X,
     this.NORMAL_Y,
     this.NORMAL_Z,
-    RESERVED
+    RESERVED,
+    ENTITY_ID,
+    EPOCH,
+    REFERENCE_FRAME,
+    FACTION_ID
   );
 }
 }

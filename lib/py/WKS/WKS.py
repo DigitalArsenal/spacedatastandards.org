@@ -149,7 +149,7 @@ class WKS(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
-    # Ed25519 signature by the owner `$EPM`
+    # Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
     # WKS
     def SIGNATURE(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
@@ -177,8 +177,16 @@ class WKS(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
         return o == 0
 
+    # Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    # WKS
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def WKSStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(12)
 
 def Start(builder):
     WKSStart(builder)
@@ -289,6 +297,12 @@ def WKSCreateSIGNATUREVector(builder, data):
 def CreateSIGNATUREVector(builder, data):
     return WKSCreateSIGNATUREVector(builder, data)
 
+def WKSAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    WKSAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
 def WKSEnd(builder):
     return builder.EndObject()
 
@@ -319,6 +333,7 @@ class WKST(object):
         CREATED_AT = 0,
         UPDATED_AT = 0,
         SIGNATURE = None,
+        SIGNATURE_ALGORITHM = None,
     ):
         self.WORKSPACE_ID = WORKSPACE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -331,6 +346,7 @@ class WKST(object):
         self.CREATED_AT = CREATED_AT  # type: int
         self.UPDATED_AT = UPDATED_AT  # type: int
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -385,6 +401,7 @@ class WKST(object):
                     self.SIGNATURE.append(WKS.SIGNATURE(i))
             else:
                 self.SIGNATURE = WKS.SIGNATUREAsNumpy()
+        self.SIGNATURE_ALGORITHM = WKS.SIGNATURE_ALGORITHM()
 
     # WKST
     def Pack(self, builder):
@@ -424,6 +441,8 @@ class WKST(object):
                 for i in reversed(range(len(self.SIGNATURE))):
                     builder.PrependUint8(self.SIGNATURE[i])
                 SIGNATURE = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
         WKSStart(builder)
         if self.WORKSPACE_ID is not None:
             WKSAddWORKSPACE_ID(builder, WORKSPACE_ID)
@@ -445,5 +464,7 @@ class WKST(object):
         WKSAddUPDATED_AT(builder, self.UPDATED_AT)
         if self.SIGNATURE is not None:
             WKSAddSIGNATURE(builder, SIGNATURE)
+        if self.SIGNATURE_ALGORITHM is not None:
+            WKSAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
         WKS = WKSEnd(builder)
         return WKS

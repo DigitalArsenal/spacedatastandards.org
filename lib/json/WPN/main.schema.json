@@ -3,7 +3,7 @@
   "definitions": {
     "WeaponType" : {
       "type" : "string",
-      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE"]
+      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT"]
     },
     "FuzeType" : {
       "type" : "string",
@@ -12,6 +12,41 @@
     "ProjectilePhase" : {
       "type" : "string",
       "enum": ["LOADED", "IN_FLIGHT", "DETONATED", "DUD", "IMPACT"]
+    },
+    "WPNEngagementEnvelope" : {
+      "type" : "object",
+      "description" : "Orbital / directed-energy / EW engagement envelope parameters.",
+      "properties" : {
+        "MAX_DELTA_V_MPS" : {
+                "type" : "number",
+                "description" : "Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors."
+              },
+        "BEAM_POWER_W" : {
+                "type" : "number",
+                "description" : "Directed-energy optical or HPM beam power in watts."
+              },
+        "APERTURE_M" : {
+                "type" : "number",
+                "description" : "Optical transmitter aperture diameter in meters."
+              },
+        "WAVELENGTH_NM" : {
+                "type" : "number",
+                "description" : "Laser wavelength in nanometers (or RF wavelength for HPM)."
+              },
+        "MAX_RANGE_M" : {
+                "type" : "number",
+                "description" : "Maximum effective slant range in meters."
+              },
+        "MIN_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Minimum engagement elevation angle in degrees (ground-based assets)."
+              },
+        "MAGAZINE_REMAINING" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Remaining magazine, interceptors, or charge pulses."
+              }
+      },
+      "additionalProperties" : false
     },
     "WPN" : {
       "type" : "object",
@@ -67,6 +102,30 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical host entity identifier owning this weapon/capability."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch as an ISO-8601 UTC timestamp."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"RIC\", \"BODY\")."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable weapon system name or designation."
+              },
+        "ENGAGEMENT_ENVELOPE" : {
+                "$ref" : "#/definitions/WPNEngagementEnvelope",
+                "description" : "Orbital, directed-energy, and EW engagement envelope parameters."
               }
       },
       "additionalProperties" : false

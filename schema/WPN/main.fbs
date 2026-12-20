@@ -1,5 +1,5 @@
-// Hash: d861f0a93cded96b8a08e2cb2bd7052011ce60ee4674a34c71892a2963975e6f
-// Version: 0.0.2
+// Hash: 3190acb52b80e970665cd03ca856684fbd73a8408d5a33c3f813500fa972f54f
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum WeaponType : byte {
   MG_SMALL = 0,       // Small caliber MG (<10mm)
@@ -16,6 +16,15 @@ enum WeaponType : byte {
   DEPTH_CHARGE = 11,  // Depth charge
   MINE = 12,          // Naval/land mine
   GRENADE = 13,       // Grenade
+  KKV_INTERCEPTOR = 14,       // Exoatmospheric / co-orbital kinetic kill vehicle
+  CO_ORBITAL_ASAT = 15,       // Co-orbital anti-satellite inspector/grappler/interceptor
+  DIRECT_ASCENT_ASAT = 16,    // Direct-ascent anti-satellite missile
+  SPACE_LASER_DEW = 17,       // Space-based directed-energy laser
+  GROUND_LASER_DAZZLER = 18,  // Ground-based optical sensor dazzler / DEW
+  HIGH_POWER_MICROWAVE = 19,  // High-power microwave (HPM) emitter
+  RF_UPLINK_JAMMER = 20,      // RF uplink / downlink / crosslink jammer
+  GNSS_SPOOFER = 21,          // GNSS spoofing / denial transmitter
+  CYBER_TTC_EXPLOIT = 22,     // Cyber / TT&C command-link disruption capability
 }
 
 enum FuzeType : byte {
@@ -37,6 +46,24 @@ enum ProjectilePhase : byte {
   IMPACT = 4,
 }
 
+/// Orbital / directed-energy / EW engagement envelope parameters.
+table WPNEngagementEnvelope {
+  /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
+  MAX_DELTA_V_MPS:double = 0;
+  /// Directed-energy optical or HPM beam power in watts.
+  BEAM_POWER_W:double = 0;
+  /// Optical transmitter aperture diameter in meters.
+  APERTURE_M:double = 0;
+  /// Laser wavelength in nanometers (or RF wavelength for HPM).
+  WAVELENGTH_NM:double = 0;
+  /// Maximum effective slant range in meters.
+  MAX_RANGE_M:double = 0;
+  /// Minimum engagement elevation angle in degrees (ground-based assets).
+  MIN_ELEVATION_DEG:double = 0;
+  /// Remaining magazine, interceptors, or charge pulses.
+  MAGAZINE_REMAINING:uint32 = 0;
+}
+
 /// Weapons and Munitions
 table WPN {
   CALIBER:float;
@@ -56,6 +83,18 @@ table WPN {
   WEAPON_TYPE:ubyte;
   FUZE_TYPE:ubyte;
   RESERVED:[uint8];
+  /// Canonical host entity identifier owning this weapon/capability.
+  ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
+  /// Human-readable weapon system name or designation.
+  NAME:string;
+  /// Orbital, directed-energy, and EW engagement envelope parameters.
+  ENGAGEMENT_ENVELOPE:WPNEngagementEnvelope;
 }
 
 root_type WPN;

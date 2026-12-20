@@ -17,6 +17,15 @@ class WeaponType
     const DEPTH_CHARGE = 11;
     const MINE = 12;
     const GRENADE = 13;
+    const KKV_INTERCEPTOR = 14;
+    const CO_ORBITAL_ASAT = 15;
+    const DIRECT_ASCENT_ASAT = 16;
+    const SPACE_LASER_DEW = 17;
+    const GROUND_LASER_DAZZLER = 18;
+    const HIGH_POWER_MICROWAVE = 19;
+    const RF_UPLINK_JAMMER = 20;
+    const GNSS_SPOOFER = 21;
+    const CYBER_TTC_EXPLOIT = 22;
 
     private static $names = array(
         WeaponType::MG_SMALL=>"MG_SMALL",
@@ -33,6 +42,15 @@ class WeaponType
         WeaponType::DEPTH_CHARGE=>"DEPTH_CHARGE",
         WeaponType::MINE=>"MINE",
         WeaponType::GRENADE=>"GRENADE",
+        WeaponType::KKV_INTERCEPTOR=>"KKV_INTERCEPTOR",
+        WeaponType::CO_ORBITAL_ASAT=>"CO_ORBITAL_ASAT",
+        WeaponType::DIRECT_ASCENT_ASAT=>"DIRECT_ASCENT_ASAT",
+        WeaponType::SPACE_LASER_DEW=>"SPACE_LASER_DEW",
+        WeaponType::GROUND_LASER_DAZZLER=>"GROUND_LASER_DAZZLER",
+        WeaponType::HIGH_POWER_MICROWAVE=>"HIGH_POWER_MICROWAVE",
+        WeaponType::RF_UPLINK_JAMMER=>"RF_UPLINK_JAMMER",
+        WeaponType::GNSS_SPOOFER=>"GNSS_SPOOFER",
+        WeaponType::CYBER_TTC_EXPLOIT=>"CYBER_TTC_EXPLOIT",
     );
 
     public static function Name($e)

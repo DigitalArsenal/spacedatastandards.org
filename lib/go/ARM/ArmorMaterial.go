@@ -7,57 +7,69 @@ import "strconv"
 type ArmorMaterial int8
 
 const (
-	ArmorMaterialRHA        ArmorMaterial = 0
-	ArmorMaterialCHA        ArmorMaterial = 1
-	ArmorMaterialFHA        ArmorMaterial = 2
-	ArmorMaterialHHA        ArmorMaterial = 3
-	ArmorMaterialALUMINUM   ArmorMaterial = 4
-	ArmorMaterialCOMPOSITE  ArmorMaterial = 5
-	ArmorMaterialCERAMIC    ArmorMaterial = 6
-	ArmorMaterialERA        ArmorMaterial = 7
-	ArmorMaterialNERA       ArmorMaterial = 8
-	ArmorMaterialSPACED     ArmorMaterial = 9
-	ArmorMaterialRUBBER     ArmorMaterial = 10
-	ArmorMaterialSTRUCTURAL ArmorMaterial = 11
-	ArmorMaterialTITANIUM   ArmorMaterial = 12
-	ArmorMaterialKEVLAR     ArmorMaterial = 13
-	ArmorMaterialGLASS      ArmorMaterial = 14
+	ArmorMaterialRHA                 ArmorMaterial = 0
+	ArmorMaterialCHA                 ArmorMaterial = 1
+	ArmorMaterialFHA                 ArmorMaterial = 2
+	ArmorMaterialHHA                 ArmorMaterial = 3
+	ArmorMaterialALUMINUM            ArmorMaterial = 4
+	ArmorMaterialCOMPOSITE           ArmorMaterial = 5
+	ArmorMaterialCERAMIC             ArmorMaterial = 6
+	ArmorMaterialERA                 ArmorMaterial = 7
+	ArmorMaterialNERA                ArmorMaterial = 8
+	ArmorMaterialSPACED              ArmorMaterial = 9
+	ArmorMaterialRUBBER              ArmorMaterial = 10
+	ArmorMaterialSTRUCTURAL          ArmorMaterial = 11
+	ArmorMaterialTITANIUM            ArmorMaterial = 12
+	ArmorMaterialKEVLAR              ArmorMaterial = 13
+	ArmorMaterialGLASS               ArmorMaterial = 14
+	ArmorMaterialWHIPPLE_SHIELD      ArmorMaterial = 15
+	ArmorMaterialMLI_THERMAL_BLANKET ArmorMaterial = 16
+	ArmorMaterialCFRP_SPACECRAFT     ArmorMaterial = 17
+	ArmorMaterialRADIATION_SHIELDING ArmorMaterial = 18
 )
 
 var EnumNamesArmorMaterial = map[ArmorMaterial]string{
-	ArmorMaterialRHA:        "RHA",
-	ArmorMaterialCHA:        "CHA",
-	ArmorMaterialFHA:        "FHA",
-	ArmorMaterialHHA:        "HHA",
-	ArmorMaterialALUMINUM:   "ALUMINUM",
-	ArmorMaterialCOMPOSITE:  "COMPOSITE",
-	ArmorMaterialCERAMIC:    "CERAMIC",
-	ArmorMaterialERA:        "ERA",
-	ArmorMaterialNERA:       "NERA",
-	ArmorMaterialSPACED:     "SPACED",
-	ArmorMaterialRUBBER:     "RUBBER",
-	ArmorMaterialSTRUCTURAL: "STRUCTURAL",
-	ArmorMaterialTITANIUM:   "TITANIUM",
-	ArmorMaterialKEVLAR:     "KEVLAR",
-	ArmorMaterialGLASS:      "GLASS",
+	ArmorMaterialRHA:                 "RHA",
+	ArmorMaterialCHA:                 "CHA",
+	ArmorMaterialFHA:                 "FHA",
+	ArmorMaterialHHA:                 "HHA",
+	ArmorMaterialALUMINUM:            "ALUMINUM",
+	ArmorMaterialCOMPOSITE:           "COMPOSITE",
+	ArmorMaterialCERAMIC:             "CERAMIC",
+	ArmorMaterialERA:                 "ERA",
+	ArmorMaterialNERA:                "NERA",
+	ArmorMaterialSPACED:              "SPACED",
+	ArmorMaterialRUBBER:              "RUBBER",
+	ArmorMaterialSTRUCTURAL:          "STRUCTURAL",
+	ArmorMaterialTITANIUM:            "TITANIUM",
+	ArmorMaterialKEVLAR:              "KEVLAR",
+	ArmorMaterialGLASS:               "GLASS",
+	ArmorMaterialWHIPPLE_SHIELD:      "WHIPPLE_SHIELD",
+	ArmorMaterialMLI_THERMAL_BLANKET: "MLI_THERMAL_BLANKET",
+	ArmorMaterialCFRP_SPACECRAFT:     "CFRP_SPACECRAFT",
+	ArmorMaterialRADIATION_SHIELDING: "RADIATION_SHIELDING",
 }
 
 var EnumValuesArmorMaterial = map[string]ArmorMaterial{
-	"RHA":        ArmorMaterialRHA,
-	"CHA":        ArmorMaterialCHA,
-	"FHA":        ArmorMaterialFHA,
-	"HHA":        ArmorMaterialHHA,
-	"ALUMINUM":   ArmorMaterialALUMINUM,
-	"COMPOSITE":  ArmorMaterialCOMPOSITE,
-	"CERAMIC":    ArmorMaterialCERAMIC,
-	"ERA":        ArmorMaterialERA,
-	"NERA":       ArmorMaterialNERA,
-	"SPACED":     ArmorMaterialSPACED,
-	"RUBBER":     ArmorMaterialRUBBER,
-	"STRUCTURAL": ArmorMaterialSTRUCTURAL,
-	"TITANIUM":   ArmorMaterialTITANIUM,
-	"KEVLAR":     ArmorMaterialKEVLAR,
-	"GLASS":      ArmorMaterialGLASS,
+	"RHA":                 ArmorMaterialRHA,
+	"CHA":                 ArmorMaterialCHA,
+	"FHA":                 ArmorMaterialFHA,
+	"HHA":                 ArmorMaterialHHA,
+	"ALUMINUM":            ArmorMaterialALUMINUM,
+	"COMPOSITE":           ArmorMaterialCOMPOSITE,
+	"CERAMIC":             ArmorMaterialCERAMIC,
+	"ERA":                 ArmorMaterialERA,
+	"NERA":                ArmorMaterialNERA,
+	"SPACED":              ArmorMaterialSPACED,
+	"RUBBER":              ArmorMaterialRUBBER,
+	"STRUCTURAL":          ArmorMaterialSTRUCTURAL,
+	"TITANIUM":            ArmorMaterialTITANIUM,
+	"KEVLAR":              ArmorMaterialKEVLAR,
+	"GLASS":               ArmorMaterialGLASS,
+	"WHIPPLE_SHIELD":      ArmorMaterialWHIPPLE_SHIELD,
+	"MLI_THERMAL_BLANKET": ArmorMaterialMLI_THERMAL_BLANKET,
+	"CFRP_SPACECRAFT":     ArmorMaterialCFRP_SPACECRAFT,
+	"RADIATION_SHIELDING": ArmorMaterialRADIATION_SHIELDING,
 }
 
 func (v ArmorMaterial) String() string {

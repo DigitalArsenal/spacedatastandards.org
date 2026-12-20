@@ -11,6 +11,9 @@ class FCSMode
     const CCIP = 5;
     const CCRP = 6;
     const MANUAL = 7;
+    const ORBITAL_INTERCEPT = 8;
+    const DEW_BEAM_TRACK = 9;
+    const EW_EMITTER_SLAVE = 10;
 
     private static $names = array(
         FCSMode::OFF=>"OFF",
@@ -21,6 +24,9 @@ class FCSMode
         FCSMode::CCIP=>"CCIP",
         FCSMode::CCRP=>"CCRP",
         FCSMode::MANUAL=>"MANUAL",
+        FCSMode::ORBITAL_INTERCEPT=>"ORBITAL_INTERCEPT",
+        FCSMode::DEW_BEAM_TRACK=>"DEW_BEAM_TRACK",
+        FCSMode::EW_EMITTER_SLAVE=>"EW_EMITTER_SLAVE",
     );
 
     public static function Name($e)

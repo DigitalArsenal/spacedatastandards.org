@@ -10,6 +10,9 @@ enum FCSMode:
     FCSMode_CCIP = 5
     FCSMode_CCRP = 6
     FCSMode_MANUAL = 7
+    FCSMode_ORBITAL_INTERCEPT = 8
+    FCSMode_DEW_BEAM_TRACK = 9
+    FCSMode_EW_EMITTER_SLAVE = 10
 
 enum LeadMethod:
     LeadMethod_NONE = 0
@@ -53,13 +56,31 @@ class FCS : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 24) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 24)
+    /// Canonical entity identifier hosting this fire-control system.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Target entity identifier for the active fire-control solution.
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 34)
+    /// Computed time to intercept or closest approach in seconds (-1 if unset).
+    def TIME_TO_INTERCEPT_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, -1.0)
 
 def GetRootAsFCS(buf:string): return FCS { buf, flatbuffers.indirect(buf, 0) }
 
 struct FCSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(17)
         return this
     def add_MODE(MODE:int):
         b_.PrependUint8Slot(0, MODE, 0)
@@ -93,6 +114,24 @@ struct FCSBuilder:
         return this
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, RESERVED)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, FACTION_ID)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, TARGET_ENTITY_ID)
+        return this
+    def add_TIME_TO_INTERCEPT_S(TIME_TO_INTERCEPT_S:float):
+        b_.PrependFloat64Slot(16, TIME_TO_INTERCEPT_S, -1.0)
         return this
     def end():
         return b_.EndObject()

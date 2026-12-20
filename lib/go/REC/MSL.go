@@ -700,8 +700,92 @@ func (rcv *MSL) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Canonical interceptor / missile entity identifier.
+func (rcv *MSL) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Canonical interceptor / missile entity identifier.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *MSL) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+func (rcv *MSL) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *MSL) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+/// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+func (rcv *MSL) TARGET_ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) TargetEntityId() []byte {
+	return rcv.TARGET_ENTITY_ID()
+}
+
+/// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+/// Optional originating $ORD order identifier that launched this interceptor.
+func (rcv *MSL) ORDER_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) OrderId() []byte {
+	return rcv.ORDER_ID()
+}
+
+/// Optional originating $ORD order identifier that launched this interceptor.
 func MSLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(38)
 }
 func MSLAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -900,6 +984,42 @@ func MSLStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func MSLStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return MSLStartRESERVEDVector(builder, numElems)
+}
+func MSLAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func MSLAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	MSLAddENTITY_ID(builder, ENTITY_ID)
+}
+func MSLAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func MSLAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	MSLAddEPOCH(builder, EPOCH)
+}
+func MSLAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(34, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func MSLAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	MSLAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func MSLAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(35, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func MSLAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	MSLAddFACTION_ID(builder, FACTION_ID)
+}
+func MSLAddTARGET_ENTITY_ID(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(TARGET_ENTITY_ID), 0)
+}
+func MSLAddTargetEntityId(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	MSLAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+}
+func MSLAddORDER_ID(builder *flatbuffers.Builder, ORDER_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(ORDER_ID), 0)
+}
+func MSLAddOrderId(builder *flatbuffers.Builder, ORDER_ID flatbuffers.UOffsetT) {
+	MSLAddORDER_ID(builder, ORDER_ID)
 }
 func MSLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

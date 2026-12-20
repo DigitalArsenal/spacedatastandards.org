@@ -1,5 +1,5 @@
-// Hash: 0fd2db062bbba61bf46429fe77c8139bf842ade62e4074179d8518eeddd7c82a
-// Version: 1.321.0
+// Hash: a99ee96f5460b2a4e498242d4d1e2a5f88fcb2cab11845c621aa4c755c72fa82
+// Version: 1.321.1
 // -----------------------------------END_HEADER
 // Social Room Manifest (SRM)
 // Versioned, append-only room and ad-hoc group manifest for SDN social and
@@ -34,6 +34,22 @@ enum srmMemberRole : byte {
   MODERATOR = 3,
   /// Room owner with full membership, key-rotation, and archival authority.
   OWNER = 4
+}
+
+/// Operational purpose of a room or compartment. Append new values only.
+enum srmOperationKind : byte {
+  /// Purpose not specified (defaults to general social/scenario chat).
+  UNSPECIFIED = 0,
+  /// General social chat or 1:1 DM room.
+  SOCIAL_CHAT = 1,
+  /// Collaborative 4D scenario authoring room.
+  COLLAB_SCENARIO = 2,
+  /// Instructor-led training or LVC exercise room.
+  EXERCISE_TRAINING = 3,
+  /// PvP wargaming lobby or faction compartment room.
+  PVP_WARGAME = 4,
+  /// Live operational common operating picture (COP) and BFT tracking net.
+  LIVE_OPS_NET = 5
 }
 
 /// One room member and their wrapped copy of the current epoch content key.
@@ -134,6 +150,16 @@ table SRM {
   SIGNER_PUBKEY: string (required);
   /// Signature over "$SRM\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   SIGNATURE: [ubyte];
+  /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  OPERATION_KIND: srmOperationKind = UNSPECIFIED;
+  /// Optional parent room identifier grouping faction/team compartments under one operation.
+  PARENT_ROOM_ID: string;
+  /// Optional CID of the governing $OPS session manifest.
+  SESSION_CID: string;
+  /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  EPHEMERAL_TRACKS_PERSIST: bool = false;
+  /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  MAX_KEY_EPOCH_MEMBERS: uint32 = 64;
 }
 
 root_type SRM;

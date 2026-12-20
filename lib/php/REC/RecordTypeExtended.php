@@ -101,6 +101,11 @@ class RecordTypeExtended
     const SSR = 343;
     const TLN = 344;
     const CSA = 345;
+    const ADJ = 346;
+    const DVA = 347;
+    const OPS = 348;
+    const ORD = 349;
+    const WRS = 350;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -194,6 +199,11 @@ class RecordTypeExtended
         RecordTypeExtended::SSR=>"SSR",
         RecordTypeExtended::TLN=>"TLN",
         RecordTypeExtended::CSA=>"CSA",
+        RecordTypeExtended::ADJ=>"ADJ",
+        RecordTypeExtended::DVA=>"DVA",
+        RecordTypeExtended::OPS=>"OPS",
+        RecordTypeExtended::ORD=>"ORD",
+        RecordTypeExtended::WRS=>"WRS",
     );
 
     public static function Name($e)

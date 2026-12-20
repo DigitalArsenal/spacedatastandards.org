@@ -167,22 +167,90 @@ class EWR extends Table
         return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : 0;
     }
 
+    /// Canonical string entity identifier owning this EW suite.
+    public function getHOST_ENTITY_ID()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+    /**
+     * @returnVectorOffset
+     */
+    public function getTYPED_JAMMING($j)
+    {
+        $o = $this->__offset(34);
+        $obj = new EWRActiveJamming();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTYPED_JAMMINGLength()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+    /**
+     * @returnVectorOffset
+     */
+    public function getTYPED_CONTACTS($j)
+    {
+        $o = $this->__offset(36);
+        $obj = new EWRContact();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTYPED_CONTACTSLength()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEWR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EWR
      */
-    public static function createEWR(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $ESM_ACTIVE, $ECM_ACTIVE, $RWR_ACTIVE, $ESM_CONTACTS, $ACTIVE_JAMMING, $COUNTERMEASURES, $THREAT_WARNINGS, $EMCON_LEVEL, $LAST_UPDATE_MS)
+    public static function createEWR(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $ESM_ACTIVE, $ECM_ACTIVE, $RWR_ACTIVE, $ESM_CONTACTS, $ACTIVE_JAMMING, $COUNTERMEASURES, $THREAT_WARNINGS, $EMCON_LEVEL, $LAST_UPDATE_MS, $HOST_ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TYPED_JAMMING, $TYPED_CONTACTS)
     {
-        $builder->startObject(11);
+        $builder->startObject(17);
         self::addSYSTEM_ID($builder, $SYSTEM_ID);
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addESM_ACTIVE($builder, $ESM_ACTIVE);
@@ -194,6 +262,12 @@ class EWR extends Table
         self::addTHREAT_WARNINGS($builder, $THREAT_WARNINGS);
         self::addEMCON_LEVEL($builder, $EMCON_LEVEL);
         self::addLAST_UPDATE_MS($builder, $LAST_UPDATE_MS);
+        self::addHOST_ENTITY_ID($builder, $HOST_ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
+        self::addTYPED_JAMMING($builder, $TYPED_JAMMING);
+        self::addTYPED_CONTACTS($builder, $TYPED_CONTACTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -378,6 +452,114 @@ class EWR extends Table
     public static function addLAST_UPDATE_MS(FlatBufferBuilder $builder, $LAST_UPDATE_MS)
     {
         $builder->addLongX(10, $LAST_UPDATE_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addHOST_ENTITY_ID(FlatBufferBuilder $builder, $HOST_ENTITY_ID)
+    {
+        $builder->addOffsetX(11, $HOST_ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(12, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(13, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(14, $FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTYPED_JAMMING(FlatBufferBuilder $builder, $TYPED_JAMMING)
+    {
+        $builder->addOffsetX(15, $TYPED_JAMMING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTYPED_JAMMINGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTYPED_JAMMINGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTYPED_CONTACTS(FlatBufferBuilder $builder, $TYPED_CONTACTS)
+    {
+        $builder->addOffsetX(16, $TYPED_CONTACTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTYPED_CONTACTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTYPED_CONTACTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

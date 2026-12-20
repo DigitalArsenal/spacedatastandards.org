@@ -173,6 +173,28 @@ public struct SRM : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(54); }
 #endif
   public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(54); }
+  /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  public srmOperationKind OPERATION_KIND { get { int o = __p.__offset(56); return o != 0 ? (srmOperationKind)__p.bb.GetSbyte(o + __p.bb_pos) : srmOperationKind.UNSPECIFIED; } }
+  /// Optional parent room identifier grouping faction/team compartments under one operation.
+  public string PARENT_ROOM_ID { get { int o = __p.__offset(58); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARENT_ROOM_IDBytes() { return __p.__vector_as_span<byte>(58, 1); }
+#else
+  public ArraySegment<byte>? GetPARENT_ROOM_IDBytes() { return __p.__vector_as_arraysegment(58); }
+#endif
+  public byte[] GetPARENT_ROOM_IDArray() { return __p.__vector_as_array<byte>(58); }
+  /// Optional CID of the governing $OPS session manifest.
+  public string SESSION_CID { get { int o = __p.__offset(60); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSESSION_CIDBytes() { return __p.__vector_as_span<byte>(60, 1); }
+#else
+  public ArraySegment<byte>? GetSESSION_CIDBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public byte[] GetSESSION_CIDArray() { return __p.__vector_as_array<byte>(60); }
+  /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  public bool EPHEMERAL_TRACKS_PERSIST { get { int o = __p.__offset(62); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  public uint MAX_KEY_EPOCH_MEMBERS { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)64; } }
 
   public static Offset<SRM> CreateSRM(FlatBufferBuilder builder,
       StringOffset ROOM_IDOffset = default(StringOffset),
@@ -200,11 +222,19 @@ public struct SRM : IFlatbufferObject
       VectorOffset PREV_KEY_CIPHERTEXTOffset = default(VectorOffset),
       VectorOffset MEMBERSOffset = default(VectorOffset),
       StringOffset SIGNER_PUBKEYOffset = default(StringOffset),
-      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(26);
+      VectorOffset SIGNATUREOffset = default(VectorOffset),
+      srmOperationKind OPERATION_KIND = srmOperationKind.UNSPECIFIED,
+      StringOffset PARENT_ROOM_IDOffset = default(StringOffset),
+      StringOffset SESSION_CIDOffset = default(StringOffset),
+      bool EPHEMERAL_TRACKS_PERSIST = false,
+      uint MAX_KEY_EPOCH_MEMBERS = 64) {
+    builder.StartTable(31);
     SRM.AddUPDATED_AT(builder, UPDATED_AT);
     SRM.AddCREATED_AT(builder, CREATED_AT);
     SRM.AddKEY_EPOCH(builder, KEY_EPOCH);
+    SRM.AddMAX_KEY_EPOCH_MEMBERS(builder, MAX_KEY_EPOCH_MEMBERS);
+    SRM.AddSESSION_CID(builder, SESSION_CIDOffset);
+    SRM.AddPARENT_ROOM_ID(builder, PARENT_ROOM_IDOffset);
     SRM.AddSIGNATURE(builder, SIGNATUREOffset);
     SRM.AddSIGNER_PUBKEY(builder, SIGNER_PUBKEYOffset);
     SRM.AddMEMBERS(builder, MEMBERSOffset);
@@ -225,13 +255,15 @@ public struct SRM : IFlatbufferObject
     SRM.AddTITLE(builder, TITLEOffset);
     SRM.AddPREV_MANIFEST_CID(builder, PREV_MANIFEST_CIDOffset);
     SRM.AddROOM_ID(builder, ROOM_IDOffset);
+    SRM.AddEPHEMERAL_TRACKS_PERSIST(builder, EPHEMERAL_TRACKS_PERSIST);
+    SRM.AddOPERATION_KIND(builder, OPERATION_KIND);
     SRM.AddSHARE_HISTORY_ON_JOIN(builder, SHARE_HISTORY_ON_JOIN);
     SRM.AddDELETED(builder, DELETED);
     SRM.AddVISIBILITY(builder, VISIBILITY);
     return SRM.EndSRM(builder);
   }
 
-  public static void StartSRM(FlatBufferBuilder builder) { builder.StartTable(26); }
+  public static void StartSRM(FlatBufferBuilder builder) { builder.StartTable(31); }
   public static void AddROOM_ID(FlatBufferBuilder builder, StringOffset ROOM_IDOffset) { builder.AddOffset(0, ROOM_IDOffset.Value, 0); }
   public static void AddPREV_MANIFEST_CID(FlatBufferBuilder builder, StringOffset PREV_MANIFEST_CIDOffset) { builder.AddOffset(1, PREV_MANIFEST_CIDOffset.Value, 0); }
   public static void AddTITLE(FlatBufferBuilder builder, StringOffset TITLEOffset) { builder.AddOffset(2, TITLEOffset.Value, 0); }
@@ -293,6 +325,11 @@ public struct SRM : IFlatbufferObject
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddOPERATION_KIND(FlatBufferBuilder builder, srmOperationKind OPERATION_KIND) { builder.AddSbyte(26, (sbyte)OPERATION_KIND, 0); }
+  public static void AddPARENT_ROOM_ID(FlatBufferBuilder builder, StringOffset PARENT_ROOM_IDOffset) { builder.AddOffset(27, PARENT_ROOM_IDOffset.Value, 0); }
+  public static void AddSESSION_CID(FlatBufferBuilder builder, StringOffset SESSION_CIDOffset) { builder.AddOffset(28, SESSION_CIDOffset.Value, 0); }
+  public static void AddEPHEMERAL_TRACKS_PERSIST(FlatBufferBuilder builder, bool EPHEMERAL_TRACKS_PERSIST) { builder.AddBool(29, EPHEMERAL_TRACKS_PERSIST, false); }
+  public static void AddMAX_KEY_EPOCH_MEMBERS(FlatBufferBuilder builder, uint MAX_KEY_EPOCH_MEMBERS) { builder.AddUint(30, MAX_KEY_EPOCH_MEMBERS, 64); }
   public static Offset<SRM> EndSRM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ROOM_ID
@@ -341,6 +378,11 @@ public struct SRM : IFlatbufferObject
     _o.SIGNER_PUBKEY = this.SIGNER_PUBKEY;
     _o.SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
+    _o.OPERATION_KIND = this.OPERATION_KIND;
+    _o.PARENT_ROOM_ID = this.PARENT_ROOM_ID;
+    _o.SESSION_CID = this.SESSION_CID;
+    _o.EPHEMERAL_TRACKS_PERSIST = this.EPHEMERAL_TRACKS_PERSIST;
+    _o.MAX_KEY_EPOCH_MEMBERS = this.MAX_KEY_EPOCH_MEMBERS;
   }
   public static Offset<SRM> Pack(FlatBufferBuilder builder, SRMT _o) {
     if (_o == null) return default(Offset<SRM>);
@@ -395,6 +437,8 @@ public struct SRM : IFlatbufferObject
       var __SIGNATURE = _o.SIGNATURE.ToArray();
       _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
     }
+    var _PARENT_ROOM_ID = _o.PARENT_ROOM_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_ROOM_ID);
+    var _SESSION_CID = _o.SESSION_CID == null ? default(StringOffset) : builder.CreateString(_o.SESSION_CID);
     return CreateSRM(
       builder,
       _ROOM_ID,
@@ -422,7 +466,12 @@ public struct SRM : IFlatbufferObject
       _PREV_KEY_CIPHERTEXT,
       _MEMBERS,
       _SIGNER_PUBKEY,
-      _SIGNATURE);
+      _SIGNATURE,
+      _o.OPERATION_KIND,
+      _PARENT_ROOM_ID,
+      _SESSION_CID,
+      _o.EPHEMERAL_TRACKS_PERSIST,
+      _o.MAX_KEY_EPOCH_MEMBERS);
   }
 }
 
@@ -454,6 +503,11 @@ public class SRMT
   public List<SRMMemberT> MEMBERS { get; set; }
   public string SIGNER_PUBKEY { get; set; }
   public List<byte> SIGNATURE { get; set; }
+  public srmOperationKind OPERATION_KIND { get; set; }
+  public string PARENT_ROOM_ID { get; set; }
+  public string SESSION_CID { get; set; }
+  public bool EPHEMERAL_TRACKS_PERSIST { get; set; }
+  public uint MAX_KEY_EPOCH_MEMBERS { get; set; }
 
   public SRMT() {
     this.ROOM_ID = null;
@@ -482,6 +536,11 @@ public class SRMT
     this.MEMBERS = null;
     this.SIGNER_PUBKEY = null;
     this.SIGNATURE = null;
+    this.OPERATION_KIND = srmOperationKind.UNSPECIFIED;
+    this.PARENT_ROOM_ID = null;
+    this.SESSION_CID = null;
+    this.EPHEMERAL_TRACKS_PERSIST = false;
+    this.MAX_KEY_EPOCH_MEMBERS = 64;
   }
   public static SRMT DeserializeFromBinary(byte[] fbBuffer) {
     return SRM.GetRootAsSRM(new ByteBuffer(fbBuffer)).UnPack();
@@ -525,6 +584,11 @@ static public class SRMVerify
       && verifier.VerifyVectorOfTables(tablePos, 50 /*MEMBERS*/, SRMMemberVerify.Verify, false)
       && verifier.VerifyString(tablePos, 52 /*SIGNER_PUBKEY*/, true)
       && verifier.VerifyVectorOfData(tablePos, 54 /*SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyField(tablePos, 56 /*OPERATION_KIND*/, 1 /*srmOperationKind*/, 1, false)
+      && verifier.VerifyString(tablePos, 58 /*PARENT_ROOM_ID*/, false)
+      && verifier.VerifyString(tablePos, 60 /*SESSION_CID*/, false)
+      && verifier.VerifyField(tablePos, 62 /*EPHEMERAL_TRACKS_PERSIST*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 64 /*MAX_KEY_EPOCH_MEMBERS*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

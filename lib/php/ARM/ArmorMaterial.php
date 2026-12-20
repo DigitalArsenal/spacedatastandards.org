@@ -18,6 +18,10 @@ class ArmorMaterial
     const TITANIUM = 12;
     const KEVLAR = 13;
     const GLASS = 14;
+    const WHIPPLE_SHIELD = 15;
+    const MLI_THERMAL_BLANKET = 16;
+    const CFRP_SPACECRAFT = 17;
+    const RADIATION_SHIELDING = 18;
 
     private static $names = array(
         ArmorMaterial::RHA=>"RHA",
@@ -35,6 +39,10 @@ class ArmorMaterial
         ArmorMaterial::TITANIUM=>"TITANIUM",
         ArmorMaterial::KEVLAR=>"KEVLAR",
         ArmorMaterial::GLASS=>"GLASS",
+        ArmorMaterial::WHIPPLE_SHIELD=>"WHIPPLE_SHIELD",
+        ArmorMaterial::MLI_THERMAL_BLANKET=>"MLI_THERMAL_BLANKET",
+        ArmorMaterial::CFRP_SPACECRAFT=>"CFRP_SPACECRAFT",
+        ArmorMaterial::RADIATION_SHIELDING=>"RADIATION_SHIELDING",
     );
 
     public static function Name($e)

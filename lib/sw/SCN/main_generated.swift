@@ -1973,6 +1973,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REVISION_SEQ: VOffset = 58
     static let CREATED_AT: VOffset = 60
     static let EXECUTION_RECEIPT_CIDS: VOffset = 62
+    static let SIGNATURE_ALGORITHM: VOffset = 64
   }
 
   ///  Stable id for the scenario.
@@ -2059,7 +2060,11 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  The receipt's SCENARIO_ID must match this scenario. Different runs
   ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
   public var EXECUTION_RECEIPT_CIDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.EXECUTION_RECEIPT_CIDS, byteSize: 4) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  ///  Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -2092,6 +2097,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(REVISION_SEQ: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
   public static func addVectorOf(EXECUTION_RECEIPT_CIDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXECUTION_RECEIPT_CIDS, at: VT.EXECUTION_RECEIPT_CIDS) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -2124,7 +2130,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REVISION_NOTEOffset REVISION_NOTE: Offset = Offset(),
     REVISION_SEQ: UInt32 = 0,
     CREATED_AT: UInt64 = 0,
-    EXECUTION_RECEIPT_CIDSVectorOffset EXECUTION_RECEIPT_CIDS: Offset = Offset()
+    EXECUTION_RECEIPT_CIDSVectorOffset EXECUTION_RECEIPT_CIDS: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset()
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -2157,6 +2164,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.add(REVISION_SEQ: REVISION_SEQ, &fbb)
     SCN.add(CREATED_AT: CREATED_AT, &fbb)
     SCN.addVectorOf(EXECUTION_RECEIPT_CIDS: EXECUTION_RECEIPT_CIDS, &fbb)
+    SCN.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -2192,6 +2200,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt32.self)
     try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
     try _v.visit(field: VT.EXECUTION_RECEIPT_CIDS, fieldName: "EXECUTION_RECEIPT_CIDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

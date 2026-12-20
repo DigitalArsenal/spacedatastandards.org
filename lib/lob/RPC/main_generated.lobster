@@ -160,12 +160,12 @@ class RPC : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 18) + i * 1)
     def CIPHERTEXT_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 18)
-    /// Ed25519 public key (32 bytes) that verifies both signatures.
+    /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
     def SIGNER_PUBLIC_KEY(i:int) -> int:
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 1)
     def SIGNER_PUBLIC_KEY_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 20)
-    /// Signature algorithm name. Version 1 defines "Ed25519".
+    /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
     def SIGNATURE_TYPE() -> string:
         return flatbuffers.field_string(buf_, pos_, 22)
     /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte

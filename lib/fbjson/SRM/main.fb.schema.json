@@ -146,6 +146,45 @@
         }
       }
     },
+    "srmOperationKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SOCIAL_CHAT",
+        "COLLAB_SCENARIO",
+        "EXERCISE_TRAINING",
+        "PVP_WARGAME",
+        "LIVE_OPS_NET"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Purpose not specified (defaults to general social/scenario chat)."
+        },
+        "SOCIAL_CHAT": {
+          "value": 1,
+          "description": "General social chat or 1:1 DM room."
+        },
+        "COLLAB_SCENARIO": {
+          "value": 2,
+          "description": "Collaborative 4D scenario authoring room."
+        },
+        "EXERCISE_TRAINING": {
+          "value": 3,
+          "description": "Instructor-led training or LVC exercise room."
+        },
+        "PVP_WARGAME": {
+          "value": 4,
+          "description": "PvP wargaming lobby or faction compartment room."
+        },
+        "LIVE_OPS_NET": {
+          "value": 5,
+          "description": "Live operational common operating picture (COP) and BFT tracking net."
+        }
+      }
+    },
     "ENC": {
       "type": "object",
       "description": "Encryption Header containing all parameters needed for decryption",
@@ -644,6 +683,63 @@
           },
           "description": "Signature over \"$SRM\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "OPERATION_KIND": {
+          "$ref": "#/definitions/srmOperationKind",
+          "description": "Operational room purpose (social, collab, exercise, PvP compartment, live ops).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Purpose not specified (defaults to general social/scenario chat)."
+            },
+            "SOCIAL_CHAT": {
+              "value": 1,
+              "description": "General social chat or 1:1 DM room."
+            },
+            "COLLAB_SCENARIO": {
+              "value": 2,
+              "description": "Collaborative 4D scenario authoring room."
+            },
+            "EXERCISE_TRAINING": {
+              "value": 3,
+              "description": "Instructor-led training or LVC exercise room."
+            },
+            "PVP_WARGAME": {
+              "value": 4,
+              "description": "PvP wargaming lobby or faction compartment room."
+            },
+            "LIVE_OPS_NET": {
+              "value": 5,
+              "description": "Live operational common operating picture (COP) and BFT tracking net."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PARENT_ROOM_ID": {
+          "type": "string",
+          "description": "Optional parent room identifier grouping faction/team compartments under one operation.",
+          "x-flatbuffer-type": "string"
+        },
+        "SESSION_CID": {
+          "type": "string",
+          "description": "Optional CID of the governing $OPS session manifest.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPHEMERAL_TRACKS_PERSIST": {
+          "type": "boolean",
+          "description": "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MAX_KEY_EPOCH_MEMBERS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "64"
         }
       },
       "required": [

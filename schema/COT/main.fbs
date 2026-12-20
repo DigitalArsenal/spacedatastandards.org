@@ -1,5 +1,5 @@
-// Hash: 3d2746966e103475e86309b4db76aefb0c34964d0f1c2c20788bea0c148296cc
-// Version: 0.0.2
+// Hash: fa1e92729ee2ce94da710b442bb14148e04dbcdabd8bdd31b86661fc9c87ae37
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // CoT (Cursor on Target)
 //
@@ -8,6 +8,19 @@
 // military and emergency response applications for sharing position
 // reports, sensor data, and other tactical information.
 // Reference: MIL-STD Cursor on Target Message Router, ATAK/TAK ecosystem
+include "../ENC/main.fbs";
+
+/// Real-world GNSS OPSEC disclosure posture for live $COT beacons. Append new values only.
+enum cotDisclosureMode : byte {
+  /// Disclosure mode not specified.
+  UNSPECIFIED = 0,
+  /// Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms).
+  EXACT = 1,
+  /// Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION.
+  H3_COARSENED = 2,
+  /// Real-world movement delta mapped onto a synthetic training/exercise theater.
+  SYNTHETIC_OFFSET = 3
+}
 
 enum COTHowType : byte {
   /// Human entered or generated
@@ -115,10 +128,36 @@ table COT {
   QOS:string;
   /// Operational status
   OPEX:string;
-  /// Point location
+  /// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
   POINT:COTPoint;
-  /// Detailed event information
+  /// Detailed event information (empty in E2EE rooms)
   DETAIL:COTDetail;
+  /// Optional room or operational net identifier ($SRM.ROOM_ID).
+  ROOM_ID:string;
+  /// Author signing public key hex (matches $EPM / $DVA).
+  AUTHOR_PUBKEY:string;
+  /// Optional CID of the author's $EPM profile snapshot.
+  AUTHOR_EPM_CID:string;
+  /// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  DEVICE_ATTESTATION_CID:string;
+  /// Room content-key epoch used for encryption (0 for plaintext).
+  KEY_EPOCH:uint64 = 0;
+  /// OPSEC location disclosure posture enforced by the emitting client.
+  DISCLOSURE_MODE:cotDisclosureMode = UNSPECIFIED;
+  /// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  H3_RESOLUTION:ubyte = 0;
+  /// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  LOCATION_IS_SIMULATED:bool = false;
+  /// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  EPHEMERAL_TTL_MS:uint32 = 30000;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  ENCRYPTION_HEADER:ENC;
+  /// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT:[ubyte];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM:string;
+  /// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE:[ubyte];
 }
 
 root_type COT;

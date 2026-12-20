@@ -103,6 +103,62 @@ class ARM : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Canonical protected entity identifier.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Reference frame code (e.g. "BODY", "RIC", "ECEF").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(34)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(36)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsARM(_bb: ByteBuffer): ARM = getRootAsARM(_bb, ARM())
@@ -111,13 +167,17 @@ class ARM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ARMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ARM")
-        fun createARM(builder: FlatBufferBuilder, thickness: Double, angle: Double, material: UByte, hardness: UByte, quality: UByte, eraType: UByte, eraEffectiveness: Float, eraVsKe: Float, rhaEquivalent: Float, normalX: Double, normalY: Double, normalZ: Double, reservedOffset: Int) : Int {
-            builder.startTable(13)
+        fun createARM(builder: FlatBufferBuilder, thickness: Double, angle: Double, material: UByte, hardness: UByte, quality: UByte, eraType: UByte, eraEffectiveness: Float, eraVsKe: Float, rhaEquivalent: Float, normalX: Double, normalY: Double, normalZ: Double, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int) : Int {
+            builder.startTable(17)
             addNORMALZ(builder, normalZ)
             addNORMALY(builder, normalY)
             addNORMALX(builder, normalX)
             addANGLE(builder, angle)
             addTHICKNESS(builder, thickness)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addENTITYID(builder, entityIdOffset)
             addRESERVED(builder, reservedOffset)
             addRHAEQUIVALENT(builder, rhaEquivalent)
             addERAVSKE(builder, eraVsKe)
@@ -128,7 +188,7 @@ class ARM : Table() {
             addMATERIAL(builder, material)
             return endARM(builder)
         }
-        fun startARM(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startARM(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addTHICKNESS(builder: FlatBufferBuilder, thickness: Double) = builder.addDouble(0, thickness, 0.0)
         fun addANGLE(builder: FlatBufferBuilder, angle: Double) = builder.addDouble(1, angle, 0.0)
         fun addMATERIAL(builder: FlatBufferBuilder, material: UByte) = builder.addByte(2, material.toByte(), 0)
@@ -151,6 +211,10 @@ class ARM : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(13, entityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(14, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(15, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(16, factionId, 0)
         fun endARM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

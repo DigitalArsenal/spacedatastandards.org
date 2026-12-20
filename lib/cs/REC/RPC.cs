@@ -64,7 +64,7 @@ public struct RPC : IFlatbufferObject
   public ArraySegment<byte>? GetCIPHERTEXTBytes() { return __p.__vector_as_arraysegment(18); }
 #endif
   public byte[] GetCIPHERTEXTArray() { return __p.__vector_as_array<byte>(18); }
-  /// Ed25519 public key (32 bytes) that verifies both signatures.
+  /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   public byte SIGNER_PUBLIC_KEY(int j) { int o = __p.__offset(20); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
   public int SIGNER_PUBLIC_KEYLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T
@@ -73,7 +73,7 @@ public struct RPC : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNER_PUBLIC_KEYBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetSIGNER_PUBLIC_KEYArray() { return __p.__vector_as_array<byte>(20); }
-  /// Signature algorithm name. Version 1 defines "Ed25519".
+  /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   public string SIGNATURE_TYPE { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetSIGNATURE_TYPEBytes() { return __p.__vector_as_span<byte>(22, 1); }

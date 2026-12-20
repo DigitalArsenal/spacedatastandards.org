@@ -133,7 +133,7 @@ class RPC : Table() {
     val ciphertextAsByteBuffer : ByteBuffer get() = __vector_as_bytebuffer(18, 1)
     fun ciphertextInByteBuffer(_bb: ByteBuffer) : ByteBuffer = __vector_in_bytebuffer(_bb, 18, 1)
     /**
-     * Ed25519 public key (32 bytes) that verifies both signatures.
+     * Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
      */
     fun signerPublicKey(j: Int) : UByte {
         val o = __offset(20)
@@ -150,7 +150,7 @@ class RPC : Table() {
     val signerPublicKeyAsByteBuffer : ByteBuffer get() = __vector_as_bytebuffer(20, 1)
     fun signerPublicKeyInByteBuffer(_bb: ByteBuffer) : ByteBuffer = __vector_in_bytebuffer(_bb, 20, 1)
     /**
-     * Signature algorithm name. Version 1 defines "Ed25519".
+     * Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
      */
     val signatureType : String?
         get() {

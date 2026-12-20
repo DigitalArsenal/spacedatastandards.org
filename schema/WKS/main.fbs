@@ -1,5 +1,5 @@
-// Hash: a27474e24baf6d1db31074addafefc438a68380e9dd99e1ec486f1ad3248d121
-// Version: 1.161.0
+// Hash: 62b70f012b81e2c8102c12f874069dc56a1016b3c0a5772c765f494ecceb764e
+// Version: 1.161.1
 // -----------------------------------END_HEADER
 // Workspace (WKS)
 // Description
@@ -46,8 +46,10 @@ table WKS {
   CREATED_AT: uint64;
   /// Unix ms the workspace was last updated
   UPDATED_AT: uint64;
-  /// Ed25519 signature by the owner `$EPM`
+  /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
   SIGNATURE: [ubyte];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM: string;
 }
 
 root_type WKS;

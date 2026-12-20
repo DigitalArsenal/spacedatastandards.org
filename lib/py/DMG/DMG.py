@@ -161,8 +161,74 @@ class DMG(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
         return o == 0
 
+    # Canonical damaged entity identifier.
+    # DMG
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # DMG
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    # DMG
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # DMG
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional originating $ADJ adjudication CID that produced this state.
+    # DMG
+    def ADJUDICATION_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+    # DMG
+    def SUBSYSTEMS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from DMGSubsystemState import DMGSubsystemState
+            obj = DMGSubsystemState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # DMG
+    def SUBSYSTEMSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # DMG
+    def SUBSYSTEMSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        return o == 0
+
 def DMGStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(22)
 
 def Start(builder):
     DMGStart(builder)
@@ -279,12 +345,61 @@ def DMGCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return DMGCreateRESERVEDVector(builder, data)
 
+def DMGAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    DMGAddENTITY_ID(builder, ENTITY_ID)
+
+def DMGAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    DMGAddEPOCH(builder, EPOCH)
+
+def DMGAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    DMGAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def DMGAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    DMGAddFACTION_ID(builder, FACTION_ID)
+
+def DMGAddADJUDICATION_CID(builder, ADJUDICATION_CID):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(ADJUDICATION_CID), 0)
+
+def AddADJUDICATION_CID(builder, ADJUDICATION_CID):
+    DMGAddADJUDICATION_CID(builder, ADJUDICATION_CID)
+
+def DMGAddSUBSYSTEMS(builder, SUBSYSTEMS):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(SUBSYSTEMS), 0)
+
+def AddSUBSYSTEMS(builder, SUBSYSTEMS):
+    DMGAddSUBSYSTEMS(builder, SUBSYSTEMS)
+
+def DMGStartSUBSYSTEMSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSUBSYSTEMSVector(builder, numElems):
+    return DMGStartSUBSYSTEMSVector(builder, numElems)
+
+def DMGCreateSUBSYSTEMSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSUBSYSTEMSVector(builder, data):
+    return DMGCreateSUBSYSTEMSVector(builder, data)
+
 def DMGEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return DMGEnd(builder)
 
+import DMGSubsystemState
 try:
     from typing import List
 except:
@@ -311,6 +426,12 @@ class DMGT(object):
         CREW_ALIVE = 0,
         CREW_WOUNDED = 0,
         RESERVED = None,
+        ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
+        ADJUDICATION_CID = None,
+        SUBSYSTEMS = None,
     ):
         self.OVERALL_HEALTH = OVERALL_HEALTH  # type: float
         self.MOBILITY = MOBILITY  # type: float
@@ -328,6 +449,12 @@ class DMGT(object):
         self.CREW_ALIVE = CREW_ALIVE  # type: int
         self.CREW_WOUNDED = CREW_WOUNDED  # type: int
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
+        self.ADJUDICATION_CID = ADJUDICATION_CID  # type: Optional[str]
+        self.SUBSYSTEMS = SUBSYSTEMS  # type: Optional[List[DMGSubsystemState.DMGSubsystemStateT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -372,6 +499,19 @@ class DMGT(object):
                     self.RESERVED.append(DMG.RESERVED(i))
             else:
                 self.RESERVED = DMG.RESERVEDAsNumpy()
+        self.ENTITY_ID = DMG.ENTITY_ID()
+        self.EPOCH = DMG.EPOCH()
+        self.REFERENCE_FRAME = DMG.REFERENCE_FRAME()
+        self.FACTION_ID = DMG.FACTION_ID()
+        self.ADJUDICATION_CID = DMG.ADJUDICATION_CID()
+        if not DMG.SUBSYSTEMSIsNone():
+            self.SUBSYSTEMS = []
+            for i in range(DMG.SUBSYSTEMSLength()):
+                if DMG.SUBSYSTEMS(i) is None:
+                    self.SUBSYSTEMS.append(None)
+                else:
+                    dMGSubsystemState_ = DMGSubsystemState.DMGSubsystemStateT.InitFromObj(DMG.SUBSYSTEMS(i))
+                    self.SUBSYSTEMS.append(dMGSubsystemState_)
 
     # DMGT
     def Pack(self, builder):
@@ -383,6 +523,24 @@ class DMGT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
+        if self.ADJUDICATION_CID is not None:
+            ADJUDICATION_CID = builder.CreateString(self.ADJUDICATION_CID)
+        if self.SUBSYSTEMS is not None:
+            SUBSYSTEMSlist = []
+            for i in range(len(self.SUBSYSTEMS)):
+                SUBSYSTEMSlist.append(self.SUBSYSTEMS[i].Pack(builder))
+            DMGStartSUBSYSTEMSVector(builder, len(self.SUBSYSTEMS))
+            for i in reversed(range(len(self.SUBSYSTEMS))):
+                builder.PrependUOffsetTRelative(SUBSYSTEMSlist[i])
+            SUBSYSTEMS = builder.EndVector()
         DMGStart(builder)
         DMGAddOVERALL_HEALTH(builder, self.OVERALL_HEALTH)
         DMGAddMOBILITY(builder, self.MOBILITY)
@@ -401,5 +559,17 @@ class DMGT(object):
         DMGAddCREW_WOUNDED(builder, self.CREW_WOUNDED)
         if self.RESERVED is not None:
             DMGAddRESERVED(builder, RESERVED)
+        if self.ENTITY_ID is not None:
+            DMGAddENTITY_ID(builder, ENTITY_ID)
+        if self.EPOCH is not None:
+            DMGAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            DMGAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            DMGAddFACTION_ID(builder, FACTION_ID)
+        if self.ADJUDICATION_CID is not None:
+            DMGAddADJUDICATION_CID(builder, ADJUDICATION_CID)
+        if self.SUBSYSTEMS is not None:
+            DMGAddSUBSYSTEMS(builder, SUBSYSTEMS)
         DMG = DMGEnd(builder)
         return DMG

@@ -105,6 +105,84 @@ class FCS : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Canonical entity identifier hosting this fire-control system.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Target entity identifier for the active fire-control solution.
+     */
+    val targetEntityId : String?
+        get() {
+            val o = __offset(34)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetEntityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun targetEntityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * Computed time to intercept or closest approach in seconds (-1 if unset).
+     */
+    val timeToInterceptS : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else -1.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsFCS(_bb: ByteBuffer): FCS = getRootAsFCS(_bb, FCS())
@@ -113,10 +191,16 @@ class FCS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun FCSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$FCS")
-        fun createFCS(builder: FlatBufferBuilder, mode: UByte, leadMethod: UByte, rangefinderType: UByte, ammoSelected: UByte, targetOffset: Int, solutionOffset: Int, lastRange: Double, rangeRate: Double, roundsRemaining: UShort, temperature: Float, reservedOffset: Int) : Int {
-            builder.startTable(11)
+        fun createFCS(builder: FlatBufferBuilder, mode: UByte, leadMethod: UByte, rangefinderType: UByte, ammoSelected: UByte, targetOffset: Int, solutionOffset: Int, lastRange: Double, rangeRate: Double, roundsRemaining: UShort, temperature: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, timeToInterceptS: Double) : Int {
+            builder.startTable(17)
+            addTIMETOINTERCEPTS(builder, timeToInterceptS)
             addRANGERATE(builder, rangeRate)
             addLASTRANGE(builder, lastRange)
+            addTARGETENTITYID(builder, targetEntityIdOffset)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addENTITYID(builder, entityIdOffset)
             addRESERVED(builder, reservedOffset)
             addTEMPERATURE(builder, temperature)
             addSOLUTION(builder, solutionOffset)
@@ -128,7 +212,7 @@ class FCS : Table() {
             addMODE(builder, mode)
             return endFCS(builder)
         }
-        fun startFCS(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startFCS(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addMODE(builder: FlatBufferBuilder, mode: UByte) = builder.addByte(0, mode.toByte(), 0)
         fun addLEADMETHOD(builder: FlatBufferBuilder, leadMethod: UByte) = builder.addByte(1, leadMethod.toByte(), 0)
         fun addRANGEFINDERTYPE(builder: FlatBufferBuilder, rangefinderType: UByte) = builder.addByte(2, rangefinderType.toByte(), 0)
@@ -149,6 +233,12 @@ class FCS : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(11, entityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(12, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(13, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(14, factionId, 0)
+        fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(15, targetEntityId, 0)
+        fun addTIMETOINTERCEPTS(builder: FlatBufferBuilder, timeToInterceptS: Double) = builder.addDouble(16, timeToInterceptS, -1.0)
         fun endFCS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

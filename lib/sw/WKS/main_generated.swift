@@ -94,6 +94,7 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CREATED_AT: VOffset = 20
     static let UPDATED_AT: VOffset = 22
     static let SIGNATURE: VOffset = 24
+    static let SIGNATURE_ALGORITHM: VOffset = 26
   }
 
   ///  Stable workspace identifier
@@ -121,10 +122,13 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CREATED_AT: UInt64 { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
   ///  Unix ms the workspace was last updated
   public var UPDATED_AT: UInt64 { let o = _accessor.offset(VT.UPDATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  ///  Ed25519 signature by the owner `$EPM`
+  ///  Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
-  public static func startWKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  public static func startWKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(WORKSPACE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORKSPACE_ID, at: VT.WORKSPACE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
@@ -136,6 +140,7 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
   public static func add(UPDATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPDATED_AT, def: 0, at: VT.UPDATED_AT) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
   public static func endWKS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createWKS(
     _ fbb: inout FlatBufferBuilder,
@@ -149,7 +154,8 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SHARE_GRANTSVectorOffset SHARE_GRANTS: Offset = Offset(),
     CREATED_AT: UInt64 = 0,
     UPDATED_AT: UInt64 = 0,
-    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset()
   ) -> Offset {
     let __start = WKS.startWKS(&fbb)
     WKS.add(WORKSPACE_ID: WORKSPACE_ID, &fbb)
@@ -163,6 +169,7 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WKS.add(CREATED_AT: CREATED_AT, &fbb)
     WKS.add(UPDATED_AT: UPDATED_AT, &fbb)
     WKS.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
+    WKS.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
     return WKS.endWKS(&fbb, start: __start)
   }
 
@@ -179,6 +186,7 @@ public struct WKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
     try _v.visit(field: VT.UPDATED_AT, fieldName: "UPDATED_AT", required: false, type: UInt64.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -676,8 +676,24 @@ func (rcv *SCN) ExecutionReceiptCidsLength() int {
 /// Hash each root FlatBuffer with its identifier and no length prefix.
 /// The receipt's SCENARIO_ID must match this scenario. Different runs
 /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+/// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+func (rcv *SCN) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+/// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
 func SCNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(31)
 }
 func SCNAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -882,6 +898,12 @@ func SCNStartEXECUTION_RECEIPT_CIDSVector(builder *flatbuffers.Builder, numElems
 }
 func SCNStartExecutionReceiptCidsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SCNStartEXECUTION_RECEIPT_CIDSVector(builder, numElems)
+}
+func SCNAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func SCNAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	SCNAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
 }
 func SCNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "dvaPlatform": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "APPLE_SECURE_ENCLAVE",
+        "ANDROID_STRONGBOX",
+        "ANDROID_TEE",
+        "TPM2",
+        "HARDWARE_TOKEN",
+        "SOFTWARE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Platform not specified."
+        },
+        "APPLE_SECURE_ENCLAVE": {
+          "value": 1,
+          "description": "Apple iOS / watchOS / macOS Secure Enclave."
+        },
+        "ANDROID_STRONGBOX": {
+          "value": 2,
+          "description": "Android StrongBox Hardware Security Module."
+        },
+        "ANDROID_TEE": {
+          "value": 3,
+          "description": "Android TEE (Trusted Execution Environment, non-StrongBox)."
+        },
+        "TPM2": {
+          "value": 4,
+          "description": "Desktop or server TPM 2.0 module."
+        },
+        "HARDWARE_TOKEN": {
+          "value": 5,
+          "description": "Dedicated external hardware wallet / FIDO2 security key."
+        },
+        "SOFTWARE": {
+          "value": 6,
+          "description": "Software-only keystore (capped at trust tier <= 4)."
+        }
+      }
+    },
+    "dvaAttestationFormat": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "APPLE_APP_ATTEST_CBOR",
+        "ANDROID_KEY_ATTEST_X509",
+        "TPM2_QUOTE",
+        "WEBAUTHN_ATTESTATION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "No platform attestation attached."
+        },
+        "APPLE_APP_ATTEST_CBOR": {
+          "value": 1,
+          "description": "Apple DeviceCheck App Attest CBOR attestation object."
+        },
+        "ANDROID_KEY_ATTEST_X509": {
+          "value": 2,
+          "description": "Android Key Attestation DER X.509 certificate chain."
+        },
+        "TPM2_QUOTE": {
+          "value": 3,
+          "description": "TCG TPM 2.0 quote and endorsement certificate chain."
+        },
+        "WEBAUTHN_ATTESTATION": {
+          "value": 4,
+          "description": "WebAuthn / FIDO2 packed or TPM attestation statement."
+        }
+      }
+    },
+    "dvaScope": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CHAT_AND_PRESENCE",
+        "SCENARIO_EDIT",
+        "WARGAME_ORDERS",
+        "LIVE_COT_POSITION",
+        "ROOM_ADMIN",
+        "CONSOLE_LOGIN_APPROVE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Scope unspecified."
+        },
+        "CHAT_AND_PRESENCE": {
+          "value": 1,
+          "description": "Sign and decrypt $CHT social/scenario chat and $PRS presence frames."
+        },
+        "SCENARIO_EDIT": {
+          "value": 2,
+          "description": "Sign $SCN scenario revisions and $ORD live collaborative edits."
+        },
+        "WARGAME_ORDERS": {
+          "value": 3,
+          "description": "Issue tactical/wargame $ORD orders and commitments."
+        },
+        "LIVE_COT_POSITION": {
+          "value": 4,
+          "description": "Emit signed real-world $COT / $TRK GNSS position beacons."
+        },
+        "ROOM_ADMIN": {
+          "value": 5,
+          "description": "Authorize room membership changes and $SRM key rotations."
+        },
+        "CONSOLE_LOGIN_APPROVE": {
+          "value": 6,
+          "description": "Approve desktop/kiosk console sign-in challenges ($ACT)."
+        }
+      }
+    },
+    "DVA": {
+      "type": "object",
+      "description": "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+      "properties": {
+        "DELEGATION_ID": {
+          "type": "string",
+          "description": "Globally unique delegation certificate identifier (UUIDv4).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ROOT_PUBKEY": {
+          "type": "string",
+          "description": "Root SDN identity signing public key hex (from user's $EPM).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ROOT_EPM_CID": {
+          "type": "string",
+          "description": "CID of the root user's $EPM profile at delegation time.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEVICE_ID": {
+          "type": "string",
+          "description": "Stable device identifier (opaque UUIDv4 generated on device).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DEVICE_LABEL": {
+          "type": "string",
+          "description": "Human-readable device label (e.g. \"iPhone 17 Pro - Field\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PLATFORM": {
+          "$ref": "#/definitions/dvaPlatform",
+          "description": "Hardware security platform.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Platform not specified."
+            },
+            "APPLE_SECURE_ENCLAVE": {
+              "value": 1,
+              "description": "Apple iOS / watchOS / macOS Secure Enclave."
+            },
+            "ANDROID_STRONGBOX": {
+              "value": 2,
+              "description": "Android StrongBox Hardware Security Module."
+            },
+            "ANDROID_TEE": {
+              "value": 3,
+              "description": "Android TEE (Trusted Execution Environment, non-StrongBox)."
+            },
+            "TPM2": {
+              "value": 4,
+              "description": "Desktop or server TPM 2.0 module."
+            },
+            "HARDWARE_TOKEN": {
+              "value": 5,
+              "description": "Dedicated external hardware wallet / FIDO2 security key."
+            },
+            "SOFTWARE": {
+              "value": 6,
+              "description": "Software-only keystore (capped at trust tier <= 4)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ATTESTATION_FORMAT": {
+          "$ref": "#/definitions/dvaAttestationFormat",
+          "description": "Format of ATTESTATION_BLOB.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "No platform attestation attached."
+            },
+            "APPLE_APP_ATTEST_CBOR": {
+              "value": 1,
+              "description": "Apple DeviceCheck App Attest CBOR attestation object."
+            },
+            "ANDROID_KEY_ATTEST_X509": {
+              "value": 2,
+              "description": "Android Key Attestation DER X.509 certificate chain."
+            },
+            "TPM2_QUOTE": {
+              "value": 3,
+              "description": "TCG TPM 2.0 quote and endorsement certificate chain."
+            },
+            "WEBAUTHN_ATTESTATION": {
+              "value": 4,
+              "description": "WebAuthn / FIDO2 packed or TPM attestation statement."
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "SIGNING_ALGORITHM": {
+          "type": "string",
+          "description": "Delegated signing algorithm (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ENCRYPTION_ALGORITHM": {
+          "type": "string",
+          "description": "Delegated encryption algorithm (\"x25519-ml-kem-768\", \"x25519\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ROOT_SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Root signature algorithm (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_TRUST_TIER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "4"
+        },
+        "NOT_BEFORE_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Certificate validity start in milliseconds since Unix epoch (UTC).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "NOT_AFTER_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Certificate validity expiry in milliseconds since Unix epoch (UTC).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "1"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "REVOCATION_REASON": {
+          "type": "string",
+          "description": "Optional short reason for revocation (e.g. \"DEVICE_LOST\", \"ROTATED\").",
+          "x-flatbuffer-type": "string"
+        },
+        "DELEGATED_SIGNING_PUBKEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519).",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "DELEGATED_ENCRYPTION_PUBKEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519).",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "HARDWARE_P256_PUBKEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ATTESTATION_BLOB": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ATTESTATION_NONCE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ALLOWED_SCOPES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dvaScope"
+          },
+          "description": "Capabilities permitted for this delegated device.",
+          "x-flatbuffer-type": "[dvaScope]"
+        },
+        "ROOT_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Signature by the root SDN identity key over \"$DVA\\0\" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "DEVICE_COUNTERSIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "DELEGATION_ID",
+        "ROOT_PUBKEY",
+        "DEVICE_ID",
+        "SIGNING_ALGORITHM",
+        "ENCRYPTION_ALGORITHM",
+        "DELEGATED_SIGNING_PUBKEY",
+        "DELEGATED_ENCRYPTION_PUBKEY"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/DVA",
+  "x-flatbuffer-root-type": "DVA",
+  "x-flatbuffer-file-identifier": "$DVA"
+}

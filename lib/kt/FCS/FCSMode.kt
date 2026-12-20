@@ -11,5 +11,8 @@ class FCSMode private constructor() {
         const val CCIP: Byte = 5
         const val CCRP: Byte = 6
         const val MANUAL: Byte = 7
+        const val ORBITAL_INTERCEPT: Byte = 8
+        const val DEW_BEAM_TRACK: Byte = 9
+        const val EW_EMITTER_SLAVE: Byte = 10
     }
 }

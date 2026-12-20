@@ -11,7 +11,10 @@
         "SOLUTION",
         "CCIP",
         "CCRP",
-        "MANUAL"
+        "MANUAL",
+        "ORBITAL_INTERCEPT",
+        "DEW_BEAM_TRACK",
+        "EW_EMITTER_SLAVE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -39,6 +42,15 @@
         },
         "MANUAL": {
           "value": 7
+        },
+        "ORBITAL_INTERCEPT": {
+          "value": 8
+        },
+        "DEW_BEAM_TRACK": {
+          "value": 9
+        },
+        "EW_EMITTER_SLAVE": {
+          "value": 10
         }
       }
     },
@@ -162,6 +174,37 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[uint8]"
+        },
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical entity identifier hosting this fire-control system.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Epoch as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"RIC\", \"BODY\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity identifier for the active fire-control solution.",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_TO_INTERCEPT_S": {
+          "type": "number",
+          "description": "Computed time to intercept or closest approach in seconds (-1 if unset).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false

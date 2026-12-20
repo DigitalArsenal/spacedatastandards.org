@@ -1,5 +1,5 @@
-// Hash: 7167fcc5f984a8ce91b1145b2e55ae36fac9015997990a95e09d8d25feae8c0b
-// Version: 0.0.2
+// Hash: beaee7c0ab5c8f5265727754754b1179abb4649cec53127badf08d2b5155c20a
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum FCSMode : byte {
   OFF = 0,            // FCS disabled
@@ -10,6 +10,9 @@ enum FCSMode : byte {
   CCIP = 5,           // Continuously Computed Impact Point
   CCRP = 6,           // Continuously Computed Release Point
   MANUAL = 7,         // Manual override
+  ORBITAL_INTERCEPT = 8, // Orbital Lambert / RPO intercept guidance solution
+  DEW_BEAM_TRACK = 9,    // Directed-energy optical/HPM beam track solution
+  EW_EMITTER_SLAVE = 10, // RF/EW jammer antenna pointing solution
 }
 
 enum LeadMethod : byte {
@@ -41,6 +44,18 @@ table FCS {
   ROUNDS_REMAINING:ushort;
   TEMPERATURE:float;
   RESERVED:[uint8];
+  /// Canonical entity identifier hosting this fire-control system.
+  ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
+  /// Target entity identifier for the active fire-control solution.
+  TARGET_ENTITY_ID:string;
+  /// Computed time to intercept or closest approach in seconds (-1 if unset).
+  TIME_TO_INTERCEPT_S:double = -1;
 }
 
 root_type FCS;

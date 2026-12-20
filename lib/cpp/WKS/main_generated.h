@@ -133,7 +133,8 @@ struct WKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SHARE_GRANTS = 18,
     VT_CREATED_AT = 20,
     VT_UPDATED_AT = 22,
-    VT_SIGNATURE = 24
+    VT_SIGNATURE = 24,
+    VT_SIGNATURE_ALGORITHM = 26
   };
   /// Stable workspace identifier
   const ::flatbuffers::String *WORKSPACE_ID() const {
@@ -175,9 +176,13 @@ struct WKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t UPDATED_AT() const {
     return GetField<uint64_t>(VT_UPDATED_AT, 0);
   }
-  /// Ed25519 signature by the owner `$EPM`
+  /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
+  }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -204,6 +209,8 @@ struct WKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint64_t>(verifier, VT_UPDATED_AT, 8) &&
            VerifyOffset(verifier, VT_SIGNATURE) &&
            verifier.VerifyVector(SIGNATURE()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
            verifier.EndTable();
   }
 };
@@ -245,6 +252,9 @@ struct WKSBuilder {
   void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
     fbb_.AddOffset(WKS::VT_SIGNATURE, SIGNATURE);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(WKS::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
   explicit WKSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -269,10 +279,12 @@ inline ::flatbuffers::Offset<WKS> CreateWKS(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACL>>> SHARE_GRANTS = 0,
     uint64_t CREATED_AT = 0,
     uint64_t UPDATED_AT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0) {
   WKSBuilder builder_(_fbb);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_SHARE_GRANTS(SHARE_GRANTS);
   builder_.add_QUERIES(QUERIES);
@@ -297,7 +309,8 @@ inline ::flatbuffers::Offset<WKS> CreateWKSDirect(
     const std::vector<::flatbuffers::Offset<ACL>> *SHARE_GRANTS = nullptr,
     uint64_t CREATED_AT = 0,
     uint64_t UPDATED_AT = 0,
-    const std::vector<uint8_t> *SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *SIGNATURE = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr) {
   auto WORKSPACE_ID__ = WORKSPACE_ID ? _fbb.CreateString(WORKSPACE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
@@ -306,6 +319,7 @@ inline ::flatbuffers::Offset<WKS> CreateWKSDirect(
   auto QUERIES__ = QUERIES ? _fbb.CreateVector<::flatbuffers::Offset<WKSQuery>>(*QUERIES) : 0;
   auto SHARE_GRANTS__ = SHARE_GRANTS ? _fbb.CreateVector<::flatbuffers::Offset<ACL>>(*SHARE_GRANTS) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   return CreateWKS(
       _fbb,
       WORKSPACE_ID__,
@@ -318,7 +332,8 @@ inline ::flatbuffers::Offset<WKS> CreateWKSDirect(
       SHARE_GRANTS__,
       CREATED_AT,
       UPDATED_AT,
-      SIGNATURE__);
+      SIGNATURE__,
+      SIGNATURE_ALGORITHM__);
 }
 
 inline const WKS *GetWKS(const void *buf) {

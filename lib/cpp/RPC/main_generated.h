@@ -277,11 +277,11 @@ struct RPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *CIPHERTEXT() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CIPHERTEXT);
   }
-  /// Ed25519 public key (32 bytes) that verifies both signatures.
+  /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   const ::flatbuffers::Vector<uint8_t> *SIGNER_PUBLIC_KEY() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNER_PUBLIC_KEY);
   }
-  /// Signature algorithm name. Version 1 defines "Ed25519".
+  /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   const ::flatbuffers::String *SIGNATURE_TYPE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_TYPE);
   }

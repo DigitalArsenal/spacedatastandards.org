@@ -281,8 +281,130 @@ func (rcv *EWR) MutateLastUpdateMs(n int64) bool {
 	return rcv.MutateLAST_UPDATE_MS(n)
 }
 
+/// Canonical string entity identifier owning this EW suite.
+func (rcv *EWR) HOST_ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EWR) HostEntityId() []byte {
+	return rcv.HOST_ENTITY_ID()
+}
+
+/// Canonical string entity identifier owning this EW suite.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *EWR) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EWR) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+func (rcv *EWR) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EWR) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *EWR) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EWR) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+/// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+func (rcv *EWR) TYPED_JAMMING(obj *EWRActiveJamming, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EWRActiveJamming)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EWR) TypedJamming(obj *EWRActiveJamming, j int) bool {
+	return rcv.TYPED_JAMMING(obj, j)
+}
+
+func (rcv *EWR) TYPED_JAMMINGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EWR) TypedJammingLength() int {
+	return rcv.TYPED_JAMMINGLength()
+}
+
+/// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+/// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+func (rcv *EWR) TYPED_CONTACTS(obj *EWRContact, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EWRContact)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EWR) TypedContacts(obj *EWRContact, j int) bool {
+	return rcv.TYPED_CONTACTS(obj, j)
+}
+
+func (rcv *EWR) TYPED_CONTACTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EWR) TypedContactsLength() int {
+	return rcv.TYPED_CONTACTSLength()
+}
+
+/// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
 func EWRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(17)
 }
 func EWRAddSYSTEM_ID(builder *flatbuffers.Builder, SYSTEM_ID uint32) {
 	builder.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -367,6 +489,54 @@ func EWRAddLAST_UPDATE_MS(builder *flatbuffers.Builder, LAST_UPDATE_MS int64) {
 }
 func EWRAddLastUpdateMs(builder *flatbuffers.Builder, LAST_UPDATE_MS int64) {
 	EWRAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS)
+}
+func EWRAddHOST_ENTITY_ID(builder *flatbuffers.Builder, HOST_ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(HOST_ENTITY_ID), 0)
+}
+func EWRAddHostEntityId(builder *flatbuffers.Builder, HOST_ENTITY_ID flatbuffers.UOffsetT) {
+	EWRAddHOST_ENTITY_ID(builder, HOST_ENTITY_ID)
+}
+func EWRAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func EWRAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	EWRAddEPOCH(builder, EPOCH)
+}
+func EWRAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func EWRAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	EWRAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func EWRAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func EWRAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	EWRAddFACTION_ID(builder, FACTION_ID)
+}
+func EWRAddTYPED_JAMMING(builder *flatbuffers.Builder, TYPED_JAMMING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(TYPED_JAMMING), 0)
+}
+func EWRAddTypedJamming(builder *flatbuffers.Builder, TYPED_JAMMING flatbuffers.UOffsetT) {
+	EWRAddTYPED_JAMMING(builder, TYPED_JAMMING)
+}
+func EWRStartTYPED_JAMMINGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EWRStartTypedJammingVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EWRStartTYPED_JAMMINGVector(builder, numElems)
+}
+func EWRAddTYPED_CONTACTS(builder *flatbuffers.Builder, TYPED_CONTACTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(TYPED_CONTACTS), 0)
+}
+func EWRAddTypedContacts(builder *flatbuffers.Builder, TYPED_CONTACTS flatbuffers.UOffsetT) {
+	EWRAddTYPED_CONTACTS(builder, TYPED_CONTACTS)
+}
+func EWRStartTYPED_CONTACTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EWRStartTypedContactsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EWRStartTYPED_CONTACTSVector(builder, numElems)
 }
 func EWREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

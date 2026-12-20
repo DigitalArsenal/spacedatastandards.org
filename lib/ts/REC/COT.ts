@@ -7,6 +7,8 @@ import * as flatbuffers from 'flatbuffers';
 import { COTDetail, COTDetailT } from './COTDetail.js';
 import { COTHowType } from './COTHowType.js';
 import { COTPoint, COTPointT } from './COTPoint.js';
+import { ENC, ENCT } from './ENC.js';
+import { cotDisclosureMode } from './cotDisclosureMode.js';
 
 
 /**
@@ -134,7 +136,7 @@ OPEX(optionalEncoding?:any):string|Uint8Array|null {
 }
 
 /**
- * Point location
+ * Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
  */
 POINT(obj?:COTPoint):COTPoint|null {
   const offset = this.bb!.__offset(this.bb_pos, 24);
@@ -142,15 +144,149 @@ POINT(obj?:COTPoint):COTPoint|null {
 }
 
 /**
- * Detailed event information
+ * Detailed event information (empty in E2EE rooms)
  */
 DETAIL(obj?:COTDetail):COTDetail|null {
   const offset = this.bb!.__offset(this.bb_pos, 26);
   return offset ? (obj || new COTDetail()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Optional room or operational net identifier ($SRM.ROOM_ID).
+ */
+ROOM_ID():string|null
+ROOM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROOM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Author signing public key hex (matches $EPM / $DVA).
+ */
+AUTHOR_PUBKEY():string|null
+AUTHOR_PUBKEY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+AUTHOR_PUBKEY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CID of the author's $EPM profile snapshot.
+ */
+AUTHOR_EPM_CID():string|null
+AUTHOR_EPM_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+AUTHOR_EPM_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+ */
+DEVICE_ATTESTATION_CID():string|null
+DEVICE_ATTESTATION_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DEVICE_ATTESTATION_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Room content-key epoch used for encryption (0 for plaintext).
+ */
+KEY_EPOCH():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * OPSEC location disclosure posture enforced by the emitting client.
+ */
+DISCLOSURE_MODE():cotDisclosureMode {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : cotDisclosureMode.UNSPECIFIED;
+}
+
+/**
+ * H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+ */
+H3_RESOLUTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+ */
+LOCATION_IS_SIMULATED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+ */
+EPHEMERAL_TTL_MS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 30000;
+}
+
+/**
+ * Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+ */
+ENCRYPTION_HEADER(obj?:ENC):ENC|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new ENC()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+ */
+CIPHERTEXT(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+ciphertextLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+ciphertextArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+ */
+SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+signatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+signatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startCOT(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(25);
 }
 
 static addVersion(builder:flatbuffers.Builder, VERSIONOffset:flatbuffers.Offset) {
@@ -201,6 +337,82 @@ static addDetail(builder:flatbuffers.Builder, DETAILOffset:flatbuffers.Offset) {
   builder.addFieldOffset(11, DETAILOffset, 0);
 }
 
+static addRoomId(builder:flatbuffers.Builder, ROOM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, ROOM_IDOffset, 0);
+}
+
+static addAuthorPubkey(builder:flatbuffers.Builder, AUTHOR_PUBKEYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, AUTHOR_PUBKEYOffset, 0);
+}
+
+static addAuthorEpmCid(builder:flatbuffers.Builder, AUTHOR_EPM_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, AUTHOR_EPM_CIDOffset, 0);
+}
+
+static addDeviceAttestationCid(builder:flatbuffers.Builder, DEVICE_ATTESTATION_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, DEVICE_ATTESTATION_CIDOffset, 0);
+}
+
+static addKeyEpoch(builder:flatbuffers.Builder, KEY_EPOCH:bigint) {
+  builder.addFieldInt64(16, KEY_EPOCH, BigInt('0'));
+}
+
+static addDisclosureMode(builder:flatbuffers.Builder, DISCLOSURE_MODE:cotDisclosureMode) {
+  builder.addFieldInt8(17, DISCLOSURE_MODE, cotDisclosureMode.UNSPECIFIED);
+}
+
+static addH3Resolution(builder:flatbuffers.Builder, H3_RESOLUTION:number) {
+  builder.addFieldInt8(18, H3_RESOLUTION, 0);
+}
+
+static addLocationIsSimulated(builder:flatbuffers.Builder, LOCATION_IS_SIMULATED:boolean) {
+  builder.addFieldInt8(19, +LOCATION_IS_SIMULATED, +false);
+}
+
+static addEphemeralTtlMs(builder:flatbuffers.Builder, EPHEMERAL_TTL_MS:number) {
+  builder.addFieldInt32(20, EPHEMERAL_TTL_MS, 30000);
+}
+
+static addEncryptionHeader(builder:flatbuffers.Builder, ENCRYPTION_HEADEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, ENCRYPTION_HEADEROffset, 0);
+}
+
+static addCiphertext(builder:flatbuffers.Builder, CIPHERTEXTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, CIPHERTEXTOffset, 0);
+}
+
+static createCiphertextVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCiphertextVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addSignature(builder:flatbuffers.Builder, SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, SIGNATUREOffset, 0);
+}
+
+static createSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endCOT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -228,7 +440,20 @@ unpack(): COTT {
     this.QOS(),
     this.OPEX(),
     (this.POINT() !== null ? this.POINT()!.unpack() : null),
-    (this.DETAIL() !== null ? this.DETAIL()!.unpack() : null)
+    (this.DETAIL() !== null ? this.DETAIL()!.unpack() : null),
+    this.ROOM_ID(),
+    this.AUTHOR_PUBKEY(),
+    this.AUTHOR_EPM_CID(),
+    this.DEVICE_ATTESTATION_CID(),
+    this.KEY_EPOCH(),
+    this.DISCLOSURE_MODE(),
+    this.H3_RESOLUTION(),
+    this.LOCATION_IS_SIMULATED(),
+    this.EPHEMERAL_TTL_MS(),
+    (this.ENCRYPTION_HEADER() !== null ? this.ENCRYPTION_HEADER()!.unpack() : null),
+    this.bb!.createScalarList<number>(this.CIPHERTEXT.bind(this), this.ciphertextLength()),
+    this.SIGNATURE_ALGORITHM(),
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
   );
 }
 
@@ -246,6 +471,19 @@ unpackTo(_o: COTT): void {
   _o.OPEX = this.OPEX();
   _o.POINT = (this.POINT() !== null ? this.POINT()!.unpack() : null);
   _o.DETAIL = (this.DETAIL() !== null ? this.DETAIL()!.unpack() : null);
+  _o.ROOM_ID = this.ROOM_ID();
+  _o.AUTHOR_PUBKEY = this.AUTHOR_PUBKEY();
+  _o.AUTHOR_EPM_CID = this.AUTHOR_EPM_CID();
+  _o.DEVICE_ATTESTATION_CID = this.DEVICE_ATTESTATION_CID();
+  _o.KEY_EPOCH = this.KEY_EPOCH();
+  _o.DISCLOSURE_MODE = this.DISCLOSURE_MODE();
+  _o.H3_RESOLUTION = this.H3_RESOLUTION();
+  _o.LOCATION_IS_SIMULATED = this.LOCATION_IS_SIMULATED();
+  _o.EPHEMERAL_TTL_MS = this.EPHEMERAL_TTL_MS();
+  _o.ENCRYPTION_HEADER = (this.ENCRYPTION_HEADER() !== null ? this.ENCRYPTION_HEADER()!.unpack() : null);
+  _o.CIPHERTEXT = this.bb!.createScalarList<number>(this.CIPHERTEXT.bind(this), this.ciphertextLength());
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
 }
 }
 
@@ -262,7 +500,20 @@ constructor(
   public QOS: string|Uint8Array|null = null,
   public OPEX: string|Uint8Array|null = null,
   public POINT: COTPointT|null = null,
-  public DETAIL: COTDetailT|null = null
+  public DETAIL: COTDetailT|null = null,
+  public ROOM_ID: string|Uint8Array|null = null,
+  public AUTHOR_PUBKEY: string|Uint8Array|null = null,
+  public AUTHOR_EPM_CID: string|Uint8Array|null = null,
+  public DEVICE_ATTESTATION_CID: string|Uint8Array|null = null,
+  public KEY_EPOCH: bigint = BigInt('0'),
+  public DISCLOSURE_MODE: cotDisclosureMode = cotDisclosureMode.UNSPECIFIED,
+  public H3_RESOLUTION: number = 0,
+  public LOCATION_IS_SIMULATED: boolean = false,
+  public EPHEMERAL_TTL_MS: number = 30000,
+  public ENCRYPTION_HEADER: ENCT|null = null,
+  public CIPHERTEXT: (number)[] = [],
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public SIGNATURE: (number)[] = []
 ){}
 
 
@@ -278,6 +529,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OPEX = (this.OPEX !== null ? builder.createString(this.OPEX!) : 0);
   const POINT = (this.POINT !== null ? this.POINT!.pack(builder) : 0);
   const DETAIL = (this.DETAIL !== null ? this.DETAIL!.pack(builder) : 0);
+  const ROOM_ID = (this.ROOM_ID !== null ? builder.createString(this.ROOM_ID!) : 0);
+  const AUTHOR_PUBKEY = (this.AUTHOR_PUBKEY !== null ? builder.createString(this.AUTHOR_PUBKEY!) : 0);
+  const AUTHOR_EPM_CID = (this.AUTHOR_EPM_CID !== null ? builder.createString(this.AUTHOR_EPM_CID!) : 0);
+  const DEVICE_ATTESTATION_CID = (this.DEVICE_ATTESTATION_CID !== null ? builder.createString(this.DEVICE_ATTESTATION_CID!) : 0);
+  const ENCRYPTION_HEADER = (this.ENCRYPTION_HEADER !== null ? this.ENCRYPTION_HEADER!.pack(builder) : 0);
+  const CIPHERTEXT = COT.createCiphertextVector(builder, this.CIPHERTEXT);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const SIGNATURE = COT.createSignatureVector(builder, this.SIGNATURE);
 
   COT.startCOT(builder);
   COT.addVersion(builder, VERSION);
@@ -292,6 +551,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   COT.addOpex(builder, OPEX);
   COT.addPoint(builder, POINT);
   COT.addDetail(builder, DETAIL);
+  COT.addRoomId(builder, ROOM_ID);
+  COT.addAuthorPubkey(builder, AUTHOR_PUBKEY);
+  COT.addAuthorEpmCid(builder, AUTHOR_EPM_CID);
+  COT.addDeviceAttestationCid(builder, DEVICE_ATTESTATION_CID);
+  COT.addKeyEpoch(builder, this.KEY_EPOCH);
+  COT.addDisclosureMode(builder, this.DISCLOSURE_MODE);
+  COT.addH3Resolution(builder, this.H3_RESOLUTION);
+  COT.addLocationIsSimulated(builder, this.LOCATION_IS_SIMULATED);
+  COT.addEphemeralTtlMs(builder, this.EPHEMERAL_TTL_MS);
+  COT.addEncryptionHeader(builder, ENCRYPTION_HEADER);
+  COT.addCiphertext(builder, CIPHERTEXT);
+  COT.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
+  COT.addSignature(builder, SIGNATURE);
 
   return COT.endCOT(builder);
 }

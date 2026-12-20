@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.359.0+1797766085426",
+  version: "1.360.0+1797773645989",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -1812,6 +1812,190 @@ file_identifier "$ADF";`,
         "./dist/ADF/ADF.ts.tar.gz"
       ]
     },
+    ADJ: {
+      IDL: `// Hash: 637bffc70e6bf2c17837ebdfe1d137182abe371eda1419d38a460cbfbb591910
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Deterministic Turn & Engagement Adjudication Record (ADJ)
+// Signed, hash-chained adjudication output emitted by a deterministic
+// wasm32-wasip1-threads referee or lockstep peer cohort for each wargame turn
+// or tactical engagement window. Links exact input orders ($ORD), verifiable
+// combined RNG seed, engagement outcomes, debris/consequence CIDs ($SBM/$CSA),
+// per-faction encrypted $GSD belief heads, and execution receipt ($XRC) so any
+// participant can independently replay and verify bit-exact fairness post-match.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Combat or disruption phenomenology resolved by an engagement event. Append new values only.
+enum adjPhenomenology : byte {
+  /// Phenomenology not specified.
+  UNSPECIFIED = 0,
+  /// Co-orbital rendezvous / proximity kinetic or grappling engagement.
+  CO_ORBITAL_KINETIC = 1,
+  /// Direct-ascent ASAT or exo-atmospheric ballistic intercept.
+  DIRECT_ASCENT_INTERCEPT = 2,
+  /// Directed-energy laser dazzling or optical sensor blinding.
+  DIRECTED_ENERGY_DAZZLE = 3,
+  /// Directed-energy thermal or high-power microwave (HPM) kill/degradation.
+  DIRECTED_ENERGY_KILL = 4,
+  /// RF uplink, downlink, or crosslink jamming / denial.
+  RF_JAMMING = 5,
+  /// GNSS signal denial or spoofing.
+  GNSS_DENIAL_SPOOF = 6,
+  /// Ground-segment or TT&C cyber disruption / station outage.
+  CYBER_TTC_DISRUPTION = 7,
+  /// Secondary debris cloud fragment impact ($SBM).
+  DEBRIS_IMPACT = 8,
+  /// Multi-domain air, surface, or ground kinetic/EW engagement.
+  MULTI_DOMAIN_ENGAGEMENT = 9
+}
+
+/// Resolution disposition of an adjudicated engagement. Append new values only.
+enum adjOutcome : byte {
+  /// Outcome not specified.
+  UNSPECIFIED = 0,
+  /// Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD).
+  BLOCKED = 1,
+  /// Engagement missed or failed to exceed burnthrough / damage threshold.
+  MISS_OR_NO_EFFECT = 2,
+  /// Target subsystem degraded (temporary dazzle, link degradation, partial damage).
+  DEGRADED = 3,
+  /// Target mission-killed (primary payload or TT&C lost; bus intact).
+  MISSION_KILL = 4,
+  /// Target catastrophically destroyed (structural breakup / debris event).
+  CATASTROPHIC_KILL = 5
+}
+
+/// One resolved engagement or disruption event inside an adjudication window.
+table ADJEngagement {
+  /// Stable event identifier within the session.
+  EVENT_ID: string (required);
+  /// Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events).
+  TRIGGER_ORDER_ID: string;
+  /// Acting / attacking entity identifier.
+  ATTACKER_ENTITY_ID: string;
+  /// Target entity identifier.
+  TARGET_ENTITY_ID: string (required);
+  /// Acting faction identifier.
+  ATTACKER_FACTION_ID: string;
+  /// Target faction identifier.
+  TARGET_FACTION_ID: string;
+  /// Phenomenology category.
+  PHENOMENOLOGY: adjPhenomenology = UNSPECIFIED;
+  /// Resolved outcome.
+  OUTCOME: adjOutcome = UNSPECIFIED;
+  /// Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI).
+  EVENT_EPOCH_TAI_MS: int64 = 0;
+  /// Closest-approach miss distance in meters (-1 when not applicable).
+  MISS_DISTANCE_M: double = -1;
+  /// Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA).
+  PK_BPS: int32 = -1;
+  /// Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA).
+  RNG_ROLL_BPS: int32 = -1;
+  /// Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true.
+  JS_RATIO_DB: double = 0;
+  /// True when JS_RATIO_DB is populated.
+  HAS_JS_DB: bool = false;
+  /// Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true.
+  DEW_IRRADIANCE_WM2: double = 0;
+  /// True when DEW_IRRADIANCE_WM2 is populated.
+  HAS_DEW_METRIC: bool = false;
+  /// Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID.
+  DAMAGE_RECORD_CID: string;
+  /// Optional CID of the generated $SBM satellite breakup debris cloud record.
+  BREAKUP_SBM_CID: string;
+  /// Optional CID of the generated $CSA third-party consequence assessment record.
+  CONSEQUENCE_CSA_CID: string;
+  /// Optional CID of the $RFL RF link / interference budget record.
+  RF_LINK_RFL_CID: string;
+  /// Short structured summary note for AAR timeline display.
+  SUMMARY: string;
+}
+
+/// Reference to one faction's compartmentalized belief projection emitted for this turn.
+table ADJFactionBelief {
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID: string (required);
+  /// Compartment $SRM room identifier under whose key the belief record is encrypted.
+  COMPARTMENT_ROOM_ID: string (required);
+  /// CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot.
+  BELIEF_REC_CID: string (required);
+  /// SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit).
+  PLAINTEXT_BELIEF_SHA256: string;
+}
+
+/// One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.
+table ADJAttestation {
+  /// Signer public key hex.
+  SIGNER_PUBKEY: string (required);
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b).
+  TEE_QUOTE_CID: string;
+  /// Signature over ("SDN-ADJ-STATE\\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).
+  SIGNATURE: [ubyte] (required);
+}
+
+/// Deterministic Turn & Engagement Adjudication Record ($ADJ)
+table ADJ {
+  /// Globally unique adjudication identifier.
+  ADJUDICATION_ID: string (required);
+  /// Operational session identifier ($OPS.SESSION_ID).
+  SESSION_ID: string (required);
+  /// CID of the preceding $ADJ record in this session (empty for turn 1).
+  PREV_ADJUDICATION_CID: string;
+  /// Monotonic turn sequence number (starts at 1).
+  TURN_SEQ: uint64 = 1;
+  /// Turn start simulation epoch in milliseconds since Unix epoch (TAI).
+  EPOCH_START_TAI_MS: int64 = 0;
+  /// Turn end simulation epoch in milliseconds since Unix epoch (TAI).
+  EPOCH_END_TAI_MS: int64 = 0;
+  /// Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC).
+  ADJUDICATED_AT: uint64;
+  /// Authoritative adjudication WASM module identifier.
+  ENGINE_MODULE_ID: string (required);
+  /// SHA-256 hex digest of the deterministic WASM module binary that produced this record.
+  ENGINE_WASM_SHA256: string (required);
+  /// CID of the accompanying $XRC execution receipt.
+  EXECUTION_RECEIPT_CID: string;
+  /// CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match).
+  TRUTH_STATE_CID: string;
+  /// True when this record is from a notional wargame or exercise.
+  NOTIONAL: bool = true;
+  /// 32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES.
+  COMBINED_RNG_SEED: [ubyte];
+  /// 32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash).
+  STATE_HASH_SHA256: [ubyte] (required);
+  /// Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort).
+  INPUT_ORDER_CIDS: [string];
+  /// Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS].
+  ENGAGEMENTS: [ADJEngagement];
+  /// Per-faction compartmentalized belief projections emitted for this turn.
+  FACTION_BELIEFS: [ADJFactionBelief];
+  /// Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256.
+  ATTESTATIONS: [ADJAttestation];
+}
+
+root_type ADJ;
+file_identifier "$ADJ";`,
+      files: [
+        "./dist/ADJ/ADJ.cpp.tar.gz",
+        "./dist/ADJ/ADJ.cs.tar.gz",
+        "./dist/ADJ/ADJ.dart.tar.gz",
+        "./dist/ADJ/ADJ.fbjson.tar.gz",
+        "./dist/ADJ/ADJ.go.tar.gz",
+        "./dist/ADJ/ADJ.java.tar.gz",
+        "./dist/ADJ/ADJ.js.tar.gz",
+        "./dist/ADJ/ADJ.json.tar.gz",
+        "./dist/ADJ/ADJ.kt.tar.gz",
+        "./dist/ADJ/ADJ.lob.tar.gz",
+        "./dist/ADJ/ADJ.php.tar.gz",
+        "./dist/ADJ/ADJ.py.tar.gz",
+        "./dist/ADJ/ADJ.rs.tar.gz",
+        "./dist/ADJ/ADJ.sw.tar.gz",
+        "./dist/ADJ/ADJ.ts.tar.gz"
+      ]
+    },
     AEM: {
       IDL: `// Hash: e5adf3485a7c1741a9211ca8c68397487da5bd5fb4f1c48d7443845fc430c1af
 // Version: 2.0.2
@@ -3156,7 +3340,7 @@ file_identifier "$APR";`,
       ]
     },
     ARM: {
-      IDL: '// Hash: a31e1fbb0e55c39a916cdc1c56b67e10cfd7ce560340efc49b9895e4bcad085d\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum ArmorMaterial : byte {\n  RHA = 0,            // Rolled Homogeneous Armor\n  CHA = 1,            // Cast Homogeneous Armor\n  FHA = 2,            // Face-Hardened Armor\n  HHA = 3,            // High-Hardness Armor\n  ALUMINUM = 4,       // Aluminum alloy\n  COMPOSITE = 5,      // Composite (steel/ceramic/steel)\n  CERAMIC = 6,        // Ceramic plate\n  ERA = 7,            // Explosive Reactive Armor\n  NERA = 8,           // Non-Explosive Reactive Armor\n  SPACED = 9,         // Spaced armor\n  RUBBER = 10,        // Rubber sideskirts\n  STRUCTURAL = 11,    // Structural steel\n  TITANIUM = 12,      // Titanium alloy\n  KEVLAR = 13,        // Kevlar/aramid\n  GLASS = 14,         // Bullet-resistant glass\n}\n\nenum AmmoType : byte {\n  AP = 0,             // Armor-Piercing (uncapped)\n  APC = 1,            // Armor-Piercing Capped\n  APCBC = 2,          // AP Capped Ballistic Cap\n  APCR = 3,           // AP Composite Rigid (HVAP)\n  APDS = 4,           // AP Discarding Sabot\n  APFSDS = 5,         // AP Fin-Stabilized Discarding Sabot\n  HEAT = 6,           // High-Explosive Anti-Tank\n  HEAT_FS = 7,        // HEAT Fin-Stabilized\n  HESH = 8,           // High-Explosive Squash Head\n  HE = 9,             // High-Explosive\n  HE_FRAG = 10,       // High-Explosive Fragmentation\n  HEDP = 11,          // High-Explosive Dual-Purpose\n  APHE = 12,          // Armor-Piercing High-Explosive\n  SAP = 13,           // Semi-Armor-Piercing\n  ATGM = 14,          // Anti-Tank Guided Missile\n  TANDEM_HEAT = 15,   // Tandem HEAT (ERA defeat)\n  TOP_ATTACK = 16,    // Top-attack munition\n  EFP = 17,           // Explosively Formed Penetrator\n}\n\nenum PenResult : byte {\n  NO_PENETRATION = 0, // Complete stop\n  PARTIAL_PEN = 1,    // Partial penetration\n  FULL_PEN = 2,       // Full penetration\n  RICOCHET = 3,       // Deflected\n  SHATTERED = 4,      // Projectile shattered\n  OVER_MATCH = 5,     // Armor overmatched\n}\n\n/// Armor and Protection\ntable ARM {\n  THICKNESS:double;\n  ANGLE:double;\n  MATERIAL:ubyte;\n  HARDNESS:ubyte;\n  QUALITY:ubyte;\n  ERA_TYPE:ubyte;\n  ERA_EFFECTIVENESS:float;\n  ERA_VS_KE:float;\n  RHA_EQUIVALENT:float;\n  NORMAL_X:double;\n  NORMAL_Y:double;\n  NORMAL_Z:double;\n  RESERVED:[uint8];\n}\n\nroot_type ARM;\nfile_identifier "$ARM";',
+      IDL: '// Hash: 1d00efbe32abb95b6b444f57d4b779b742d5307165aeb576f89bbc79708ea1b3\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum ArmorMaterial : byte {\n  RHA = 0,            // Rolled Homogeneous Armor\n  CHA = 1,            // Cast Homogeneous Armor\n  FHA = 2,            // Face-Hardened Armor\n  HHA = 3,            // High-Hardness Armor\n  ALUMINUM = 4,       // Aluminum alloy\n  COMPOSITE = 5,      // Composite (steel/ceramic/steel)\n  CERAMIC = 6,        // Ceramic plate\n  ERA = 7,            // Explosive Reactive Armor\n  NERA = 8,           // Non-Explosive Reactive Armor\n  SPACED = 9,         // Spaced armor\n  RUBBER = 10,        // Rubber sideskirts\n  STRUCTURAL = 11,    // Structural steel\n  TITANIUM = 12,      // Titanium alloy\n  KEVLAR = 13,        // Kevlar/aramid\n  GLASS = 14,         // Bullet-resistant glass\n  WHIPPLE_SHIELD = 15,      // Spacecraft micrometeoroid / orbital debris Whipple shield\n  MLI_THERMAL_BLANKET = 16, // Multi-layer insulation thermal blanket\n  CFRP_SPACECRAFT = 17,     // Carbon-fiber reinforced polymer spacecraft bus panel\n  RADIATION_SHIELDING = 18, // High-Z spacecraft radiation/EMP shielding\n}\n\nenum AmmoType : byte {\n  AP = 0,             // Armor-Piercing (uncapped)\n  APC = 1,            // Armor-Piercing Capped\n  APCBC = 2,          // AP Capped Ballistic Cap\n  APCR = 3,           // AP Composite Rigid (HVAP)\n  APDS = 4,           // AP Discarding Sabot\n  APFSDS = 5,         // AP Fin-Stabilized Discarding Sabot\n  HEAT = 6,           // High-Explosive Anti-Tank\n  HEAT_FS = 7,        // HEAT Fin-Stabilized\n  HESH = 8,           // High-Explosive Squash Head\n  HE = 9,             // High-Explosive\n  HE_FRAG = 10,       // High-Explosive Fragmentation\n  HEDP = 11,          // High-Explosive Dual-Purpose\n  APHE = 12,          // Armor-Piercing High-Explosive\n  SAP = 13,           // Semi-Armor-Piercing\n  ATGM = 14,          // Anti-Tank Guided Missile\n  TANDEM_HEAT = 15,   // Tandem HEAT (ERA defeat)\n  TOP_ATTACK = 16,    // Top-attack munition\n  EFP = 17,           // Explosively Formed Penetrator\n}\n\nenum PenResult : byte {\n  NO_PENETRATION = 0, // Complete stop\n  PARTIAL_PEN = 1,    // Partial penetration\n  FULL_PEN = 2,       // Full penetration\n  RICOCHET = 3,       // Deflected\n  SHATTERED = 4,      // Projectile shattered\n  OVER_MATCH = 5,     // Armor overmatched\n}\n\n/// Armor and Protection\ntable ARM {\n  THICKNESS:double;\n  ANGLE:double;\n  MATERIAL:ubyte;\n  HARDNESS:ubyte;\n  QUALITY:ubyte;\n  ERA_TYPE:ubyte;\n  ERA_EFFECTIVENESS:float;\n  ERA_VS_KE:float;\n  RHA_EQUIVALENT:float;\n  NORMAL_X:double;\n  NORMAL_Y:double;\n  NORMAL_Z:double;\n  RESERVED:[uint8];\n  /// Canonical protected entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n}\n\nroot_type ARM;\nfile_identifier "$ARM";',
       files: [
         "./dist/ARM/ARM.cpp.tar.gz",
         "./dist/ARM/ARM.cs.tar.gz",
@@ -5902,7 +6086,170 @@ file_identifier "$COA";`,
       ]
     },
     COT: {
-      IDL: '// Hash: 3d2746966e103475e86309b4db76aefb0c34964d0f1c2c20788bea0c148296cc\n// Version: 0.0.2\n// -----------------------------------END_HEADER\n// CoT (Cursor on Target)\n//\n// Cursor on Target is an XML-based messaging protocol developed by MITRE\n// for sharing situational awareness information. It is widely used in\n// military and emergency response applications for sharing position\n// reports, sensor data, and other tactical information.\n// Reference: MIL-STD Cursor on Target Message Router, ATAK/TAK ecosystem\n\nenum COTHowType : byte {\n  /// Human entered or generated\n  HE,\n  /// Human estimated\n  H_E,\n  /// Machine generated via GPS\n  M_G,\n  /// Machine generated via sensor\n  M_S,\n  /// Machine fused\n  M_F,\n  /// Machine inferred\n  M_I,\n  /// Configured\n  M_C\n}\n\n/// CoT Point - geographical point with error estimates\ntable COTPoint {\n  /// Latitude in decimal degrees (WGS84)\n  LATITUDE:double;\n  /// Longitude in decimal degrees (WGS84)\n  LONGITUDE:double;\n  /// Height above WGS84 ellipsoid in meters\n  HAE:double;\n  /// Circular error in meters (95% confidence)\n  CE:double;\n  /// Linear error (vertical) in meters (95% confidence)\n  LE:double;\n}\n\n/// CoT Detail - extensible detail element\ntable COTDetail {\n  /// Contact callsign\n  CALLSIGN:string;\n  /// Contact endpoint (e.g. IP:port)\n  ENDPOINT:string;\n  /// Contact phone number\n  PHONE:string;\n  /// Track course in degrees true\n  COURSE:double;\n  /// Track speed in m/s\n  SPEED:double;\n  /// Group name/team\n  GROUP_NAME:string;\n  /// Group role\n  GROUP_ROLE:string;\n  /// Status (battery percentage, etc.)\n  STATUS_BATTERY:double;\n  /// Status readiness\n  STATUS_READINESS:bool;\n  /// Precision location source\n  PREC_LOCATION_SOURCE:string;\n  /// Precision location altitude source\n  PREC_ALTSRC:string;\n  /// UID of the device\n  UID_DROID:string;\n  /// Remarks text\n  REMARKS:string;\n  /// Remarks source\n  REMARKS_SOURCE:string;\n  /// Remarks timestamp (ISO 8601)\n  REMARKS_TIME:string;\n  /// Link UID (for related events)\n  LINK_UID:string;\n  /// Link type\n  LINK_TYPE:string;\n  /// Link relation\n  LINK_RELATION:string;\n  /// Color in ARGB integer format\n  COLOR:int32;\n  /// Stroke weight for drawing\n  STROKE_WEIGHT:double;\n  /// Fill color in ARGB integer format\n  FILL_COLOR:int32;\n  /// Labeled flag\n  LABELLED:bool;\n  /// Archive flag\n  ARCHIVE:bool;\n  /// Raw XML detail content (for extensions not covered above)\n  RAW_XML:string;\n}\n\n/// Cursor on Target Event\ntable COT {\n  /// Schema version\n  VERSION:string;\n  /// Globally unique event identifier\n  UID:string;\n  /// CoT event type (dot-delimited MIL-STD-2525/APP-6 hierarchy)\n  /// e.g. "a-f-G-U-C" = atom, friend, Ground, Unit, Combat\n  TYPE:string;\n  /// How the event was generated (e.g. "m-g" = machine GPS)\n  HOW:COTHowType;\n  /// Time the event was generated (ISO 8601)\n  TIME:string;\n  /// Time the event information was valid (ISO 8601)\n  START:string;\n  /// Time the event information is no longer valid (ISO 8601)\n  STALE:string;\n  /// Access control marking\n  ACCESS:string;\n  /// Quality of service\n  QOS:string;\n  /// Operational status\n  OPEX:string;\n  /// Point location\n  POINT:COTPoint;\n  /// Detailed event information\n  DETAIL:COTDetail;\n}\n\nroot_type COT;\nfile_identifier "$COT";',
+      IDL: `// Hash: fa1e92729ee2ce94da710b442bb14148e04dbcdabd8bdd31b86661fc9c87ae37
+// Version: 0.0.3
+// -----------------------------------END_HEADER
+// CoT (Cursor on Target)
+//
+// Cursor on Target is an XML-based messaging protocol developed by MITRE
+// for sharing situational awareness information. It is widely used in
+// military and emergency response applications for sharing position
+// reports, sensor data, and other tactical information.
+// Reference: MIL-STD Cursor on Target Message Router, ATAK/TAK ecosystem
+include "../ENC/main.fbs";
+
+/// Real-world GNSS OPSEC disclosure posture for live $COT beacons. Append new values only.
+enum cotDisclosureMode : byte {
+  /// Disclosure mode not specified.
+  UNSPECIFIED = 0,
+  /// Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms).
+  EXACT = 1,
+  /// Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION.
+  H3_COARSENED = 2,
+  /// Real-world movement delta mapped onto a synthetic training/exercise theater.
+  SYNTHETIC_OFFSET = 3
+}
+
+enum COTHowType : byte {
+  /// Human entered or generated
+  HE,
+  /// Human estimated
+  H_E,
+  /// Machine generated via GPS
+  M_G,
+  /// Machine generated via sensor
+  M_S,
+  /// Machine fused
+  M_F,
+  /// Machine inferred
+  M_I,
+  /// Configured
+  M_C
+}
+
+/// CoT Point - geographical point with error estimates
+table COTPoint {
+  /// Latitude in decimal degrees (WGS84)
+  LATITUDE:double;
+  /// Longitude in decimal degrees (WGS84)
+  LONGITUDE:double;
+  /// Height above WGS84 ellipsoid in meters
+  HAE:double;
+  /// Circular error in meters (95% confidence)
+  CE:double;
+  /// Linear error (vertical) in meters (95% confidence)
+  LE:double;
+}
+
+/// CoT Detail - extensible detail element
+table COTDetail {
+  /// Contact callsign
+  CALLSIGN:string;
+  /// Contact endpoint (e.g. IP:port)
+  ENDPOINT:string;
+  /// Contact phone number
+  PHONE:string;
+  /// Track course in degrees true
+  COURSE:double;
+  /// Track speed in m/s
+  SPEED:double;
+  /// Group name/team
+  GROUP_NAME:string;
+  /// Group role
+  GROUP_ROLE:string;
+  /// Status (battery percentage, etc.)
+  STATUS_BATTERY:double;
+  /// Status readiness
+  STATUS_READINESS:bool;
+  /// Precision location source
+  PREC_LOCATION_SOURCE:string;
+  /// Precision location altitude source
+  PREC_ALTSRC:string;
+  /// UID of the device
+  UID_DROID:string;
+  /// Remarks text
+  REMARKS:string;
+  /// Remarks source
+  REMARKS_SOURCE:string;
+  /// Remarks timestamp (ISO 8601)
+  REMARKS_TIME:string;
+  /// Link UID (for related events)
+  LINK_UID:string;
+  /// Link type
+  LINK_TYPE:string;
+  /// Link relation
+  LINK_RELATION:string;
+  /// Color in ARGB integer format
+  COLOR:int32;
+  /// Stroke weight for drawing
+  STROKE_WEIGHT:double;
+  /// Fill color in ARGB integer format
+  FILL_COLOR:int32;
+  /// Labeled flag
+  LABELLED:bool;
+  /// Archive flag
+  ARCHIVE:bool;
+  /// Raw XML detail content (for extensions not covered above)
+  RAW_XML:string;
+}
+
+/// Cursor on Target Event
+table COT {
+  /// Schema version
+  VERSION:string;
+  /// Globally unique event identifier
+  UID:string;
+  /// CoT event type (dot-delimited MIL-STD-2525/APP-6 hierarchy)
+  /// e.g. "a-f-G-U-C" = atom, friend, Ground, Unit, Combat
+  TYPE:string;
+  /// How the event was generated (e.g. "m-g" = machine GPS)
+  HOW:COTHowType;
+  /// Time the event was generated (ISO 8601)
+  TIME:string;
+  /// Time the event information was valid (ISO 8601)
+  START:string;
+  /// Time the event information is no longer valid (ISO 8601)
+  STALE:string;
+  /// Access control marking
+  ACCESS:string;
+  /// Quality of service
+  QOS:string;
+  /// Operational status
+  OPEX:string;
+  /// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
+  POINT:COTPoint;
+  /// Detailed event information (empty in E2EE rooms)
+  DETAIL:COTDetail;
+  /// Optional room or operational net identifier ($SRM.ROOM_ID).
+  ROOM_ID:string;
+  /// Author signing public key hex (matches $EPM / $DVA).
+  AUTHOR_PUBKEY:string;
+  /// Optional CID of the author's $EPM profile snapshot.
+  AUTHOR_EPM_CID:string;
+  /// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  DEVICE_ATTESTATION_CID:string;
+  /// Room content-key epoch used for encryption (0 for plaintext).
+  KEY_EPOCH:uint64 = 0;
+  /// OPSEC location disclosure posture enforced by the emitting client.
+  DISCLOSURE_MODE:cotDisclosureMode = UNSPECIFIED;
+  /// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  H3_RESOLUTION:ubyte = 0;
+  /// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  LOCATION_IS_SIMULATED:bool = false;
+  /// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  EPHEMERAL_TTL_MS:uint32 = 30000;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  ENCRYPTION_HEADER:ENC;
+  /// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT:[ubyte];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM:string;
+  /// Author signature over "$COT\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE:[ubyte];
+}
+
+root_type COT;
+file_identifier "$COT";`,
       files: [
         "./dist/COT/COT.cpp.tar.gz",
         "./dist/COT/COT.cs.tar.gz",
@@ -8899,7 +9246,7 @@ file_identifier "$DCL";`,
       ]
     },
     DMG: {
-      IDL: '// Hash: b728257ff462f9b29d8860a88b20bd80731bdf3c04708c07f8a96c3677bb17fb\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum ModuleType : byte {\n  ENGINE = 0,\n  TRANSMISSION = 1,\n  FUEL_TANK = 2,\n  AMMO_RACK = 3,\n  AMMO_FIRST_STAGE = 4,\n  GUN_BREECH = 5,\n  GUN_BARREL = 6,\n  TURRET_RING = 7,\n  TURRET_DRIVE = 8,\n  TRACKS = 9,\n  WHEELS = 10,\n  SUSPENSION = 11,\n  DRIVER_PORT = 12,\n  OPTICS_GUNNER = 13,\n  OPTICS_COMMANDER = 14,\n  FCS = 15,\n  RADIO = 16,\n  HYDRAULICS = 17,\n  AUTOLOADER = 18,\n  ERA_BLOCK = 19,\n  RADAR = 20,\n  WING_LEFT = 21,\n  WING_RIGHT = 22,\n  TAIL = 23,\n  AILERON_LEFT = 24,\n  AILERON_RIGHT = 25,\n  ELEVATOR = 26,\n  RUDDER = 27,\n  LANDING_GEAR = 28,\n  MAIN_ROTOR = 29,\n  TAIL_ROTOR = 30,\n  PROPELLER = 31,\n  BRIDGE = 32,\n  MAGAZINE = 33,\n}\n\nenum ModuleState : byte {\n  OPERATIONAL = 0,\n  DAMAGED = 1,\n  CRITICAL = 2,\n  DESTROYED = 3,\n  REPAIRING = 4,\n}\n\nenum CrewRole : byte {\n  COMMANDER = 0,\n  GUNNER = 1,\n  DRIVER = 2,\n  LOADER = 3,\n  RADIO_OP = 4,\n  PILOT = 5,\n  COPILOT = 6,\n  ENGINEER = 7,\n  HELMSMAN = 8,\n}\n\nenum CrewState : byte {\n  ALIVE = 0,\n  WOUNDED = 1,\n  UNCONSCIOUS = 2,\n  DEAD = 3,\n  BAILED = 4,\n}\n\nenum DestructionCause : byte {\n  NONE = 0,\n  AMMO_DETONATION = 1,\n  FUEL_FIRE = 2,\n  CREW_LOST = 3,\n  STRUCTURAL_FAILURE = 4,\n  FLOODING = 5,\n}\n\n/// Damage Models\ntable DMG {\n  OVERALL_HEALTH:float;\n  MOBILITY:float;\n  FIREPOWER:float;\n  MODULE_COUNT:ubyte;\n  CREW_COUNT:ubyte;\n  FIRE_COUNT:ubyte;\n  FLOOD_COUNT:ubyte;\n  IS_DESTROYED:ubyte;\n  DESTRUCTION_CAUSE:ubyte;\n  EXTINGUISHERS:ubyte;\n  REPAIR_ACTIVE:ubyte;\n  RELOAD_MULTIPLIER:float;\n  ACCURACY_MULTIPLIER:float;\n  CREW_ALIVE:ubyte;\n  CREW_WOUNDED:ubyte;\n  RESERVED:[uint8];\n}\n\nroot_type DMG;\nfile_identifier "$DMG";',
+      IDL: '// Hash: 35d3202f38ba4b607e3d9d2caae54658acea677c713d26599b2ad83438210729\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum ModuleType : byte {\n  ENGINE = 0,\n  TRANSMISSION = 1,\n  FUEL_TANK = 2,\n  AMMO_RACK = 3,\n  AMMO_FIRST_STAGE = 4,\n  GUN_BREECH = 5,\n  GUN_BARREL = 6,\n  TURRET_RING = 7,\n  TURRET_DRIVE = 8,\n  TRACKS = 9,\n  WHEELS = 10,\n  SUSPENSION = 11,\n  DRIVER_PORT = 12,\n  OPTICS_GUNNER = 13,\n  OPTICS_COMMANDER = 14,\n  FCS = 15,\n  RADIO = 16,\n  HYDRAULICS = 17,\n  AUTOLOADER = 18,\n  ERA_BLOCK = 19,\n  RADAR = 20,\n  WING_LEFT = 21,\n  WING_RIGHT = 22,\n  TAIL = 23,\n  AILERON_LEFT = 24,\n  AILERON_RIGHT = 25,\n  ELEVATOR = 26,\n  RUDDER = 27,\n  LANDING_GEAR = 28,\n  MAIN_ROTOR = 29,\n  TAIL_ROTOR = 30,\n  PROPELLER = 31,\n  BRIDGE = 32,\n  MAGAZINE = 33,\n  SPACECRAFT_BUS = 34,\n  SOLAR_ARRAY = 35,\n  BATTERY_EPS = 36,\n  PROPULSION_THRUSTER = 37,\n  ADCS_REACTION_WHEEL = 38,\n  STAR_TRACKER = 39,\n  PAYLOAD_EO_IR = 40,\n  PAYLOAD_SAR = 41,\n  PAYLOAD_RF = 42,\n  TTC_TRANSPONDER = 43,\n  THERMAL_LOUVER = 44,\n}\n\nenum ModuleState : byte {\n  OPERATIONAL = 0,\n  DAMAGED = 1,\n  CRITICAL = 2,\n  DESTROYED = 3,\n  REPAIRING = 4,\n}\n\nenum CrewRole : byte {\n  COMMANDER = 0,\n  GUNNER = 1,\n  DRIVER = 2,\n  LOADER = 3,\n  RADIO_OP = 4,\n  PILOT = 5,\n  COPILOT = 6,\n  ENGINEER = 7,\n  HELMSMAN = 8,\n}\n\nenum CrewState : byte {\n  ALIVE = 0,\n  WOUNDED = 1,\n  UNCONSCIOUS = 2,\n  DEAD = 3,\n  BAILED = 4,\n}\n\nenum DestructionCause : byte {\n  NONE = 0,\n  AMMO_DETONATION = 1,\n  FUEL_FIRE = 2,\n  CREW_LOST = 3,\n  STRUCTURAL_FAILURE = 4,\n  FLOODING = 5,\n  HYPERVELOCITY_IMPACT = 6,\n  DEW_THERMAL_KILL = 7,\n  HPM_ELECTRONICS_KILL = 8,\n  OPTICAL_SENSOR_BLINDED = 9,\n  RF_COMMS_DENIED = 10,\n  CYBER_BUS_TAKEOVER = 11,\n}\n\n/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).\ntable DMGSubsystemState {\n  /// Subsystem or component type.\n  SUBSYSTEM:ModuleType = ENGINE;\n  /// Operational health state.\n  STATE:ModuleState = OPERATIONAL;\n  /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).\n  HEALTH_BPS:uint16 = 10000;\n  /// Primary cause of damage or degradation.\n  CAUSE:DestructionCause = NONE;\n  /// Optional originating adjudication event CID ($ADJ).\n  EVENT_CID:string;\n  /// Optional human-readable subsystem label or instance index.\n  LABEL:string;\n}\n\n/// Damage Models\ntable DMG {\n  OVERALL_HEALTH:float;\n  MOBILITY:float;\n  FIREPOWER:float;\n  MODULE_COUNT:ubyte;\n  CREW_COUNT:ubyte;\n  FIRE_COUNT:ubyte;\n  FLOOD_COUNT:ubyte;\n  IS_DESTROYED:ubyte;\n  DESTRUCTION_CAUSE:ubyte;\n  EXTINGUISHERS:ubyte;\n  REPAIR_ACTIVE:ubyte;\n  RELOAD_MULTIPLIER:float;\n  ACCURACY_MULTIPLIER:float;\n  CREW_ALIVE:ubyte;\n  CREW_WOUNDED:ubyte;\n  RESERVED:[uint8];\n  /// Canonical damaged entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Optional originating $ADJ adjudication CID that produced this state.\n  ADJUDICATION_CID:string;\n  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).\n  SUBSYSTEMS:[DMGSubsystemState];\n}\n\nroot_type DMG;\nfile_identifier "$DMG";',
       files: [
         "./dist/DMG/DMG.cpp.tar.gz",
         "./dist/DMG/DMG.cs.tar.gz",
@@ -10079,6 +10426,144 @@ file_identifier "$DTT";`,
         "./dist/DTT/DTT.rs.tar.gz",
         "./dist/DTT/DTT.sw.tar.gz",
         "./dist/DTT/DTT.ts.tar.gz"
+      ]
+    },
+    DVA: {
+      IDL: `// Hash: d999b82395d8db1feea77d39288745f747a8ffda7dee4bd85290acdca3f57ff0
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Device Hardware Attestation & Delegated Subkey Certificate (DVA)
+// Cryptographic delegation certificate binding a device's hardware-enclave key
+// (Apple Secure Enclave, Android StrongBox, TPM2) and delegated post-quantum
+// signing/encryption subkeys to a user's root SDN identity ($EPM). Enables
+// mobile phones and edge consoles to sign chat, orders, and live $COT tracks
+// and unwrap room keys without holding the root BIP-39 recovery mnemonic, while
+// supporting instant single-device revocation and hardware-attested Trust Tier 5.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Hardware security platform hosting the delegated device keys. Append new values only.
+enum dvaPlatform : byte {
+  /// Platform not specified.
+  UNSPECIFIED = 0,
+  /// Apple iOS / watchOS / macOS Secure Enclave.
+  APPLE_SECURE_ENCLAVE = 1,
+  /// Android StrongBox Hardware Security Module.
+  ANDROID_STRONGBOX = 2,
+  /// Android TEE (Trusted Execution Environment, non-StrongBox).
+  ANDROID_TEE = 3,
+  /// Desktop or server TPM 2.0 module.
+  TPM2 = 4,
+  /// Dedicated external hardware wallet / FIDO2 security key.
+  HARDWARE_TOKEN = 5,
+  /// Software-only keystore (capped at trust tier <= 4).
+  SOFTWARE = 6
+}
+
+/// Platform attestation evidence format carried in ATTESTATION_BLOB. Append new values only.
+enum dvaAttestationFormat : byte {
+  /// No platform attestation attached.
+  NONE = 0,
+  /// Apple DeviceCheck App Attest CBOR attestation object.
+  APPLE_APP_ATTEST_CBOR = 1,
+  /// Android Key Attestation DER X.509 certificate chain.
+  ANDROID_KEY_ATTEST_X509 = 2,
+  /// TCG TPM 2.0 quote and endorsement certificate chain.
+  TPM2_QUOTE = 3,
+  /// WebAuthn / FIDO2 packed or TPM attestation statement.
+  WEBAUTHN_ATTESTATION = 4
+}
+
+/// Scoped operational capability granted to a delegated device. Append new values only.
+enum dvaScope : byte {
+  /// Scope unspecified.
+  UNSPECIFIED = 0,
+  /// Sign and decrypt $CHT social/scenario chat and $PRS presence frames.
+  CHAT_AND_PRESENCE = 1,
+  /// Sign $SCN scenario revisions and $ORD live collaborative edits.
+  SCENARIO_EDIT = 2,
+  /// Issue tactical/wargame $ORD orders and commitments.
+  WARGAME_ORDERS = 3,
+  /// Emit signed real-world $COT / $TRK GNSS position beacons.
+  LIVE_COT_POSITION = 4,
+  /// Authorize room membership changes and $SRM key rotations.
+  ROOM_ADMIN = 5,
+  /// Approve desktop/kiosk console sign-in challenges ($ACT).
+  CONSOLE_LOGIN_APPROVE = 6
+}
+
+/// Device Hardware Attestation & Delegated Subkey Certificate ($DVA)
+table DVA {
+  /// Globally unique delegation certificate identifier (UUIDv4).
+  DELEGATION_ID: string (required);
+  /// Root SDN identity signing public key hex (from user's $EPM).
+  ROOT_PUBKEY: string (required);
+  /// CID of the root user's $EPM profile at delegation time.
+  ROOT_EPM_CID: string;
+  /// Stable device identifier (opaque UUIDv4 generated on device).
+  DEVICE_ID: string (required);
+  /// Human-readable device label (e.g. "iPhone 17 Pro - Field").
+  DEVICE_LABEL: string;
+  /// Hardware security platform.
+  PLATFORM: dvaPlatform = UNSPECIFIED;
+  /// Format of ATTESTATION_BLOB.
+  ATTESTATION_FORMAT: dvaAttestationFormat = NONE;
+  /// Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNING_ALGORITHM: string (required);
+  /// Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").
+  ENCRYPTION_ALGORITHM: string (required);
+  /// Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  ROOT_SIGNATURE_ALGORITHM: string;
+  /// Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software).
+  MAX_TRUST_TIER: ubyte = 4;
+  /// Certificate validity start in milliseconds since Unix epoch (UTC).
+  NOT_BEFORE_MS: uint64;
+  /// Certificate validity expiry in milliseconds since Unix epoch (UTC).
+  NOT_AFTER_MS: uint64;
+  /// Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation).
+  REVISION_SEQ: uint32 = 1;
+  /// True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY.
+  REVOKED: bool = false;
+  /// Wall-clock timestamp in milliseconds when REVOKED was set (0 if active).
+  REVOKED_AT_MS: uint64 = 0;
+  /// Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").
+  REVOCATION_REASON: string;
+  /// Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519).
+  DELEGATED_SIGNING_PUBKEY: [ubyte] (required);
+  /// Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519).
+  DELEGATED_ENCRYPTION_PUBKEY: [ubyte] (required);
+  /// Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER).
+  HARDWARE_P256_PUBKEY: [ubyte];
+  /// Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce.
+  ATTESTATION_BLOB: [ubyte];
+  /// 32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony.
+  ATTESTATION_NONCE: [ubyte];
+  /// Capabilities permitted for this delegated device.
+  ALLOWED_SCOPES: [dvaScope];
+  /// Signature by the root SDN identity key over "$DVA\\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.
+  ROOT_SIGNATURE: [ubyte];
+  /// Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key.
+  DEVICE_COUNTERSIGNATURE: [ubyte];
+}
+
+root_type DVA;
+file_identifier "$DVA";`,
+      files: [
+        "./dist/DVA/DVA.cpp.tar.gz",
+        "./dist/DVA/DVA.cs.tar.gz",
+        "./dist/DVA/DVA.dart.tar.gz",
+        "./dist/DVA/DVA.fbjson.tar.gz",
+        "./dist/DVA/DVA.go.tar.gz",
+        "./dist/DVA/DVA.java.tar.gz",
+        "./dist/DVA/DVA.js.tar.gz",
+        "./dist/DVA/DVA.json.tar.gz",
+        "./dist/DVA/DVA.kt.tar.gz",
+        "./dist/DVA/DVA.lob.tar.gz",
+        "./dist/DVA/DVA.php.tar.gz",
+        "./dist/DVA/DVA.py.tar.gz",
+        "./dist/DVA/DVA.rs.tar.gz",
+        "./dist/DVA/DVA.sw.tar.gz",
+        "./dist/DVA/DVA.ts.tar.gz"
       ]
     },
     EGP: {
@@ -13208,7 +13693,7 @@ file_identifier "$EVL";`,
       ]
     },
     EWR: {
-      IDL: '// Hash: 2610ac0c860cab3fcffd82fcc85a7c1b685ca3a600fce5ebd0a9cbb909413b2e\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum JammingType : byte {\n  NOISE_BARRAGE,          // Broadband noise\n  NOISE_SPOT,             // Narrowband noise\n  NOISE_SWEPT,            // Swept frequency\n  DECEPTION_RANGE_GATE,   // Range gate pull-off\n  DECEPTION_VELOCITY_GATE,// Velocity gate pull-off\n  DECEPTION_ANGLE,        // Angle deception\n  DECEPTION_FALSE_TARGET, // False target generation\n  DRFM,                   // Digital RF memory\n  REPEATER,               // Repeater jammer\n  CROSS_EYE,              // Cross-eye jamming\n  CROSS_POLARIZATION,     // Cross-pol jamming\n  CHAFF,                  // Chaff dispenser\n  FLARE,                  // IR flare\n  TOWED_DECOY             // Towed decoy\n}\n\nenum ThreatCategory : byte {\n  UNKNOWN,\n  EARLY_WARNING,          // EW radar\n  ACQUISITION,            // Target acquisition\n  TRACKING,               // Fire control\n  GUIDANCE,               // Missile guidance\n  HEIGHT_FINDER,          // Height finding\n  GCI,                    // Ground controlled intercept\n  AIRBORNE_INTERCEPT,     // AI radar\n  SURFACE_SEARCH,         // Ship radar\n  AIR_SEARCH,             // Air search\n  NAVIGATION,             // Nav radar\n  WEATHER,                // Weather radar\n  CIVIL,                  // Civil radar\n  FRIENDLY,               // Friendly emitter\n  IFF                     // IFF interrogator\n}\n\nenum ESMFunction : byte {\n  SEARCH,                 // Wideband search\n  CLASSIFICATION,         // Emitter classification\n  IDENTIFICATION,         // Specific emitter ID\n  DIRECTION_FINDING,      // AOA measurement\n  LOCATION,               // Geolocation\n  RECORDING,              // Signal recording\n  SITUATIONAL_AWARENESS   // Threat warning\n}\n\nenum CountermeasureStatus : byte {\n  READY,\n  DEPLOYING,\n  ACTIVE,\n  EXPENDED,\n  RELOADING,\n  FAILED\n}\n\nenum WaveformType : byte {\n  CW,                     // Continuous wave\n  PULSED,                 // Simple pulsed\n  PULSE_DOPPLER,          // Pulse Doppler\n  FM_CW,                  // Frequency modulated CW\n  CHIRP,                  // Linear FM\n  PHASE_CODED,            // Phase coded\n  FREQUENCY_AGILE,        // Frequency agile\n  PRI_AGILE,              // PRI agile\n  COMPLEX,                // Complex waveform\n  LPI                     // Low probability of intercept\n}\n\n/// Electronic Warfare\ntable EWR {\n  SYSTEM_ID:uint;\n  ENTITY_ID:uint;\n  ESM_ACTIVE:bool;\n  ECM_ACTIVE:bool;\n  RWR_ACTIVE:bool;\n  ESM_CONTACTS:[string];\n  ACTIVE_JAMMING:[string];\n  COUNTERMEASURES:string;\n  THREAT_WARNINGS:[string];\n  EMCON_LEVEL:ubyte;\n  LAST_UPDATE_MS:long;\n}\n\nroot_type EWR;\nfile_identifier "$EWR";',
+      IDL: '// Hash: 59b4e5b603490bc7d347eb24a869a8132691eeee8169049ecba7043e16c28e55\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum JammingType : byte {\n  NOISE_BARRAGE,          // Broadband noise\n  NOISE_SPOT,             // Narrowband noise\n  NOISE_SWEPT,            // Swept frequency\n  DECEPTION_RANGE_GATE,   // Range gate pull-off\n  DECEPTION_VELOCITY_GATE,// Velocity gate pull-off\n  DECEPTION_ANGLE,        // Angle deception\n  DECEPTION_FALSE_TARGET, // False target generation\n  DRFM,                   // Digital RF memory\n  REPEATER,               // Repeater jammer\n  CROSS_EYE,              // Cross-eye jamming\n  CROSS_POLARIZATION,     // Cross-pol jamming\n  CHAFF,                  // Chaff dispenser\n  FLARE,                  // IR flare\n  TOWED_DECOY,            // Towed decoy\n  UPLINK_DENIAL,          // Satellite uplink RF denial jamming\n  DOWNLINK_DENIAL,        // Satellite downlink RF denial jamming\n  GNSS_SPOOFING,          // GNSS navigation spoofing\n  SATCOM_TRANSPONDER_CAPTURE, // Transponder capture / power robbing\n  LASER_DAZZLE            // Electro-optical laser dazzling\n}\n\nenum ThreatCategory : byte {\n  UNKNOWN,\n  EARLY_WARNING,          // EW radar\n  ACQUISITION,            // Target acquisition\n  TRACKING,               // Fire control\n  GUIDANCE,               // Missile guidance\n  HEIGHT_FINDER,          // Height finding\n  GCI,                    // Ground controlled intercept\n  AIRBORNE_INTERCEPT,     // AI radar\n  SURFACE_SEARCH,         // Ship radar\n  AIR_SEARCH,             // Air search\n  NAVIGATION,             // Nav radar\n  WEATHER,                // Weather radar\n  CIVIL,                  // Civil radar\n  FRIENDLY,               // Friendly emitter\n  IFF                     // IFF interrogator\n}\n\nenum ESMFunction : byte {\n  SEARCH,                 // Wideband search\n  CLASSIFICATION,         // Emitter classification\n  IDENTIFICATION,         // Specific emitter ID\n  DIRECTION_FINDING,      // AOA measurement\n  LOCATION,               // Geolocation\n  RECORDING,              // Signal recording\n  SITUATIONAL_AWARENESS   // Threat warning\n}\n\nenum CountermeasureStatus : byte {\n  READY,\n  DEPLOYING,\n  ACTIVE,\n  EXPENDED,\n  RELOADING,\n  FAILED\n}\n\nenum WaveformType : byte {\n  CW,                     // Continuous wave\n  PULSED,                 // Simple pulsed\n  PULSE_DOPPLER,          // Pulse Doppler\n  FM_CW,                  // Frequency modulated CW\n  CHIRP,                  // Linear FM\n  PHASE_CODED,            // Phase coded\n  FREQUENCY_AGILE,        // Frequency agile\n  PRI_AGILE,              // PRI agile\n  COMPLEX,                // Complex waveform\n  LPI                     // Low probability of intercept\n}\n\n/// Structured active jamming assignment referencing an authoritative $RFE emitter.\ntable EWRActiveJamming {\n  /// Optional CID of the authoritative $RFE emitter record.\n  EMITTER_RFE_CID:string;\n  /// Target entity or satellite link identifier.\n  TARGET_ENTITY_ID:string;\n  /// Jamming technique.\n  TECHNIQUE:JammingType = NOISE_BARRAGE;\n  /// Center frequency in MHz.\n  FREQUENCY_MHZ:double = 0;\n  /// Bandwidth in MHz.\n  BANDWIDTH_MHZ:double = 0;\n  /// Effective isotropic radiated power in dBW.\n  EIRP_DBW:double = 0;\n  /// Waveform modulation type.\n  WAVEFORM:WaveformType = CW;\n}\n\n/// Structured ESM/ELINT contact detection.\ntable EWRContact {\n  /// Detected emitter track identifier.\n  CONTACT_ID:string;\n  /// Optional matched $RFE emitter catalog CID.\n  MATCHED_RFE_CID:string;\n  /// Threat classification category.\n  CATEGORY:ThreatCategory = UNKNOWN;\n  /// Measured center frequency in MHz.\n  FREQUENCY_MHZ:double = 0;\n  /// Measured received power in dBm.\n  RECEIVED_POWER_DBM:double = 0;\n  /// Bearing / azimuth in degrees true (0..360).\n  BEARING_DEG:double = 0;\n  /// Elevation angle in degrees (-90..90).\n  ELEVATION_DEG:double = 0;\n}\n\n/// Electronic Warfare\ntable EWR {\n  SYSTEM_ID:uint;\n  ENTITY_ID:uint;\n  ESM_ACTIVE:bool;\n  ECM_ACTIVE:bool;\n  RWR_ACTIVE:bool;\n  ESM_CONTACTS:[string];\n  ACTIVE_JAMMING:[string];\n  COUNTERMEASURES:string;\n  THREAT_WARNINGS:[string];\n  EMCON_LEVEL:ubyte;\n  LAST_UPDATE_MS:long;\n  /// Canonical string entity identifier owning this EW suite.\n  HOST_ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).\n  TYPED_JAMMING:[EWRActiveJamming];\n  /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).\n  TYPED_CONTACTS:[EWRContact];\n}\n\nroot_type EWR;\nfile_identifier "$EWR";',
       files: [
         "./dist/EWR/EWR.cpp.tar.gz",
         "./dist/EWR/EWR.cs.tar.gz",
@@ -13490,7 +13975,7 @@ file_identifier "$FCK";`,
       ]
     },
     FCS: {
-      IDL: '// Hash: 7167fcc5f984a8ce91b1145b2e55ae36fac9015997990a95e09d8d25feae8c0b\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum FCSMode : byte {\n  OFF = 0,            // FCS disabled\n  STANDBY = 1,        // Powered, no solution\n  RANGING = 2,        // Acquiring range\n  TRACKING = 3,       // Tracking target\n  SOLUTION = 4,       // Valid fire solution\n  CCIP = 5,           // Continuously Computed Impact Point\n  CCRP = 6,           // Continuously Computed Release Point\n  MANUAL = 7,         // Manual override\n}\n\nenum LeadMethod : byte {\n  NONE = 0,           // No lead\n  PREDICTIVE = 1,     // Full trajectory prediction\n  COLLISION = 2,      // Collision course\n  CONSTANT_BEARING = 3, // Constant bearing approach\n  PURSUIT = 4,        // Pure pursuit\n}\n\nenum RangefinderType : byte {\n  STADIAMETRIC = 0,   // Optical stadiametric\n  STEREOSCOPIC = 1,   // Stereoscopic\n  COINCIDENCE = 2,    // Coincidence\n  LASER = 3,          // Laser rangefinder\n  RADAR = 4,          // Radar ranging\n}\n\n/// Fire Control Systems\ntable FCS {\n  MODE:ubyte;\n  LEAD_METHOD:ubyte;\n  RANGEFINDER_TYPE:ubyte;\n  AMMO_SELECTED:ubyte;\n  TARGET:string;\n  SOLUTION:string;\n  LAST_RANGE:double;\n  RANGE_RATE:double;\n  ROUNDS_REMAINING:ushort;\n  TEMPERATURE:float;\n  RESERVED:[uint8];\n}\n\nroot_type FCS;\nfile_identifier "$FCS";',
+      IDL: '// Hash: beaee7c0ab5c8f5265727754754b1179abb4649cec53127badf08d2b5155c20a\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum FCSMode : byte {\n  OFF = 0,            // FCS disabled\n  STANDBY = 1,        // Powered, no solution\n  RANGING = 2,        // Acquiring range\n  TRACKING = 3,       // Tracking target\n  SOLUTION = 4,       // Valid fire solution\n  CCIP = 5,           // Continuously Computed Impact Point\n  CCRP = 6,           // Continuously Computed Release Point\n  MANUAL = 7,         // Manual override\n  ORBITAL_INTERCEPT = 8, // Orbital Lambert / RPO intercept guidance solution\n  DEW_BEAM_TRACK = 9,    // Directed-energy optical/HPM beam track solution\n  EW_EMITTER_SLAVE = 10, // RF/EW jammer antenna pointing solution\n}\n\nenum LeadMethod : byte {\n  NONE = 0,           // No lead\n  PREDICTIVE = 1,     // Full trajectory prediction\n  COLLISION = 2,      // Collision course\n  CONSTANT_BEARING = 3, // Constant bearing approach\n  PURSUIT = 4,        // Pure pursuit\n}\n\nenum RangefinderType : byte {\n  STADIAMETRIC = 0,   // Optical stadiametric\n  STEREOSCOPIC = 1,   // Stereoscopic\n  COINCIDENCE = 2,    // Coincidence\n  LASER = 3,          // Laser rangefinder\n  RADAR = 4,          // Radar ranging\n}\n\n/// Fire Control Systems\ntable FCS {\n  MODE:ubyte;\n  LEAD_METHOD:ubyte;\n  RANGEFINDER_TYPE:ubyte;\n  AMMO_SELECTED:ubyte;\n  TARGET:string;\n  SOLUTION:string;\n  LAST_RANGE:double;\n  RANGE_RATE:double;\n  ROUNDS_REMAINING:ushort;\n  TEMPERATURE:float;\n  RESERVED:[uint8];\n  /// Canonical entity identifier hosting this fire-control system.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Target entity identifier for the active fire-control solution.\n  TARGET_ENTITY_ID:string;\n  /// Computed time to intercept or closest approach in seconds (-1 if unset).\n  TIME_TO_INTERCEPT_S:double = -1;\n}\n\nroot_type FCS;\nfile_identifier "$FCS";',
       files: [
         "./dist/FCS/FCS.cpp.tar.gz",
         "./dist/FCS/FCS.cs.tar.gz",
@@ -20363,7 +20848,7 @@ file_identifier "$MPL";`,
       ]
     },
     MSL: {
-      IDL: '// Hash: 8ce941f915fbd11b2725bce6c972072b288f7f4945c8e4c7117e9d584ac1a84c\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum MissileType : byte {\n  AAM_IR = 0,         // Air-to-air infrared\n  AAM_SARH = 1,       // Air-to-air semi-active radar\n  AAM_ARH = 2,        // Air-to-air active radar\n  SAM_IR = 3,         // Surface-to-air IR\n  SAM_SARH = 4,       // Surface-to-air SARH\n  SAM_COMMAND = 5,    // Surface-to-air command guided\n  ASM_AR = 6,         // Air-to-surface anti-radiation\n  ASM_TV = 7,         // Air-to-surface TV guided\n  ASM_LASER = 8,      // Air-to-surface laser guided\n  ATGM_SACLOS = 9,    // Anti-tank SACLOS\n  ATGM_BEAM = 10,     // Anti-tank beam riding\n  ATGM_TOP = 11,      // Anti-tank top attack\n  CRUISE = 12,        // Cruise missile\n  BALLISTIC = 13,     // Ballistic missile\n  TORPEDO = 14,       // Torpedo\n}\n\nenum SeekerType : byte {\n  NONE = 0,\n  IR_UNCOOLED = 1,    // Uncooled IR (early gen)\n  IR_COOLED = 2,      // Cooled IR (all-aspect)\n  IR_IMAGING = 3,     // Imaging IR\n  IR_2COLOR = 4,      // Two-color IR (IRCCM)\n  RADAR_SARH = 5,     // Semi-active radar homing\n  RADAR_ARH = 6,      // Active radar homing\n  RADAR_PASSIVE = 7,  // Anti-radiation (passive)\n  TV_OPTICAL = 8,     // TV/optical\n  LASER_SH = 9,       // Laser semi-active\n  GPS_INS = 10,       // GPS/INS (no terminal)\n  ACOUSTIC = 11,      // Acoustic (torpedo)\n  WIRE = 12,          // Wire guided\n}\n\nenum GuidanceLaw : byte {\n  NONE = 0,\n  PURE_PURSUIT = 1,       // Direct pursuit\n  LEAD_PURSUIT = 2,       // Lead angle pursuit\n  PROPORTIONAL_NAV = 3,   // Proportional navigation\n  AUGMENTED_PN = 4,       // Augmented proportional nav\n  OPTIMAL_GUIDANCE = 5,   // Optimal guidance law\n  COMMAND_LOS = 6,        // Command to line of sight\n  BEAM_RIDING = 7,        // Beam riding\n  TVM = 8,                // Track via missile\n  LOFT = 9,               // Lofted trajectory\n  TERRAIN_FOLLOW = 10,    // Terrain following\n}\n\nenum MissilePhase : byte {\n  CAPTIVE = 0,        // On rail/launcher\n  LAUNCH = 1,         // Just launched\n  BOOST = 2,          // Boost phase\n  SUSTAIN = 3,        // Sustain phase\n  COAST = 4,          // Coasting (motor burnout)\n  TERMINAL = 5,       // Terminal guidance\n  INTERCEPT = 6,      // Intercept/impact\n  MISS = 7,           // Missed target\n  SELF_DESTRUCT = 8,  // Self-destructed\n}\n\nenum SeekerStatus : byte {\n  OFF = 0,\n  CAGED = 1,          // Slaved to boresight\n  UNCAGED = 2,        // Free to track\n  ACQUIRING = 3,      // Searching for target\n  TRACKING = 4,       // Locked on target\n  MEMORY = 5,         // Lost lock, using memory\n  JAMMED = 6,         // Jammed by countermeasures\n}\n\n/// Guided Missiles\ntable MSL {\n  POSITION_X:double;\n  POSITION_Y:double;\n  POSITION_Z:double;\n  VELOCITY_X:double;\n  VELOCITY_Y:double;\n  VELOCITY_Z:double;\n  ATTITUDE_X:double;\n  ATTITUDE_Y:double;\n  ATTITUDE_Z:double;\n  ATTITUDE_W:double;\n  OMEGA_X:double;\n  OMEGA_Y:double;\n  OMEGA_Z:double;\n  MASS:double;\n  MASS_INITIAL:double;\n  TARGET_POSITION_X:double;\n  TARGET_POSITION_Y:double;\n  TARGET_POSITION_Z:double;\n  TARGET_VELOCITY_X:double;\n  TARGET_VELOCITY_Y:double;\n  TARGET_VELOCITY_Z:double;\n  MISS_DISTANCE:double;\n  SEEKER:string;\n  MOTOR:string;\n  GUIDANCE_CMD:string;\n  PHASE:ubyte;\n  GUIDANCE_LAW:ubyte;\n  TYPE:ubyte;\n  ARMED:ubyte;\n  TIME_OF_FLIGHT:float;\n  MAX_G:float;\n  RESERVED:[uint8];\n}\n\nroot_type MSL;\nfile_identifier "$MSL";',
+      IDL: '// Hash: 11fd31256886c1c2f06dc8686abe1525c2d10d78b521d514412275fcf3f89194\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum MissileType : byte {\n  AAM_IR = 0,         // Air-to-air infrared\n  AAM_SARH = 1,       // Air-to-air semi-active radar\n  AAM_ARH = 2,        // Air-to-air active radar\n  SAM_IR = 3,         // Surface-to-air IR\n  SAM_SARH = 4,       // Surface-to-air SARH\n  SAM_COMMAND = 5,    // Surface-to-air command guided\n  ASM_AR = 6,         // Air-to-surface anti-radiation\n  ASM_TV = 7,         // Air-to-surface TV guided\n  ASM_LASER = 8,      // Air-to-surface laser guided\n  ATGM_SACLOS = 9,    // Anti-tank SACLOS\n  ATGM_BEAM = 10,     // Anti-tank beam riding\n  ATGM_TOP = 11,      // Anti-tank top attack\n  CRUISE = 12,        // Cruise missile\n  BALLISTIC = 13,     // Ballistic missile\n  TORPEDO = 14,       // Torpedo\n  DIRECT_ASCENT_ASAT = 15,    // Direct-ascent anti-satellite interceptor\n  EXO_KKV = 16,               // Exoatmospheric kinetic kill vehicle\n  CO_ORBITAL_INTERCEPTOR = 17,// Co-orbital space interceptor\n  HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle\n}\n\nenum SeekerType : byte {\n  NONE = 0,\n  IR_UNCOOLED = 1,    // Uncooled IR (early gen)\n  IR_COOLED = 2,      // Cooled IR (all-aspect)\n  IR_IMAGING = 3,     // Imaging IR\n  IR_2COLOR = 4,      // Two-color IR (IRCCM)\n  RADAR_SARH = 5,     // Semi-active radar homing\n  RADAR_ARH = 6,      // Active radar homing\n  RADAR_PASSIVE = 7,  // Anti-radiation (passive)\n  TV_OPTICAL = 8,     // TV/optical\n  LASER_SH = 9,       // Laser semi-active\n  GPS_INS = 10,       // GPS/INS (no terminal)\n  ACOUSTIC = 11,      // Acoustic (torpedo)\n  WIRE = 12,          // Wire guided\n}\n\nenum GuidanceLaw : byte {\n  NONE = 0,\n  PURE_PURSUIT = 1,       // Direct pursuit\n  LEAD_PURSUIT = 2,       // Lead angle pursuit\n  PROPORTIONAL_NAV = 3,   // Proportional navigation\n  AUGMENTED_PN = 4,       // Augmented proportional nav\n  OPTIMAL_GUIDANCE = 5,   // Optimal guidance law\n  COMMAND_LOS = 6,        // Command to line of sight\n  BEAM_RIDING = 7,        // Beam riding\n  TVM = 8,                // Track via missile\n  LOFT = 9,               // Lofted trajectory\n  TERRAIN_FOLLOW = 10,    // Terrain following\n}\n\nenum MissilePhase : byte {\n  CAPTIVE = 0,        // On rail/launcher\n  LAUNCH = 1,         // Just launched\n  BOOST = 2,          // Boost phase\n  SUSTAIN = 3,        // Sustain phase\n  COAST = 4,          // Coasting (motor burnout)\n  TERMINAL = 5,       // Terminal guidance\n  INTERCEPT = 6,      // Intercept/impact\n  MISS = 7,           // Missed target\n  SELF_DESTRUCT = 8,  // Self-destructed\n}\n\nenum SeekerStatus : byte {\n  OFF = 0,\n  CAGED = 1,          // Slaved to boresight\n  UNCAGED = 2,        // Free to track\n  ACQUIRING = 3,      // Searching for target\n  TRACKING = 4,       // Locked on target\n  MEMORY = 5,         // Lost lock, using memory\n  JAMMED = 6,         // Jammed by countermeasures\n}\n\n/// Guided Missiles\ntable MSL {\n  POSITION_X:double;\n  POSITION_Y:double;\n  POSITION_Z:double;\n  VELOCITY_X:double;\n  VELOCITY_Y:double;\n  VELOCITY_Z:double;\n  ATTITUDE_X:double;\n  ATTITUDE_Y:double;\n  ATTITUDE_Z:double;\n  ATTITUDE_W:double;\n  OMEGA_X:double;\n  OMEGA_Y:double;\n  OMEGA_Z:double;\n  MASS:double;\n  MASS_INITIAL:double;\n  TARGET_POSITION_X:double;\n  TARGET_POSITION_Y:double;\n  TARGET_POSITION_Z:double;\n  TARGET_VELOCITY_X:double;\n  TARGET_VELOCITY_Y:double;\n  TARGET_VELOCITY_Z:double;\n  MISS_DISTANCE:double;\n  SEEKER:string;\n  MOTOR:string;\n  GUIDANCE_CMD:string;\n  PHASE:ubyte;\n  GUIDANCE_LAW:ubyte;\n  TYPE:ubyte;\n  ARMED:ubyte;\n  TIME_OF_FLIGHT:float;\n  MAX_G:float;\n  RESERVED:[uint8];\n  /// Canonical interceptor / missile entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).\n  TARGET_ENTITY_ID:string;\n  /// Optional originating $ORD order identifier that launched this interceptor.\n  ORDER_ID:string;\n}\n\nroot_type MSL;\nfile_identifier "$MSL";',
       files: [
         "./dist/MSL/MSL.cpp.tar.gz",
         "./dist/MSL/MSL.cs.tar.gz",
@@ -24757,6 +25242,369 @@ file_identifier "$OPP";`,
         "./dist/OPP/OPP.ts.tar.gz"
       ]
     },
+    OPS: {
+      IDL: `// Hash: 4bac01b007cab28e9fa61b3abaff459892c2dc2fbfd1d98c6d471c5613017db4
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Operational Session & Wargame Governance (OPS)
+// Canonical session manifest binding a shared 4D scenario ($SCN), one or more
+// compartmentalized social rooms ($SRM), simulation execution mode, clock
+// authority, faction rosters, entity control ownership, and rules of engagement
+// (ROE) for collaborative operations, instructor-led exercises, and PvP orbital
+// wargaming. Hash-chained per SESSION_ID via PREV_SESSION_CID.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Simulation and governance execution mode. Append new values only.
+enum opsMode : byte {
+  /// Execution mode not specified.
+  UNSPECIFIED = 0,
+  /// Open or private collaborative scenario editing with shared truth.
+  FREE_COLLAB = 1,
+  /// Instructor-led training or LVC exercise with dynamic injects and AAR scoring.
+  EXERCISE = 2,
+  /// Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee
+  /// with per-faction $GSD belief projection and post-match full-truth verification.
+  PVP_REFEREE = 3,
+  /// Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep.
+  PVP_COMMIT_REVEAL = 4,
+  /// Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds.
+  LIVE_OPS = 5
+}
+
+/// Operational role inside an $OPS session. Append new values only.
+enum opsRole : byte {
+  /// Role not specified.
+  UNSPECIFIED = 0,
+  /// Read-only observer; cannot emit $ORD mutations or control entities.
+  OBSERVER = 1,
+  /// Operator permitted to issue $ORD commands for assigned entities within their faction.
+  OPERATOR = 2,
+  /// Faction commander with authority to assign operators and approve faction COA/orders.
+  COMMANDER = 3,
+  /// Exercise instructor permitted to inject events and control the session clock.
+  INSTRUCTOR = 4,
+  /// Adjudication referee (human White-Cell or attested SDN compute node) holding truth state.
+  REFEREE = 5,
+  /// Session owner with full governance, faction, and ROE authority.
+  OWNER = 6
+}
+
+/// Faction alignment inside an exercise or wargame. Append new values only.
+enum opsFactionSide : byte {
+  /// Side not specified.
+  UNSPECIFIED = 0,
+  /// Friendly / Blue force.
+  BLUE = 1,
+  /// Adversary / Red force.
+  RED = 2,
+  /// Neutral / third-party / commercial / Green force.
+  GREEN = 3,
+  /// White-Cell / Exercise Control / impartial referee.
+  WHITE_CELL = 4
+}
+
+/// Epistemic fog-of-war enforcement posture. Append new values only.
+enum opsFogMode : byte {
+  /// Fog mode not specified.
+  UNSPECIFIED = 0,
+  /// Full shared visibility across all participants.
+  FULL_VISIBILITY = 1,
+  /// Cryptographically compartmentalized per-faction $GSD belief state enforced by referee.
+  COMPARTMENTED_GSD = 2,
+  /// Serverless optimistic covert-track commitments verified at detection or match reveal.
+  OPTIMISTIC_COVERT_COMMIT = 3
+}
+
+/// Role assignment for one member within a faction.
+table OPSMemberRole {
+  /// Member signing public key hex (matches $SRM / $EPM).
+  MEMBER_PUBKEY: string (required);
+  /// Optional IPFS CID of the member's $EPM profile.
+  EPM_CID: string;
+  /// Assigned operational role.
+  ROLE: opsRole = OPERATOR;
+  /// Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave).
+  MIN_TRUST_TIER: ubyte = 0;
+}
+
+/// Faction compartment definition linking an $OPS side to its private $SRM room.
+table OPSFaction {
+  /// Stable faction identifier (e.g. "blue", "red", "white").
+  FACTION_ID: string (required);
+  /// Human-readable faction label.
+  NAME: string;
+  /// Alignment side.
+  SIDE: opsFactionSide = UNSPECIFIED;
+  /// Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state.
+  COMPARTMENT_ROOM_ID: string;
+  /// Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections.
+  BELIEF_TOPIC: string;
+  /// Members and roles authorized in this faction.
+  MEMBERS: [OPSMemberRole];
+}
+
+/// Binding of a scenario entity or catalog object to a controlling faction and operator.
+table OPSEntityControl {
+  /// Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").
+  ENTITY_ID: string (required);
+  /// Optional NORAD catalog number (0 if non-catalog entity).
+  NORAD_CAT_ID: uint32 = 0;
+  /// Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID: string (required);
+  /// Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID).
+  CONTROLLER_PUBKEY: string;
+  /// Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").
+  ALLOWED_SCOPES: [string];
+}
+
+/// Rules of engagement and physical adjudication bounds for the session.
+table OPSRoePolicy {
+  /// Whether kinetic breakup / debris generation ($SBM) is enabled.
+  ALLOW_KINETIC_DEBRIS: bool = true;
+  /// Whether directed-energy dazzling and thermal engagements are enabled.
+  ALLOW_DIRECTED_ENERGY: bool = true;
+  /// Whether RF jamming, GNSS denial, and EW engagements are enabled.
+  ALLOW_RF_EW: bool = true;
+  /// Whether cyber / TT&C ground-segment disruption injects are enabled.
+  ALLOW_CYBER_DISRUPTION: bool = true;
+  /// Whether collision probability and 99.7% regions require passing the covariance realism gate.
+  REQUIRE_COVARIANCE_GATE: bool = true;
+  /// Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only).
+  MAX_TURN_DELTA_V_MPS: double = 0;
+  /// Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded).
+  TRAFFIC_PADDING_BYTES: uint32 = 0;
+  /// True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
+  REQUIRE_EXECUTION_RECEIPT: bool = true;
+}
+
+/// Operational Session & Wargame Governance ($OPS)
+table OPS {
+  /// Globally unique session identifier (UUIDv4).
+  SESSION_ID: string (required);
+  /// CID of the preceding $OPS revision (empty for genesis).
+  PREV_SESSION_CID: string;
+  /// Root all-hands social room identifier ($SRM.ROOM_ID).
+  ROOT_ROOM_ID: string (required);
+  /// Base scenario $REC CID ($SCN) initializing this session.
+  SCENARIO_CID: string;
+  /// Execution and governance mode.
+  MODE: opsMode = FREE_COLLAB;
+  /// Epistemic fog-of-war posture.
+  FOG_MODE: opsFogMode = FULL_VISIBILITY;
+  /// Signing public key hex of the station currently owning the synchronized clock (#2800).
+  CLOCK_AUTHORITY_PUBKEY: string;
+  /// Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock).
+  TURN_DURATION_S: double = 0;
+  /// HLA-style lookahead window in simulation seconds for continuous lockstep pipelines.
+  LOOKAHEAD_S: double = 0;
+  /// Monotonic session governance revision counter (starts at 1).
+  REVISION_SEQ: uint64 = 1;
+  /// Unix timestamp in milliseconds when the session was created.
+  CREATED_AT: uint64;
+  /// Unix timestamp in milliseconds when this revision was signed.
+  UPDATED_AT: uint64;
+  /// True when signed session recording for AAR DVR replay (#2803) is enabled.
+  RECORDING_ENABLED: bool = true;
+  /// True when this session is closed / archived.
+  CLOSED: bool = false;
+  /// True when this session is a notional wargame or training exercise (false for live ops).
+  NOTIONAL: bool = true;
+  /// Signing public key hex of the session owner or referee signing this revision.
+  SIGNER_PUBKEY: string (required);
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Human-readable session title.
+  TITLE: string;
+  /// Human-readable mission or wargame brief.
+  DESCRIPTION: string;
+  /// Authorized referee public key hexes (Mode A White-Cell / federated compute nodes).
+  REFEREE_PUBKEYS: [string];
+  /// Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").
+  ADJUDICATION_MODULE_ID: string;
+  /// Expected SHA-256 hex digest of the deterministic adjudication WASM module binary.
+  ADJUDICATION_WASM_SHA256: string;
+  /// Faction definitions and compartment room bindings.
+  FACTIONS: [OPSFaction];
+  /// Entity ownership and operator control bindings.
+  ENTITY_CONTROLS: [OPSEntityControl];
+  /// Rules of engagement and adjudication constraints.
+  ROE_POLICY: OPSRoePolicy;
+  /// Signature over "$OPS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type OPS;
+file_identifier "$OPS";`,
+      files: [
+        "./dist/OPS/OPS.cpp.tar.gz",
+        "./dist/OPS/OPS.cs.tar.gz",
+        "./dist/OPS/OPS.dart.tar.gz",
+        "./dist/OPS/OPS.fbjson.tar.gz",
+        "./dist/OPS/OPS.go.tar.gz",
+        "./dist/OPS/OPS.java.tar.gz",
+        "./dist/OPS/OPS.js.tar.gz",
+        "./dist/OPS/OPS.json.tar.gz",
+        "./dist/OPS/OPS.kt.tar.gz",
+        "./dist/OPS/OPS.lob.tar.gz",
+        "./dist/OPS/OPS.php.tar.gz",
+        "./dist/OPS/OPS.py.tar.gz",
+        "./dist/OPS/OPS.rs.tar.gz",
+        "./dist/OPS/OPS.sw.tar.gz",
+        "./dist/OPS/OPS.ts.tar.gz"
+      ]
+    },
+    ORD: {
+      IDL: `// Hash: b464f4d1a8f6f80dae7f0a759e18b8e4b3ae348d806ce261d411767be6db3b78
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Signed Operational Order, Live Patch & Exercise Inject (ORD)
+// Authoritative causal command frame for collaborative live scenario edits
+// (#2801), instructor exercise injects (#2802), clock authority handoffs,
+// and PvP orbital wargaming orders (including commit-reveal hashes and RNG
+// seed shares). Encrypted under the session or faction $SRM content key via
+// ENCRYPTION_HEADER + CIPHERTEXT in private/compartmented rooms.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+include "../ENC/main.fbs";
+
+/// Kind of operational command or scenario mutation. Append new values only.
+enum ordKind : byte {
+  /// Order kind not specified.
+  UNSPECIFIED = 0,
+  /// Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box).
+  SCENARIO_PATCH = 1,
+  /// Spacecraft maneuver burn command ($MNV / $MPL payload).
+  MANEUVER_BURN = 2,
+  /// Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload).
+  SENSOR_TASK = 3,
+  /// RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload).
+  RF_EW_ACTION = 4,
+  /// Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload).
+  WEAPON_ENGAGE = 5,
+  /// Cyber or ground-segment outage/disruption command ($GSD outage payload).
+  CYBER_ACTION = 6,
+  /// Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge).
+  EXERCISE_INJECT = 7,
+  /// Synchronized clock control or authority transfer command.
+  CLOCK_CONTROL = 8,
+  /// Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld).
+  TURN_COMMIT = 9,
+  /// Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload).
+  TURN_REVEAL = 10,
+  /// Cancellation or revocation of a previously submitted unexecuted order.
+  CANCEL_ORDER = 11
+}
+
+/// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
+enum ordPatchScope : byte {
+  /// Not a scenario patch or scope unspecified.
+  UNSPECIFIED = 0,
+  /// Ground site position or radio definition ($SIT).
+  SITE_STATE = 1,
+  /// Sensor geometry, boresight, or loadout binding ($SNR / $SLO).
+  SENSOR_CONFIG = 2,
+  /// Spacecraft maneuver sequence ($MNV / $MPL).
+  MANEUVER_PLAN = 3,
+  /// Relative-motion RIC box bounds (hard-capped <= 100 km).
+  RIC_BOX = 4,
+  /// Entity group membership or styling ($EGP).
+  ENTITY_GROUP = 5,
+  /// Analysis card input parameters.
+  CARD_INPUT = 6,
+  /// Visual display style or reference frame override.
+  DISPLAY_STYLE = 7
+}
+
+/// Plaintext or decrypted operational order payload.
+table ORDPayload {
+  /// Target entity or catalog object identifier (empty for session-wide commands).
+  TARGET_ENTITY_ID: string;
+  /// Optional secondary target entity identifier (e.g. intercept or jam target).
+  SECONDARY_TARGET_ID: string;
+  /// Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").
+  PAYLOAD_STANDARD: string;
+  /// Optional CID of an out-of-band SDS record when payload exceeds inline threshold.
+  PAYLOAD_CID: string;
+  /// Optional inline canonical SDS FlatBuffer record bytes (with file identifier).
+  PAYLOAD_BYTES: [ubyte];
+  /// Optional 32-byte random blinding nonce revealed during TURN_REVEAL.
+  REVEAL_NONCE: [ubyte];
+  /// Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL.
+  RNG_SEED_SHARE: [ubyte];
+  /// Optional human-readable rationale or instructor note.
+  NOTE: string;
+}
+
+/// Signed Operational Order, Live Patch & Exercise Inject ($ORD)
+table ORD {
+  /// Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").
+  ORDER_ID: string (required);
+  /// Operational session identifier ($OPS.SESSION_ID).
+  SESSION_ID: string (required);
+  /// Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to.
+  ROOM_ID: string (required);
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab).
+  FACTION_ID: string;
+  /// Issuer signing public key hex.
+  ISSUER_PUBKEY: string (required);
+  /// Optional CID of the issuer's $EPM profile or $DVA device attestation.
+  ISSUER_EPM_CID: string;
+  /// Command kind.
+  KIND: ordKind = UNSPECIFIED;
+  /// Mutation scope key when KIND == SCENARIO_PATCH.
+  PATCH_SCOPE: ordPatchScope = UNSPECIFIED;
+  /// Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE).
+  ENTITY_ID: string;
+  /// Wargame turn sequence number (0 for continuous non-turn sessions).
+  TURN_SEQ: uint64 = 0;
+  /// Causal Lamport clock for deterministic zero-tie CRDT ordering.
+  LAMPORT_CLOCK: uint64 = 0;
+  /// Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect.
+  EFFECTIVE_EPOCH_TAI_MS: int64 = 0;
+  /// Wall-clock creation timestamp in milliseconds since Unix epoch (UTC).
+  CREATED_AT: uint64;
+  /// Room content-key epoch used for encryption (0 for public plaintext rooms).
+  KEY_EPOCH: uint64 = 0;
+  /// Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER.
+  REF_ORDER_ID: string;
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Up to 4 causal parent order CIDs for Merkle-DAG gap-fill.
+  PREV_ORDER_CIDS: [string];
+  /// 32-byte SHA-256 commitment digest for TURN_COMMIT:
+  /// SHA-256("SDN-ORD-COMMIT\\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).
+  COMMIT_HASH_SHA256: [ubyte];
+  /// Plaintext order payload (PUBLIC rooms only).
+  PAYLOAD: ORDPayload;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  ENCRYPTION_HEADER: ENC;
+  /// AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT: [ubyte];
+  /// Signature over "$ORD\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type ORD;
+file_identifier "$ORD";`,
+      files: [
+        "./dist/ORD/ORD.cpp.tar.gz",
+        "./dist/ORD/ORD.cs.tar.gz",
+        "./dist/ORD/ORD.dart.tar.gz",
+        "./dist/ORD/ORD.fbjson.tar.gz",
+        "./dist/ORD/ORD.go.tar.gz",
+        "./dist/ORD/ORD.java.tar.gz",
+        "./dist/ORD/ORD.js.tar.gz",
+        "./dist/ORD/ORD.json.tar.gz",
+        "./dist/ORD/ORD.kt.tar.gz",
+        "./dist/ORD/ORD.lob.tar.gz",
+        "./dist/ORD/ORD.php.tar.gz",
+        "./dist/ORD/ORD.py.tar.gz",
+        "./dist/ORD/ORD.rs.tar.gz",
+        "./dist/ORD/ORD.sw.tar.gz",
+        "./dist/ORD/ORD.ts.tar.gz"
+      ]
+    },
     OSM: {
       IDL: '// Hash: 73b7213a83295e6678f2aba1b5ff579d1d9de6a57607741e64e9c98b023b1807\n// Version: 1.0.1\n// -----------------------------------END_HEADER\n/// Observation Stability Message\ntable OSM {\n  /// Indicates whether the observation is stable or not\n  IS_STABLE: bool;\n  /// The number of observations\n  NUM_OBS: int;\n  /// Unique identifier for the object being observed\n  OBJECT_ID: string;\n  /// Identifier of the sensor\n  ID_SENSOR: string;\n  /// Timestamp of data creation\n  PASS_START: string;\n  /// Duration of the observation pass in seconds\n  PASS_DURATION: int;\n}\n\n\nroot_type OSM;\nfile_identifier "$OSM";',
       files: [
@@ -28369,8 +29217,8 @@ file_identifier "$PRR";`,
       ]
     },
     PRS: {
-      IDL: `// Hash: 0de45a4cee0c2c7a979a405f130d6323163bfd93648049a772c4754e3935234d
-// Version: 1.321.0
+      IDL: `// Hash: 7fc23a580b1aedd07b82554dfc3d2dbe15f95b2e41826fc4dfeea9cced632446
+// Version: 1.321.1
 // -----------------------------------END_HEADER
 // Ephemeral Room Presence & Presenter State (PRS)
 // Ephemeral pubsub-only frame (never persisted to FlatSQL) carrying live
@@ -28412,6 +29260,18 @@ table PRSPayload {
   VIEW_STATE: VST;
   /// IPFS CID of the scenario revision currently loaded by the collaborator.
   LOADED_SCENARIO_CID: string;
+  /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  CLOCK_SEQ: uint64 = 0;
+  /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  WALL_ANCHOR_UTC_MS: int64 = 0;
+  /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  SIM_EPOCH_TAI_MS: int64 = 0;
+  /// Target multi-station drift bound in milliseconds (default 150 ms).
+  DRIFT_BOUND_MS: uint32 = 150;
+  /// True when the sender is broadcasting as the session's active clock authority.
+  IS_CLOCK_AUTHORITY: bool = false;
+  /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  RTT_PROBE_NONCE: uint64 = 0;
 }
 
 /// Ephemeral Room Presence & Presenter State ($PRS)
@@ -29719,8 +30579,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 78f4bd6f9d930c17c99583d509498dd1f8331a8cc83f9524ccf2db145b4d9899
-// Version: 1.44.115
+      IDL: `// Hash: 9388d03486827a0c006d4cce23fdaf82a09f931a7f3be9bf015ac874db1d3d0b
+// Version: 1.44.116
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -29732,6 +30592,7 @@ include "../ACT/main.fbs";
 include "../ACU/main.fbs";
 include "../ACW/main.fbs";
 include "../ADF/main.fbs";
+include "../ADJ/main.fbs";
 include "../AEM/main.fbs";
 include "../AGP/main.fbs";
 include "../AGR/main.fbs";
@@ -29802,6 +30663,7 @@ include "../DRB/main.fbs";
 include "../DSR/main.fbs";
 include "../DSS/main.fbs";
 include "../DTT/main.fbs";
+include "../DVA/main.fbs";
 include "../EGP/main.fbs";
 include "../EMC/main.fbs";
 include "../EME/main.fbs";
@@ -29920,6 +30782,8 @@ include "../OOS/main.fbs";
 include "../OOT/main.fbs";
 include "../OPM/main.fbs";
 include "../OPP/main.fbs";
+include "../OPS/main.fbs";
+include "../ORD/main.fbs";
 include "../OSM/main.fbs";
 include "../PAP/main.fbs";
 include "../PCE/main.fbs";
@@ -30060,6 +30924,7 @@ include "../VST/main.fbs";
 include "../WHA/main.fbs";
 include "../WKS/main.fbs";
 include "../WPN/main.fbs";
+include "../WRS/main.fbs";
 include "../WSH/main.fbs";
 include "../WTH/main.fbs";
 include "../WXA/main.fbs";
@@ -30247,7 +31112,12 @@ enum RecordTypeExtended : ushort {
   SPE = 342,
   SSR = 343,
   TLN = 344,
-  CSA = 345
+  CSA = 345,
+  ADJ = 346,
+  DVA = 347,
+  OPS = 348,
+  ORD = 349,
+  WRS = 350
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -30354,7 +31224,7 @@ file_identifier "$REC";`,
       ]
     },
     RFE: {
-      IDL: '// Hash: 3991bcc6a307a5574f264e41b555ec4323d866c1bc37c5a64ec57be6b9fae999\n// Version: 0.0.4\n// -----------------------------------END_HEADER\n/// Capability class represented by an emission-limit curve.\nenum rfeEmissionMaskClass : byte {\n  UNSPECIFIED = 0,\n  IN_BAND,\n  OUT_OF_BAND,\n  SPURIOUS,\n  HARMONIC,\n  BROADBAND_NOISE,\n  CONDUCTED,\n  RADIATED,\n  SUSCEPTIBILITY\n}\n\n/// Physical path to which an emission-limit curve applies.\nenum rfeEmissionPath : byte {\n  UNSPECIFIED = 0,\n  ANTENNA_PORT,\n  POWER_LEAD,\n  SIGNAL_LEAD,\n  ENCLOSURE,\n  FREE_SPACE,\n  STRUCTURE\n}\n\nenum emitterType : byte {\n  RADAR,\n  COMMUNICATIONS,\n  NAVIGATION,\n  JAMMER,\n  BEACON,\n  TRANSPONDER,\n  DATA_LINK,\n  TELEMETRY,\n  EW,\n  UNKNOWN\n}\n\nenum signalModulation : byte {\n  CW,\n  PULSE,\n  FMCW,\n  CHIRP,\n  BPSK,\n  QPSK,\n  FSK,\n  AM,\n  FM,\n  SPREAD_SPECTRUM,\n  PHASED_ARRAY,\n  AGILE,\n  UNKNOWN\n}\n\n/// One point of an emission-limit curve. FREQUENCY_OFFSET_HZ is signed and is\n/// relative to RFEEmissionMask.REFERENCE_FREQUENCY_HZ. VALUE is expressed in\n/// the mask\'s required UNITS.\ntable RFEEmissionMaskPoint {\n  FREQUENCY_OFFSET_HZ: double;\n  VALUE: double;\n}\n\n/// Provenance of an emitter descriptor or emission mask. Capability schemas\n/// carry model names and citations as data so the IDL remains provider-neutral.\ntable RFEProvenance {\n  SOURCE: string (required);\n  SOURCE_QUERY: string;\n  MODEL_NAME: string;\n  MODEL_VERSION: string;\n  CITATION: string;\n  MODULE_ID: string;\n  MODULE_VERSION: string;\n  MODULE_CONTENT_HASH: string;\n  COMPUTED_AT: uint64;\n}\n\n/// A replayable spurious, harmonic, out-of-band, noise, conducted, radiated,\n/// or susceptibility limit curve.\ntable RFEEmissionMask {\n  MASK_ID: string (required);\n  NAME: string;\n  CLASS: rfeEmissionMaskClass = UNSPECIFIED;\n  PATH: rfeEmissionPath = UNSPECIFIED;\n  /// Unit token applying to every point VALUE, for example dBW, dBW/Hz, dBuV,\n  /// or dBuA. A point with no unit is not publishable.\n  UNITS: string (required);\n  REFERENCE_FREQUENCY_HZ: double;\n  REFERENCE_BANDWIDTH_HZ: double;\n  POINTS: [RFEEmissionMaskPoint] (required);\n  PROVENANCE: RFEProvenance (required);\n}\n\n/// RF Emitter Detail Record\ntable rfEmitterDetail {\n  /// Mode name or identifier\n  MODE_NAME:string;\n  /// Center frequency in MHz\n  FREQUENCY:double;\n  /// Frequency minimum in MHz\n  FREQ_MIN:double;\n  /// Frequency maximum in MHz\n  FREQ_MAX:double;\n  /// Pulse repetition interval in microseconds\n  PRI:double;\n  /// PRI minimum in microseconds\n  PRI_MIN:double;\n  /// PRI maximum in microseconds\n  PRI_MAX:double;\n  /// Pulse width in microseconds\n  PULSE_WIDTH:double;\n  /// Pulse width minimum in microseconds\n  PW_MIN:double;\n  /// Pulse width maximum in microseconds\n  PW_MAX:double;\n  /// Scan period in seconds\n  SCAN_PERIOD:double;\n  /// Effective radiated power in dBW\n  ERP:double;\n  /// Signal modulation\n  MODULATION:signalModulation;\n  /// Antenna pattern type\n  ANTENNA_PATTERN:string;\n  /// 3dB beamwidth in degrees\n  BEAMWIDTH:double;\n  /// Emission and susceptibility limit curves applicable to this operating\n  /// mode. Curves are evaluated in point order after sorting by frequency.\n  EMISSION_MASKS:[RFEEmissionMask];\n}\n\n/// RF Emitter\ntable RFE {\n  /// Unique emitter identifier\n  ID:string;\n  /// Reference to parent entity\n  ID_ENTITY:string;\n  /// Emitter name or designation\n  NAME:string;\n  /// Emitter type\n  TYPE:emitterType;\n  /// Parent entity designator\n  ENTITY:string;\n  /// ELNOT (Electronic Notation)\n  ELNOT:string;\n  /// NATO reporting name\n  NATO_NAME:string;\n  /// Platform type (e.g., SHIP, AIRCRAFT, GROUND, SATELLITE)\n  PLATFORM_TYPE:string;\n  /// Country of origin\n  COUNTRY:string;\n  /// Primary function description\n  FUNCTION:string;\n  /// Operating band (e.g., HF, VHF, UHF, L, S, C, X, Ku, Ka)\n  BAND:string;\n  /// Minimum operating frequency in MHz\n  FREQ_MIN:double;\n  /// Maximum operating frequency in MHz\n  FREQ_MAX:double;\n  /// Peak power in kW\n  PEAK_POWER:double;\n  /// Average power in kW\n  AVG_POWER:double;\n  /// Antenna gain in dBi\n  ANTENNA_GAIN:double;\n  /// Number of operating modes\n  NUM_MODES:uint;\n  /// Emitter operating mode details\n  RF_EMITTER_DETAILS:[rfEmitterDetail];\n  /// Threat level assessment\n  THREAT_LEVEL:string;\n  /// Additional notes\n  NOTES:string;\n  /// Provenance of the root emitter descriptor.\n  PROVENANCE:RFEProvenance;\n  /// Unix ms this record was serialized.\n  COMPUTED_AT:uint64;\n  /// `$EPM` identifier of the producing node.\n  PRODUCER_ID:string;\n  /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte\n  /// signature payloads zeroed while preserving their vectors and offsets.\n  SIGNATURE:[ubyte];\n  /// Ed25519 signature over canonical JSON with IDL field order and\n  /// capitalization, no insignificant whitespace, and both signature fields\n  /// omitted.\n  CANONICAL_JSON_SIGNATURE:[ubyte];\n}\n\nroot_type RFE;\nfile_identifier "$RFE";',
+      IDL: '// Hash: 68f5d3e134fc67893bb7a38126872dcf5a79f21f90ff900ce3147eaeedb6be62\n// Version: 0.0.5\n// -----------------------------------END_HEADER\n/// Capability class represented by an emission-limit curve.\nenum rfeEmissionMaskClass : byte {\n  UNSPECIFIED = 0,\n  IN_BAND,\n  OUT_OF_BAND,\n  SPURIOUS,\n  HARMONIC,\n  BROADBAND_NOISE,\n  CONDUCTED,\n  RADIATED,\n  SUSCEPTIBILITY\n}\n\n/// Physical path to which an emission-limit curve applies.\nenum rfeEmissionPath : byte {\n  UNSPECIFIED = 0,\n  ANTENNA_PORT,\n  POWER_LEAD,\n  SIGNAL_LEAD,\n  ENCLOSURE,\n  FREE_SPACE,\n  STRUCTURE\n}\n\nenum emitterType : byte {\n  RADAR,\n  COMMUNICATIONS,\n  NAVIGATION,\n  JAMMER,\n  BEACON,\n  TRANSPONDER,\n  DATA_LINK,\n  TELEMETRY,\n  EW,\n  UNKNOWN\n}\n\nenum signalModulation : byte {\n  CW,\n  PULSE,\n  FMCW,\n  CHIRP,\n  BPSK,\n  QPSK,\n  FSK,\n  AM,\n  FM,\n  SPREAD_SPECTRUM,\n  PHASED_ARRAY,\n  AGILE,\n  UNKNOWN\n}\n\n/// One point of an emission-limit curve. FREQUENCY_OFFSET_HZ is signed and is\n/// relative to RFEEmissionMask.REFERENCE_FREQUENCY_HZ. VALUE is expressed in\n/// the mask\'s required UNITS.\ntable RFEEmissionMaskPoint {\n  FREQUENCY_OFFSET_HZ: double;\n  VALUE: double;\n}\n\n/// Provenance of an emitter descriptor or emission mask. Capability schemas\n/// carry model names and citations as data so the IDL remains provider-neutral.\ntable RFEProvenance {\n  SOURCE: string (required);\n  SOURCE_QUERY: string;\n  MODEL_NAME: string;\n  MODEL_VERSION: string;\n  CITATION: string;\n  MODULE_ID: string;\n  MODULE_VERSION: string;\n  MODULE_CONTENT_HASH: string;\n  COMPUTED_AT: uint64;\n}\n\n/// A replayable spurious, harmonic, out-of-band, noise, conducted, radiated,\n/// or susceptibility limit curve.\ntable RFEEmissionMask {\n  MASK_ID: string (required);\n  NAME: string;\n  CLASS: rfeEmissionMaskClass = UNSPECIFIED;\n  PATH: rfeEmissionPath = UNSPECIFIED;\n  /// Unit token applying to every point VALUE, for example dBW, dBW/Hz, dBuV,\n  /// or dBuA. A point with no unit is not publishable.\n  UNITS: string (required);\n  REFERENCE_FREQUENCY_HZ: double;\n  REFERENCE_BANDWIDTH_HZ: double;\n  POINTS: [RFEEmissionMaskPoint] (required);\n  PROVENANCE: RFEProvenance (required);\n}\n\n/// RF Emitter Detail Record\ntable rfEmitterDetail {\n  /// Mode name or identifier\n  MODE_NAME:string;\n  /// Center frequency in MHz\n  FREQUENCY:double;\n  /// Frequency minimum in MHz\n  FREQ_MIN:double;\n  /// Frequency maximum in MHz\n  FREQ_MAX:double;\n  /// Pulse repetition interval in microseconds\n  PRI:double;\n  /// PRI minimum in microseconds\n  PRI_MIN:double;\n  /// PRI maximum in microseconds\n  PRI_MAX:double;\n  /// Pulse width in microseconds\n  PULSE_WIDTH:double;\n  /// Pulse width minimum in microseconds\n  PW_MIN:double;\n  /// Pulse width maximum in microseconds\n  PW_MAX:double;\n  /// Scan period in seconds\n  SCAN_PERIOD:double;\n  /// Effective radiated power in dBW\n  ERP:double;\n  /// Signal modulation\n  MODULATION:signalModulation;\n  /// Antenna pattern type\n  ANTENNA_PATTERN:string;\n  /// 3dB beamwidth in degrees\n  BEAMWIDTH:double;\n  /// Emission and susceptibility limit curves applicable to this operating\n  /// mode. Curves are evaluated in point order after sorting by frequency.\n  EMISSION_MASKS:[RFEEmissionMask];\n}\n\n/// RF Emitter\ntable RFE {\n  /// Unique emitter identifier\n  ID:string;\n  /// Reference to parent entity\n  ID_ENTITY:string;\n  /// Emitter name or designation\n  NAME:string;\n  /// Emitter type\n  TYPE:emitterType;\n  /// Parent entity designator\n  ENTITY:string;\n  /// ELNOT (Electronic Notation)\n  ELNOT:string;\n  /// NATO reporting name\n  NATO_NAME:string;\n  /// Platform type (e.g., SHIP, AIRCRAFT, GROUND, SATELLITE)\n  PLATFORM_TYPE:string;\n  /// Country of origin\n  COUNTRY:string;\n  /// Primary function description\n  FUNCTION:string;\n  /// Operating band (e.g., HF, VHF, UHF, L, S, C, X, Ku, Ka)\n  BAND:string;\n  /// Minimum operating frequency in MHz\n  FREQ_MIN:double;\n  /// Maximum operating frequency in MHz\n  FREQ_MAX:double;\n  /// Peak power in kW\n  PEAK_POWER:double;\n  /// Average power in kW\n  AVG_POWER:double;\n  /// Antenna gain in dBi\n  ANTENNA_GAIN:double;\n  /// Number of operating modes\n  NUM_MODES:uint;\n  /// Emitter operating mode details\n  RF_EMITTER_DETAILS:[rfEmitterDetail];\n  /// Threat level assessment\n  THREAT_LEVEL:string;\n  /// Additional notes\n  NOTES:string;\n  /// Provenance of the root emitter descriptor.\n  PROVENANCE:RFEProvenance;\n  /// Unix ms this record was serialized.\n  COMPUTED_AT:uint64;\n  /// `$EPM` identifier of the producing node.\n  PRODUCER_ID:string;\n  /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte\n  /// signature payloads zeroed while preserving their vectors and offsets.\n  SIGNATURE:[ubyte];\n  /// Signature over canonical JSON with IDL field order and\n  /// capitalization, no insignificant whitespace, and both signature fields\n  /// omitted.\n  CANONICAL_JSON_SIGNATURE:[ubyte];\n  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".\n  SIGNATURE_ALGORITHM:string;\n}\n\nroot_type RFE;\nfile_identifier "$RFE";',
       files: [
         "./dist/RFE/RFE.cpp.tar.gz",
         "./dist/RFE/RFE.cs.tar.gz",
@@ -31366,8 +32236,8 @@ file_identifier "$RND";`,
       ]
     },
     RPC: {
-      IDL: `// Hash: cc80b0756da51523b5a5835e43001207edd911703ac17839f500d59fd199c440
-// Version: 1.220.0
+      IDL: `// Hash: 2b4933277656ba7834a71e6f1cb07b573f2f67004a647bcfa71c956280743cca
+// Version: 1.220.1
 // -----------------------------------END_HEADER
 include "../ENC/main.fbs";
 
@@ -31451,9 +32321,9 @@ table RPC {
   NONCE: [ubyte];
   /// Encrypted size-prefixed RPCBody.
   CIPHERTEXT: [ubyte] (required);
-  /// Ed25519 public key (32 bytes) that verifies both signatures.
+  /// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   SIGNER_PUBLIC_KEY: [ubyte] (required);
-  /// Signature algorithm name. Version 1 defines "Ed25519".
+  /// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   SIGNATURE_TYPE: string;
   /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
   /// signature payloads zeroed while preserving their vectors and offsets.
@@ -32306,8 +33176,8 @@ file_identifier "$SCM";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: aa8ace236cc62572196884bbf304cb625c942723519c8e2eb25660310dbe9f4c
-// Version: 1.136.15
+      IDL: `// Hash: f25e9a299b2fd48cc527f44bb142720c7037cd5dcd257c38051be1d9b24e8b40
+// Version: 1.136.16
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -32904,6 +33774,9 @@ table SCN {
   /// The receipt's SCENARIO_ID must match this scenario. Different runs
   /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
   EXECUTION_RECEIPT_CIDS:[string];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  SIGNATURE_ALGORITHM:string;
 }
 
 root_type SCN;
@@ -36062,8 +36935,8 @@ file_identifier "$SRG";`,
       ]
     },
     SRM: {
-      IDL: `// Hash: 0fd2db062bbba61bf46429fe77c8139bf842ade62e4074179d8518eeddd7c82a
-// Version: 1.321.0
+      IDL: `// Hash: a99ee96f5460b2a4e498242d4d1e2a5f88fcb2cab11845c621aa4c755c72fa82
+// Version: 1.321.1
 // -----------------------------------END_HEADER
 // Social Room Manifest (SRM)
 // Versioned, append-only room and ad-hoc group manifest for SDN social and
@@ -36098,6 +36971,22 @@ enum srmMemberRole : byte {
   MODERATOR = 3,
   /// Room owner with full membership, key-rotation, and archival authority.
   OWNER = 4
+}
+
+/// Operational purpose of a room or compartment. Append new values only.
+enum srmOperationKind : byte {
+  /// Purpose not specified (defaults to general social/scenario chat).
+  UNSPECIFIED = 0,
+  /// General social chat or 1:1 DM room.
+  SOCIAL_CHAT = 1,
+  /// Collaborative 4D scenario authoring room.
+  COLLAB_SCENARIO = 2,
+  /// Instructor-led training or LVC exercise room.
+  EXERCISE_TRAINING = 3,
+  /// PvP wargaming lobby or faction compartment room.
+  PVP_WARGAME = 4,
+  /// Live operational common operating picture (COP) and BFT tracking net.
+  LIVE_OPS_NET = 5
 }
 
 /// One room member and their wrapped copy of the current epoch content key.
@@ -36198,6 +37087,16 @@ table SRM {
   SIGNER_PUBKEY: string (required);
   /// Signature over "$SRM\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   SIGNATURE: [ubyte];
+  /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  OPERATION_KIND: srmOperationKind = UNSPECIFIED;
+  /// Optional parent room identifier grouping faction/team compartments under one operation.
+  PARENT_ROOM_ID: string;
+  /// Optional CID of the governing $OPS session manifest.
+  SESSION_CID: string;
+  /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  EPHEMERAL_TRACKS_PERSIST: bool = false;
+  /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  MAX_KEY_EPOCH_MEMBERS: uint32 = 64;
 }
 
 root_type SRM;
@@ -40334,7 +41233,7 @@ file_identifier "$WHA";`,
       ]
     },
     WKS: {
-      IDL: '// Hash: a27474e24baf6d1db31074addafefc438a68380e9dd99e1ec486f1ad3248d121\n// Version: 1.161.0\n// -----------------------------------END_HEADER\n// Workspace (WKS)\n// Description\n// A named, shareable analysis workspace: a `$CZM` scene snapshot plus the\n// FlatSQL query state that produced it, owned by an `$EPM` identity and shared\n// via `$ACL` grants. Saving a workspace captures the exact visual + query state\n// of an app session; opening it reproduces that state byte-identically on any\n// node or browser; sharing issues an `$ACL` grant to another `$EPM`.\n\ninclude "../CZM/main.fbs";\ninclude "../ACL/main.fbs";\n\n/// One saved FlatSQL query belonging to a workspace.\ntable WKSQuery {\n  /// Stable query identifier within the workspace\n  QUERY_ID: string;\n  /// Display name\n  NAME: string;\n  /// FlatSQL query text\n  SQL: string;\n  /// Whether this query is active (applied) when the workspace opens\n  ACTIVE: bool;\n}\n\n/// Workspace \u2014 named scene snapshot + FlatSQL query state + share grants\ntable WKS {\n  /// Stable workspace identifier\n  WORKSPACE_ID: string (required);\n  /// Display name\n  NAME: string;\n  /// Display description\n  DESCRIPTION: string;\n  /// IPFS CID of the owning `$EPM`\n  OWNER_EPM_CID: string;\n  /// `$APP.ID` of the application this workspace belongs to\n  APP_ID: string;\n  /// The named `$CZM` scene snapshot\n  SCENE: CZM;\n  /// FlatSQL query state captured with the scene\n  QUERIES: [WKSQuery];\n  /// Share grants to other `$EPM` identities\n  SHARE_GRANTS: [ACL];\n  /// Unix ms the workspace was created\n  CREATED_AT: uint64;\n  /// Unix ms the workspace was last updated\n  UPDATED_AT: uint64;\n  /// Ed25519 signature by the owner `$EPM`\n  SIGNATURE: [ubyte];\n}\n\nroot_type WKS;\nfile_identifier "$WKS";',
+      IDL: '// Hash: 62b70f012b81e2c8102c12f874069dc56a1016b3c0a5772c765f494ecceb764e\n// Version: 1.161.1\n// -----------------------------------END_HEADER\n// Workspace (WKS)\n// Description\n// A named, shareable analysis workspace: a `$CZM` scene snapshot plus the\n// FlatSQL query state that produced it, owned by an `$EPM` identity and shared\n// via `$ACL` grants. Saving a workspace captures the exact visual + query state\n// of an app session; opening it reproduces that state byte-identically on any\n// node or browser; sharing issues an `$ACL` grant to another `$EPM`.\n\ninclude "../CZM/main.fbs";\ninclude "../ACL/main.fbs";\n\n/// One saved FlatSQL query belonging to a workspace.\ntable WKSQuery {\n  /// Stable query identifier within the workspace\n  QUERY_ID: string;\n  /// Display name\n  NAME: string;\n  /// FlatSQL query text\n  SQL: string;\n  /// Whether this query is active (applied) when the workspace opens\n  ACTIVE: bool;\n}\n\n/// Workspace \u2014 named scene snapshot + FlatSQL query state + share grants\ntable WKS {\n  /// Stable workspace identifier\n  WORKSPACE_ID: string (required);\n  /// Display name\n  NAME: string;\n  /// Display description\n  DESCRIPTION: string;\n  /// IPFS CID of the owning `$EPM`\n  OWNER_EPM_CID: string;\n  /// `$APP.ID` of the application this workspace belongs to\n  APP_ID: string;\n  /// The named `$CZM` scene snapshot\n  SCENE: CZM;\n  /// FlatSQL query state captured with the scene\n  QUERIES: [WKSQuery];\n  /// Share grants to other `$EPM` identities\n  SHARE_GRANTS: [ACL];\n  /// Unix ms the workspace was created\n  CREATED_AT: uint64;\n  /// Unix ms the workspace was last updated\n  UPDATED_AT: uint64;\n  /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)\n  SIGNATURE: [ubyte];\n  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".\n  SIGNATURE_ALGORITHM: string;\n}\n\nroot_type WKS;\nfile_identifier "$WKS";',
       files: [
         "./dist/WKS/WKS.cpp.tar.gz",
         "./dist/WKS/WKS.cs.tar.gz",
@@ -40354,7 +41253,7 @@ file_identifier "$WHA";`,
       ]
     },
     WPN: {
-      IDL: '// Hash: d861f0a93cded96b8a08e2cb2bd7052011ce60ee4674a34c71892a2963975e6f\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum WeaponType : byte {\n  MG_SMALL = 0,       // Small caliber MG (<10mm)\n  MG_HEAVY = 1,       // Heavy MG (10-15mm)\n  AUTOCANNON = 2,     // Autocannon (20-40mm)\n  CANNON = 3,         // Cannon (>40mm)\n  TANK_GUN = 4,       // Tank main gun\n  ARTILLERY = 5,      // Artillery piece\n  MORTAR = 6,         // Mortar\n  ROCKET_UNGUIDED = 7, // Unguided rocket\n  BOMB_DUMB = 8,      // Unguided bomb\n  BOMB_GUIDED = 9,    // Guided bomb (GBU)\n  TORPEDO = 10,       // Torpedo\n  DEPTH_CHARGE = 11,  // Depth charge\n  MINE = 12,          // Naval/land mine\n  GRENADE = 13,       // Grenade\n}\n\nenum FuzeType : byte {\n  CONTACT = 0,        // Contact/impact fuze\n  DELAY = 1,          // Delay fuze\n  TIMED = 2,          // Timed fuze\n  PROXIMITY = 3,      // Proximity fuze (VT)\n  AIRBURST = 4,       // Airburst\n  MAGNETIC = 5,       // Magnetic influence\n  PRESSURE = 6,       // Pressure (mine)\n  SEISMIC = 7,        // Seismic (mine)\n}\n\nenum ProjectilePhase : byte {\n  LOADED = 0,\n  IN_FLIGHT = 1,\n  DETONATED = 2,\n  DUD = 3,\n  IMPACT = 4,\n}\n\n/// Weapons and Munitions\ntable WPN {\n  CALIBER:float;\n  MUZZLE_VELOCITY:float;\n  RATE_OF_FIRE:float;\n  DISPERSION:float;\n  AMMO_CAPACITY:ushort;\n  BURST_LENGTH:ushort;\n  RELOAD_TIME:float;\n  OVERHEAT_ROUNDS:ushort;\n  COOLDOWN_RATE:float;\n  ELEVATION_MIN:float;\n  ELEVATION_MAX:float;\n  TRAVERSE_MIN:float;\n  TRAVERSE_MAX:float;\n  SLEW_RATE:float;\n  WEAPON_TYPE:ubyte;\n  FUZE_TYPE:ubyte;\n  RESERVED:[uint8];\n}\n\nroot_type WPN;\nfile_identifier "$WPN";',
+      IDL: '// Hash: 3190acb52b80e970665cd03ca856684fbd73a8408d5a33c3f813500fa972f54f\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum WeaponType : byte {\n  MG_SMALL = 0,       // Small caliber MG (<10mm)\n  MG_HEAVY = 1,       // Heavy MG (10-15mm)\n  AUTOCANNON = 2,     // Autocannon (20-40mm)\n  CANNON = 3,         // Cannon (>40mm)\n  TANK_GUN = 4,       // Tank main gun\n  ARTILLERY = 5,      // Artillery piece\n  MORTAR = 6,         // Mortar\n  ROCKET_UNGUIDED = 7, // Unguided rocket\n  BOMB_DUMB = 8,      // Unguided bomb\n  BOMB_GUIDED = 9,    // Guided bomb (GBU)\n  TORPEDO = 10,       // Torpedo\n  DEPTH_CHARGE = 11,  // Depth charge\n  MINE = 12,          // Naval/land mine\n  GRENADE = 13,       // Grenade\n  KKV_INTERCEPTOR = 14,       // Exoatmospheric / co-orbital kinetic kill vehicle\n  CO_ORBITAL_ASAT = 15,       // Co-orbital anti-satellite inspector/grappler/interceptor\n  DIRECT_ASCENT_ASAT = 16,    // Direct-ascent anti-satellite missile\n  SPACE_LASER_DEW = 17,       // Space-based directed-energy laser\n  GROUND_LASER_DAZZLER = 18,  // Ground-based optical sensor dazzler / DEW\n  HIGH_POWER_MICROWAVE = 19,  // High-power microwave (HPM) emitter\n  RF_UPLINK_JAMMER = 20,      // RF uplink / downlink / crosslink jammer\n  GNSS_SPOOFER = 21,          // GNSS spoofing / denial transmitter\n  CYBER_TTC_EXPLOIT = 22,     // Cyber / TT&C command-link disruption capability\n}\n\nenum FuzeType : byte {\n  CONTACT = 0,        // Contact/impact fuze\n  DELAY = 1,          // Delay fuze\n  TIMED = 2,          // Timed fuze\n  PROXIMITY = 3,      // Proximity fuze (VT)\n  AIRBURST = 4,       // Airburst\n  MAGNETIC = 5,       // Magnetic influence\n  PRESSURE = 6,       // Pressure (mine)\n  SEISMIC = 7,        // Seismic (mine)\n}\n\nenum ProjectilePhase : byte {\n  LOADED = 0,\n  IN_FLIGHT = 1,\n  DETONATED = 2,\n  DUD = 3,\n  IMPACT = 4,\n}\n\n/// Orbital / directed-energy / EW engagement envelope parameters.\ntable WPNEngagementEnvelope {\n  /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.\n  MAX_DELTA_V_MPS:double = 0;\n  /// Directed-energy optical or HPM beam power in watts.\n  BEAM_POWER_W:double = 0;\n  /// Optical transmitter aperture diameter in meters.\n  APERTURE_M:double = 0;\n  /// Laser wavelength in nanometers (or RF wavelength for HPM).\n  WAVELENGTH_NM:double = 0;\n  /// Maximum effective slant range in meters.\n  MAX_RANGE_M:double = 0;\n  /// Minimum engagement elevation angle in degrees (ground-based assets).\n  MIN_ELEVATION_DEG:double = 0;\n  /// Remaining magazine, interceptors, or charge pulses.\n  MAGAZINE_REMAINING:uint32 = 0;\n}\n\n/// Weapons and Munitions\ntable WPN {\n  CALIBER:float;\n  MUZZLE_VELOCITY:float;\n  RATE_OF_FIRE:float;\n  DISPERSION:float;\n  AMMO_CAPACITY:ushort;\n  BURST_LENGTH:ushort;\n  RELOAD_TIME:float;\n  OVERHEAT_ROUNDS:ushort;\n  COOLDOWN_RATE:float;\n  ELEVATION_MIN:float;\n  ELEVATION_MAX:float;\n  TRAVERSE_MIN:float;\n  TRAVERSE_MAX:float;\n  SLEW_RATE:float;\n  WEAPON_TYPE:ubyte;\n  FUZE_TYPE:ubyte;\n  RESERVED:[uint8];\n  /// Canonical host entity identifier owning this weapon/capability.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Human-readable weapon system name or designation.\n  NAME:string;\n  /// Orbital, directed-energy, and EW engagement envelope parameters.\n  ENGAGEMENT_ENVELOPE:WPNEngagementEnvelope;\n}\n\nroot_type WPN;\nfile_identifier "$WPN";',
       files: [
         "./dist/WPN/WPN.cpp.tar.gz",
         "./dist/WPN/WPN.cs.tar.gz",
@@ -40371,6 +41270,26 @@ file_identifier "$WHA";`,
         "./dist/WPN/WPN.rs.tar.gz",
         "./dist/WPN/WPN.sw.tar.gz",
         "./dist/WPN/WPN.ts.tar.gz"
+      ]
+    },
+    WRS: {
+      IDL: '// Hash: c7b8eef0189e8b75cea0c3ba6d861b6a3aca3cb1318642791f8427ed17913456\n// Version: 0.0.1\n// -----------------------------------END_HEADER\n// Ephemeral WebRTC Signaling & PTT Floor Control (WRS)\n// Pubsub-only ephemeral signaling frame (never persisted to FlatSQL) used by\n// browser and mobile clients to negotiate direct peer-to-peer WebRTC\n// DataChannels, SFrame-encrypted tactical Push-to-Talk (PTT) voice nets, and\n// optional live sensor/screen media tracks without a centralized signaling\n// server. Encrypted under the $SRM room content key via ENCRYPTION_HEADER and\n// CIPHERTEXT in private/compartmented rooms.\n// All filterable scalar, string, and enum fields precede vector and nested\n// table fields so FlatSQL projects every query column.\ninclude "../ENC/main.fbs";\n\n/// Signaling or PTT floor-control message kind. Append new values only.\nenum wrsKind : byte {\n  /// Message kind not specified.\n  UNSPECIFIED = 0,\n  /// WebRTC SDP offer initiating a DataChannel or media session.\n  SDP_OFFER = 1,\n  /// WebRTC SDP answer completing negotiation.\n  SDP_ANSWER = 2,\n  /// Trickle ICE candidate.\n  ICE_CANDIDATE = 3,\n  /// Graceful peer WebRTC session teardown.\n  HANGUP = 4,\n  /// Tactical PTT voice net floor request.\n  PTT_REQUEST = 5,\n  /// Tactical PTT floor grant (includes lease TTL).\n  PTT_GRANT = 6,\n  /// Tactical PTT floor release.\n  PTT_RELEASE = 7\n}\n\n/// Plaintext or decrypted signaling / PTT payload.\ntable WRSPayload {\n  /// SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER.\n  SDP: string;\n  /// Serialized ICE candidate string when KIND is ICE_CANDIDATE.\n  ICE_CANDIDATE: string;\n  /// SDP media line identifier (sdpMid).\n  SDP_MID: string;\n  /// SDP media line index (sdpMLineIndex; -1 if unset).\n  SDP_MLINE_INDEX: int32 = -1;\n  /// Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").\n  VOICE_NET_ID: string;\n  /// Monotonic PTT floor sequence number for conflict resolution.\n  PTT_SEQ: uint64 = 0;\n  /// PTT floor lease duration in milliseconds when KIND == PTT_GRANT.\n  PTT_LEASE_MS: uint32 = 0;\n  /// True when media tracks use SFrame E2EE derived from the room KEY_EPOCH.\n  SFRAME_E2EE: bool = true;\n}\n\n/// Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)\ntable WRS {\n  /// Globally unique ephemeral signal identifier.\n  SIGNAL_ID: string (required);\n  /// Room identifier ($SRM.ROOM_ID).\n  ROOM_ID: string (required);\n  /// Sender signing public key hex.\n  FROM_PUBKEY: string (required);\n  /// Target recipient signing public key hex (empty for room-wide PTT floor broadcasts).\n  TO_PUBKEY: string;\n  /// Signaling or PTT action kind.\n  KIND: wrsKind = UNSPECIFIED;\n  /// Room content-key epoch used for encryption (0 for public plaintext rooms).\n  KEY_EPOCH: uint64 = 0;\n  /// Wall-clock emission time in milliseconds since Unix epoch (UTC).\n  TIMESTAMP_MS: uint64;\n  /// Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms).\n  TTL_MS: uint32 = 10000;\n  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").\n  SIGNATURE_ALGORITHM: string;\n  /// Plaintext signaling payload (PUBLIC rooms only).\n  PAYLOAD: WRSPayload;\n  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.\n  ENCRYPTION_HEADER: ENC;\n  /// AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD.\n  CIPHERTEXT: [ubyte];\n  /// Signature over "$WRS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.\n  SIGNATURE: [ubyte];\n}\n\nroot_type WRS;\nfile_identifier "$WRS";',
+      files: [
+        "./dist/WRS/WRS.cpp.tar.gz",
+        "./dist/WRS/WRS.cs.tar.gz",
+        "./dist/WRS/WRS.dart.tar.gz",
+        "./dist/WRS/WRS.fbjson.tar.gz",
+        "./dist/WRS/WRS.go.tar.gz",
+        "./dist/WRS/WRS.java.tar.gz",
+        "./dist/WRS/WRS.js.tar.gz",
+        "./dist/WRS/WRS.json.tar.gz",
+        "./dist/WRS/WRS.kt.tar.gz",
+        "./dist/WRS/WRS.lob.tar.gz",
+        "./dist/WRS/WRS.php.tar.gz",
+        "./dist/WRS/WRS.py.tar.gz",
+        "./dist/WRS/WRS.rs.tar.gz",
+        "./dist/WRS/WRS.sw.tar.gz",
+        "./dist/WRS/WRS.ts.tar.gz"
       ]
     },
     WSH: {
@@ -51461,6 +52380,315 @@ Decoding applies the inverses from the last back.`
       },
       $ref: "#/definitions/ADF"
     },
+    ADJ: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        adjPhenomenology: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CO_ORBITAL_KINETIC",
+            "DIRECT_ASCENT_INTERCEPT",
+            "DIRECTED_ENERGY_DAZZLE",
+            "DIRECTED_ENERGY_KILL",
+            "RF_JAMMING",
+            "GNSS_DENIAL_SPOOF",
+            "CYBER_TTC_DISRUPTION",
+            "DEBRIS_IMPACT",
+            "MULTI_DOMAIN_ENGAGEMENT"
+          ]
+        },
+        adjOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLOCKED",
+            "MISS_OR_NO_EFFECT",
+            "DEGRADED",
+            "MISSION_KILL",
+            "CATASTROPHIC_KILL"
+          ]
+        },
+        ADJEngagement: {
+          type: "object",
+          description: "One resolved engagement or disruption event inside an adjudication window.",
+          properties: {
+            EVENT_ID: {
+              type: "string",
+              description: "Stable event identifier within the session."
+            },
+            TRIGGER_ORDER_ID: {
+              type: "string",
+              description: "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events)."
+            },
+            ATTACKER_ENTITY_ID: {
+              type: "string",
+              description: "Acting / attacking entity identifier."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier."
+            },
+            ATTACKER_FACTION_ID: {
+              type: "string",
+              description: "Acting faction identifier."
+            },
+            TARGET_FACTION_ID: {
+              type: "string",
+              description: "Target faction identifier."
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/adjPhenomenology",
+              description: "Phenomenology category."
+            },
+            OUTCOME: {
+              $ref: "#/definitions/adjOutcome",
+              description: "Resolved outcome."
+            },
+            EVENT_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI)."
+            },
+            MISS_DISTANCE_M: {
+              type: "number",
+              description: "Closest-approach miss distance in meters (-1 when not applicable)."
+            },
+            PK_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA)."
+            },
+            RNG_ROLL_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA)."
+            },
+            JS_RATIO_DB: {
+              type: "number",
+              description: "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true."
+            },
+            HAS_JS_DB: {
+              type: "boolean",
+              description: "True when JS_RATIO_DB is populated."
+            },
+            DEW_IRRADIANCE_WM2: {
+              type: "number",
+              description: "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true."
+            },
+            HAS_DEW_METRIC: {
+              type: "boolean",
+              description: "True when DEW_IRRADIANCE_WM2 is populated."
+            },
+            DAMAGE_RECORD_CID: {
+              type: "string",
+              description: "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID."
+            },
+            BREAKUP_SBM_CID: {
+              type: "string",
+              description: "Optional CID of the generated $SBM satellite breakup debris cloud record."
+            },
+            CONSEQUENCE_CSA_CID: {
+              type: "string",
+              description: "Optional CID of the generated $CSA third-party consequence assessment record."
+            },
+            RF_LINK_RFL_CID: {
+              type: "string",
+              description: "Optional CID of the $RFL RF link / interference budget record."
+            },
+            SUMMARY: {
+              type: "string",
+              description: "Short structured summary note for AAR timeline display."
+            }
+          },
+          required: [
+            "EVENT_ID",
+            "TARGET_ENTITY_ID"
+          ],
+          additionalProperties: false
+        },
+        ADJFactionBelief: {
+          type: "object",
+          description: "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Compartment $SRM room identifier under whose key the belief record is encrypted."
+            },
+            BELIEF_REC_CID: {
+              type: "string",
+              description: "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot."
+            },
+            PLAINTEXT_BELIEF_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit)."
+            }
+          },
+          required: [
+            "FACTION_ID",
+            "COMPARTMENT_ROOM_ID",
+            "BELIEF_REC_CID"
+          ],
+          additionalProperties: false
+        },
+        ADJAttestation: {
+          type: "object",
+          description: "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+          properties: {
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signer public key hex."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            TEE_QUOTE_CID: {
+              type: "string",
+              description: "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b)."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over ("SDN-ADJ-STATE\\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).'
+            }
+          },
+          required: [
+            "SIGNER_PUBKEY",
+            "SIGNATURE"
+          ],
+          additionalProperties: false
+        },
+        ADJ: {
+          type: "object",
+          description: "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+          properties: {
+            ADJUDICATION_ID: {
+              type: "string",
+              description: "Globally unique adjudication identifier."
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID)."
+            },
+            PREV_ADJUDICATION_CID: {
+              type: "string",
+              description: "CID of the preceding $ADJ record in this session (empty for turn 1)."
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic turn sequence number (starts at 1)."
+            },
+            EPOCH_START_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn start simulation epoch in milliseconds since Unix epoch (TAI)."
+            },
+            EPOCH_END_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn end simulation epoch in milliseconds since Unix epoch (TAI)."
+            },
+            ADJUDICATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC)."
+            },
+            ENGINE_MODULE_ID: {
+              type: "string",
+              description: "Authoritative adjudication WASM module identifier."
+            },
+            ENGINE_WASM_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the deterministic WASM module binary that produced this record."
+            },
+            EXECUTION_RECEIPT_CID: {
+              type: "string",
+              description: "CID of the accompanying $XRC execution receipt."
+            },
+            TRUTH_STATE_CID: {
+              type: "string",
+              description: "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match)."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this record is from a notional wargame or exercise."
+            },
+            COMBINED_RNG_SEED: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES."
+            },
+            STATE_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash)."
+            },
+            INPUT_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort)."
+            },
+            ENGAGEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJEngagement"
+              },
+              description: "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS]."
+            },
+            FACTION_BELIEFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJFactionBelief"
+              },
+              description: "Per-faction compartmentalized belief projections emitted for this turn."
+            },
+            ATTESTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJAttestation"
+              },
+              description: "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256."
+            }
+          },
+          required: [
+            "ADJUDICATION_ID",
+            "SESSION_ID",
+            "ENGINE_MODULE_ID",
+            "ENGINE_WASM_SHA256",
+            "STATE_HASH_SHA256"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/ADJ"
+    },
     AEM: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -57510,7 +58738,11 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "STRUCTURAL",
             "TITANIUM",
             "KEVLAR",
-            "GLASS"
+            "GLASS",
+            "WHIPPLE_SHIELD",
+            "MLI_THERMAL_BLANKET",
+            "CFRP_SPACECRAFT",
+            "RADIATION_SHIELDING"
           ]
         },
         AmmoType: {
@@ -57602,6 +58834,22 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical protected entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
             }
           },
           additionalProperties: false
@@ -69826,6 +71074,41 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
     COT: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ]
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ]
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ]
+        },
+        cotDisclosureMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EXACT",
+            "H3_COARSENED",
+            "SYNTHETIC_OFFSET"
+          ]
+        },
         COTHowType: {
           type: "string",
           enum: [
@@ -69837,6 +71120,103 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "M_I",
             "M_C"
           ]
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
         },
         COTPoint: {
           type: "object",
@@ -70018,11 +71398,79 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             POINT: {
               $ref: "#/definitions/COTPoint",
-              description: "Point location"
+              description: "Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)"
             },
             DETAIL: {
               $ref: "#/definitions/COTDetail",
-              description: "Detailed event information"
+              description: "Detailed event information (empty in E2EE rooms)"
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Optional room or operational net identifier ($SRM.ROOM_ID)."
+            },
+            AUTHOR_PUBKEY: {
+              type: "string",
+              description: "Author signing public key hex (matches $EPM / $DVA)."
+            },
+            AUTHOR_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the author's $EPM profile snapshot."
+            },
+            DEVICE_ATTESTATION_CID: {
+              type: "string",
+              description: "Optional CID of the emitting device's hardware-attested $DVA delegation certificate."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for plaintext)."
+            },
+            DISCLOSURE_MODE: {
+              $ref: "#/definitions/cotDisclosureMode",
+              description: "OPSEC location disclosure posture enforced by the emitting client."
+            },
+            H3_RESOLUTION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED."
+            },
+            LOCATION_IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the OS reported a simulated/mocked location source (anti-spoofing telemetry)."
+            },
+            EPHEMERAL_TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Author signature over "$COT\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
             }
           },
           additionalProperties: false
@@ -113161,7 +114609,18 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "TAIL_ROTOR",
             "PROPELLER",
             "BRIDGE",
-            "MAGAZINE"
+            "MAGAZINE",
+            "SPACECRAFT_BUS",
+            "SOLAR_ARRAY",
+            "BATTERY_EPS",
+            "PROPULSION_THRUSTER",
+            "ADCS_REACTION_WHEEL",
+            "STAR_TRACKER",
+            "PAYLOAD_EO_IR",
+            "PAYLOAD_SAR",
+            "PAYLOAD_RF",
+            "TTC_TRANSPONDER",
+            "THERMAL_LOUVER"
           ]
         },
         ModuleState: {
@@ -113206,8 +114665,47 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "FUEL_FIRE",
             "CREW_LOST",
             "STRUCTURAL_FAILURE",
-            "FLOODING"
+            "FLOODING",
+            "HYPERVELOCITY_IMPACT",
+            "DEW_THERMAL_KILL",
+            "HPM_ELECTRONICS_KILL",
+            "OPTICAL_SENSOR_BLINDED",
+            "RF_COMMS_DENIED",
+            "CYBER_BUS_TAKEOVER"
           ]
+        },
+        DMGSubsystemState: {
+          type: "object",
+          description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
+          properties: {
+            SUBSYSTEM: {
+              $ref: "#/definitions/ModuleType",
+              description: "Subsystem or component type."
+            },
+            STATE: {
+              $ref: "#/definitions/ModuleState",
+              description: "Operational health state."
+            },
+            HEALTH_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Remaining integrity in basis points [0..10000] (10000 = 100% nominal)."
+            },
+            CAUSE: {
+              $ref: "#/definitions/DestructionCause",
+              description: "Primary cause of damage or degradation."
+            },
+            EVENT_CID: {
+              type: "string",
+              description: "Optional originating adjudication event CID ($ADJ)."
+            },
+            LABEL: {
+              type: "string",
+              description: "Optional human-readable subsystem label or instance index."
+            }
+          },
+          additionalProperties: false
         },
         DMG: {
           type: "object",
@@ -113285,6 +114783,33 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical damaged entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            ADJUDICATION_CID: {
+              type: "string",
+              description: "Optional originating $ADJ adjudication CID that produced this state."
+            },
+            SUBSYSTEMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGSubsystemState"
+              },
+              description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
             }
           },
           additionalProperties: false
@@ -115110,6 +116635,210 @@ header, e.g. "1.324.2".`
         }
       },
       $ref: "#/definitions/DTT"
+    },
+    DVA: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        dvaPlatform: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "APPLE_SECURE_ENCLAVE",
+            "ANDROID_STRONGBOX",
+            "ANDROID_TEE",
+            "TPM2",
+            "HARDWARE_TOKEN",
+            "SOFTWARE"
+          ]
+        },
+        dvaAttestationFormat: {
+          type: "string",
+          enum: [
+            "NONE",
+            "APPLE_APP_ATTEST_CBOR",
+            "ANDROID_KEY_ATTEST_X509",
+            "TPM2_QUOTE",
+            "WEBAUTHN_ATTESTATION"
+          ]
+        },
+        dvaScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CHAT_AND_PRESENCE",
+            "SCENARIO_EDIT",
+            "WARGAME_ORDERS",
+            "LIVE_COT_POSITION",
+            "ROOM_ADMIN",
+            "CONSOLE_LOGIN_APPROVE"
+          ]
+        },
+        DVA: {
+          type: "object",
+          description: "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+          properties: {
+            DELEGATION_ID: {
+              type: "string",
+              description: "Globally unique delegation certificate identifier (UUIDv4)."
+            },
+            ROOT_PUBKEY: {
+              type: "string",
+              description: "Root SDN identity signing public key hex (from user's $EPM)."
+            },
+            ROOT_EPM_CID: {
+              type: "string",
+              description: "CID of the root user's $EPM profile at delegation time."
+            },
+            DEVICE_ID: {
+              type: "string",
+              description: "Stable device identifier (opaque UUIDv4 generated on device)."
+            },
+            DEVICE_LABEL: {
+              type: "string",
+              description: 'Human-readable device label (e.g. "iPhone 17 Pro - Field").'
+            },
+            PLATFORM: {
+              $ref: "#/definitions/dvaPlatform",
+              description: "Hardware security platform."
+            },
+            ATTESTATION_FORMAT: {
+              $ref: "#/definitions/dvaAttestationFormat",
+              description: "Format of ATTESTATION_BLOB."
+            },
+            SIGNING_ALGORITHM: {
+              type: "string",
+              description: 'Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            ENCRYPTION_ALGORITHM: {
+              type: "string",
+              description: 'Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").'
+            },
+            ROOT_SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            MAX_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software)."
+            },
+            NOT_BEFORE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity start in milliseconds since Unix epoch (UTC)."
+            },
+            NOT_AFTER_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity expiry in milliseconds since Unix epoch (UTC)."
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation)."
+            },
+            REVOKED: {
+              type: "boolean",
+              description: "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY."
+            },
+            REVOKED_AT_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active)."
+            },
+            REVOCATION_REASON: {
+              type: "string",
+              description: 'Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").'
+            },
+            DELEGATED_SIGNING_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519)."
+            },
+            DELEGATED_ENCRYPTION_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519)."
+            },
+            HARDWARE_P256_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER)."
+            },
+            ATTESTATION_BLOB: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce."
+            },
+            ATTESTATION_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony."
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/dvaScope"
+              },
+              description: "Capabilities permitted for this delegated device."
+            },
+            ROOT_SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature by the root SDN identity key over "$DVA\\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.'
+            },
+            DEVICE_COUNTERSIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key."
+            }
+          },
+          required: [
+            "DELEGATION_ID",
+            "ROOT_PUBKEY",
+            "DEVICE_ID",
+            "SIGNING_ALGORITHM",
+            "ENCRYPTION_ALGORITHM",
+            "DELEGATED_SIGNING_PUBKEY",
+            "DELEGATED_ENCRYPTION_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/DVA"
     },
     EGP: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -129117,7 +130846,12 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "CROSS_POLARIZATION",
             "CHAFF",
             "FLARE",
-            "TOWED_DECOY"
+            "TOWED_DECOY",
+            "UPLINK_DENIAL",
+            "DOWNLINK_DENIAL",
+            "GNSS_SPOOFING",
+            "SATCOM_TRANSPONDER_CAPTURE",
+            "LASER_DAZZLE"
           ]
         },
         ThreatCategory: {
@@ -129178,6 +130912,76 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "LPI"
           ]
         },
+        EWRActiveJamming: {
+          type: "object",
+          description: "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+          properties: {
+            EMITTER_RFE_CID: {
+              type: "string",
+              description: "Optional CID of the authoritative $RFE emitter record."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or satellite link identifier."
+            },
+            TECHNIQUE: {
+              $ref: "#/definitions/JammingType",
+              description: "Jamming technique."
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Center frequency in MHz."
+            },
+            BANDWIDTH_MHZ: {
+              type: "number",
+              description: "Bandwidth in MHz."
+            },
+            EIRP_DBW: {
+              type: "number",
+              description: "Effective isotropic radiated power in dBW."
+            },
+            WAVEFORM: {
+              $ref: "#/definitions/WaveformType",
+              description: "Waveform modulation type."
+            }
+          },
+          additionalProperties: false
+        },
+        EWRContact: {
+          type: "object",
+          description: "Structured ESM/ELINT contact detection.",
+          properties: {
+            CONTACT_ID: {
+              type: "string",
+              description: "Detected emitter track identifier."
+            },
+            MATCHED_RFE_CID: {
+              type: "string",
+              description: "Optional matched $RFE emitter catalog CID."
+            },
+            CATEGORY: {
+              $ref: "#/definitions/ThreatCategory",
+              description: "Threat classification category."
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Measured center frequency in MHz."
+            },
+            RECEIVED_POWER_DBM: {
+              type: "number",
+              description: "Measured received power in dBm."
+            },
+            BEARING_DEG: {
+              type: "number",
+              description: "Bearing / azimuth in degrees true (0..360)."
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation angle in degrees (-90..90)."
+            }
+          },
+          additionalProperties: false
+        },
         EWR: {
           type: "object",
           description: "Electronic Warfare",
@@ -129231,6 +131035,36 @@ compressed). Nothing hashes the payload before the protocol hash.`
               type: "integer",
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3
+            },
+            HOST_ENTITY_ID: {
+              type: "string",
+              description: "Canonical string entity identifier owning this EW suite."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TYPED_JAMMING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRActiveJamming"
+              },
+              description: "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings)."
+            },
+            TYPED_CONTACTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRContact"
+              },
+              description: "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
             }
           },
           additionalProperties: false
@@ -130044,7 +131878,10 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "SOLUTION",
             "CCIP",
             "CCRP",
-            "MANUAL"
+            "MANUAL",
+            "ORBITAL_INTERCEPT",
+            "DEW_BEAM_TRACK",
+            "EW_EMITTER_SLAVE"
           ]
         },
         LeadMethod: {
@@ -130118,6 +131955,30 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical entity identifier hosting this fire-control system."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier for the active fire-control solution."
+            },
+            TIME_TO_INTERCEPT_S: {
+              type: "number",
+              description: "Computed time to intercept or closest approach in seconds (-1 if unset)."
             }
           },
           additionalProperties: false
@@ -186667,7 +188528,11 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "ATGM_TOP",
             "CRUISE",
             "BALLISTIC",
-            "TORPEDO"
+            "TORPEDO",
+            "DIRECT_ASCENT_ASAT",
+            "EXO_KKV",
+            "CO_ORBITAL_INTERCEPTOR",
+            "HYPERSONIC_GLIDE"
           ]
         },
         SeekerType: {
@@ -186842,6 +188707,30 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical interceptor / missile entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier (spacecraft NORAD ID or scenario entity ID)."
+            },
+            ORDER_ID: {
+              type: "string",
+              description: "Optional originating $ORD order identifier that launched this interceptor."
             }
           },
           additionalProperties: false
@@ -208243,6 +210132,674 @@ turned into a number.`
       },
       $ref: "#/definitions/OPP"
     },
+    OPS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        opsMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FREE_COLLAB",
+            "EXERCISE",
+            "PVP_REFEREE",
+            "PVP_COMMIT_REVEAL",
+            "LIVE_OPS"
+          ]
+        },
+        opsRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OBSERVER",
+            "OPERATOR",
+            "COMMANDER",
+            "INSTRUCTOR",
+            "REFEREE",
+            "OWNER"
+          ]
+        },
+        opsFactionSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLUE",
+            "RED",
+            "GREEN",
+            "WHITE_CELL"
+          ]
+        },
+        opsFogMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FULL_VISIBILITY",
+            "COMPARTMENTED_GSD",
+            "OPTIMISTIC_COVERT_COMMIT"
+          ]
+        },
+        OPSMemberRole: {
+          type: "object",
+          description: "Role assignment for one member within a faction.",
+          properties: {
+            MEMBER_PUBKEY: {
+              type: "string",
+              description: "Member signing public key hex (matches $SRM / $EPM)."
+            },
+            EPM_CID: {
+              type: "string",
+              description: "Optional IPFS CID of the member's $EPM profile."
+            },
+            ROLE: {
+              $ref: "#/definitions/opsRole",
+              description: "Assigned operational role."
+            },
+            MIN_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave)."
+            }
+          },
+          required: [
+            "MEMBER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        OPSFaction: {
+          type: "object",
+          description: "Faction compartment definition linking an $OPS side to its private $SRM room.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: 'Stable faction identifier (e.g. "blue", "red", "white").'
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable faction label."
+            },
+            SIDE: {
+              $ref: "#/definitions/opsFactionSide",
+              description: "Alignment side."
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state."
+            },
+            BELIEF_TOPIC: {
+              type: "string",
+              description: "Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections."
+            },
+            MEMBERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSMemberRole"
+              },
+              description: "Members and roles authorized in this faction."
+            }
+          },
+          required: [
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSEntityControl: {
+          type: "object",
+          description: "Binding of a scenario entity or catalog object to a controlling faction and operator.",
+          properties: {
+            ENTITY_ID: {
+              type: "string",
+              description: 'Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").'
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number (0 if non-catalog entity)."
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            CONTROLLER_PUBKEY: {
+              type: "string",
+              description: "Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID)."
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").'
+            }
+          },
+          required: [
+            "ENTITY_ID",
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSRoePolicy: {
+          type: "object",
+          description: "Rules of engagement and physical adjudication bounds for the session.",
+          properties: {
+            ALLOW_KINETIC_DEBRIS: {
+              type: "boolean",
+              description: "Whether kinetic breakup / debris generation ($SBM) is enabled."
+            },
+            ALLOW_DIRECTED_ENERGY: {
+              type: "boolean",
+              description: "Whether directed-energy dazzling and thermal engagements are enabled."
+            },
+            ALLOW_RF_EW: {
+              type: "boolean",
+              description: "Whether RF jamming, GNSS denial, and EW engagements are enabled."
+            },
+            ALLOW_CYBER_DISRUPTION: {
+              type: "boolean",
+              description: "Whether cyber / TT&C ground-segment disruption injects are enabled."
+            },
+            REQUIRE_COVARIANCE_GATE: {
+              type: "boolean",
+              description: "Whether collision probability and 99.7% regions require passing the covariance realism gate."
+            },
+            MAX_TURN_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only)."
+            },
+            TRAFFIC_PADDING_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded)."
+            },
+            REQUIRE_EXECUTION_RECEIPT: {
+              type: "boolean",
+              description: "True when every turn's deterministic adjudication requires a signed $XRC execution receipt."
+            }
+          },
+          additionalProperties: false
+        },
+        OPS: {
+          type: "object",
+          description: "Operational Session & Wargame Governance ($OPS)",
+          properties: {
+            SESSION_ID: {
+              type: "string",
+              description: "Globally unique session identifier (UUIDv4)."
+            },
+            PREV_SESSION_CID: {
+              type: "string",
+              description: "CID of the preceding $OPS revision (empty for genesis)."
+            },
+            ROOT_ROOM_ID: {
+              type: "string",
+              description: "Root all-hands social room identifier ($SRM.ROOM_ID)."
+            },
+            SCENARIO_CID: {
+              type: "string",
+              description: "Base scenario $REC CID ($SCN) initializing this session."
+            },
+            MODE: {
+              $ref: "#/definitions/opsMode",
+              description: "Execution and governance mode."
+            },
+            FOG_MODE: {
+              $ref: "#/definitions/opsFogMode",
+              description: "Epistemic fog-of-war posture."
+            },
+            CLOCK_AUTHORITY_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the station currently owning the synchronized clock (#2800)."
+            },
+            TURN_DURATION_S: {
+              type: "number",
+              description: "Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock)."
+            },
+            LOOKAHEAD_S: {
+              type: "number",
+              description: "HLA-style lookahead window in simulation seconds for continuous lockstep pipelines."
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic session governance revision counter (starts at 1)."
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when the session was created."
+            },
+            UPDATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when this revision was signed."
+            },
+            RECORDING_ENABLED: {
+              type: "boolean",
+              description: "True when signed session recording for AAR DVR replay (#2803) is enabled."
+            },
+            CLOSED: {
+              type: "boolean",
+              description: "True when this session is closed / archived."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this session is a notional wargame or training exercise (false for live ops)."
+            },
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the session owner or referee signing this revision."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            TITLE: {
+              type: "string",
+              description: "Human-readable session title."
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Human-readable mission or wargame brief."
+            },
+            REFEREE_PUBKEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Authorized referee public key hexes (Mode A White-Cell / federated compute nodes)."
+            },
+            ADJUDICATION_MODULE_ID: {
+              type: "string",
+              description: 'Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").'
+            },
+            ADJUDICATION_WASM_SHA256: {
+              type: "string",
+              description: "Expected SHA-256 hex digest of the deterministic adjudication WASM module binary."
+            },
+            FACTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSFaction"
+              },
+              description: "Faction definitions and compartment room bindings."
+            },
+            ENTITY_CONTROLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSEntityControl"
+              },
+              description: "Entity ownership and operator control bindings."
+            },
+            ROE_POLICY: {
+              $ref: "#/definitions/OPSRoePolicy",
+              description: "Rules of engagement and adjudication constraints."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$OPS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "SESSION_ID",
+            "ROOT_ROOM_ID",
+            "SIGNER_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/OPS"
+    },
+    ORD: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ]
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ]
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ]
+        },
+        ordKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SCENARIO_PATCH",
+            "MANEUVER_BURN",
+            "SENSOR_TASK",
+            "RF_EW_ACTION",
+            "WEAPON_ENGAGE",
+            "CYBER_ACTION",
+            "EXERCISE_INJECT",
+            "CLOCK_CONTROL",
+            "TURN_COMMIT",
+            "TURN_REVEAL",
+            "CANCEL_ORDER"
+          ]
+        },
+        ordPatchScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SITE_STATE",
+            "SENSOR_CONFIG",
+            "MANEUVER_PLAN",
+            "RIC_BOX",
+            "ENTITY_GROUP",
+            "CARD_INPUT",
+            "DISPLAY_STYLE"
+          ]
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        ORDPayload: {
+          type: "object",
+          description: "Plaintext or decrypted operational order payload.",
+          properties: {
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or catalog object identifier (empty for session-wide commands)."
+            },
+            SECONDARY_TARGET_ID: {
+              type: "string",
+              description: "Optional secondary target entity identifier (e.g. intercept or jam target)."
+            },
+            PAYLOAD_STANDARD: {
+              type: "string",
+              description: 'Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").'
+            },
+            PAYLOAD_CID: {
+              type: "string",
+              description: "Optional CID of an out-of-band SDS record when payload exceeds inline threshold."
+            },
+            PAYLOAD_BYTES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional inline canonical SDS FlatBuffer record bytes (with file identifier)."
+            },
+            REVEAL_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte random blinding nonce revealed during TURN_REVEAL."
+            },
+            RNG_SEED_SHARE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL."
+            },
+            NOTE: {
+              type: "string",
+              description: "Optional human-readable rationale or instructor note."
+            }
+          },
+          additionalProperties: false
+        },
+        ORD: {
+          type: "object",
+          description: "Signed Operational Order, Live Patch & Exercise Inject ($ORD)",
+          properties: {
+            ORDER_ID: {
+              type: "string",
+              description: 'Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").'
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID)."
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to."
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab)."
+            },
+            ISSUER_PUBKEY: {
+              type: "string",
+              description: "Issuer signing public key hex."
+            },
+            ISSUER_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the issuer's $EPM profile or $DVA device attestation."
+            },
+            KIND: {
+              $ref: "#/definitions/ordKind",
+              description: "Command kind."
+            },
+            PATCH_SCOPE: {
+              $ref: "#/definitions/ordPatchScope",
+              description: "Mutation scope key when KIND == SCENARIO_PATCH."
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE)."
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wargame turn sequence number (0 for continuous non-turn sessions)."
+            },
+            LAMPORT_CLOCK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Causal Lamport clock for deterministic zero-tie CRDT ordering."
+            },
+            EFFECTIVE_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect."
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock creation timestamp in milliseconds since Unix epoch (UTC)."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+            },
+            REF_ORDER_ID: {
+              type: "string",
+              description: "Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            PREV_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Up to 4 causal parent order CIDs for Merkle-DAG gap-fill."
+            },
+            COMMIT_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: '32-byte SHA-256 commitment digest for TURN_COMMIT:\nSHA-256("SDN-ORD-COMMIT\\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).'
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/ORDPayload",
+              description: "Plaintext order payload (PUBLIC rooms only)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$ORD\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "ORDER_ID",
+            "SESSION_ID",
+            "ROOM_ID",
+            "ISSUER_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/ORD"
+    },
     OSM: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -226932,6 +229489,40 @@ matching short name never shows that two records describe one object.`
             LOADED_SCENARIO_CID: {
               type: "string",
               description: "IPFS CID of the scenario revision currently loaded by the collaborator."
+            },
+            CLOCK_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800)."
+            },
+            WALL_ANCHOR_UTC_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled."
+            },
+            SIM_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS."
+            },
+            DRIFT_BOUND_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Target multi-station drift bound in milliseconds (default 150 ms)."
+            },
+            IS_CLOCK_AUTHORITY: {
+              type: "boolean",
+              description: "True when the sender is broadcasting as the session's active clock authority."
+            },
+            RTT_PROBE_NONCE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation."
             }
           },
           additionalProperties: false
@@ -238992,6 +241583,32 @@ empty = the provider's native frame.`
             "REFINEMENT"
           ]
         },
+        adjPhenomenology: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CO_ORBITAL_KINETIC",
+            "DIRECT_ASCENT_INTERCEPT",
+            "DIRECTED_ENERGY_DAZZLE",
+            "DIRECTED_ENERGY_KILL",
+            "RF_JAMMING",
+            "GNSS_DENIAL_SPOOF",
+            "CYBER_TTC_DISRUPTION",
+            "DEBRIS_IMPACT",
+            "MULTI_DOMAIN_ENGAGEMENT"
+          ]
+        },
+        adjOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLOCKED",
+            "MISS_OR_NO_EFFECT",
+            "DEGRADED",
+            "MISSION_KILL",
+            "CATASTROPHIC_KILL"
+          ]
+        },
         agpGainKind: {
           type: "string",
           enum: [
@@ -239169,7 +241786,11 @@ empty = the provider's native frame.`
             "STRUCTURAL",
             "TITANIUM",
             "KEVLAR",
-            "GLASS"
+            "GLASS",
+            "WHIPPLE_SHIELD",
+            "MLI_THERMAL_BLANKET",
+            "CFRP_SPACECRAFT",
+            "RADIATION_SHIELDING"
           ]
         },
         AmmoType: {
@@ -240913,6 +243534,15 @@ empty = the provider's native frame.`
             "OMNIDIRECTIONAL",
             "SECTOR",
             "CUSTOM_PATTERN"
+          ]
+        },
+        cotDisclosureMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EXACT",
+            "H3_COARSENED",
+            "SYNTHETIC_OFFSET"
           ]
         },
         COTHowType: {
@@ -242720,7 +245350,18 @@ empty = the provider's native frame.`
             "TAIL_ROTOR",
             "PROPELLER",
             "BRIDGE",
-            "MAGAZINE"
+            "MAGAZINE",
+            "SPACECRAFT_BUS",
+            "SOLAR_ARRAY",
+            "BATTERY_EPS",
+            "PROPULSION_THRUSTER",
+            "ADCS_REACTION_WHEEL",
+            "STAR_TRACKER",
+            "PAYLOAD_EO_IR",
+            "PAYLOAD_SAR",
+            "PAYLOAD_RF",
+            "TTC_TRANSPONDER",
+            "THERMAL_LOUVER"
           ]
         },
         ModuleState: {
@@ -242765,7 +245406,13 @@ empty = the provider's native frame.`
             "FUEL_FIRE",
             "CREW_LOST",
             "STRUCTURAL_FAILURE",
-            "FLOODING"
+            "FLOODING",
+            "HYPERVELOCITY_IMPACT",
+            "DEW_THERMAL_KILL",
+            "HPM_ELECTRONICS_KILL",
+            "OPTICAL_SENSOR_BLINDED",
+            "RF_COMMS_DENIED",
+            "CYBER_BUS_TAKEOVER"
           ]
         },
         doaCollectionMode: {
@@ -242928,6 +245575,40 @@ empty = the provider's native frame.`
             "UNIFORM_LAND",
             "UNIFORM_WATER",
             "RASTER"
+          ]
+        },
+        dvaPlatform: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "APPLE_SECURE_ENCLAVE",
+            "ANDROID_STRONGBOX",
+            "ANDROID_TEE",
+            "TPM2",
+            "HARDWARE_TOKEN",
+            "SOFTWARE"
+          ]
+        },
+        dvaAttestationFormat: {
+          type: "string",
+          enum: [
+            "NONE",
+            "APPLE_APP_ATTEST_CBOR",
+            "ANDROID_KEY_ATTEST_X509",
+            "TPM2_QUOTE",
+            "WEBAUTHN_ATTESTATION"
+          ]
+        },
+        dvaScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CHAT_AND_PRESENCE",
+            "SCENARIO_EDIT",
+            "WARGAME_ORDERS",
+            "LIVE_COT_POSITION",
+            "ROOM_ADMIN",
+            "CONSOLE_LOGIN_APPROVE"
           ]
         },
         egpMembershipMode: {
@@ -243346,7 +246027,12 @@ empty = the provider's native frame.`
             "CROSS_POLARIZATION",
             "CHAFF",
             "FLARE",
-            "TOWED_DECOY"
+            "TOWED_DECOY",
+            "UPLINK_DENIAL",
+            "DOWNLINK_DENIAL",
+            "GNSS_SPOOFING",
+            "SATCOM_TRANSPONDER_CAPTURE",
+            "LASER_DAZZLE"
           ]
         },
         ThreatCategory: {
@@ -243456,7 +246142,10 @@ empty = the provider's native frame.`
             "SOLUTION",
             "CCIP",
             "CCRP",
-            "MANUAL"
+            "MANUAL",
+            "ORBITAL_INTERCEPT",
+            "DEW_BEAM_TRACK",
+            "EW_EMITTER_SLAVE"
           ]
         },
         LeadMethod: {
@@ -245246,7 +247935,11 @@ empty = the provider's native frame.`
             "ATGM_TOP",
             "CRUISE",
             "BALLISTIC",
-            "TORPEDO"
+            "TORPEDO",
+            "DIRECT_ASCENT_ASAT",
+            "EXO_KKV",
+            "CO_ORBITAL_INTERCEPTOR",
+            "HYPERSONIC_GLIDE"
           ]
         },
         SeekerType: {
@@ -245744,6 +248437,78 @@ empty = the provider's native frame.`
             "CERAMIC",
             "GOLD_FOIL",
             "OTHER"
+          ]
+        },
+        opsMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FREE_COLLAB",
+            "EXERCISE",
+            "PVP_REFEREE",
+            "PVP_COMMIT_REVEAL",
+            "LIVE_OPS"
+          ]
+        },
+        opsRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OBSERVER",
+            "OPERATOR",
+            "COMMANDER",
+            "INSTRUCTOR",
+            "REFEREE",
+            "OWNER"
+          ]
+        },
+        opsFactionSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLUE",
+            "RED",
+            "GREEN",
+            "WHITE_CELL"
+          ]
+        },
+        opsFogMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FULL_VISIBILITY",
+            "COMPARTMENTED_GSD",
+            "OPTIMISTIC_COVERT_COMMIT"
+          ]
+        },
+        ordKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SCENARIO_PATCH",
+            "MANEUVER_BURN",
+            "SENSOR_TASK",
+            "RF_EW_ACTION",
+            "WEAPON_ENGAGE",
+            "CYBER_ACTION",
+            "EXERCISE_INJECT",
+            "CLOCK_CONTROL",
+            "TURN_COMMIT",
+            "TURN_REVEAL",
+            "CANCEL_ORDER"
+          ]
+        },
+        ordPatchScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SITE_STATE",
+            "SENSOR_CONFIG",
+            "MANEUVER_PLAN",
+            "RIC_BOX",
+            "ENTITY_GROUP",
+            "CARD_INPUT",
+            "DISPLAY_STYLE"
           ]
         },
         papArrayGeometry: {
@@ -247684,6 +250449,17 @@ empty = the provider's native frame.`
             "OWNER"
           ]
         },
+        srmOperationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SOCIAL_CHAT",
+            "COLLAB_SCENARIO",
+            "EXERCISE_TRAINING",
+            "PVP_WARGAME",
+            "LIVE_OPS_NET"
+          ]
+        },
         sroRegionKind: {
           type: "string",
           enum: [
@@ -249040,7 +251816,16 @@ empty = the provider's native frame.`
             "TORPEDO",
             "DEPTH_CHARGE",
             "MINE",
-            "GRENADE"
+            "GRENADE",
+            "KKV_INTERCEPTOR",
+            "CO_ORBITAL_ASAT",
+            "DIRECT_ASCENT_ASAT",
+            "SPACE_LASER_DEW",
+            "GROUND_LASER_DAZZLER",
+            "HIGH_POWER_MICROWAVE",
+            "RF_UPLINK_JAMMER",
+            "GNSS_SPOOFER",
+            "CYBER_TTC_EXPLOIT"
           ]
         },
         FuzeType: {
@@ -249064,6 +251849,19 @@ empty = the provider's native frame.`
             "DETONATED",
             "DUD",
             "IMPACT"
+          ]
+        },
+        wrsKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDP_OFFER",
+            "SDP_ANSWER",
+            "ICE_CANDIDATE",
+            "HANGUP",
+            "PTT_REQUEST",
+            "PTT_GRANT",
+            "PTT_RELEASE"
           ]
         },
         wxaHazardKind: {
@@ -249765,7 +252563,12 @@ empty = the provider's native frame.`
             "SPE",
             "SSR",
             "TLN",
-            "CSA"
+            "CSA",
+            "ADJ",
+            "DVA",
+            "OPS",
+            "ORD",
+            "WRS"
           ]
         },
         ABA: {
@@ -256432,6 +259235,283 @@ Decoding applies the inverses from the last back.`
           },
           additionalProperties: false
         },
+        ADJEngagement: {
+          type: "object",
+          description: "One resolved engagement or disruption event inside an adjudication window.",
+          properties: {
+            EVENT_ID: {
+              type: "string",
+              description: "Stable event identifier within the session."
+            },
+            TRIGGER_ORDER_ID: {
+              type: "string",
+              description: "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events)."
+            },
+            ATTACKER_ENTITY_ID: {
+              type: "string",
+              description: "Acting / attacking entity identifier."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier."
+            },
+            ATTACKER_FACTION_ID: {
+              type: "string",
+              description: "Acting faction identifier."
+            },
+            TARGET_FACTION_ID: {
+              type: "string",
+              description: "Target faction identifier."
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/adjPhenomenology",
+              description: "Phenomenology category."
+            },
+            OUTCOME: {
+              $ref: "#/definitions/adjOutcome",
+              description: "Resolved outcome."
+            },
+            EVENT_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI)."
+            },
+            MISS_DISTANCE_M: {
+              type: "number",
+              description: "Closest-approach miss distance in meters (-1 when not applicable)."
+            },
+            PK_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA)."
+            },
+            RNG_ROLL_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA)."
+            },
+            JS_RATIO_DB: {
+              type: "number",
+              description: "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true."
+            },
+            HAS_JS_DB: {
+              type: "boolean",
+              description: "True when JS_RATIO_DB is populated."
+            },
+            DEW_IRRADIANCE_WM2: {
+              type: "number",
+              description: "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true."
+            },
+            HAS_DEW_METRIC: {
+              type: "boolean",
+              description: "True when DEW_IRRADIANCE_WM2 is populated."
+            },
+            DAMAGE_RECORD_CID: {
+              type: "string",
+              description: "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID."
+            },
+            BREAKUP_SBM_CID: {
+              type: "string",
+              description: "Optional CID of the generated $SBM satellite breakup debris cloud record."
+            },
+            CONSEQUENCE_CSA_CID: {
+              type: "string",
+              description: "Optional CID of the generated $CSA third-party consequence assessment record."
+            },
+            RF_LINK_RFL_CID: {
+              type: "string",
+              description: "Optional CID of the $RFL RF link / interference budget record."
+            },
+            SUMMARY: {
+              type: "string",
+              description: "Short structured summary note for AAR timeline display."
+            }
+          },
+          required: [
+            "EVENT_ID",
+            "TARGET_ENTITY_ID"
+          ],
+          additionalProperties: false
+        },
+        ADJFactionBelief: {
+          type: "object",
+          description: "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Compartment $SRM room identifier under whose key the belief record is encrypted."
+            },
+            BELIEF_REC_CID: {
+              type: "string",
+              description: "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot."
+            },
+            PLAINTEXT_BELIEF_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit)."
+            }
+          },
+          required: [
+            "FACTION_ID",
+            "COMPARTMENT_ROOM_ID",
+            "BELIEF_REC_CID"
+          ],
+          additionalProperties: false
+        },
+        ADJAttestation: {
+          type: "object",
+          description: "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+          properties: {
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signer public key hex."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            TEE_QUOTE_CID: {
+              type: "string",
+              description: "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b)."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over ("SDN-ADJ-STATE\\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).'
+            }
+          },
+          required: [
+            "SIGNER_PUBKEY",
+            "SIGNATURE"
+          ],
+          additionalProperties: false
+        },
+        ADJ: {
+          type: "object",
+          description: "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+          properties: {
+            ADJUDICATION_ID: {
+              type: "string",
+              description: "Globally unique adjudication identifier."
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID)."
+            },
+            PREV_ADJUDICATION_CID: {
+              type: "string",
+              description: "CID of the preceding $ADJ record in this session (empty for turn 1)."
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic turn sequence number (starts at 1)."
+            },
+            EPOCH_START_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn start simulation epoch in milliseconds since Unix epoch (TAI)."
+            },
+            EPOCH_END_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn end simulation epoch in milliseconds since Unix epoch (TAI)."
+            },
+            ADJUDICATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC)."
+            },
+            ENGINE_MODULE_ID: {
+              type: "string",
+              description: "Authoritative adjudication WASM module identifier."
+            },
+            ENGINE_WASM_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the deterministic WASM module binary that produced this record."
+            },
+            EXECUTION_RECEIPT_CID: {
+              type: "string",
+              description: "CID of the accompanying $XRC execution receipt."
+            },
+            TRUTH_STATE_CID: {
+              type: "string",
+              description: "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match)."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this record is from a notional wargame or exercise."
+            },
+            COMBINED_RNG_SEED: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES."
+            },
+            STATE_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash)."
+            },
+            INPUT_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort)."
+            },
+            ENGAGEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJEngagement"
+              },
+              description: "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS]."
+            },
+            FACTION_BELIEFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJFactionBelief"
+              },
+              description: "Per-faction compartmentalized belief projections emitted for this turn."
+            },
+            ATTESTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJAttestation"
+              },
+              description: "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256."
+            }
+          },
+          required: [
+            "ADJUDICATION_ID",
+            "SESSION_ID",
+            "ENGINE_MODULE_ID",
+            "ENGINE_WASM_SHA256",
+            "STATE_HASH_SHA256"
+          ],
+          additionalProperties: false
+        },
         attitudeDataLine: {
           type: "object",
           description: "A single attitude data line with an EXPLICIT epoch (non-uniform steps).\n\nCCSDS 504.0-B-2 4.2.4 puts an epoch on EVERY AEM data line, and real AEMs\nare not on a uniform grid: the published example (504.0-B-2 figure G-4)\nsteps 1996-11-28T21:29:07.2555 -> 22:08:03.5555 -> 22:08:04.5555, i.e.\n2339 s then 1 s. Such a segment CANNOT be expressed by the compact\nATTITUDE_DATA array, whose epochs are reconstructed as\nSTART_TIME + i * STEP_SIZE. Scenario-epoch attitude text containers have\nthe same irregular shape.\n\nThe populated columns are selected by the segment's ATTITUDE_TYPE exactly\nas in CCSDS 504.0-B-2 table 4-4:\nQUATERNION              Q1 Q2 Q3 QC\nQUATERNION/DERIVATIVE   Q1 Q2 Q3 QC Q1_DOT Q2_DOT Q3_DOT QC_DOT\nQUATERNION/ANGVEL       Q1 Q2 Q3 QC ANGVEL_X ANGVEL_Y ANGVEL_Z\nEULER_ANGLE             ANGLE_1 ANGLE_2 ANGLE_3\nEULER_ANGLE/DERIVATIVE  ANGLE_1..3 ANGLE_1_DOT ANGLE_2_DOT ANGLE_3_DOT\nEULER_ANGLE/ANGVEL      ANGLE_1..3 ANGVEL_X ANGVEL_Y ANGVEL_Z\nSPIN                    SPIN_ALPHA SPIN_DELTA SPIN_ANGLE SPIN_ANGLE_VEL\nSPIN/NUTATION           + NUTATION NUTATION_PER NUTATION_PHASE\nSPIN/NUTATION_MOM       + MOMENTUM_ALPHA MOMENTUM_DELTA NUTATION_VEL\n\nQuaternion component order is fixed by CCSDS 504.0-B-2 (Q1, Q2, Q3, QC,\nvector part first). The B-1 keyword QUATERNION_TYPE was REMOVED by B-2\n(annex, change 7) and is deliberately NOT carried here.\n\nUnits per 504.0-B-2 4.2.4.6: quaternion components dimensionless;\nQ*_DOT 1/s; ANGLE_*, SPIN_*, NUTATION, NUTATION_PHASE, MOMENTUM_* deg;\nANGLE_*_DOT, ANGVEL_*, SPIN_ANGLE_VEL, NUTATION_VEL deg/s;\nNUTATION_PER s.",
@@ -258792,6 +261872,22 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical protected entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
             }
           },
           additionalProperties: false
@@ -267117,11 +270213,79 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             POINT: {
               $ref: "#/definitions/COTPoint",
-              description: "Point location"
+              description: "Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)"
             },
             DETAIL: {
               $ref: "#/definitions/COTDetail",
-              description: "Detailed event information"
+              description: "Detailed event information (empty in E2EE rooms)"
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Optional room or operational net identifier ($SRM.ROOM_ID)."
+            },
+            AUTHOR_PUBKEY: {
+              type: "string",
+              description: "Author signing public key hex (matches $EPM / $DVA)."
+            },
+            AUTHOR_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the author's $EPM profile snapshot."
+            },
+            DEVICE_ATTESTATION_CID: {
+              type: "string",
+              description: "Optional CID of the emitting device's hardware-attested $DVA delegation certificate."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for plaintext)."
+            },
+            DISCLOSURE_MODE: {
+              $ref: "#/definitions/cotDisclosureMode",
+              description: "OPSEC location disclosure posture enforced by the emitting client."
+            },
+            H3_RESOLUTION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED."
+            },
+            LOCATION_IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the OS reported a simulated/mocked location source (anti-spoofing telemetry)."
+            },
+            EPHEMERAL_TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Author signature over "$COT\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
             }
           },
           additionalProperties: false
@@ -281471,6 +284635,39 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
           },
           additionalProperties: false
         },
+        DMGSubsystemState: {
+          type: "object",
+          description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
+          properties: {
+            SUBSYSTEM: {
+              $ref: "#/definitions/ModuleType",
+              description: "Subsystem or component type."
+            },
+            STATE: {
+              $ref: "#/definitions/ModuleState",
+              description: "Operational health state."
+            },
+            HEALTH_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Remaining integrity in basis points [0..10000] (10000 = 100% nominal)."
+            },
+            CAUSE: {
+              $ref: "#/definitions/DestructionCause",
+              description: "Primary cause of damage or degradation."
+            },
+            EVENT_CID: {
+              type: "string",
+              description: "Optional originating adjudication event CID ($ADJ)."
+            },
+            LABEL: {
+              type: "string",
+              description: "Optional human-readable subsystem label or instance index."
+            }
+          },
+          additionalProperties: false
+        },
         DMG: {
           type: "object",
           description: "Damage Models",
@@ -281547,6 +284744,33 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical damaged entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            ADJUDICATION_CID: {
+              type: "string",
+              description: "Optional originating $ADJ adjudication CID that produced this state."
+            },
+            SUBSYSTEMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGSubsystemState"
+              },
+              description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
             }
           },
           additionalProperties: false
@@ -282916,6 +286140,170 @@ header, e.g. "1.324.2".`
             "TILESET_ID",
             "PAYLOAD",
             "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        DVA: {
+          type: "object",
+          description: "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+          properties: {
+            DELEGATION_ID: {
+              type: "string",
+              description: "Globally unique delegation certificate identifier (UUIDv4)."
+            },
+            ROOT_PUBKEY: {
+              type: "string",
+              description: "Root SDN identity signing public key hex (from user's $EPM)."
+            },
+            ROOT_EPM_CID: {
+              type: "string",
+              description: "CID of the root user's $EPM profile at delegation time."
+            },
+            DEVICE_ID: {
+              type: "string",
+              description: "Stable device identifier (opaque UUIDv4 generated on device)."
+            },
+            DEVICE_LABEL: {
+              type: "string",
+              description: 'Human-readable device label (e.g. "iPhone 17 Pro - Field").'
+            },
+            PLATFORM: {
+              $ref: "#/definitions/dvaPlatform",
+              description: "Hardware security platform."
+            },
+            ATTESTATION_FORMAT: {
+              $ref: "#/definitions/dvaAttestationFormat",
+              description: "Format of ATTESTATION_BLOB."
+            },
+            SIGNING_ALGORITHM: {
+              type: "string",
+              description: 'Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            ENCRYPTION_ALGORITHM: {
+              type: "string",
+              description: 'Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").'
+            },
+            ROOT_SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            MAX_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software)."
+            },
+            NOT_BEFORE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity start in milliseconds since Unix epoch (UTC)."
+            },
+            NOT_AFTER_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity expiry in milliseconds since Unix epoch (UTC)."
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation)."
+            },
+            REVOKED: {
+              type: "boolean",
+              description: "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY."
+            },
+            REVOKED_AT_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active)."
+            },
+            REVOCATION_REASON: {
+              type: "string",
+              description: 'Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").'
+            },
+            DELEGATED_SIGNING_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519)."
+            },
+            DELEGATED_ENCRYPTION_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519)."
+            },
+            HARDWARE_P256_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER)."
+            },
+            ATTESTATION_BLOB: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce."
+            },
+            ATTESTATION_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony."
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/dvaScope"
+              },
+              description: "Capabilities permitted for this delegated device."
+            },
+            ROOT_SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature by the root SDN identity key over "$DVA\\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.'
+            },
+            DEVICE_COUNTERSIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key."
+            }
+          },
+          required: [
+            "DELEGATION_ID",
+            "ROOT_PUBKEY",
+            "DEVICE_ID",
+            "SIGNING_ALGORITHM",
+            "ENCRYPTION_ALGORITHM",
+            "DELEGATED_SIGNING_PUBKEY",
+            "DELEGATED_ENCRYPTION_PUBKEY"
           ],
           additionalProperties: false
         },
@@ -288912,6 +292300,76 @@ header, e.g. "1.324.2".`
           ],
           additionalProperties: false
         },
+        EWRActiveJamming: {
+          type: "object",
+          description: "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+          properties: {
+            EMITTER_RFE_CID: {
+              type: "string",
+              description: "Optional CID of the authoritative $RFE emitter record."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or satellite link identifier."
+            },
+            TECHNIQUE: {
+              $ref: "#/definitions/JammingType",
+              description: "Jamming technique."
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Center frequency in MHz."
+            },
+            BANDWIDTH_MHZ: {
+              type: "number",
+              description: "Bandwidth in MHz."
+            },
+            EIRP_DBW: {
+              type: "number",
+              description: "Effective isotropic radiated power in dBW."
+            },
+            WAVEFORM: {
+              $ref: "#/definitions/WaveformType",
+              description: "Waveform modulation type."
+            }
+          },
+          additionalProperties: false
+        },
+        EWRContact: {
+          type: "object",
+          description: "Structured ESM/ELINT contact detection.",
+          properties: {
+            CONTACT_ID: {
+              type: "string",
+              description: "Detected emitter track identifier."
+            },
+            MATCHED_RFE_CID: {
+              type: "string",
+              description: "Optional matched $RFE emitter catalog CID."
+            },
+            CATEGORY: {
+              $ref: "#/definitions/ThreatCategory",
+              description: "Threat classification category."
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Measured center frequency in MHz."
+            },
+            RECEIVED_POWER_DBM: {
+              type: "number",
+              description: "Measured received power in dBm."
+            },
+            BEARING_DEG: {
+              type: "number",
+              description: "Bearing / azimuth in degrees true (0..360)."
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation angle in degrees (-90..90)."
+            }
+          },
+          additionalProperties: false
+        },
         EWR: {
           type: "object",
           description: "Electronic Warfare",
@@ -288965,6 +292423,36 @@ header, e.g. "1.324.2".`
               type: "integer",
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3
+            },
+            HOST_ENTITY_ID: {
+              type: "string",
+              description: "Canonical string entity identifier owning this EW suite."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TYPED_JAMMING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRActiveJamming"
+              },
+              description: "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings)."
+            },
+            TYPED_CONTACTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRContact"
+              },
+              description: "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
             }
           },
           additionalProperties: false
@@ -289635,6 +293123,30 @@ header, e.g. "1.324.2".`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical entity identifier hosting this fire-control system."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier for the active fire-control solution."
+            },
+            TIME_TO_INTERCEPT_S: {
+              type: "number",
+              description: "Computed time to intercept or closest approach in seconds (-1 if unset)."
             }
           },
           additionalProperties: false
@@ -306285,6 +309797,30 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical interceptor / missile entity identifier."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier (spacecraft NORAD ID or scenario entity ID)."
+            },
+            ORDER_ID: {
+              type: "string",
+              description: "Optional originating $ORD order identifier that launched this interceptor."
             }
           },
           additionalProperties: false
@@ -310410,6 +313946,467 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        OPSMemberRole: {
+          type: "object",
+          description: "Role assignment for one member within a faction.",
+          properties: {
+            MEMBER_PUBKEY: {
+              type: "string",
+              description: "Member signing public key hex (matches $SRM / $EPM)."
+            },
+            EPM_CID: {
+              type: "string",
+              description: "Optional IPFS CID of the member's $EPM profile."
+            },
+            ROLE: {
+              $ref: "#/definitions/opsRole",
+              description: "Assigned operational role."
+            },
+            MIN_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave)."
+            }
+          },
+          required: [
+            "MEMBER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        OPSFaction: {
+          type: "object",
+          description: "Faction compartment definition linking an $OPS side to its private $SRM room.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: 'Stable faction identifier (e.g. "blue", "red", "white").'
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable faction label."
+            },
+            SIDE: {
+              $ref: "#/definitions/opsFactionSide",
+              description: "Alignment side."
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state."
+            },
+            BELIEF_TOPIC: {
+              type: "string",
+              description: "Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections."
+            },
+            MEMBERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSMemberRole"
+              },
+              description: "Members and roles authorized in this faction."
+            }
+          },
+          required: [
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSEntityControl: {
+          type: "object",
+          description: "Binding of a scenario entity or catalog object to a controlling faction and operator.",
+          properties: {
+            ENTITY_ID: {
+              type: "string",
+              description: 'Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").'
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number (0 if non-catalog entity)."
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            CONTROLLER_PUBKEY: {
+              type: "string",
+              description: "Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID)."
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").'
+            }
+          },
+          required: [
+            "ENTITY_ID",
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSRoePolicy: {
+          type: "object",
+          description: "Rules of engagement and physical adjudication bounds for the session.",
+          properties: {
+            ALLOW_KINETIC_DEBRIS: {
+              type: "boolean",
+              description: "Whether kinetic breakup / debris generation ($SBM) is enabled."
+            },
+            ALLOW_DIRECTED_ENERGY: {
+              type: "boolean",
+              description: "Whether directed-energy dazzling and thermal engagements are enabled."
+            },
+            ALLOW_RF_EW: {
+              type: "boolean",
+              description: "Whether RF jamming, GNSS denial, and EW engagements are enabled."
+            },
+            ALLOW_CYBER_DISRUPTION: {
+              type: "boolean",
+              description: "Whether cyber / TT&C ground-segment disruption injects are enabled."
+            },
+            REQUIRE_COVARIANCE_GATE: {
+              type: "boolean",
+              description: "Whether collision probability and 99.7% regions require passing the covariance realism gate."
+            },
+            MAX_TURN_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only)."
+            },
+            TRAFFIC_PADDING_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded)."
+            },
+            REQUIRE_EXECUTION_RECEIPT: {
+              type: "boolean",
+              description: "True when every turn's deterministic adjudication requires a signed $XRC execution receipt."
+            }
+          },
+          additionalProperties: false
+        },
+        OPS: {
+          type: "object",
+          description: "Operational Session & Wargame Governance ($OPS)",
+          properties: {
+            SESSION_ID: {
+              type: "string",
+              description: "Globally unique session identifier (UUIDv4)."
+            },
+            PREV_SESSION_CID: {
+              type: "string",
+              description: "CID of the preceding $OPS revision (empty for genesis)."
+            },
+            ROOT_ROOM_ID: {
+              type: "string",
+              description: "Root all-hands social room identifier ($SRM.ROOM_ID)."
+            },
+            SCENARIO_CID: {
+              type: "string",
+              description: "Base scenario $REC CID ($SCN) initializing this session."
+            },
+            MODE: {
+              $ref: "#/definitions/opsMode",
+              description: "Execution and governance mode."
+            },
+            FOG_MODE: {
+              $ref: "#/definitions/opsFogMode",
+              description: "Epistemic fog-of-war posture."
+            },
+            CLOCK_AUTHORITY_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the station currently owning the synchronized clock (#2800)."
+            },
+            TURN_DURATION_S: {
+              type: "number",
+              description: "Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock)."
+            },
+            LOOKAHEAD_S: {
+              type: "number",
+              description: "HLA-style lookahead window in simulation seconds for continuous lockstep pipelines."
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic session governance revision counter (starts at 1)."
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when the session was created."
+            },
+            UPDATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when this revision was signed."
+            },
+            RECORDING_ENABLED: {
+              type: "boolean",
+              description: "True when signed session recording for AAR DVR replay (#2803) is enabled."
+            },
+            CLOSED: {
+              type: "boolean",
+              description: "True when this session is closed / archived."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this session is a notional wargame or training exercise (false for live ops)."
+            },
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the session owner or referee signing this revision."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            TITLE: {
+              type: "string",
+              description: "Human-readable session title."
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Human-readable mission or wargame brief."
+            },
+            REFEREE_PUBKEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Authorized referee public key hexes (Mode A White-Cell / federated compute nodes)."
+            },
+            ADJUDICATION_MODULE_ID: {
+              type: "string",
+              description: 'Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").'
+            },
+            ADJUDICATION_WASM_SHA256: {
+              type: "string",
+              description: "Expected SHA-256 hex digest of the deterministic adjudication WASM module binary."
+            },
+            FACTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSFaction"
+              },
+              description: "Faction definitions and compartment room bindings."
+            },
+            ENTITY_CONTROLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSEntityControl"
+              },
+              description: "Entity ownership and operator control bindings."
+            },
+            ROE_POLICY: {
+              $ref: "#/definitions/OPSRoePolicy",
+              description: "Rules of engagement and adjudication constraints."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$OPS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "SESSION_ID",
+            "ROOT_ROOM_ID",
+            "SIGNER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        ORDPayload: {
+          type: "object",
+          description: "Plaintext or decrypted operational order payload.",
+          properties: {
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or catalog object identifier (empty for session-wide commands)."
+            },
+            SECONDARY_TARGET_ID: {
+              type: "string",
+              description: "Optional secondary target entity identifier (e.g. intercept or jam target)."
+            },
+            PAYLOAD_STANDARD: {
+              type: "string",
+              description: 'Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").'
+            },
+            PAYLOAD_CID: {
+              type: "string",
+              description: "Optional CID of an out-of-band SDS record when payload exceeds inline threshold."
+            },
+            PAYLOAD_BYTES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional inline canonical SDS FlatBuffer record bytes (with file identifier)."
+            },
+            REVEAL_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte random blinding nonce revealed during TURN_REVEAL."
+            },
+            RNG_SEED_SHARE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL."
+            },
+            NOTE: {
+              type: "string",
+              description: "Optional human-readable rationale or instructor note."
+            }
+          },
+          additionalProperties: false
+        },
+        ORD: {
+          type: "object",
+          description: "Signed Operational Order, Live Patch & Exercise Inject ($ORD)",
+          properties: {
+            ORDER_ID: {
+              type: "string",
+              description: 'Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").'
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID)."
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to."
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab)."
+            },
+            ISSUER_PUBKEY: {
+              type: "string",
+              description: "Issuer signing public key hex."
+            },
+            ISSUER_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the issuer's $EPM profile or $DVA device attestation."
+            },
+            KIND: {
+              $ref: "#/definitions/ordKind",
+              description: "Command kind."
+            },
+            PATCH_SCOPE: {
+              $ref: "#/definitions/ordPatchScope",
+              description: "Mutation scope key when KIND == SCENARIO_PATCH."
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE)."
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wargame turn sequence number (0 for continuous non-turn sessions)."
+            },
+            LAMPORT_CLOCK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Causal Lamport clock for deterministic zero-tie CRDT ordering."
+            },
+            EFFECTIVE_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect."
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock creation timestamp in milliseconds since Unix epoch (UTC)."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+            },
+            REF_ORDER_ID: {
+              type: "string",
+              description: "Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            PREV_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Up to 4 causal parent order CIDs for Merkle-DAG gap-fill."
+            },
+            COMMIT_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: '32-byte SHA-256 commitment digest for TURN_COMMIT:\nSHA-256("SDN-ORD-COMMIT\\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).'
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/ORDPayload",
+              description: "Plaintext order payload (PUBLIC rooms only)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$ORD\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "ORDER_ID",
+            "SESSION_ID",
+            "ROOM_ID",
+            "ISSUER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
         OSM: {
           type: "object",
           description: "Observation Stability Message",
@@ -312726,6 +316723,40 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             LOADED_SCENARIO_CID: {
               type: "string",
               description: "IPFS CID of the scenario revision currently loaded by the collaborator."
+            },
+            CLOCK_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800)."
+            },
+            WALL_ANCHOR_UTC_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled."
+            },
+            SIM_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS."
+            },
+            DRIFT_BOUND_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Target multi-station drift bound in milliseconds (default 150 ms)."
+            },
+            IS_CLOCK_AUTHORITY: {
+              type: "boolean",
+              description: "True when the sender is broadcasting as the session's active clock authority."
+            },
+            RTT_PROBE_NONCE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation."
             }
           },
           additionalProperties: false
@@ -315956,7 +319987,11 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted."
+              description: "Signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".'
             }
           },
           additionalProperties: false
@@ -316485,11 +320520,11 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 public key (32 bytes) that verifies both signatures."
+              description: "Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE)."
             },
             SIGNATURE_TYPE: {
               type: "string",
-              description: 'Signature algorithm name. Version 1 defines "Ed25519".'
+              description: 'Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").'
             },
             SIGNATURE: {
               type: "array",
@@ -319098,6 +323133,11 @@ zero. The record's CID is computed over the signed bytes.`
                 type: "string"
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`
             }
           },
           additionalProperties: false
@@ -326311,6 +330351,28 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
                 maximum: 255
               },
               description: 'Signature over "$SRM\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            },
+            OPERATION_KIND: {
+              $ref: "#/definitions/srmOperationKind",
+              description: "Operational room purpose (social, collab, exercise, PvP compartment, live ops)."
+            },
+            PARENT_ROOM_ID: {
+              type: "string",
+              description: "Optional parent room identifier grouping faction/team compartments under one operation."
+            },
+            SESSION_CID: {
+              type: "string",
+              description: "Optional CID of the governing $OPS session manifest."
+            },
+            EPHEMERAL_TRACKS_PERSIST: {
+              type: "boolean",
+              description: "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false)."
+            },
+            MAX_KEY_EPOCH_MEMBERS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying."
             }
           },
           required: [
@@ -335553,12 +339615,53 @@ balance service's own rate.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature by the owner `$EPM`"
+              description: "Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".'
             }
           },
           required: [
             "WORKSPACE_ID"
           ],
+          additionalProperties: false
+        },
+        WPNEngagementEnvelope: {
+          type: "object",
+          description: "Orbital / directed-energy / EW engagement envelope parameters.",
+          properties: {
+            MAX_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors."
+            },
+            BEAM_POWER_W: {
+              type: "number",
+              description: "Directed-energy optical or HPM beam power in watts."
+            },
+            APERTURE_M: {
+              type: "number",
+              description: "Optical transmitter aperture diameter in meters."
+            },
+            WAVELENGTH_NM: {
+              type: "number",
+              description: "Laser wavelength in nanometers (or RF wavelength for HPM)."
+            },
+            MAX_RANGE_M: {
+              type: "number",
+              description: "Maximum effective slant range in meters."
+            },
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum engagement elevation angle in degrees (ground-based assets)."
+            },
+            MAGAZINE_REMAINING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining magazine, interceptors, or charge pulses."
+            }
+          },
           additionalProperties: false
         },
         WPN: {
@@ -335630,8 +339733,157 @@ balance service's own rate.`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical host entity identifier owning this weapon/capability."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable weapon system name or designation."
+            },
+            ENGAGEMENT_ENVELOPE: {
+              $ref: "#/definitions/WPNEngagementEnvelope",
+              description: "Orbital, directed-energy, and EW engagement envelope parameters."
             }
           },
+          additionalProperties: false
+        },
+        WRSPayload: {
+          type: "object",
+          description: "Plaintext or decrypted signaling / PTT payload.",
+          properties: {
+            SDP: {
+              type: "string",
+              description: "SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER."
+            },
+            ICE_CANDIDATE: {
+              type: "string",
+              description: "Serialized ICE candidate string when KIND is ICE_CANDIDATE."
+            },
+            SDP_MID: {
+              type: "string",
+              description: "SDP media line identifier (sdpMid)."
+            },
+            SDP_MLINE_INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SDP media line index (sdpMLineIndex; -1 if unset)."
+            },
+            VOICE_NET_ID: {
+              type: "string",
+              description: 'Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").'
+            },
+            PTT_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic PTT floor sequence number for conflict resolution."
+            },
+            PTT_LEASE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "PTT floor lease duration in milliseconds when KIND == PTT_GRANT."
+            },
+            SFRAME_E2EE: {
+              type: "boolean",
+              description: "True when media tracks use SFrame E2EE derived from the room KEY_EPOCH."
+            }
+          },
+          additionalProperties: false
+        },
+        WRS: {
+          type: "object",
+          description: "Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)",
+          properties: {
+            SIGNAL_ID: {
+              type: "string",
+              description: "Globally unique ephemeral signal identifier."
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room identifier ($SRM.ROOM_ID)."
+            },
+            FROM_PUBKEY: {
+              type: "string",
+              description: "Sender signing public key hex."
+            },
+            TO_PUBKEY: {
+              type: "string",
+              description: "Target recipient signing public key hex (empty for room-wide PTT floor broadcasts)."
+            },
+            KIND: {
+              $ref: "#/definitions/wrsKind",
+              description: "Signaling or PTT action kind."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+            },
+            TIMESTAMP_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock emission time in milliseconds since Unix epoch (UTC)."
+            },
+            TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms)."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/WRSPayload",
+              description: "Plaintext signaling payload (PUBLIC rooms only)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$WRS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "SIGNAL_ID",
+            "ROOM_ID",
+            "FROM_PUBKEY"
+          ],
           additionalProperties: false
         },
         WSHHit: {
@@ -352686,7 +356938,11 @@ stated.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted."
+              description: "Signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".'
             }
           },
           additionalProperties: false
@@ -356534,11 +360790,11 @@ stated.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 public key (32 bytes) that verifies both signatures."
+              description: "Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE)."
             },
             SIGNATURE_TYPE: {
               type: "string",
-              description: 'Signature algorithm name. Version 1 defines "Ed25519".'
+              description: 'Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").'
             },
             SIGNATURE: {
               type: "array",
@@ -374629,6 +378885,11 @@ zero. The record's CID is computed over the signed bytes.`
                 type: "string"
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`
             }
           },
           additionalProperties: false
@@ -379842,6 +384103,11 @@ zero. The record's CID is computed over the signed bytes.`
                 type: "string"
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`
             }
           },
           additionalProperties: false
@@ -399262,6 +403528,17 @@ format class are named by $NCD's container format.`
             "OWNER"
           ]
         },
+        srmOperationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SOCIAL_CHAT",
+            "COLLAB_SCENARIO",
+            "EXERCISE_TRAINING",
+            "PVP_WARGAME",
+            "LIVE_OPS_NET"
+          ]
+        },
         ENC: {
           type: "object",
           description: "Encryption Header containing all parameters needed for decryption",
@@ -399598,6 +403875,28 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
                 maximum: 255
               },
               description: 'Signature over "$SRM\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            },
+            OPERATION_KIND: {
+              $ref: "#/definitions/srmOperationKind",
+              description: "Operational room purpose (social, collab, exercise, PvP compartment, live ops)."
+            },
+            PARENT_ROOM_ID: {
+              type: "string",
+              description: "Optional parent room identifier grouping faction/team compartments under one operation."
+            },
+            SESSION_CID: {
+              type: "string",
+              description: "Optional CID of the governing $OPS session manifest."
+            },
+            EPHEMERAL_TRACKS_PERSIST: {
+              type: "boolean",
+              description: "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false)."
+            },
+            MAX_KEY_EPOCH_MEMBERS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying."
             }
           },
           required: [
@@ -428367,7 +432666,11 @@ balance service's own rate.`
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature by the owner `$EPM`"
+              description: "Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".'
             }
           },
           required: [
@@ -428397,7 +432700,16 @@ balance service's own rate.`
             "TORPEDO",
             "DEPTH_CHARGE",
             "MINE",
-            "GRENADE"
+            "GRENADE",
+            "KKV_INTERCEPTOR",
+            "CO_ORBITAL_ASAT",
+            "DIRECT_ASCENT_ASAT",
+            "SPACE_LASER_DEW",
+            "GROUND_LASER_DAZZLER",
+            "HIGH_POWER_MICROWAVE",
+            "RF_UPLINK_JAMMER",
+            "GNSS_SPOOFER",
+            "CYBER_TTC_EXPLOIT"
           ]
         },
         FuzeType: {
@@ -428422,6 +432734,43 @@ balance service's own rate.`
             "DUD",
             "IMPACT"
           ]
+        },
+        WPNEngagementEnvelope: {
+          type: "object",
+          description: "Orbital / directed-energy / EW engagement envelope parameters.",
+          properties: {
+            MAX_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors."
+            },
+            BEAM_POWER_W: {
+              type: "number",
+              description: "Directed-energy optical or HPM beam power in watts."
+            },
+            APERTURE_M: {
+              type: "number",
+              description: "Optical transmitter aperture diameter in meters."
+            },
+            WAVELENGTH_NM: {
+              type: "number",
+              description: "Laser wavelength in nanometers (or RF wavelength for HPM)."
+            },
+            MAX_RANGE_M: {
+              type: "number",
+              description: "Maximum effective slant range in meters."
+            },
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum engagement elevation angle in degrees (ground-based assets)."
+            },
+            MAGAZINE_REMAINING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining magazine, interceptors, or charge pulses."
+            }
+          },
+          additionalProperties: false
         },
         WPN: {
           type: "object",
@@ -428492,12 +432841,303 @@ balance service's own rate.`
                 minimum: 0,
                 maximum: 255
               }
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical host entity identifier owning this weapon/capability."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp."
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").'
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable weapon system name or designation."
+            },
+            ENGAGEMENT_ENVELOPE: {
+              $ref: "#/definitions/WPNEngagementEnvelope",
+              description: "Orbital, directed-energy, and EW engagement envelope parameters."
             }
           },
           additionalProperties: false
         }
       },
       $ref: "#/definitions/WPN"
+    },
+    WRS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ]
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ]
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ]
+        },
+        wrsKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDP_OFFER",
+            "SDP_ANSWER",
+            "ICE_CANDIDATE",
+            "HANGUP",
+            "PTT_REQUEST",
+            "PTT_GRANT",
+            "PTT_RELEASE"
+          ]
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        WRSPayload: {
+          type: "object",
+          description: "Plaintext or decrypted signaling / PTT payload.",
+          properties: {
+            SDP: {
+              type: "string",
+              description: "SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER."
+            },
+            ICE_CANDIDATE: {
+              type: "string",
+              description: "Serialized ICE candidate string when KIND is ICE_CANDIDATE."
+            },
+            SDP_MID: {
+              type: "string",
+              description: "SDP media line identifier (sdpMid)."
+            },
+            SDP_MLINE_INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SDP media line index (sdpMLineIndex; -1 if unset)."
+            },
+            VOICE_NET_ID: {
+              type: "string",
+              description: 'Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").'
+            },
+            PTT_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic PTT floor sequence number for conflict resolution."
+            },
+            PTT_LEASE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "PTT floor lease duration in milliseconds when KIND == PTT_GRANT."
+            },
+            SFRAME_E2EE: {
+              type: "boolean",
+              description: "True when media tracks use SFrame E2EE derived from the room KEY_EPOCH."
+            }
+          },
+          additionalProperties: false
+        },
+        WRS: {
+          type: "object",
+          description: "Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)",
+          properties: {
+            SIGNAL_ID: {
+              type: "string",
+              description: "Globally unique ephemeral signal identifier."
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room identifier ($SRM.ROOM_ID)."
+            },
+            FROM_PUBKEY: {
+              type: "string",
+              description: "Sender signing public key hex."
+            },
+            TO_PUBKEY: {
+              type: "string",
+              description: "Target recipient signing public key hex (empty for room-wide PTT floor broadcasts)."
+            },
+            KIND: {
+              $ref: "#/definitions/wrsKind",
+              description: "Signaling or PTT action kind."
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+            },
+            TIMESTAMP_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock emission time in milliseconds since Unix epoch (UTC)."
+            },
+            TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms)."
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").'
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/WRSPayload",
+              description: "Plaintext signaling payload (PUBLIC rooms only)."
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD."
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$WRS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.'
+            }
+          },
+          required: [
+            "SIGNAL_ID",
+            "ROOM_ID",
+            "FROM_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/WRS"
     },
     WSH: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -457517,6 +462157,532 @@ Decoding applies the inverses from the last back.`,
       "x-flatbuffer-root-type": "ADF",
       "x-flatbuffer-file-identifier": "$ADF"
     },
+    ADJ: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        adjPhenomenology: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CO_ORBITAL_KINETIC",
+            "DIRECT_ASCENT_INTERCEPT",
+            "DIRECTED_ENERGY_DAZZLE",
+            "DIRECTED_ENERGY_KILL",
+            "RF_JAMMING",
+            "GNSS_DENIAL_SPOOF",
+            "CYBER_TTC_DISRUPTION",
+            "DEBRIS_IMPACT",
+            "MULTI_DOMAIN_ENGAGEMENT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Phenomenology not specified."
+            },
+            CO_ORBITAL_KINETIC: {
+              value: 1,
+              description: "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+            },
+            DIRECT_ASCENT_INTERCEPT: {
+              value: 2,
+              description: "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+            },
+            DIRECTED_ENERGY_DAZZLE: {
+              value: 3,
+              description: "Directed-energy laser dazzling or optical sensor blinding."
+            },
+            DIRECTED_ENERGY_KILL: {
+              value: 4,
+              description: "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+            },
+            RF_JAMMING: {
+              value: 5,
+              description: "RF uplink, downlink, or crosslink jamming / denial."
+            },
+            GNSS_DENIAL_SPOOF: {
+              value: 6,
+              description: "GNSS signal denial or spoofing."
+            },
+            CYBER_TTC_DISRUPTION: {
+              value: 7,
+              description: "Ground-segment or TT&C cyber disruption / station outage."
+            },
+            DEBRIS_IMPACT: {
+              value: 8,
+              description: "Secondary debris cloud fragment impact ($SBM)."
+            },
+            MULTI_DOMAIN_ENGAGEMENT: {
+              value: 9,
+              description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+            }
+          }
+        },
+        adjOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLOCKED",
+            "MISS_OR_NO_EFFECT",
+            "DEGRADED",
+            "MISSION_KILL",
+            "CATASTROPHIC_KILL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Outcome not specified."
+            },
+            BLOCKED: {
+              value: 1,
+              description: "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+            },
+            MISS_OR_NO_EFFECT: {
+              value: 2,
+              description: "Engagement missed or failed to exceed burnthrough / damage threshold."
+            },
+            DEGRADED: {
+              value: 3,
+              description: "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+            },
+            MISSION_KILL: {
+              value: 4,
+              description: "Target mission-killed (primary payload or TT&C lost; bus intact)."
+            },
+            CATASTROPHIC_KILL: {
+              value: 5,
+              description: "Target catastrophically destroyed (structural breakup / debris event)."
+            }
+          }
+        },
+        ADJEngagement: {
+          type: "object",
+          description: "One resolved engagement or disruption event inside an adjudication window.",
+          properties: {
+            EVENT_ID: {
+              type: "string",
+              description: "Stable event identifier within the session.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TRIGGER_ORDER_ID: {
+              type: "string",
+              description: "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events).",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACKER_ENTITY_ID: {
+              type: "string",
+              description: "Acting / attacking entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ATTACKER_FACTION_ID: {
+              type: "string",
+              description: "Acting faction identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_FACTION_ID: {
+              type: "string",
+              description: "Target faction identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/adjPhenomenology",
+              description: "Phenomenology category.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Phenomenology not specified."
+                },
+                CO_ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+                },
+                DIRECT_ASCENT_INTERCEPT: {
+                  value: 2,
+                  description: "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+                },
+                DIRECTED_ENERGY_DAZZLE: {
+                  value: 3,
+                  description: "Directed-energy laser dazzling or optical sensor blinding."
+                },
+                DIRECTED_ENERGY_KILL: {
+                  value: 4,
+                  description: "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+                },
+                RF_JAMMING: {
+                  value: 5,
+                  description: "RF uplink, downlink, or crosslink jamming / denial."
+                },
+                GNSS_DENIAL_SPOOF: {
+                  value: 6,
+                  description: "GNSS signal denial or spoofing."
+                },
+                CYBER_TTC_DISRUPTION: {
+                  value: 7,
+                  description: "Ground-segment or TT&C cyber disruption / station outage."
+                },
+                DEBRIS_IMPACT: {
+                  value: 8,
+                  description: "Secondary debris cloud fragment impact ($SBM)."
+                },
+                MULTI_DOMAIN_ENGAGEMENT: {
+                  value: 9,
+                  description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/adjOutcome",
+              description: "Resolved outcome.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Outcome not specified."
+                },
+                BLOCKED: {
+                  value: 1,
+                  description: "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+                },
+                MISS_OR_NO_EFFECT: {
+                  value: 2,
+                  description: "Engagement missed or failed to exceed burnthrough / damage threshold."
+                },
+                DEGRADED: {
+                  value: 3,
+                  description: "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+                },
+                MISSION_KILL: {
+                  value: 4,
+                  description: "Target mission-killed (primary payload or TT&C lost; bus intact)."
+                },
+                CATASTROPHIC_KILL: {
+                  value: 5,
+                  description: "Target catastrophically destroyed (structural breakup / debris event)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EVENT_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            MISS_DISTANCE_M: {
+              type: "number",
+              description: "Closest-approach miss distance in meters (-1 when not applicable).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            PK_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            RNG_ROLL_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            JS_RATIO_DB: {
+              type: "number",
+              description: "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            HAS_JS_DB: {
+              type: "boolean",
+              description: "True when JS_RATIO_DB is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEW_IRRADIANCE_WM2: {
+              type: "number",
+              description: "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            HAS_DEW_METRIC: {
+              type: "boolean",
+              description: "True when DEW_IRRADIANCE_WM2 is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DAMAGE_RECORD_CID: {
+              type: "string",
+              description: "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BREAKUP_SBM_CID: {
+              type: "string",
+              description: "Optional CID of the generated $SBM satellite breakup debris cloud record.",
+              "x-flatbuffer-type": "string"
+            },
+            CONSEQUENCE_CSA_CID: {
+              type: "string",
+              description: "Optional CID of the generated $CSA third-party consequence assessment record.",
+              "x-flatbuffer-type": "string"
+            },
+            RF_LINK_RFL_CID: {
+              type: "string",
+              description: "Optional CID of the $RFL RF link / interference budget record.",
+              "x-flatbuffer-type": "string"
+            },
+            SUMMARY: {
+              type: "string",
+              description: "Short structured summary note for AAR timeline display.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "EVENT_ID",
+            "TARGET_ENTITY_ID"
+          ],
+          additionalProperties: false
+        },
+        ADJFactionBelief: {
+          type: "object",
+          description: "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Compartment $SRM room identifier under whose key the belief record is encrypted.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            BELIEF_REC_CID: {
+              type: "string",
+              description: "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PLAINTEXT_BELIEF_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit).",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "FACTION_ID",
+            "COMPARTMENT_ROOM_ID",
+            "BELIEF_REC_CID"
+          ],
+          additionalProperties: false
+        },
+        ADJAttestation: {
+          type: "object",
+          description: "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+          properties: {
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signer public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            TEE_QUOTE_CID: {
+              type: "string",
+              description: "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b).",
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over ("SDN-ADJ-STATE\\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).',
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "SIGNER_PUBKEY",
+            "SIGNATURE"
+          ],
+          additionalProperties: false
+        },
+        ADJ: {
+          type: "object",
+          description: "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+          properties: {
+            ADJUDICATION_ID: {
+              type: "string",
+              description: "Globally unique adjudication identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PREV_ADJUDICATION_CID: {
+              type: "string",
+              description: "CID of the preceding $ADJ record in this session (empty for turn 1).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic turn sequence number (starts at 1).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "1"
+            },
+            EPOCH_START_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn start simulation epoch in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            EPOCH_END_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn end simulation epoch in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            ADJUDICATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            ENGINE_MODULE_ID: {
+              type: "string",
+              description: "Authoritative adjudication WASM module identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ENGINE_WASM_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the deterministic WASM module binary that produced this record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EXECUTION_RECEIPT_CID: {
+              type: "string",
+              description: "CID of the accompanying $XRC execution receipt.",
+              "x-flatbuffer-type": "string"
+            },
+            TRUTH_STATE_CID: {
+              type: "string",
+              description: "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match).",
+              "x-flatbuffer-type": "string"
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this record is from a notional wargame or exercise.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            COMBINED_RNG_SEED: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            STATE_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            INPUT_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort).",
+              "x-flatbuffer-type": "[string]"
+            },
+            ENGAGEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJEngagement"
+              },
+              description: "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS].",
+              "x-flatbuffer-type": "[ADJEngagement]"
+            },
+            FACTION_BELIEFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJFactionBelief"
+              },
+              description: "Per-faction compartmentalized belief projections emitted for this turn.",
+              "x-flatbuffer-type": "[ADJFactionBelief]"
+            },
+            ATTESTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJAttestation"
+              },
+              description: "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256.",
+              "x-flatbuffer-type": "[ADJAttestation]"
+            }
+          },
+          required: [
+            "ADJUDICATION_ID",
+            "SESSION_ID",
+            "ENGINE_MODULE_ID",
+            "ENGINE_WASM_SHA256",
+            "STATE_HASH_SHA256"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/ADJ",
+      "x-flatbuffer-root-type": "ADJ",
+      "x-flatbuffer-file-identifier": "$ADJ"
+    },
     AEM: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -469582,7 +474748,11 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "STRUCTURAL",
             "TITANIUM",
             "KEVLAR",
-            "GLASS"
+            "GLASS",
+            "WHIPPLE_SHIELD",
+            "MLI_THERMAL_BLANKET",
+            "CFRP_SPACECRAFT",
+            "RADIATION_SHIELDING"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -469631,6 +474801,18 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             GLASS: {
               value: 14
+            },
+            WHIPPLE_SHIELD: {
+              value: 15
+            },
+            MLI_THERMAL_BLANKET: {
+              value: 16
+            },
+            CFRP_SPACECRAFT: {
+              value: 17
+            },
+            RADIATION_SHIELDING: {
+              value: 18
             }
           }
         },
@@ -469816,6 +474998,26 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical protected entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -498417,6 +503619,112 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
     COT: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            X25519: {
+              value: 0
+            },
+            Secp256k1: {
+              value: 1
+            },
+            P256: {
+              value: 2
+            },
+            X25519_MLKEM768: {
+              value: 3,
+              description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            MLKEM768: {
+              value: 4,
+              description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            MLKEM1024: {
+              value: 5,
+              description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          }
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            AES_256_CTR: {
+              value: 0
+            },
+            AES_256_GCM: {
+              value: 1,
+              description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          }
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            HKDF_SHA256: {
+              value: 0
+            },
+            HKDF_SHA384: {
+              value: 1,
+              description: "HKDF (RFC 5869) over SHA-384."
+            },
+            SHAKE256: {
+              value: 2,
+              description: "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          }
+        },
+        cotDisclosureMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EXACT",
+            "H3_COARSENED",
+            "SYNTHETIC_OFFSET"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Disclosure mode not specified."
+            },
+            EXACT: {
+              value: 1,
+              description: "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+            },
+            H3_COARSENED: {
+              value: 2,
+              description: "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+            },
+            SYNTHETIC_OFFSET: {
+              value: 3,
+              description: "Real-world movement delta mapped onto a synthetic training/exercise theater."
+            }
+          }
+        },
         COTHowType: {
           type: "string",
           enum: [
@@ -498460,6 +503768,170 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
               description: "Configured"
             }
           }
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "1"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                X25519: {
+                  value: 0
+                },
+                Secp256k1: {
+                  value: 1
+                },
+                P256: {
+                  value: 2
+                },
+                X25519_MLKEM768: {
+                  value: 3,
+                  description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+                },
+                MLKEM768: {
+                  value: 4,
+                  description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+                },
+                MLKEM1024: {
+                  value: 5,
+                  description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+                }
+              },
+              "x-flatbuffer-default": "X25519"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                AES_256_CTR: {
+                  value: 0
+                },
+                AES_256_GCM: {
+                  value: 1,
+                  description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+                }
+              },
+              "x-flatbuffer-default": "AES_256_CTR"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                HKDF_SHA256: {
+                  value: 0
+                },
+                HKDF_SHA384: {
+                  value: 1,
+                  description: "HKDF (RFC 5869) over SHA-384."
+                },
+                SHAKE256: {
+                  value: 2,
+                  description: "SHAKE256 (FIPS 202) extendable-output function."
+                }
+              },
+              "x-flatbuffer-default": "HKDF_SHA256"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string",
+              "x-flatbuffer-type": "string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema",
+              "x-flatbuffer-type": "string"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
         },
         COTPoint: {
           type: "object",
@@ -498711,13 +504183,118 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             POINT: {
               $ref: "#/definitions/COTPoint",
-              description: "Point location",
+              description: "Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)",
               "x-flatbuffer-type": "COTPoint"
             },
             DETAIL: {
               $ref: "#/definitions/COTDetail",
-              description: "Detailed event information",
+              description: "Detailed event information (empty in E2EE rooms)",
               "x-flatbuffer-type": "COTDetail"
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Optional room or operational net identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            AUTHOR_PUBKEY: {
+              type: "string",
+              description: "Author signing public key hex (matches $EPM / $DVA).",
+              "x-flatbuffer-type": "string"
+            },
+            AUTHOR_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the author's $EPM profile snapshot.",
+              "x-flatbuffer-type": "string"
+            },
+            DEVICE_ATTESTATION_CID: {
+              type: "string",
+              description: "Optional CID of the emitting device's hardware-attested $DVA delegation certificate.",
+              "x-flatbuffer-type": "string"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for plaintext).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            DISCLOSURE_MODE: {
+              $ref: "#/definitions/cotDisclosureMode",
+              description: "OPSEC location disclosure posture enforced by the emitting client.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Disclosure mode not specified."
+                },
+                EXACT: {
+                  value: 1,
+                  description: "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+                },
+                H3_COARSENED: {
+                  value: 2,
+                  description: "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+                },
+                SYNTHETIC_OFFSET: {
+                  value: 3,
+                  description: "Real-world movement delta mapped onto a synthetic training/exercise theater."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            H3_RESOLUTION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            LOCATION_IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            EPHEMERAL_TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "30000"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Author signature over "$COT\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
             }
           },
           additionalProperties: false
@@ -603313,7 +608890,18 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "TAIL_ROTOR",
             "PROPELLER",
             "BRIDGE",
-            "MAGAZINE"
+            "MAGAZINE",
+            "SPACECRAFT_BUS",
+            "SOLAR_ARRAY",
+            "BATTERY_EPS",
+            "PROPULSION_THRUSTER",
+            "ADCS_REACTION_WHEEL",
+            "STAR_TRACKER",
+            "PAYLOAD_EO_IR",
+            "PAYLOAD_SAR",
+            "PAYLOAD_RF",
+            "TTC_TRANSPONDER",
+            "THERMAL_LOUVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -603419,6 +609007,39 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             MAGAZINE: {
               value: 33
+            },
+            SPACECRAFT_BUS: {
+              value: 34
+            },
+            SOLAR_ARRAY: {
+              value: 35
+            },
+            BATTERY_EPS: {
+              value: 36
+            },
+            PROPULSION_THRUSTER: {
+              value: 37
+            },
+            ADCS_REACTION_WHEEL: {
+              value: 38
+            },
+            STAR_TRACKER: {
+              value: 39
+            },
+            PAYLOAD_EO_IR: {
+              value: 40
+            },
+            PAYLOAD_SAR: {
+              value: 41
+            },
+            PAYLOAD_RF: {
+              value: 42
+            },
+            TTC_TRANSPONDER: {
+              value: 43
+            },
+            THERMAL_LOUVER: {
+              value: 44
             }
           }
         },
@@ -603533,7 +609154,13 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "FUEL_FIRE",
             "CREW_LOST",
             "STRUCTURAL_FAILURE",
-            "FLOODING"
+            "FLOODING",
+            "HYPERVELOCITY_IMPACT",
+            "DEW_THERMAL_KILL",
+            "HPM_ELECTRONICS_KILL",
+            "OPTICAL_SENSOR_BLINDED",
+            "RF_COMMS_DENIED",
+            "CYBER_BUS_TAKEOVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -603555,8 +609182,264 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             FLOODING: {
               value: 5
+            },
+            HYPERVELOCITY_IMPACT: {
+              value: 6
+            },
+            DEW_THERMAL_KILL: {
+              value: 7
+            },
+            HPM_ELECTRONICS_KILL: {
+              value: 8
+            },
+            OPTICAL_SENSOR_BLINDED: {
+              value: 9
+            },
+            RF_COMMS_DENIED: {
+              value: 10
+            },
+            CYBER_BUS_TAKEOVER: {
+              value: 11
             }
           }
+        },
+        DMGSubsystemState: {
+          type: "object",
+          description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
+          properties: {
+            SUBSYSTEM: {
+              $ref: "#/definitions/ModuleType",
+              description: "Subsystem or component type.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                ENGINE: {
+                  value: 0
+                },
+                TRANSMISSION: {
+                  value: 1
+                },
+                FUEL_TANK: {
+                  value: 2
+                },
+                AMMO_RACK: {
+                  value: 3
+                },
+                AMMO_FIRST_STAGE: {
+                  value: 4
+                },
+                GUN_BREECH: {
+                  value: 5
+                },
+                GUN_BARREL: {
+                  value: 6
+                },
+                TURRET_RING: {
+                  value: 7
+                },
+                TURRET_DRIVE: {
+                  value: 8
+                },
+                TRACKS: {
+                  value: 9
+                },
+                WHEELS: {
+                  value: 10
+                },
+                SUSPENSION: {
+                  value: 11
+                },
+                DRIVER_PORT: {
+                  value: 12
+                },
+                OPTICS_GUNNER: {
+                  value: 13
+                },
+                OPTICS_COMMANDER: {
+                  value: 14
+                },
+                FCS: {
+                  value: 15
+                },
+                RADIO: {
+                  value: 16
+                },
+                HYDRAULICS: {
+                  value: 17
+                },
+                AUTOLOADER: {
+                  value: 18
+                },
+                ERA_BLOCK: {
+                  value: 19
+                },
+                RADAR: {
+                  value: 20
+                },
+                WING_LEFT: {
+                  value: 21
+                },
+                WING_RIGHT: {
+                  value: 22
+                },
+                TAIL: {
+                  value: 23
+                },
+                AILERON_LEFT: {
+                  value: 24
+                },
+                AILERON_RIGHT: {
+                  value: 25
+                },
+                ELEVATOR: {
+                  value: 26
+                },
+                RUDDER: {
+                  value: 27
+                },
+                LANDING_GEAR: {
+                  value: 28
+                },
+                MAIN_ROTOR: {
+                  value: 29
+                },
+                TAIL_ROTOR: {
+                  value: 30
+                },
+                PROPELLER: {
+                  value: 31
+                },
+                BRIDGE: {
+                  value: 32
+                },
+                MAGAZINE: {
+                  value: 33
+                },
+                SPACECRAFT_BUS: {
+                  value: 34
+                },
+                SOLAR_ARRAY: {
+                  value: 35
+                },
+                BATTERY_EPS: {
+                  value: 36
+                },
+                PROPULSION_THRUSTER: {
+                  value: 37
+                },
+                ADCS_REACTION_WHEEL: {
+                  value: 38
+                },
+                STAR_TRACKER: {
+                  value: 39
+                },
+                PAYLOAD_EO_IR: {
+                  value: 40
+                },
+                PAYLOAD_SAR: {
+                  value: 41
+                },
+                PAYLOAD_RF: {
+                  value: 42
+                },
+                TTC_TRANSPONDER: {
+                  value: 43
+                },
+                THERMAL_LOUVER: {
+                  value: 44
+                }
+              },
+              "x-flatbuffer-default": "ENGINE"
+            },
+            STATE: {
+              $ref: "#/definitions/ModuleState",
+              description: "Operational health state.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                OPERATIONAL: {
+                  value: 0
+                },
+                DAMAGED: {
+                  value: 1
+                },
+                CRITICAL: {
+                  value: 2
+                },
+                DESTROYED: {
+                  value: 3
+                },
+                REPAIRING: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "OPERATIONAL"
+            },
+            HEALTH_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Remaining integrity in basis points [0..10000] (10000 = 100% nominal).",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "10000"
+            },
+            CAUSE: {
+              $ref: "#/definitions/DestructionCause",
+              description: "Primary cause of damage or degradation.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NONE: {
+                  value: 0
+                },
+                AMMO_DETONATION: {
+                  value: 1
+                },
+                FUEL_FIRE: {
+                  value: 2
+                },
+                CREW_LOST: {
+                  value: 3
+                },
+                STRUCTURAL_FAILURE: {
+                  value: 4
+                },
+                FLOODING: {
+                  value: 5
+                },
+                HYPERVELOCITY_IMPACT: {
+                  value: 6
+                },
+                DEW_THERMAL_KILL: {
+                  value: 7
+                },
+                HPM_ELECTRONICS_KILL: {
+                  value: 8
+                },
+                OPTICAL_SENSOR_BLINDED: {
+                  value: 9
+                },
+                RF_COMMS_DENIED: {
+                  value: 10
+                },
+                CYBER_BUS_TAKEOVER: {
+                  value: 11
+                }
+              },
+              "x-flatbuffer-default": "NONE"
+            },
+            EVENT_CID: {
+              type: "string",
+              description: "Optional originating adjudication event CID ($ADJ).",
+              "x-flatbuffer-type": "string"
+            },
+            LABEL: {
+              type: "string",
+              description: "Optional human-readable subsystem label or instance index.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
         },
         DMG: {
           type: "object",
@@ -603650,6 +609533,39 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical damaged entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ADJUDICATION_CID: {
+              type: "string",
+              description: "Optional originating $ADJ adjudication CID that produced this state.",
+              "x-flatbuffer-type": "string"
+            },
+            SUBSYSTEMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGSubsystemState"
+              },
+              description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).",
+              "x-flatbuffer-type": "[DMGSubsystemState]"
             }
           },
           additionalProperties: false
@@ -606791,6 +612707,392 @@ header, e.g. "1.324.2".`,
       $ref: "#/definitions/DTT",
       "x-flatbuffer-root-type": "DTT",
       "x-flatbuffer-file-identifier": "$DTT"
+    },
+    DVA: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        dvaPlatform: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "APPLE_SECURE_ENCLAVE",
+            "ANDROID_STRONGBOX",
+            "ANDROID_TEE",
+            "TPM2",
+            "HARDWARE_TOKEN",
+            "SOFTWARE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Platform not specified."
+            },
+            APPLE_SECURE_ENCLAVE: {
+              value: 1,
+              description: "Apple iOS / watchOS / macOS Secure Enclave."
+            },
+            ANDROID_STRONGBOX: {
+              value: 2,
+              description: "Android StrongBox Hardware Security Module."
+            },
+            ANDROID_TEE: {
+              value: 3,
+              description: "Android TEE (Trusted Execution Environment, non-StrongBox)."
+            },
+            TPM2: {
+              value: 4,
+              description: "Desktop or server TPM 2.0 module."
+            },
+            HARDWARE_TOKEN: {
+              value: 5,
+              description: "Dedicated external hardware wallet / FIDO2 security key."
+            },
+            SOFTWARE: {
+              value: 6,
+              description: "Software-only keystore (capped at trust tier <= 4)."
+            }
+          }
+        },
+        dvaAttestationFormat: {
+          type: "string",
+          enum: [
+            "NONE",
+            "APPLE_APP_ATTEST_CBOR",
+            "ANDROID_KEY_ATTEST_X509",
+            "TPM2_QUOTE",
+            "WEBAUTHN_ATTESTATION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            NONE: {
+              value: 0,
+              description: "No platform attestation attached."
+            },
+            APPLE_APP_ATTEST_CBOR: {
+              value: 1,
+              description: "Apple DeviceCheck App Attest CBOR attestation object."
+            },
+            ANDROID_KEY_ATTEST_X509: {
+              value: 2,
+              description: "Android Key Attestation DER X.509 certificate chain."
+            },
+            TPM2_QUOTE: {
+              value: 3,
+              description: "TCG TPM 2.0 quote and endorsement certificate chain."
+            },
+            WEBAUTHN_ATTESTATION: {
+              value: 4,
+              description: "WebAuthn / FIDO2 packed or TPM attestation statement."
+            }
+          }
+        },
+        dvaScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CHAT_AND_PRESENCE",
+            "SCENARIO_EDIT",
+            "WARGAME_ORDERS",
+            "LIVE_COT_POSITION",
+            "ROOM_ADMIN",
+            "CONSOLE_LOGIN_APPROVE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Scope unspecified."
+            },
+            CHAT_AND_PRESENCE: {
+              value: 1,
+              description: "Sign and decrypt $CHT social/scenario chat and $PRS presence frames."
+            },
+            SCENARIO_EDIT: {
+              value: 2,
+              description: "Sign $SCN scenario revisions and $ORD live collaborative edits."
+            },
+            WARGAME_ORDERS: {
+              value: 3,
+              description: "Issue tactical/wargame $ORD orders and commitments."
+            },
+            LIVE_COT_POSITION: {
+              value: 4,
+              description: "Emit signed real-world $COT / $TRK GNSS position beacons."
+            },
+            ROOM_ADMIN: {
+              value: 5,
+              description: "Authorize room membership changes and $SRM key rotations."
+            },
+            CONSOLE_LOGIN_APPROVE: {
+              value: 6,
+              description: "Approve desktop/kiosk console sign-in challenges ($ACT)."
+            }
+          }
+        },
+        DVA: {
+          type: "object",
+          description: "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+          properties: {
+            DELEGATION_ID: {
+              type: "string",
+              description: "Globally unique delegation certificate identifier (UUIDv4).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_PUBKEY: {
+              type: "string",
+              description: "Root SDN identity signing public key hex (from user's $EPM).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_EPM_CID: {
+              type: "string",
+              description: "CID of the root user's $EPM profile at delegation time.",
+              "x-flatbuffer-type": "string"
+            },
+            DEVICE_ID: {
+              type: "string",
+              description: "Stable device identifier (opaque UUIDv4 generated on device).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            DEVICE_LABEL: {
+              type: "string",
+              description: 'Human-readable device label (e.g. "iPhone 17 Pro - Field").',
+              "x-flatbuffer-type": "string"
+            },
+            PLATFORM: {
+              $ref: "#/definitions/dvaPlatform",
+              description: "Hardware security platform.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Platform not specified."
+                },
+                APPLE_SECURE_ENCLAVE: {
+                  value: 1,
+                  description: "Apple iOS / watchOS / macOS Secure Enclave."
+                },
+                ANDROID_STRONGBOX: {
+                  value: 2,
+                  description: "Android StrongBox Hardware Security Module."
+                },
+                ANDROID_TEE: {
+                  value: 3,
+                  description: "Android TEE (Trusted Execution Environment, non-StrongBox)."
+                },
+                TPM2: {
+                  value: 4,
+                  description: "Desktop or server TPM 2.0 module."
+                },
+                HARDWARE_TOKEN: {
+                  value: 5,
+                  description: "Dedicated external hardware wallet / FIDO2 security key."
+                },
+                SOFTWARE: {
+                  value: 6,
+                  description: "Software-only keystore (capped at trust tier <= 4)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ATTESTATION_FORMAT: {
+              $ref: "#/definitions/dvaAttestationFormat",
+              description: "Format of ATTESTATION_BLOB.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NONE: {
+                  value: 0,
+                  description: "No platform attestation attached."
+                },
+                APPLE_APP_ATTEST_CBOR: {
+                  value: 1,
+                  description: "Apple DeviceCheck App Attest CBOR attestation object."
+                },
+                ANDROID_KEY_ATTEST_X509: {
+                  value: 2,
+                  description: "Android Key Attestation DER X.509 certificate chain."
+                },
+                TPM2_QUOTE: {
+                  value: 3,
+                  description: "TCG TPM 2.0 quote and endorsement certificate chain."
+                },
+                WEBAUTHN_ATTESTATION: {
+                  value: 4,
+                  description: "WebAuthn / FIDO2 packed or TPM attestation statement."
+                }
+              },
+              "x-flatbuffer-default": "NONE"
+            },
+            SIGNING_ALGORITHM: {
+              type: "string",
+              description: 'Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ENCRYPTION_ALGORITHM: {
+              type: "string",
+              description: 'Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            MAX_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software).",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "4"
+            },
+            NOT_BEFORE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity start in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            NOT_AFTER_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity expiry in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            REVOKED: {
+              type: "boolean",
+              description: "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            REVOKED_AT_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            REVOCATION_REASON: {
+              type: "string",
+              description: 'Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").',
+              "x-flatbuffer-type": "string"
+            },
+            DELEGATED_SIGNING_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            DELEGATED_ENCRYPTION_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            HARDWARE_P256_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER).",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ATTESTATION_BLOB: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ATTESTATION_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/dvaScope"
+              },
+              description: "Capabilities permitted for this delegated device.",
+              "x-flatbuffer-type": "[dvaScope]"
+            },
+            ROOT_SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature by the root SDN identity key over "$DVA\\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            DEVICE_COUNTERSIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "DELEGATION_ID",
+            "ROOT_PUBKEY",
+            "DEVICE_ID",
+            "SIGNING_ALGORITHM",
+            "ENCRYPTION_ALGORITHM",
+            "DELEGATED_SIGNING_PUBKEY",
+            "DELEGATED_ENCRYPTION_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/DVA",
+      "x-flatbuffer-root-type": "DVA",
+      "x-flatbuffer-file-identifier": "$DVA"
     },
     EGP: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -638902,7 +645204,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "CROSS_POLARIZATION",
             "CHAFF",
             "FLARE",
-            "TOWED_DECOY"
+            "TOWED_DECOY",
+            "UPLINK_DENIAL",
+            "DOWNLINK_DENIAL",
+            "GNSS_SPOOFING",
+            "SATCOM_TRANSPONDER_CAPTURE",
+            "LASER_DAZZLE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -638948,6 +645255,21 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             TOWED_DECOY: {
               value: 13
+            },
+            UPLINK_DENIAL: {
+              value: 14
+            },
+            DOWNLINK_DENIAL: {
+              value: 15
+            },
+            GNSS_SPOOFING: {
+              value: 16
+            },
+            SATCOM_TRANSPONDER_CAPTURE: {
+              value: 17
+            },
+            LASER_DAZZLE: {
+              value: 18
             }
           }
         },
@@ -639139,6 +645461,241 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             }
           }
         },
+        EWRActiveJamming: {
+          type: "object",
+          description: "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+          properties: {
+            EMITTER_RFE_CID: {
+              type: "string",
+              description: "Optional CID of the authoritative $RFE emitter record.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or satellite link identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TECHNIQUE: {
+              $ref: "#/definitions/JammingType",
+              description: "Jamming technique.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NOISE_BARRAGE: {
+                  value: 0
+                },
+                NOISE_SPOT: {
+                  value: 1
+                },
+                NOISE_SWEPT: {
+                  value: 2
+                },
+                DECEPTION_RANGE_GATE: {
+                  value: 3
+                },
+                DECEPTION_VELOCITY_GATE: {
+                  value: 4
+                },
+                DECEPTION_ANGLE: {
+                  value: 5
+                },
+                DECEPTION_FALSE_TARGET: {
+                  value: 6
+                },
+                DRFM: {
+                  value: 7
+                },
+                REPEATER: {
+                  value: 8
+                },
+                CROSS_EYE: {
+                  value: 9
+                },
+                CROSS_POLARIZATION: {
+                  value: 10
+                },
+                CHAFF: {
+                  value: 11
+                },
+                FLARE: {
+                  value: 12
+                },
+                TOWED_DECOY: {
+                  value: 13
+                },
+                UPLINK_DENIAL: {
+                  value: 14
+                },
+                DOWNLINK_DENIAL: {
+                  value: 15
+                },
+                GNSS_SPOOFING: {
+                  value: 16
+                },
+                SATCOM_TRANSPONDER_CAPTURE: {
+                  value: 17
+                },
+                LASER_DAZZLE: {
+                  value: 18
+                }
+              },
+              "x-flatbuffer-default": "NOISE_BARRAGE"
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Center frequency in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BANDWIDTH_MHZ: {
+              type: "number",
+              description: "Bandwidth in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            EIRP_DBW: {
+              type: "number",
+              description: "Effective isotropic radiated power in dBW.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            WAVEFORM: {
+              $ref: "#/definitions/WaveformType",
+              description: "Waveform modulation type.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                CW: {
+                  value: 0
+                },
+                PULSED: {
+                  value: 1
+                },
+                PULSE_DOPPLER: {
+                  value: 2
+                },
+                FM_CW: {
+                  value: 3
+                },
+                CHIRP: {
+                  value: 4
+                },
+                PHASE_CODED: {
+                  value: 5
+                },
+                FREQUENCY_AGILE: {
+                  value: 6
+                },
+                PRI_AGILE: {
+                  value: 7
+                },
+                COMPLEX: {
+                  value: 8
+                },
+                LPI: {
+                  value: 9
+                }
+              },
+              "x-flatbuffer-default": "CW"
+            }
+          },
+          additionalProperties: false
+        },
+        EWRContact: {
+          type: "object",
+          description: "Structured ESM/ELINT contact detection.",
+          properties: {
+            CONTACT_ID: {
+              type: "string",
+              description: "Detected emitter track identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MATCHED_RFE_CID: {
+              type: "string",
+              description: "Optional matched $RFE emitter catalog CID.",
+              "x-flatbuffer-type": "string"
+            },
+            CATEGORY: {
+              $ref: "#/definitions/ThreatCategory",
+              description: "Threat classification category.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                EARLY_WARNING: {
+                  value: 1
+                },
+                ACQUISITION: {
+                  value: 2
+                },
+                TRACKING: {
+                  value: 3
+                },
+                GUIDANCE: {
+                  value: 4
+                },
+                HEIGHT_FINDER: {
+                  value: 5
+                },
+                GCI: {
+                  value: 6
+                },
+                AIRBORNE_INTERCEPT: {
+                  value: 7
+                },
+                SURFACE_SEARCH: {
+                  value: 8
+                },
+                AIR_SEARCH: {
+                  value: 9
+                },
+                NAVIGATION: {
+                  value: 10
+                },
+                WEATHER: {
+                  value: 11
+                },
+                CIVIL: {
+                  value: 12
+                },
+                FRIENDLY: {
+                  value: 13
+                },
+                IFF: {
+                  value: 14
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Measured center frequency in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            RECEIVED_POWER_DBM: {
+              type: "number",
+              description: "Measured received power in dBm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BEARING_DEG: {
+              type: "number",
+              description: "Bearing / azimuth in degrees true (0..360).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation angle in degrees (-90..90).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
         EWR: {
           type: "object",
           description: "Electronic Warfare",
@@ -639203,6 +645760,42 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3,
               "x-flatbuffer-type": "long"
+            },
+            HOST_ENTITY_ID: {
+              type: "string",
+              description: "Canonical string entity identifier owning this EW suite.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TYPED_JAMMING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRActiveJamming"
+              },
+              description: "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).",
+              "x-flatbuffer-type": "[EWRActiveJamming]"
+            },
+            TYPED_CONTACTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRContact"
+              },
+              description: "Typed ESM contacts (superseding untyped ESM_CONTACTS strings).",
+              "x-flatbuffer-type": "[EWRContact]"
             }
           },
           additionalProperties: false
@@ -640387,7 +646980,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "SOLUTION",
             "CCIP",
             "CCRP",
-            "MANUAL"
+            "MANUAL",
+            "ORBITAL_INTERCEPT",
+            "DEW_BEAM_TRACK",
+            "EW_EMITTER_SLAVE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -640415,6 +647011,15 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             MANUAL: {
               value: 7
+            },
+            ORBITAL_INTERCEPT: {
+              value: 8
+            },
+            DEW_BEAM_TRACK: {
+              value: 9
+            },
+            EW_EMITTER_SLAVE: {
+              value: 10
             }
           }
         },
@@ -640538,6 +647143,37 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical entity identifier hosting this fire-control system.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier for the active fire-control solution.",
+              "x-flatbuffer-type": "string"
+            },
+            TIME_TO_INTERCEPT_S: {
+              type: "number",
+              description: "Computed time to intercept or closest approach in seconds (-1 if unset).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
             }
           },
           additionalProperties: false
@@ -767816,7 +774452,11 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "ATGM_TOP",
             "CRUISE",
             "BALLISTIC",
-            "TORPEDO"
+            "TORPEDO",
+            "DIRECT_ASCENT_ASAT",
+            "EXO_KKV",
+            "CO_ORBITAL_INTERCEPTOR",
+            "HYPERSONIC_GLIDE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -767865,6 +774505,18 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             TORPEDO: {
               value: 14
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 15
+            },
+            EXO_KKV: {
+              value: 16
+            },
+            CO_ORBITAL_INTERCEPTOR: {
+              value: 17
+            },
+            HYPERSONIC_GLIDE: {
+              value: 18
             }
           }
         },
@@ -768208,6 +774860,36 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical interceptor / missile entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier (spacecraft NORAD ID or scenario entity ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ORDER_ID: {
+              type: "string",
+              description: "Optional originating $ORD order identifier that launched this interceptor.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -824295,6 +830977,1290 @@ turned into a number.`,
       "x-flatbuffer-root-type": "OPP",
       "x-flatbuffer-file-identifier": "$OPP"
     },
+    OPS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        opsMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FREE_COLLAB",
+            "EXERCISE",
+            "PVP_REFEREE",
+            "PVP_COMMIT_REVEAL",
+            "LIVE_OPS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Execution mode not specified."
+            },
+            FREE_COLLAB: {
+              value: 1,
+              description: "Open or private collaborative scenario editing with shared truth."
+            },
+            EXERCISE: {
+              value: 2,
+              description: "Instructor-led training or LVC exercise with dynamic injects and AAR scoring."
+            },
+            PVP_REFEREE: {
+              value: 3,
+              description: "Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee with per-faction $GSD belief projection and post-match full-truth verification."
+            },
+            PVP_COMMIT_REVEAL: {
+              value: 4,
+              description: "Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep."
+            },
+            LIVE_OPS: {
+              value: 5,
+              description: "Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds."
+            }
+          }
+        },
+        opsRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OBSERVER",
+            "OPERATOR",
+            "COMMANDER",
+            "INSTRUCTOR",
+            "REFEREE",
+            "OWNER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Role not specified."
+            },
+            OBSERVER: {
+              value: 1,
+              description: "Read-only observer; cannot emit $ORD mutations or control entities."
+            },
+            OPERATOR: {
+              value: 2,
+              description: "Operator permitted to issue $ORD commands for assigned entities within their faction."
+            },
+            COMMANDER: {
+              value: 3,
+              description: "Faction commander with authority to assign operators and approve faction COA/orders."
+            },
+            INSTRUCTOR: {
+              value: 4,
+              description: "Exercise instructor permitted to inject events and control the session clock."
+            },
+            REFEREE: {
+              value: 5,
+              description: "Adjudication referee (human White-Cell or attested SDN compute node) holding truth state."
+            },
+            OWNER: {
+              value: 6,
+              description: "Session owner with full governance, faction, and ROE authority."
+            }
+          }
+        },
+        opsFactionSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLUE",
+            "RED",
+            "GREEN",
+            "WHITE_CELL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Side not specified."
+            },
+            BLUE: {
+              value: 1,
+              description: "Friendly / Blue force."
+            },
+            RED: {
+              value: 2,
+              description: "Adversary / Red force."
+            },
+            GREEN: {
+              value: 3,
+              description: "Neutral / third-party / commercial / Green force."
+            },
+            WHITE_CELL: {
+              value: 4,
+              description: "White-Cell / Exercise Control / impartial referee."
+            }
+          }
+        },
+        opsFogMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FULL_VISIBILITY",
+            "COMPARTMENTED_GSD",
+            "OPTIMISTIC_COVERT_COMMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Fog mode not specified."
+            },
+            FULL_VISIBILITY: {
+              value: 1,
+              description: "Full shared visibility across all participants."
+            },
+            COMPARTMENTED_GSD: {
+              value: 2,
+              description: "Cryptographically compartmentalized per-faction $GSD belief state enforced by referee."
+            },
+            OPTIMISTIC_COVERT_COMMIT: {
+              value: 3,
+              description: "Serverless optimistic covert-track commitments verified at detection or match reveal."
+            }
+          }
+        },
+        OPSMemberRole: {
+          type: "object",
+          description: "Role assignment for one member within a faction.",
+          properties: {
+            MEMBER_PUBKEY: {
+              type: "string",
+              description: "Member signing public key hex (matches $SRM / $EPM).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EPM_CID: {
+              type: "string",
+              description: "Optional IPFS CID of the member's $EPM profile.",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              $ref: "#/definitions/opsRole",
+              description: "Assigned operational role.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Role not specified."
+                },
+                OBSERVER: {
+                  value: 1,
+                  description: "Read-only observer; cannot emit $ORD mutations or control entities."
+                },
+                OPERATOR: {
+                  value: 2,
+                  description: "Operator permitted to issue $ORD commands for assigned entities within their faction."
+                },
+                COMMANDER: {
+                  value: 3,
+                  description: "Faction commander with authority to assign operators and approve faction COA/orders."
+                },
+                INSTRUCTOR: {
+                  value: 4,
+                  description: "Exercise instructor permitted to inject events and control the session clock."
+                },
+                REFEREE: {
+                  value: 5,
+                  description: "Adjudication referee (human White-Cell or attested SDN compute node) holding truth state."
+                },
+                OWNER: {
+                  value: 6,
+                  description: "Session owner with full governance, faction, and ROE authority."
+                }
+              },
+              "x-flatbuffer-default": "OPERATOR"
+            },
+            MIN_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave).",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          required: [
+            "MEMBER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        OPSFaction: {
+          type: "object",
+          description: "Faction compartment definition linking an $OPS side to its private $SRM room.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: 'Stable faction identifier (e.g. "blue", "red", "white").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable faction label.",
+              "x-flatbuffer-type": "string"
+            },
+            SIDE: {
+              $ref: "#/definitions/opsFactionSide",
+              description: "Alignment side.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Side not specified."
+                },
+                BLUE: {
+                  value: 1,
+                  description: "Friendly / Blue force."
+                },
+                RED: {
+                  value: 2,
+                  description: "Adversary / Red force."
+                },
+                GREEN: {
+                  value: 3,
+                  description: "Neutral / third-party / commercial / Green force."
+                },
+                WHITE_CELL: {
+                  value: 4,
+                  description: "White-Cell / Exercise Control / impartial referee."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state.",
+              "x-flatbuffer-type": "string"
+            },
+            BELIEF_TOPIC: {
+              type: "string",
+              description: "Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections.",
+              "x-flatbuffer-type": "string"
+            },
+            MEMBERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSMemberRole"
+              },
+              description: "Members and roles authorized in this faction.",
+              "x-flatbuffer-type": "[OPSMemberRole]"
+            }
+          },
+          required: [
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSEntityControl: {
+          type: "object",
+          description: "Binding of a scenario entity or catalog object to a controlling faction and operator.",
+          properties: {
+            ENTITY_ID: {
+              type: "string",
+              description: 'Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number (0 if non-catalog entity).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CONTROLLER_PUBKEY: {
+              type: "string",
+              description: "Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").',
+              "x-flatbuffer-type": "[string]"
+            }
+          },
+          required: [
+            "ENTITY_ID",
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSRoePolicy: {
+          type: "object",
+          description: "Rules of engagement and physical adjudication bounds for the session.",
+          properties: {
+            ALLOW_KINETIC_DEBRIS: {
+              type: "boolean",
+              description: "Whether kinetic breakup / debris generation ($SBM) is enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_DIRECTED_ENERGY: {
+              type: "boolean",
+              description: "Whether directed-energy dazzling and thermal engagements are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_RF_EW: {
+              type: "boolean",
+              description: "Whether RF jamming, GNSS denial, and EW engagements are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_CYBER_DISRUPTION: {
+              type: "boolean",
+              description: "Whether cyber / TT&C ground-segment disruption injects are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            REQUIRE_COVARIANCE_GATE: {
+              type: "boolean",
+              description: "Whether collision probability and 99.7% regions require passing the covariance realism gate.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            MAX_TURN_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            TRAFFIC_PADDING_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REQUIRE_EXECUTION_RECEIPT: {
+              type: "boolean",
+              description: "True when every turn's deterministic adjudication requires a signed $XRC execution receipt.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        OPS: {
+          type: "object",
+          description: "Operational Session & Wargame Governance ($OPS)",
+          properties: {
+            SESSION_ID: {
+              type: "string",
+              description: "Globally unique session identifier (UUIDv4).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PREV_SESSION_CID: {
+              type: "string",
+              description: "CID of the preceding $OPS revision (empty for genesis).",
+              "x-flatbuffer-type": "string"
+            },
+            ROOT_ROOM_ID: {
+              type: "string",
+              description: "Root all-hands social room identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SCENARIO_CID: {
+              type: "string",
+              description: "Base scenario $REC CID ($SCN) initializing this session.",
+              "x-flatbuffer-type": "string"
+            },
+            MODE: {
+              $ref: "#/definitions/opsMode",
+              description: "Execution and governance mode.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Execution mode not specified."
+                },
+                FREE_COLLAB: {
+                  value: 1,
+                  description: "Open or private collaborative scenario editing with shared truth."
+                },
+                EXERCISE: {
+                  value: 2,
+                  description: "Instructor-led training or LVC exercise with dynamic injects and AAR scoring."
+                },
+                PVP_REFEREE: {
+                  value: 3,
+                  description: "Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee with per-faction $GSD belief projection and post-match full-truth verification."
+                },
+                PVP_COMMIT_REVEAL: {
+                  value: 4,
+                  description: "Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep."
+                },
+                LIVE_OPS: {
+                  value: 5,
+                  description: "Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds."
+                }
+              },
+              "x-flatbuffer-default": "FREE_COLLAB"
+            },
+            FOG_MODE: {
+              $ref: "#/definitions/opsFogMode",
+              description: "Epistemic fog-of-war posture.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Fog mode not specified."
+                },
+                FULL_VISIBILITY: {
+                  value: 1,
+                  description: "Full shared visibility across all participants."
+                },
+                COMPARTMENTED_GSD: {
+                  value: 2,
+                  description: "Cryptographically compartmentalized per-faction $GSD belief state enforced by referee."
+                },
+                OPTIMISTIC_COVERT_COMMIT: {
+                  value: 3,
+                  description: "Serverless optimistic covert-track commitments verified at detection or match reveal."
+                }
+              },
+              "x-flatbuffer-default": "FULL_VISIBILITY"
+            },
+            CLOCK_AUTHORITY_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the station currently owning the synchronized clock (#2800).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_DURATION_S: {
+              type: "number",
+              description: "Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            LOOKAHEAD_S: {
+              type: "number",
+              description: "HLA-style lookahead window in simulation seconds for continuous lockstep pipelines.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic session governance revision counter (starts at 1).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "1"
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when the session was created.",
+              "x-flatbuffer-type": "uint64"
+            },
+            UPDATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when this revision was signed.",
+              "x-flatbuffer-type": "uint64"
+            },
+            RECORDING_ENABLED: {
+              type: "boolean",
+              description: "True when signed session recording for AAR DVR replay (#2803) is enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            CLOSED: {
+              type: "boolean",
+              description: "True when this session is closed / archived.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this session is a notional wargame or training exercise (false for live ops).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the session owner or referee signing this revision.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            TITLE: {
+              type: "string",
+              description: "Human-readable session title.",
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Human-readable mission or wargame brief.",
+              "x-flatbuffer-type": "string"
+            },
+            REFEREE_PUBKEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Authorized referee public key hexes (Mode A White-Cell / federated compute nodes).",
+              "x-flatbuffer-type": "[string]"
+            },
+            ADJUDICATION_MODULE_ID: {
+              type: "string",
+              description: 'Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").',
+              "x-flatbuffer-type": "string"
+            },
+            ADJUDICATION_WASM_SHA256: {
+              type: "string",
+              description: "Expected SHA-256 hex digest of the deterministic adjudication WASM module binary.",
+              "x-flatbuffer-type": "string"
+            },
+            FACTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSFaction"
+              },
+              description: "Faction definitions and compartment room bindings.",
+              "x-flatbuffer-type": "[OPSFaction]"
+            },
+            ENTITY_CONTROLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSEntityControl"
+              },
+              description: "Entity ownership and operator control bindings.",
+              "x-flatbuffer-type": "[OPSEntityControl]"
+            },
+            ROE_POLICY: {
+              $ref: "#/definitions/OPSRoePolicy",
+              description: "Rules of engagement and adjudication constraints.",
+              "x-flatbuffer-type": "OPSRoePolicy"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$OPS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "SESSION_ID",
+            "ROOT_ROOM_ID",
+            "SIGNER_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/OPS",
+      "x-flatbuffer-root-type": "OPS",
+      "x-flatbuffer-file-identifier": "$OPS"
+    },
+    ORD: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            X25519: {
+              value: 0
+            },
+            Secp256k1: {
+              value: 1
+            },
+            P256: {
+              value: 2
+            },
+            X25519_MLKEM768: {
+              value: 3,
+              description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            MLKEM768: {
+              value: 4,
+              description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            MLKEM1024: {
+              value: 5,
+              description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          }
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            AES_256_CTR: {
+              value: 0
+            },
+            AES_256_GCM: {
+              value: 1,
+              description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          }
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            HKDF_SHA256: {
+              value: 0
+            },
+            HKDF_SHA384: {
+              value: 1,
+              description: "HKDF (RFC 5869) over SHA-384."
+            },
+            SHAKE256: {
+              value: 2,
+              description: "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          }
+        },
+        ordKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SCENARIO_PATCH",
+            "MANEUVER_BURN",
+            "SENSOR_TASK",
+            "RF_EW_ACTION",
+            "WEAPON_ENGAGE",
+            "CYBER_ACTION",
+            "EXERCISE_INJECT",
+            "CLOCK_CONTROL",
+            "TURN_COMMIT",
+            "TURN_REVEAL",
+            "CANCEL_ORDER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Order kind not specified."
+            },
+            SCENARIO_PATCH: {
+              value: 1,
+              description: "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+            },
+            MANEUVER_BURN: {
+              value: 2,
+              description: "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+            },
+            SENSOR_TASK: {
+              value: 3,
+              description: "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+            },
+            RF_EW_ACTION: {
+              value: 4,
+              description: "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+            },
+            WEAPON_ENGAGE: {
+              value: 5,
+              description: "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+            },
+            CYBER_ACTION: {
+              value: 6,
+              description: "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+            },
+            EXERCISE_INJECT: {
+              value: 7,
+              description: "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+            },
+            CLOCK_CONTROL: {
+              value: 8,
+              description: "Synchronized clock control or authority transfer command."
+            },
+            TURN_COMMIT: {
+              value: 9,
+              description: "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+            },
+            TURN_REVEAL: {
+              value: 10,
+              description: "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+            },
+            CANCEL_ORDER: {
+              value: 11,
+              description: "Cancellation or revocation of a previously submitted unexecuted order."
+            }
+          }
+        },
+        ordPatchScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SITE_STATE",
+            "SENSOR_CONFIG",
+            "MANEUVER_PLAN",
+            "RIC_BOX",
+            "ENTITY_GROUP",
+            "CARD_INPUT",
+            "DISPLAY_STYLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not a scenario patch or scope unspecified."
+            },
+            SITE_STATE: {
+              value: 1,
+              description: "Ground site position or radio definition ($SIT)."
+            },
+            SENSOR_CONFIG: {
+              value: 2,
+              description: "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+            },
+            MANEUVER_PLAN: {
+              value: 3,
+              description: "Spacecraft maneuver sequence ($MNV / $MPL)."
+            },
+            RIC_BOX: {
+              value: 4,
+              description: "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+            },
+            ENTITY_GROUP: {
+              value: 5,
+              description: "Entity group membership or styling ($EGP)."
+            },
+            CARD_INPUT: {
+              value: 6,
+              description: "Analysis card input parameters."
+            },
+            DISPLAY_STYLE: {
+              value: 7,
+              description: "Visual display style or reference frame override."
+            }
+          }
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "1"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                X25519: {
+                  value: 0
+                },
+                Secp256k1: {
+                  value: 1
+                },
+                P256: {
+                  value: 2
+                },
+                X25519_MLKEM768: {
+                  value: 3,
+                  description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+                },
+                MLKEM768: {
+                  value: 4,
+                  description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+                },
+                MLKEM1024: {
+                  value: 5,
+                  description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+                }
+              },
+              "x-flatbuffer-default": "X25519"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                AES_256_CTR: {
+                  value: 0
+                },
+                AES_256_GCM: {
+                  value: 1,
+                  description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+                }
+              },
+              "x-flatbuffer-default": "AES_256_CTR"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                HKDF_SHA256: {
+                  value: 0
+                },
+                HKDF_SHA384: {
+                  value: 1,
+                  description: "HKDF (RFC 5869) over SHA-384."
+                },
+                SHAKE256: {
+                  value: 2,
+                  description: "SHAKE256 (FIPS 202) extendable-output function."
+                }
+              },
+              "x-flatbuffer-default": "HKDF_SHA256"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string",
+              "x-flatbuffer-type": "string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema",
+              "x-flatbuffer-type": "string"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        ORDPayload: {
+          type: "object",
+          description: "Plaintext or decrypted operational order payload.",
+          properties: {
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or catalog object identifier (empty for session-wide commands).",
+              "x-flatbuffer-type": "string"
+            },
+            SECONDARY_TARGET_ID: {
+              type: "string",
+              description: "Optional secondary target entity identifier (e.g. intercept or jam target).",
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_STANDARD: {
+              type: "string",
+              description: 'Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").',
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_CID: {
+              type: "string",
+              description: "Optional CID of an out-of-band SDS record when payload exceeds inline threshold.",
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_BYTES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional inline canonical SDS FlatBuffer record bytes (with file identifier).",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            REVEAL_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte random blinding nonce revealed during TURN_REVEAL.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            RNG_SEED_SHARE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            NOTE: {
+              type: "string",
+              description: "Optional human-readable rationale or instructor note.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ORD: {
+          type: "object",
+          description: "Signed Operational Order, Live Patch & Exercise Inject ($ORD)",
+          properties: {
+            ORDER_ID: {
+              type: "string",
+              description: 'Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab).",
+              "x-flatbuffer-type": "string"
+            },
+            ISSUER_PUBKEY: {
+              type: "string",
+              description: "Issuer signing public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ISSUER_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the issuer's $EPM profile or $DVA device attestation.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/ordKind",
+              description: "Command kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Order kind not specified."
+                },
+                SCENARIO_PATCH: {
+                  value: 1,
+                  description: "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+                },
+                MANEUVER_BURN: {
+                  value: 2,
+                  description: "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+                },
+                SENSOR_TASK: {
+                  value: 3,
+                  description: "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+                },
+                RF_EW_ACTION: {
+                  value: 4,
+                  description: "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+                },
+                WEAPON_ENGAGE: {
+                  value: 5,
+                  description: "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+                },
+                CYBER_ACTION: {
+                  value: 6,
+                  description: "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+                },
+                EXERCISE_INJECT: {
+                  value: 7,
+                  description: "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+                },
+                CLOCK_CONTROL: {
+                  value: 8,
+                  description: "Synchronized clock control or authority transfer command."
+                },
+                TURN_COMMIT: {
+                  value: 9,
+                  description: "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+                },
+                TURN_REVEAL: {
+                  value: 10,
+                  description: "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+                },
+                CANCEL_ORDER: {
+                  value: 11,
+                  description: "Cancellation or revocation of a previously submitted unexecuted order."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PATCH_SCOPE: {
+              $ref: "#/definitions/ordPatchScope",
+              description: "Mutation scope key when KIND == SCENARIO_PATCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not a scenario patch or scope unspecified."
+                },
+                SITE_STATE: {
+                  value: 1,
+                  description: "Ground site position or radio definition ($SIT)."
+                },
+                SENSOR_CONFIG: {
+                  value: 2,
+                  description: "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+                },
+                MANEUVER_PLAN: {
+                  value: 3,
+                  description: "Spacecraft maneuver sequence ($MNV / $MPL)."
+                },
+                RIC_BOX: {
+                  value: 4,
+                  description: "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+                },
+                ENTITY_GROUP: {
+                  value: 5,
+                  description: "Entity group membership or styling ($EGP)."
+                },
+                CARD_INPUT: {
+                  value: 6,
+                  description: "Analysis card input parameters."
+                },
+                DISPLAY_STYLE: {
+                  value: 7,
+                  description: "Visual display style or reference frame override."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wargame turn sequence number (0 for continuous non-turn sessions).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            LAMPORT_CLOCK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Causal Lamport clock for deterministic zero-tie CRDT ordering.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            EFFECTIVE_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock creation timestamp in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            REF_ORDER_ID: {
+              type: "string",
+              description: "Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER.",
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            PREV_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Up to 4 causal parent order CIDs for Merkle-DAG gap-fill.",
+              "x-flatbuffer-type": "[string]"
+            },
+            COMMIT_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: '32-byte SHA-256 commitment digest for TURN_COMMIT:\nSHA-256("SDN-ORD-COMMIT\\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/ORDPayload",
+              description: "Plaintext order payload (PUBLIC rooms only).",
+              "x-flatbuffer-type": "ORDPayload"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$ORD\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "ORDER_ID",
+            "SESSION_ID",
+            "ROOM_ID",
+            "ISSUER_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/ORD",
+      "x-flatbuffer-root-type": "ORD",
+      "x-flatbuffer-file-identifier": "$ORD"
+    },
     OSM: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -878257,6 +886223,52 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: "IPFS CID of the scenario revision currently loaded by the collaborator.",
               "x-flatbuffer-type": "string"
+            },
+            CLOCK_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            WALL_ANCHOR_UTC_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            SIM_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            DRIFT_BOUND_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Target multi-station drift bound in milliseconds (default 150 ms).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "150"
+            },
+            IS_CLOCK_AUTHORITY: {
+              type: "boolean",
+              description: "True when the sender is broadcasting as the session's active clock authority.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            RTT_PROBE_NONCE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
             }
           },
           additionalProperties: false
@@ -910912,6 +918924,104 @@ empty = the provider's native frame.`,
             }
           }
         },
+        adjPhenomenology: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CO_ORBITAL_KINETIC",
+            "DIRECT_ASCENT_INTERCEPT",
+            "DIRECTED_ENERGY_DAZZLE",
+            "DIRECTED_ENERGY_KILL",
+            "RF_JAMMING",
+            "GNSS_DENIAL_SPOOF",
+            "CYBER_TTC_DISRUPTION",
+            "DEBRIS_IMPACT",
+            "MULTI_DOMAIN_ENGAGEMENT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Phenomenology not specified."
+            },
+            CO_ORBITAL_KINETIC: {
+              value: 1,
+              description: "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+            },
+            DIRECT_ASCENT_INTERCEPT: {
+              value: 2,
+              description: "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+            },
+            DIRECTED_ENERGY_DAZZLE: {
+              value: 3,
+              description: "Directed-energy laser dazzling or optical sensor blinding."
+            },
+            DIRECTED_ENERGY_KILL: {
+              value: 4,
+              description: "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+            },
+            RF_JAMMING: {
+              value: 5,
+              description: "RF uplink, downlink, or crosslink jamming / denial."
+            },
+            GNSS_DENIAL_SPOOF: {
+              value: 6,
+              description: "GNSS signal denial or spoofing."
+            },
+            CYBER_TTC_DISRUPTION: {
+              value: 7,
+              description: "Ground-segment or TT&C cyber disruption / station outage."
+            },
+            DEBRIS_IMPACT: {
+              value: 8,
+              description: "Secondary debris cloud fragment impact ($SBM)."
+            },
+            MULTI_DOMAIN_ENGAGEMENT: {
+              value: 9,
+              description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+            }
+          }
+        },
+        adjOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLOCKED",
+            "MISS_OR_NO_EFFECT",
+            "DEGRADED",
+            "MISSION_KILL",
+            "CATASTROPHIC_KILL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Outcome not specified."
+            },
+            BLOCKED: {
+              value: 1,
+              description: "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+            },
+            MISS_OR_NO_EFFECT: {
+              value: 2,
+              description: "Engagement missed or failed to exceed burnthrough / damage threshold."
+            },
+            DEGRADED: {
+              value: 3,
+              description: "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+            },
+            MISSION_KILL: {
+              value: 4,
+              description: "Target mission-killed (primary payload or TT&C lost; bus intact)."
+            },
+            CATASTROPHIC_KILL: {
+              value: 5,
+              description: "Target catastrophically destroyed (structural breakup / debris event)."
+            }
+          }
+        },
         agpGainKind: {
           type: "string",
           enum: [
@@ -911446,7 +919556,11 @@ empty = the provider's native frame.`,
             "STRUCTURAL",
             "TITANIUM",
             "KEVLAR",
-            "GLASS"
+            "GLASS",
+            "WHIPPLE_SHIELD",
+            "MLI_THERMAL_BLANKET",
+            "CFRP_SPACECRAFT",
+            "RADIATION_SHIELDING"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -911495,6 +919609,18 @@ empty = the provider's native frame.`,
             },
             GLASS: {
               value: 14
+            },
+            WHIPPLE_SHIELD: {
+              value: 15
+            },
+            MLI_THERMAL_BLANKET: {
+              value: 16
+            },
+            CFRP_SPACECRAFT: {
+              value: 17
+            },
+            RADIATION_SHIELDING: {
+              value: 18
             }
           }
         },
@@ -917673,6 +925799,35 @@ empty = the provider's native frame.`,
             }
           }
         },
+        cotDisclosureMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EXACT",
+            "H3_COARSENED",
+            "SYNTHETIC_OFFSET"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Disclosure mode not specified."
+            },
+            EXACT: {
+              value: 1,
+              description: "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+            },
+            H3_COARSENED: {
+              value: 2,
+              description: "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+            },
+            SYNTHETIC_OFFSET: {
+              value: 3,
+              description: "Real-world movement delta mapped onto a synthetic training/exercise theater."
+            }
+          }
+        },
         COTHowType: {
           type: "string",
           enum: [
@@ -923531,7 +931686,18 @@ empty = the provider's native frame.`,
             "TAIL_ROTOR",
             "PROPELLER",
             "BRIDGE",
-            "MAGAZINE"
+            "MAGAZINE",
+            "SPACECRAFT_BUS",
+            "SOLAR_ARRAY",
+            "BATTERY_EPS",
+            "PROPULSION_THRUSTER",
+            "ADCS_REACTION_WHEEL",
+            "STAR_TRACKER",
+            "PAYLOAD_EO_IR",
+            "PAYLOAD_SAR",
+            "PAYLOAD_RF",
+            "TTC_TRANSPONDER",
+            "THERMAL_LOUVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -923637,6 +931803,39 @@ empty = the provider's native frame.`,
             },
             MAGAZINE: {
               value: 33
+            },
+            SPACECRAFT_BUS: {
+              value: 34
+            },
+            SOLAR_ARRAY: {
+              value: 35
+            },
+            BATTERY_EPS: {
+              value: 36
+            },
+            PROPULSION_THRUSTER: {
+              value: 37
+            },
+            ADCS_REACTION_WHEEL: {
+              value: 38
+            },
+            STAR_TRACKER: {
+              value: 39
+            },
+            PAYLOAD_EO_IR: {
+              value: 40
+            },
+            PAYLOAD_SAR: {
+              value: 41
+            },
+            PAYLOAD_RF: {
+              value: 42
+            },
+            TTC_TRANSPONDER: {
+              value: 43
+            },
+            THERMAL_LOUVER: {
+              value: 44
             }
           }
         },
@@ -923751,7 +931950,13 @@ empty = the provider's native frame.`,
             "FUEL_FIRE",
             "CREW_LOST",
             "STRUCTURAL_FAILURE",
-            "FLOODING"
+            "FLOODING",
+            "HYPERVELOCITY_IMPACT",
+            "DEW_THERMAL_KILL",
+            "HPM_ELECTRONICS_KILL",
+            "OPTICAL_SENSOR_BLINDED",
+            "RF_COMMS_DENIED",
+            "CYBER_BUS_TAKEOVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -923773,6 +931978,24 @@ empty = the provider's native frame.`,
             },
             FLOODING: {
               value: 5
+            },
+            HYPERVELOCITY_IMPACT: {
+              value: 6
+            },
+            DEW_THERMAL_KILL: {
+              value: 7
+            },
+            HPM_ELECTRONICS_KILL: {
+              value: 8
+            },
+            OPTICAL_SENSOR_BLINDED: {
+              value: 9
+            },
+            RF_COMMS_DENIED: {
+              value: 10
+            },
+            CYBER_BUS_TAKEOVER: {
+              value: 11
             }
           }
         },
@@ -924322,6 +932545,128 @@ empty = the provider's native frame.`,
             RASTER: {
               value: 3,
               description: "A per-sample mask accompanies the tile, referenced by WATER_MASK."
+            }
+          }
+        },
+        dvaPlatform: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "APPLE_SECURE_ENCLAVE",
+            "ANDROID_STRONGBOX",
+            "ANDROID_TEE",
+            "TPM2",
+            "HARDWARE_TOKEN",
+            "SOFTWARE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Platform not specified."
+            },
+            APPLE_SECURE_ENCLAVE: {
+              value: 1,
+              description: "Apple iOS / watchOS / macOS Secure Enclave."
+            },
+            ANDROID_STRONGBOX: {
+              value: 2,
+              description: "Android StrongBox Hardware Security Module."
+            },
+            ANDROID_TEE: {
+              value: 3,
+              description: "Android TEE (Trusted Execution Environment, non-StrongBox)."
+            },
+            TPM2: {
+              value: 4,
+              description: "Desktop or server TPM 2.0 module."
+            },
+            HARDWARE_TOKEN: {
+              value: 5,
+              description: "Dedicated external hardware wallet / FIDO2 security key."
+            },
+            SOFTWARE: {
+              value: 6,
+              description: "Software-only keystore (capped at trust tier <= 4)."
+            }
+          }
+        },
+        dvaAttestationFormat: {
+          type: "string",
+          enum: [
+            "NONE",
+            "APPLE_APP_ATTEST_CBOR",
+            "ANDROID_KEY_ATTEST_X509",
+            "TPM2_QUOTE",
+            "WEBAUTHN_ATTESTATION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            NONE: {
+              value: 0,
+              description: "No platform attestation attached."
+            },
+            APPLE_APP_ATTEST_CBOR: {
+              value: 1,
+              description: "Apple DeviceCheck App Attest CBOR attestation object."
+            },
+            ANDROID_KEY_ATTEST_X509: {
+              value: 2,
+              description: "Android Key Attestation DER X.509 certificate chain."
+            },
+            TPM2_QUOTE: {
+              value: 3,
+              description: "TCG TPM 2.0 quote and endorsement certificate chain."
+            },
+            WEBAUTHN_ATTESTATION: {
+              value: 4,
+              description: "WebAuthn / FIDO2 packed or TPM attestation statement."
+            }
+          }
+        },
+        dvaScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CHAT_AND_PRESENCE",
+            "SCENARIO_EDIT",
+            "WARGAME_ORDERS",
+            "LIVE_COT_POSITION",
+            "ROOM_ADMIN",
+            "CONSOLE_LOGIN_APPROVE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Scope unspecified."
+            },
+            CHAT_AND_PRESENCE: {
+              value: 1,
+              description: "Sign and decrypt $CHT social/scenario chat and $PRS presence frames."
+            },
+            SCENARIO_EDIT: {
+              value: 2,
+              description: "Sign $SCN scenario revisions and $ORD live collaborative edits."
+            },
+            WARGAME_ORDERS: {
+              value: 3,
+              description: "Issue tactical/wargame $ORD orders and commitments."
+            },
+            LIVE_COT_POSITION: {
+              value: 4,
+              description: "Emit signed real-world $COT / $TRK GNSS position beacons."
+            },
+            ROOM_ADMIN: {
+              value: 5,
+              description: "Authorize room membership changes and $SRM key rotations."
+            },
+            CONSOLE_LOGIN_APPROVE: {
+              value: 6,
+              description: "Approve desktop/kiosk console sign-in challenges ($ACT)."
             }
           }
         },
@@ -925621,7 +933966,12 @@ empty = the provider's native frame.`,
             "CROSS_POLARIZATION",
             "CHAFF",
             "FLARE",
-            "TOWED_DECOY"
+            "TOWED_DECOY",
+            "UPLINK_DENIAL",
+            "DOWNLINK_DENIAL",
+            "GNSS_SPOOFING",
+            "SATCOM_TRANSPONDER_CAPTURE",
+            "LASER_DAZZLE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -925667,6 +934017,21 @@ empty = the provider's native frame.`,
             },
             TOWED_DECOY: {
               value: 13
+            },
+            UPLINK_DENIAL: {
+              value: 14
+            },
+            DOWNLINK_DENIAL: {
+              value: 15
+            },
+            GNSS_SPOOFING: {
+              value: 16
+            },
+            SATCOM_TRANSPONDER_CAPTURE: {
+              value: 17
+            },
+            LASER_DAZZLE: {
+              value: 18
             }
           }
         },
@@ -925992,7 +934357,10 @@ empty = the provider's native frame.`,
             "SOLUTION",
             "CCIP",
             "CCRP",
-            "MANUAL"
+            "MANUAL",
+            "ORBITAL_INTERCEPT",
+            "DEW_BEAM_TRACK",
+            "EW_EMITTER_SLAVE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -926020,6 +934388,15 @@ empty = the provider's native frame.`,
             },
             MANUAL: {
               value: 7
+            },
+            ORBITAL_INTERCEPT: {
+              value: 8
+            },
+            DEW_BEAM_TRACK: {
+              value: 9
+            },
+            EW_EMITTER_SLAVE: {
+              value: 10
             }
           }
         },
@@ -931561,7 +939938,11 @@ empty = the provider's native frame.`,
             "ATGM_TOP",
             "CRUISE",
             "BALLISTIC",
-            "TORPEDO"
+            "TORPEDO",
+            "DIRECT_ASCENT_ASAT",
+            "EXO_KKV",
+            "CO_ORBITAL_INTERCEPTOR",
+            "HYPERSONIC_GLIDE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -931610,6 +939991,18 @@ empty = the provider's native frame.`,
             },
             TORPEDO: {
               value: 14
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 15
+            },
+            EXO_KKV: {
+              value: 16
+            },
+            CO_ORBITAL_INTERCEPTOR: {
+              value: 17
+            },
+            HYPERSONIC_GLIDE: {
+              value: 18
             }
           }
         },
@@ -933236,6 +941629,270 @@ empty = the provider's native frame.`,
             },
             OTHER: {
               value: 15
+            }
+          }
+        },
+        opsMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FREE_COLLAB",
+            "EXERCISE",
+            "PVP_REFEREE",
+            "PVP_COMMIT_REVEAL",
+            "LIVE_OPS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Execution mode not specified."
+            },
+            FREE_COLLAB: {
+              value: 1,
+              description: "Open or private collaborative scenario editing with shared truth."
+            },
+            EXERCISE: {
+              value: 2,
+              description: "Instructor-led training or LVC exercise with dynamic injects and AAR scoring."
+            },
+            PVP_REFEREE: {
+              value: 3,
+              description: "Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee with per-faction $GSD belief projection and post-match full-truth verification."
+            },
+            PVP_COMMIT_REVEAL: {
+              value: 4,
+              description: "Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep."
+            },
+            LIVE_OPS: {
+              value: 5,
+              description: "Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds."
+            }
+          }
+        },
+        opsRole: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OBSERVER",
+            "OPERATOR",
+            "COMMANDER",
+            "INSTRUCTOR",
+            "REFEREE",
+            "OWNER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Role not specified."
+            },
+            OBSERVER: {
+              value: 1,
+              description: "Read-only observer; cannot emit $ORD mutations or control entities."
+            },
+            OPERATOR: {
+              value: 2,
+              description: "Operator permitted to issue $ORD commands for assigned entities within their faction."
+            },
+            COMMANDER: {
+              value: 3,
+              description: "Faction commander with authority to assign operators and approve faction COA/orders."
+            },
+            INSTRUCTOR: {
+              value: 4,
+              description: "Exercise instructor permitted to inject events and control the session clock."
+            },
+            REFEREE: {
+              value: 5,
+              description: "Adjudication referee (human White-Cell or attested SDN compute node) holding truth state."
+            },
+            OWNER: {
+              value: 6,
+              description: "Session owner with full governance, faction, and ROE authority."
+            }
+          }
+        },
+        opsFactionSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BLUE",
+            "RED",
+            "GREEN",
+            "WHITE_CELL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Side not specified."
+            },
+            BLUE: {
+              value: 1,
+              description: "Friendly / Blue force."
+            },
+            RED: {
+              value: 2,
+              description: "Adversary / Red force."
+            },
+            GREEN: {
+              value: 3,
+              description: "Neutral / third-party / commercial / Green force."
+            },
+            WHITE_CELL: {
+              value: 4,
+              description: "White-Cell / Exercise Control / impartial referee."
+            }
+          }
+        },
+        opsFogMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FULL_VISIBILITY",
+            "COMPARTMENTED_GSD",
+            "OPTIMISTIC_COVERT_COMMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Fog mode not specified."
+            },
+            FULL_VISIBILITY: {
+              value: 1,
+              description: "Full shared visibility across all participants."
+            },
+            COMPARTMENTED_GSD: {
+              value: 2,
+              description: "Cryptographically compartmentalized per-faction $GSD belief state enforced by referee."
+            },
+            OPTIMISTIC_COVERT_COMMIT: {
+              value: 3,
+              description: "Serverless optimistic covert-track commitments verified at detection or match reveal."
+            }
+          }
+        },
+        ordKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SCENARIO_PATCH",
+            "MANEUVER_BURN",
+            "SENSOR_TASK",
+            "RF_EW_ACTION",
+            "WEAPON_ENGAGE",
+            "CYBER_ACTION",
+            "EXERCISE_INJECT",
+            "CLOCK_CONTROL",
+            "TURN_COMMIT",
+            "TURN_REVEAL",
+            "CANCEL_ORDER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Order kind not specified."
+            },
+            SCENARIO_PATCH: {
+              value: 1,
+              description: "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+            },
+            MANEUVER_BURN: {
+              value: 2,
+              description: "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+            },
+            SENSOR_TASK: {
+              value: 3,
+              description: "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+            },
+            RF_EW_ACTION: {
+              value: 4,
+              description: "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+            },
+            WEAPON_ENGAGE: {
+              value: 5,
+              description: "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+            },
+            CYBER_ACTION: {
+              value: 6,
+              description: "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+            },
+            EXERCISE_INJECT: {
+              value: 7,
+              description: "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+            },
+            CLOCK_CONTROL: {
+              value: 8,
+              description: "Synchronized clock control or authority transfer command."
+            },
+            TURN_COMMIT: {
+              value: 9,
+              description: "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+            },
+            TURN_REVEAL: {
+              value: 10,
+              description: "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+            },
+            CANCEL_ORDER: {
+              value: 11,
+              description: "Cancellation or revocation of a previously submitted unexecuted order."
+            }
+          }
+        },
+        ordPatchScope: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SITE_STATE",
+            "SENSOR_CONFIG",
+            "MANEUVER_PLAN",
+            "RIC_BOX",
+            "ENTITY_GROUP",
+            "CARD_INPUT",
+            "DISPLAY_STYLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not a scenario patch or scope unspecified."
+            },
+            SITE_STATE: {
+              value: 1,
+              description: "Ground site position or radio definition ($SIT)."
+            },
+            SENSOR_CONFIG: {
+              value: 2,
+              description: "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+            },
+            MANEUVER_PLAN: {
+              value: 3,
+              description: "Spacecraft maneuver sequence ($MNV / $MPL)."
+            },
+            RIC_BOX: {
+              value: 4,
+              description: "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+            },
+            ENTITY_GROUP: {
+              value: 5,
+              description: "Entity group membership or styling ($EGP)."
+            },
+            CARD_INPUT: {
+              value: 6,
+              description: "Analysis card input parameters."
+            },
+            DISPLAY_STYLE: {
+              value: 7,
+              description: "Visual display style or reference frame override."
             }
           }
         },
@@ -939436,6 +948093,45 @@ empty = the provider's native frame.`,
             }
           }
         },
+        srmOperationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SOCIAL_CHAT",
+            "COLLAB_SCENARIO",
+            "EXERCISE_TRAINING",
+            "PVP_WARGAME",
+            "LIVE_OPS_NET"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Purpose not specified (defaults to general social/scenario chat)."
+            },
+            SOCIAL_CHAT: {
+              value: 1,
+              description: "General social chat or 1:1 DM room."
+            },
+            COLLAB_SCENARIO: {
+              value: 2,
+              description: "Collaborative 4D scenario authoring room."
+            },
+            EXERCISE_TRAINING: {
+              value: 3,
+              description: "Instructor-led training or LVC exercise room."
+            },
+            PVP_WARGAME: {
+              value: 4,
+              description: "PvP wargaming lobby or faction compartment room."
+            },
+            LIVE_OPS_NET: {
+              value: 5,
+              description: "Live operational common operating picture (COP) and BFT tracking net."
+            }
+          }
+        },
         sroRegionKind: {
           type: "string",
           enum: [
@@ -943858,7 +952554,16 @@ empty = the provider's native frame.`,
             "TORPEDO",
             "DEPTH_CHARGE",
             "MINE",
-            "GRENADE"
+            "GRENADE",
+            "KKV_INTERCEPTOR",
+            "CO_ORBITAL_ASAT",
+            "DIRECT_ASCENT_ASAT",
+            "SPACE_LASER_DEW",
+            "GROUND_LASER_DAZZLER",
+            "HIGH_POWER_MICROWAVE",
+            "RF_UPLINK_JAMMER",
+            "GNSS_SPOOFER",
+            "CYBER_TTC_EXPLOIT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -943904,6 +952609,33 @@ empty = the provider's native frame.`,
             },
             GRENADE: {
               value: 13
+            },
+            KKV_INTERCEPTOR: {
+              value: 14
+            },
+            CO_ORBITAL_ASAT: {
+              value: 15
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 16
+            },
+            SPACE_LASER_DEW: {
+              value: 17
+            },
+            GROUND_LASER_DAZZLER: {
+              value: 18
+            },
+            HIGH_POWER_MICROWAVE: {
+              value: 19
+            },
+            RF_UPLINK_JAMMER: {
+              value: 20
+            },
+            GNSS_SPOOFER: {
+              value: 21
+            },
+            CYBER_TTC_EXPLOIT: {
+              value: 22
             }
           }
         },
@@ -943974,6 +952706,55 @@ empty = the provider's native frame.`,
             },
             IMPACT: {
               value: 4
+            }
+          }
+        },
+        wrsKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDP_OFFER",
+            "SDP_ANSWER",
+            "ICE_CANDIDATE",
+            "HANGUP",
+            "PTT_REQUEST",
+            "PTT_GRANT",
+            "PTT_RELEASE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Message kind not specified."
+            },
+            SDP_OFFER: {
+              value: 1,
+              description: "WebRTC SDP offer initiating a DataChannel or media session."
+            },
+            SDP_ANSWER: {
+              value: 2,
+              description: "WebRTC SDP answer completing negotiation."
+            },
+            ICE_CANDIDATE: {
+              value: 3,
+              description: "Trickle ICE candidate."
+            },
+            HANGUP: {
+              value: 4,
+              description: "Graceful peer WebRTC session teardown."
+            },
+            PTT_REQUEST: {
+              value: 5,
+              description: "Tactical PTT voice net floor request."
+            },
+            PTT_GRANT: {
+              value: 6,
+              description: "Tactical PTT floor grant (includes lease TTL)."
+            },
+            PTT_RELEASE: {
+              value: 7,
+              description: "Tactical PTT floor release."
             }
           }
         },
@@ -945476,7 +954257,12 @@ empty = the provider's native frame.`,
             "SPE",
             "SSR",
             "TLN",
-            "CSA"
+            "CSA",
+            "ADJ",
+            "DVA",
+            "OPS",
+            "ORD",
+            "WRS"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -945753,6 +954539,21 @@ empty = the provider's native frame.`,
             },
             CSA: {
               value: 345
+            },
+            ADJ: {
+              value: 346
+            },
+            DVA: {
+              value: 347
+            },
+            OPS: {
+              value: 348
+            },
+            ORD: {
+              value: 349
+            },
+            WRS: {
+              value: 350
             }
           }
         },
@@ -957809,6 +966610,426 @@ Decoding applies the inverses from the last back.`,
           },
           additionalProperties: false
         },
+        ADJEngagement: {
+          type: "object",
+          description: "One resolved engagement or disruption event inside an adjudication window.",
+          properties: {
+            EVENT_ID: {
+              type: "string",
+              description: "Stable event identifier within the session.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TRIGGER_ORDER_ID: {
+              type: "string",
+              description: "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events).",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACKER_ENTITY_ID: {
+              type: "string",
+              description: "Acting / attacking entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ATTACKER_FACTION_ID: {
+              type: "string",
+              description: "Acting faction identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_FACTION_ID: {
+              type: "string",
+              description: "Target faction identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/adjPhenomenology",
+              description: "Phenomenology category.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Phenomenology not specified."
+                },
+                CO_ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+                },
+                DIRECT_ASCENT_INTERCEPT: {
+                  value: 2,
+                  description: "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+                },
+                DIRECTED_ENERGY_DAZZLE: {
+                  value: 3,
+                  description: "Directed-energy laser dazzling or optical sensor blinding."
+                },
+                DIRECTED_ENERGY_KILL: {
+                  value: 4,
+                  description: "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+                },
+                RF_JAMMING: {
+                  value: 5,
+                  description: "RF uplink, downlink, or crosslink jamming / denial."
+                },
+                GNSS_DENIAL_SPOOF: {
+                  value: 6,
+                  description: "GNSS signal denial or spoofing."
+                },
+                CYBER_TTC_DISRUPTION: {
+                  value: 7,
+                  description: "Ground-segment or TT&C cyber disruption / station outage."
+                },
+                DEBRIS_IMPACT: {
+                  value: 8,
+                  description: "Secondary debris cloud fragment impact ($SBM)."
+                },
+                MULTI_DOMAIN_ENGAGEMENT: {
+                  value: 9,
+                  description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/adjOutcome",
+              description: "Resolved outcome.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Outcome not specified."
+                },
+                BLOCKED: {
+                  value: 1,
+                  description: "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+                },
+                MISS_OR_NO_EFFECT: {
+                  value: 2,
+                  description: "Engagement missed or failed to exceed burnthrough / damage threshold."
+                },
+                DEGRADED: {
+                  value: 3,
+                  description: "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+                },
+                MISSION_KILL: {
+                  value: 4,
+                  description: "Target mission-killed (primary payload or TT&C lost; bus intact)."
+                },
+                CATASTROPHIC_KILL: {
+                  value: 5,
+                  description: "Target catastrophically destroyed (structural breakup / debris event)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EVENT_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            MISS_DISTANCE_M: {
+              type: "number",
+              description: "Closest-approach miss distance in meters (-1 when not applicable).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            PK_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            RNG_ROLL_BPS: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            JS_RATIO_DB: {
+              type: "number",
+              description: "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            HAS_JS_DB: {
+              type: "boolean",
+              description: "True when JS_RATIO_DB is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEW_IRRADIANCE_WM2: {
+              type: "number",
+              description: "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            HAS_DEW_METRIC: {
+              type: "boolean",
+              description: "True when DEW_IRRADIANCE_WM2 is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DAMAGE_RECORD_CID: {
+              type: "string",
+              description: "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BREAKUP_SBM_CID: {
+              type: "string",
+              description: "Optional CID of the generated $SBM satellite breakup debris cloud record.",
+              "x-flatbuffer-type": "string"
+            },
+            CONSEQUENCE_CSA_CID: {
+              type: "string",
+              description: "Optional CID of the generated $CSA third-party consequence assessment record.",
+              "x-flatbuffer-type": "string"
+            },
+            RF_LINK_RFL_CID: {
+              type: "string",
+              description: "Optional CID of the $RFL RF link / interference budget record.",
+              "x-flatbuffer-type": "string"
+            },
+            SUMMARY: {
+              type: "string",
+              description: "Short structured summary note for AAR timeline display.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "EVENT_ID",
+            "TARGET_ENTITY_ID"
+          ],
+          additionalProperties: false
+        },
+        ADJFactionBelief: {
+          type: "object",
+          description: "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Compartment $SRM room identifier under whose key the belief record is encrypted.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            BELIEF_REC_CID: {
+              type: "string",
+              description: "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PLAINTEXT_BELIEF_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit).",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "FACTION_ID",
+            "COMPARTMENT_ROOM_ID",
+            "BELIEF_REC_CID"
+          ],
+          additionalProperties: false
+        },
+        ADJAttestation: {
+          type: "object",
+          description: "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+          properties: {
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signer public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            TEE_QUOTE_CID: {
+              type: "string",
+              description: "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b).",
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over ("SDN-ADJ-STATE\\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).',
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "SIGNER_PUBKEY",
+            "SIGNATURE"
+          ],
+          additionalProperties: false
+        },
+        ADJ: {
+          type: "object",
+          description: "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+          properties: {
+            ADJUDICATION_ID: {
+              type: "string",
+              description: "Globally unique adjudication identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PREV_ADJUDICATION_CID: {
+              type: "string",
+              description: "CID of the preceding $ADJ record in this session (empty for turn 1).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic turn sequence number (starts at 1).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "1"
+            },
+            EPOCH_START_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn start simulation epoch in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            EPOCH_END_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Turn end simulation epoch in milliseconds since Unix epoch (TAI).",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            ADJUDICATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            ENGINE_MODULE_ID: {
+              type: "string",
+              description: "Authoritative adjudication WASM module identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ENGINE_WASM_SHA256: {
+              type: "string",
+              description: "SHA-256 hex digest of the deterministic WASM module binary that produced this record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EXECUTION_RECEIPT_CID: {
+              type: "string",
+              description: "CID of the accompanying $XRC execution receipt.",
+              "x-flatbuffer-type": "string"
+            },
+            TRUTH_STATE_CID: {
+              type: "string",
+              description: "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match).",
+              "x-flatbuffer-type": "string"
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this record is from a notional wargame or exercise.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            COMBINED_RNG_SEED: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            STATE_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            INPUT_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort).",
+              "x-flatbuffer-type": "[string]"
+            },
+            ENGAGEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJEngagement"
+              },
+              description: "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS].",
+              "x-flatbuffer-type": "[ADJEngagement]"
+            },
+            FACTION_BELIEFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJFactionBelief"
+              },
+              description: "Per-faction compartmentalized belief projections emitted for this turn.",
+              "x-flatbuffer-type": "[ADJFactionBelief]"
+            },
+            ATTESTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADJAttestation"
+              },
+              description: "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256.",
+              "x-flatbuffer-type": "[ADJAttestation]"
+            }
+          },
+          required: [
+            "ADJUDICATION_ID",
+            "SESSION_ID",
+            "ENGINE_MODULE_ID",
+            "ENGINE_WASM_SHA256",
+            "STATE_HASH_SHA256"
+          ],
+          additionalProperties: false
+        },
         attitudeDataLine: {
           type: "object",
           description: "A single attitude data line with an EXPLICIT epoch (non-uniform steps).\n\nCCSDS 504.0-B-2 4.2.4 puts an epoch on EVERY AEM data line, and real AEMs\nare not on a uniform grid: the published example (504.0-B-2 figure G-4)\nsteps 1996-11-28T21:29:07.2555 -> 22:08:03.5555 -> 22:08:04.5555, i.e.\n2339 s then 1 s. Such a segment CANNOT be expressed by the compact\nATTITUDE_DATA array, whose epochs are reconstructed as\nSTART_TIME + i * STEP_SIZE. Scenario-epoch attitude text containers have\nthe same irregular shape.\n\nThe populated columns are selected by the segment's ATTITUDE_TYPE exactly\nas in CCSDS 504.0-B-2 table 4-4:\nQUATERNION              Q1 Q2 Q3 QC\nQUATERNION/DERIVATIVE   Q1 Q2 Q3 QC Q1_DOT Q2_DOT Q3_DOT QC_DOT\nQUATERNION/ANGVEL       Q1 Q2 Q3 QC ANGVEL_X ANGVEL_Y ANGVEL_Z\nEULER_ANGLE             ANGLE_1 ANGLE_2 ANGLE_3\nEULER_ANGLE/DERIVATIVE  ANGLE_1..3 ANGLE_1_DOT ANGLE_2_DOT ANGLE_3_DOT\nEULER_ANGLE/ANGVEL      ANGLE_1..3 ANGVEL_X ANGVEL_Y ANGVEL_Z\nSPIN                    SPIN_ALPHA SPIN_DELTA SPIN_ANGLE SPIN_ANGLE_VEL\nSPIN/NUTATION           + NUTATION NUTATION_PER NUTATION_PHASE\nSPIN/NUTATION_MOM       + MOMENTUM_ALPHA MOMENTUM_DELTA NUTATION_VEL\n\nQuaternion component order is fixed by CCSDS 504.0-B-2 (Q1, Q2, Q3, QC,\nvector part first). The B-1 keyword QUATERNION_TYPE was REMOVED by B-2\n(annex, change 7) and is deliberately NOT carried here.\n\nUnits per 504.0-B-2 4.2.4.6: quaternion components dimensionless;\nQ*_DOT 1/s; ANGLE_*, SPIN_*, NUTATION, NUTATION_PHASE, MOMENTUM_* deg;\nANGLE_*_DOT, ANGVEL_*, SPIN_ANGLE_VEL, NUTATION_VEL deg/s;\nNUTATION_PER s.",
@@ -961264,6 +970485,26 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical protected entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -976048,13 +985289,118 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             POINT: {
               $ref: "#/definitions/COTPoint",
-              description: "Point location",
+              description: "Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)",
               "x-flatbuffer-type": "COTPoint"
             },
             DETAIL: {
               $ref: "#/definitions/COTDetail",
-              description: "Detailed event information",
+              description: "Detailed event information (empty in E2EE rooms)",
               "x-flatbuffer-type": "COTDetail"
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Optional room or operational net identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            AUTHOR_PUBKEY: {
+              type: "string",
+              description: "Author signing public key hex (matches $EPM / $DVA).",
+              "x-flatbuffer-type": "string"
+            },
+            AUTHOR_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the author's $EPM profile snapshot.",
+              "x-flatbuffer-type": "string"
+            },
+            DEVICE_ATTESTATION_CID: {
+              type: "string",
+              description: "Optional CID of the emitting device's hardware-attested $DVA delegation certificate.",
+              "x-flatbuffer-type": "string"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for plaintext).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            DISCLOSURE_MODE: {
+              $ref: "#/definitions/cotDisclosureMode",
+              description: "OPSEC location disclosure posture enforced by the emitting client.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Disclosure mode not specified."
+                },
+                EXACT: {
+                  value: 1,
+                  description: "Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms)."
+                },
+                H3_COARSENED: {
+                  value: 2,
+                  description: "Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION."
+                },
+                SYNTHETIC_OFFSET: {
+                  value: 3,
+                  description: "Real-world movement delta mapped onto a synthetic training/exercise theater."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            H3_RESOLUTION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            LOCATION_IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            EPHEMERAL_TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "30000"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Author signature over "$COT\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
             }
           },
           additionalProperties: false
@@ -1003377,6 +1012723,244 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
           },
           additionalProperties: false
         },
+        DMGSubsystemState: {
+          type: "object",
+          description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
+          properties: {
+            SUBSYSTEM: {
+              $ref: "#/definitions/ModuleType",
+              description: "Subsystem or component type.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                ENGINE: {
+                  value: 0
+                },
+                TRANSMISSION: {
+                  value: 1
+                },
+                FUEL_TANK: {
+                  value: 2
+                },
+                AMMO_RACK: {
+                  value: 3
+                },
+                AMMO_FIRST_STAGE: {
+                  value: 4
+                },
+                GUN_BREECH: {
+                  value: 5
+                },
+                GUN_BARREL: {
+                  value: 6
+                },
+                TURRET_RING: {
+                  value: 7
+                },
+                TURRET_DRIVE: {
+                  value: 8
+                },
+                TRACKS: {
+                  value: 9
+                },
+                WHEELS: {
+                  value: 10
+                },
+                SUSPENSION: {
+                  value: 11
+                },
+                DRIVER_PORT: {
+                  value: 12
+                },
+                OPTICS_GUNNER: {
+                  value: 13
+                },
+                OPTICS_COMMANDER: {
+                  value: 14
+                },
+                FCS: {
+                  value: 15
+                },
+                RADIO: {
+                  value: 16
+                },
+                HYDRAULICS: {
+                  value: 17
+                },
+                AUTOLOADER: {
+                  value: 18
+                },
+                ERA_BLOCK: {
+                  value: 19
+                },
+                RADAR: {
+                  value: 20
+                },
+                WING_LEFT: {
+                  value: 21
+                },
+                WING_RIGHT: {
+                  value: 22
+                },
+                TAIL: {
+                  value: 23
+                },
+                AILERON_LEFT: {
+                  value: 24
+                },
+                AILERON_RIGHT: {
+                  value: 25
+                },
+                ELEVATOR: {
+                  value: 26
+                },
+                RUDDER: {
+                  value: 27
+                },
+                LANDING_GEAR: {
+                  value: 28
+                },
+                MAIN_ROTOR: {
+                  value: 29
+                },
+                TAIL_ROTOR: {
+                  value: 30
+                },
+                PROPELLER: {
+                  value: 31
+                },
+                BRIDGE: {
+                  value: 32
+                },
+                MAGAZINE: {
+                  value: 33
+                },
+                SPACECRAFT_BUS: {
+                  value: 34
+                },
+                SOLAR_ARRAY: {
+                  value: 35
+                },
+                BATTERY_EPS: {
+                  value: 36
+                },
+                PROPULSION_THRUSTER: {
+                  value: 37
+                },
+                ADCS_REACTION_WHEEL: {
+                  value: 38
+                },
+                STAR_TRACKER: {
+                  value: 39
+                },
+                PAYLOAD_EO_IR: {
+                  value: 40
+                },
+                PAYLOAD_SAR: {
+                  value: 41
+                },
+                PAYLOAD_RF: {
+                  value: 42
+                },
+                TTC_TRANSPONDER: {
+                  value: 43
+                },
+                THERMAL_LOUVER: {
+                  value: 44
+                }
+              },
+              "x-flatbuffer-default": "ENGINE"
+            },
+            STATE: {
+              $ref: "#/definitions/ModuleState",
+              description: "Operational health state.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                OPERATIONAL: {
+                  value: 0
+                },
+                DAMAGED: {
+                  value: 1
+                },
+                CRITICAL: {
+                  value: 2
+                },
+                DESTROYED: {
+                  value: 3
+                },
+                REPAIRING: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "OPERATIONAL"
+            },
+            HEALTH_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Remaining integrity in basis points [0..10000] (10000 = 100% nominal).",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "10000"
+            },
+            CAUSE: {
+              $ref: "#/definitions/DestructionCause",
+              description: "Primary cause of damage or degradation.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NONE: {
+                  value: 0
+                },
+                AMMO_DETONATION: {
+                  value: 1
+                },
+                FUEL_FIRE: {
+                  value: 2
+                },
+                CREW_LOST: {
+                  value: 3
+                },
+                STRUCTURAL_FAILURE: {
+                  value: 4
+                },
+                FLOODING: {
+                  value: 5
+                },
+                HYPERVELOCITY_IMPACT: {
+                  value: 6
+                },
+                DEW_THERMAL_KILL: {
+                  value: 7
+                },
+                HPM_ELECTRONICS_KILL: {
+                  value: 8
+                },
+                OPTICAL_SENSOR_BLINDED: {
+                  value: 9
+                },
+                RF_COMMS_DENIED: {
+                  value: 10
+                },
+                CYBER_BUS_TAKEOVER: {
+                  value: 11
+                }
+              },
+              "x-flatbuffer-default": "NONE"
+            },
+            EVENT_CID: {
+              type: "string",
+              description: "Optional originating adjudication event CID ($ADJ).",
+              "x-flatbuffer-type": "string"
+            },
+            LABEL: {
+              type: "string",
+              description: "Optional human-readable subsystem label or instance index.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         DMG: {
           type: "object",
           description: "Damage Models",
@@ -1003469,6 +1013053,39 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical damaged entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "BODY", "RIC", "ECEF").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ADJUDICATION_CID: {
+              type: "string",
+              description: "Optional originating $ADJ adjudication CID that produced this state.",
+              "x-flatbuffer-type": "string"
+            },
+            SUBSYSTEMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGSubsystemState"
+              },
+              description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).",
+              "x-flatbuffer-type": "[DMGSubsystemState]"
             }
           },
           additionalProperties: false
@@ -1005512,6 +1015129,262 @@ header, e.g. "1.324.2".`,
             "TILESET_ID",
             "PAYLOAD",
             "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        DVA: {
+          type: "object",
+          description: "Device Hardware Attestation & Delegated Subkey Certificate ($DVA)",
+          properties: {
+            DELEGATION_ID: {
+              type: "string",
+              description: "Globally unique delegation certificate identifier (UUIDv4).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_PUBKEY: {
+              type: "string",
+              description: "Root SDN identity signing public key hex (from user's $EPM).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_EPM_CID: {
+              type: "string",
+              description: "CID of the root user's $EPM profile at delegation time.",
+              "x-flatbuffer-type": "string"
+            },
+            DEVICE_ID: {
+              type: "string",
+              description: "Stable device identifier (opaque UUIDv4 generated on device).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            DEVICE_LABEL: {
+              type: "string",
+              description: 'Human-readable device label (e.g. "iPhone 17 Pro - Field").',
+              "x-flatbuffer-type": "string"
+            },
+            PLATFORM: {
+              $ref: "#/definitions/dvaPlatform",
+              description: "Hardware security platform.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Platform not specified."
+                },
+                APPLE_SECURE_ENCLAVE: {
+                  value: 1,
+                  description: "Apple iOS / watchOS / macOS Secure Enclave."
+                },
+                ANDROID_STRONGBOX: {
+                  value: 2,
+                  description: "Android StrongBox Hardware Security Module."
+                },
+                ANDROID_TEE: {
+                  value: 3,
+                  description: "Android TEE (Trusted Execution Environment, non-StrongBox)."
+                },
+                TPM2: {
+                  value: 4,
+                  description: "Desktop or server TPM 2.0 module."
+                },
+                HARDWARE_TOKEN: {
+                  value: 5,
+                  description: "Dedicated external hardware wallet / FIDO2 security key."
+                },
+                SOFTWARE: {
+                  value: 6,
+                  description: "Software-only keystore (capped at trust tier <= 4)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ATTESTATION_FORMAT: {
+              $ref: "#/definitions/dvaAttestationFormat",
+              description: "Format of ATTESTATION_BLOB.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NONE: {
+                  value: 0,
+                  description: "No platform attestation attached."
+                },
+                APPLE_APP_ATTEST_CBOR: {
+                  value: 1,
+                  description: "Apple DeviceCheck App Attest CBOR attestation object."
+                },
+                ANDROID_KEY_ATTEST_X509: {
+                  value: 2,
+                  description: "Android Key Attestation DER X.509 certificate chain."
+                },
+                TPM2_QUOTE: {
+                  value: 3,
+                  description: "TCG TPM 2.0 quote and endorsement certificate chain."
+                },
+                WEBAUTHN_ATTESTATION: {
+                  value: 4,
+                  description: "WebAuthn / FIDO2 packed or TPM attestation statement."
+                }
+              },
+              "x-flatbuffer-default": "NONE"
+            },
+            SIGNING_ALGORITHM: {
+              type: "string",
+              description: 'Delegated signing algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ENCRYPTION_ALGORITHM: {
+              type: "string",
+              description: 'Delegated encryption algorithm ("x25519-ml-kem-768", "x25519").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOT_SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Root signature algorithm ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            MAX_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Maximum SDN/wgmesh trust tier granted to this device (5 requires verified hardware attestation; <= 4 software).",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "4"
+            },
+            NOT_BEFORE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity start in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            NOT_AFTER_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Certificate validity expiry in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Monotonic certificate revision counter for this DELEGATION_ID (increments on renewal or revocation).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            REVOKED: {
+              type: "boolean",
+              description: "True immediately revokes this device's delegated subkeys without rotating ROOT_PUBKEY.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            REVOKED_AT_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock timestamp in milliseconds when REVOKED was set (0 if active).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            REVOCATION_REASON: {
+              type: "string",
+              description: 'Optional short reason for revocation (e.g. "DEVICE_LOST", "ROTATED").',
+              "x-flatbuffer-type": "string"
+            },
+            DELEGATED_SIGNING_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device signing public key bytes (e.g. 1952B ML-DSA-65 or 32B Ed25519).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            DELEGATED_ENCRYPTION_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Delegated device encryption public key bytes (e.g. 1216B X25519||ML-KEM-768 or 32B X25519).",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            HARDWARE_P256_PUBKEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Non-exportable hardware enclave P-256 public key bytes (uncompressed 65B or SPKI DER).",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ATTESTATION_BLOB: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Platform attestation proof bytes (CBOR / X.509 chain / TPM2 quote) binding HARDWARE_P256_PUBKEY and pairing nonce.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ATTESTATION_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "32-byte challenge nonce mixed into the hardware attestation and SAS pairing ceremony.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/dvaScope"
+              },
+              description: "Capabilities permitted for this delegated device.",
+              "x-flatbuffer-type": "[dvaScope]"
+            },
+            ROOT_SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature by the root SDN identity key over "$DVA\\0" followed by canonical FlatBuffer bytes with ROOT_SIGNATURE and DEVICE_COUNTERSIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            DEVICE_COUNTERSIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Counter-signature by DELEGATED_SIGNING_PUBKEY proving possession of the delegated private key.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "DELEGATION_ID",
+            "ROOT_PUBKEY",
+            "DEVICE_ID",
+            "SIGNING_ALGORITHM",
+            "ENCRYPTION_ALGORITHM",
+            "DELEGATED_SIGNING_PUBKEY",
+            "DELEGATED_ENCRYPTION_PUBKEY"
           ],
           additionalProperties: false
         },
@@ -1014128,6 +1024001,241 @@ header, e.g. "1.324.2".`,
           ],
           additionalProperties: false
         },
+        EWRActiveJamming: {
+          type: "object",
+          description: "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+          properties: {
+            EMITTER_RFE_CID: {
+              type: "string",
+              description: "Optional CID of the authoritative $RFE emitter record.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or satellite link identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TECHNIQUE: {
+              $ref: "#/definitions/JammingType",
+              description: "Jamming technique.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                NOISE_BARRAGE: {
+                  value: 0
+                },
+                NOISE_SPOT: {
+                  value: 1
+                },
+                NOISE_SWEPT: {
+                  value: 2
+                },
+                DECEPTION_RANGE_GATE: {
+                  value: 3
+                },
+                DECEPTION_VELOCITY_GATE: {
+                  value: 4
+                },
+                DECEPTION_ANGLE: {
+                  value: 5
+                },
+                DECEPTION_FALSE_TARGET: {
+                  value: 6
+                },
+                DRFM: {
+                  value: 7
+                },
+                REPEATER: {
+                  value: 8
+                },
+                CROSS_EYE: {
+                  value: 9
+                },
+                CROSS_POLARIZATION: {
+                  value: 10
+                },
+                CHAFF: {
+                  value: 11
+                },
+                FLARE: {
+                  value: 12
+                },
+                TOWED_DECOY: {
+                  value: 13
+                },
+                UPLINK_DENIAL: {
+                  value: 14
+                },
+                DOWNLINK_DENIAL: {
+                  value: 15
+                },
+                GNSS_SPOOFING: {
+                  value: 16
+                },
+                SATCOM_TRANSPONDER_CAPTURE: {
+                  value: 17
+                },
+                LASER_DAZZLE: {
+                  value: 18
+                }
+              },
+              "x-flatbuffer-default": "NOISE_BARRAGE"
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Center frequency in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BANDWIDTH_MHZ: {
+              type: "number",
+              description: "Bandwidth in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            EIRP_DBW: {
+              type: "number",
+              description: "Effective isotropic radiated power in dBW.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            WAVEFORM: {
+              $ref: "#/definitions/WaveformType",
+              description: "Waveform modulation type.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                CW: {
+                  value: 0
+                },
+                PULSED: {
+                  value: 1
+                },
+                PULSE_DOPPLER: {
+                  value: 2
+                },
+                FM_CW: {
+                  value: 3
+                },
+                CHIRP: {
+                  value: 4
+                },
+                PHASE_CODED: {
+                  value: 5
+                },
+                FREQUENCY_AGILE: {
+                  value: 6
+                },
+                PRI_AGILE: {
+                  value: 7
+                },
+                COMPLEX: {
+                  value: 8
+                },
+                LPI: {
+                  value: 9
+                }
+              },
+              "x-flatbuffer-default": "CW"
+            }
+          },
+          additionalProperties: false
+        },
+        EWRContact: {
+          type: "object",
+          description: "Structured ESM/ELINT contact detection.",
+          properties: {
+            CONTACT_ID: {
+              type: "string",
+              description: "Detected emitter track identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MATCHED_RFE_CID: {
+              type: "string",
+              description: "Optional matched $RFE emitter catalog CID.",
+              "x-flatbuffer-type": "string"
+            },
+            CATEGORY: {
+              $ref: "#/definitions/ThreatCategory",
+              description: "Threat classification category.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                EARLY_WARNING: {
+                  value: 1
+                },
+                ACQUISITION: {
+                  value: 2
+                },
+                TRACKING: {
+                  value: 3
+                },
+                GUIDANCE: {
+                  value: 4
+                },
+                HEIGHT_FINDER: {
+                  value: 5
+                },
+                GCI: {
+                  value: 6
+                },
+                AIRBORNE_INTERCEPT: {
+                  value: 7
+                },
+                SURFACE_SEARCH: {
+                  value: 8
+                },
+                AIR_SEARCH: {
+                  value: 9
+                },
+                NAVIGATION: {
+                  value: 10
+                },
+                WEATHER: {
+                  value: 11
+                },
+                CIVIL: {
+                  value: 12
+                },
+                FRIENDLY: {
+                  value: 13
+                },
+                IFF: {
+                  value: 14
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FREQUENCY_MHZ: {
+              type: "number",
+              description: "Measured center frequency in MHz.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            RECEIVED_POWER_DBM: {
+              type: "number",
+              description: "Measured received power in dBm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BEARING_DEG: {
+              type: "number",
+              description: "Bearing / azimuth in degrees true (0..360).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation angle in degrees (-90..90).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
         EWR: {
           type: "object",
           description: "Electronic Warfare",
@@ -1014192,6 +1024300,42 @@ header, e.g. "1.324.2".`,
               minimum: -9223372036854776e3,
               maximum: 9223372036854776e3,
               "x-flatbuffer-type": "long"
+            },
+            HOST_ENTITY_ID: {
+              type: "string",
+              description: "Canonical string entity identifier owning this EW suite.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TYPED_JAMMING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRActiveJamming"
+              },
+              description: "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).",
+              "x-flatbuffer-type": "[EWRActiveJamming]"
+            },
+            TYPED_CONTACTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/EWRContact"
+              },
+              description: "Typed ESM contacts (superseding untyped ESM_CONTACTS strings).",
+              "x-flatbuffer-type": "[EWRContact]"
             }
           },
           additionalProperties: false
@@ -1015035,6 +1025179,37 @@ header, e.g. "1.324.2".`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical entity identifier hosting this fire-control system.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier for the active fire-control solution.",
+              "x-flatbuffer-type": "string"
+            },
+            TIME_TO_INTERCEPT_S: {
+              type: "number",
+              description: "Computed time to intercept or closest approach in seconds (-1 if unset).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
             }
           },
           additionalProperties: false
@@ -1040000,6 +1050175,36 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical interceptor / missile entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier (spacecraft NORAD ID or scenario entity ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ORDER_ID: {
+              type: "string",
+              description: "Optional originating $ORD order identifier that launched this interceptor.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1046204,6 +1056409,769 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        OPSMemberRole: {
+          type: "object",
+          description: "Role assignment for one member within a faction.",
+          properties: {
+            MEMBER_PUBKEY: {
+              type: "string",
+              description: "Member signing public key hex (matches $SRM / $EPM).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            EPM_CID: {
+              type: "string",
+              description: "Optional IPFS CID of the member's $EPM profile.",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              $ref: "#/definitions/opsRole",
+              description: "Assigned operational role.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Role not specified."
+                },
+                OBSERVER: {
+                  value: 1,
+                  description: "Read-only observer; cannot emit $ORD mutations or control entities."
+                },
+                OPERATOR: {
+                  value: 2,
+                  description: "Operator permitted to issue $ORD commands for assigned entities within their faction."
+                },
+                COMMANDER: {
+                  value: 3,
+                  description: "Faction commander with authority to assign operators and approve faction COA/orders."
+                },
+                INSTRUCTOR: {
+                  value: 4,
+                  description: "Exercise instructor permitted to inject events and control the session clock."
+                },
+                REFEREE: {
+                  value: 5,
+                  description: "Adjudication referee (human White-Cell or attested SDN compute node) holding truth state."
+                },
+                OWNER: {
+                  value: 6,
+                  description: "Session owner with full governance, faction, and ROE authority."
+                }
+              },
+              "x-flatbuffer-default": "OPERATOR"
+            },
+            MIN_TRUST_TIER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave).",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          required: [
+            "MEMBER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        OPSFaction: {
+          type: "object",
+          description: "Faction compartment definition linking an $OPS side to its private $SRM room.",
+          properties: {
+            FACTION_ID: {
+              type: "string",
+              description: 'Stable faction identifier (e.g. "blue", "red", "white").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable faction label.",
+              "x-flatbuffer-type": "string"
+            },
+            SIDE: {
+              $ref: "#/definitions/opsFactionSide",
+              description: "Alignment side.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Side not specified."
+                },
+                BLUE: {
+                  value: 1,
+                  description: "Friendly / Blue force."
+                },
+                RED: {
+                  value: 2,
+                  description: "Adversary / Red force."
+                },
+                GREEN: {
+                  value: 3,
+                  description: "Neutral / third-party / commercial / Green force."
+                },
+                WHITE_CELL: {
+                  value: 4,
+                  description: "White-Cell / Exercise Control / impartial referee."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COMPARTMENT_ROOM_ID: {
+              type: "string",
+              description: "Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state.",
+              "x-flatbuffer-type": "string"
+            },
+            BELIEF_TOPIC: {
+              type: "string",
+              description: "Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections.",
+              "x-flatbuffer-type": "string"
+            },
+            MEMBERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSMemberRole"
+              },
+              description: "Members and roles authorized in this faction.",
+              "x-flatbuffer-type": "[OPSMemberRole]"
+            }
+          },
+          required: [
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSEntityControl: {
+          type: "object",
+          description: "Binding of a scenario entity or catalog object to a controlling faction and operator.",
+          properties: {
+            ENTITY_ID: {
+              type: "string",
+              description: 'Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number (0 if non-catalog entity).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CONTROLLER_PUBKEY: {
+              type: "string",
+              description: "Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            ALLOWED_SCOPES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").',
+              "x-flatbuffer-type": "[string]"
+            }
+          },
+          required: [
+            "ENTITY_ID",
+            "FACTION_ID"
+          ],
+          additionalProperties: false
+        },
+        OPSRoePolicy: {
+          type: "object",
+          description: "Rules of engagement and physical adjudication bounds for the session.",
+          properties: {
+            ALLOW_KINETIC_DEBRIS: {
+              type: "boolean",
+              description: "Whether kinetic breakup / debris generation ($SBM) is enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_DIRECTED_ENERGY: {
+              type: "boolean",
+              description: "Whether directed-energy dazzling and thermal engagements are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_RF_EW: {
+              type: "boolean",
+              description: "Whether RF jamming, GNSS denial, and EW engagements are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            ALLOW_CYBER_DISRUPTION: {
+              type: "boolean",
+              description: "Whether cyber / TT&C ground-segment disruption injects are enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            REQUIRE_COVARIANCE_GATE: {
+              type: "boolean",
+              description: "Whether collision probability and 99.7% regions require passing the covariance realism gate.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            MAX_TURN_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            TRAFFIC_PADDING_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REQUIRE_EXECUTION_RECEIPT: {
+              type: "boolean",
+              description: "True when every turn's deterministic adjudication requires a signed $XRC execution receipt.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        OPS: {
+          type: "object",
+          description: "Operational Session & Wargame Governance ($OPS)",
+          properties: {
+            SESSION_ID: {
+              type: "string",
+              description: "Globally unique session identifier (UUIDv4).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PREV_SESSION_CID: {
+              type: "string",
+              description: "CID of the preceding $OPS revision (empty for genesis).",
+              "x-flatbuffer-type": "string"
+            },
+            ROOT_ROOM_ID: {
+              type: "string",
+              description: "Root all-hands social room identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SCENARIO_CID: {
+              type: "string",
+              description: "Base scenario $REC CID ($SCN) initializing this session.",
+              "x-flatbuffer-type": "string"
+            },
+            MODE: {
+              $ref: "#/definitions/opsMode",
+              description: "Execution and governance mode.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Execution mode not specified."
+                },
+                FREE_COLLAB: {
+                  value: 1,
+                  description: "Open or private collaborative scenario editing with shared truth."
+                },
+                EXERCISE: {
+                  value: 2,
+                  description: "Instructor-led training or LVC exercise with dynamic injects and AAR scoring."
+                },
+                PVP_REFEREE: {
+                  value: 3,
+                  description: "Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee with per-faction $GSD belief projection and post-match full-truth verification."
+                },
+                PVP_COMMIT_REVEAL: {
+                  value: 4,
+                  description: "Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep."
+                },
+                LIVE_OPS: {
+                  value: 5,
+                  description: "Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds."
+                }
+              },
+              "x-flatbuffer-default": "FREE_COLLAB"
+            },
+            FOG_MODE: {
+              $ref: "#/definitions/opsFogMode",
+              description: "Epistemic fog-of-war posture.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Fog mode not specified."
+                },
+                FULL_VISIBILITY: {
+                  value: 1,
+                  description: "Full shared visibility across all participants."
+                },
+                COMPARTMENTED_GSD: {
+                  value: 2,
+                  description: "Cryptographically compartmentalized per-faction $GSD belief state enforced by referee."
+                },
+                OPTIMISTIC_COVERT_COMMIT: {
+                  value: 3,
+                  description: "Serverless optimistic covert-track commitments verified at detection or match reveal."
+                }
+              },
+              "x-flatbuffer-default": "FULL_VISIBILITY"
+            },
+            CLOCK_AUTHORITY_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the station currently owning the synchronized clock (#2800).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_DURATION_S: {
+              type: "number",
+              description: "Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            LOOKAHEAD_S: {
+              type: "number",
+              description: "HLA-style lookahead window in simulation seconds for continuous lockstep pipelines.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            REVISION_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic session governance revision counter (starts at 1).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "1"
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when the session was created.",
+              "x-flatbuffer-type": "uint64"
+            },
+            UPDATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix timestamp in milliseconds when this revision was signed.",
+              "x-flatbuffer-type": "uint64"
+            },
+            RECORDING_ENABLED: {
+              type: "boolean",
+              description: "True when signed session recording for AAR DVR replay (#2803) is enabled.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            CLOSED: {
+              type: "boolean",
+              description: "True when this session is closed / archived.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this session is a notional wargame or training exercise (false for live ops).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            SIGNER_PUBKEY: {
+              type: "string",
+              description: "Signing public key hex of the session owner or referee signing this revision.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            TITLE: {
+              type: "string",
+              description: "Human-readable session title.",
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Human-readable mission or wargame brief.",
+              "x-flatbuffer-type": "string"
+            },
+            REFEREE_PUBKEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Authorized referee public key hexes (Mode A White-Cell / federated compute nodes).",
+              "x-flatbuffer-type": "[string]"
+            },
+            ADJUDICATION_MODULE_ID: {
+              type: "string",
+              description: 'Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").',
+              "x-flatbuffer-type": "string"
+            },
+            ADJUDICATION_WASM_SHA256: {
+              type: "string",
+              description: "Expected SHA-256 hex digest of the deterministic adjudication WASM module binary.",
+              "x-flatbuffer-type": "string"
+            },
+            FACTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSFaction"
+              },
+              description: "Faction definitions and compartment room bindings.",
+              "x-flatbuffer-type": "[OPSFaction]"
+            },
+            ENTITY_CONTROLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OPSEntityControl"
+              },
+              description: "Entity ownership and operator control bindings.",
+              "x-flatbuffer-type": "[OPSEntityControl]"
+            },
+            ROE_POLICY: {
+              $ref: "#/definitions/OPSRoePolicy",
+              description: "Rules of engagement and adjudication constraints.",
+              "x-flatbuffer-type": "OPSRoePolicy"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$OPS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "SESSION_ID",
+            "ROOT_ROOM_ID",
+            "SIGNER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
+        ORDPayload: {
+          type: "object",
+          description: "Plaintext or decrypted operational order payload.",
+          properties: {
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Target entity or catalog object identifier (empty for session-wide commands).",
+              "x-flatbuffer-type": "string"
+            },
+            SECONDARY_TARGET_ID: {
+              type: "string",
+              description: "Optional secondary target entity identifier (e.g. intercept or jam target).",
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_STANDARD: {
+              type: "string",
+              description: 'Canonical SDS 3-letter standard code of PAYLOAD_BYTES (e.g. "MNV", "MPL", "SIT", "RFE", "WPN", "GSD").',
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_CID: {
+              type: "string",
+              description: "Optional CID of an out-of-band SDS record when payload exceeds inline threshold.",
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD_BYTES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional inline canonical SDS FlatBuffer record bytes (with file identifier).",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            REVEAL_NONCE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte random blinding nonce revealed during TURN_REVEAL.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            RNG_SEED_SHARE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional 32-byte deterministic RNG seed contribution revealed during TURN_REVEAL.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            NOTE: {
+              type: "string",
+              description: "Optional human-readable rationale or instructor note.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ORD: {
+          type: "object",
+          description: "Signed Operational Order, Live Patch & Exercise Inject ($ORD)",
+          properties: {
+            ORDER_ID: {
+              type: "string",
+              description: 'Globally unique author-scoped order identifier ("<16-hex-pubkey-prefix>:<ULID>").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            SESSION_ID: {
+              type: "string",
+              description: "Operational session identifier ($OPS.SESSION_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room or faction compartment identifier ($SRM.ROOM_ID) this order is scoped to.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID; empty for free-collab).",
+              "x-flatbuffer-type": "string"
+            },
+            ISSUER_PUBKEY: {
+              type: "string",
+              description: "Issuer signing public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ISSUER_EPM_CID: {
+              type: "string",
+              description: "Optional CID of the issuer's $EPM profile or $DVA device attestation.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/ordKind",
+              description: "Command kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Order kind not specified."
+                },
+                SCENARIO_PATCH: {
+                  value: 1,
+                  description: "Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box)."
+                },
+                MANEUVER_BURN: {
+                  value: 2,
+                  description: "Spacecraft maneuver burn command ($MNV / $MPL payload)."
+                },
+                SENSOR_TASK: {
+                  value: 3,
+                  description: "Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload)."
+                },
+                RF_EW_ACTION: {
+                  value: 4,
+                  description: "RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload)."
+                },
+                WEAPON_ENGAGE: {
+                  value: 5,
+                  description: "Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload)."
+                },
+                CYBER_ACTION: {
+                  value: 6,
+                  description: "Cyber or ground-segment outage/disruption command ($GSD outage payload)."
+                },
+                EXERCISE_INJECT: {
+                  value: 7,
+                  description: "Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge)."
+                },
+                CLOCK_CONTROL: {
+                  value: 8,
+                  description: "Synchronized clock control or authority transfer command."
+                },
+                TURN_COMMIT: {
+                  value: 9,
+                  description: "Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld)."
+                },
+                TURN_REVEAL: {
+                  value: 10,
+                  description: "Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload)."
+                },
+                CANCEL_ORDER: {
+                  value: 11,
+                  description: "Cancellation or revocation of a previously submitted unexecuted order."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PATCH_SCOPE: {
+              $ref: "#/definitions/ordPatchScope",
+              description: "Mutation scope key when KIND == SCENARIO_PATCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not a scenario patch or scope unspecified."
+                },
+                SITE_STATE: {
+                  value: 1,
+                  description: "Ground site position or radio definition ($SIT)."
+                },
+                SENSOR_CONFIG: {
+                  value: 2,
+                  description: "Sensor geometry, boresight, or loadout binding ($SNR / $SLO)."
+                },
+                MANEUVER_PLAN: {
+                  value: 3,
+                  description: "Spacecraft maneuver sequence ($MNV / $MPL)."
+                },
+                RIC_BOX: {
+                  value: 4,
+                  description: "Relative-motion RIC box bounds (hard-capped <= 100 km)."
+                },
+                ENTITY_GROUP: {
+                  value: 5,
+                  description: "Entity group membership or styling ($EGP)."
+                },
+                CARD_INPUT: {
+                  value: 6,
+                  description: "Analysis card input parameters."
+                },
+                DISPLAY_STYLE: {
+                  value: 7,
+                  description: "Visual display style or reference frame override."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Target entity identifier exposed in outer header for indexing (empty when hidden in E2EE).",
+              "x-flatbuffer-type": "string"
+            },
+            TURN_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wargame turn sequence number (0 for continuous non-turn sessions).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            LAMPORT_CLOCK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Causal Lamport clock for deterministic zero-tie CRDT ordering.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            EFFECTIVE_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Simulation epoch in milliseconds since Unix epoch (TAI) when this order takes effect.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            CREATED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock creation timestamp in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            REF_ORDER_ID: {
+              type: "string",
+              description: "Referenced prior ORDER_ID when KIND is TURN_REVEAL or CANCEL_ORDER.",
+              "x-flatbuffer-type": "string"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            PREV_ORDER_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Up to 4 causal parent order CIDs for Merkle-DAG gap-fill.",
+              "x-flatbuffer-type": "[string]"
+            },
+            COMMIT_HASH_SHA256: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: '32-byte SHA-256 commitment digest for TURN_COMMIT:\nSHA-256("SDN-ORD-COMMIT\\0" || SESSION_ID || be64(TURN_SEQ) || serialized(ORDPayload) || REVEAL_NONCE || RNG_SEED_SHARE).',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/ORDPayload",
+              description: "Plaintext order payload (PUBLIC rooms only).",
+              "x-flatbuffer-type": "ORDPayload"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized ORDPayload with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$ORD\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "ORDER_ID",
+            "SESSION_ID",
+            "ROOM_ID",
+            "ISSUER_PUBKEY"
+          ],
+          additionalProperties: false
+        },
         OSM: {
           type: "object",
           description: "Observation Stability Message",
@@ -1049762,6 +1060730,52 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "string",
               description: "IPFS CID of the scenario revision currently loaded by the collaborator.",
               "x-flatbuffer-type": "string"
+            },
+            CLOCK_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            WALL_ANCHOR_UTC_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            SIM_EPOCH_TAI_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.",
+              "x-flatbuffer-type": "int64",
+              "x-flatbuffer-default": "0"
+            },
+            DRIFT_BOUND_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Target multi-station drift bound in milliseconds (default 150 ms).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "150"
+            },
+            IS_CLOCK_AUTHORITY: {
+              type: "boolean",
+              description: "True when the sender is broadcasting as the session's active clock authority.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            RTT_PROBE_NONCE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
             }
           },
           additionalProperties: false
@@ -1054804,8 +1065818,13 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
+              description: "Signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1055514,13 +1066533,13 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 public key (32 bytes) that verifies both signatures.",
+              description: "Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).",
               "x-flatbuffer-type": "[ubyte]",
               "x-flatbuffer-required": true
             },
             SIGNATURE_TYPE: {
               type: "string",
-              description: 'Signature algorithm name. Version 1 defines "Ed25519".',
+              description: 'Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").',
               "x-flatbuffer-type": "string"
             },
             SIGNATURE: {
@@ -1059725,6 +1070744,12 @@ zero. The record's CID is computed over the signed bytes.`,
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
               "x-flatbuffer-type": "[string]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1073648,6 +1084673,63 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
               },
               description: 'Signature over "$SRM\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
               "x-flatbuffer-type": "[ubyte]"
+            },
+            OPERATION_KIND: {
+              $ref: "#/definitions/srmOperationKind",
+              description: "Operational room purpose (social, collab, exercise, PvP compartment, live ops).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Purpose not specified (defaults to general social/scenario chat)."
+                },
+                SOCIAL_CHAT: {
+                  value: 1,
+                  description: "General social chat or 1:1 DM room."
+                },
+                COLLAB_SCENARIO: {
+                  value: 2,
+                  description: "Collaborative 4D scenario authoring room."
+                },
+                EXERCISE_TRAINING: {
+                  value: 3,
+                  description: "Instructor-led training or LVC exercise room."
+                },
+                PVP_WARGAME: {
+                  value: 4,
+                  description: "PvP wargaming lobby or faction compartment room."
+                },
+                LIVE_OPS_NET: {
+                  value: 5,
+                  description: "Live operational common operating picture (COP) and BFT tracking net."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PARENT_ROOM_ID: {
+              type: "string",
+              description: "Optional parent room identifier grouping faction/team compartments under one operation.",
+              "x-flatbuffer-type": "string"
+            },
+            SESSION_CID: {
+              type: "string",
+              description: "Optional CID of the governing $OPS session manifest.",
+              "x-flatbuffer-type": "string"
+            },
+            EPHEMERAL_TRACKS_PERSIST: {
+              type: "boolean",
+              description: "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MAX_KEY_EPOCH_MEMBERS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "64"
             }
           },
           required: [
@@ -1088511,13 +1099593,69 @@ balance service's own rate.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature by the owner `$EPM`",
+              description: "Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".',
+              "x-flatbuffer-type": "string"
             }
           },
           required: [
             "WORKSPACE_ID"
           ],
+          additionalProperties: false
+        },
+        WPNEngagementEnvelope: {
+          type: "object",
+          description: "Orbital / directed-energy / EW engagement envelope parameters.",
+          properties: {
+            MAX_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BEAM_POWER_W: {
+              type: "number",
+              description: "Directed-energy optical or HPM beam power in watts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            APERTURE_M: {
+              type: "number",
+              description: "Optical transmitter aperture diameter in meters.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            WAVELENGTH_NM: {
+              type: "number",
+              description: "Laser wavelength in nanometers (or RF wavelength for HPM).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAX_RANGE_M: {
+              type: "number",
+              description: "Maximum effective slant range in meters.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum engagement elevation angle in degrees (ground-based assets).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAGAZINE_REMAINING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining magazine, interceptors, or charge pulses.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            }
+          },
           additionalProperties: false
         },
         WPN: {
@@ -1088606,8 +1099744,229 @@ balance service's own rate.`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical host entity identifier owning this weapon/capability.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable weapon system name or designation.",
+              "x-flatbuffer-type": "string"
+            },
+            ENGAGEMENT_ENVELOPE: {
+              $ref: "#/definitions/WPNEngagementEnvelope",
+              description: "Orbital, directed-energy, and EW engagement envelope parameters.",
+              "x-flatbuffer-type": "WPNEngagementEnvelope"
             }
           },
+          additionalProperties: false
+        },
+        WRSPayload: {
+          type: "object",
+          description: "Plaintext or decrypted signaling / PTT payload.",
+          properties: {
+            SDP: {
+              type: "string",
+              description: "SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER.",
+              "x-flatbuffer-type": "string"
+            },
+            ICE_CANDIDATE: {
+              type: "string",
+              description: "Serialized ICE candidate string when KIND is ICE_CANDIDATE.",
+              "x-flatbuffer-type": "string"
+            },
+            SDP_MID: {
+              type: "string",
+              description: "SDP media line identifier (sdpMid).",
+              "x-flatbuffer-type": "string"
+            },
+            SDP_MLINE_INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SDP media line index (sdpMLineIndex; -1 if unset).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            VOICE_NET_ID: {
+              type: "string",
+              description: 'Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").',
+              "x-flatbuffer-type": "string"
+            },
+            PTT_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic PTT floor sequence number for conflict resolution.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            PTT_LEASE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "PTT floor lease duration in milliseconds when KIND == PTT_GRANT.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            SFRAME_E2EE: {
+              type: "boolean",
+              description: "True when media tracks use SFrame E2EE derived from the room KEY_EPOCH.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        WRS: {
+          type: "object",
+          description: "Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)",
+          properties: {
+            SIGNAL_ID: {
+              type: "string",
+              description: "Globally unique ephemeral signal identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            FROM_PUBKEY: {
+              type: "string",
+              description: "Sender signing public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TO_PUBKEY: {
+              type: "string",
+              description: "Target recipient signing public key hex (empty for room-wide PTT floor broadcasts).",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/wrsKind",
+              description: "Signaling or PTT action kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Message kind not specified."
+                },
+                SDP_OFFER: {
+                  value: 1,
+                  description: "WebRTC SDP offer initiating a DataChannel or media session."
+                },
+                SDP_ANSWER: {
+                  value: 2,
+                  description: "WebRTC SDP answer completing negotiation."
+                },
+                ICE_CANDIDATE: {
+                  value: 3,
+                  description: "Trickle ICE candidate."
+                },
+                HANGUP: {
+                  value: 4,
+                  description: "Graceful peer WebRTC session teardown."
+                },
+                PTT_REQUEST: {
+                  value: 5,
+                  description: "Tactical PTT voice net floor request."
+                },
+                PTT_GRANT: {
+                  value: 6,
+                  description: "Tactical PTT floor grant (includes lease TTL)."
+                },
+                PTT_RELEASE: {
+                  value: 7,
+                  description: "Tactical PTT floor release."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            TIMESTAMP_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock emission time in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "10000"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/WRSPayload",
+              description: "Plaintext signaling payload (PUBLIC rooms only).",
+              "x-flatbuffer-type": "WRSPayload"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$WRS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "SIGNAL_ID",
+            "ROOM_ID",
+            "FROM_PUBKEY"
+          ],
           additionalProperties: false
         },
         WSHHit: {
@@ -1095811,6 +1107170,21 @@ balance service's own rate.`,
                 },
                 CSA: {
                   value: 345
+                },
+                ADJ: {
+                  value: 346
+                },
+                DVA: {
+                  value: 347
+                },
+                OPS: {
+                  value: 348
+                },
+                ORD: {
+                  value: 349
+                },
+                WRS: {
+                  value: 350
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1125284,8 +1136658,13 @@ stated.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
+              description: "Signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1133910,13 +1145289,13 @@ stated.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 public key (32 bytes) that verifies both signatures.",
+              description: "Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).",
               "x-flatbuffer-type": "[ubyte]",
               "x-flatbuffer-required": true
             },
             SIGNATURE_TYPE: {
               type: "string",
-              description: 'Signature algorithm name. Version 1 defines "Ed25519".',
+              description: 'Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").',
               "x-flatbuffer-type": "string"
             },
             SIGNATURE: {
@@ -1177001,6 +1188380,12 @@ zero. The record's CID is computed over the signed bytes.`,
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
               "x-flatbuffer-type": "[string]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1187644,6 +1199029,12 @@ zero. The record's CID is computed over the signed bytes.`,
               },
               description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
               "x-flatbuffer-type": "[string]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: `Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1233554,6 +1244945,45 @@ format class are named by $NCD's container format.`,
             }
           }
         },
+        srmOperationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SOCIAL_CHAT",
+            "COLLAB_SCENARIO",
+            "EXERCISE_TRAINING",
+            "PVP_WARGAME",
+            "LIVE_OPS_NET"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Purpose not specified (defaults to general social/scenario chat)."
+            },
+            SOCIAL_CHAT: {
+              value: 1,
+              description: "General social chat or 1:1 DM room."
+            },
+            COLLAB_SCENARIO: {
+              value: 2,
+              description: "Collaborative 4D scenario authoring room."
+            },
+            EXERCISE_TRAINING: {
+              value: 3,
+              description: "Instructor-led training or LVC exercise room."
+            },
+            PVP_WARGAME: {
+              value: 4,
+              description: "PvP wargaming lobby or faction compartment room."
+            },
+            LIVE_OPS_NET: {
+              value: 5,
+              description: "Live operational common operating picture (COP) and BFT tracking net."
+            }
+          }
+        },
         ENC: {
           type: "object",
           description: "Encryption Header containing all parameters needed for decryption",
@@ -1234053,6 +1245483,63 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
               },
               description: 'Signature over "$SRM\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
               "x-flatbuffer-type": "[ubyte]"
+            },
+            OPERATION_KIND: {
+              $ref: "#/definitions/srmOperationKind",
+              description: "Operational room purpose (social, collab, exercise, PvP compartment, live ops).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Purpose not specified (defaults to general social/scenario chat)."
+                },
+                SOCIAL_CHAT: {
+                  value: 1,
+                  description: "General social chat or 1:1 DM room."
+                },
+                COLLAB_SCENARIO: {
+                  value: 2,
+                  description: "Collaborative 4D scenario authoring room."
+                },
+                EXERCISE_TRAINING: {
+                  value: 3,
+                  description: "Instructor-led training or LVC exercise room."
+                },
+                PVP_WARGAME: {
+                  value: 4,
+                  description: "PvP wargaming lobby or faction compartment room."
+                },
+                LIVE_OPS_NET: {
+                  value: 5,
+                  description: "Live operational common operating picture (COP) and BFT tracking net."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PARENT_ROOM_ID: {
+              type: "string",
+              description: "Optional parent room identifier grouping faction/team compartments under one operation.",
+              "x-flatbuffer-type": "string"
+            },
+            SESSION_CID: {
+              type: "string",
+              description: "Optional CID of the governing $OPS session manifest.",
+              "x-flatbuffer-type": "string"
+            },
+            EPHEMERAL_TRACKS_PERSIST: {
+              type: "boolean",
+              description: "True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MAX_KEY_EPOCH_MEMBERS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "64"
             }
           },
           required: [
@@ -1292950,8 +1304437,13 @@ balance service's own rate.`,
                 minimum: 0,
                 maximum: 255
               },
-              description: "Ed25519 signature by the owner `$EPM`",
+              description: "Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".',
+              "x-flatbuffer-type": "string"
             }
           },
           required: [
@@ -1292983,7 +1304475,16 @@ balance service's own rate.`,
             "TORPEDO",
             "DEPTH_CHARGE",
             "MINE",
-            "GRENADE"
+            "GRENADE",
+            "KKV_INTERCEPTOR",
+            "CO_ORBITAL_ASAT",
+            "DIRECT_ASCENT_ASAT",
+            "SPACE_LASER_DEW",
+            "GROUND_LASER_DAZZLER",
+            "HIGH_POWER_MICROWAVE",
+            "RF_UPLINK_JAMMER",
+            "GNSS_SPOOFER",
+            "CYBER_TTC_EXPLOIT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1293029,6 +1304530,33 @@ balance service's own rate.`,
             },
             GRENADE: {
               value: 13
+            },
+            KKV_INTERCEPTOR: {
+              value: 14
+            },
+            CO_ORBITAL_ASAT: {
+              value: 15
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 16
+            },
+            SPACE_LASER_DEW: {
+              value: 17
+            },
+            GROUND_LASER_DAZZLER: {
+              value: 18
+            },
+            HIGH_POWER_MICROWAVE: {
+              value: 19
+            },
+            RF_UPLINK_JAMMER: {
+              value: 20
+            },
+            GNSS_SPOOFER: {
+              value: 21
+            },
+            CYBER_TTC_EXPLOIT: {
+              value: 22
             }
           }
         },
@@ -1293101,6 +1304629,57 @@ balance service's own rate.`,
               value: 4
             }
           }
+        },
+        WPNEngagementEnvelope: {
+          type: "object",
+          description: "Orbital / directed-energy / EW engagement envelope parameters.",
+          properties: {
+            MAX_DELTA_V_MPS: {
+              type: "number",
+              description: "Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            BEAM_POWER_W: {
+              type: "number",
+              description: "Directed-energy optical or HPM beam power in watts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            APERTURE_M: {
+              type: "number",
+              description: "Optical transmitter aperture diameter in meters.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            WAVELENGTH_NM: {
+              type: "number",
+              description: "Laser wavelength in nanometers (or RF wavelength for HPM).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAX_RANGE_M: {
+              type: "number",
+              description: "Maximum effective slant range in meters.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum engagement elevation angle in degrees (ground-based assets).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAGAZINE_REMAINING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining magazine, interceptors, or charge pulses.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
         },
         WPN: {
           type: "object",
@@ -1293188,6 +1304767,36 @@ balance service's own rate.`,
                 maximum: 255
               },
               "x-flatbuffer-type": "[uint8]"
+            },
+            ENTITY_ID: {
+              type: "string",
+              description: "Canonical host entity identifier owning this weapon/capability.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Epoch as an ISO-8601 UTC timestamp.",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").',
+              "x-flatbuffer-type": "string"
+            },
+            FACTION_ID: {
+              type: "string",
+              description: "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+              "x-flatbuffer-type": "string"
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable weapon system name or designation.",
+              "x-flatbuffer-type": "string"
+            },
+            ENGAGEMENT_ENVELOPE: {
+              $ref: "#/definitions/WPNEngagementEnvelope",
+              description: "Orbital, directed-energy, and EW engagement envelope parameters.",
+              "x-flatbuffer-type": "WPNEngagementEnvelope"
             }
           },
           additionalProperties: false
@@ -1293196,6 +1304805,495 @@ balance service's own rate.`,
       $ref: "#/definitions/WPN",
       "x-flatbuffer-root-type": "WPN",
       "x-flatbuffer-file-identifier": "$WPN"
+    },
+    WRS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            X25519: {
+              value: 0
+            },
+            Secp256k1: {
+              value: 1
+            },
+            P256: {
+              value: 2
+            },
+            X25519_MLKEM768: {
+              value: 3,
+              description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            MLKEM768: {
+              value: 4,
+              description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            MLKEM1024: {
+              value: 5,
+              description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          }
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            AES_256_CTR: {
+              value: 0
+            },
+            AES_256_GCM: {
+              value: 1,
+              description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          }
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            HKDF_SHA256: {
+              value: 0
+            },
+            HKDF_SHA384: {
+              value: 1,
+              description: "HKDF (RFC 5869) over SHA-384."
+            },
+            SHAKE256: {
+              value: 2,
+              description: "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          }
+        },
+        wrsKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDP_OFFER",
+            "SDP_ANSWER",
+            "ICE_CANDIDATE",
+            "HANGUP",
+            "PTT_REQUEST",
+            "PTT_GRANT",
+            "PTT_RELEASE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Message kind not specified."
+            },
+            SDP_OFFER: {
+              value: 1,
+              description: "WebRTC SDP offer initiating a DataChannel or media session."
+            },
+            SDP_ANSWER: {
+              value: 2,
+              description: "WebRTC SDP answer completing negotiation."
+            },
+            ICE_CANDIDATE: {
+              value: 3,
+              description: "Trickle ICE candidate."
+            },
+            HANGUP: {
+              value: 4,
+              description: "Graceful peer WebRTC session teardown."
+            },
+            PTT_REQUEST: {
+              value: 5,
+              description: "Tactical PTT voice net floor request."
+            },
+            PTT_GRANT: {
+              value: 6,
+              description: "Tactical PTT floor grant (includes lease TTL)."
+            },
+            PTT_RELEASE: {
+              value: 7,
+              description: "Tactical PTT floor release."
+            }
+          }
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "1"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                X25519: {
+                  value: 0
+                },
+                Secp256k1: {
+                  value: 1
+                },
+                P256: {
+                  value: 2
+                },
+                X25519_MLKEM768: {
+                  value: 3,
+                  description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+                },
+                MLKEM768: {
+                  value: 4,
+                  description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+                },
+                MLKEM1024: {
+                  value: 5,
+                  description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+                }
+              },
+              "x-flatbuffer-default": "X25519"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                AES_256_CTR: {
+                  value: 0
+                },
+                AES_256_GCM: {
+                  value: 1,
+                  description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+                }
+              },
+              "x-flatbuffer-default": "AES_256_CTR"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                HKDF_SHA256: {
+                  value: 0
+                },
+                HKDF_SHA384: {
+                  value: 1,
+                  description: "HKDF (RFC 5869) over SHA-384."
+                },
+                SHAKE256: {
+                  value: 2,
+                  description: "SHAKE256 (FIPS 202) extendable-output function."
+                }
+              },
+              "x-flatbuffer-default": "HKDF_SHA256"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string",
+              "x-flatbuffer-type": "string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema",
+              "x-flatbuffer-type": "string"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        WRSPayload: {
+          type: "object",
+          description: "Plaintext or decrypted signaling / PTT payload.",
+          properties: {
+            SDP: {
+              type: "string",
+              description: "SDP offer/answer string when KIND is SDP_OFFER or SDP_ANSWER.",
+              "x-flatbuffer-type": "string"
+            },
+            ICE_CANDIDATE: {
+              type: "string",
+              description: "Serialized ICE candidate string when KIND is ICE_CANDIDATE.",
+              "x-flatbuffer-type": "string"
+            },
+            SDP_MID: {
+              type: "string",
+              description: "SDP media line identifier (sdpMid).",
+              "x-flatbuffer-type": "string"
+            },
+            SDP_MLINE_INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SDP media line index (sdpMLineIndex; -1 if unset).",
+              "x-flatbuffer-type": "int32",
+              "x-flatbuffer-default": "-1"
+            },
+            VOICE_NET_ID: {
+              type: "string",
+              description: 'Tactical voice net / channel name for PTT floor control (e.g. "all-hands", "blue-net").',
+              "x-flatbuffer-type": "string"
+            },
+            PTT_SEQ: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Monotonic PTT floor sequence number for conflict resolution.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            PTT_LEASE_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "PTT floor lease duration in milliseconds when KIND == PTT_GRANT.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            SFRAME_E2EE: {
+              type: "boolean",
+              description: "True when media tracks use SFrame E2EE derived from the room KEY_EPOCH.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            }
+          },
+          additionalProperties: false
+        },
+        WRS: {
+          type: "object",
+          description: "Ephemeral WebRTC Signaling & PTT Floor Control ($WRS)",
+          properties: {
+            SIGNAL_ID: {
+              type: "string",
+              description: "Globally unique ephemeral signal identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ROOM_ID: {
+              type: "string",
+              description: "Room identifier ($SRM.ROOM_ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            FROM_PUBKEY: {
+              type: "string",
+              description: "Sender signing public key hex.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TO_PUBKEY: {
+              type: "string",
+              description: "Target recipient signing public key hex (empty for room-wide PTT floor broadcasts).",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/wrsKind",
+              description: "Signaling or PTT action kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Message kind not specified."
+                },
+                SDP_OFFER: {
+                  value: 1,
+                  description: "WebRTC SDP offer initiating a DataChannel or media session."
+                },
+                SDP_ANSWER: {
+                  value: 2,
+                  description: "WebRTC SDP answer completing negotiation."
+                },
+                ICE_CANDIDATE: {
+                  value: 3,
+                  description: "Trickle ICE candidate."
+                },
+                HANGUP: {
+                  value: 4,
+                  description: "Graceful peer WebRTC session teardown."
+                },
+                PTT_REQUEST: {
+                  value: 5,
+                  description: "Tactical PTT voice net floor request."
+                },
+                PTT_GRANT: {
+                  value: 6,
+                  description: "Tactical PTT floor grant (includes lease TTL)."
+                },
+                PTT_RELEASE: {
+                  value: 7,
+                  description: "Tactical PTT floor release."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            KEY_EPOCH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            TIMESTAMP_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Wall-clock emission time in milliseconds since Unix epoch (UTC).",
+              "x-flatbuffer-type": "uint64"
+            },
+            TTL_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Expiration window in milliseconds after TIMESTAMP_MS (default 10000 ms).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "10000"
+            },
+            SIGNATURE_ALGORITHM: {
+              type: "string",
+              description: 'Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").',
+              "x-flatbuffer-type": "string"
+            },
+            PAYLOAD: {
+              $ref: "#/definitions/WRSPayload",
+              description: "Plaintext signaling payload (PUBLIC rooms only).",
+              "x-flatbuffer-type": "WRSPayload"
+            },
+            ENCRYPTION_HEADER: {
+              $ref: "#/definitions/ENC",
+              description: "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.",
+              "x-flatbuffer-type": "ENC"
+            },
+            CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AES-256-GCM ciphertext of serialized WRSPayload with ENCRYPTION_HEADER as AAD.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SIGNATURE: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'Signature over "$WRS\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.',
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "SIGNAL_ID",
+            "ROOM_ID",
+            "FROM_PUBKEY"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/WRS",
+      "x-flatbuffer-root-type": "WRS",
+      "x-flatbuffer-file-identifier": "$WRS"
     },
     WSH: {
       $schema: "https://json-schema.org/draft/2019-09/schema",

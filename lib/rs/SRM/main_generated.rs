@@ -229,6 +229,124 @@ impl<'a> ::flatbuffers::Verifiable for srmMemberRole {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for srmMemberRole {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SRM_OPERATION_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SRM_OPERATION_KIND: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SRM_OPERATION_KIND: [srmOperationKind; 6] = [
+    srmOperationKind::UNSPECIFIED,
+    srmOperationKind::SOCIAL_CHAT,
+    srmOperationKind::COLLAB_SCENARIO,
+    srmOperationKind::EXERCISE_TRAINING,
+    srmOperationKind::PVP_WARGAME,
+    srmOperationKind::LIVE_OPS_NET,
+];
+
+/// Operational purpose of a room or compartment. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct srmOperationKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl srmOperationKind {
+    /// Purpose not specified (defaults to general social/scenario chat).
+    pub const UNSPECIFIED: Self = Self(0);
+    /// General social chat or 1:1 DM room.
+    pub const SOCIAL_CHAT: Self = Self(1);
+    /// Collaborative 4D scenario authoring room.
+    pub const COLLAB_SCENARIO: Self = Self(2);
+    /// Instructor-led training or LVC exercise room.
+    pub const EXERCISE_TRAINING: Self = Self(3);
+    /// PvP wargaming lobby or faction compartment room.
+    pub const PVP_WARGAME: Self = Self(4);
+    /// Live operational common operating picture (COP) and BFT tracking net.
+    pub const LIVE_OPS_NET: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SOCIAL_CHAT,
+        Self::COLLAB_SCENARIO,
+        Self::EXERCISE_TRAINING,
+        Self::PVP_WARGAME,
+        Self::LIVE_OPS_NET,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SOCIAL_CHAT => Some("SOCIAL_CHAT"),
+            Self::COLLAB_SCENARIO => Some("COLLAB_SCENARIO"),
+            Self::EXERCISE_TRAINING => Some("EXERCISE_TRAINING"),
+            Self::PVP_WARGAME => Some("PVP_WARGAME"),
+            Self::LIVE_OPS_NET => Some("LIVE_OPS_NET"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for srmOperationKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for srmOperationKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for srmOperationKind {
+    type Output = srmOperationKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for srmOperationKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for srmOperationKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for srmOperationKind {}
+
 pub enum SRMMemberOffset {}
 
 /// One room member and their wrapped copy of the current epoch content key.
@@ -911,6 +1029,11 @@ impl<'a> SRM<'a> {
     pub const VT_MEMBERS: ::flatbuffers::VOffsetT = 50;
     pub const VT_SIGNER_PUBKEY: ::flatbuffers::VOffsetT = 52;
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 54;
+    pub const VT_OPERATION_KIND: ::flatbuffers::VOffsetT = 56;
+    pub const VT_PARENT_ROOM_ID: ::flatbuffers::VOffsetT = 58;
+    pub const VT_SESSION_CID: ::flatbuffers::VOffsetT = 60;
+    pub const VT_EPHEMERAL_TRACKS_PERSIST: ::flatbuffers::VOffsetT = 62;
+    pub const VT_MAX_KEY_EPOCH_MEMBERS: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -926,6 +1049,9 @@ impl<'a> SRM<'a> {
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_KEY_EPOCH(args.KEY_EPOCH);
+        builder.add_MAX_KEY_EPOCH_MEMBERS(args.MAX_KEY_EPOCH_MEMBERS);
+        if let Some(x) = args.SESSION_CID { builder.add_SESSION_CID(x); }
+        if let Some(x) = args.PARENT_ROOM_ID { builder.add_PARENT_ROOM_ID(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
         if let Some(x) = args.SIGNER_PUBKEY { builder.add_SIGNER_PUBKEY(x); }
         if let Some(x) = args.MEMBERS { builder.add_MEMBERS(x); }
@@ -946,6 +1072,8 @@ impl<'a> SRM<'a> {
         if let Some(x) = args.TITLE { builder.add_TITLE(x); }
         if let Some(x) = args.PREV_MANIFEST_CID { builder.add_PREV_MANIFEST_CID(x); }
         if let Some(x) = args.ROOM_ID { builder.add_ROOM_ID(x); }
+        builder.add_EPHEMERAL_TRACKS_PERSIST(args.EPHEMERAL_TRACKS_PERSIST);
+        builder.add_OPERATION_KIND(args.OPERATION_KIND);
         builder.add_SHARE_HISTORY_ON_JOIN(args.SHARE_HISTORY_ON_JOIN);
         builder.add_DELETED(args.DELETED);
         builder.add_VISIBILITY(args.VISIBILITY);
@@ -1022,6 +1150,15 @@ impl<'a> SRM<'a> {
         let SIGNATURE = self.SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let OPERATION_KIND = self.OPERATION_KIND();
+        let PARENT_ROOM_ID = self.PARENT_ROOM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SESSION_CID = self.SESSION_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPHEMERAL_TRACKS_PERSIST = self.EPHEMERAL_TRACKS_PERSIST();
+        let MAX_KEY_EPOCH_MEMBERS = self.MAX_KEY_EPOCH_MEMBERS();
         SRMT {
             ROOM_ID,
             PREV_MANIFEST_CID,
@@ -1049,6 +1186,11 @@ impl<'a> SRM<'a> {
             MEMBERS,
             SIGNER_PUBKEY,
             SIGNATURE,
+            OPERATION_KIND,
+            PARENT_ROOM_ID,
+            SESSION_CID,
+            EPHEMERAL_TRACKS_PERSIST,
+            MAX_KEY_EPOCH_MEMBERS,
         }
     }
 
@@ -1290,6 +1432,51 @@ impl<'a> SRM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(SRM::VT_SIGNATURE, None)}
     }
+
+    /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+    #[inline]
+    pub fn OPERATION_KIND(&self) -> srmOperationKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<srmOperationKind>(SRM::VT_OPERATION_KIND, Some(srmOperationKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Optional parent room identifier grouping faction/team compartments under one operation.
+    #[inline]
+    pub fn PARENT_ROOM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRM::VT_PARENT_ROOM_ID, None)}
+    }
+
+    /// Optional CID of the governing $OPS session manifest.
+    #[inline]
+    pub fn SESSION_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRM::VT_SESSION_CID, None)}
+    }
+
+    /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+    #[inline]
+    pub fn EPHEMERAL_TRACKS_PERSIST(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SRM::VT_EPHEMERAL_TRACKS_PERSIST, Some(false)).unwrap()}
+    }
+
+    /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+    #[inline]
+    pub fn MAX_KEY_EPOCH_MEMBERS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SRM::VT_MAX_KEY_EPOCH_MEMBERS, Some(64)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SRM<'_> {
@@ -1324,6 +1511,11 @@ impl ::flatbuffers::Verifiable for SRM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SRMMember>>>>("MEMBERS", Self::VT_MEMBERS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNER_PUBKEY", Self::VT_SIGNER_PUBKEY, true)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
+            .visit_field::<srmOperationKind>("OPERATION_KIND", Self::VT_OPERATION_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_ROOM_ID", Self::VT_PARENT_ROOM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SESSION_CID", Self::VT_SESSION_CID, false)?
+            .visit_field::<bool>("EPHEMERAL_TRACKS_PERSIST", Self::VT_EPHEMERAL_TRACKS_PERSIST, false)?
+            .visit_field::<u32>("MAX_KEY_EPOCH_MEMBERS", Self::VT_MAX_KEY_EPOCH_MEMBERS, false)?
             .finish();
         Ok(())
     }
@@ -1356,6 +1548,11 @@ pub struct SRMArgs<'a> {
     pub MEMBERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SRMMember<'a>>>>>,
     pub SIGNER_PUBKEY: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub OPERATION_KIND: srmOperationKind,
+    pub PARENT_ROOM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SESSION_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPHEMERAL_TRACKS_PERSIST: bool,
+    pub MAX_KEY_EPOCH_MEMBERS: u32,
 }
 
 impl<'a> Default for SRMArgs<'a> {
@@ -1388,6 +1585,11 @@ impl<'a> Default for SRMArgs<'a> {
             MEMBERS: None,
             SIGNER_PUBKEY: None, // required field
             SIGNATURE: None,
+            OPERATION_KIND: srmOperationKind::UNSPECIFIED,
+            PARENT_ROOM_ID: None,
+            SESSION_CID: None,
+            EPHEMERAL_TRACKS_PERSIST: false,
+            MAX_KEY_EPOCH_MEMBERS: 64,
         }
     }
 }
@@ -1529,6 +1731,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SRMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_OPERATION_KIND(&mut self, OPERATION_KIND: srmOperationKind) {
+        self.fbb_.push_slot::<srmOperationKind>(SRM::VT_OPERATION_KIND, OPERATION_KIND, srmOperationKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PARENT_ROOM_ID(&mut self, PARENT_ROOM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRM::VT_PARENT_ROOM_ID, PARENT_ROOM_ID);
+    }
+
+    #[inline]
+    pub fn add_SESSION_CID(&mut self, SESSION_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRM::VT_SESSION_CID, SESSION_CID);
+    }
+
+    #[inline]
+    pub fn add_EPHEMERAL_TRACKS_PERSIST(&mut self, EPHEMERAL_TRACKS_PERSIST: bool) {
+        self.fbb_.push_slot::<bool>(SRM::VT_EPHEMERAL_TRACKS_PERSIST, EPHEMERAL_TRACKS_PERSIST, false);
+    }
+
+    #[inline]
+    pub fn add_MAX_KEY_EPOCH_MEMBERS(&mut self, MAX_KEY_EPOCH_MEMBERS: u32) {
+        self.fbb_.push_slot::<u32>(SRM::VT_MAX_KEY_EPOCH_MEMBERS, MAX_KEY_EPOCH_MEMBERS, 64);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SRMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SRMBuilder {
@@ -1576,6 +1803,11 @@ impl ::core::fmt::Debug for SRM<'_> {
         ds.field("MEMBERS", &self.MEMBERS());
         ds.field("SIGNER_PUBKEY", &self.SIGNER_PUBKEY());
         ds.field("SIGNATURE", &self.SIGNATURE());
+        ds.field("OPERATION_KIND", &self.OPERATION_KIND());
+        ds.field("PARENT_ROOM_ID", &self.PARENT_ROOM_ID());
+        ds.field("SESSION_CID", &self.SESSION_CID());
+        ds.field("EPHEMERAL_TRACKS_PERSIST", &self.EPHEMERAL_TRACKS_PERSIST());
+        ds.field("MAX_KEY_EPOCH_MEMBERS", &self.MAX_KEY_EPOCH_MEMBERS());
         ds.finish()
     }
 }
@@ -1609,6 +1841,11 @@ pub struct SRMT {
     pub MEMBERS: Option<alloc::vec::Vec<SRMMemberT>>,
     pub SIGNER_PUBKEY: alloc::string::String,
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub OPERATION_KIND: srmOperationKind,
+    pub PARENT_ROOM_ID: Option<alloc::string::String>,
+    pub SESSION_CID: Option<alloc::string::String>,
+    pub EPHEMERAL_TRACKS_PERSIST: bool,
+    pub MAX_KEY_EPOCH_MEMBERS: u32,
 }
 
 impl Default for SRMT {
@@ -1640,6 +1877,11 @@ impl Default for SRMT {
             MEMBERS: None,
             SIGNER_PUBKEY: alloc::string::ToString::to_string(""),
             SIGNATURE: None,
+            OPERATION_KIND: srmOperationKind::UNSPECIFIED,
+            PARENT_ROOM_ID: None,
+            SESSION_CID: None,
+            EPHEMERAL_TRACKS_PERSIST: false,
+            MAX_KEY_EPOCH_MEMBERS: 64,
         }
     }
 }
@@ -1718,6 +1960,15 @@ impl SRMT {
         let SIGNATURE = self.SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let OPERATION_KIND = self.OPERATION_KIND;
+        let PARENT_ROOM_ID = self.PARENT_ROOM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SESSION_CID = self.SESSION_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPHEMERAL_TRACKS_PERSIST = self.EPHEMERAL_TRACKS_PERSIST;
+        let MAX_KEY_EPOCH_MEMBERS = self.MAX_KEY_EPOCH_MEMBERS;
         SRM::create(_fbb, &SRMArgs{
             ROOM_ID,
             PREV_MANIFEST_CID,
@@ -1745,6 +1996,11 @@ impl SRMT {
             MEMBERS,
             SIGNER_PUBKEY,
             SIGNATURE,
+            OPERATION_KIND,
+            PARENT_ROOM_ID,
+            SESSION_CID,
+            EPHEMERAL_TRACKS_PERSIST,
+            MAX_KEY_EPOCH_MEMBERS,
         })
     }
 }

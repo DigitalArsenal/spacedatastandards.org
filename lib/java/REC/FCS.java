@@ -48,6 +48,40 @@ public final class FCS extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Canonical entity identifier hosting this fire-control system.
+   */
+  public String ENTITY_ID() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Target entity identifier for the active fire-control solution.
+   */
+  public String TARGET_ENTITY_ID() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer TARGET_ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * Computed time to intercept or closest approach in seconds (-1 if unset).
+   */
+  public double TIME_TO_INTERCEPT_S() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : -1.0; }
 
   public static int createFCS(FlatBufferBuilder builder,
       int MODE,
@@ -60,10 +94,22 @@ public final class FCS extends com.google.flatbuffers.Table {
       double RANGE_RATE,
       int ROUNDS_REMAINING,
       float TEMPERATURE,
-      int RESERVEDOffset) {
-    builder.startTable(11);
+      int RESERVEDOffset,
+      int ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset,
+      int TARGET_ENTITY_IDOffset,
+      double TIME_TO_INTERCEPT_S) {
+    builder.startTable(17);
+    FCS.addTimeToInterceptS(builder, TIME_TO_INTERCEPT_S);
     FCS.addRangeRate(builder, RANGE_RATE);
     FCS.addLastRange(builder, LAST_RANGE);
+    FCS.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
+    FCS.addFactionId(builder, FACTION_IDOffset);
+    FCS.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    FCS.addEpoch(builder, EPOCHOffset);
+    FCS.addEntityId(builder, ENTITY_IDOffset);
     FCS.addReserved(builder, RESERVEDOffset);
     FCS.addTemperature(builder, TEMPERATURE);
     FCS.addSolution(builder, SOLUTIONOffset);
@@ -76,7 +122,7 @@ public final class FCS extends com.google.flatbuffers.Table {
     return FCS.endFCS(builder);
   }
 
-  public static void startFCS(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startFCS(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addMode(FlatBufferBuilder builder, int MODE) { builder.addByte(0, (byte) MODE, (byte) 0); }
   public static void addLeadMethod(FlatBufferBuilder builder, int LEAD_METHOD) { builder.addByte(1, (byte) LEAD_METHOD, (byte) 0); }
   public static void addRangefinderType(FlatBufferBuilder builder, int RANGEFINDER_TYPE) { builder.addByte(2, (byte) RANGEFINDER_TYPE, (byte) 0); }
@@ -91,6 +137,12 @@ public final class FCS extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(11, ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(12, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(13, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(14, FACTION_IDOffset, 0); }
+  public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(15, TARGET_ENTITY_IDOffset, 0); }
+  public static void addTimeToInterceptS(FlatBufferBuilder builder, double TIME_TO_INTERCEPT_S) { builder.addDouble(16, TIME_TO_INTERCEPT_S, -1.0); }
   public static int endFCS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

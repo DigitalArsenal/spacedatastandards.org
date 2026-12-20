@@ -1,5 +1,5 @@
-// Hash: 2610ac0c860cab3fcffd82fcc85a7c1b685ca3a600fce5ebd0a9cbb909413b2e
-// Version: 0.0.2
+// Hash: 59b4e5b603490bc7d347eb24a869a8132691eeee8169049ecba7043e16c28e55
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum JammingType : byte {
   NOISE_BARRAGE,          // Broadband noise
@@ -15,7 +15,12 @@ enum JammingType : byte {
   CROSS_POLARIZATION,     // Cross-pol jamming
   CHAFF,                  // Chaff dispenser
   FLARE,                  // IR flare
-  TOWED_DECOY             // Towed decoy
+  TOWED_DECOY,            // Towed decoy
+  UPLINK_DENIAL,          // Satellite uplink RF denial jamming
+  DOWNLINK_DENIAL,        // Satellite downlink RF denial jamming
+  GNSS_SPOOFING,          // GNSS navigation spoofing
+  SATCOM_TRANSPONDER_CAPTURE, // Transponder capture / power robbing
+  LASER_DAZZLE            // Electro-optical laser dazzling
 }
 
 enum ThreatCategory : byte {
@@ -68,6 +73,42 @@ enum WaveformType : byte {
   LPI                     // Low probability of intercept
 }
 
+/// Structured active jamming assignment referencing an authoritative $RFE emitter.
+table EWRActiveJamming {
+  /// Optional CID of the authoritative $RFE emitter record.
+  EMITTER_RFE_CID:string;
+  /// Target entity or satellite link identifier.
+  TARGET_ENTITY_ID:string;
+  /// Jamming technique.
+  TECHNIQUE:JammingType = NOISE_BARRAGE;
+  /// Center frequency in MHz.
+  FREQUENCY_MHZ:double = 0;
+  /// Bandwidth in MHz.
+  BANDWIDTH_MHZ:double = 0;
+  /// Effective isotropic radiated power in dBW.
+  EIRP_DBW:double = 0;
+  /// Waveform modulation type.
+  WAVEFORM:WaveformType = CW;
+}
+
+/// Structured ESM/ELINT contact detection.
+table EWRContact {
+  /// Detected emitter track identifier.
+  CONTACT_ID:string;
+  /// Optional matched $RFE emitter catalog CID.
+  MATCHED_RFE_CID:string;
+  /// Threat classification category.
+  CATEGORY:ThreatCategory = UNKNOWN;
+  /// Measured center frequency in MHz.
+  FREQUENCY_MHZ:double = 0;
+  /// Measured received power in dBm.
+  RECEIVED_POWER_DBM:double = 0;
+  /// Bearing / azimuth in degrees true (0..360).
+  BEARING_DEG:double = 0;
+  /// Elevation angle in degrees (-90..90).
+  ELEVATION_DEG:double = 0;
+}
+
 /// Electronic Warfare
 table EWR {
   SYSTEM_ID:uint;
@@ -81,6 +122,18 @@ table EWR {
   THREAT_WARNINGS:[string];
   EMCON_LEVEL:ubyte;
   LAST_UPDATE_MS:long;
+  /// Canonical string entity identifier owning this EW suite.
+  HOST_ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
+  /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+  TYPED_JAMMING:[EWRActiveJamming];
+  /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+  TYPED_CONTACTS:[EWRContact];
 }
 
 root_type EWR;

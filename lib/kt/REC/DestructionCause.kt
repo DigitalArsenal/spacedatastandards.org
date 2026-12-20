@@ -9,5 +9,11 @@ class DestructionCause private constructor() {
         const val CREW_LOST: Byte = 3
         const val STRUCTURAL_FAILURE: Byte = 4
         const val FLOODING: Byte = 5
+        const val HYPERVELOCITY_IMPACT: Byte = 6
+        const val DEW_THERMAL_KILL: Byte = 7
+        const val HPM_ELECTRONICS_KILL: Byte = 8
+        const val OPTICAL_SENSOR_BLINDED: Byte = 9
+        const val RF_COMMS_DENIED: Byte = 10
+        const val CYBER_BUS_TAKEOVER: Byte = 11
     }
 }

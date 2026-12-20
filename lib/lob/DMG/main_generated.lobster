@@ -36,6 +36,17 @@ enum ModuleType:
     ModuleType_PROPELLER = 31
     ModuleType_BRIDGE = 32
     ModuleType_MAGAZINE = 33
+    ModuleType_SPACECRAFT_BUS = 34
+    ModuleType_SOLAR_ARRAY = 35
+    ModuleType_BATTERY_EPS = 36
+    ModuleType_PROPULSION_THRUSTER = 37
+    ModuleType_ADCS_REACTION_WHEEL = 38
+    ModuleType_STAR_TRACKER = 39
+    ModuleType_PAYLOAD_EO_IR = 40
+    ModuleType_PAYLOAD_SAR = 41
+    ModuleType_PAYLOAD_RF = 42
+    ModuleType_TTC_TRANSPONDER = 43
+    ModuleType_THERMAL_LOUVER = 44
 
 enum ModuleState:
     ModuleState_OPERATIONAL = 0
@@ -69,8 +80,65 @@ enum DestructionCause:
     DestructionCause_CREW_LOST = 3
     DestructionCause_STRUCTURAL_FAILURE = 4
     DestructionCause_FLOODING = 5
+    DestructionCause_HYPERVELOCITY_IMPACT = 6
+    DestructionCause_DEW_THERMAL_KILL = 7
+    DestructionCause_HPM_ELECTRONICS_KILL = 8
+    DestructionCause_OPTICAL_SENSOR_BLINDED = 9
+    DestructionCause_RF_COMMS_DENIED = 10
+    DestructionCause_CYBER_BUS_TAKEOVER = 11
+
+class DMGSubsystemState
 
 class DMG
+
+/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+class DMGSubsystemState : flatbuffers.handle
+    /// Subsystem or component type.
+    def SUBSYSTEM() -> ModuleType:
+        return ModuleType(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Operational health state.
+    def STATE() -> ModuleState:
+        return ModuleState(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+    def HEALTH_BPS() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 8, 10000)
+    /// Primary cause of damage or degradation.
+    def CAUSE() -> DestructionCause:
+        return DestructionCause(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Optional originating adjudication event CID ($ADJ).
+    def EVENT_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Optional human-readable subsystem label or instance index.
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsDMGSubsystemState(buf:string): return DMGSubsystemState { buf, flatbuffers.indirect(buf, 0) }
+
+struct DMGSubsystemStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_SUBSYSTEM(SUBSYSTEM:ModuleType):
+        b_.PrependInt8Slot(0, SUBSYSTEM, 0)
+        return this
+    def add_STATE(STATE:ModuleState):
+        b_.PrependInt8Slot(1, STATE, 0)
+        return this
+    def add_HEALTH_BPS(HEALTH_BPS:int):
+        b_.PrependUint16Slot(2, HEALTH_BPS, 10000)
+        return this
+    def add_CAUSE(CAUSE:DestructionCause):
+        b_.PrependInt8Slot(3, CAUSE, 0)
+        return this
+    def add_EVENT_CID(EVENT_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, EVENT_CID)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, LABEL)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Damage Models
 class DMG : flatbuffers.handle
@@ -108,13 +176,33 @@ class DMG : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 34) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 34)
+    /// Canonical damaged entity identifier.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 36)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+    /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 40)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 42)
+    /// Optional originating $ADJ adjudication CID that produced this state.
+    def ADJUDICATION_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 44)
+    /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+    def SUBSYSTEMS(i:int) -> DMGSubsystemState:
+        return DMGSubsystemState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 46) + i * 4) }
+    def SUBSYSTEMS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 46)
 
 def GetRootAsDMG(buf:string): return DMG { buf, flatbuffers.indirect(buf, 0) }
 
 struct DMGBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(22)
         return this
     def add_OVERALL_HEALTH(OVERALL_HEALTH:float):
         b_.PrependFloat32Slot(0, OVERALL_HEALTH, 0.0)
@@ -164,6 +252,24 @@ struct DMGBuilder:
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(15, RESERVED)
         return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, FACTION_ID)
+        return this
+    def add_ADJUDICATION_CID(ADJUDICATION_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, ADJUDICATION_CID)
+        return this
+    def add_SUBSYSTEMS(SUBSYSTEMS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, SUBSYSTEMS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -172,4 +278,11 @@ def DMGStartRESERVEDVector(b_:flatbuffers.builder, n_:int):
 def DMGCreateRESERVEDVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def DMGStartSUBSYSTEMSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def DMGCreateSUBSYSTEMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

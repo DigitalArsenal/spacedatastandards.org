@@ -60,11 +60,16 @@ export declare class WKS implements flatbuffers.IUnpackableObject<WKST> {
      */
     UPDATED_AT(): bigint;
     /**
-     * Ed25519 signature by the owner `$EPM`
+     * Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
      */
     SIGNATURE(index: number): number | null;
     signatureLength(): number;
     signatureArray(): Uint8Array | null;
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+     */
+    SIGNATURE_ALGORITHM(): string | null;
+    SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startWKS(builder: flatbuffers.Builder): void;
     static addWorkspaceId(builder: flatbuffers.Builder, WORKSPACE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -83,6 +88,7 @@ export declare class WKS implements flatbuffers.IUnpackableObject<WKST> {
     static addSignature(builder: flatbuffers.Builder, SIGNATUREOffset: flatbuffers.Offset): void;
     static createSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSignatureAlgorithm(builder: flatbuffers.Builder, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
     static endWKS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishWKSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedWKSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -101,7 +107,8 @@ export declare class WKST implements flatbuffers.IGeneratedObject {
     CREATED_AT: bigint;
     UPDATED_AT: bigint;
     SIGNATURE: (number)[];
-    constructor(WORKSPACE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, OWNER_EPM_CID?: string | Uint8Array | null, APP_ID?: string | Uint8Array | null, SCENE?: CZMT | null, QUERIES?: (WKSQueryT)[], SHARE_GRANTS?: (ACLT)[], CREATED_AT?: bigint, UPDATED_AT?: bigint, SIGNATURE?: (number)[]);
+    SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    constructor(WORKSPACE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, OWNER_EPM_CID?: string | Uint8Array | null, APP_ID?: string | Uint8Array | null, SCENE?: CZMT | null, QUERIES?: (WKSQueryT)[], SHARE_GRANTS?: (ACLT)[], CREATED_AT?: bigint, UPDATED_AT?: bigint, SIGNATURE?: (number)[], SIGNATURE_ALGORITHM?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=WKS.d.ts.map

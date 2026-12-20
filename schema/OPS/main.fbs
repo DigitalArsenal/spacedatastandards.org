@@ -1,0 +1,193 @@
+// Hash: 4bac01b007cab28e9fa61b3abaff459892c2dc2fbfd1d98c6d471c5613017db4
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Operational Session & Wargame Governance (OPS)
+// Canonical session manifest binding a shared 4D scenario ($SCN), one or more
+// compartmentalized social rooms ($SRM), simulation execution mode, clock
+// authority, faction rosters, entity control ownership, and rules of engagement
+// (ROE) for collaborative operations, instructor-led exercises, and PvP orbital
+// wargaming. Hash-chained per SESSION_ID via PREV_SESSION_CID.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Simulation and governance execution mode. Append new values only.
+enum opsMode : byte {
+  /// Execution mode not specified.
+  UNSPECIFIED = 0,
+  /// Open or private collaborative scenario editing with shared truth.
+  FREE_COLLAB = 1,
+  /// Instructor-led training or LVC exercise with dynamic injects and AAR scoring.
+  EXERCISE = 2,
+  /// Fog-of-war PvP wargame adjudicated by a White-Cell or federated SDN referee
+  /// with per-faction $GSD belief projection and post-match full-truth verification.
+  PVP_REFEREE = 3,
+  /// Serverless peer-to-peer PvP wargame using simultaneous commit-reveal lockstep.
+  PVP_COMMIT_REVEAL = 4,
+  /// Live operational common operating picture (COP) integrating real-world $COT/$TRK feeds.
+  LIVE_OPS = 5
+}
+
+/// Operational role inside an $OPS session. Append new values only.
+enum opsRole : byte {
+  /// Role not specified.
+  UNSPECIFIED = 0,
+  /// Read-only observer; cannot emit $ORD mutations or control entities.
+  OBSERVER = 1,
+  /// Operator permitted to issue $ORD commands for assigned entities within their faction.
+  OPERATOR = 2,
+  /// Faction commander with authority to assign operators and approve faction COA/orders.
+  COMMANDER = 3,
+  /// Exercise instructor permitted to inject events and control the session clock.
+  INSTRUCTOR = 4,
+  /// Adjudication referee (human White-Cell or attested SDN compute node) holding truth state.
+  REFEREE = 5,
+  /// Session owner with full governance, faction, and ROE authority.
+  OWNER = 6
+}
+
+/// Faction alignment inside an exercise or wargame. Append new values only.
+enum opsFactionSide : byte {
+  /// Side not specified.
+  UNSPECIFIED = 0,
+  /// Friendly / Blue force.
+  BLUE = 1,
+  /// Adversary / Red force.
+  RED = 2,
+  /// Neutral / third-party / commercial / Green force.
+  GREEN = 3,
+  /// White-Cell / Exercise Control / impartial referee.
+  WHITE_CELL = 4
+}
+
+/// Epistemic fog-of-war enforcement posture. Append new values only.
+enum opsFogMode : byte {
+  /// Fog mode not specified.
+  UNSPECIFIED = 0,
+  /// Full shared visibility across all participants.
+  FULL_VISIBILITY = 1,
+  /// Cryptographically compartmentalized per-faction $GSD belief state enforced by referee.
+  COMPARTMENTED_GSD = 2,
+  /// Serverless optimistic covert-track commitments verified at detection or match reveal.
+  OPTIMISTIC_COVERT_COMMIT = 3
+}
+
+/// Role assignment for one member within a faction.
+table OPSMemberRole {
+  /// Member signing public key hex (matches $SRM / $EPM).
+  MEMBER_PUBKEY: string (required);
+  /// Optional IPFS CID of the member's $EPM profile.
+  EPM_CID: string;
+  /// Assigned operational role.
+  ROLE: opsRole = OPERATOR;
+  /// Minimum $DVA hardware-attestation trust tier required (0 = any, 5 = hardware enclave).
+  MIN_TRUST_TIER: ubyte = 0;
+}
+
+/// Faction compartment definition linking an $OPS side to its private $SRM room.
+table OPSFaction {
+  /// Stable faction identifier (e.g. "blue", "red", "white").
+  FACTION_ID: string (required);
+  /// Human-readable faction label.
+  NAME: string;
+  /// Alignment side.
+  SIDE: opsFactionSide = UNSPECIFIED;
+  /// Dedicated private $SRM ROOM_ID holding this faction's chat, orders, and $GSD belief state.
+  COMPARTMENT_ROOM_ID: string;
+  /// Ephemeral pubsub topic carrying this faction's encrypted $GSD belief projections.
+  BELIEF_TOPIC: string;
+  /// Members and roles authorized in this faction.
+  MEMBERS: [OPSMemberRole];
+}
+
+/// Binding of a scenario entity or catalog object to a controlling faction and operator.
+table OPSEntityControl {
+  /// Canonical entity identifier (e.g. scenario reference ID, site ID, or "NORAD:<id>").
+  ENTITY_ID: string (required);
+  /// Optional NORAD catalog number (0 if non-catalog entity).
+  NORAD_CAT_ID: uint32 = 0;
+  /// Controlling faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID: string (required);
+  /// Optional specific operator public key hex (empty = any OPERATOR/COMMANDER in FACTION_ID).
+  CONTROLLER_PUBKEY: string;
+  /// Permitted command scopes (e.g. "MANEUVER", "SENSOR", "EW", "WEAPON", "SITE", "SCENARIO").
+  ALLOWED_SCOPES: [string];
+}
+
+/// Rules of engagement and physical adjudication bounds for the session.
+table OPSRoePolicy {
+  /// Whether kinetic breakup / debris generation ($SBM) is enabled.
+  ALLOW_KINETIC_DEBRIS: bool = true;
+  /// Whether directed-energy dazzling and thermal engagements are enabled.
+  ALLOW_DIRECTED_ENERGY: bool = true;
+  /// Whether RF jamming, GNSS denial, and EW engagements are enabled.
+  ALLOW_RF_EW: bool = true;
+  /// Whether cyber / TT&C ground-segment disruption injects are enabled.
+  ALLOW_CYBER_DISRUPTION: bool = true;
+  /// Whether collision probability and 99.7% regions require passing the covariance realism gate.
+  REQUIRE_COVARIANCE_GATE: bool = true;
+  /// Maximum per-turn single-burn delta-V cap in m/s (0 = spacecraft propellant budget only).
+  MAX_TURN_DELTA_V_MPS: double = 0;
+  /// Fixed-size traffic padding bucket in bytes for compartmented $GSD frames (0 = unpadded).
+  TRAFFIC_PADDING_BYTES: uint32 = 0;
+  /// True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
+  REQUIRE_EXECUTION_RECEIPT: bool = true;
+}
+
+/// Operational Session & Wargame Governance ($OPS)
+table OPS {
+  /// Globally unique session identifier (UUIDv4).
+  SESSION_ID: string (required);
+  /// CID of the preceding $OPS revision (empty for genesis).
+  PREV_SESSION_CID: string;
+  /// Root all-hands social room identifier ($SRM.ROOM_ID).
+  ROOT_ROOM_ID: string (required);
+  /// Base scenario $REC CID ($SCN) initializing this session.
+  SCENARIO_CID: string;
+  /// Execution and governance mode.
+  MODE: opsMode = FREE_COLLAB;
+  /// Epistemic fog-of-war posture.
+  FOG_MODE: opsFogMode = FULL_VISIBILITY;
+  /// Signing public key hex of the station currently owning the synchronized clock (#2800).
+  CLOCK_AUTHORITY_PUBKEY: string;
+  /// Nominal turn/planning pulse duration in simulation seconds (0 for free continuous clock).
+  TURN_DURATION_S: double = 0;
+  /// HLA-style lookahead window in simulation seconds for continuous lockstep pipelines.
+  LOOKAHEAD_S: double = 0;
+  /// Monotonic session governance revision counter (starts at 1).
+  REVISION_SEQ: uint64 = 1;
+  /// Unix timestamp in milliseconds when the session was created.
+  CREATED_AT: uint64;
+  /// Unix timestamp in milliseconds when this revision was signed.
+  UPDATED_AT: uint64;
+  /// True when signed session recording for AAR DVR replay (#2803) is enabled.
+  RECORDING_ENABLED: bool = true;
+  /// True when this session is closed / archived.
+  CLOSED: bool = false;
+  /// True when this session is a notional wargame or training exercise (false for live ops).
+  NOTIONAL: bool = true;
+  /// Signing public key hex of the session owner or referee signing this revision.
+  SIGNER_PUBKEY: string (required);
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Human-readable session title.
+  TITLE: string;
+  /// Human-readable mission or wargame brief.
+  DESCRIPTION: string;
+  /// Authorized referee public key hexes (Mode A White-Cell / federated compute nodes).
+  REFEREE_PUBKEYS: [string];
+  /// Authoritative adjudication WASM module identifier (e.g. "com.digitalarsenal.analysis.sdn-wargame-referee").
+  ADJUDICATION_MODULE_ID: string;
+  /// Expected SHA-256 hex digest of the deterministic adjudication WASM module binary.
+  ADJUDICATION_WASM_SHA256: string;
+  /// Faction definitions and compartment room bindings.
+  FACTIONS: [OPSFaction];
+  /// Entity ownership and operator control bindings.
+  ENTITY_CONTROLS: [OPSEntityControl];
+  /// Rules of engagement and adjudication constraints.
+  ROE_POLICY: OPSRoePolicy;
+  /// Signature over "$OPS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type OPS;
+file_identifier "$OPS";

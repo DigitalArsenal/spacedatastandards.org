@@ -84,10 +84,28 @@ class PRSPayload {
   ///  IPFS CID of the scenario revision currently loaded by the collaborator.
   String? get LOADED_SCENARIO_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   String? get loadedScenarioCid => LOADED_SCENARIO_CID;
+  ///  Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  int get CLOCK_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 22, 0);
+  int get clockSeq => CLOCK_SEQ;
+  ///  Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  int get WALL_ANCHOR_UTC_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get wallAnchorUtcMs => WALL_ANCHOR_UTC_MS;
+  ///  Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  int get SIM_EPOCH_TAI_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get simEpochTaiMs => SIM_EPOCH_TAI_MS;
+  ///  Target multi-station drift bound in milliseconds (default 150 ms).
+  int get DRIFT_BOUND_MS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 150);
+  int get driftBoundMs => DRIFT_BOUND_MS;
+  ///  True when the sender is broadcasting as the session's active clock authority.
+  bool get IS_CLOCK_AUTHORITY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 30, false);
+  bool get isClockAuthority => IS_CLOCK_AUTHORITY;
+  ///  Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  int get RTT_PROBE_NONCE => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 32, 0);
+  int get rttProbeNonce => RTT_PROBE_NONCE;
 
   @override
   String toString() {
-    return 'PRSPayload{ACTIVITY: ${ACTIVITY}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, hasSimSpeed: ${hasSimSpeed}, ANIMATING: ${ANIMATING}, centerBodyNaifId: ${centerBodyNaifId}, focusedReferenceId: ${focusedReferenceId}, viewState: ${viewState}, loadedScenarioCid: ${loadedScenarioCid}}';
+    return 'PRSPayload{ACTIVITY: ${ACTIVITY}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, hasSimSpeed: ${hasSimSpeed}, ANIMATING: ${ANIMATING}, centerBodyNaifId: ${centerBodyNaifId}, focusedReferenceId: ${focusedReferenceId}, viewState: ${viewState}, loadedScenarioCid: ${loadedScenarioCid}, clockSeq: ${clockSeq}, wallAnchorUtcMs: ${wallAnchorUtcMs}, simEpochTaiMs: ${simEpochTaiMs}, driftBoundMs: ${driftBoundMs}, isClockAuthority: ${isClockAuthority}, rttProbeNonce: ${rttProbeNonce}}';
   }
 }
 
@@ -105,7 +123,7 @@ class PRSPayloadBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(15);
   }
 
   int addActivity(prsActivity? ACTIVITY) {
@@ -144,6 +162,30 @@ class PRSPayloadBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addClockSeq(int? CLOCK_SEQ) {
+    fbBuilder.addUint64(9, CLOCK_SEQ);
+    return fbBuilder.offset;
+  }
+  int addWallAnchorUtcMs(int? WALL_ANCHOR_UTC_MS) {
+    fbBuilder.addInt64(10, WALL_ANCHOR_UTC_MS);
+    return fbBuilder.offset;
+  }
+  int addSimEpochTaiMs(int? SIM_EPOCH_TAI_MS) {
+    fbBuilder.addInt64(11, SIM_EPOCH_TAI_MS);
+    return fbBuilder.offset;
+  }
+  int addDriftBoundMs(int? DRIFT_BOUND_MS) {
+    fbBuilder.addUint32(12, DRIFT_BOUND_MS);
+    return fbBuilder.offset;
+  }
+  int addIsClockAuthority(bool? IS_CLOCK_AUTHORITY) {
+    fbBuilder.addBool(13, IS_CLOCK_AUTHORITY);
+    return fbBuilder.offset;
+  }
+  int addRttProbeNonce(int? RTT_PROBE_NONCE) {
+    fbBuilder.addUint64(14, RTT_PROBE_NONCE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -160,6 +202,12 @@ class PRSPayloadObjectBuilder extends fb.ObjectBuilder {
   final String? _FOCUSED_REFERENCE_ID;
   final VSTObjectBuilder? _VIEW_STATE;
   final String? _LOADED_SCENARIO_CID;
+  final int? _CLOCK_SEQ;
+  final int? _WALL_ANCHOR_UTC_MS;
+  final int? _SIM_EPOCH_TAI_MS;
+  final int? _DRIFT_BOUND_MS;
+  final bool? _IS_CLOCK_AUTHORITY;
+  final int? _RTT_PROBE_NONCE;
 
   PRSPayloadObjectBuilder({
     prsActivity? ACTIVITY,
@@ -177,6 +225,18 @@ class PRSPayloadObjectBuilder extends fb.ObjectBuilder {
     VSTObjectBuilder? viewState,
     String? LOADED_SCENARIO_CID,
     String? loadedScenarioCid,
+    int? CLOCK_SEQ,
+    int? clockSeq,
+    int? WALL_ANCHOR_UTC_MS,
+    int? wallAnchorUtcMs,
+    int? SIM_EPOCH_TAI_MS,
+    int? simEpochTaiMs,
+    int? DRIFT_BOUND_MS,
+    int? driftBoundMs,
+    bool? IS_CLOCK_AUTHORITY,
+    bool? isClockAuthority,
+    int? RTT_PROBE_NONCE,
+    int? rttProbeNonce,
   })
       : _ACTIVITY = ACTIVITY,
         _EPOCH = EPOCH,
@@ -186,7 +246,13 @@ class PRSPayloadObjectBuilder extends fb.ObjectBuilder {
         _CENTER_BODY_NAIF_ID = centerBodyNaifId ?? CENTER_BODY_NAIF_ID,
         _FOCUSED_REFERENCE_ID = focusedReferenceId ?? FOCUSED_REFERENCE_ID,
         _VIEW_STATE = viewState ?? VIEW_STATE,
-        _LOADED_SCENARIO_CID = loadedScenarioCid ?? LOADED_SCENARIO_CID;
+        _LOADED_SCENARIO_CID = loadedScenarioCid ?? LOADED_SCENARIO_CID,
+        _CLOCK_SEQ = clockSeq ?? CLOCK_SEQ,
+        _WALL_ANCHOR_UTC_MS = wallAnchorUtcMs ?? WALL_ANCHOR_UTC_MS,
+        _SIM_EPOCH_TAI_MS = simEpochTaiMs ?? SIM_EPOCH_TAI_MS,
+        _DRIFT_BOUND_MS = driftBoundMs ?? DRIFT_BOUND_MS,
+        _IS_CLOCK_AUTHORITY = isClockAuthority ?? IS_CLOCK_AUTHORITY,
+        _RTT_PROBE_NONCE = rttProbeNonce ?? RTT_PROBE_NONCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -198,7 +264,7 @@ class PRSPayloadObjectBuilder extends fb.ObjectBuilder {
     final int? VIEW_STATEOffset = _VIEW_STATE?.getOrCreateOffset(fbBuilder);
     final int? LOADED_SCENARIO_CIDOffset = _LOADED_SCENARIO_CID == null ? null
         : fbBuilder.writeString(_LOADED_SCENARIO_CID!);
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(15);
     fbBuilder.addInt8(0, _ACTIVITY?.value);
     fbBuilder.addOffset(1, EPOCHOffset);
     fbBuilder.addFloat64(2, _SIM_SPEED);
@@ -208,6 +274,12 @@ class PRSPayloadObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, FOCUSED_REFERENCE_IDOffset);
     fbBuilder.addOffset(7, VIEW_STATEOffset);
     fbBuilder.addOffset(8, LOADED_SCENARIO_CIDOffset);
+    fbBuilder.addUint64(9, _CLOCK_SEQ);
+    fbBuilder.addInt64(10, _WALL_ANCHOR_UTC_MS);
+    fbBuilder.addInt64(11, _SIM_EPOCH_TAI_MS);
+    fbBuilder.addUint32(12, _DRIFT_BOUND_MS);
+    fbBuilder.addBool(13, _IS_CLOCK_AUTHORITY);
+    fbBuilder.addUint64(14, _RTT_PROBE_NONCE);
     return fbBuilder.endTable();
   }
 

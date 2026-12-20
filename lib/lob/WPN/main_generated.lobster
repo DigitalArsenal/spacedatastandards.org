@@ -16,6 +16,15 @@ enum WeaponType:
     WeaponType_DEPTH_CHARGE = 11
     WeaponType_MINE = 12
     WeaponType_GRENADE = 13
+    WeaponType_KKV_INTERCEPTOR = 14
+    WeaponType_CO_ORBITAL_ASAT = 15
+    WeaponType_DIRECT_ASCENT_ASAT = 16
+    WeaponType_SPACE_LASER_DEW = 17
+    WeaponType_GROUND_LASER_DAZZLER = 18
+    WeaponType_HIGH_POWER_MICROWAVE = 19
+    WeaponType_RF_UPLINK_JAMMER = 20
+    WeaponType_GNSS_SPOOFER = 21
+    WeaponType_CYBER_TTC_EXPLOIT = 22
 
 enum FuzeType:
     FuzeType_CONTACT = 0
@@ -34,7 +43,64 @@ enum ProjectilePhase:
     ProjectilePhase_DUD = 3
     ProjectilePhase_IMPACT = 4
 
+class WPNEngagementEnvelope
+
 class WPN
+
+/// Orbital / directed-energy / EW engagement envelope parameters.
+class WPNEngagementEnvelope : flatbuffers.handle
+    /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
+    def MAX_DELTA_V_MPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Directed-energy optical or HPM beam power in watts.
+    def BEAM_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// Optical transmitter aperture diameter in meters.
+    def APERTURE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Laser wavelength in nanometers (or RF wavelength for HPM).
+    def WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Maximum effective slant range in meters.
+    def MAX_RANGE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Minimum engagement elevation angle in degrees (ground-based assets).
+    def MIN_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Remaining magazine, interceptors, or charge pulses.
+    def MAGAZINE_REMAINING() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+
+def GetRootAsWPNEngagementEnvelope(buf:string): return WPNEngagementEnvelope { buf, flatbuffers.indirect(buf, 0) }
+
+struct WPNEngagementEnvelopeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_MAX_DELTA_V_MPS(MAX_DELTA_V_MPS:float):
+        b_.PrependFloat64Slot(0, MAX_DELTA_V_MPS, 0.0)
+        return this
+    def add_BEAM_POWER_W(BEAM_POWER_W:float):
+        b_.PrependFloat64Slot(1, BEAM_POWER_W, 0.0)
+        return this
+    def add_APERTURE_M(APERTURE_M:float):
+        b_.PrependFloat64Slot(2, APERTURE_M, 0.0)
+        return this
+    def add_WAVELENGTH_NM(WAVELENGTH_NM:float):
+        b_.PrependFloat64Slot(3, WAVELENGTH_NM, 0.0)
+        return this
+    def add_MAX_RANGE_M(MAX_RANGE_M:float):
+        b_.PrependFloat64Slot(4, MAX_RANGE_M, 0.0)
+        return this
+    def add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(5, MIN_ELEVATION_DEG, 0.0)
+        return this
+    def add_MAGAZINE_REMAINING(MAGAZINE_REMAINING:int):
+        b_.PrependUint32Slot(6, MAGAZINE_REMAINING, 0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Weapons and Munitions
 class WPN : flatbuffers.handle
@@ -74,13 +140,32 @@ class WPN : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 36) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 36)
+    /// Canonical host entity identifier owning this weapon/capability.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 40)
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 42)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 44)
+    /// Human-readable weapon system name or designation.
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Orbital, directed-energy, and EW engagement envelope parameters.
+    def ENGAGEMENT_ENVELOPE() -> WPNEngagementEnvelope?:
+        let o = flatbuffers.field_table(buf_, pos_, 48)
+        return if o: WPNEngagementEnvelope { buf_, o } else: nil
 
 def GetRootAsWPN(buf:string): return WPN { buf, flatbuffers.indirect(buf, 0) }
 
 struct WPNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(23)
         return this
     def add_CALIBER(CALIBER:float):
         b_.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -132,6 +217,24 @@ struct WPNBuilder:
         return this
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(16, RESERVED)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, FACTION_ID)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, NAME)
+        return this
+    def add_ENGAGEMENT_ENVELOPE(ENGAGEMENT_ENVELOPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, ENGAGEMENT_ENVELOPE)
         return this
     def end():
         return b_.EndObject()

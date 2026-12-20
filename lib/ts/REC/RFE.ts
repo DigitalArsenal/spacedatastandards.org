@@ -269,7 +269,7 @@ signatureArray():Uint8Array|null {
 }
 
 /**
- * Ed25519 signature over canonical JSON with IDL field order and
+ * Signature over canonical JSON with IDL field order and
  * capitalization, no insignificant whitespace, and both signature fields
  * omitted.
  */
@@ -288,8 +288,18 @@ canonicalJsonSignatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startRFE(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(26);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -428,6 +438,10 @@ static startCanonicalJsonSignatureVector(builder:flatbuffers.Builder, numElems:n
   builder.startVector(1, numElems, 1);
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, SIGNATURE_ALGORITHMOffset, 0);
+}
+
 static endRFE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -468,7 +482,8 @@ unpack(): RFET {
     this.COMPUTED_AT(),
     this.PRODUCER_ID(),
     this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
-    this.bb!.createScalarList<number>(this.CANONICAL_JSON_SIGNATURE.bind(this), this.canonicalJsonSignatureLength())
+    this.bb!.createScalarList<number>(this.CANONICAL_JSON_SIGNATURE.bind(this), this.canonicalJsonSignatureLength()),
+    this.SIGNATURE_ALGORITHM()
   );
 }
 
@@ -499,6 +514,7 @@ unpackTo(_o: RFET): void {
   _o.PRODUCER_ID = this.PRODUCER_ID();
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
   _o.CANONICAL_JSON_SIGNATURE = this.bb!.createScalarList<number>(this.CANONICAL_JSON_SIGNATURE.bind(this), this.canonicalJsonSignatureLength());
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
 }
 }
 
@@ -528,7 +544,8 @@ constructor(
   public COMPUTED_AT: bigint = BigInt('0'),
   public PRODUCER_ID: string|Uint8Array|null = null,
   public SIGNATURE: (number)[] = [],
-  public CANONICAL_JSON_SIGNATURE: (number)[] = []
+  public CANONICAL_JSON_SIGNATURE: (number)[] = [],
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null
 ){}
 
 
@@ -550,6 +567,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PRODUCER_ID = (this.PRODUCER_ID !== null ? builder.createString(this.PRODUCER_ID!) : 0);
   const SIGNATURE = RFE.createSignatureVector(builder, this.SIGNATURE);
   const CANONICAL_JSON_SIGNATURE = RFE.createCanonicalJsonSignatureVector(builder, this.CANONICAL_JSON_SIGNATURE);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
 
   RFE.startRFE(builder);
   RFE.addId(builder, ID);
@@ -577,6 +595,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   RFE.addProducerId(builder, PRODUCER_ID);
   RFE.addSignature(builder, SIGNATURE);
   RFE.addCanonicalJsonSignature(builder, CANONICAL_JSON_SIGNATURE);
+  RFE.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
 
   return RFE.endRFE(builder);
 }

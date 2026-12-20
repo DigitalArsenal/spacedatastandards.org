@@ -49,6 +49,30 @@ export declare class PRSPayload implements flatbuffers.IUnpackableObject<PRSPayl
      */
     LOADED_SCENARIO_CID(): string | null;
     LOADED_SCENARIO_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+     */
+    CLOCK_SEQ(): bigint;
+    /**
+     * Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+     */
+    WALL_ANCHOR_UTC_MS(): bigint;
+    /**
+     * Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+     */
+    SIM_EPOCH_TAI_MS(): bigint;
+    /**
+     * Target multi-station drift bound in milliseconds (default 150 ms).
+     */
+    DRIFT_BOUND_MS(): number;
+    /**
+     * True when the sender is broadcasting as the session's active clock authority.
+     */
+    IS_CLOCK_AUTHORITY(): boolean;
+    /**
+     * Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+     */
+    RTT_PROBE_NONCE(): bigint;
     static startPRSPayload(builder: flatbuffers.Builder): void;
     static addActivity(builder: flatbuffers.Builder, ACTIVITY: prsActivity): void;
     static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
@@ -59,6 +83,12 @@ export declare class PRSPayload implements flatbuffers.IUnpackableObject<PRSPayl
     static addFocusedReferenceId(builder: flatbuffers.Builder, FOCUSED_REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addViewState(builder: flatbuffers.Builder, VIEW_STATEOffset: flatbuffers.Offset): void;
     static addLoadedScenarioCid(builder: flatbuffers.Builder, LOADED_SCENARIO_CIDOffset: flatbuffers.Offset): void;
+    static addClockSeq(builder: flatbuffers.Builder, CLOCK_SEQ: bigint): void;
+    static addWallAnchorUtcMs(builder: flatbuffers.Builder, WALL_ANCHOR_UTC_MS: bigint): void;
+    static addSimEpochTaiMs(builder: flatbuffers.Builder, SIM_EPOCH_TAI_MS: bigint): void;
+    static addDriftBoundMs(builder: flatbuffers.Builder, DRIFT_BOUND_MS: number): void;
+    static addIsClockAuthority(builder: flatbuffers.Builder, IS_CLOCK_AUTHORITY: boolean): void;
+    static addRttProbeNonce(builder: flatbuffers.Builder, RTT_PROBE_NONCE: bigint): void;
     static endPRSPayload(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PRSPayloadT;
     unpackTo(_o: PRSPayloadT): void;
@@ -73,7 +103,13 @@ export declare class PRSPayloadT implements flatbuffers.IGeneratedObject {
     FOCUSED_REFERENCE_ID: string | Uint8Array | null;
     VIEW_STATE: VSTT | null;
     LOADED_SCENARIO_CID: string | Uint8Array | null;
-    constructor(ACTIVITY?: prsActivity, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, HAS_SIM_SPEED?: boolean, ANIMATING?: boolean, CENTER_BODY_NAIF_ID?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, VIEW_STATE?: VSTT | null, LOADED_SCENARIO_CID?: string | Uint8Array | null);
+    CLOCK_SEQ: bigint;
+    WALL_ANCHOR_UTC_MS: bigint;
+    SIM_EPOCH_TAI_MS: bigint;
+    DRIFT_BOUND_MS: number;
+    IS_CLOCK_AUTHORITY: boolean;
+    RTT_PROBE_NONCE: bigint;
+    constructor(ACTIVITY?: prsActivity, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, HAS_SIM_SPEED?: boolean, ANIMATING?: boolean, CENTER_BODY_NAIF_ID?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, VIEW_STATE?: VSTT | null, LOADED_SCENARIO_CID?: string | Uint8Array | null, CLOCK_SEQ?: bigint, WALL_ANCHOR_UTC_MS?: bigint, SIM_EPOCH_TAI_MS?: bigint, DRIFT_BOUND_MS?: number, IS_CLOCK_AUTHORITY?: boolean, RTT_PROBE_NONCE?: bigint);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PRSPayload.d.ts.map

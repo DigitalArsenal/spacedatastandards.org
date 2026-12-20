@@ -126,13 +126,18 @@ export declare class RFE implements flatbuffers.IUnpackableObject<RFET> {
     signatureLength(): number;
     signatureArray(): Uint8Array | null;
     /**
-     * Ed25519 signature over canonical JSON with IDL field order and
+     * Signature over canonical JSON with IDL field order and
      * capitalization, no insignificant whitespace, and both signature fields
      * omitted.
      */
     CANONICAL_JSON_SIGNATURE(index: number): number | null;
     canonicalJsonSignatureLength(): number;
     canonicalJsonSignatureArray(): Uint8Array | null;
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+     */
+    SIGNATURE_ALGORITHM(): string | null;
+    SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startRFE(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdEntity(builder: flatbuffers.Builder, ID_ENTITYOffset: flatbuffers.Offset): void;
@@ -165,6 +170,7 @@ export declare class RFE implements flatbuffers.IUnpackableObject<RFET> {
     static addCanonicalJsonSignature(builder: flatbuffers.Builder, CANONICAL_JSON_SIGNATUREOffset: flatbuffers.Offset): void;
     static createCanonicalJsonSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCanonicalJsonSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSignatureAlgorithm(builder: flatbuffers.Builder, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
     static endRFE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishRFEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedRFEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -197,7 +203,8 @@ export declare class RFET implements flatbuffers.IGeneratedObject {
     PRODUCER_ID: string | Uint8Array | null;
     SIGNATURE: (number)[];
     CANONICAL_JSON_SIGNATURE: (number)[];
-    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: emitterType, ENTITY?: string | Uint8Array | null, ELNOT?: string | Uint8Array | null, NATO_NAME?: string | Uint8Array | null, PLATFORM_TYPE?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, FUNCTION?: string | Uint8Array | null, BAND?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, PEAK_POWER?: number, AVG_POWER?: number, ANTENNA_GAIN?: number, NUM_MODES?: number, RF_EMITTER_DETAILS?: (rfEmitterDetailT)[], THREAT_LEVEL?: string | Uint8Array | null, NOTES?: string | Uint8Array | null, PROVENANCE?: RFEProvenanceT | null, COMPUTED_AT?: bigint, PRODUCER_ID?: string | Uint8Array | null, SIGNATURE?: (number)[], CANONICAL_JSON_SIGNATURE?: (number)[]);
+    SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: emitterType, ENTITY?: string | Uint8Array | null, ELNOT?: string | Uint8Array | null, NATO_NAME?: string | Uint8Array | null, PLATFORM_TYPE?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, FUNCTION?: string | Uint8Array | null, BAND?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, PEAK_POWER?: number, AVG_POWER?: number, ANTENNA_GAIN?: number, NUM_MODES?: number, RF_EMITTER_DETAILS?: (rfEmitterDetailT)[], THREAT_LEVEL?: string | Uint8Array | null, NOTES?: string | Uint8Array | null, PROVENANCE?: RFEProvenanceT | null, COMPUTED_AT?: bigint, PRODUCER_ID?: string | Uint8Array | null, SIGNATURE?: (number)[], CANONICAL_JSON_SIGNATURE?: (number)[], SIGNATURE_ALGORITHM?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=RFE.d.ts.map

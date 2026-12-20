@@ -88,15 +88,88 @@ public final class COT extends com.google.flatbuffers.Table {
   public ByteBuffer OPEXAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
   public ByteBuffer OPEXInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
   /**
-   * Point location
+   * Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
    */
   public COTPoint POINT() { return POINT(new COTPoint()); }
   public COTPoint POINT(COTPoint obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   /**
-   * Detailed event information
+   * Detailed event information (empty in E2EE rooms)
    */
   public COTDetail DETAIL() { return DETAIL(new COTDetail()); }
   public COTDetail DETAIL(COTDetail obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Optional room or operational net identifier ($SRM.ROOM_ID).
+   */
+  public String ROOM_ID() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROOM_IDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer ROOM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Author signing public key hex (matches $EPM / $DVA).
+   */
+  public String AUTHOR_PUBKEY() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer AUTHOR_PUBKEYAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer AUTHOR_PUBKEYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Optional CID of the author's $EPM profile snapshot.
+   */
+  public String AUTHOR_EPM_CID() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer AUTHOR_EPM_CIDAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer AUTHOR_EPM_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+   */
+  public String DEVICE_ATTESTATION_CID() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DEVICE_ATTESTATION_CIDAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer DEVICE_ATTESTATION_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * Room content-key epoch used for encryption (0 for plaintext).
+   */
+  public long KEY_EPOCH() { int o = __offset(36); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * OPSEC location disclosure posture enforced by the emitting client.
+   */
+  public byte DISCLOSURE_MODE() { int o = __offset(38); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+   */
+  public int H3_RESOLUTION() { int o = __offset(40); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+   */
+  public boolean LOCATION_IS_SIMULATED() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+   */
+  public long EPHEMERAL_TTL_MS() { int o = __offset(44); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 30000L; }
+  /**
+   * Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+   */
+  public ENC ENCRYPTION_HEADER() { return ENCRYPTION_HEADER(new ENC()); }
+  public ENC ENCRYPTION_HEADER(ENC obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+   */
+  public int CIPHERTEXT(int j) { int o = __offset(48); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int CIPHERTEXTLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector ciphertextVector() { return ciphertextVector(new ByteVector()); }
+  public ByteVector ciphertextVector(ByteVector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CIPHERTEXTAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer CIPHERTEXTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+   */
+  public int SIGNATURE(int j) { int o = __offset(52); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int SIGNATURELength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector signatureVector() { return signatureVector(new ByteVector()); }
+  public ByteVector signatureVector(ByteVector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
 
   public static int createCOT(FlatBufferBuilder builder,
       int VERSIONOffset,
@@ -110,8 +183,31 @@ public final class COT extends com.google.flatbuffers.Table {
       int QOSOffset,
       int OPEXOffset,
       int POINTOffset,
-      int DETAILOffset) {
-    builder.startTable(12);
+      int DETAILOffset,
+      int ROOM_IDOffset,
+      int AUTHOR_PUBKEYOffset,
+      int AUTHOR_EPM_CIDOffset,
+      int DEVICE_ATTESTATION_CIDOffset,
+      long KEY_EPOCH,
+      byte DISCLOSURE_MODE,
+      int H3_RESOLUTION,
+      boolean LOCATION_IS_SIMULATED,
+      long EPHEMERAL_TTL_MS,
+      int ENCRYPTION_HEADEROffset,
+      int CIPHERTEXTOffset,
+      int SIGNATURE_ALGORITHMOffset,
+      int SIGNATUREOffset) {
+    builder.startTable(25);
+    COT.addKeyEpoch(builder, KEY_EPOCH);
+    COT.addSignature(builder, SIGNATUREOffset);
+    COT.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+    COT.addCiphertext(builder, CIPHERTEXTOffset);
+    COT.addEncryptionHeader(builder, ENCRYPTION_HEADEROffset);
+    COT.addEphemeralTtlMs(builder, EPHEMERAL_TTL_MS);
+    COT.addDeviceAttestationCid(builder, DEVICE_ATTESTATION_CIDOffset);
+    COT.addAuthorEpmCid(builder, AUTHOR_EPM_CIDOffset);
+    COT.addAuthorPubkey(builder, AUTHOR_PUBKEYOffset);
+    COT.addRoomId(builder, ROOM_IDOffset);
     COT.addDetail(builder, DETAILOffset);
     COT.addPoint(builder, POINTOffset);
     COT.addOpex(builder, OPEXOffset);
@@ -123,11 +219,14 @@ public final class COT extends com.google.flatbuffers.Table {
     COT.addType(builder, TYPEOffset);
     COT.addUid(builder, UIDOffset);
     COT.addVersion(builder, VERSIONOffset);
+    COT.addLocationIsSimulated(builder, LOCATION_IS_SIMULATED);
+    COT.addH3Resolution(builder, H3_RESOLUTION);
+    COT.addDisclosureMode(builder, DISCLOSURE_MODE);
     COT.addHow(builder, HOW);
     return COT.endCOT(builder);
   }
 
-  public static void startCOT(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startCOT(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(0, VERSIONOffset, 0); }
   public static void addUid(FlatBufferBuilder builder, int UIDOffset) { builder.addOffset(1, UIDOffset, 0); }
   public static void addType(FlatBufferBuilder builder, int TYPEOffset) { builder.addOffset(2, TYPEOffset, 0); }
@@ -140,6 +239,25 @@ public final class COT extends com.google.flatbuffers.Table {
   public static void addOpex(FlatBufferBuilder builder, int OPEXOffset) { builder.addOffset(9, OPEXOffset, 0); }
   public static void addPoint(FlatBufferBuilder builder, int POINTOffset) { builder.addOffset(10, POINTOffset, 0); }
   public static void addDetail(FlatBufferBuilder builder, int DETAILOffset) { builder.addOffset(11, DETAILOffset, 0); }
+  public static void addRoomId(FlatBufferBuilder builder, int ROOM_IDOffset) { builder.addOffset(12, ROOM_IDOffset, 0); }
+  public static void addAuthorPubkey(FlatBufferBuilder builder, int AUTHOR_PUBKEYOffset) { builder.addOffset(13, AUTHOR_PUBKEYOffset, 0); }
+  public static void addAuthorEpmCid(FlatBufferBuilder builder, int AUTHOR_EPM_CIDOffset) { builder.addOffset(14, AUTHOR_EPM_CIDOffset, 0); }
+  public static void addDeviceAttestationCid(FlatBufferBuilder builder, int DEVICE_ATTESTATION_CIDOffset) { builder.addOffset(15, DEVICE_ATTESTATION_CIDOffset, 0); }
+  public static void addKeyEpoch(FlatBufferBuilder builder, long KEY_EPOCH) { builder.addLong(16, KEY_EPOCH, 0L); }
+  public static void addDisclosureMode(FlatBufferBuilder builder, byte DISCLOSURE_MODE) { builder.addByte(17, DISCLOSURE_MODE, 0); }
+  public static void addH3Resolution(FlatBufferBuilder builder, int H3_RESOLUTION) { builder.addByte(18, (byte) H3_RESOLUTION, (byte) 0); }
+  public static void addLocationIsSimulated(FlatBufferBuilder builder, boolean LOCATION_IS_SIMULATED) { builder.addBoolean(19, LOCATION_IS_SIMULATED, false); }
+  public static void addEphemeralTtlMs(FlatBufferBuilder builder, long EPHEMERAL_TTL_MS) { builder.addInt(20, (int) EPHEMERAL_TTL_MS, (int) 30000L); }
+  public static void addEncryptionHeader(FlatBufferBuilder builder, int ENCRYPTION_HEADEROffset) { builder.addOffset(21, ENCRYPTION_HEADEROffset, 0); }
+  public static void addCiphertext(FlatBufferBuilder builder, int CIPHERTEXTOffset) { builder.addOffset(22, CIPHERTEXTOffset, 0); }
+  public static int createCiphertextVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createCiphertextVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startCiphertextVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(23, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addSignature(FlatBufferBuilder builder, int SIGNATUREOffset) { builder.addOffset(24, SIGNATUREOffset, 0); }
+  public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endCOT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

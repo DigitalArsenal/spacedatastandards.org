@@ -7,54 +7,69 @@ import "strconv"
 type JammingType int8
 
 const (
-	JammingTypeNOISE_BARRAGE           JammingType = 0
-	JammingTypeNOISE_SPOT              JammingType = 1
-	JammingTypeNOISE_SWEPT             JammingType = 2
-	JammingTypeDECEPTION_RANGE_GATE    JammingType = 3
-	JammingTypeDECEPTION_VELOCITY_GATE JammingType = 4
-	JammingTypeDECEPTION_ANGLE         JammingType = 5
-	JammingTypeDECEPTION_FALSE_TARGET  JammingType = 6
-	JammingTypeDRFM                    JammingType = 7
-	JammingTypeREPEATER                JammingType = 8
-	JammingTypeCROSS_EYE               JammingType = 9
-	JammingTypeCROSS_POLARIZATION      JammingType = 10
-	JammingTypeCHAFF                   JammingType = 11
-	JammingTypeFLARE                   JammingType = 12
-	JammingTypeTOWED_DECOY             JammingType = 13
+	JammingTypeNOISE_BARRAGE              JammingType = 0
+	JammingTypeNOISE_SPOT                 JammingType = 1
+	JammingTypeNOISE_SWEPT                JammingType = 2
+	JammingTypeDECEPTION_RANGE_GATE       JammingType = 3
+	JammingTypeDECEPTION_VELOCITY_GATE    JammingType = 4
+	JammingTypeDECEPTION_ANGLE            JammingType = 5
+	JammingTypeDECEPTION_FALSE_TARGET     JammingType = 6
+	JammingTypeDRFM                       JammingType = 7
+	JammingTypeREPEATER                   JammingType = 8
+	JammingTypeCROSS_EYE                  JammingType = 9
+	JammingTypeCROSS_POLARIZATION         JammingType = 10
+	JammingTypeCHAFF                      JammingType = 11
+	JammingTypeFLARE                      JammingType = 12
+	JammingTypeTOWED_DECOY                JammingType = 13
+	JammingTypeUPLINK_DENIAL              JammingType = 14
+	JammingTypeDOWNLINK_DENIAL            JammingType = 15
+	JammingTypeGNSS_SPOOFING              JammingType = 16
+	JammingTypeSATCOM_TRANSPONDER_CAPTURE JammingType = 17
+	JammingTypeLASER_DAZZLE               JammingType = 18
 )
 
 var EnumNamesJammingType = map[JammingType]string{
-	JammingTypeNOISE_BARRAGE:           "NOISE_BARRAGE",
-	JammingTypeNOISE_SPOT:              "NOISE_SPOT",
-	JammingTypeNOISE_SWEPT:             "NOISE_SWEPT",
-	JammingTypeDECEPTION_RANGE_GATE:    "DECEPTION_RANGE_GATE",
-	JammingTypeDECEPTION_VELOCITY_GATE: "DECEPTION_VELOCITY_GATE",
-	JammingTypeDECEPTION_ANGLE:         "DECEPTION_ANGLE",
-	JammingTypeDECEPTION_FALSE_TARGET:  "DECEPTION_FALSE_TARGET",
-	JammingTypeDRFM:                    "DRFM",
-	JammingTypeREPEATER:                "REPEATER",
-	JammingTypeCROSS_EYE:               "CROSS_EYE",
-	JammingTypeCROSS_POLARIZATION:      "CROSS_POLARIZATION",
-	JammingTypeCHAFF:                   "CHAFF",
-	JammingTypeFLARE:                   "FLARE",
-	JammingTypeTOWED_DECOY:             "TOWED_DECOY",
+	JammingTypeNOISE_BARRAGE:              "NOISE_BARRAGE",
+	JammingTypeNOISE_SPOT:                 "NOISE_SPOT",
+	JammingTypeNOISE_SWEPT:                "NOISE_SWEPT",
+	JammingTypeDECEPTION_RANGE_GATE:       "DECEPTION_RANGE_GATE",
+	JammingTypeDECEPTION_VELOCITY_GATE:    "DECEPTION_VELOCITY_GATE",
+	JammingTypeDECEPTION_ANGLE:            "DECEPTION_ANGLE",
+	JammingTypeDECEPTION_FALSE_TARGET:     "DECEPTION_FALSE_TARGET",
+	JammingTypeDRFM:                       "DRFM",
+	JammingTypeREPEATER:                   "REPEATER",
+	JammingTypeCROSS_EYE:                  "CROSS_EYE",
+	JammingTypeCROSS_POLARIZATION:         "CROSS_POLARIZATION",
+	JammingTypeCHAFF:                      "CHAFF",
+	JammingTypeFLARE:                      "FLARE",
+	JammingTypeTOWED_DECOY:                "TOWED_DECOY",
+	JammingTypeUPLINK_DENIAL:              "UPLINK_DENIAL",
+	JammingTypeDOWNLINK_DENIAL:            "DOWNLINK_DENIAL",
+	JammingTypeGNSS_SPOOFING:              "GNSS_SPOOFING",
+	JammingTypeSATCOM_TRANSPONDER_CAPTURE: "SATCOM_TRANSPONDER_CAPTURE",
+	JammingTypeLASER_DAZZLE:               "LASER_DAZZLE",
 }
 
 var EnumValuesJammingType = map[string]JammingType{
-	"NOISE_BARRAGE":           JammingTypeNOISE_BARRAGE,
-	"NOISE_SPOT":              JammingTypeNOISE_SPOT,
-	"NOISE_SWEPT":             JammingTypeNOISE_SWEPT,
-	"DECEPTION_RANGE_GATE":    JammingTypeDECEPTION_RANGE_GATE,
-	"DECEPTION_VELOCITY_GATE": JammingTypeDECEPTION_VELOCITY_GATE,
-	"DECEPTION_ANGLE":         JammingTypeDECEPTION_ANGLE,
-	"DECEPTION_FALSE_TARGET":  JammingTypeDECEPTION_FALSE_TARGET,
-	"DRFM":                    JammingTypeDRFM,
-	"REPEATER":                JammingTypeREPEATER,
-	"CROSS_EYE":               JammingTypeCROSS_EYE,
-	"CROSS_POLARIZATION":      JammingTypeCROSS_POLARIZATION,
-	"CHAFF":                   JammingTypeCHAFF,
-	"FLARE":                   JammingTypeFLARE,
-	"TOWED_DECOY":             JammingTypeTOWED_DECOY,
+	"NOISE_BARRAGE":              JammingTypeNOISE_BARRAGE,
+	"NOISE_SPOT":                 JammingTypeNOISE_SPOT,
+	"NOISE_SWEPT":                JammingTypeNOISE_SWEPT,
+	"DECEPTION_RANGE_GATE":       JammingTypeDECEPTION_RANGE_GATE,
+	"DECEPTION_VELOCITY_GATE":    JammingTypeDECEPTION_VELOCITY_GATE,
+	"DECEPTION_ANGLE":            JammingTypeDECEPTION_ANGLE,
+	"DECEPTION_FALSE_TARGET":     JammingTypeDECEPTION_FALSE_TARGET,
+	"DRFM":                       JammingTypeDRFM,
+	"REPEATER":                   JammingTypeREPEATER,
+	"CROSS_EYE":                  JammingTypeCROSS_EYE,
+	"CROSS_POLARIZATION":         JammingTypeCROSS_POLARIZATION,
+	"CHAFF":                      JammingTypeCHAFF,
+	"FLARE":                      JammingTypeFLARE,
+	"TOWED_DECOY":                JammingTypeTOWED_DECOY,
+	"UPLINK_DENIAL":              JammingTypeUPLINK_DENIAL,
+	"DOWNLINK_DENIAL":            JammingTypeDOWNLINK_DENIAL,
+	"GNSS_SPOOFING":              JammingTypeGNSS_SPOOFING,
+	"SATCOM_TRANSPONDER_CAPTURE": JammingTypeSATCOM_TRANSPONDER_CAPTURE,
+	"LASER_DAZZLE":               JammingTypeLASER_DAZZLE,
 }
 
 func (v JammingType) String() string {

@@ -101,3 +101,8 @@ class RecordTypeExtended(object):
     SSR = 343
     TLN = 344
     CSA = 345
+    ADJ = 346
+    DVA = 347
+    OPS = 348
+    ORD = 349
+    WRS = 350

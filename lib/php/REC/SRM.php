@@ -371,22 +371,66 @@ class SRM extends Table
         return $this->__vector_as_bytes(54);
     }
 
+    /// Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+    /**
+     * @return sbyte
+     */
+    public function getOPERATION_KIND()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \srmOperationKind::UNSPECIFIED;
+    }
+
+    /// Optional parent room identifier grouping faction/team compartments under one operation.
+    public function getPARENT_ROOM_ID()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CID of the governing $OPS session manifest.
+    public function getSESSION_CID()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+    /**
+     * @return bool
+     */
+    public function getEPHEMERAL_TRACKS_PERSIST()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+    /**
+     * @return uint
+     */
+    public function getMAX_KEY_EPOCH_MEMBERS()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 64;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSRM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SRM
      */
-    public static function createSRM(FlatBufferBuilder $builder, $ROOM_ID, $PREV_MANIFEST_CID, $TITLE, $VISIBILITY, $SCENARIO_ID, $HEAD_SCENARIO_CID, $CREATOR_PUBKEY, $ISSUER_PEER_ID, $KEY_EPOCH, $CREATED_AT, $UPDATED_AT, $DELETED, $SHARE_HISTORY_ON_JOIN, $SIGNATURE_ALGORITHM, $DESCRIPTION, $TAGS, $AVATAR_CID, $RECOMMENDED_SOURCES, $KEY_COMMITMENT, $ENCRYPTED_METADATA_ENC, $ENCRYPTED_METADATA, $PREV_KEY_ENC, $PREV_KEY_CIPHERTEXT, $MEMBERS, $SIGNER_PUBKEY, $SIGNATURE)
+    public static function createSRM(FlatBufferBuilder $builder, $ROOM_ID, $PREV_MANIFEST_CID, $TITLE, $VISIBILITY, $SCENARIO_ID, $HEAD_SCENARIO_CID, $CREATOR_PUBKEY, $ISSUER_PEER_ID, $KEY_EPOCH, $CREATED_AT, $UPDATED_AT, $DELETED, $SHARE_HISTORY_ON_JOIN, $SIGNATURE_ALGORITHM, $DESCRIPTION, $TAGS, $AVATAR_CID, $RECOMMENDED_SOURCES, $KEY_COMMITMENT, $ENCRYPTED_METADATA_ENC, $ENCRYPTED_METADATA, $PREV_KEY_ENC, $PREV_KEY_CIPHERTEXT, $MEMBERS, $SIGNER_PUBKEY, $SIGNATURE, $OPERATION_KIND, $PARENT_ROOM_ID, $SESSION_CID, $EPHEMERAL_TRACKS_PERSIST, $MAX_KEY_EPOCH_MEMBERS)
     {
-        $builder->startObject(26);
+        $builder->startObject(31);
         self::addROOM_ID($builder, $ROOM_ID);
         self::addPREV_MANIFEST_CID($builder, $PREV_MANIFEST_CID);
         self::addTITLE($builder, $TITLE);
@@ -413,6 +457,11 @@ class SRM extends Table
         self::addMEMBERS($builder, $MEMBERS);
         self::addSIGNER_PUBKEY($builder, $SIGNER_PUBKEY);
         self::addSIGNATURE($builder, $SIGNATURE);
+        self::addOPERATION_KIND($builder, $OPERATION_KIND);
+        self::addPARENT_ROOM_ID($builder, $PARENT_ROOM_ID);
+        self::addSESSION_CID($builder, $SESSION_CID);
+        self::addEPHEMERAL_TRACKS_PERSIST($builder, $EPHEMERAL_TRACKS_PERSIST);
+        self::addMAX_KEY_EPOCH_MEMBERS($builder, $MAX_KEY_EPOCH_MEMBERS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ROOM_ID
         $builder->required($o, 16);  // CREATOR_PUBKEY
@@ -846,6 +895,56 @@ class SRM extends Table
     public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addOPERATION_KIND(FlatBufferBuilder $builder, $OPERATION_KIND)
+    {
+        $builder->addSbyteX(26, $OPERATION_KIND, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_ROOM_ID(FlatBufferBuilder $builder, $PARENT_ROOM_ID)
+    {
+        $builder->addOffsetX(27, $PARENT_ROOM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSESSION_CID(FlatBufferBuilder $builder, $SESSION_CID)
+    {
+        $builder->addOffsetX(28, $SESSION_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addEPHEMERAL_TRACKS_PERSIST(FlatBufferBuilder $builder, $EPHEMERAL_TRACKS_PERSIST)
+    {
+        $builder->addBoolX(29, $EPHEMERAL_TRACKS_PERSIST, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addMAX_KEY_EPOCH_MEMBERS(FlatBufferBuilder $builder, $MAX_KEY_EPOCH_MEMBERS)
+    {
+        $builder->addUintX(30, $MAX_KEY_EPOCH_MEMBERS, 64);
     }
 
     /**

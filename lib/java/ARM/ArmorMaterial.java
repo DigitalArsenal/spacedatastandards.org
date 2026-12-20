@@ -18,8 +18,12 @@ public final class ArmorMaterial {
   public static final byte TITANIUM = 12;
   public static final byte KEVLAR = 13;
   public static final byte GLASS = 14;
+  public static final byte WHIPPLE_SHIELD = 15;
+  public static final byte MLI_THERMAL_BLANKET = 16;
+  public static final byte CFRP_SPACECRAFT = 17;
+  public static final byte RADIATION_SHIELDING = 18;
 
-  public static final String[] names = { "RHA", "CHA", "FHA", "HHA", "ALUMINUM", "COMPOSITE", "CERAMIC", "ERA", "NERA", "SPACED", "RUBBER", "STRUCTURAL", "TITANIUM", "KEVLAR", "GLASS", };
+  public static final String[] names = { "RHA", "CHA", "FHA", "HHA", "ALUMINUM", "COMPOSITE", "CERAMIC", "ERA", "NERA", "SPACED", "RUBBER", "STRUCTURAL", "TITANIUM", "KEVLAR", "GLASS", "WHIPPLE_SHIELD", "MLI_THERMAL_BLANKET", "CFRP_SPACECRAFT", "RADIATION_SHIELDING", };
 
   public static String name(int e) { return names[e]; }
 }

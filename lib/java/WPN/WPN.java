@@ -50,6 +50,41 @@ public final class WPN extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  /**
+   * Canonical host entity identifier owning this weapon/capability.
+   */
+  public String ENTITY_ID() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  /**
+   * Epoch as an ISO-8601 UTC timestamp.
+   */
+  public String EPOCH() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  /**
+   * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+   */
+  public String REFERENCE_FRAME() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+   */
+  public String FACTION_ID() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * Human-readable weapon system name or designation.
+   */
+  public String NAME() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer NAMEAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Orbital, directed-energy, and EW engagement envelope parameters.
+   */
+  public WPNEngagementEnvelope ENGAGEMENT_ENVELOPE() { return ENGAGEMENT_ENVELOPE(new WPNEngagementEnvelope()); }
+  public WPNEngagementEnvelope ENGAGEMENT_ENVELOPE(WPNEngagementEnvelope obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createWPN(FlatBufferBuilder builder,
       float CALIBER,
@@ -68,8 +103,20 @@ public final class WPN extends com.google.flatbuffers.Table {
       float SLEW_RATE,
       int WEAPON_TYPE,
       int FUZE_TYPE,
-      int RESERVEDOffset) {
-    builder.startTable(17);
+      int RESERVEDOffset,
+      int ENTITY_IDOffset,
+      int EPOCHOffset,
+      int REFERENCE_FRAMEOffset,
+      int FACTION_IDOffset,
+      int NAMEOffset,
+      int ENGAGEMENT_ENVELOPEOffset) {
+    builder.startTable(23);
+    WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPEOffset);
+    WPN.addName(builder, NAMEOffset);
+    WPN.addFactionId(builder, FACTION_IDOffset);
+    WPN.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    WPN.addEpoch(builder, EPOCHOffset);
+    WPN.addEntityId(builder, ENTITY_IDOffset);
     WPN.addReserved(builder, RESERVEDOffset);
     WPN.addSlewRate(builder, SLEW_RATE);
     WPN.addTraverseMax(builder, TRAVERSE_MAX);
@@ -90,7 +137,7 @@ public final class WPN extends com.google.flatbuffers.Table {
     return WPN.endWPN(builder);
   }
 
-  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addCaliber(FlatBufferBuilder builder, float CALIBER) { builder.addFloat(0, CALIBER, 0.0f); }
   public static void addMuzzleVelocity(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.addFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void addRateOfFire(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.addFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -111,6 +158,12 @@ public final class WPN extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(17, ENTITY_IDOffset, 0); }
+  public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(18, EPOCHOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(19, REFERENCE_FRAMEOffset, 0); }
+  public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(20, FACTION_IDOffset, 0); }
+  public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(21, NAMEOffset, 0); }
+  public static void addEngagementEnvelope(FlatBufferBuilder builder, int ENGAGEMENT_ENVELOPEOffset) { builder.addOffset(22, ENGAGEMENT_ENVELOPEOffset, 0); }
   public static int endWPN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

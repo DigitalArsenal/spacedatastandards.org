@@ -152,22 +152,67 @@ class FCS extends Table
         return $this->__vector_as_bytes(24);
     }
 
+    /// Canonical entity identifier hosting this fire-control system.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    public function getEPOCH()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    public function getFACTION_ID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Target entity identifier for the active fire-control solution.
+    public function getTARGET_ENTITY_ID()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Computed time to intercept or closest approach in seconds (-1 if unset).
+    /**
+     * @return double
+     */
+    public function getTIME_TO_INTERCEPT_S()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : -1.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startFCS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return FCS
      */
-    public static function createFCS(FlatBufferBuilder $builder, $MODE, $LEAD_METHOD, $RANGEFINDER_TYPE, $AMMO_SELECTED, $TARGET, $SOLUTION, $LAST_RANGE, $RANGE_RATE, $ROUNDS_REMAINING, $TEMPERATURE, $RESERVED)
+    public static function createFCS(FlatBufferBuilder $builder, $MODE, $LEAD_METHOD, $RANGEFINDER_TYPE, $AMMO_SELECTED, $TARGET, $SOLUTION, $LAST_RANGE, $RANGE_RATE, $ROUNDS_REMAINING, $TEMPERATURE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $TIME_TO_INTERCEPT_S)
     {
-        $builder->startObject(11);
+        $builder->startObject(17);
         self::addMODE($builder, $MODE);
         self::addLEAD_METHOD($builder, $LEAD_METHOD);
         self::addRANGEFINDER_TYPE($builder, $RANGEFINDER_TYPE);
@@ -179,6 +224,12 @@ class FCS extends Table
         self::addROUNDS_REMAINING($builder, $ROUNDS_REMAINING);
         self::addTEMPERATURE($builder, $TEMPERATURE);
         self::addRESERVED($builder, $RESERVED);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addEPOCH($builder, $EPOCH);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addFACTION_ID($builder, $FACTION_ID);
+        self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
+        self::addTIME_TO_INTERCEPT_S($builder, $TIME_TO_INTERCEPT_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -315,6 +366,66 @@ class FCS extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(11, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH(FlatBufferBuilder $builder, $EPOCH)
+    {
+        $builder->addOffsetX(12, $EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(13, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACTION_ID(FlatBufferBuilder $builder, $FACTION_ID)
+    {
+        $builder->addOffsetX(14, $FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_ENTITY_ID(FlatBufferBuilder $builder, $TARGET_ENTITY_ID)
+    {
+        $builder->addOffsetX(15, $TARGET_ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTIME_TO_INTERCEPT_S(FlatBufferBuilder $builder, $TIME_TO_INTERCEPT_S)
+    {
+        $builder->addDoubleX(16, $TIME_TO_INTERCEPT_S, -1.0);
     }
 
     /**

@@ -14,7 +14,10 @@ enum FCSMode {
   SOLUTION(4),
   CCIP(5),
   CCRP(6),
-  MANUAL(7);
+  MANUAL(7),
+  ORBITAL_INTERCEPT(8),
+  DEW_BEAM_TRACK(9),
+  EW_EMITTER_SLAVE(10);
 
   final int value;
   const FCSMode(this.value);
@@ -29,6 +32,9 @@ enum FCSMode {
       case 5: return FCSMode.CCIP;
       case 6: return FCSMode.CCRP;
       case 7: return FCSMode.MANUAL;
+      case 8: return FCSMode.ORBITAL_INTERCEPT;
+      case 9: return FCSMode.DEW_BEAM_TRACK;
+      case 10: return FCSMode.EW_EMITTER_SLAVE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -37,7 +43,7 @@ enum FCSMode {
       value == null ? null : FCSMode.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 10;
   static const fb.Reader<FCSMode> reader = _FCSModeReader();
 }
 
@@ -162,10 +168,27 @@ class FCS {
   int get roundsRemaining => ROUNDS_REMAINING;
   double get TEMPERATURE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Canonical entity identifier hosting this fire-control system.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get entityId => ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get factionId => FACTION_ID;
+  ///  Target entity identifier for the active fire-control solution.
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  Computed time to intercept or closest approach in seconds (-1 if unset).
+  double get TIME_TO_INTERCEPT_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, -1.0);
+  double get timeToInterceptS => TIME_TO_INTERCEPT_S;
 
   @override
   String toString() {
-    return 'FCS{MODE: ${MODE}, leadMethod: ${leadMethod}, rangefinderType: ${rangefinderType}, ammoSelected: ${ammoSelected}, TARGET: ${TARGET}, SOLUTION: ${SOLUTION}, lastRange: ${lastRange}, rangeRate: ${rangeRate}, roundsRemaining: ${roundsRemaining}, TEMPERATURE: ${TEMPERATURE}, RESERVED: ${RESERVED}}';
+    return 'FCS{MODE: ${MODE}, leadMethod: ${leadMethod}, rangefinderType: ${rangefinderType}, ammoSelected: ${ammoSelected}, TARGET: ${TARGET}, SOLUTION: ${SOLUTION}, lastRange: ${lastRange}, rangeRate: ${rangeRate}, roundsRemaining: ${roundsRemaining}, TEMPERATURE: ${TEMPERATURE}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, timeToInterceptS: ${timeToInterceptS}}';
   }
 }
 
@@ -183,7 +206,7 @@ class FCSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(17);
   }
 
   int addMode(int? MODE) {
@@ -230,6 +253,30 @@ class FCSBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addTimeToInterceptS(double? TIME_TO_INTERCEPT_S) {
+    fbBuilder.addFloat64(16, TIME_TO_INTERCEPT_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -248,6 +295,12 @@ class FCSObjectBuilder extends fb.ObjectBuilder {
   final int? _ROUNDS_REMAINING;
   final double? _TEMPERATURE;
   final List<int>? _RESERVED;
+  final String? _ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
+  final String? _TARGET_ENTITY_ID;
+  final double? _TIME_TO_INTERCEPT_S;
 
   FCSObjectBuilder({
     int? MODE,
@@ -267,6 +320,17 @@ class FCSObjectBuilder extends fb.ObjectBuilder {
     int? roundsRemaining,
     double? TEMPERATURE,
     List<int>? RESERVED,
+    String? ENTITY_ID,
+    String? entityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    double? TIME_TO_INTERCEPT_S,
+    double? timeToInterceptS,
   })
       : _MODE = MODE,
         _LEAD_METHOD = leadMethod ?? LEAD_METHOD,
@@ -278,7 +342,13 @@ class FCSObjectBuilder extends fb.ObjectBuilder {
         _RANGE_RATE = rangeRate ?? RANGE_RATE,
         _ROUNDS_REMAINING = roundsRemaining ?? ROUNDS_REMAINING,
         _TEMPERATURE = TEMPERATURE,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _TIME_TO_INTERCEPT_S = timeToInterceptS ?? TIME_TO_INTERCEPT_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -289,7 +359,17 @@ class FCSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOLUTION!);
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(11);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    fbBuilder.startTable(17);
     fbBuilder.addUint8(0, _MODE);
     fbBuilder.addUint8(1, _LEAD_METHOD);
     fbBuilder.addUint8(2, _RANGEFINDER_TYPE);
@@ -301,6 +381,12 @@ class FCSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint16(8, _ROUNDS_REMAINING);
     fbBuilder.addFloat32(9, _TEMPERATURE);
     fbBuilder.addOffset(10, RESERVEDOffset);
+    fbBuilder.addOffset(11, ENTITY_IDOffset);
+    fbBuilder.addOffset(12, EPOCHOffset);
+    fbBuilder.addOffset(13, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(14, FACTION_IDOffset);
+    fbBuilder.addOffset(15, TARGET_ENTITY_IDOffset);
+    fbBuilder.addFloat64(16, _TIME_TO_INTERCEPT_S);
     return fbBuilder.endTable();
   }
 

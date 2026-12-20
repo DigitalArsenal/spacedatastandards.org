@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { WPNEngagementEnvelope, WPNEngagementEnvelopeT } from './WPNEngagementEnvelope.js';
 /**
  * Weapons and Munitions
  */
@@ -28,6 +29,35 @@ export declare class WPN implements flatbuffers.IUnpackableObject<WPNT> {
     RESERVED(index: number): number | null;
     reservedLength(): number;
     reservedArray(): Uint8Array | null;
+    /**
+     * Canonical host entity identifier owning this weapon/capability.
+     */
+    ENTITY_ID(): string | null;
+    ENTITY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    EPOCH(): string | null;
+    EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+     */
+    REFERENCE_FRAME(): string | null;
+    REFERENCE_FRAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    FACTION_ID(): string | null;
+    FACTION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Human-readable weapon system name or designation.
+     */
+    NAME(): string | null;
+    NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Orbital, directed-energy, and EW engagement envelope parameters.
+     */
+    ENGAGEMENT_ENVELOPE(obj?: WPNEngagementEnvelope): WPNEngagementEnvelope | null;
     static startWPN(builder: flatbuffers.Builder): void;
     static addCaliber(builder: flatbuffers.Builder, CALIBER: number): void;
     static addMuzzleVelocity(builder: flatbuffers.Builder, MUZZLE_VELOCITY: number): void;
@@ -48,10 +78,15 @@ export declare class WPN implements flatbuffers.IUnpackableObject<WPNT> {
     static addReserved(builder: flatbuffers.Builder, RESERVEDOffset: flatbuffers.Offset): void;
     static createReservedVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startReservedVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addEntityId(builder: flatbuffers.Builder, ENTITY_IDOffset: flatbuffers.Offset): void;
+    static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
+    static addReferenceFrame(builder: flatbuffers.Builder, REFERENCE_FRAMEOffset: flatbuffers.Offset): void;
+    static addFactionId(builder: flatbuffers.Builder, FACTION_IDOffset: flatbuffers.Offset): void;
+    static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
+    static addEngagementEnvelope(builder: flatbuffers.Builder, ENGAGEMENT_ENVELOPEOffset: flatbuffers.Offset): void;
     static endWPN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishWPNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedWPNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createWPN(builder: flatbuffers.Builder, CALIBER: number, MUZZLE_VELOCITY: number, RATE_OF_FIRE: number, DISPERSION: number, AMMO_CAPACITY: number, BURST_LENGTH: number, RELOAD_TIME: number, OVERHEAT_ROUNDS: number, COOLDOWN_RATE: number, ELEVATION_MIN: number, ELEVATION_MAX: number, TRAVERSE_MIN: number, TRAVERSE_MAX: number, SLEW_RATE: number, WEAPON_TYPE: number, FUZE_TYPE: number, RESERVEDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): WPNT;
     unpackTo(_o: WPNT): void;
 }
@@ -73,7 +108,13 @@ export declare class WPNT implements flatbuffers.IGeneratedObject {
     WEAPON_TYPE: number;
     FUZE_TYPE: number;
     RESERVED: (number)[];
-    constructor(CALIBER?: number, MUZZLE_VELOCITY?: number, RATE_OF_FIRE?: number, DISPERSION?: number, AMMO_CAPACITY?: number, BURST_LENGTH?: number, RELOAD_TIME?: number, OVERHEAT_ROUNDS?: number, COOLDOWN_RATE?: number, ELEVATION_MIN?: number, ELEVATION_MAX?: number, TRAVERSE_MIN?: number, TRAVERSE_MAX?: number, SLEW_RATE?: number, WEAPON_TYPE?: number, FUZE_TYPE?: number, RESERVED?: (number)[]);
+    ENTITY_ID: string | Uint8Array | null;
+    EPOCH: string | Uint8Array | null;
+    REFERENCE_FRAME: string | Uint8Array | null;
+    FACTION_ID: string | Uint8Array | null;
+    NAME: string | Uint8Array | null;
+    ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT | null;
+    constructor(CALIBER?: number, MUZZLE_VELOCITY?: number, RATE_OF_FIRE?: number, DISPERSION?: number, AMMO_CAPACITY?: number, BURST_LENGTH?: number, RELOAD_TIME?: number, OVERHEAT_ROUNDS?: number, COOLDOWN_RATE?: number, ELEVATION_MIN?: number, ELEVATION_MAX?: number, TRAVERSE_MIN?: number, TRAVERSE_MAX?: number, SLEW_RATE?: number, WEAPON_TYPE?: number, FUZE_TYPE?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ENGAGEMENT_ENVELOPE?: WPNEngagementEnvelopeT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=WPN.d.ts.map

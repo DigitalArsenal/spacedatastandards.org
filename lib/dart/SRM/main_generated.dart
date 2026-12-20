@@ -89,6 +89,49 @@ class _srmMemberRoleReader extends fb.Reader<srmMemberRole> {
       srmMemberRole.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Operational purpose of a room or compartment. Append new values only.
+enum srmOperationKind {
+  UNSPECIFIED(0),
+  SOCIAL_CHAT(1),
+  COLLAB_SCENARIO(2),
+  EXERCISE_TRAINING(3),
+  PVP_WARGAME(4),
+  LIVE_OPS_NET(5);
+
+  final int value;
+  const srmOperationKind(this.value);
+
+  factory srmOperationKind.fromValue(int value) {
+    switch (value) {
+      case 0: return srmOperationKind.UNSPECIFIED;
+      case 1: return srmOperationKind.SOCIAL_CHAT;
+      case 2: return srmOperationKind.COLLAB_SCENARIO;
+      case 3: return srmOperationKind.EXERCISE_TRAINING;
+      case 4: return srmOperationKind.PVP_WARGAME;
+      case 5: return srmOperationKind.LIVE_OPS_NET;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static srmOperationKind? _createOrNull(int? value) =>
+      value == null ? null : srmOperationKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<srmOperationKind> reader = _srmOperationKindReader();
+}
+
+class _srmOperationKindReader extends fb.Reader<srmOperationKind> {
+  const _srmOperationKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  srmOperationKind read(fb.BufferContext bc, int offset) =>
+      srmOperationKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One room member and their wrapped copy of the current epoch content key.
 class SRMMember {
   SRMMember._(this._bc, this._bcOffset);
@@ -487,10 +530,25 @@ class SRM {
   String? get signerPubkey => SIGNER_PUBKEY;
   ///  Signature over "$SRM\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 54);
+  ///  Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+  srmOperationKind get OPERATION_KIND => srmOperationKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 56, 0));
+  srmOperationKind get operationKind => OPERATION_KIND;
+  ///  Optional parent room identifier grouping faction/team compartments under one operation.
+  String? get PARENT_ROOM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 58);
+  String? get parentRoomId => PARENT_ROOM_ID;
+  ///  Optional CID of the governing $OPS session manifest.
+  String? get SESSION_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 60);
+  String? get sessionCid => SESSION_CID;
+  ///  True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+  bool get EPHEMERAL_TRACKS_PERSIST => const fb.BoolReader().vTableGet(_bc, _bcOffset, 62, false);
+  bool get ephemeralTracksPersist => EPHEMERAL_TRACKS_PERSIST;
+  ///  Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+  int get MAX_KEY_EPOCH_MEMBERS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 64, 64);
+  int get maxKeyEpochMembers => MAX_KEY_EPOCH_MEMBERS;
 
   @override
   String toString() {
-    return 'SRM{roomId: ${roomId}, prevManifestCid: ${prevManifestCid}, TITLE: ${TITLE}, VISIBILITY: ${VISIBILITY}, scenarioId: ${scenarioId}, headScenarioCid: ${headScenarioCid}, creatorPubkey: ${creatorPubkey}, issuerPeerId: ${issuerPeerId}, keyEpoch: ${keyEpoch}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, shareHistoryOnJoin: ${shareHistoryOnJoin}, signatureAlgorithm: ${signatureAlgorithm}, DESCRIPTION: ${DESCRIPTION}, TAGS: ${TAGS}, avatarCid: ${avatarCid}, recommendedSources: ${recommendedSources}, keyCommitment: ${keyCommitment}, encryptedMetadataEnc: ${encryptedMetadataEnc}, encryptedMetadata: ${encryptedMetadata}, prevKeyEnc: ${prevKeyEnc}, prevKeyCiphertext: ${prevKeyCiphertext}, MEMBERS: ${MEMBERS}, signerPubkey: ${signerPubkey}, SIGNATURE: ${SIGNATURE}}';
+    return 'SRM{roomId: ${roomId}, prevManifestCid: ${prevManifestCid}, TITLE: ${TITLE}, VISIBILITY: ${VISIBILITY}, scenarioId: ${scenarioId}, headScenarioCid: ${headScenarioCid}, creatorPubkey: ${creatorPubkey}, issuerPeerId: ${issuerPeerId}, keyEpoch: ${keyEpoch}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, shareHistoryOnJoin: ${shareHistoryOnJoin}, signatureAlgorithm: ${signatureAlgorithm}, DESCRIPTION: ${DESCRIPTION}, TAGS: ${TAGS}, avatarCid: ${avatarCid}, recommendedSources: ${recommendedSources}, keyCommitment: ${keyCommitment}, encryptedMetadataEnc: ${encryptedMetadataEnc}, encryptedMetadata: ${encryptedMetadata}, prevKeyEnc: ${prevKeyEnc}, prevKeyCiphertext: ${prevKeyCiphertext}, MEMBERS: ${MEMBERS}, signerPubkey: ${signerPubkey}, SIGNATURE: ${SIGNATURE}, operationKind: ${operationKind}, parentRoomId: ${parentRoomId}, sessionCid: ${sessionCid}, ephemeralTracksPersist: ${ephemeralTracksPersist}, maxKeyEpochMembers: ${maxKeyEpochMembers}}';
   }
 }
 
@@ -508,7 +566,7 @@ class SRMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(31);
   }
 
   int addRoomIdOffset(int? offset) {
@@ -615,6 +673,26 @@ class SRMBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addOperationKind(srmOperationKind? OPERATION_KIND) {
+    fbBuilder.addInt8(26, OPERATION_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addParentRoomIdOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addSessionCidOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addEphemeralTracksPersist(bool? EPHEMERAL_TRACKS_PERSIST) {
+    fbBuilder.addBool(29, EPHEMERAL_TRACKS_PERSIST);
+    return fbBuilder.offset;
+  }
+  int addMaxKeyEpochMembers(int? MAX_KEY_EPOCH_MEMBERS) {
+    fbBuilder.addUint32(30, MAX_KEY_EPOCH_MEMBERS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -648,6 +726,11 @@ class SRMObjectBuilder extends fb.ObjectBuilder {
   final List<SRMMemberObjectBuilder>? _MEMBERS;
   final String? _SIGNER_PUBKEY;
   final List<int>? _SIGNATURE;
+  final srmOperationKind? _OPERATION_KIND;
+  final String? _PARENT_ROOM_ID;
+  final String? _SESSION_CID;
+  final bool? _EPHEMERAL_TRACKS_PERSIST;
+  final int? _MAX_KEY_EPOCH_MEMBERS;
 
   SRMObjectBuilder({
     String? ROOM_ID,
@@ -695,6 +778,16 @@ class SRMObjectBuilder extends fb.ObjectBuilder {
     String? SIGNER_PUBKEY,
     String? signerPubkey,
     List<int>? SIGNATURE,
+    srmOperationKind? OPERATION_KIND,
+    srmOperationKind? operationKind,
+    String? PARENT_ROOM_ID,
+    String? parentRoomId,
+    String? SESSION_CID,
+    String? sessionCid,
+    bool? EPHEMERAL_TRACKS_PERSIST,
+    bool? ephemeralTracksPersist,
+    int? MAX_KEY_EPOCH_MEMBERS,
+    int? maxKeyEpochMembers,
   })
       : _ROOM_ID = roomId ?? ROOM_ID,
         _PREV_MANIFEST_CID = prevManifestCid ?? PREV_MANIFEST_CID,
@@ -721,7 +814,12 @@ class SRMObjectBuilder extends fb.ObjectBuilder {
         _PREV_KEY_CIPHERTEXT = prevKeyCiphertext ?? PREV_KEY_CIPHERTEXT,
         _MEMBERS = MEMBERS,
         _SIGNER_PUBKEY = signerPubkey ?? SIGNER_PUBKEY,
-        _SIGNATURE = SIGNATURE;
+        _SIGNATURE = SIGNATURE,
+        _OPERATION_KIND = operationKind ?? OPERATION_KIND,
+        _PARENT_ROOM_ID = parentRoomId ?? PARENT_ROOM_ID,
+        _SESSION_CID = sessionCid ?? SESSION_CID,
+        _EPHEMERAL_TRACKS_PERSIST = ephemeralTracksPersist ?? EPHEMERAL_TRACKS_PERSIST,
+        _MAX_KEY_EPOCH_MEMBERS = maxKeyEpochMembers ?? MAX_KEY_EPOCH_MEMBERS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -764,7 +862,11 @@ class SRMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SIGNER_PUBKEY!);
     final int? SIGNATUREOffset = _SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_SIGNATURE!);
-    fbBuilder.startTable(26);
+    final int? PARENT_ROOM_IDOffset = _PARENT_ROOM_ID == null ? null
+        : fbBuilder.writeString(_PARENT_ROOM_ID!);
+    final int? SESSION_CIDOffset = _SESSION_CID == null ? null
+        : fbBuilder.writeString(_SESSION_CID!);
+    fbBuilder.startTable(31);
     fbBuilder.addOffset(0, ROOM_IDOffset);
     fbBuilder.addOffset(1, PREV_MANIFEST_CIDOffset);
     fbBuilder.addOffset(2, TITLEOffset);
@@ -791,6 +893,11 @@ class SRMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, MEMBERSOffset);
     fbBuilder.addOffset(24, SIGNER_PUBKEYOffset);
     fbBuilder.addOffset(25, SIGNATUREOffset);
+    fbBuilder.addInt8(26, _OPERATION_KIND?.value);
+    fbBuilder.addOffset(27, PARENT_ROOM_IDOffset);
+    fbBuilder.addOffset(28, SESSION_CIDOffset);
+    fbBuilder.addBool(29, _EPHEMERAL_TRACKS_PERSIST);
+    fbBuilder.addUint32(30, _MAX_KEY_EPOCH_MEMBERS);
     return fbBuilder.endTable();
   }
 

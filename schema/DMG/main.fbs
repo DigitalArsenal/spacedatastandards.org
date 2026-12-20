@@ -1,5 +1,5 @@
-// Hash: b728257ff462f9b29d8860a88b20bd80731bdf3c04708c07f8a96c3677bb17fb
-// Version: 0.0.2
+// Hash: 35d3202f38ba4b607e3d9d2caae54658acea677c713d26599b2ad83438210729
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum ModuleType : byte {
   ENGINE = 0,
@@ -36,6 +36,17 @@ enum ModuleType : byte {
   PROPELLER = 31,
   BRIDGE = 32,
   MAGAZINE = 33,
+  SPACECRAFT_BUS = 34,
+  SOLAR_ARRAY = 35,
+  BATTERY_EPS = 36,
+  PROPULSION_THRUSTER = 37,
+  ADCS_REACTION_WHEEL = 38,
+  STAR_TRACKER = 39,
+  PAYLOAD_EO_IR = 40,
+  PAYLOAD_SAR = 41,
+  PAYLOAD_RF = 42,
+  TTC_TRANSPONDER = 43,
+  THERMAL_LOUVER = 44,
 }
 
 enum ModuleState : byte {
@@ -73,6 +84,28 @@ enum DestructionCause : byte {
   CREW_LOST = 3,
   STRUCTURAL_FAILURE = 4,
   FLOODING = 5,
+  HYPERVELOCITY_IMPACT = 6,
+  DEW_THERMAL_KILL = 7,
+  HPM_ELECTRONICS_KILL = 8,
+  OPTICAL_SENSOR_BLINDED = 9,
+  RF_COMMS_DENIED = 10,
+  CYBER_BUS_TAKEOVER = 11,
+}
+
+/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+table DMGSubsystemState {
+  /// Subsystem or component type.
+  SUBSYSTEM:ModuleType = ENGINE;
+  /// Operational health state.
+  STATE:ModuleState = OPERATIONAL;
+  /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+  HEALTH_BPS:uint16 = 10000;
+  /// Primary cause of damage or degradation.
+  CAUSE:DestructionCause = NONE;
+  /// Optional originating adjudication event CID ($ADJ).
+  EVENT_CID:string;
+  /// Optional human-readable subsystem label or instance index.
+  LABEL:string;
 }
 
 /// Damage Models
@@ -93,6 +126,18 @@ table DMG {
   CREW_ALIVE:ubyte;
   CREW_WOUNDED:ubyte;
   RESERVED:[uint8];
+  /// Canonical damaged entity identifier.
+  ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
+  /// Optional originating $ADJ adjudication CID that produced this state.
+  ADJUDICATION_CID:string;
+  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+  SUBSYSTEMS:[DMGSubsystemState];
 }
 
 root_type DMG;

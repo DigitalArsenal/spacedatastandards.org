@@ -1,5 +1,5 @@
-// Hash: 8ce941f915fbd11b2725bce6c972072b288f7f4945c8e4c7117e9d584ac1a84c
-// Version: 0.0.2
+// Hash: 11fd31256886c1c2f06dc8686abe1525c2d10d78b521d514412275fcf3f89194
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum MissileType : byte {
   AAM_IR = 0,         // Air-to-air infrared
@@ -17,6 +17,10 @@ enum MissileType : byte {
   CRUISE = 12,        // Cruise missile
   BALLISTIC = 13,     // Ballistic missile
   TORPEDO = 14,       // Torpedo
+  DIRECT_ASCENT_ASAT = 15,    // Direct-ascent anti-satellite interceptor
+  EXO_KKV = 16,               // Exoatmospheric kinetic kill vehicle
+  CO_ORBITAL_INTERCEPTOR = 17,// Co-orbital space interceptor
+  HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle
 }
 
 enum SeekerType : byte {
@@ -105,6 +109,18 @@ table MSL {
   TIME_OF_FLIGHT:float;
   MAX_G:float;
   RESERVED:[uint8];
+  /// Canonical interceptor / missile entity identifier.
+  ENTITY_ID:string;
+  /// Epoch as an ISO-8601 UTC timestamp.
+  EPOCH:string;
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+  REFERENCE_FRAME:string;
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID:string;
+  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+  TARGET_ENTITY_ID:string;
+  /// Optional originating $ORD order identifier that launched this interceptor.
+  ORDER_ID:string;
 }
 
 root_type MSL;

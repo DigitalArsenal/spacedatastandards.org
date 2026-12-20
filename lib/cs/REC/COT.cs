@@ -94,10 +94,80 @@ public struct COT : IFlatbufferObject
   public ArraySegment<byte>? GetOPEXBytes() { return __p.__vector_as_arraysegment(22); }
 #endif
   public byte[] GetOPEXArray() { return __p.__vector_as_array<byte>(22); }
-  /// Point location
+  /// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
   public COTPoint? POINT { get { int o = __p.__offset(24); return o != 0 ? (COTPoint?)(new COTPoint()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
-  /// Detailed event information
+  /// Detailed event information (empty in E2EE rooms)
   public COTDetail? DETAIL { get { int o = __p.__offset(26); return o != 0 ? (COTDetail?)(new COTDetail()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Optional room or operational net identifier ($SRM.ROOM_ID).
+  public string ROOM_ID { get { int o = __p.__offset(28); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROOM_IDBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetROOM_IDBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetROOM_IDArray() { return __p.__vector_as_array<byte>(28); }
+  /// Author signing public key hex (matches $EPM / $DVA).
+  public string AUTHOR_PUBKEY { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetAUTHOR_PUBKEYBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetAUTHOR_PUBKEYBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetAUTHOR_PUBKEYArray() { return __p.__vector_as_array<byte>(30); }
+  /// Optional CID of the author's $EPM profile snapshot.
+  public string AUTHOR_EPM_CID { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetAUTHOR_EPM_CIDBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetAUTHOR_EPM_CIDBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetAUTHOR_EPM_CIDArray() { return __p.__vector_as_array<byte>(32); }
+  /// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  public string DEVICE_ATTESTATION_CID { get { int o = __p.__offset(34); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDEVICE_ATTESTATION_CIDBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetDEVICE_ATTESTATION_CIDBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetDEVICE_ATTESTATION_CIDArray() { return __p.__vector_as_array<byte>(34); }
+  /// Room content-key epoch used for encryption (0 for plaintext).
+  public ulong KEY_EPOCH { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// OPSEC location disclosure posture enforced by the emitting client.
+  public cotDisclosureMode DISCLOSURE_MODE { get { int o = __p.__offset(38); return o != 0 ? (cotDisclosureMode)__p.bb.GetSbyte(o + __p.bb_pos) : cotDisclosureMode.UNSPECIFIED; } }
+  /// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  public byte H3_RESOLUTION { get { int o = __p.__offset(40); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  public bool LOCATION_IS_SIMULATED { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  public uint EPHEMERAL_TTL_MS { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)30000; } }
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  public ENC? ENCRYPTION_HEADER { get { int o = __p.__offset(46); return o != 0 ? (ENC?)(new ENC()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  public byte CIPHERTEXT(int j) { int o = __p.__offset(48); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int CIPHERTEXTLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCIPHERTEXTBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetCIPHERTEXTBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetCIPHERTEXTArray() { return __p.__vector_as_array<byte>(48); }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(50); }
+  /// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  public byte SIGNATURE(int j) { int o = __p.__offset(52); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int SIGNATURELength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATUREBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(52); }
 
   public static Offset<COT> CreateCOT(FlatBufferBuilder builder,
       StringOffset VERSIONOffset = default(StringOffset),
@@ -111,8 +181,31 @@ public struct COT : IFlatbufferObject
       StringOffset QOSOffset = default(StringOffset),
       StringOffset OPEXOffset = default(StringOffset),
       Offset<COTPoint> POINTOffset = default(Offset<COTPoint>),
-      Offset<COTDetail> DETAILOffset = default(Offset<COTDetail>)) {
-    builder.StartTable(12);
+      Offset<COTDetail> DETAILOffset = default(Offset<COTDetail>),
+      StringOffset ROOM_IDOffset = default(StringOffset),
+      StringOffset AUTHOR_PUBKEYOffset = default(StringOffset),
+      StringOffset AUTHOR_EPM_CIDOffset = default(StringOffset),
+      StringOffset DEVICE_ATTESTATION_CIDOffset = default(StringOffset),
+      ulong KEY_EPOCH = 0,
+      cotDisclosureMode DISCLOSURE_MODE = cotDisclosureMode.UNSPECIFIED,
+      byte H3_RESOLUTION = 0,
+      bool LOCATION_IS_SIMULATED = false,
+      uint EPHEMERAL_TTL_MS = 30000,
+      Offset<ENC> ENCRYPTION_HEADEROffset = default(Offset<ENC>),
+      VectorOffset CIPHERTEXTOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
+    builder.StartTable(25);
+    COT.AddKEY_EPOCH(builder, KEY_EPOCH);
+    COT.AddSIGNATURE(builder, SIGNATUREOffset);
+    COT.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
+    COT.AddCIPHERTEXT(builder, CIPHERTEXTOffset);
+    COT.AddENCRYPTION_HEADER(builder, ENCRYPTION_HEADEROffset);
+    COT.AddEPHEMERAL_TTL_MS(builder, EPHEMERAL_TTL_MS);
+    COT.AddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CIDOffset);
+    COT.AddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CIDOffset);
+    COT.AddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEYOffset);
+    COT.AddROOM_ID(builder, ROOM_IDOffset);
     COT.AddDETAIL(builder, DETAILOffset);
     COT.AddPOINT(builder, POINTOffset);
     COT.AddOPEX(builder, OPEXOffset);
@@ -124,11 +217,14 @@ public struct COT : IFlatbufferObject
     COT.AddTYPE(builder, TYPEOffset);
     COT.AddUID(builder, UIDOffset);
     COT.AddVERSION(builder, VERSIONOffset);
+    COT.AddLOCATION_IS_SIMULATED(builder, LOCATION_IS_SIMULATED);
+    COT.AddH3_RESOLUTION(builder, H3_RESOLUTION);
+    COT.AddDISCLOSURE_MODE(builder, DISCLOSURE_MODE);
     COT.AddHOW(builder, HOW);
     return COT.EndCOT(builder);
   }
 
-  public static void StartCOT(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartCOT(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(0, VERSIONOffset.Value, 0); }
   public static void AddUID(FlatBufferBuilder builder, StringOffset UIDOffset) { builder.AddOffset(1, UIDOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, StringOffset TYPEOffset) { builder.AddOffset(2, TYPEOffset.Value, 0); }
@@ -141,6 +237,29 @@ public struct COT : IFlatbufferObject
   public static void AddOPEX(FlatBufferBuilder builder, StringOffset OPEXOffset) { builder.AddOffset(9, OPEXOffset.Value, 0); }
   public static void AddPOINT(FlatBufferBuilder builder, Offset<COTPoint> POINTOffset) { builder.AddOffset(10, POINTOffset.Value, 0); }
   public static void AddDETAIL(FlatBufferBuilder builder, Offset<COTDetail> DETAILOffset) { builder.AddOffset(11, DETAILOffset.Value, 0); }
+  public static void AddROOM_ID(FlatBufferBuilder builder, StringOffset ROOM_IDOffset) { builder.AddOffset(12, ROOM_IDOffset.Value, 0); }
+  public static void AddAUTHOR_PUBKEY(FlatBufferBuilder builder, StringOffset AUTHOR_PUBKEYOffset) { builder.AddOffset(13, AUTHOR_PUBKEYOffset.Value, 0); }
+  public static void AddAUTHOR_EPM_CID(FlatBufferBuilder builder, StringOffset AUTHOR_EPM_CIDOffset) { builder.AddOffset(14, AUTHOR_EPM_CIDOffset.Value, 0); }
+  public static void AddDEVICE_ATTESTATION_CID(FlatBufferBuilder builder, StringOffset DEVICE_ATTESTATION_CIDOffset) { builder.AddOffset(15, DEVICE_ATTESTATION_CIDOffset.Value, 0); }
+  public static void AddKEY_EPOCH(FlatBufferBuilder builder, ulong KEY_EPOCH) { builder.AddUlong(16, KEY_EPOCH, 0); }
+  public static void AddDISCLOSURE_MODE(FlatBufferBuilder builder, cotDisclosureMode DISCLOSURE_MODE) { builder.AddSbyte(17, (sbyte)DISCLOSURE_MODE, 0); }
+  public static void AddH3_RESOLUTION(FlatBufferBuilder builder, byte H3_RESOLUTION) { builder.AddByte(18, H3_RESOLUTION, 0); }
+  public static void AddLOCATION_IS_SIMULATED(FlatBufferBuilder builder, bool LOCATION_IS_SIMULATED) { builder.AddBool(19, LOCATION_IS_SIMULATED, false); }
+  public static void AddEPHEMERAL_TTL_MS(FlatBufferBuilder builder, uint EPHEMERAL_TTL_MS) { builder.AddUint(20, EPHEMERAL_TTL_MS, 30000); }
+  public static void AddENCRYPTION_HEADER(FlatBufferBuilder builder, Offset<ENC> ENCRYPTION_HEADEROffset) { builder.AddOffset(21, ENCRYPTION_HEADEROffset.Value, 0); }
+  public static void AddCIPHERTEXT(FlatBufferBuilder builder, VectorOffset CIPHERTEXTOffset) { builder.AddOffset(22, CIPHERTEXTOffset.Value, 0); }
+  public static VectorOffset CreateCIPHERTEXTVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCIPHERTEXTVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCIPHERTEXTVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCIPHERTEXTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCIPHERTEXTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(23, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddSIGNATURE(FlatBufferBuilder builder, VectorOffset SIGNATUREOffset) { builder.AddOffset(24, SIGNATUREOffset.Value, 0); }
+  public static VectorOffset CreateSIGNATUREVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<COT> EndCOT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<COT>(o);
@@ -165,6 +284,21 @@ public struct COT : IFlatbufferObject
     _o.OPEX = this.OPEX;
     _o.POINT = this.POINT.HasValue ? this.POINT.Value.UnPack() : null;
     _o.DETAIL = this.DETAIL.HasValue ? this.DETAIL.Value.UnPack() : null;
+    _o.ROOM_ID = this.ROOM_ID;
+    _o.AUTHOR_PUBKEY = this.AUTHOR_PUBKEY;
+    _o.AUTHOR_EPM_CID = this.AUTHOR_EPM_CID;
+    _o.DEVICE_ATTESTATION_CID = this.DEVICE_ATTESTATION_CID;
+    _o.KEY_EPOCH = this.KEY_EPOCH;
+    _o.DISCLOSURE_MODE = this.DISCLOSURE_MODE;
+    _o.H3_RESOLUTION = this.H3_RESOLUTION;
+    _o.LOCATION_IS_SIMULATED = this.LOCATION_IS_SIMULATED;
+    _o.EPHEMERAL_TTL_MS = this.EPHEMERAL_TTL_MS;
+    _o.ENCRYPTION_HEADER = this.ENCRYPTION_HEADER.HasValue ? this.ENCRYPTION_HEADER.Value.UnPack() : null;
+    _o.CIPHERTEXT = new List<byte>();
+    for (var _j = 0; _j < this.CIPHERTEXTLength; ++_j) {_o.CIPHERTEXT.Add(this.CIPHERTEXT(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.SIGNATURE = new List<byte>();
+    for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
   }
   public static Offset<COT> Pack(FlatBufferBuilder builder, COTT _o) {
     if (_o == null) return default(Offset<COT>);
@@ -179,6 +313,22 @@ public struct COT : IFlatbufferObject
     var _OPEX = _o.OPEX == null ? default(StringOffset) : builder.CreateString(_o.OPEX);
     var _POINT = _o.POINT == null ? default(Offset<COTPoint>) : COTPoint.Pack(builder, _o.POINT);
     var _DETAIL = _o.DETAIL == null ? default(Offset<COTDetail>) : COTDetail.Pack(builder, _o.DETAIL);
+    var _ROOM_ID = _o.ROOM_ID == null ? default(StringOffset) : builder.CreateString(_o.ROOM_ID);
+    var _AUTHOR_PUBKEY = _o.AUTHOR_PUBKEY == null ? default(StringOffset) : builder.CreateString(_o.AUTHOR_PUBKEY);
+    var _AUTHOR_EPM_CID = _o.AUTHOR_EPM_CID == null ? default(StringOffset) : builder.CreateString(_o.AUTHOR_EPM_CID);
+    var _DEVICE_ATTESTATION_CID = _o.DEVICE_ATTESTATION_CID == null ? default(StringOffset) : builder.CreateString(_o.DEVICE_ATTESTATION_CID);
+    var _ENCRYPTION_HEADER = _o.ENCRYPTION_HEADER == null ? default(Offset<ENC>) : ENC.Pack(builder, _o.ENCRYPTION_HEADER);
+    var _CIPHERTEXT = default(VectorOffset);
+    if (_o.CIPHERTEXT != null) {
+      var __CIPHERTEXT = _o.CIPHERTEXT.ToArray();
+      _CIPHERTEXT = CreateCIPHERTEXTVector(builder, __CIPHERTEXT);
+    }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _SIGNATURE = default(VectorOffset);
+    if (_o.SIGNATURE != null) {
+      var __SIGNATURE = _o.SIGNATURE.ToArray();
+      _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
+    }
     return CreateCOT(
       builder,
       _VERSION,
@@ -192,7 +342,20 @@ public struct COT : IFlatbufferObject
       _QOS,
       _OPEX,
       _POINT,
-      _DETAIL);
+      _DETAIL,
+      _ROOM_ID,
+      _AUTHOR_PUBKEY,
+      _AUTHOR_EPM_CID,
+      _DEVICE_ATTESTATION_CID,
+      _o.KEY_EPOCH,
+      _o.DISCLOSURE_MODE,
+      _o.H3_RESOLUTION,
+      _o.LOCATION_IS_SIMULATED,
+      _o.EPHEMERAL_TTL_MS,
+      _ENCRYPTION_HEADER,
+      _CIPHERTEXT,
+      _SIGNATURE_ALGORITHM,
+      _SIGNATURE);
   }
 }
 
@@ -210,6 +373,19 @@ public class COTT
   public string OPEX { get; set; }
   public COTPointT POINT { get; set; }
   public COTDetailT DETAIL { get; set; }
+  public string ROOM_ID { get; set; }
+  public string AUTHOR_PUBKEY { get; set; }
+  public string AUTHOR_EPM_CID { get; set; }
+  public string DEVICE_ATTESTATION_CID { get; set; }
+  public ulong KEY_EPOCH { get; set; }
+  public cotDisclosureMode DISCLOSURE_MODE { get; set; }
+  public byte H3_RESOLUTION { get; set; }
+  public bool LOCATION_IS_SIMULATED { get; set; }
+  public uint EPHEMERAL_TTL_MS { get; set; }
+  public ENCT ENCRYPTION_HEADER { get; set; }
+  public List<byte> CIPHERTEXT { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public List<byte> SIGNATURE { get; set; }
 
   public COTT() {
     this.VERSION = null;
@@ -224,6 +400,19 @@ public class COTT
     this.OPEX = null;
     this.POINT = null;
     this.DETAIL = null;
+    this.ROOM_ID = null;
+    this.AUTHOR_PUBKEY = null;
+    this.AUTHOR_EPM_CID = null;
+    this.DEVICE_ATTESTATION_CID = null;
+    this.KEY_EPOCH = 0;
+    this.DISCLOSURE_MODE = cotDisclosureMode.UNSPECIFIED;
+    this.H3_RESOLUTION = 0;
+    this.LOCATION_IS_SIMULATED = false;
+    this.EPHEMERAL_TTL_MS = 30000;
+    this.ENCRYPTION_HEADER = null;
+    this.CIPHERTEXT = null;
+    this.SIGNATURE_ALGORITHM = null;
+    this.SIGNATURE = null;
   }
   public static COTT DeserializeFromBinary(byte[] fbBuffer) {
     return COT.GetRootAsCOT(new ByteBuffer(fbBuffer)).UnPack();
@@ -253,6 +442,19 @@ static public class COTVerify
       && verifier.VerifyString(tablePos, 22 /*OPEX*/, false)
       && verifier.VerifyTable(tablePos, 24 /*POINT*/, COTPointVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 26 /*DETAIL*/, COTDetailVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 28 /*ROOM_ID*/, false)
+      && verifier.VerifyString(tablePos, 30 /*AUTHOR_PUBKEY*/, false)
+      && verifier.VerifyString(tablePos, 32 /*AUTHOR_EPM_CID*/, false)
+      && verifier.VerifyString(tablePos, 34 /*DEVICE_ATTESTATION_CID*/, false)
+      && verifier.VerifyField(tablePos, 36 /*KEY_EPOCH*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*DISCLOSURE_MODE*/, 1 /*cotDisclosureMode*/, 1, false)
+      && verifier.VerifyField(tablePos, 40 /*H3_RESOLUTION*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 42 /*LOCATION_IS_SIMULATED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 44 /*EPHEMERAL_TTL_MS*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyTable(tablePos, 46 /*ENCRYPTION_HEADER*/, ENCVerify.Verify, false)
+      && verifier.VerifyVectorOfData(tablePos, 48 /*CIPHERTEXT*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 50 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 52 /*SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

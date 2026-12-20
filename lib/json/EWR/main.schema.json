@@ -3,7 +3,7 @@
   "definitions": {
     "JammingType" : {
       "type" : "string",
-      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY"]
+      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE"]
     },
     "ThreatCategory" : {
       "type" : "string",
@@ -20,6 +20,76 @@
     "WaveformType" : {
       "type" : "string",
       "enum": ["CW", "PULSED", "PULSE_DOPPLER", "FM_CW", "CHIRP", "PHASE_CODED", "FREQUENCY_AGILE", "PRI_AGILE", "COMPLEX", "LPI"]
+    },
+    "EWRActiveJamming" : {
+      "type" : "object",
+      "description" : "Structured active jamming assignment referencing an authoritative $RFE emitter.",
+      "properties" : {
+        "EMITTER_RFE_CID" : {
+                "type" : "string",
+                "description" : "Optional CID of the authoritative $RFE emitter record."
+              },
+        "TARGET_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Target entity or satellite link identifier."
+              },
+        "TECHNIQUE" : {
+                "$ref" : "#/definitions/JammingType",
+                "description" : "Jamming technique."
+              },
+        "FREQUENCY_MHZ" : {
+                "type" : "number",
+                "description" : "Center frequency in MHz."
+              },
+        "BANDWIDTH_MHZ" : {
+                "type" : "number",
+                "description" : "Bandwidth in MHz."
+              },
+        "EIRP_DBW" : {
+                "type" : "number",
+                "description" : "Effective isotropic radiated power in dBW."
+              },
+        "WAVEFORM" : {
+                "$ref" : "#/definitions/WaveformType",
+                "description" : "Waveform modulation type."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "EWRContact" : {
+      "type" : "object",
+      "description" : "Structured ESM/ELINT contact detection.",
+      "properties" : {
+        "CONTACT_ID" : {
+                "type" : "string",
+                "description" : "Detected emitter track identifier."
+              },
+        "MATCHED_RFE_CID" : {
+                "type" : "string",
+                "description" : "Optional matched $RFE emitter catalog CID."
+              },
+        "CATEGORY" : {
+                "$ref" : "#/definitions/ThreatCategory",
+                "description" : "Threat classification category."
+              },
+        "FREQUENCY_MHZ" : {
+                "type" : "number",
+                "description" : "Measured center frequency in MHz."
+              },
+        "RECEIVED_POWER_DBM" : {
+                "type" : "number",
+                "description" : "Measured received power in dBm."
+              },
+        "BEARING_DEG" : {
+                "type" : "number",
+                "description" : "Bearing / azimuth in degrees true (0..360)."
+              },
+        "ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Elevation angle in degrees (-90..90)."
+              }
+      },
+      "additionalProperties" : false
     },
     "EWR" : {
       "type" : "object",
@@ -57,6 +127,30 @@
               },
         "LAST_UPDATE_MS" : {
                 "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "HOST_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical string entity identifier owning this EW suite."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch as an ISO-8601 UTC timestamp."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"BODY\")."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
+              },
+        "TYPED_JAMMING" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/EWRActiveJamming"},
+                "description" : "Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings)."
+              },
+        "TYPED_CONTACTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/EWRContact"},
+                "description" : "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
               }
       },
       "additionalProperties" : false

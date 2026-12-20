@@ -40,7 +40,18 @@ enum ModuleType {
   TAIL_ROTOR(30),
   PROPELLER(31),
   BRIDGE(32),
-  MAGAZINE(33);
+  MAGAZINE(33),
+  SPACECRAFT_BUS(34),
+  SOLAR_ARRAY(35),
+  BATTERY_EPS(36),
+  PROPULSION_THRUSTER(37),
+  ADCS_REACTION_WHEEL(38),
+  STAR_TRACKER(39),
+  PAYLOAD_EO_IR(40),
+  PAYLOAD_SAR(41),
+  PAYLOAD_RF(42),
+  TTC_TRANSPONDER(43),
+  THERMAL_LOUVER(44);
 
   final int value;
   const ModuleType(this.value);
@@ -81,6 +92,17 @@ enum ModuleType {
       case 31: return ModuleType.PROPELLER;
       case 32: return ModuleType.BRIDGE;
       case 33: return ModuleType.MAGAZINE;
+      case 34: return ModuleType.SPACECRAFT_BUS;
+      case 35: return ModuleType.SOLAR_ARRAY;
+      case 36: return ModuleType.BATTERY_EPS;
+      case 37: return ModuleType.PROPULSION_THRUSTER;
+      case 38: return ModuleType.ADCS_REACTION_WHEEL;
+      case 39: return ModuleType.STAR_TRACKER;
+      case 40: return ModuleType.PAYLOAD_EO_IR;
+      case 41: return ModuleType.PAYLOAD_SAR;
+      case 42: return ModuleType.PAYLOAD_RF;
+      case 43: return ModuleType.TTC_TRANSPONDER;
+      case 44: return ModuleType.THERMAL_LOUVER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -89,7 +111,7 @@ enum ModuleType {
       value == null ? null : ModuleType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 33;
+  static const int maxValue = 44;
   static const fb.Reader<ModuleType> reader = _ModuleTypeReader();
 }
 
@@ -238,7 +260,13 @@ enum DestructionCause {
   FUEL_FIRE(2),
   CREW_LOST(3),
   STRUCTURAL_FAILURE(4),
-  FLOODING(5);
+  FLOODING(5),
+  HYPERVELOCITY_IMPACT(6),
+  DEW_THERMAL_KILL(7),
+  HPM_ELECTRONICS_KILL(8),
+  OPTICAL_SENSOR_BLINDED(9),
+  RF_COMMS_DENIED(10),
+  CYBER_BUS_TAKEOVER(11);
 
   final int value;
   const DestructionCause(this.value);
@@ -251,6 +279,12 @@ enum DestructionCause {
       case 3: return DestructionCause.CREW_LOST;
       case 4: return DestructionCause.STRUCTURAL_FAILURE;
       case 5: return DestructionCause.FLOODING;
+      case 6: return DestructionCause.HYPERVELOCITY_IMPACT;
+      case 7: return DestructionCause.DEW_THERMAL_KILL;
+      case 8: return DestructionCause.HPM_ELECTRONICS_KILL;
+      case 9: return DestructionCause.OPTICAL_SENSOR_BLINDED;
+      case 10: return DestructionCause.RF_COMMS_DENIED;
+      case 11: return DestructionCause.CYBER_BUS_TAKEOVER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -259,7 +293,7 @@ enum DestructionCause {
       value == null ? null : DestructionCause.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 11;
   static const fb.Reader<DestructionCause> reader = _DestructionCauseReader();
 }
 
@@ -274,6 +308,137 @@ class _DestructionCauseReader extends fb.Reader<DestructionCause> {
       DestructionCause.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+class DMGSubsystemState {
+  DMGSubsystemState._(this._bc, this._bcOffset);
+  factory DMGSubsystemState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<DMGSubsystemState> reader = _DMGSubsystemStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Subsystem or component type.
+  ModuleType get SUBSYSTEM => ModuleType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  Operational health state.
+  ModuleState get STATE => ModuleState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+  int get HEALTH_BPS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 8, 10000);
+  int get healthBps => HEALTH_BPS;
+  ///  Primary cause of damage or degradation.
+  DestructionCause get CAUSE => DestructionCause.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  Optional originating adjudication event CID ($ADJ).
+  String? get EVENT_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get eventCid => EVENT_CID;
+  ///  Optional human-readable subsystem label or instance index.
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'DMGSubsystemState{SUBSYSTEM: ${SUBSYSTEM}, STATE: ${STATE}, healthBps: ${healthBps}, CAUSE: ${CAUSE}, eventCid: ${eventCid}, LABEL: ${LABEL}}';
+  }
+}
+
+class _DMGSubsystemStateReader extends fb.TableReader<DMGSubsystemState> {
+  const _DMGSubsystemStateReader();
+
+  @override
+  DMGSubsystemState createObject(fb.BufferContext bc, int offset) =>
+    DMGSubsystemState._(bc, offset);
+}
+
+class DMGSubsystemStateBuilder {
+  DMGSubsystemStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addSubsystem(ModuleType? SUBSYSTEM) {
+    fbBuilder.addInt8(0, SUBSYSTEM?.value);
+    return fbBuilder.offset;
+  }
+  int addState(ModuleState? STATE) {
+    fbBuilder.addInt8(1, STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addHealthBps(int? HEALTH_BPS) {
+    fbBuilder.addUint16(2, HEALTH_BPS);
+    return fbBuilder.offset;
+  }
+  int addCause(DestructionCause? CAUSE) {
+    fbBuilder.addInt8(3, CAUSE?.value);
+    return fbBuilder.offset;
+  }
+  int addEventCidOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class DMGSubsystemStateObjectBuilder extends fb.ObjectBuilder {
+  final ModuleType? _SUBSYSTEM;
+  final ModuleState? _STATE;
+  final int? _HEALTH_BPS;
+  final DestructionCause? _CAUSE;
+  final String? _EVENT_CID;
+  final String? _LABEL;
+
+  DMGSubsystemStateObjectBuilder({
+    ModuleType? SUBSYSTEM,
+    ModuleState? STATE,
+    int? HEALTH_BPS,
+    int? healthBps,
+    DestructionCause? CAUSE,
+    String? EVENT_CID,
+    String? eventCid,
+    String? LABEL,
+  })
+      : _SUBSYSTEM = SUBSYSTEM,
+        _STATE = STATE,
+        _HEALTH_BPS = healthBps ?? HEALTH_BPS,
+        _CAUSE = CAUSE,
+        _EVENT_CID = eventCid ?? EVENT_CID,
+        _LABEL = LABEL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EVENT_CIDOffset = _EVENT_CID == null ? null
+        : fbBuilder.writeString(_EVENT_CID!);
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    fbBuilder.startTable(6);
+    fbBuilder.addInt8(0, _SUBSYSTEM?.value);
+    fbBuilder.addInt8(1, _STATE?.value);
+    fbBuilder.addUint16(2, _HEALTH_BPS);
+    fbBuilder.addInt8(3, _CAUSE?.value);
+    fbBuilder.addOffset(4, EVENT_CIDOffset);
+    fbBuilder.addOffset(5, LABELOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Damage Models
 class DMG {
   DMG._(this._bc, this._bcOffset);
@@ -315,10 +480,26 @@ class DMG {
   int get CREW_WOUNDED => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 32, 0);
   int get crewWounded => CREW_WOUNDED;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 34);
+  ///  Canonical damaged entity identifier.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  String? get entityId => ENTITY_ID;
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  ///  Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  String? get factionId => FACTION_ID;
+  ///  Optional originating $ADJ adjudication CID that produced this state.
+  String? get ADJUDICATION_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get adjudicationCid => ADJUDICATION_CID;
+  ///  Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+  List<DMGSubsystemState>? get SUBSYSTEMS => const fb.ListReader<DMGSubsystemState>(DMGSubsystemState.reader).vTableGetNullable(_bc, _bcOffset, 46);
 
   @override
   String toString() {
-    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}}';
+    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, adjudicationCid: ${adjudicationCid}, SUBSYSTEMS: ${SUBSYSTEMS}}';
   }
 }
 
@@ -336,7 +517,7 @@ class DMGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(22);
   }
 
   int addOverallHealth(double? OVERALL_HEALTH) {
@@ -403,6 +584,30 @@ class DMGBuilder {
     fbBuilder.addOffset(15, offset);
     return fbBuilder.offset;
   }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addAdjudicationCidOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addSubsystemsOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -426,6 +631,12 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
   final int? _CREW_ALIVE;
   final int? _CREW_WOUNDED;
   final List<int>? _RESERVED;
+  final String? _ENTITY_ID;
+  final String? _EPOCH;
+  final String? _REFERENCE_FRAME;
+  final String? _FACTION_ID;
+  final String? _ADJUDICATION_CID;
+  final List<DMGSubsystemStateObjectBuilder>? _SUBSYSTEMS;
 
   DMGObjectBuilder({
     double? OVERALL_HEALTH,
@@ -456,6 +667,16 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     int? CREW_WOUNDED,
     int? crewWounded,
     List<int>? RESERVED,
+    String? ENTITY_ID,
+    String? entityId,
+    String? EPOCH,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    String? FACTION_ID,
+    String? factionId,
+    String? ADJUDICATION_CID,
+    String? adjudicationCid,
+    List<DMGSubsystemStateObjectBuilder>? SUBSYSTEMS,
   })
       : _OVERALL_HEALTH = overallHealth ?? OVERALL_HEALTH,
         _MOBILITY = MOBILITY,
@@ -472,14 +693,32 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
         _ACCURACY_MULTIPLIER = accuracyMultiplier ?? ACCURACY_MULTIPLIER,
         _CREW_ALIVE = crewAlive ?? CREW_ALIVE,
         _CREW_WOUNDED = crewWounded ?? CREW_WOUNDED,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _EPOCH = EPOCH,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _ADJUDICATION_CID = adjudicationCid ?? ADJUDICATION_CID,
+        _SUBSYSTEMS = SUBSYSTEMS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(16);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? ADJUDICATION_CIDOffset = _ADJUDICATION_CID == null ? null
+        : fbBuilder.writeString(_ADJUDICATION_CID!);
+    final int? SUBSYSTEMSOffset = _SUBSYSTEMS == null ? null
+        : fbBuilder.writeList(_SUBSYSTEMS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(22);
     fbBuilder.addFloat32(0, _OVERALL_HEALTH);
     fbBuilder.addFloat32(1, _MOBILITY);
     fbBuilder.addFloat32(2, _FIREPOWER);
@@ -496,6 +735,12 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(13, _CREW_ALIVE);
     fbBuilder.addUint8(14, _CREW_WOUNDED);
     fbBuilder.addOffset(15, RESERVEDOffset);
+    fbBuilder.addOffset(16, ENTITY_IDOffset);
+    fbBuilder.addOffset(17, EPOCHOffset);
+    fbBuilder.addOffset(18, REFERENCE_FRAMEOffset);
+    fbBuilder.addOffset(19, FACTION_IDOffset);
+    fbBuilder.addOffset(20, ADJUDICATION_CIDOffset);
+    fbBuilder.addOffset(21, SUBSYSTEMSOffset);
     return fbBuilder.endTable();
   }
 

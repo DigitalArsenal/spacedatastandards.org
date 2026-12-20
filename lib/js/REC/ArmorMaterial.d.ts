@@ -13,6 +13,10 @@ export declare enum ArmorMaterial {
     STRUCTURAL = 11,
     TITANIUM = 12,
     KEVLAR = 13,
-    GLASS = 14
+    GLASS = 14,
+    WHIPPLE_SHIELD = 15,
+    MLI_THERMAL_BLANKET = 16,
+    CFRP_SPACECRAFT = 17,
+    RADIATION_SHIELDING = 18
 }
 //# sourceMappingURL=ArmorMaterial.d.ts.map

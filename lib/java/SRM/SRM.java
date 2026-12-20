@@ -191,6 +191,30 @@ public final class SRM extends com.google.flatbuffers.Table {
   public ByteVector signatureVector(ByteVector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
   public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+   */
+  public byte OPERATION_KIND() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Optional parent room identifier grouping faction/team compartments under one operation.
+   */
+  public String PARENT_ROOM_ID() { int o = __offset(58); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_ROOM_IDAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
+  public ByteBuffer PARENT_ROOM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * Optional CID of the governing $OPS session manifest.
+   */
+  public String SESSION_CID() { int o = __offset(60); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SESSION_CIDAsByteBuffer() { return __vector_as_bytebuffer(60, 1); }
+  public ByteBuffer SESSION_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 1); }
+  /**
+   * True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+   */
+  public boolean EPHEMERAL_TRACKS_PERSIST() { int o = __offset(62); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+   */
+  public long MAX_KEY_EPOCH_MEMBERS() { int o = __offset(64); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 64L; }
 
   public static int createSRM(FlatBufferBuilder builder,
       int ROOM_IDOffset,
@@ -218,11 +242,19 @@ public final class SRM extends com.google.flatbuffers.Table {
       int PREV_KEY_CIPHERTEXTOffset,
       int MEMBERSOffset,
       int SIGNER_PUBKEYOffset,
-      int SIGNATUREOffset) {
-    builder.startTable(26);
+      int SIGNATUREOffset,
+      byte OPERATION_KIND,
+      int PARENT_ROOM_IDOffset,
+      int SESSION_CIDOffset,
+      boolean EPHEMERAL_TRACKS_PERSIST,
+      long MAX_KEY_EPOCH_MEMBERS) {
+    builder.startTable(31);
     SRM.addUpdatedAt(builder, UPDATED_AT);
     SRM.addCreatedAt(builder, CREATED_AT);
     SRM.addKeyEpoch(builder, KEY_EPOCH);
+    SRM.addMaxKeyEpochMembers(builder, MAX_KEY_EPOCH_MEMBERS);
+    SRM.addSessionCid(builder, SESSION_CIDOffset);
+    SRM.addParentRoomId(builder, PARENT_ROOM_IDOffset);
     SRM.addSignature(builder, SIGNATUREOffset);
     SRM.addSignerPubkey(builder, SIGNER_PUBKEYOffset);
     SRM.addMembers(builder, MEMBERSOffset);
@@ -243,13 +275,15 @@ public final class SRM extends com.google.flatbuffers.Table {
     SRM.addTitle(builder, TITLEOffset);
     SRM.addPrevManifestCid(builder, PREV_MANIFEST_CIDOffset);
     SRM.addRoomId(builder, ROOM_IDOffset);
+    SRM.addEphemeralTracksPersist(builder, EPHEMERAL_TRACKS_PERSIST);
+    SRM.addOperationKind(builder, OPERATION_KIND);
     SRM.addShareHistoryOnJoin(builder, SHARE_HISTORY_ON_JOIN);
     SRM.addDeleted(builder, DELETED);
     SRM.addVisibility(builder, VISIBILITY);
     return SRM.endSRM(builder);
   }
 
-  public static void startSRM(FlatBufferBuilder builder) { builder.startTable(26); }
+  public static void startSRM(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addRoomId(FlatBufferBuilder builder, int ROOM_IDOffset) { builder.addOffset(0, ROOM_IDOffset, 0); }
   public static void addPrevManifestCid(FlatBufferBuilder builder, int PREV_MANIFEST_CIDOffset) { builder.addOffset(1, PREV_MANIFEST_CIDOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int TITLEOffset) { builder.addOffset(2, TITLEOffset, 0); }
@@ -294,6 +328,11 @@ public final class SRM extends com.google.flatbuffers.Table {
   public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addOperationKind(FlatBufferBuilder builder, byte OPERATION_KIND) { builder.addByte(26, OPERATION_KIND, 0); }
+  public static void addParentRoomId(FlatBufferBuilder builder, int PARENT_ROOM_IDOffset) { builder.addOffset(27, PARENT_ROOM_IDOffset, 0); }
+  public static void addSessionCid(FlatBufferBuilder builder, int SESSION_CIDOffset) { builder.addOffset(28, SESSION_CIDOffset, 0); }
+  public static void addEphemeralTracksPersist(FlatBufferBuilder builder, boolean EPHEMERAL_TRACKS_PERSIST) { builder.addBoolean(29, EPHEMERAL_TRACKS_PERSIST, false); }
+  public static void addMaxKeyEpochMembers(FlatBufferBuilder builder, long MAX_KEY_EPOCH_MEMBERS) { builder.addInt(30, (int) MAX_KEY_EPOCH_MEMBERS, (int) 64L); }
   public static int endSRM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ROOM_ID

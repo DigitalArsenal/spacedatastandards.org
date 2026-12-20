@@ -7,30 +7,48 @@ import "strconv"
 type DestructionCause int8
 
 const (
-	DestructionCauseNONE               DestructionCause = 0
-	DestructionCauseAMMO_DETONATION    DestructionCause = 1
-	DestructionCauseFUEL_FIRE          DestructionCause = 2
-	DestructionCauseCREW_LOST          DestructionCause = 3
-	DestructionCauseSTRUCTURAL_FAILURE DestructionCause = 4
-	DestructionCauseFLOODING           DestructionCause = 5
+	DestructionCauseNONE                   DestructionCause = 0
+	DestructionCauseAMMO_DETONATION        DestructionCause = 1
+	DestructionCauseFUEL_FIRE              DestructionCause = 2
+	DestructionCauseCREW_LOST              DestructionCause = 3
+	DestructionCauseSTRUCTURAL_FAILURE     DestructionCause = 4
+	DestructionCauseFLOODING               DestructionCause = 5
+	DestructionCauseHYPERVELOCITY_IMPACT   DestructionCause = 6
+	DestructionCauseDEW_THERMAL_KILL       DestructionCause = 7
+	DestructionCauseHPM_ELECTRONICS_KILL   DestructionCause = 8
+	DestructionCauseOPTICAL_SENSOR_BLINDED DestructionCause = 9
+	DestructionCauseRF_COMMS_DENIED        DestructionCause = 10
+	DestructionCauseCYBER_BUS_TAKEOVER     DestructionCause = 11
 )
 
 var EnumNamesDestructionCause = map[DestructionCause]string{
-	DestructionCauseNONE:               "NONE",
-	DestructionCauseAMMO_DETONATION:    "AMMO_DETONATION",
-	DestructionCauseFUEL_FIRE:          "FUEL_FIRE",
-	DestructionCauseCREW_LOST:          "CREW_LOST",
-	DestructionCauseSTRUCTURAL_FAILURE: "STRUCTURAL_FAILURE",
-	DestructionCauseFLOODING:           "FLOODING",
+	DestructionCauseNONE:                   "NONE",
+	DestructionCauseAMMO_DETONATION:        "AMMO_DETONATION",
+	DestructionCauseFUEL_FIRE:              "FUEL_FIRE",
+	DestructionCauseCREW_LOST:              "CREW_LOST",
+	DestructionCauseSTRUCTURAL_FAILURE:     "STRUCTURAL_FAILURE",
+	DestructionCauseFLOODING:               "FLOODING",
+	DestructionCauseHYPERVELOCITY_IMPACT:   "HYPERVELOCITY_IMPACT",
+	DestructionCauseDEW_THERMAL_KILL:       "DEW_THERMAL_KILL",
+	DestructionCauseHPM_ELECTRONICS_KILL:   "HPM_ELECTRONICS_KILL",
+	DestructionCauseOPTICAL_SENSOR_BLINDED: "OPTICAL_SENSOR_BLINDED",
+	DestructionCauseRF_COMMS_DENIED:        "RF_COMMS_DENIED",
+	DestructionCauseCYBER_BUS_TAKEOVER:     "CYBER_BUS_TAKEOVER",
 }
 
 var EnumValuesDestructionCause = map[string]DestructionCause{
-	"NONE":               DestructionCauseNONE,
-	"AMMO_DETONATION":    DestructionCauseAMMO_DETONATION,
-	"FUEL_FIRE":          DestructionCauseFUEL_FIRE,
-	"CREW_LOST":          DestructionCauseCREW_LOST,
-	"STRUCTURAL_FAILURE": DestructionCauseSTRUCTURAL_FAILURE,
-	"FLOODING":           DestructionCauseFLOODING,
+	"NONE":                   DestructionCauseNONE,
+	"AMMO_DETONATION":        DestructionCauseAMMO_DETONATION,
+	"FUEL_FIRE":              DestructionCauseFUEL_FIRE,
+	"CREW_LOST":              DestructionCauseCREW_LOST,
+	"STRUCTURAL_FAILURE":     DestructionCauseSTRUCTURAL_FAILURE,
+	"FLOODING":               DestructionCauseFLOODING,
+	"HYPERVELOCITY_IMPACT":   DestructionCauseHYPERVELOCITY_IMPACT,
+	"DEW_THERMAL_KILL":       DestructionCauseDEW_THERMAL_KILL,
+	"HPM_ELECTRONICS_KILL":   DestructionCauseHPM_ELECTRONICS_KILL,
+	"OPTICAL_SENSOR_BLINDED": DestructionCauseOPTICAL_SENSOR_BLINDED,
+	"RF_COMMS_DENIED":        DestructionCauseRF_COMMS_DENIED,
+	"CYBER_BUS_TAKEOVER":     DestructionCauseCYBER_BUS_TAKEOVER,
 }
 
 func (v DestructionCause) String() string {

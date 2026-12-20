@@ -110,7 +110,7 @@ class COT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # Point location
+    # Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
     # COT
     def POINT(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
@@ -122,7 +122,7 @@ class COT(object):
             return obj
         return None
 
-    # Detailed event information
+    # Detailed event information (empty in E2EE rooms)
     # COT
     def DETAIL(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
@@ -134,8 +134,156 @@ class COT(object):
             return obj
         return None
 
+    # Optional room or operational net identifier ($SRM.ROOM_ID).
+    # COT
+    def ROOM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Author signing public key hex (matches $EPM / $DVA).
+    # COT
+    def AUTHOR_PUBKEY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CID of the author's $EPM profile snapshot.
+    # COT
+    def AUTHOR_EPM_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+    # COT
+    def DEVICE_ATTESTATION_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Room content-key epoch used for encryption (0 for plaintext).
+    # COT
+    def KEY_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # OPSEC location disclosure posture enforced by the emitting client.
+    # COT
+    def DISCLOSURE_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+    # COT
+    def H3_RESOLUTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+    # COT
+    def LOCATION_IS_SIMULATED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+    # COT
+    def EPHEMERAL_TTL_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 30000
+
+    # Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+    # COT
+    def ENCRYPTION_HEADER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ENC import ENC
+            obj = ENC()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+    # COT
+    def CIPHERTEXT(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # COT
+    def CIPHERTEXTAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # COT
+    def CIPHERTEXTLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COT
+    def CIPHERTEXTIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+    # COT
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+    # COT
+    def SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # COT
+    def SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # COT
+    def SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COT
+    def SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
 def COTStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(25)
 
 def Start(builder):
     COTStart(builder)
@@ -212,6 +360,116 @@ def COTAddDETAIL(builder, DETAIL):
 def AddDETAIL(builder, DETAIL):
     COTAddDETAIL(builder, DETAIL)
 
+def COTAddROOM_ID(builder, ROOM_ID):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(ROOM_ID), 0)
+
+def AddROOM_ID(builder, ROOM_ID):
+    COTAddROOM_ID(builder, ROOM_ID)
+
+def COTAddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEY):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(AUTHOR_PUBKEY), 0)
+
+def AddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEY):
+    COTAddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEY)
+
+def COTAddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CID):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(AUTHOR_EPM_CID), 0)
+
+def AddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CID):
+    COTAddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CID)
+
+def COTAddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CID):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(DEVICE_ATTESTATION_CID), 0)
+
+def AddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CID):
+    COTAddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CID)
+
+def COTAddKEY_EPOCH(builder, KEY_EPOCH):
+    builder.PrependUint64Slot(16, KEY_EPOCH, 0)
+
+def AddKEY_EPOCH(builder, KEY_EPOCH):
+    COTAddKEY_EPOCH(builder, KEY_EPOCH)
+
+def COTAddDISCLOSURE_MODE(builder, DISCLOSURE_MODE):
+    builder.PrependInt8Slot(17, DISCLOSURE_MODE, 0)
+
+def AddDISCLOSURE_MODE(builder, DISCLOSURE_MODE):
+    COTAddDISCLOSURE_MODE(builder, DISCLOSURE_MODE)
+
+def COTAddH3_RESOLUTION(builder, H3_RESOLUTION):
+    builder.PrependUint8Slot(18, H3_RESOLUTION, 0)
+
+def AddH3_RESOLUTION(builder, H3_RESOLUTION):
+    COTAddH3_RESOLUTION(builder, H3_RESOLUTION)
+
+def COTAddLOCATION_IS_SIMULATED(builder, LOCATION_IS_SIMULATED):
+    builder.PrependBoolSlot(19, LOCATION_IS_SIMULATED, 0)
+
+def AddLOCATION_IS_SIMULATED(builder, LOCATION_IS_SIMULATED):
+    COTAddLOCATION_IS_SIMULATED(builder, LOCATION_IS_SIMULATED)
+
+def COTAddEPHEMERAL_TTL_MS(builder, EPHEMERAL_TTL_MS):
+    builder.PrependUint32Slot(20, EPHEMERAL_TTL_MS, 30000)
+
+def AddEPHEMERAL_TTL_MS(builder, EPHEMERAL_TTL_MS):
+    COTAddEPHEMERAL_TTL_MS(builder, EPHEMERAL_TTL_MS)
+
+def COTAddENCRYPTION_HEADER(builder, ENCRYPTION_HEADER):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(ENCRYPTION_HEADER), 0)
+
+def AddENCRYPTION_HEADER(builder, ENCRYPTION_HEADER):
+    COTAddENCRYPTION_HEADER(builder, ENCRYPTION_HEADER)
+
+def COTAddCIPHERTEXT(builder, CIPHERTEXT):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(CIPHERTEXT), 0)
+
+def AddCIPHERTEXT(builder, CIPHERTEXT):
+    COTAddCIPHERTEXT(builder, CIPHERTEXT)
+
+def COTStartCIPHERTEXTVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartCIPHERTEXTVector(builder, numElems):
+    return COTStartCIPHERTEXTVector(builder, numElems)
+
+def COTCreateCIPHERTEXTVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateCIPHERTEXTVector(builder, data):
+    return COTCreateCIPHERTEXTVector(builder, data)
+
+def COTAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    COTAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def COTAddSIGNATURE(builder, SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE), 0)
+
+def AddSIGNATURE(builder, SIGNATURE):
+    COTAddSIGNATURE(builder, SIGNATURE)
+
+def COTStartSIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartSIGNATUREVector(builder, numElems):
+    return COTStartSIGNATUREVector(builder, numElems)
+
+def COTCreateSIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateSIGNATUREVector(builder, data):
+    return COTCreateSIGNATUREVector(builder, data)
+
 def COTEnd(builder):
     return builder.EndObject()
 
@@ -220,8 +478,9 @@ def End(builder):
 
 import COTDetail
 import COTPoint
+import ENC
 try:
-    from typing import Optional
+    from typing import List, Optional
 except:
     pass
 
@@ -242,6 +501,19 @@ class COTT(object):
         OPEX = None,
         POINT = None,
         DETAIL = None,
+        ROOM_ID = None,
+        AUTHOR_PUBKEY = None,
+        AUTHOR_EPM_CID = None,
+        DEVICE_ATTESTATION_CID = None,
+        KEY_EPOCH = 0,
+        DISCLOSURE_MODE = 0,
+        H3_RESOLUTION = 0,
+        LOCATION_IS_SIMULATED = False,
+        EPHEMERAL_TTL_MS = 30000,
+        ENCRYPTION_HEADER = None,
+        CIPHERTEXT = None,
+        SIGNATURE_ALGORITHM = None,
+        SIGNATURE = None,
     ):
         self.VERSION = VERSION  # type: Optional[str]
         self.UID = UID  # type: Optional[str]
@@ -255,6 +527,19 @@ class COTT(object):
         self.OPEX = OPEX  # type: Optional[str]
         self.POINT = POINT  # type: Optional[COTPoint.COTPointT]
         self.DETAIL = DETAIL  # type: Optional[COTDetail.COTDetailT]
+        self.ROOM_ID = ROOM_ID  # type: Optional[str]
+        self.AUTHOR_PUBKEY = AUTHOR_PUBKEY  # type: Optional[str]
+        self.AUTHOR_EPM_CID = AUTHOR_EPM_CID  # type: Optional[str]
+        self.DEVICE_ATTESTATION_CID = DEVICE_ATTESTATION_CID  # type: Optional[str]
+        self.KEY_EPOCH = KEY_EPOCH  # type: int
+        self.DISCLOSURE_MODE = DISCLOSURE_MODE  # type: int
+        self.H3_RESOLUTION = H3_RESOLUTION  # type: int
+        self.LOCATION_IS_SIMULATED = LOCATION_IS_SIMULATED  # type: bool
+        self.EPHEMERAL_TTL_MS = EPHEMERAL_TTL_MS  # type: int
+        self.ENCRYPTION_HEADER = ENCRYPTION_HEADER  # type: Optional[ENC.ENCT]
+        self.CIPHERTEXT = CIPHERTEXT  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -291,6 +576,32 @@ class COTT(object):
             self.POINT = COTPoint.COTPointT.InitFromObj(COT.POINT())
         if COT.DETAIL() is not None:
             self.DETAIL = COTDetail.COTDetailT.InitFromObj(COT.DETAIL())
+        self.ROOM_ID = COT.ROOM_ID()
+        self.AUTHOR_PUBKEY = COT.AUTHOR_PUBKEY()
+        self.AUTHOR_EPM_CID = COT.AUTHOR_EPM_CID()
+        self.DEVICE_ATTESTATION_CID = COT.DEVICE_ATTESTATION_CID()
+        self.KEY_EPOCH = COT.KEY_EPOCH()
+        self.DISCLOSURE_MODE = COT.DISCLOSURE_MODE()
+        self.H3_RESOLUTION = COT.H3_RESOLUTION()
+        self.LOCATION_IS_SIMULATED = COT.LOCATION_IS_SIMULATED()
+        self.EPHEMERAL_TTL_MS = COT.EPHEMERAL_TTL_MS()
+        if COT.ENCRYPTION_HEADER() is not None:
+            self.ENCRYPTION_HEADER = ENC.ENCT.InitFromObj(COT.ENCRYPTION_HEADER())
+        if not COT.CIPHERTEXTIsNone():
+            if np is None:
+                self.CIPHERTEXT = []
+                for i in range(COT.CIPHERTEXTLength()):
+                    self.CIPHERTEXT.append(COT.CIPHERTEXT(i))
+            else:
+                self.CIPHERTEXT = COT.CIPHERTEXTAsNumpy()
+        self.SIGNATURE_ALGORITHM = COT.SIGNATURE_ALGORITHM()
+        if not COT.SIGNATUREIsNone():
+            if np is None:
+                self.SIGNATURE = []
+                for i in range(COT.SIGNATURELength()):
+                    self.SIGNATURE.append(COT.SIGNATURE(i))
+            else:
+                self.SIGNATURE = COT.SIGNATUREAsNumpy()
 
     # COTT
     def Pack(self, builder):
@@ -316,6 +627,34 @@ class COTT(object):
             POINT = self.POINT.Pack(builder)
         if self.DETAIL is not None:
             DETAIL = self.DETAIL.Pack(builder)
+        if self.ROOM_ID is not None:
+            ROOM_ID = builder.CreateString(self.ROOM_ID)
+        if self.AUTHOR_PUBKEY is not None:
+            AUTHOR_PUBKEY = builder.CreateString(self.AUTHOR_PUBKEY)
+        if self.AUTHOR_EPM_CID is not None:
+            AUTHOR_EPM_CID = builder.CreateString(self.AUTHOR_EPM_CID)
+        if self.DEVICE_ATTESTATION_CID is not None:
+            DEVICE_ATTESTATION_CID = builder.CreateString(self.DEVICE_ATTESTATION_CID)
+        if self.ENCRYPTION_HEADER is not None:
+            ENCRYPTION_HEADER = self.ENCRYPTION_HEADER.Pack(builder)
+        if self.CIPHERTEXT is not None:
+            if np is not None and type(self.CIPHERTEXT) is np.ndarray:
+                CIPHERTEXT = builder.CreateNumpyVector(self.CIPHERTEXT)
+            else:
+                COTStartCIPHERTEXTVector(builder, len(self.CIPHERTEXT))
+                for i in reversed(range(len(self.CIPHERTEXT))):
+                    builder.PrependUint8(self.CIPHERTEXT[i])
+                CIPHERTEXT = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            if np is not None and type(self.SIGNATURE) is np.ndarray:
+                SIGNATURE = builder.CreateNumpyVector(self.SIGNATURE)
+            else:
+                COTStartSIGNATUREVector(builder, len(self.SIGNATURE))
+                for i in reversed(range(len(self.SIGNATURE))):
+                    builder.PrependUint8(self.SIGNATURE[i])
+                SIGNATURE = builder.EndVector()
         COTStart(builder)
         if self.VERSION is not None:
             COTAddVERSION(builder, VERSION)
@@ -340,5 +679,26 @@ class COTT(object):
             COTAddPOINT(builder, POINT)
         if self.DETAIL is not None:
             COTAddDETAIL(builder, DETAIL)
+        if self.ROOM_ID is not None:
+            COTAddROOM_ID(builder, ROOM_ID)
+        if self.AUTHOR_PUBKEY is not None:
+            COTAddAUTHOR_PUBKEY(builder, AUTHOR_PUBKEY)
+        if self.AUTHOR_EPM_CID is not None:
+            COTAddAUTHOR_EPM_CID(builder, AUTHOR_EPM_CID)
+        if self.DEVICE_ATTESTATION_CID is not None:
+            COTAddDEVICE_ATTESTATION_CID(builder, DEVICE_ATTESTATION_CID)
+        COTAddKEY_EPOCH(builder, self.KEY_EPOCH)
+        COTAddDISCLOSURE_MODE(builder, self.DISCLOSURE_MODE)
+        COTAddH3_RESOLUTION(builder, self.H3_RESOLUTION)
+        COTAddLOCATION_IS_SIMULATED(builder, self.LOCATION_IS_SIMULATED)
+        COTAddEPHEMERAL_TTL_MS(builder, self.EPHEMERAL_TTL_MS)
+        if self.ENCRYPTION_HEADER is not None:
+            COTAddENCRYPTION_HEADER(builder, ENCRYPTION_HEADER)
+        if self.CIPHERTEXT is not None:
+            COTAddCIPHERTEXT(builder, CIPHERTEXT)
+        if self.SIGNATURE_ALGORITHM is not None:
+            COTAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            COTAddSIGNATURE(builder, SIGNATURE)
         COT = COTEnd(builder)
         return COT

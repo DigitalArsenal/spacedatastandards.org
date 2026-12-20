@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { WPNEngagementEnvelope, WPNEngagementEnvelopeT } from './WPNEngagementEnvelope.js';
 
 
 /**
@@ -126,8 +127,66 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Canonical host entity identifier owning this weapon/capability.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch as an ISO-8601 UTC timestamp.
+ */
+EPOCH():string|null
+EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+ */
+FACTION_ID():string|null
+FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Human-readable weapon system name or designation.
+ */
+NAME():string|null
+NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Orbital, directed-energy, and EW engagement envelope parameters.
+ */
+ENGAGEMENT_ENVELOPE(obj?:WPNEngagementEnvelope):WPNEngagementEnvelope|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new WPNEngagementEnvelope()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startWPN(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(23);
 }
 
 static addCaliber(builder:flatbuffers.Builder, CALIBER:number) {
@@ -210,6 +269,30 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, ENTITY_IDOffset, 0);
+}
+
+static addEpoch(builder:flatbuffers.Builder, EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, EPOCHOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, REFERENCE_FRAMEOffset, 0);
+}
+
+static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, FACTION_IDOffset, 0);
+}
+
+static addName(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, NAMEOffset, 0);
+}
+
+static addEngagementEnvelope(builder:flatbuffers.Builder, ENGAGEMENT_ENVELOPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, ENGAGEMENT_ENVELOPEOffset, 0);
+}
+
 static endWPN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -223,27 +306,6 @@ static finishSizePrefixedWPNBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$WPN', true);
 }
 
-static createWPN(builder:flatbuffers.Builder, CALIBER:number, MUZZLE_VELOCITY:number, RATE_OF_FIRE:number, DISPERSION:number, AMMO_CAPACITY:number, BURST_LENGTH:number, RELOAD_TIME:number, OVERHEAT_ROUNDS:number, COOLDOWN_RATE:number, ELEVATION_MIN:number, ELEVATION_MAX:number, TRAVERSE_MIN:number, TRAVERSE_MAX:number, SLEW_RATE:number, WEAPON_TYPE:number, FUZE_TYPE:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
-  WPN.startWPN(builder);
-  WPN.addCaliber(builder, CALIBER);
-  WPN.addMuzzleVelocity(builder, MUZZLE_VELOCITY);
-  WPN.addRateOfFire(builder, RATE_OF_FIRE);
-  WPN.addDispersion(builder, DISPERSION);
-  WPN.addAmmoCapacity(builder, AMMO_CAPACITY);
-  WPN.addBurstLength(builder, BURST_LENGTH);
-  WPN.addReloadTime(builder, RELOAD_TIME);
-  WPN.addOverheatRounds(builder, OVERHEAT_ROUNDS);
-  WPN.addCooldownRate(builder, COOLDOWN_RATE);
-  WPN.addElevationMin(builder, ELEVATION_MIN);
-  WPN.addElevationMax(builder, ELEVATION_MAX);
-  WPN.addTraverseMin(builder, TRAVERSE_MIN);
-  WPN.addTraverseMax(builder, TRAVERSE_MAX);
-  WPN.addSlewRate(builder, SLEW_RATE);
-  WPN.addWeaponType(builder, WEAPON_TYPE);
-  WPN.addFuzeType(builder, FUZE_TYPE);
-  WPN.addReserved(builder, RESERVEDOffset);
-  return WPN.endWPN(builder);
-}
 
 unpack(): WPNT {
   return new WPNT(
@@ -263,7 +325,13 @@ unpack(): WPNT {
     this.SLEW_RATE(),
     this.WEAPON_TYPE(),
     this.FUZE_TYPE(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    this.ENTITY_ID(),
+    this.EPOCH(),
+    this.REFERENCE_FRAME(),
+    this.FACTION_ID(),
+    this.NAME(),
+    (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null)
   );
 }
 
@@ -286,6 +354,12 @@ unpackTo(_o: WPNT): void {
   _o.WEAPON_TYPE = this.WEAPON_TYPE();
   _o.FUZE_TYPE = this.FUZE_TYPE();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.EPOCH = this.EPOCH();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.FACTION_ID = this.FACTION_ID();
+  _o.NAME = this.NAME();
+  _o.ENGAGEMENT_ENVELOPE = (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null);
 }
 }
 
@@ -307,31 +381,50 @@ constructor(
   public SLEW_RATE: number = 0.0,
   public WEAPON_TYPE: number = 0,
   public FUZE_TYPE: number = 0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public EPOCH: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public FACTION_ID: string|Uint8Array|null = null,
+  public NAME: string|Uint8Array|null = null,
+  public ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RESERVED = WPN.createReservedVector(builder, this.RESERVED);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
+  const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
+  const NAME = (this.NAME !== null ? builder.createString(this.NAME!) : 0);
+  const ENGAGEMENT_ENVELOPE = (this.ENGAGEMENT_ENVELOPE !== null ? this.ENGAGEMENT_ENVELOPE!.pack(builder) : 0);
 
-  return WPN.createWPN(builder,
-    this.CALIBER,
-    this.MUZZLE_VELOCITY,
-    this.RATE_OF_FIRE,
-    this.DISPERSION,
-    this.AMMO_CAPACITY,
-    this.BURST_LENGTH,
-    this.RELOAD_TIME,
-    this.OVERHEAT_ROUNDS,
-    this.COOLDOWN_RATE,
-    this.ELEVATION_MIN,
-    this.ELEVATION_MAX,
-    this.TRAVERSE_MIN,
-    this.TRAVERSE_MAX,
-    this.SLEW_RATE,
-    this.WEAPON_TYPE,
-    this.FUZE_TYPE,
-    RESERVED
-  );
+  WPN.startWPN(builder);
+  WPN.addCaliber(builder, this.CALIBER);
+  WPN.addMuzzleVelocity(builder, this.MUZZLE_VELOCITY);
+  WPN.addRateOfFire(builder, this.RATE_OF_FIRE);
+  WPN.addDispersion(builder, this.DISPERSION);
+  WPN.addAmmoCapacity(builder, this.AMMO_CAPACITY);
+  WPN.addBurstLength(builder, this.BURST_LENGTH);
+  WPN.addReloadTime(builder, this.RELOAD_TIME);
+  WPN.addOverheatRounds(builder, this.OVERHEAT_ROUNDS);
+  WPN.addCooldownRate(builder, this.COOLDOWN_RATE);
+  WPN.addElevationMin(builder, this.ELEVATION_MIN);
+  WPN.addElevationMax(builder, this.ELEVATION_MAX);
+  WPN.addTraverseMin(builder, this.TRAVERSE_MIN);
+  WPN.addTraverseMax(builder, this.TRAVERSE_MAX);
+  WPN.addSlewRate(builder, this.SLEW_RATE);
+  WPN.addWeaponType(builder, this.WEAPON_TYPE);
+  WPN.addFuzeType(builder, this.FUZE_TYPE);
+  WPN.addReserved(builder, RESERVED);
+  WPN.addEntityId(builder, ENTITY_ID);
+  WPN.addEpoch(builder, EPOCH);
+  WPN.addReferenceFrame(builder, REFERENCE_FRAME);
+  WPN.addFactionId(builder, FACTION_ID);
+  WPN.addName(builder, NAME);
+  WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPE);
+
+  return WPN.endWPN(builder);
 }
 }

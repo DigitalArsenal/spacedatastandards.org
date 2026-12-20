@@ -1,4 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
+import { EWRActiveJamming, EWRActiveJammingT } from './EWRActiveJamming.js';
+import { EWRContact, EWRContactT } from './EWRContact.js';
 /**
  * Electronic Warfare
  */
@@ -27,6 +29,36 @@ export declare class EWR implements flatbuffers.IUnpackableObject<EWRT> {
     threatWarningsLength(): number;
     EMCON_LEVEL(): number;
     LAST_UPDATE_MS(): bigint;
+    /**
+     * Canonical string entity identifier owning this EW suite.
+     */
+    HOST_ENTITY_ID(): string | null;
+    HOST_ENTITY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    EPOCH(): string | null;
+    EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+     */
+    REFERENCE_FRAME(): string | null;
+    REFERENCE_FRAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    FACTION_ID(): string | null;
+    FACTION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+     */
+    TYPED_JAMMING(index: number, obj?: EWRActiveJamming): EWRActiveJamming | null;
+    typedJammingLength(): number;
+    /**
+     * Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+     */
+    TYPED_CONTACTS(index: number, obj?: EWRContact): EWRContact | null;
+    typedContactsLength(): number;
     static startEWR(builder: flatbuffers.Builder): void;
     static addSystemId(builder: flatbuffers.Builder, SYSTEM_ID: number): void;
     static addEntityId(builder: flatbuffers.Builder, ENTITY_ID: number): void;
@@ -45,10 +77,20 @@ export declare class EWR implements flatbuffers.IUnpackableObject<EWRT> {
     static startThreatWarningsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addEmconLevel(builder: flatbuffers.Builder, EMCON_LEVEL: number): void;
     static addLastUpdateMs(builder: flatbuffers.Builder, LAST_UPDATE_MS: bigint): void;
+    static addHostEntityId(builder: flatbuffers.Builder, HOST_ENTITY_IDOffset: flatbuffers.Offset): void;
+    static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
+    static addReferenceFrame(builder: flatbuffers.Builder, REFERENCE_FRAMEOffset: flatbuffers.Offset): void;
+    static addFactionId(builder: flatbuffers.Builder, FACTION_IDOffset: flatbuffers.Offset): void;
+    static addTypedJamming(builder: flatbuffers.Builder, TYPED_JAMMINGOffset: flatbuffers.Offset): void;
+    static createTypedJammingVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startTypedJammingVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addTypedContacts(builder: flatbuffers.Builder, TYPED_CONTACTSOffset: flatbuffers.Offset): void;
+    static createTypedContactsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startTypedContactsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endEWR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEWRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEWRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createEWR(builder: flatbuffers.Builder, SYSTEM_ID: number, ENTITY_ID: number, ESM_ACTIVE: boolean, ECM_ACTIVE: boolean, RWR_ACTIVE: boolean, ESM_CONTACTSOffset: flatbuffers.Offset, ACTIVE_JAMMINGOffset: flatbuffers.Offset, COUNTERMEASURESOffset: flatbuffers.Offset, THREAT_WARNINGSOffset: flatbuffers.Offset, EMCON_LEVEL: number, LAST_UPDATE_MS: bigint): flatbuffers.Offset;
+    static createEWR(builder: flatbuffers.Builder, SYSTEM_ID: number, ENTITY_ID: number, ESM_ACTIVE: boolean, ECM_ACTIVE: boolean, RWR_ACTIVE: boolean, ESM_CONTACTSOffset: flatbuffers.Offset, ACTIVE_JAMMINGOffset: flatbuffers.Offset, COUNTERMEASURESOffset: flatbuffers.Offset, THREAT_WARNINGSOffset: flatbuffers.Offset, EMCON_LEVEL: number, LAST_UPDATE_MS: bigint, HOST_ENTITY_IDOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, REFERENCE_FRAMEOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, TYPED_JAMMINGOffset: flatbuffers.Offset, TYPED_CONTACTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): EWRT;
     unpackTo(_o: EWRT): void;
 }
@@ -64,7 +106,13 @@ export declare class EWRT implements flatbuffers.IGeneratedObject {
     THREAT_WARNINGS: (string)[];
     EMCON_LEVEL: number;
     LAST_UPDATE_MS: bigint;
-    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, ESM_ACTIVE?: boolean, ECM_ACTIVE?: boolean, RWR_ACTIVE?: boolean, ESM_CONTACTS?: (string)[], ACTIVE_JAMMING?: (string)[], COUNTERMEASURES?: string | Uint8Array | null, THREAT_WARNINGS?: (string)[], EMCON_LEVEL?: number, LAST_UPDATE_MS?: bigint);
+    HOST_ENTITY_ID: string | Uint8Array | null;
+    EPOCH: string | Uint8Array | null;
+    REFERENCE_FRAME: string | Uint8Array | null;
+    FACTION_ID: string | Uint8Array | null;
+    TYPED_JAMMING: (EWRActiveJammingT)[];
+    TYPED_CONTACTS: (EWRContactT)[];
+    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, ESM_ACTIVE?: boolean, ECM_ACTIVE?: boolean, RWR_ACTIVE?: boolean, ESM_CONTACTS?: (string)[], ACTIVE_JAMMING?: (string)[], COUNTERMEASURES?: string | Uint8Array | null, THREAT_WARNINGS?: (string)[], EMCON_LEVEL?: number, LAST_UPDATE_MS?: bigint, HOST_ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TYPED_JAMMING?: (EWRActiveJammingT)[], TYPED_CONTACTS?: (EWRContactT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EWR.d.ts.map

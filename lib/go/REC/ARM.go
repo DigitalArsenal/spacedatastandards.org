@@ -344,8 +344,64 @@ func (rcv *ARM) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Canonical protected entity identifier.
+func (rcv *ARM) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ARM) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Canonical protected entity identifier.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *ARM) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ARM) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+func (rcv *ARM) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ARM) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *ARM) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ARM) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
 func ARMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(17)
 }
 func ARMAddTHICKNESS(builder *flatbuffers.Builder, THICKNESS float64) {
 	builder.PrependFloat64Slot(0, THICKNESS, 0.0)
@@ -430,6 +486,30 @@ func ARMStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func ARMStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ARMStartRESERVEDVector(builder, numElems)
+}
+func ARMAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func ARMAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	ARMAddENTITY_ID(builder, ENTITY_ID)
+}
+func ARMAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func ARMAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	ARMAddEPOCH(builder, EPOCH)
+}
+func ARMAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func ARMAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	ARMAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func ARMAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func ARMAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	ARMAddFACTION_ID(builder, FACTION_ID)
 }
 func ARMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

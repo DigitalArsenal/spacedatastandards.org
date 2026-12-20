@@ -1,0 +1,526 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "adjPhenomenology": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CO_ORBITAL_KINETIC",
+        "DIRECT_ASCENT_INTERCEPT",
+        "DIRECTED_ENERGY_DAZZLE",
+        "DIRECTED_ENERGY_KILL",
+        "RF_JAMMING",
+        "GNSS_DENIAL_SPOOF",
+        "CYBER_TTC_DISRUPTION",
+        "DEBRIS_IMPACT",
+        "MULTI_DOMAIN_ENGAGEMENT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Phenomenology not specified."
+        },
+        "CO_ORBITAL_KINETIC": {
+          "value": 1,
+          "description": "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+        },
+        "DIRECT_ASCENT_INTERCEPT": {
+          "value": 2,
+          "description": "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+        },
+        "DIRECTED_ENERGY_DAZZLE": {
+          "value": 3,
+          "description": "Directed-energy laser dazzling or optical sensor blinding."
+        },
+        "DIRECTED_ENERGY_KILL": {
+          "value": 4,
+          "description": "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+        },
+        "RF_JAMMING": {
+          "value": 5,
+          "description": "RF uplink, downlink, or crosslink jamming / denial."
+        },
+        "GNSS_DENIAL_SPOOF": {
+          "value": 6,
+          "description": "GNSS signal denial or spoofing."
+        },
+        "CYBER_TTC_DISRUPTION": {
+          "value": 7,
+          "description": "Ground-segment or TT&C cyber disruption / station outage."
+        },
+        "DEBRIS_IMPACT": {
+          "value": 8,
+          "description": "Secondary debris cloud fragment impact ($SBM)."
+        },
+        "MULTI_DOMAIN_ENGAGEMENT": {
+          "value": 9,
+          "description": "Multi-domain air, surface, or ground kinetic/EW engagement."
+        }
+      }
+    },
+    "adjOutcome": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BLOCKED",
+        "MISS_OR_NO_EFFECT",
+        "DEGRADED",
+        "MISSION_KILL",
+        "CATASTROPHIC_KILL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Outcome not specified."
+        },
+        "BLOCKED": {
+          "value": 1,
+          "description": "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+        },
+        "MISS_OR_NO_EFFECT": {
+          "value": 2,
+          "description": "Engagement missed or failed to exceed burnthrough / damage threshold."
+        },
+        "DEGRADED": {
+          "value": 3,
+          "description": "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+        },
+        "MISSION_KILL": {
+          "value": 4,
+          "description": "Target mission-killed (primary payload or TT&C lost; bus intact)."
+        },
+        "CATASTROPHIC_KILL": {
+          "value": 5,
+          "description": "Target catastrophically destroyed (structural breakup / debris event)."
+        }
+      }
+    },
+    "ADJEngagement": {
+      "type": "object",
+      "description": "One resolved engagement or disruption event inside an adjudication window.",
+      "properties": {
+        "EVENT_ID": {
+          "type": "string",
+          "description": "Stable event identifier within the session.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "TRIGGER_ORDER_ID": {
+          "type": "string",
+          "description": "Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events).",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTACKER_ENTITY_ID": {
+          "type": "string",
+          "description": "Acting / attacking entity identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ATTACKER_FACTION_ID": {
+          "type": "string",
+          "description": "Acting faction identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_FACTION_ID": {
+          "type": "string",
+          "description": "Target faction identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "PHENOMENOLOGY": {
+          "$ref": "#/definitions/adjPhenomenology",
+          "description": "Phenomenology category.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Phenomenology not specified."
+            },
+            "CO_ORBITAL_KINETIC": {
+              "value": 1,
+              "description": "Co-orbital rendezvous / proximity kinetic or grappling engagement."
+            },
+            "DIRECT_ASCENT_INTERCEPT": {
+              "value": 2,
+              "description": "Direct-ascent ASAT or exo-atmospheric ballistic intercept."
+            },
+            "DIRECTED_ENERGY_DAZZLE": {
+              "value": 3,
+              "description": "Directed-energy laser dazzling or optical sensor blinding."
+            },
+            "DIRECTED_ENERGY_KILL": {
+              "value": 4,
+              "description": "Directed-energy thermal or high-power microwave (HPM) kill/degradation."
+            },
+            "RF_JAMMING": {
+              "value": 5,
+              "description": "RF uplink, downlink, or crosslink jamming / denial."
+            },
+            "GNSS_DENIAL_SPOOF": {
+              "value": 6,
+              "description": "GNSS signal denial or spoofing."
+            },
+            "CYBER_TTC_DISRUPTION": {
+              "value": 7,
+              "description": "Ground-segment or TT&C cyber disruption / station outage."
+            },
+            "DEBRIS_IMPACT": {
+              "value": 8,
+              "description": "Secondary debris cloud fragment impact ($SBM)."
+            },
+            "MULTI_DOMAIN_ENGAGEMENT": {
+              "value": 9,
+              "description": "Multi-domain air, surface, or ground kinetic/EW engagement."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "OUTCOME": {
+          "$ref": "#/definitions/adjOutcome",
+          "description": "Resolved outcome.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Outcome not specified."
+            },
+            "BLOCKED": {
+              "value": 1,
+              "description": "Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD)."
+            },
+            "MISS_OR_NO_EFFECT": {
+              "value": 2,
+              "description": "Engagement missed or failed to exceed burnthrough / damage threshold."
+            },
+            "DEGRADED": {
+              "value": 3,
+              "description": "Target subsystem degraded (temporary dazzle, link degradation, partial damage)."
+            },
+            "MISSION_KILL": {
+              "value": 4,
+              "description": "Target mission-killed (primary payload or TT&C lost; bus intact)."
+            },
+            "CATASTROPHIC_KILL": {
+              "value": 5,
+              "description": "Target catastrophically destroyed (structural breakup / debris event)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EVENT_EPOCH_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI).",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "MISS_DISTANCE_M": {
+          "type": "number",
+          "description": "Closest-approach miss distance in meters (-1 when not applicable).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1"
+        },
+        "PK_BPS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA).",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "RNG_ROLL_BPS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA).",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "JS_RATIO_DB": {
+          "type": "number",
+          "description": "Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "HAS_JS_DB": {
+          "type": "boolean",
+          "description": "True when JS_RATIO_DB is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DEW_IRRADIANCE_WM2": {
+          "type": "number",
+          "description": "Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "HAS_DEW_METRIC": {
+          "type": "boolean",
+          "description": "True when DEW_IRRADIANCE_WM2 is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DAMAGE_RECORD_CID": {
+          "type": "string",
+          "description": "Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID.",
+          "x-flatbuffer-type": "string"
+        },
+        "BREAKUP_SBM_CID": {
+          "type": "string",
+          "description": "Optional CID of the generated $SBM satellite breakup debris cloud record.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONSEQUENCE_CSA_CID": {
+          "type": "string",
+          "description": "Optional CID of the generated $CSA third-party consequence assessment record.",
+          "x-flatbuffer-type": "string"
+        },
+        "RF_LINK_RFL_CID": {
+          "type": "string",
+          "description": "Optional CID of the $RFL RF link / interference budget record.",
+          "x-flatbuffer-type": "string"
+        },
+        "SUMMARY": {
+          "type": "string",
+          "description": "Short structured summary note for AAR timeline display.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "EVENT_ID",
+        "TARGET_ENTITY_ID"
+      ],
+      "additionalProperties": false
+    },
+    "ADJFactionBelief": {
+      "type": "object",
+      "description": "Reference to one faction's compartmentalized belief projection emitted for this turn.",
+      "properties": {
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "COMPARTMENT_ROOM_ID": {
+          "type": "string",
+          "description": "Compartment $SRM room identifier under whose key the belief record is encrypted.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "BELIEF_REC_CID": {
+          "type": "string",
+          "description": "CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PLAINTEXT_BELIEF_SHA256": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit).",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "FACTION_ID",
+        "COMPARTMENT_ROOM_ID",
+        "BELIEF_REC_CID"
+      ],
+      "additionalProperties": false
+    },
+    "ADJAttestation": {
+      "type": "object",
+      "description": "One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.",
+      "properties": {
+        "SIGNER_PUBKEY": {
+          "type": "string",
+          "description": "Signer public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ml-dsa-65\", \"ml-dsa-87\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "TEE_QUOTE_CID": {
+          "type": "string",
+          "description": "Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b).",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Signature over (\"SDN-ADJ-STATE\\0\" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "SIGNER_PUBKEY",
+        "SIGNATURE"
+      ],
+      "additionalProperties": false
+    },
+    "ADJ": {
+      "type": "object",
+      "description": "Deterministic Turn & Engagement Adjudication Record ($ADJ)",
+      "properties": {
+        "ADJUDICATION_ID": {
+          "type": "string",
+          "description": "Globally unique adjudication identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SESSION_ID": {
+          "type": "string",
+          "description": "Operational session identifier ($OPS.SESSION_ID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PREV_ADJUDICATION_CID": {
+          "type": "string",
+          "description": "CID of the preceding $ADJ record in this session (empty for turn 1).",
+          "x-flatbuffer-type": "string"
+        },
+        "TURN_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonic turn sequence number (starts at 1).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "1"
+        },
+        "EPOCH_START_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Turn start simulation epoch in milliseconds since Unix epoch (TAI).",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "EPOCH_END_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Turn end simulation epoch in milliseconds since Unix epoch (TAI).",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "ADJUDICATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "ENGINE_MODULE_ID": {
+          "type": "string",
+          "description": "Authoritative adjudication WASM module identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ENGINE_WASM_SHA256": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the deterministic WASM module binary that produced this record.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "EXECUTION_RECEIPT_CID": {
+          "type": "string",
+          "description": "CID of the accompanying $XRC execution receipt.",
+          "x-flatbuffer-type": "string"
+        },
+        "TRUTH_STATE_CID": {
+          "type": "string",
+          "description": "CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match).",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTIONAL": {
+          "type": "boolean",
+          "description": "True when this record is from a notional wargame or exercise.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "COMBINED_RNG_SEED": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "STATE_HASH_SHA256": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash).",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "INPUT_ORDER_CIDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort).",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ENGAGEMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADJEngagement"
+          },
+          "description": "Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS].",
+          "x-flatbuffer-type": "[ADJEngagement]"
+        },
+        "FACTION_BELIEFS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADJFactionBelief"
+          },
+          "description": "Per-faction compartmentalized belief projections emitted for this turn.",
+          "x-flatbuffer-type": "[ADJFactionBelief]"
+        },
+        "ATTESTATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ADJAttestation"
+          },
+          "description": "Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256.",
+          "x-flatbuffer-type": "[ADJAttestation]"
+        }
+      },
+      "required": [
+        "ADJUDICATION_ID",
+        "SESSION_ID",
+        "ENGINE_MODULE_ID",
+        "ENGINE_WASM_SHA256",
+        "STATE_HASH_SHA256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/ADJ",
+  "x-flatbuffer-root-type": "ADJ",
+  "x-flatbuffer-file-identifier": "$ADJ"
+}

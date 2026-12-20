@@ -2001,6 +2001,7 @@ impl<'a> RFE<'a> {
     pub const VT_PRODUCER_ID: ::flatbuffers::VOffsetT = 48;
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 50;
     pub const VT_CANONICAL_JSON_SIGNATURE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2019,6 +2020,7 @@ impl<'a> RFE<'a> {
         builder.add_PEAK_POWER(args.PEAK_POWER);
         builder.add_FREQ_MAX(args.FREQ_MAX);
         builder.add_FREQ_MIN(args.FREQ_MIN);
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.CANONICAL_JSON_SIGNATURE { builder.add_CANONICAL_JSON_SIGNATURE(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
         if let Some(x) = args.PRODUCER_ID { builder.add_PRODUCER_ID(x); }
@@ -2101,6 +2103,9 @@ impl<'a> RFE<'a> {
         let CANONICAL_JSON_SIGNATURE = self.CANONICAL_JSON_SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         RFET {
             ID,
             ID_ENTITY,
@@ -2127,6 +2132,7 @@ impl<'a> RFE<'a> {
             PRODUCER_ID,
             SIGNATURE,
             CANONICAL_JSON_SIGNATURE,
+            SIGNATURE_ALGORITHM,
         }
     }
 
@@ -2347,7 +2353,7 @@ impl<'a> RFE<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(RFE::VT_SIGNATURE, None)}
     }
 
-    /// Ed25519 signature over canonical JSON with IDL field order and
+    /// Signature over canonical JSON with IDL field order and
     /// capitalization, no insignificant whitespace, and both signature fields
     /// omitted.
     #[inline]
@@ -2356,6 +2362,15 @@ impl<'a> RFE<'a> {
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(RFE::VT_CANONICAL_JSON_SIGNATURE, None)}
+    }
+
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFE::VT_SIGNATURE_ALGORITHM, None)}
     }
 }
 
@@ -2390,6 +2405,7 @@ impl ::flatbuffers::Verifiable for RFE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCER_ID", Self::VT_PRODUCER_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CANONICAL_JSON_SIGNATURE", Self::VT_CANONICAL_JSON_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
             .finish();
         Ok(())
     }
@@ -2421,6 +2437,7 @@ pub struct RFEArgs<'a> {
     pub PRODUCER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub CANONICAL_JSON_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for RFEArgs<'a> {
@@ -2452,6 +2469,7 @@ impl<'a> Default for RFEArgs<'a> {
             PRODUCER_ID: None,
             SIGNATURE: None,
             CANONICAL_JSON_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -2588,6 +2606,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RFEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFE::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RFEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         RFEBuilder {
@@ -2631,6 +2654,7 @@ impl ::core::fmt::Debug for RFE<'_> {
         ds.field("PRODUCER_ID", &self.PRODUCER_ID());
         ds.field("SIGNATURE", &self.SIGNATURE());
         ds.field("CANONICAL_JSON_SIGNATURE", &self.CANONICAL_JSON_SIGNATURE());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
         ds.finish()
     }
 }
@@ -2663,6 +2687,7 @@ pub struct RFET {
     pub PRODUCER_ID: Option<alloc::string::String>,
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
     pub CANONICAL_JSON_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
 }
 
 impl Default for RFET {
@@ -2693,6 +2718,7 @@ impl Default for RFET {
             PRODUCER_ID: None,
             SIGNATURE: None,
             CANONICAL_JSON_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -2761,6 +2787,9 @@ impl RFET {
         let CANONICAL_JSON_SIGNATURE = self.CANONICAL_JSON_SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         RFE::create(_fbb, &RFEArgs{
             ID,
             ID_ENTITY,
@@ -2787,6 +2816,7 @@ impl RFET {
             PRODUCER_ID,
             SIGNATURE,
             CANONICAL_JSON_SIGNATURE,
+            SIGNATURE_ALGORITHM,
         })
     }
 }

@@ -49,6 +49,12 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let FOCUSED_REFERENCE_ID: VOffset = 16
     static let VIEW_STATE: VOffset = 18
     static let LOADED_SCENARIO_CID: VOffset = 20
+    static let CLOCK_SEQ: VOffset = 22
+    static let WALL_ANCHOR_UTC_MS: VOffset = 24
+    static let SIM_EPOCH_TAI_MS: VOffset = 26
+    static let DRIFT_BOUND_MS: VOffset = 28
+    static let IS_CLOCK_AUTHORITY: VOffset = 30
+    static let RTT_PROBE_NONCE: VOffset = 32
   }
 
   ///  Current collaborator activity state.
@@ -72,7 +78,19 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  IPFS CID of the scenario revision currently loaded by the collaborator.
   public var LOADED_SCENARIO_CID: String? { let o = _accessor.offset(VT.LOADED_SCENARIO_CID); return o == 0 ? nil : _accessor.string(at: o) }
   public var LOADED_SCENARIO_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LOADED_SCENARIO_CID) }
-  public static func startPRSPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  public var CLOCK_SEQ: UInt64 { let o = _accessor.offset(VT.CLOCK_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  public var WALL_ANCHOR_UTC_MS: Int64 { let o = _accessor.offset(VT.WALL_ANCHOR_UTC_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  public var SIM_EPOCH_TAI_MS: Int64 { let o = _accessor.offset(VT.SIM_EPOCH_TAI_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Target multi-station drift bound in milliseconds (default 150 ms).
+  public var DRIFT_BOUND_MS: UInt32 { let o = _accessor.offset(VT.DRIFT_BOUND_MS); return o == 0 ? 150 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  True when the sender is broadcasting as the session's active clock authority.
+  public var IS_CLOCK_AUTHORITY: Bool { let o = _accessor.offset(VT.IS_CLOCK_AUTHORITY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  public var RTT_PROBE_NONCE: UInt64 { let o = _accessor.offset(VT.RTT_PROBE_NONCE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startPRSPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(ACTIVITY: prsActivity, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVITY.rawValue, def: 1, at: VT.ACTIVITY) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
   public static func add(SIM_SPEED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_SPEED, def: 0.0, at: VT.SIM_SPEED) }
@@ -84,6 +102,13 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(FOCUSED_REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOCUSED_REFERENCE_ID, at: VT.FOCUSED_REFERENCE_ID) }
   public static func add(VIEW_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEW_STATE, at: VT.VIEW_STATE) }
   public static func add(LOADED_SCENARIO_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOADED_SCENARIO_CID, at: VT.LOADED_SCENARIO_CID) }
+  public static func add(CLOCK_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOCK_SEQ, def: 0, at: VT.CLOCK_SEQ) }
+  public static func add(WALL_ANCHOR_UTC_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WALL_ANCHOR_UTC_MS, def: 0, at: VT.WALL_ANCHOR_UTC_MS) }
+  public static func add(SIM_EPOCH_TAI_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_EPOCH_TAI_MS, def: 0, at: VT.SIM_EPOCH_TAI_MS) }
+  public static func add(DRIFT_BOUND_MS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRIFT_BOUND_MS, def: 150, at: VT.DRIFT_BOUND_MS) }
+  public static func add(IS_CLOCK_AUTHORITY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_CLOCK_AUTHORITY, def: false,
+   at: VT.IS_CLOCK_AUTHORITY) }
+  public static func add(RTT_PROBE_NONCE: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RTT_PROBE_NONCE, def: 0, at: VT.RTT_PROBE_NONCE) }
   public static func endPRSPayload(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPRSPayload(
     _ fbb: inout FlatBufferBuilder,
@@ -95,7 +120,13 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     CENTER_BODY_NAIF_ID: Int32 = 399,
     FOCUSED_REFERENCE_IDOffset FOCUSED_REFERENCE_ID: Offset = Offset(),
     VIEW_STATEOffset VIEW_STATE: Offset = Offset(),
-    LOADED_SCENARIO_CIDOffset LOADED_SCENARIO_CID: Offset = Offset()
+    LOADED_SCENARIO_CIDOffset LOADED_SCENARIO_CID: Offset = Offset(),
+    CLOCK_SEQ: UInt64 = 0,
+    WALL_ANCHOR_UTC_MS: Int64 = 0,
+    SIM_EPOCH_TAI_MS: Int64 = 0,
+    DRIFT_BOUND_MS: UInt32 = 150,
+    IS_CLOCK_AUTHORITY: Bool = false,
+    RTT_PROBE_NONCE: UInt64 = 0
   ) -> Offset {
     let __start = PRSPayload.startPRSPayload(&fbb)
     PRSPayload.add(ACTIVITY: ACTIVITY, &fbb)
@@ -107,6 +138,12 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PRSPayload.add(FOCUSED_REFERENCE_ID: FOCUSED_REFERENCE_ID, &fbb)
     PRSPayload.add(VIEW_STATE: VIEW_STATE, &fbb)
     PRSPayload.add(LOADED_SCENARIO_CID: LOADED_SCENARIO_CID, &fbb)
+    PRSPayload.add(CLOCK_SEQ: CLOCK_SEQ, &fbb)
+    PRSPayload.add(WALL_ANCHOR_UTC_MS: WALL_ANCHOR_UTC_MS, &fbb)
+    PRSPayload.add(SIM_EPOCH_TAI_MS: SIM_EPOCH_TAI_MS, &fbb)
+    PRSPayload.add(DRIFT_BOUND_MS: DRIFT_BOUND_MS, &fbb)
+    PRSPayload.add(IS_CLOCK_AUTHORITY: IS_CLOCK_AUTHORITY, &fbb)
+    PRSPayload.add(RTT_PROBE_NONCE: RTT_PROBE_NONCE, &fbb)
     return PRSPayload.endPRSPayload(&fbb, start: __start)
   }
 
@@ -121,6 +158,12 @@ public struct PRSPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.FOCUSED_REFERENCE_ID, fieldName: "FOCUSED_REFERENCE_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.VIEW_STATE, fieldName: "VIEW_STATE", required: false, type: ForwardOffset<VST>.self)
     try _v.visit(field: VT.LOADED_SCENARIO_CID, fieldName: "LOADED_SCENARIO_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CLOCK_SEQ, fieldName: "CLOCK_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.WALL_ANCHOR_UTC_MS, fieldName: "WALL_ANCHOR_UTC_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.SIM_EPOCH_TAI_MS, fieldName: "SIM_EPOCH_TAI_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.DRIFT_BOUND_MS, fieldName: "DRIFT_BOUND_MS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.IS_CLOCK_AUTHORITY, fieldName: "IS_CLOCK_AUTHORITY", required: false, type: Bool.self)
+    try _v.visit(field: VT.RTT_PROBE_NONCE, fieldName: "RTT_PROBE_NONCE", required: false, type: UInt64.self)
     _v.finish()
   }
 }

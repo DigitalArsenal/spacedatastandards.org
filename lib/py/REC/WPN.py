@@ -168,8 +168,60 @@ class WPN(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
         return o == 0
 
+    # Canonical host entity identifier owning this weapon/capability.
+    # WPN
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # WPN
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    # WPN
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # WPN
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Human-readable weapon system name or designation.
+    # WPN
+    def NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Orbital, directed-energy, and EW engagement envelope parameters.
+    # WPN
+    def ENGAGEMENT_ENVELOPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from WPNEngagementEnvelope import WPNEngagementEnvelope
+            obj = WPNEngagementEnvelope()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def WPNStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(23)
 
 def Start(builder):
     WPNStart(builder)
@@ -292,14 +344,51 @@ def WPNCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return WPNCreateRESERVEDVector(builder, data)
 
+def WPNAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    WPNAddENTITY_ID(builder, ENTITY_ID)
+
+def WPNAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    WPNAddEPOCH(builder, EPOCH)
+
+def WPNAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    WPNAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def WPNAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    WPNAddFACTION_ID(builder, FACTION_ID)
+
+def WPNAddNAME(builder, NAME):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(NAME), 0)
+
+def AddNAME(builder, NAME):
+    WPNAddNAME(builder, NAME)
+
+def WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(ENGAGEMENT_ENVELOPE), 0)
+
+def AddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE):
+    WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
+
 def WPNEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return WPNEnd(builder)
 
+import WPNEngagementEnvelope
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -325,6 +414,12 @@ class WPNT(object):
         WEAPON_TYPE = 0,
         FUZE_TYPE = 0,
         RESERVED = None,
+        ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
+        NAME = None,
+        ENGAGEMENT_ENVELOPE = None,
     ):
         self.CALIBER = CALIBER  # type: float
         self.MUZZLE_VELOCITY = MUZZLE_VELOCITY  # type: float
@@ -343,6 +438,12 @@ class WPNT(object):
         self.WEAPON_TYPE = WEAPON_TYPE  # type: int
         self.FUZE_TYPE = FUZE_TYPE  # type: int
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
+        self.NAME = NAME  # type: Optional[str]
+        self.ENGAGEMENT_ENVELOPE = ENGAGEMENT_ENVELOPE  # type: Optional[WPNEngagementEnvelope.WPNEngagementEnvelopeT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -388,6 +489,13 @@ class WPNT(object):
                     self.RESERVED.append(WPN.RESERVED(i))
             else:
                 self.RESERVED = WPN.RESERVEDAsNumpy()
+        self.ENTITY_ID = WPN.ENTITY_ID()
+        self.EPOCH = WPN.EPOCH()
+        self.REFERENCE_FRAME = WPN.REFERENCE_FRAME()
+        self.FACTION_ID = WPN.FACTION_ID()
+        self.NAME = WPN.NAME()
+        if WPN.ENGAGEMENT_ENVELOPE() is not None:
+            self.ENGAGEMENT_ENVELOPE = WPNEngagementEnvelope.WPNEngagementEnvelopeT.InitFromObj(WPN.ENGAGEMENT_ENVELOPE())
 
     # WPNT
     def Pack(self, builder):
@@ -399,6 +507,18 @@ class WPNT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
+        if self.NAME is not None:
+            NAME = builder.CreateString(self.NAME)
+        if self.ENGAGEMENT_ENVELOPE is not None:
+            ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE.Pack(builder)
         WPNStart(builder)
         WPNAddCALIBER(builder, self.CALIBER)
         WPNAddMUZZLE_VELOCITY(builder, self.MUZZLE_VELOCITY)
@@ -418,5 +538,17 @@ class WPNT(object):
         WPNAddFUZE_TYPE(builder, self.FUZE_TYPE)
         if self.RESERVED is not None:
             WPNAddRESERVED(builder, RESERVED)
+        if self.ENTITY_ID is not None:
+            WPNAddENTITY_ID(builder, ENTITY_ID)
+        if self.EPOCH is not None:
+            WPNAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            WPNAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            WPNAddFACTION_ID(builder, FACTION_ID)
+        if self.NAME is not None:
+            WPNAddNAME(builder, NAME)
+        if self.ENGAGEMENT_ENVELOPE is not None:
+            WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
         WPN = WPNEnd(builder)
         return WPN

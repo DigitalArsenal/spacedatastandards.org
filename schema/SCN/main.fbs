@@ -1,5 +1,5 @@
-// Hash: aa8ace236cc62572196884bbf304cb625c942723519c8e2eb25660310dbe9f4c
-// Version: 1.136.15
+// Hash: f25e9a299b2fd48cc527f44bb142720c7037cd5dcd257c38051be1d9b24e8b40
+// Version: 1.136.16
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -596,6 +596,9 @@ table SCN {
   /// The receipt's SCENARIO_ID must match this scenario. Different runs
   /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
   EXECUTION_RECEIPT_CIDS:[string];
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  SIGNATURE_ALGORITHM:string;
 }
 
 root_type SCN;

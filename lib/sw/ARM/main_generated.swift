@@ -27,8 +27,12 @@ public enum ArmorMaterial: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case titanium = 12
   case kevlar = 13
   case glass = 14
+  case whippleShield = 15
+  case mliThermalBlanket = 16
+  case cfrpSpacecraft = 17
+  case radiationShielding = 18
 
-  public static var max: ArmorMaterial { return .glass }
+  public static var max: ArmorMaterial { return .radiationShielding }
   public static var min: ArmorMaterial { return .rha }
 }
 
@@ -103,6 +107,10 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let NORMAL_Y: VOffset = 24
     static let NORMAL_Z: VOffset = 26
     static let RESERVED: VOffset = 28
+    static let ENTITY_ID: VOffset = 30
+    static let EPOCH: VOffset = 32
+    static let REFERENCE_FRAME: VOffset = 34
+    static let FACTION_ID: VOffset = 36
   }
 
   public var THICKNESS: Double { let o = _accessor.offset(VT.THICKNESS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -119,7 +127,19 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var NORMAL_Z: Double { let o = _accessor.offset(VT.NORMAL_Z); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startARM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Canonical protected entity identifier.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  public static func startARM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(THICKNESS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THICKNESS, def: 0.0, at: VT.THICKNESS) }
   public static func add(ANGLE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANGLE, def: 0.0, at: VT.ANGLE) }
   public static func add(MATERIAL: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MATERIAL, def: 0, at: VT.MATERIAL) }
@@ -133,6 +153,10 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(NORMAL_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORMAL_Y, def: 0.0, at: VT.NORMAL_Y) }
   public static func add(NORMAL_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORMAL_Z, def: 0.0, at: VT.NORMAL_Z) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func endARM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createARM(
     _ fbb: inout FlatBufferBuilder,
@@ -148,7 +172,11 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NORMAL_X: Double = 0.0,
     NORMAL_Y: Double = 0.0,
     NORMAL_Z: Double = 0.0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset()
   ) -> Offset {
     let __start = ARM.startARM(&fbb)
     ARM.add(THICKNESS: THICKNESS, &fbb)
@@ -164,6 +192,10 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ARM.add(NORMAL_Y: NORMAL_Y, &fbb)
     ARM.add(NORMAL_Z: NORMAL_Z, &fbb)
     ARM.addVectorOf(RESERVED: RESERVED, &fbb)
+    ARM.add(ENTITY_ID: ENTITY_ID, &fbb)
+    ARM.add(EPOCH: EPOCH, &fbb)
+    ARM.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    ARM.add(FACTION_ID: FACTION_ID, &fbb)
     return ARM.endARM(&fbb, start: __start)
   }
 
@@ -182,6 +214,10 @@ public struct ARM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.NORMAL_Y, fieldName: "NORMAL_Y", required: false, type: Double.self)
     try _v.visit(field: VT.NORMAL_Z, fieldName: "NORMAL_Z", required: false, type: Double.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

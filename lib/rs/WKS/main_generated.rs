@@ -263,6 +263,7 @@ impl<'a> WKS<'a> {
     pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 20;
     pub const VT_UPDATED_AT: ::flatbuffers::VOffsetT = 22;
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -277,6 +278,7 @@ impl<'a> WKS<'a> {
         let mut builder = WKSBuilder::new(_fbb);
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_CREATED_AT(args.CREATED_AT);
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
         if let Some(x) = args.SHARE_GRANTS { builder.add_SHARE_GRANTS(x); }
         if let Some(x) = args.QUERIES { builder.add_QUERIES(x); }
@@ -320,6 +322,9 @@ impl<'a> WKS<'a> {
         let SIGNATURE = self.SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         WKST {
             WORKSPACE_ID,
             NAME,
@@ -332,6 +337,7 @@ impl<'a> WKS<'a> {
             CREATED_AT,
             UPDATED_AT,
             SIGNATURE,
+            SIGNATURE_ALGORITHM,
         }
     }
 
@@ -425,13 +431,22 @@ impl<'a> WKS<'a> {
         unsafe { self._tab.get::<u64>(WKS::VT_UPDATED_AT, Some(0)).unwrap()}
     }
 
-    /// Ed25519 signature by the owner `$EPM`
+    /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
     #[inline]
     pub fn SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(WKS::VT_SIGNATURE, None)}
+    }
+
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WKS::VT_SIGNATURE_ALGORITHM, None)}
     }
 }
 
@@ -452,6 +467,7 @@ impl ::flatbuffers::Verifiable for WKS<'_> {
             .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
             .visit_field::<u64>("UPDATED_AT", Self::VT_UPDATED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
             .finish();
         Ok(())
     }
@@ -469,6 +485,7 @@ pub struct WKSArgs<'a> {
     pub CREATED_AT: u64,
     pub UPDATED_AT: u64,
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for WKSArgs<'a> {
@@ -486,6 +503,7 @@ impl<'a> Default for WKSArgs<'a> {
             CREATED_AT: 0,
             UPDATED_AT: 0,
             SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -552,6 +570,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WKSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WKS::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WKSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WKSBuilder {
@@ -582,6 +605,7 @@ impl ::core::fmt::Debug for WKS<'_> {
         ds.field("CREATED_AT", &self.CREATED_AT());
         ds.field("UPDATED_AT", &self.UPDATED_AT());
         ds.field("SIGNATURE", &self.SIGNATURE());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
         ds.finish()
     }
 }
@@ -600,6 +624,7 @@ pub struct WKST {
     pub CREATED_AT: u64,
     pub UPDATED_AT: u64,
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
 }
 
 impl Default for WKST {
@@ -616,6 +641,7 @@ impl Default for WKST {
             CREATED_AT: 0,
             UPDATED_AT: 0,
             SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -655,6 +681,9 @@ impl WKST {
         let SIGNATURE = self.SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         WKS::create(_fbb, &WKSArgs{
             WORKSPACE_ID,
             NAME,
@@ -667,6 +696,7 @@ impl WKST {
             CREATED_AT,
             UPDATED_AT,
             SIGNATURE,
+            SIGNATURE_ALGORITHM,
         })
     }
 }

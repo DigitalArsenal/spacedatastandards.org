@@ -18,6 +18,10 @@ class MissileType
     const CRUISE = 12;
     const BALLISTIC = 13;
     const TORPEDO = 14;
+    const DIRECT_ASCENT_ASAT = 15;
+    const EXO_KKV = 16;
+    const CO_ORBITAL_INTERCEPTOR = 17;
+    const HYPERSONIC_GLIDE = 18;
 
     private static $names = array(
         MissileType::AAM_IR=>"AAM_IR",
@@ -35,6 +39,10 @@ class MissileType
         MissileType::CRUISE=>"CRUISE",
         MissileType::BALLISTIC=>"BALLISTIC",
         MissileType::TORPEDO=>"TORPEDO",
+        MissileType::DIRECT_ASCENT_ASAT=>"DIRECT_ASCENT_ASAT",
+        MissileType::EXO_KKV=>"EXO_KKV",
+        MissileType::CO_ORBITAL_INTERCEPTOR=>"CO_ORBITAL_INTERCEPTOR",
+        MissileType::HYPERSONIC_GLIDE=>"HYPERSONIC_GLIDE",
     );
 
     public static function Name($e)

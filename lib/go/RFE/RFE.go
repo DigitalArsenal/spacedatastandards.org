@@ -518,7 +518,7 @@ func (rcv *RFE) MutateSignature(j int, n byte) bool {
 	return rcv.MutateSIGNATURE(j, n)
 }
 
-/// Ed25519 signature over canonical JSON with IDL field order and
+/// Signature over canonical JSON with IDL field order and
 /// capitalization, no insignificant whitespace, and both signature fields
 /// omitted.
 func (rcv *RFE) CANONICAL_JSON_SIGNATURE(j int) byte {
@@ -558,7 +558,7 @@ func (rcv *RFE) CanonicalJsonSignatureBytes() []byte {
 	return rcv.CANONICAL_JSON_SIGNATUREBytes()
 }
 
-/// Ed25519 signature over canonical JSON with IDL field order and
+/// Signature over canonical JSON with IDL field order and
 /// capitalization, no insignificant whitespace, and both signature fields
 /// omitted.
 func (rcv *RFE) MutateCANONICAL_JSON_SIGNATURE(j int, n byte) bool {
@@ -574,8 +574,22 @@ func (rcv *RFE) MutateCanonicalJsonSignature(j int, n byte) bool {
 	return rcv.MutateCANONICAL_JSON_SIGNATURE(j, n)
 }
 
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+func (rcv *RFE) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFE) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
 func RFEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(26)
 }
 func RFEAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -744,6 +758,12 @@ func RFEStartCANONICAL_JSON_SIGNATUREVector(builder *flatbuffers.Builder, numEle
 }
 func RFEStartCanonicalJsonSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return RFEStartCANONICAL_JSON_SIGNATUREVector(builder, numElems)
+}
+func RFEAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func RFEAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	RFEAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
 }
 func RFEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

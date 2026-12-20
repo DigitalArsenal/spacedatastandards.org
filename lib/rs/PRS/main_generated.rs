@@ -139,6 +139,12 @@ impl<'a> PRSPayload<'a> {
     pub const VT_FOCUSED_REFERENCE_ID: ::flatbuffers::VOffsetT = 16;
     pub const VT_VIEW_STATE: ::flatbuffers::VOffsetT = 18;
     pub const VT_LOADED_SCENARIO_CID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CLOCK_SEQ: ::flatbuffers::VOffsetT = 22;
+    pub const VT_WALL_ANCHOR_UTC_MS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SIM_EPOCH_TAI_MS: ::flatbuffers::VOffsetT = 26;
+    pub const VT_DRIFT_BOUND_MS: ::flatbuffers::VOffsetT = 28;
+    pub const VT_IS_CLOCK_AUTHORITY: ::flatbuffers::VOffsetT = 30;
+    pub const VT_RTT_PROBE_NONCE: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -151,12 +157,18 @@ impl<'a> PRSPayload<'a> {
         args: &'args PRSPayloadArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PRSPayload<'bldr>> {
         let mut builder = PRSPayloadBuilder::new(_fbb);
+        builder.add_RTT_PROBE_NONCE(args.RTT_PROBE_NONCE);
+        builder.add_SIM_EPOCH_TAI_MS(args.SIM_EPOCH_TAI_MS);
+        builder.add_WALL_ANCHOR_UTC_MS(args.WALL_ANCHOR_UTC_MS);
+        builder.add_CLOCK_SEQ(args.CLOCK_SEQ);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        builder.add_DRIFT_BOUND_MS(args.DRIFT_BOUND_MS);
         if let Some(x) = args.LOADED_SCENARIO_CID { builder.add_LOADED_SCENARIO_CID(x); }
         if let Some(x) = args.VIEW_STATE { builder.add_VIEW_STATE(x); }
         if let Some(x) = args.FOCUSED_REFERENCE_ID { builder.add_FOCUSED_REFERENCE_ID(x); }
         builder.add_CENTER_BODY_NAIF_ID(args.CENTER_BODY_NAIF_ID);
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        builder.add_IS_CLOCK_AUTHORITY(args.IS_CLOCK_AUTHORITY);
         builder.add_ANIMATING(args.ANIMATING);
         builder.add_HAS_SIM_SPEED(args.HAS_SIM_SPEED);
         builder.add_ACTIVITY(args.ACTIVITY);
@@ -181,6 +193,12 @@ impl<'a> PRSPayload<'a> {
         let LOADED_SCENARIO_CID = self.LOADED_SCENARIO_CID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let CLOCK_SEQ = self.CLOCK_SEQ();
+        let WALL_ANCHOR_UTC_MS = self.WALL_ANCHOR_UTC_MS();
+        let SIM_EPOCH_TAI_MS = self.SIM_EPOCH_TAI_MS();
+        let DRIFT_BOUND_MS = self.DRIFT_BOUND_MS();
+        let IS_CLOCK_AUTHORITY = self.IS_CLOCK_AUTHORITY();
+        let RTT_PROBE_NONCE = self.RTT_PROBE_NONCE();
         PRSPayloadT {
             ACTIVITY,
             EPOCH,
@@ -191,6 +209,12 @@ impl<'a> PRSPayload<'a> {
             FOCUSED_REFERENCE_ID,
             VIEW_STATE,
             LOADED_SCENARIO_CID,
+            CLOCK_SEQ,
+            WALL_ANCHOR_UTC_MS,
+            SIM_EPOCH_TAI_MS,
+            DRIFT_BOUND_MS,
+            IS_CLOCK_AUTHORITY,
+            RTT_PROBE_NONCE,
         }
     }
 
@@ -274,6 +298,60 @@ impl<'a> PRSPayload<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PRSPayload::VT_LOADED_SCENARIO_CID, None)}
     }
+
+    /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+    #[inline]
+    pub fn CLOCK_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PRSPayload::VT_CLOCK_SEQ, Some(0)).unwrap()}
+    }
+
+    /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+    #[inline]
+    pub fn WALL_ANCHOR_UTC_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(PRSPayload::VT_WALL_ANCHOR_UTC_MS, Some(0)).unwrap()}
+    }
+
+    /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+    #[inline]
+    pub fn SIM_EPOCH_TAI_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(PRSPayload::VT_SIM_EPOCH_TAI_MS, Some(0)).unwrap()}
+    }
+
+    /// Target multi-station drift bound in milliseconds (default 150 ms).
+    #[inline]
+    pub fn DRIFT_BOUND_MS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PRSPayload::VT_DRIFT_BOUND_MS, Some(150)).unwrap()}
+    }
+
+    /// True when the sender is broadcasting as the session's active clock authority.
+    #[inline]
+    pub fn IS_CLOCK_AUTHORITY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PRSPayload::VT_IS_CLOCK_AUTHORITY, Some(false)).unwrap()}
+    }
+
+    /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+    #[inline]
+    pub fn RTT_PROBE_NONCE(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PRSPayload::VT_RTT_PROBE_NONCE, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PRSPayload<'_> {
@@ -291,6 +369,12 @@ impl ::flatbuffers::Verifiable for PRSPayload<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FOCUSED_REFERENCE_ID", Self::VT_FOCUSED_REFERENCE_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VST>>("VIEW_STATE", Self::VT_VIEW_STATE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LOADED_SCENARIO_CID", Self::VT_LOADED_SCENARIO_CID, false)?
+            .visit_field::<u64>("CLOCK_SEQ", Self::VT_CLOCK_SEQ, false)?
+            .visit_field::<i64>("WALL_ANCHOR_UTC_MS", Self::VT_WALL_ANCHOR_UTC_MS, false)?
+            .visit_field::<i64>("SIM_EPOCH_TAI_MS", Self::VT_SIM_EPOCH_TAI_MS, false)?
+            .visit_field::<u32>("DRIFT_BOUND_MS", Self::VT_DRIFT_BOUND_MS, false)?
+            .visit_field::<bool>("IS_CLOCK_AUTHORITY", Self::VT_IS_CLOCK_AUTHORITY, false)?
+            .visit_field::<u64>("RTT_PROBE_NONCE", Self::VT_RTT_PROBE_NONCE, false)?
             .finish();
         Ok(())
     }
@@ -306,6 +390,12 @@ pub struct PRSPayloadArgs<'a> {
     pub FOCUSED_REFERENCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub VIEW_STATE: Option<::flatbuffers::WIPOffset<VST<'a>>>,
     pub LOADED_SCENARIO_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CLOCK_SEQ: u64,
+    pub WALL_ANCHOR_UTC_MS: i64,
+    pub SIM_EPOCH_TAI_MS: i64,
+    pub DRIFT_BOUND_MS: u32,
+    pub IS_CLOCK_AUTHORITY: bool,
+    pub RTT_PROBE_NONCE: u64,
 }
 
 impl<'a> Default for PRSPayloadArgs<'a> {
@@ -321,6 +411,12 @@ impl<'a> Default for PRSPayloadArgs<'a> {
             FOCUSED_REFERENCE_ID: None,
             VIEW_STATE: None,
             LOADED_SCENARIO_CID: None,
+            CLOCK_SEQ: 0,
+            WALL_ANCHOR_UTC_MS: 0,
+            SIM_EPOCH_TAI_MS: 0,
+            DRIFT_BOUND_MS: 150,
+            IS_CLOCK_AUTHORITY: false,
+            RTT_PROBE_NONCE: 0,
         }
     }
 }
@@ -377,6 +473,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PRSPayloadBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_CLOCK_SEQ(&mut self, CLOCK_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(PRSPayload::VT_CLOCK_SEQ, CLOCK_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_WALL_ANCHOR_UTC_MS(&mut self, WALL_ANCHOR_UTC_MS: i64) {
+        self.fbb_.push_slot::<i64>(PRSPayload::VT_WALL_ANCHOR_UTC_MS, WALL_ANCHOR_UTC_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_SIM_EPOCH_TAI_MS(&mut self, SIM_EPOCH_TAI_MS: i64) {
+        self.fbb_.push_slot::<i64>(PRSPayload::VT_SIM_EPOCH_TAI_MS, SIM_EPOCH_TAI_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_DRIFT_BOUND_MS(&mut self, DRIFT_BOUND_MS: u32) {
+        self.fbb_.push_slot::<u32>(PRSPayload::VT_DRIFT_BOUND_MS, DRIFT_BOUND_MS, 150);
+    }
+
+    #[inline]
+    pub fn add_IS_CLOCK_AUTHORITY(&mut self, IS_CLOCK_AUTHORITY: bool) {
+        self.fbb_.push_slot::<bool>(PRSPayload::VT_IS_CLOCK_AUTHORITY, IS_CLOCK_AUTHORITY, false);
+    }
+
+    #[inline]
+    pub fn add_RTT_PROBE_NONCE(&mut self, RTT_PROBE_NONCE: u64) {
+        self.fbb_.push_slot::<u64>(PRSPayload::VT_RTT_PROBE_NONCE, RTT_PROBE_NONCE, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PRSPayloadBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PRSPayloadBuilder {
@@ -404,6 +530,12 @@ impl ::core::fmt::Debug for PRSPayload<'_> {
         ds.field("FOCUSED_REFERENCE_ID", &self.FOCUSED_REFERENCE_ID());
         ds.field("VIEW_STATE", &self.VIEW_STATE());
         ds.field("LOADED_SCENARIO_CID", &self.LOADED_SCENARIO_CID());
+        ds.field("CLOCK_SEQ", &self.CLOCK_SEQ());
+        ds.field("WALL_ANCHOR_UTC_MS", &self.WALL_ANCHOR_UTC_MS());
+        ds.field("SIM_EPOCH_TAI_MS", &self.SIM_EPOCH_TAI_MS());
+        ds.field("DRIFT_BOUND_MS", &self.DRIFT_BOUND_MS());
+        ds.field("IS_CLOCK_AUTHORITY", &self.IS_CLOCK_AUTHORITY());
+        ds.field("RTT_PROBE_NONCE", &self.RTT_PROBE_NONCE());
         ds.finish()
     }
 }
@@ -420,6 +552,12 @@ pub struct PRSPayloadT {
     pub FOCUSED_REFERENCE_ID: Option<alloc::string::String>,
     pub VIEW_STATE: Option<alloc::boxed::Box<VSTT>>,
     pub LOADED_SCENARIO_CID: Option<alloc::string::String>,
+    pub CLOCK_SEQ: u64,
+    pub WALL_ANCHOR_UTC_MS: i64,
+    pub SIM_EPOCH_TAI_MS: i64,
+    pub DRIFT_BOUND_MS: u32,
+    pub IS_CLOCK_AUTHORITY: bool,
+    pub RTT_PROBE_NONCE: u64,
 }
 
 impl Default for PRSPayloadT {
@@ -434,6 +572,12 @@ impl Default for PRSPayloadT {
             FOCUSED_REFERENCE_ID: None,
             VIEW_STATE: None,
             LOADED_SCENARIO_CID: None,
+            CLOCK_SEQ: 0,
+            WALL_ANCHOR_UTC_MS: 0,
+            SIM_EPOCH_TAI_MS: 0,
+            DRIFT_BOUND_MS: 150,
+            IS_CLOCK_AUTHORITY: false,
+            RTT_PROBE_NONCE: 0,
         }
     }
 }
@@ -460,6 +604,12 @@ impl PRSPayloadT {
         let LOADED_SCENARIO_CID = self.LOADED_SCENARIO_CID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let CLOCK_SEQ = self.CLOCK_SEQ;
+        let WALL_ANCHOR_UTC_MS = self.WALL_ANCHOR_UTC_MS;
+        let SIM_EPOCH_TAI_MS = self.SIM_EPOCH_TAI_MS;
+        let DRIFT_BOUND_MS = self.DRIFT_BOUND_MS;
+        let IS_CLOCK_AUTHORITY = self.IS_CLOCK_AUTHORITY;
+        let RTT_PROBE_NONCE = self.RTT_PROBE_NONCE;
         PRSPayload::create(_fbb, &PRSPayloadArgs{
             ACTIVITY,
             EPOCH,
@@ -470,6 +620,12 @@ impl PRSPayloadT {
             FOCUSED_REFERENCE_ID,
             VIEW_STATE,
             LOADED_SCENARIO_CID,
+            CLOCK_SEQ,
+            WALL_ANCHOR_UTC_MS,
+            SIM_EPOCH_TAI_MS,
+            DRIFT_BOUND_MS,
+            IS_CLOCK_AUTHORITY,
+            RTT_PROBE_NONCE,
         })
     }
 }

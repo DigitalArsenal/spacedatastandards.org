@@ -126,8 +126,56 @@ class FCS(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
         return o == 0
 
+    # Canonical entity identifier hosting this fire-control system.
+    # FCS
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch as an ISO-8601 UTC timestamp.
+    # FCS
+    def EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    # FCS
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    # FCS
+    def FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Target entity identifier for the active fire-control solution.
+    # FCS
+    def TARGET_ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Computed time to intercept or closest approach in seconds (-1 if unset).
+    # FCS
+    def TIME_TO_INTERCEPT_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return -1.0
+
 def FCSStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(17)
 
 def Start(builder):
     FCSStart(builder)
@@ -214,6 +262,42 @@ def FCSCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return FCSCreateRESERVEDVector(builder, data)
 
+def FCSAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    FCSAddENTITY_ID(builder, ENTITY_ID)
+
+def FCSAddEPOCH(builder, EPOCH):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH), 0)
+
+def AddEPOCH(builder, EPOCH):
+    FCSAddEPOCH(builder, EPOCH)
+
+def FCSAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    FCSAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def FCSAddFACTION_ID(builder, FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(FACTION_ID), 0)
+
+def AddFACTION_ID(builder, FACTION_ID):
+    FCSAddFACTION_ID(builder, FACTION_ID)
+
+def FCSAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_ENTITY_ID), 0)
+
+def AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    FCSAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+
+def FCSAddTIME_TO_INTERCEPT_S(builder, TIME_TO_INTERCEPT_S):
+    builder.PrependFloat64Slot(16, TIME_TO_INTERCEPT_S, -1.0)
+
+def AddTIME_TO_INTERCEPT_S(builder, TIME_TO_INTERCEPT_S):
+    FCSAddTIME_TO_INTERCEPT_S(builder, TIME_TO_INTERCEPT_S)
+
 def FCSEnd(builder):
     return builder.EndObject()
 
@@ -241,6 +325,12 @@ class FCST(object):
         ROUNDS_REMAINING = 0,
         TEMPERATURE = 0.0,
         RESERVED = None,
+        ENTITY_ID = None,
+        EPOCH = None,
+        REFERENCE_FRAME = None,
+        FACTION_ID = None,
+        TARGET_ENTITY_ID = None,
+        TIME_TO_INTERCEPT_S = -1.0,
     ):
         self.MODE = MODE  # type: int
         self.LEAD_METHOD = LEAD_METHOD  # type: int
@@ -253,6 +343,12 @@ class FCST(object):
         self.ROUNDS_REMAINING = ROUNDS_REMAINING  # type: int
         self.TEMPERATURE = TEMPERATURE  # type: float
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.EPOCH = EPOCH  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.FACTION_ID = FACTION_ID  # type: Optional[str]
+        self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
+        self.TIME_TO_INTERCEPT_S = TIME_TO_INTERCEPT_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -292,6 +388,12 @@ class FCST(object):
                     self.RESERVED.append(FCS.RESERVED(i))
             else:
                 self.RESERVED = FCS.RESERVEDAsNumpy()
+        self.ENTITY_ID = FCS.ENTITY_ID()
+        self.EPOCH = FCS.EPOCH()
+        self.REFERENCE_FRAME = FCS.REFERENCE_FRAME()
+        self.FACTION_ID = FCS.FACTION_ID()
+        self.TARGET_ENTITY_ID = FCS.TARGET_ENTITY_ID()
+        self.TIME_TO_INTERCEPT_S = FCS.TIME_TO_INTERCEPT_S()
 
     # FCST
     def Pack(self, builder):
@@ -307,6 +409,16 @@ class FCST(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.EPOCH is not None:
+            EPOCH = builder.CreateString(self.EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FACTION_ID = builder.CreateString(self.FACTION_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            TARGET_ENTITY_ID = builder.CreateString(self.TARGET_ENTITY_ID)
         FCSStart(builder)
         FCSAddMODE(builder, self.MODE)
         FCSAddLEAD_METHOD(builder, self.LEAD_METHOD)
@@ -322,5 +434,16 @@ class FCST(object):
         FCSAddTEMPERATURE(builder, self.TEMPERATURE)
         if self.RESERVED is not None:
             FCSAddRESERVED(builder, RESERVED)
+        if self.ENTITY_ID is not None:
+            FCSAddENTITY_ID(builder, ENTITY_ID)
+        if self.EPOCH is not None:
+            FCSAddEPOCH(builder, EPOCH)
+        if self.REFERENCE_FRAME is not None:
+            FCSAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        if self.FACTION_ID is not None:
+            FCSAddFACTION_ID(builder, FACTION_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            FCSAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+        FCSAddTIME_TO_INTERCEPT_S(builder, self.TIME_TO_INTERCEPT_S)
         FCS = FCSEnd(builder)
         return FCS

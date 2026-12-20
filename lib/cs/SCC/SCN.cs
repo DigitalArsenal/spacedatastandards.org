@@ -184,6 +184,15 @@ public struct SCN : IFlatbufferObject
   /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
   public string EXECUTION_RECEIPT_CIDS(int j) { int o = __p.__offset(62); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int EXECUTION_RECEIPT_CIDSLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  /// Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(64); }
 
   public static Offset<SCN> CreateSCN(FlatBufferBuilder builder,
       StringOffset SCENARIO_IDOffset = default(StringOffset),
@@ -215,10 +224,12 @@ public struct SCN : IFlatbufferObject
       StringOffset REVISION_NOTEOffset = default(StringOffset),
       uint REVISION_SEQ = 0,
       ulong CREATED_AT = 0,
-      VectorOffset EXECUTION_RECEIPT_CIDSOffset = default(VectorOffset)) {
-    builder.StartTable(30);
+      VectorOffset EXECUTION_RECEIPT_CIDSOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset)) {
+    builder.StartTable(31);
     SCN.AddCREATED_AT(builder, CREATED_AT);
     SCN.AddSIM_SPEED(builder, SIM_SPEED);
+    SCN.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     SCN.AddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDSOffset);
     SCN.AddREVISION_SEQ(builder, REVISION_SEQ);
     SCN.AddREVISION_NOTE(builder, REVISION_NOTEOffset);
@@ -250,7 +261,7 @@ public struct SCN : IFlatbufferObject
     return SCN.EndSCN(builder);
   }
 
-  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(30); }
+  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(31); }
   public static void AddSCENARIO_ID(FlatBufferBuilder builder, StringOffset SCENARIO_IDOffset) { builder.AddOffset(0, SCENARIO_IDOffset.Value, 0); }
   public static void AddREFERENCES(FlatBufferBuilder builder, VectorOffset REFERENCESOffset) { builder.AddOffset(1, REFERENCESOffset.Value, 0); }
   public static VectorOffset CreateREFERENCESVector(FlatBufferBuilder builder, Offset<SCNReference>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -301,6 +312,7 @@ public struct SCN : IFlatbufferObject
   public static VectorOffset CreateEXECUTION_RECEIPT_CIDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateEXECUTION_RECEIPT_CIDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartEXECUTION_RECEIPT_CIDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(30, SIGNATURE_ALGORITHMOffset.Value, 0); }
   public static Offset<SCN> EndSCN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCN>(o);
@@ -347,6 +359,7 @@ public struct SCN : IFlatbufferObject
     _o.CREATED_AT = this.CREATED_AT;
     _o.EXECUTION_RECEIPT_CIDS = new List<string>();
     for (var _j = 0; _j < this.EXECUTION_RECEIPT_CIDSLength; ++_j) {_o.EXECUTION_RECEIPT_CIDS.Add(this.EXECUTION_RECEIPT_CIDS(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
   }
   public static Offset<SCN> Pack(FlatBufferBuilder builder, SCNT _o) {
     if (_o == null) return default(Offset<SCN>);
@@ -392,6 +405,7 @@ public struct SCN : IFlatbufferObject
       for (var _j = 0; _j < __EXECUTION_RECEIPT_CIDS.Length; ++_j) { __EXECUTION_RECEIPT_CIDS[_j] = builder.CreateString(_o.EXECUTION_RECEIPT_CIDS[_j]); }
       _EXECUTION_RECEIPT_CIDS = CreateEXECUTION_RECEIPT_CIDSVector(builder, __EXECUTION_RECEIPT_CIDS);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
     return CreateSCN(
       builder,
       _SCENARIO_ID,
@@ -423,7 +437,8 @@ public struct SCN : IFlatbufferObject
       _REVISION_NOTE,
       _o.REVISION_SEQ,
       _o.CREATED_AT,
-      _EXECUTION_RECEIPT_CIDS);
+      _EXECUTION_RECEIPT_CIDS,
+      _SIGNATURE_ALGORITHM);
   }
 }
 
@@ -459,6 +474,7 @@ public class SCNT
   public uint REVISION_SEQ { get; set; }
   public ulong CREATED_AT { get; set; }
   public List<string> EXECUTION_RECEIPT_CIDS { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
 
   public SCNT() {
     this.SCENARIO_ID = null;
@@ -491,6 +507,7 @@ public class SCNT
     this.REVISION_SEQ = 0;
     this.CREATED_AT = 0;
     this.EXECUTION_RECEIPT_CIDS = null;
+    this.SIGNATURE_ALGORITHM = null;
   }
   public static SCNT DeserializeFromBinary(byte[] fbBuffer) {
     return SCN.GetRootAsSCN(new ByteBuffer(fbBuffer)).UnPack();
@@ -538,6 +555,7 @@ static public class SCNVerify
       && verifier.VerifyField(tablePos, 58 /*REVISION_SEQ*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 60 /*CREATED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyVectorOfStrings(tablePos, 62 /*EXECUTION_RECEIPT_CIDS*/, false)
+      && verifier.VerifyString(tablePos, 64 /*SIGNATURE_ALGORITHM*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

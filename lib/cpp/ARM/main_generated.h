@@ -32,11 +32,15 @@ enum ArmorMaterial : int8_t {
   ArmorMaterial_TITANIUM = 12,
   ArmorMaterial_KEVLAR = 13,
   ArmorMaterial_GLASS = 14,
+  ArmorMaterial_WHIPPLE_SHIELD = 15,
+  ArmorMaterial_MLI_THERMAL_BLANKET = 16,
+  ArmorMaterial_CFRP_SPACECRAFT = 17,
+  ArmorMaterial_RADIATION_SHIELDING = 18,
   ArmorMaterial_MIN = ArmorMaterial_RHA,
-  ArmorMaterial_MAX = ArmorMaterial_GLASS
+  ArmorMaterial_MAX = ArmorMaterial_RADIATION_SHIELDING
 };
 
-inline const ArmorMaterial (&EnumValuesArmorMaterial())[15] {
+inline const ArmorMaterial (&EnumValuesArmorMaterial())[19] {
   static const ArmorMaterial values[] = {
     ArmorMaterial_RHA,
     ArmorMaterial_CHA,
@@ -52,13 +56,17 @@ inline const ArmorMaterial (&EnumValuesArmorMaterial())[15] {
     ArmorMaterial_STRUCTURAL,
     ArmorMaterial_TITANIUM,
     ArmorMaterial_KEVLAR,
-    ArmorMaterial_GLASS
+    ArmorMaterial_GLASS,
+    ArmorMaterial_WHIPPLE_SHIELD,
+    ArmorMaterial_MLI_THERMAL_BLANKET,
+    ArmorMaterial_CFRP_SPACECRAFT,
+    ArmorMaterial_RADIATION_SHIELDING
   };
   return values;
 }
 
 inline const char * const *EnumNamesArmorMaterial() {
-  static const char * const names[16] = {
+  static const char * const names[20] = {
     "RHA",
     "CHA",
     "FHA",
@@ -74,13 +82,17 @@ inline const char * const *EnumNamesArmorMaterial() {
     "TITANIUM",
     "KEVLAR",
     "GLASS",
+    "WHIPPLE_SHIELD",
+    "MLI_THERMAL_BLANKET",
+    "CFRP_SPACECRAFT",
+    "RADIATION_SHIELDING",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameArmorMaterial(ArmorMaterial e) {
-  if (::flatbuffers::IsOutRange(e, ArmorMaterial_RHA, ArmorMaterial_GLASS)) return "";
+  if (::flatbuffers::IsOutRange(e, ArmorMaterial_RHA, ArmorMaterial_RADIATION_SHIELDING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesArmorMaterial()[index];
 }
@@ -221,7 +233,11 @@ struct ARM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NORMAL_X = 22,
     VT_NORMAL_Y = 24,
     VT_NORMAL_Z = 26,
-    VT_RESERVED = 28
+    VT_RESERVED = 28,
+    VT_ENTITY_ID = 30,
+    VT_EPOCH = 32,
+    VT_REFERENCE_FRAME = 34,
+    VT_FACTION_ID = 36
   };
   double THICKNESS() const {
     return GetField<double>(VT_THICKNESS, 0.0);
@@ -262,6 +278,22 @@ struct ARM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Canonical protected entity identifier.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -279,6 +311,14 @@ struct ARM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_NORMAL_Z, 8) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -326,6 +366,18 @@ struct ARMBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(ARM::VT_RESERVED, RESERVED);
   }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(ARM::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(ARM::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(ARM::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(ARM::VT_FACTION_ID, FACTION_ID);
+  }
   explicit ARMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -351,13 +403,21 @@ inline ::flatbuffers::Offset<ARM> CreateARM(
     double NORMAL_X = 0.0,
     double NORMAL_Y = 0.0,
     double NORMAL_Z = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0) {
   ARMBuilder builder_(_fbb);
   builder_.add_NORMAL_Z(NORMAL_Z);
   builder_.add_NORMAL_Y(NORMAL_Y);
   builder_.add_NORMAL_X(NORMAL_X);
   builder_.add_ANGLE(ANGLE);
   builder_.add_THICKNESS(THICKNESS);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_RESERVED(RESERVED);
   builder_.add_RHA_EQUIVALENT(RHA_EQUIVALENT);
   builder_.add_ERA_VS_KE(ERA_VS_KE);
@@ -383,8 +443,16 @@ inline ::flatbuffers::Offset<ARM> CreateARMDirect(
     double NORMAL_X = 0.0,
     double NORMAL_Y = 0.0,
     double NORMAL_Z = 0.0,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   return CreateARM(
       _fbb,
       THICKNESS,
@@ -399,7 +467,11 @@ inline ::flatbuffers::Offset<ARM> CreateARMDirect(
       NORMAL_X,
       NORMAL_Y,
       NORMAL_Z,
-      RESERVED__);
+      RESERVED__,
+      ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__);
 }
 
 inline const ARM *GetARM(const void *buf) {

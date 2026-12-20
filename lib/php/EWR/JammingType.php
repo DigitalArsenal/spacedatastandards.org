@@ -17,6 +17,11 @@ class JammingType
     const CHAFF = 11;
     const FLARE = 12;
     const TOWED_DECOY = 13;
+    const UPLINK_DENIAL = 14;
+    const DOWNLINK_DENIAL = 15;
+    const GNSS_SPOOFING = 16;
+    const SATCOM_TRANSPONDER_CAPTURE = 17;
+    const LASER_DAZZLE = 18;
 
     private static $names = array(
         JammingType::NOISE_BARRAGE=>"NOISE_BARRAGE",
@@ -33,6 +38,11 @@ class JammingType
         JammingType::CHAFF=>"CHAFF",
         JammingType::FLARE=>"FLARE",
         JammingType::TOWED_DECOY=>"TOWED_DECOY",
+        JammingType::UPLINK_DENIAL=>"UPLINK_DENIAL",
+        JammingType::DOWNLINK_DENIAL=>"DOWNLINK_DENIAL",
+        JammingType::GNSS_SPOOFING=>"GNSS_SPOOFING",
+        JammingType::SATCOM_TRANSPONDER_CAPTURE=>"SATCOM_TRANSPONDER_CAPTURE",
+        JammingType::LASER_DAZZLE=>"LASER_DAZZLE",
     );
 
     public static function Name($e)

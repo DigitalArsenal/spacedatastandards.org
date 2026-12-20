@@ -111,6 +111,94 @@ class EWR : Table() {
             val o = __offset(24)
             return if(o != 0) bb.getLong(o + bb_pos) else 0L
         }
+    /**
+     * Canonical string entity identifier owning this EW suite.
+     */
+    val hostEntityId : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val hostEntityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun hostEntityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+     */
+    fun typedJamming(j: Int) : EWRActiveJamming? = typedJamming(EWRActiveJamming(), j)
+    fun typedJamming(obj: EWRActiveJamming, j: Int) : EWRActiveJamming? {
+        val o = __offset(34)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val typedJammingLength : Int
+        get() {
+            val o = __offset(34); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+     */
+    fun typedContacts(j: Int) : EWRContact? = typedContacts(EWRContact(), j)
+    fun typedContacts(obj: EWRContact, j: Int) : EWRContact? {
+        val o = __offset(36)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val typedContactsLength : Int
+        get() {
+            val o = __offset(36); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEWR(_bb: ByteBuffer): EWR = getRootAsEWR(_bb, EWR())
@@ -119,9 +207,15 @@ class EWR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EWRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EWR")
-        fun createEWR(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, esmActive: Boolean, ecmActive: Boolean, rwrActive: Boolean, esmContactsOffset: Int, activeJammingOffset: Int, countermeasuresOffset: Int, threatWarningsOffset: Int, emconLevel: UByte, lastUpdateMs: Long) : Int {
-            builder.startTable(11)
+        fun createEWR(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, esmActive: Boolean, ecmActive: Boolean, rwrActive: Boolean, esmContactsOffset: Int, activeJammingOffset: Int, countermeasuresOffset: Int, threatWarningsOffset: Int, emconLevel: UByte, lastUpdateMs: Long, hostEntityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, typedJammingOffset: Int, typedContactsOffset: Int) : Int {
+            builder.startTable(17)
             addLASTUPDATEMS(builder, lastUpdateMs)
+            addTYPEDCONTACTS(builder, typedContactsOffset)
+            addTYPEDJAMMING(builder, typedJammingOffset)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addHOSTENTITYID(builder, hostEntityIdOffset)
             addTHREATWARNINGS(builder, threatWarningsOffset)
             addCOUNTERMEASURES(builder, countermeasuresOffset)
             addACTIVEJAMMING(builder, activeJammingOffset)
@@ -134,7 +228,7 @@ class EWR : Table() {
             addESMACTIVE(builder, esmActive)
             return endEWR(builder)
         }
-        fun startEWR(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startEWR(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addSYSTEMID(builder: FlatBufferBuilder, systemId: UInt) = builder.addInt(0, systemId.toInt(), 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: UInt) = builder.addInt(1, entityId.toInt(), 0)
         fun addESMACTIVE(builder: FlatBufferBuilder, esmActive: Boolean) = builder.addBoolean(2, esmActive, false)
@@ -170,6 +264,28 @@ class EWR : Table() {
         fun startThreatWarningsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addEMCONLEVEL(builder: FlatBufferBuilder, emconLevel: UByte) = builder.addByte(9, emconLevel.toByte(), 0)
         fun addLASTUPDATEMS(builder: FlatBufferBuilder, lastUpdateMs: Long) = builder.addLong(10, lastUpdateMs, 0L)
+        fun addHOSTENTITYID(builder: FlatBufferBuilder, hostEntityId: Int) = builder.addOffset(11, hostEntityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(12, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(13, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(14, factionId, 0)
+        fun addTYPEDJAMMING(builder: FlatBufferBuilder, typedJamming: Int) = builder.addOffset(15, typedJamming, 0)
+        fun createTypedJammingVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTypedJammingVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addTYPEDCONTACTS(builder: FlatBufferBuilder, typedContacts: Int) = builder.addOffset(16, typedContacts, 0)
+        fun createTypedContactsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTypedContactsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endEWR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

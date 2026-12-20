@@ -37,6 +37,17 @@ class ModuleType
     const PROPELLER = 31;
     const BRIDGE = 32;
     const MAGAZINE = 33;
+    const SPACECRAFT_BUS = 34;
+    const SOLAR_ARRAY = 35;
+    const BATTERY_EPS = 36;
+    const PROPULSION_THRUSTER = 37;
+    const ADCS_REACTION_WHEEL = 38;
+    const STAR_TRACKER = 39;
+    const PAYLOAD_EO_IR = 40;
+    const PAYLOAD_SAR = 41;
+    const PAYLOAD_RF = 42;
+    const TTC_TRANSPONDER = 43;
+    const THERMAL_LOUVER = 44;
 
     private static $names = array(
         ModuleType::ENGINE=>"ENGINE",
@@ -73,6 +84,17 @@ class ModuleType
         ModuleType::PROPELLER=>"PROPELLER",
         ModuleType::BRIDGE=>"BRIDGE",
         ModuleType::MAGAZINE=>"MAGAZINE",
+        ModuleType::SPACECRAFT_BUS=>"SPACECRAFT_BUS",
+        ModuleType::SOLAR_ARRAY=>"SOLAR_ARRAY",
+        ModuleType::BATTERY_EPS=>"BATTERY_EPS",
+        ModuleType::PROPULSION_THRUSTER=>"PROPULSION_THRUSTER",
+        ModuleType::ADCS_REACTION_WHEEL=>"ADCS_REACTION_WHEEL",
+        ModuleType::STAR_TRACKER=>"STAR_TRACKER",
+        ModuleType::PAYLOAD_EO_IR=>"PAYLOAD_EO_IR",
+        ModuleType::PAYLOAD_SAR=>"PAYLOAD_SAR",
+        ModuleType::PAYLOAD_RF=>"PAYLOAD_RF",
+        ModuleType::TTC_TRANSPONDER=>"TTC_TRANSPONDER",
+        ModuleType::THERMAL_LOUVER=>"THERMAL_LOUVER",
     );
 
     public static function Name($e)

@@ -11,8 +11,11 @@ public final class FCSMode {
   public static final byte CCIP = 5;
   public static final byte CCRP = 6;
   public static final byte MANUAL = 7;
+  public static final byte ORBITAL_INTERCEPT = 8;
+  public static final byte DEW_BEAM_TRACK = 9;
+  public static final byte EW_EMITTER_SLAVE = 10;
 
-  public static final String[] names = { "OFF", "STANDBY", "RANGING", "TRACKING", "SOLUTION", "CCIP", "CCRP", "MANUAL", };
+  public static final String[] names = { "OFF", "STANDBY", "RANGING", "TRACKING", "SOLUTION", "CCIP", "CCRP", "MANUAL", "ORBITAL_INTERCEPT", "DEW_BEAM_TRACK", "EW_EMITTER_SLAVE", };
 
   public static String name(int e) { return names[e]; }
 }

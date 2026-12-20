@@ -216,6 +216,90 @@ class MSL : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Canonical interceptor / missile entity identifier.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(68)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(68, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 68, 1)
+    /**
+     * Epoch as an ISO-8601 UTC timestamp.
+     */
+    val epoch : String?
+        get() {
+            val o = __offset(70)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 1)
+    fun epochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 1)
+    /**
+     * Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(72)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+     */
+    val factionId : String?
+        get() {
+            val o = __offset(74)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val factionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
+    fun factionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
+    /**
+     * Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+     */
+    val targetEntityId : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetEntityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun targetEntityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Optional originating $ORD order identifier that launched this interceptor.
+     */
+    val orderId : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val orderIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun orderIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSL(_bb: ByteBuffer): MSL = getRootAsMSL(_bb, MSL())
@@ -224,8 +308,8 @@ class MSL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSL")
-        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int) : Int {
-            builder.startTable(32)
+        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, orderIdOffset: Int) : Int {
+            builder.startTable(38)
             addMISSDISTANCE(builder, missDistance)
             addTARGETVELOCITYZ(builder, targetVelocityZ)
             addTARGETVELOCITYY(builder, targetVelocityY)
@@ -248,6 +332,12 @@ class MSL : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addORDERID(builder, orderIdOffset)
+            addTARGETENTITYID(builder, targetEntityIdOffset)
+            addFACTIONID(builder, factionIdOffset)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addEPOCH(builder, epochOffset)
+            addENTITYID(builder, entityIdOffset)
             addRESERVED(builder, reservedOffset)
             addMAXG(builder, maxG)
             addTIMEOFFLIGHT(builder, timeOfFlight)
@@ -260,7 +350,7 @@ class MSL : Table() {
             addPHASE(builder, phase)
             return endMSL(builder)
         }
-        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -302,6 +392,12 @@ class MSL : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(32, entityId, 0)
+        fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(33, epoch, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(34, referenceFrame, 0)
+        fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(35, factionId, 0)
+        fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(36, targetEntityId, 0)
+        fun addORDERID(builder: FlatBufferBuilder, orderId: Int) = builder.addOffset(37, orderId, 0)
         fun endMSL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -53,6 +53,18 @@ public struct PRSPayload : IFlatbufferObject
   public ArraySegment<byte>? GetLOADED_SCENARIO_CIDBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetLOADED_SCENARIO_CIDArray() { return __p.__vector_as_array<byte>(20); }
+  /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  public ulong CLOCK_SEQ { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  public long WALL_ANCHOR_UTC_MS { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
+  /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  public long SIM_EPOCH_TAI_MS { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
+  /// Target multi-station drift bound in milliseconds (default 150 ms).
+  public uint DRIFT_BOUND_MS { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)150; } }
+  /// True when the sender is broadcasting as the session's active clock authority.
+  public bool IS_CLOCK_AUTHORITY { get { int o = __p.__offset(30); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  public ulong RTT_PROBE_NONCE { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<PRSPayload> CreatePRSPayload(FlatBufferBuilder builder,
       prsActivity ACTIVITY = prsActivity.ONLINE,
@@ -63,21 +75,33 @@ public struct PRSPayload : IFlatbufferObject
       int CENTER_BODY_NAIF_ID = 399,
       StringOffset FOCUSED_REFERENCE_IDOffset = default(StringOffset),
       Offset<VST> VIEW_STATEOffset = default(Offset<VST>),
-      StringOffset LOADED_SCENARIO_CIDOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset LOADED_SCENARIO_CIDOffset = default(StringOffset),
+      ulong CLOCK_SEQ = 0,
+      long WALL_ANCHOR_UTC_MS = 0,
+      long SIM_EPOCH_TAI_MS = 0,
+      uint DRIFT_BOUND_MS = 150,
+      bool IS_CLOCK_AUTHORITY = false,
+      ulong RTT_PROBE_NONCE = 0) {
+    builder.StartTable(15);
+    PRSPayload.AddRTT_PROBE_NONCE(builder, RTT_PROBE_NONCE);
+    PRSPayload.AddSIM_EPOCH_TAI_MS(builder, SIM_EPOCH_TAI_MS);
+    PRSPayload.AddWALL_ANCHOR_UTC_MS(builder, WALL_ANCHOR_UTC_MS);
+    PRSPayload.AddCLOCK_SEQ(builder, CLOCK_SEQ);
     PRSPayload.AddSIM_SPEED(builder, SIM_SPEED);
+    PRSPayload.AddDRIFT_BOUND_MS(builder, DRIFT_BOUND_MS);
     PRSPayload.AddLOADED_SCENARIO_CID(builder, LOADED_SCENARIO_CIDOffset);
     PRSPayload.AddVIEW_STATE(builder, VIEW_STATEOffset);
     PRSPayload.AddFOCUSED_REFERENCE_ID(builder, FOCUSED_REFERENCE_IDOffset);
     PRSPayload.AddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID);
     PRSPayload.AddEPOCH(builder, EPOCHOffset);
+    PRSPayload.AddIS_CLOCK_AUTHORITY(builder, IS_CLOCK_AUTHORITY);
     PRSPayload.AddANIMATING(builder, ANIMATING);
     PRSPayload.AddHAS_SIM_SPEED(builder, HAS_SIM_SPEED);
     PRSPayload.AddACTIVITY(builder, ACTIVITY);
     return PRSPayload.EndPRSPayload(builder);
   }
 
-  public static void StartPRSPayload(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartPRSPayload(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddACTIVITY(FlatBufferBuilder builder, prsActivity ACTIVITY) { builder.AddSbyte(0, (sbyte)ACTIVITY, 1); }
   public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(1, EPOCHOffset.Value, 0); }
   public static void AddSIM_SPEED(FlatBufferBuilder builder, double SIM_SPEED) { builder.AddDouble(2, SIM_SPEED, 0.0); }
@@ -87,6 +111,12 @@ public struct PRSPayload : IFlatbufferObject
   public static void AddFOCUSED_REFERENCE_ID(FlatBufferBuilder builder, StringOffset FOCUSED_REFERENCE_IDOffset) { builder.AddOffset(6, FOCUSED_REFERENCE_IDOffset.Value, 0); }
   public static void AddVIEW_STATE(FlatBufferBuilder builder, Offset<VST> VIEW_STATEOffset) { builder.AddOffset(7, VIEW_STATEOffset.Value, 0); }
   public static void AddLOADED_SCENARIO_CID(FlatBufferBuilder builder, StringOffset LOADED_SCENARIO_CIDOffset) { builder.AddOffset(8, LOADED_SCENARIO_CIDOffset.Value, 0); }
+  public static void AddCLOCK_SEQ(FlatBufferBuilder builder, ulong CLOCK_SEQ) { builder.AddUlong(9, CLOCK_SEQ, 0); }
+  public static void AddWALL_ANCHOR_UTC_MS(FlatBufferBuilder builder, long WALL_ANCHOR_UTC_MS) { builder.AddLong(10, WALL_ANCHOR_UTC_MS, 0); }
+  public static void AddSIM_EPOCH_TAI_MS(FlatBufferBuilder builder, long SIM_EPOCH_TAI_MS) { builder.AddLong(11, SIM_EPOCH_TAI_MS, 0); }
+  public static void AddDRIFT_BOUND_MS(FlatBufferBuilder builder, uint DRIFT_BOUND_MS) { builder.AddUint(12, DRIFT_BOUND_MS, 150); }
+  public static void AddIS_CLOCK_AUTHORITY(FlatBufferBuilder builder, bool IS_CLOCK_AUTHORITY) { builder.AddBool(13, IS_CLOCK_AUTHORITY, false); }
+  public static void AddRTT_PROBE_NONCE(FlatBufferBuilder builder, ulong RTT_PROBE_NONCE) { builder.AddUlong(14, RTT_PROBE_NONCE, 0); }
   public static Offset<PRSPayload> EndPRSPayload(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PRSPayload>(o);
@@ -106,6 +136,12 @@ public struct PRSPayload : IFlatbufferObject
     _o.FOCUSED_REFERENCE_ID = this.FOCUSED_REFERENCE_ID;
     _o.VIEW_STATE = this.VIEW_STATE.HasValue ? this.VIEW_STATE.Value.UnPack() : null;
     _o.LOADED_SCENARIO_CID = this.LOADED_SCENARIO_CID;
+    _o.CLOCK_SEQ = this.CLOCK_SEQ;
+    _o.WALL_ANCHOR_UTC_MS = this.WALL_ANCHOR_UTC_MS;
+    _o.SIM_EPOCH_TAI_MS = this.SIM_EPOCH_TAI_MS;
+    _o.DRIFT_BOUND_MS = this.DRIFT_BOUND_MS;
+    _o.IS_CLOCK_AUTHORITY = this.IS_CLOCK_AUTHORITY;
+    _o.RTT_PROBE_NONCE = this.RTT_PROBE_NONCE;
   }
   public static Offset<PRSPayload> Pack(FlatBufferBuilder builder, PRSPayloadT _o) {
     if (_o == null) return default(Offset<PRSPayload>);
@@ -123,7 +159,13 @@ public struct PRSPayload : IFlatbufferObject
       _o.CENTER_BODY_NAIF_ID,
       _FOCUSED_REFERENCE_ID,
       _VIEW_STATE,
-      _LOADED_SCENARIO_CID);
+      _LOADED_SCENARIO_CID,
+      _o.CLOCK_SEQ,
+      _o.WALL_ANCHOR_UTC_MS,
+      _o.SIM_EPOCH_TAI_MS,
+      _o.DRIFT_BOUND_MS,
+      _o.IS_CLOCK_AUTHORITY,
+      _o.RTT_PROBE_NONCE);
   }
 }
 
@@ -138,6 +180,12 @@ public class PRSPayloadT
   public string FOCUSED_REFERENCE_ID { get; set; }
   public VSTT VIEW_STATE { get; set; }
   public string LOADED_SCENARIO_CID { get; set; }
+  public ulong CLOCK_SEQ { get; set; }
+  public long WALL_ANCHOR_UTC_MS { get; set; }
+  public long SIM_EPOCH_TAI_MS { get; set; }
+  public uint DRIFT_BOUND_MS { get; set; }
+  public bool IS_CLOCK_AUTHORITY { get; set; }
+  public ulong RTT_PROBE_NONCE { get; set; }
 
   public PRSPayloadT() {
     this.ACTIVITY = prsActivity.ONLINE;
@@ -149,6 +197,12 @@ public class PRSPayloadT
     this.FOCUSED_REFERENCE_ID = null;
     this.VIEW_STATE = null;
     this.LOADED_SCENARIO_CID = null;
+    this.CLOCK_SEQ = 0;
+    this.WALL_ANCHOR_UTC_MS = 0;
+    this.SIM_EPOCH_TAI_MS = 0;
+    this.DRIFT_BOUND_MS = 150;
+    this.IS_CLOCK_AUTHORITY = false;
+    this.RTT_PROBE_NONCE = 0;
   }
 }
 
@@ -167,6 +221,12 @@ static public class PRSPayloadVerify
       && verifier.VerifyString(tablePos, 16 /*FOCUSED_REFERENCE_ID*/, false)
       && verifier.VerifyTable(tablePos, 18 /*VIEW_STATE*/, VSTVerify.Verify, false)
       && verifier.VerifyString(tablePos, 20 /*LOADED_SCENARIO_CID*/, false)
+      && verifier.VerifyField(tablePos, 22 /*CLOCK_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*WALL_ANCHOR_UTC_MS*/, 8 /*long*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*SIM_EPOCH_TAI_MS*/, 8 /*long*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*DRIFT_BOUND_MS*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 30 /*IS_CLOCK_AUTHORITY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 32 /*RTT_PROBE_NONCE*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

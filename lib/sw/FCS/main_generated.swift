@@ -20,8 +20,11 @@ public enum FCSMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case ccip = 5
   case ccrp = 6
   case manual = 7
+  case orbitalIntercept = 8
+  case dewBeamTrack = 9
+  case ewEmitterSlave = 10
 
-  public static var max: FCSMode { return .manual }
+  public static var max: FCSMode { return .ewEmitterSlave }
   public static var min: FCSMode { return .off }
 }
 
@@ -80,6 +83,12 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ROUNDS_REMAINING: VOffset = 20
     static let TEMPERATURE: VOffset = 22
     static let RESERVED: VOffset = 24
+    static let ENTITY_ID: VOffset = 26
+    static let EPOCH: VOffset = 28
+    static let REFERENCE_FRAME: VOffset = 30
+    static let FACTION_ID: VOffset = 32
+    static let TARGET_ENTITY_ID: VOffset = 34
+    static let TIME_TO_INTERCEPT_S: VOffset = 36
   }
 
   public var MODE: UInt8 { let o = _accessor.offset(VT.MODE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
@@ -96,7 +105,24 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var TEMPERATURE: Float32 { let o = _accessor.offset(VT.TEMPERATURE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startFCS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Canonical entity identifier hosting this fire-control system.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  ///  Target entity identifier for the active fire-control solution.
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  Computed time to intercept or closest approach in seconds (-1 if unset).
+  public var TIME_TO_INTERCEPT_S: Double { let o = _accessor.offset(VT.TIME_TO_INTERCEPT_S); return o == 0 ? -1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startFCS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(MODE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODE, def: 0, at: VT.MODE) }
   public static func add(LEAD_METHOD: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_METHOD, def: 0, at: VT.LEAD_METHOD) }
   public static func add(RANGEFINDER_TYPE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RANGEFINDER_TYPE, def: 0, at: VT.RANGEFINDER_TYPE) }
@@ -108,6 +134,12 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ROUNDS_REMAINING: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUNDS_REMAINING, def: 0, at: VT.ROUNDS_REMAINING) }
   public static func add(TEMPERATURE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TEMPERATURE, def: 0.0, at: VT.TEMPERATURE) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(TIME_TO_INTERCEPT_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_TO_INTERCEPT_S, def: -1.0, at: VT.TIME_TO_INTERCEPT_S) }
   public static func endFCS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createFCS(
     _ fbb: inout FlatBufferBuilder,
@@ -121,7 +153,13 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RANGE_RATE: Double = 0.0,
     ROUNDS_REMAINING: UInt16 = 0,
     TEMPERATURE: Float32 = 0.0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset(),
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    TIME_TO_INTERCEPT_S: Double = -1.0
   ) -> Offset {
     let __start = FCS.startFCS(&fbb)
     FCS.add(MODE: MODE, &fbb)
@@ -135,6 +173,12 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FCS.add(ROUNDS_REMAINING: ROUNDS_REMAINING, &fbb)
     FCS.add(TEMPERATURE: TEMPERATURE, &fbb)
     FCS.addVectorOf(RESERVED: RESERVED, &fbb)
+    FCS.add(ENTITY_ID: ENTITY_ID, &fbb)
+    FCS.add(EPOCH: EPOCH, &fbb)
+    FCS.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    FCS.add(FACTION_ID: FACTION_ID, &fbb)
+    FCS.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    FCS.add(TIME_TO_INTERCEPT_S: TIME_TO_INTERCEPT_S, &fbb)
     return FCS.endFCS(&fbb, start: __start)
   }
 
@@ -151,6 +195,12 @@ public struct FCS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ROUNDS_REMAINING, fieldName: "ROUNDS_REMAINING", required: false, type: UInt16.self)
     try _v.visit(field: VT.TEMPERATURE, fieldName: "TEMPERATURE", required: false, type: Float32.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TIME_TO_INTERCEPT_S, fieldName: "TIME_TO_INTERCEPT_S", required: false, type: Double.self)
     _v.finish()
   }
 }

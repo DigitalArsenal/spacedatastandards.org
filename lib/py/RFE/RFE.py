@@ -264,7 +264,7 @@ class RFE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
         return o == 0
 
-    # Ed25519 signature over canonical JSON with IDL field order and
+    # Signature over canonical JSON with IDL field order and
     # capitalization, no insignificant whitespace, and both signature fields
     # omitted.
     # RFE
@@ -294,8 +294,16 @@ class RFE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
         return o == 0
 
+    # Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    # RFE
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def RFEStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(26)
 
 def Start(builder):
     RFEStart(builder)
@@ -494,6 +502,12 @@ def RFECreateCANONICAL_JSON_SIGNATUREVector(builder, data):
 def CreateCANONICAL_JSON_SIGNATUREVector(builder, data):
     return RFECreateCANONICAL_JSON_SIGNATUREVector(builder, data)
 
+def RFEAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    RFEAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
 def RFEEnd(builder):
     return builder.EndObject()
 
@@ -537,6 +551,7 @@ class RFET(object):
         PRODUCER_ID = None,
         SIGNATURE = None,
         CANONICAL_JSON_SIGNATURE = None,
+        SIGNATURE_ALGORITHM = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ENTITY = ID_ENTITY  # type: Optional[str]
@@ -563,6 +578,7 @@ class RFET(object):
         self.PRODUCER_ID = PRODUCER_ID  # type: Optional[str]
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
         self.CANONICAL_JSON_SIGNATURE = CANONICAL_JSON_SIGNATURE  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -630,6 +646,7 @@ class RFET(object):
                     self.CANONICAL_JSON_SIGNATURE.append(RFE.CANONICAL_JSON_SIGNATURE(i))
             else:
                 self.CANONICAL_JSON_SIGNATURE = RFE.CANONICAL_JSON_SIGNATUREAsNumpy()
+        self.SIGNATURE_ALGORITHM = RFE.SIGNATURE_ALGORITHM()
 
     # RFET
     def Pack(self, builder):
@@ -685,6 +702,8 @@ class RFET(object):
                 for i in reversed(range(len(self.CANONICAL_JSON_SIGNATURE))):
                     builder.PrependUint8(self.CANONICAL_JSON_SIGNATURE[i])
                 CANONICAL_JSON_SIGNATURE = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
         RFEStart(builder)
         if self.ID is not None:
             RFEAddID(builder, ID)
@@ -728,5 +747,7 @@ class RFET(object):
             RFEAddSIGNATURE(builder, SIGNATURE)
         if self.CANONICAL_JSON_SIGNATURE is not None:
             RFEAddCANONICAL_JSON_SIGNATURE(builder, CANONICAL_JSON_SIGNATURE)
+        if self.SIGNATURE_ALGORITHM is not None:
+            RFEAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
         RFE = RFEEnd(builder)
         return RFE

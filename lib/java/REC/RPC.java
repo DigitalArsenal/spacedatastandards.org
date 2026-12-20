@@ -81,7 +81,7 @@ public final class RPC extends com.google.flatbuffers.Table {
   public ByteBuffer CIPHERTEXTAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
   public ByteBuffer CIPHERTEXTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
   /**
-   * Ed25519 public key (32 bytes) that verifies both signatures.
+   * Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
    */
   public int SIGNER_PUBLIC_KEY(int j) { int o = __offset(20); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
   public int SIGNER_PUBLIC_KEYLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
@@ -90,7 +90,7 @@ public final class RPC extends com.google.flatbuffers.Table {
   public ByteBuffer SIGNER_PUBLIC_KEYAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer SIGNER_PUBLIC_KEYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   /**
-   * Signature algorithm name. Version 1 defines "Ed25519".
+   * Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
    */
   public String SIGNATURE_TYPE() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SIGNATURE_TYPEAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }

@@ -165,7 +165,7 @@ class COT : Table() {
     val opexAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
     fun opexInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
     /**
-     * Point location
+     * Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
      */
     val point : COTPoint? get() = point(COTPoint())
     fun point(obj: COTPoint) : COTPoint? {
@@ -177,7 +177,7 @@ class COT : Table() {
         }
     }
     /**
-     * Detailed event information
+     * Detailed event information (empty in E2EE rooms)
      */
     val detail : COTDetail? get() = detail(COTDetail())
     fun detail(obj: COTDetail) : COTDetail? {
@@ -188,6 +188,162 @@ class COT : Table() {
             null
         }
     }
+    /**
+     * Optional room or operational net identifier ($SRM.ROOM_ID).
+     */
+    val roomId : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val roomIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun roomIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Author signing public key hex (matches $EPM / $DVA).
+     */
+    val authorPubkey : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val authorPubkeyAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun authorPubkeyInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Optional CID of the author's $EPM profile snapshot.
+     */
+    val authorEpmCid : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val authorEpmCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun authorEpmCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+     */
+    val deviceAttestationCid : String?
+        get() {
+            val o = __offset(34)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val deviceAttestationCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun deviceAttestationCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * Room content-key epoch used for encryption (0 for plaintext).
+     */
+    val keyEpoch : ULong
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * OPSEC location disclosure posture enforced by the emitting client.
+     */
+    val disclosureMode : Byte
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+     */
+    val h3Resolution : UByte
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+     */
+    val locationIsSimulated : Boolean
+        get() {
+            val o = __offset(42)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+     */
+    val ephemeralTtlMs : UInt
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 30000u
+        }
+    /**
+     * Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+     */
+    val encryptionHeader : ENC? get() = encryptionHeader(ENC())
+    fun encryptionHeader(obj: ENC) : ENC? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+     */
+    fun ciphertext(j: Int) : UByte {
+        val o = __offset(48)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val ciphertextLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    val ciphertextAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun ciphertextInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+     */
+    fun signature(j: Int) : UByte {
+        val o = __offset(52)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val signatureLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
+    val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCOT(_bb: ByteBuffer): COT = getRootAsCOT(_bb, COT())
@@ -196,8 +352,18 @@ class COT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun COTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$COT")
-        fun createCOT(builder: FlatBufferBuilder, versionOffset: Int, uidOffset: Int, typeOffset: Int, how: Byte, timeOffset: Int, startOffset: Int, staleOffset: Int, accessOffset: Int, qosOffset: Int, opexOffset: Int, pointOffset: Int, detailOffset: Int) : Int {
-            builder.startTable(12)
+        fun createCOT(builder: FlatBufferBuilder, versionOffset: Int, uidOffset: Int, typeOffset: Int, how: Byte, timeOffset: Int, startOffset: Int, staleOffset: Int, accessOffset: Int, qosOffset: Int, opexOffset: Int, pointOffset: Int, detailOffset: Int, roomIdOffset: Int, authorPubkeyOffset: Int, authorEpmCidOffset: Int, deviceAttestationCidOffset: Int, keyEpoch: ULong, disclosureMode: Byte, h3Resolution: UByte, locationIsSimulated: Boolean, ephemeralTtlMs: UInt, encryptionHeaderOffset: Int, ciphertextOffset: Int, signatureAlgorithmOffset: Int, signatureOffset: Int) : Int {
+            builder.startTable(25)
+            addKEYEPOCH(builder, keyEpoch)
+            addSIGNATURE(builder, signatureOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
+            addCIPHERTEXT(builder, ciphertextOffset)
+            addENCRYPTIONHEADER(builder, encryptionHeaderOffset)
+            addEPHEMERALTTLMS(builder, ephemeralTtlMs)
+            addDEVICEATTESTATIONCID(builder, deviceAttestationCidOffset)
+            addAUTHOREPMCID(builder, authorEpmCidOffset)
+            addAUTHORPUBKEY(builder, authorPubkeyOffset)
+            addROOMID(builder, roomIdOffset)
             addDETAIL(builder, detailOffset)
             addPOINT(builder, pointOffset)
             addOPEX(builder, opexOffset)
@@ -209,10 +375,13 @@ class COT : Table() {
             addTYPE(builder, typeOffset)
             addUID(builder, uidOffset)
             addVERSION(builder, versionOffset)
+            addLOCATIONISSIMULATED(builder, locationIsSimulated)
+            addH3RESOLUTION(builder, h3Resolution)
+            addDISCLOSUREMODE(builder, disclosureMode)
             addHOW(builder, how)
             return endCOT(builder)
         }
-        fun startCOT(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startCOT(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(0, version, 0)
         fun addUID(builder: FlatBufferBuilder, uid: Int) = builder.addOffset(1, uid, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Int) = builder.addOffset(2, type, 0)
@@ -225,6 +394,37 @@ class COT : Table() {
         fun addOPEX(builder: FlatBufferBuilder, opex: Int) = builder.addOffset(9, opex, 0)
         fun addPOINT(builder: FlatBufferBuilder, point: Int) = builder.addOffset(10, point, 0)
         fun addDETAIL(builder: FlatBufferBuilder, detail: Int) = builder.addOffset(11, detail, 0)
+        fun addROOMID(builder: FlatBufferBuilder, roomId: Int) = builder.addOffset(12, roomId, 0)
+        fun addAUTHORPUBKEY(builder: FlatBufferBuilder, authorPubkey: Int) = builder.addOffset(13, authorPubkey, 0)
+        fun addAUTHOREPMCID(builder: FlatBufferBuilder, authorEpmCid: Int) = builder.addOffset(14, authorEpmCid, 0)
+        fun addDEVICEATTESTATIONCID(builder: FlatBufferBuilder, deviceAttestationCid: Int) = builder.addOffset(15, deviceAttestationCid, 0)
+        fun addKEYEPOCH(builder: FlatBufferBuilder, keyEpoch: ULong) = builder.addLong(16, keyEpoch.toLong(), 0)
+        fun addDISCLOSUREMODE(builder: FlatBufferBuilder, disclosureMode: Byte) = builder.addByte(17, disclosureMode, 0)
+        fun addH3RESOLUTION(builder: FlatBufferBuilder, h3Resolution: UByte) = builder.addByte(18, h3Resolution.toByte(), 0)
+        fun addLOCATIONISSIMULATED(builder: FlatBufferBuilder, locationIsSimulated: Boolean) = builder.addBoolean(19, locationIsSimulated, false)
+        fun addEPHEMERALTTLMS(builder: FlatBufferBuilder, ephemeralTtlMs: UInt) = builder.addInt(20, ephemeralTtlMs.toInt(), 30000)
+        fun addENCRYPTIONHEADER(builder: FlatBufferBuilder, encryptionHeader: Int) = builder.addOffset(21, encryptionHeader, 0)
+        fun addCIPHERTEXT(builder: FlatBufferBuilder, ciphertext: Int) = builder.addOffset(22, ciphertext, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createCiphertextVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startCiphertextVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(23, signatureAlgorithm, 0)
+        fun addSIGNATURE(builder: FlatBufferBuilder, signature: Int) = builder.addOffset(24, signature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endCOT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

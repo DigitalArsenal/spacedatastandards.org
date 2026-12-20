@@ -13,6 +13,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../ENC/main_generated.h"
+
 struct COTPoint;
 struct COTPointBuilder;
 
@@ -21,6 +23,47 @@ struct COTDetailBuilder;
 
 struct COT;
 struct COTBuilder;
+
+/// Real-world GNSS OPSEC disclosure posture for live $COT beacons. Append new values only.
+enum cotDisclosureMode : int8_t {
+  /// Disclosure mode not specified.
+  cotDisclosureMode_UNSPECIFIED = 0,
+  /// Exact WGS84 coordinates (permitted only in PRIVATE_E2EE rooms).
+  cotDisclosureMode_EXACT = 1,
+  /// Position quantized to an H3 hexagonal cell of resolution H3_RESOLUTION.
+  cotDisclosureMode_H3_COARSENED = 2,
+  /// Real-world movement delta mapped onto a synthetic training/exercise theater.
+  cotDisclosureMode_SYNTHETIC_OFFSET = 3,
+  cotDisclosureMode_MIN = cotDisclosureMode_UNSPECIFIED,
+  cotDisclosureMode_MAX = cotDisclosureMode_SYNTHETIC_OFFSET
+};
+
+inline const cotDisclosureMode (&EnumValuescotDisclosureMode())[4] {
+  static const cotDisclosureMode values[] = {
+    cotDisclosureMode_UNSPECIFIED,
+    cotDisclosureMode_EXACT,
+    cotDisclosureMode_H3_COARSENED,
+    cotDisclosureMode_SYNTHETIC_OFFSET
+  };
+  return values;
+}
+
+inline const char * const *EnumNamescotDisclosureMode() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "EXACT",
+    "H3_COARSENED",
+    "SYNTHETIC_OFFSET",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamecotDisclosureMode(cotDisclosureMode e) {
+  if (::flatbuffers::IsOutRange(e, cotDisclosureMode_UNSPECIFIED, cotDisclosureMode_SYNTHETIC_OFFSET)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamescotDisclosureMode()[index];
+}
 
 enum COTHowType : int8_t {
   /// Human entered or generated
@@ -558,7 +601,20 @@ struct COT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_QOS = 20,
     VT_OPEX = 22,
     VT_POINT = 24,
-    VT_DETAIL = 26
+    VT_DETAIL = 26,
+    VT_ROOM_ID = 28,
+    VT_AUTHOR_PUBKEY = 30,
+    VT_AUTHOR_EPM_CID = 32,
+    VT_DEVICE_ATTESTATION_CID = 34,
+    VT_KEY_EPOCH = 36,
+    VT_DISCLOSURE_MODE = 38,
+    VT_H3_RESOLUTION = 40,
+    VT_LOCATION_IS_SIMULATED = 42,
+    VT_EPHEMERAL_TTL_MS = 44,
+    VT_ENCRYPTION_HEADER = 46,
+    VT_CIPHERTEXT = 48,
+    VT_SIGNATURE_ALGORITHM = 50,
+    VT_SIGNATURE = 52
   };
   /// Schema version
   const ::flatbuffers::String *VERSION() const {
@@ -601,13 +657,65 @@ struct COT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *OPEX() const {
     return GetPointer<const ::flatbuffers::String *>(VT_OPEX);
   }
-  /// Point location
+  /// Point location (empty in E2EE rooms where POINT + DETAIL travel encrypted in CIPHERTEXT)
   const COTPoint *POINT() const {
     return GetPointer<const COTPoint *>(VT_POINT);
   }
-  /// Detailed event information
+  /// Detailed event information (empty in E2EE rooms)
   const COTDetail *DETAIL() const {
     return GetPointer<const COTDetail *>(VT_DETAIL);
+  }
+  /// Optional room or operational net identifier ($SRM.ROOM_ID).
+  const ::flatbuffers::String *ROOM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROOM_ID);
+  }
+  /// Author signing public key hex (matches $EPM / $DVA).
+  const ::flatbuffers::String *AUTHOR_PUBKEY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AUTHOR_PUBKEY);
+  }
+  /// Optional CID of the author's $EPM profile snapshot.
+  const ::flatbuffers::String *AUTHOR_EPM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AUTHOR_EPM_CID);
+  }
+  /// Optional CID of the emitting device's hardware-attested $DVA delegation certificate.
+  const ::flatbuffers::String *DEVICE_ATTESTATION_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DEVICE_ATTESTATION_CID);
+  }
+  /// Room content-key epoch used for encryption (0 for plaintext).
+  uint64_t KEY_EPOCH() const {
+    return GetField<uint64_t>(VT_KEY_EPOCH, 0);
+  }
+  /// OPSEC location disclosure posture enforced by the emitting client.
+  cotDisclosureMode DISCLOSURE_MODE() const {
+    return static_cast<cotDisclosureMode>(GetField<int8_t>(VT_DISCLOSURE_MODE, 0));
+  }
+  /// H3 hexagonal resolution [0..15] when DISCLOSURE_MODE == H3_COARSENED.
+  uint8_t H3_RESOLUTION() const {
+    return GetField<uint8_t>(VT_H3_RESOLUTION, 0);
+  }
+  /// True when the OS reported a simulated/mocked location source (anti-spoofing telemetry).
+  bool LOCATION_IS_SIMULATED() const {
+    return GetField<uint8_t>(VT_LOCATION_IS_SIMULATED, 0) != 0;
+  }
+  /// Ephemeral time-to-live in milliseconds (default 30000 ms; not persisted unless recording).
+  uint32_t EPHEMERAL_TTL_MS() const {
+    return GetField<uint32_t>(VT_EPHEMERAL_TTL_MS, 30000);
+  }
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for private/compartmented rooms.
+  const ENC *ENCRYPTION_HEADER() const {
+    return GetPointer<const ENC *>(VT_ENCRYPTION_HEADER);
+  }
+  /// AES-256-GCM ciphertext of serialized inner $COT (POINT + DETAIL) with ENCRYPTION_HEADER as AAD.
+  const ::flatbuffers::Vector<uint8_t> *CIPHERTEXT() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CIPHERTEXT);
+  }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Author signature over "$COT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -635,6 +743,27 @@ struct COT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(POINT()) &&
            VerifyOffset(verifier, VT_DETAIL) &&
            verifier.VerifyTable(DETAIL()) &&
+           VerifyOffset(verifier, VT_ROOM_ID) &&
+           verifier.VerifyString(ROOM_ID()) &&
+           VerifyOffset(verifier, VT_AUTHOR_PUBKEY) &&
+           verifier.VerifyString(AUTHOR_PUBKEY()) &&
+           VerifyOffset(verifier, VT_AUTHOR_EPM_CID) &&
+           verifier.VerifyString(AUTHOR_EPM_CID()) &&
+           VerifyOffset(verifier, VT_DEVICE_ATTESTATION_CID) &&
+           verifier.VerifyString(DEVICE_ATTESTATION_CID()) &&
+           VerifyField<uint64_t>(verifier, VT_KEY_EPOCH, 8) &&
+           VerifyField<int8_t>(verifier, VT_DISCLOSURE_MODE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_H3_RESOLUTION, 1) &&
+           VerifyField<uint8_t>(verifier, VT_LOCATION_IS_SIMULATED, 1) &&
+           VerifyField<uint32_t>(verifier, VT_EPHEMERAL_TTL_MS, 4) &&
+           VerifyOffset(verifier, VT_ENCRYPTION_HEADER) &&
+           verifier.VerifyTable(ENCRYPTION_HEADER()) &&
+           VerifyOffset(verifier, VT_CIPHERTEXT) &&
+           verifier.VerifyVector(CIPHERTEXT()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyOffset(verifier, VT_SIGNATURE) &&
+           verifier.VerifyVector(SIGNATURE()) &&
            verifier.EndTable();
   }
 };
@@ -679,6 +808,45 @@ struct COTBuilder {
   void add_DETAIL(::flatbuffers::Offset<COTDetail> DETAIL) {
     fbb_.AddOffset(COT::VT_DETAIL, DETAIL);
   }
+  void add_ROOM_ID(::flatbuffers::Offset<::flatbuffers::String> ROOM_ID) {
+    fbb_.AddOffset(COT::VT_ROOM_ID, ROOM_ID);
+  }
+  void add_AUTHOR_PUBKEY(::flatbuffers::Offset<::flatbuffers::String> AUTHOR_PUBKEY) {
+    fbb_.AddOffset(COT::VT_AUTHOR_PUBKEY, AUTHOR_PUBKEY);
+  }
+  void add_AUTHOR_EPM_CID(::flatbuffers::Offset<::flatbuffers::String> AUTHOR_EPM_CID) {
+    fbb_.AddOffset(COT::VT_AUTHOR_EPM_CID, AUTHOR_EPM_CID);
+  }
+  void add_DEVICE_ATTESTATION_CID(::flatbuffers::Offset<::flatbuffers::String> DEVICE_ATTESTATION_CID) {
+    fbb_.AddOffset(COT::VT_DEVICE_ATTESTATION_CID, DEVICE_ATTESTATION_CID);
+  }
+  void add_KEY_EPOCH(uint64_t KEY_EPOCH) {
+    fbb_.AddElement<uint64_t>(COT::VT_KEY_EPOCH, KEY_EPOCH, 0);
+  }
+  void add_DISCLOSURE_MODE(cotDisclosureMode DISCLOSURE_MODE) {
+    fbb_.AddElement<int8_t>(COT::VT_DISCLOSURE_MODE, static_cast<int8_t>(DISCLOSURE_MODE), 0);
+  }
+  void add_H3_RESOLUTION(uint8_t H3_RESOLUTION) {
+    fbb_.AddElement<uint8_t>(COT::VT_H3_RESOLUTION, H3_RESOLUTION, 0);
+  }
+  void add_LOCATION_IS_SIMULATED(bool LOCATION_IS_SIMULATED) {
+    fbb_.AddElement<uint8_t>(COT::VT_LOCATION_IS_SIMULATED, static_cast<uint8_t>(LOCATION_IS_SIMULATED), 0);
+  }
+  void add_EPHEMERAL_TTL_MS(uint32_t EPHEMERAL_TTL_MS) {
+    fbb_.AddElement<uint32_t>(COT::VT_EPHEMERAL_TTL_MS, EPHEMERAL_TTL_MS, 30000);
+  }
+  void add_ENCRYPTION_HEADER(::flatbuffers::Offset<ENC> ENCRYPTION_HEADER) {
+    fbb_.AddOffset(COT::VT_ENCRYPTION_HEADER, ENCRYPTION_HEADER);
+  }
+  void add_CIPHERTEXT(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CIPHERTEXT) {
+    fbb_.AddOffset(COT::VT_CIPHERTEXT, CIPHERTEXT);
+  }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(COT::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
+    fbb_.AddOffset(COT::VT_SIGNATURE, SIGNATURE);
+  }
   explicit COTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -703,8 +871,31 @@ inline ::flatbuffers::Offset<COT> CreateCOT(
     ::flatbuffers::Offset<::flatbuffers::String> QOS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> OPEX = 0,
     ::flatbuffers::Offset<COTPoint> POINT = 0,
-    ::flatbuffers::Offset<COTDetail> DETAIL = 0) {
+    ::flatbuffers::Offset<COTDetail> DETAIL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROOM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AUTHOR_PUBKEY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AUTHOR_EPM_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DEVICE_ATTESTATION_CID = 0,
+    uint64_t KEY_EPOCH = 0,
+    cotDisclosureMode DISCLOSURE_MODE = cotDisclosureMode_UNSPECIFIED,
+    uint8_t H3_RESOLUTION = 0,
+    bool LOCATION_IS_SIMULATED = false,
+    uint32_t EPHEMERAL_TTL_MS = 30000,
+    ::flatbuffers::Offset<ENC> ENCRYPTION_HEADER = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CIPHERTEXT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
   COTBuilder builder_(_fbb);
+  builder_.add_KEY_EPOCH(KEY_EPOCH);
+  builder_.add_SIGNATURE(SIGNATURE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
+  builder_.add_CIPHERTEXT(CIPHERTEXT);
+  builder_.add_ENCRYPTION_HEADER(ENCRYPTION_HEADER);
+  builder_.add_EPHEMERAL_TTL_MS(EPHEMERAL_TTL_MS);
+  builder_.add_DEVICE_ATTESTATION_CID(DEVICE_ATTESTATION_CID);
+  builder_.add_AUTHOR_EPM_CID(AUTHOR_EPM_CID);
+  builder_.add_AUTHOR_PUBKEY(AUTHOR_PUBKEY);
+  builder_.add_ROOM_ID(ROOM_ID);
   builder_.add_DETAIL(DETAIL);
   builder_.add_POINT(POINT);
   builder_.add_OPEX(OPEX);
@@ -716,6 +907,9 @@ inline ::flatbuffers::Offset<COT> CreateCOT(
   builder_.add_TYPE(TYPE);
   builder_.add_UID(UID);
   builder_.add_VERSION(VERSION);
+  builder_.add_LOCATION_IS_SIMULATED(LOCATION_IS_SIMULATED);
+  builder_.add_H3_RESOLUTION(H3_RESOLUTION);
+  builder_.add_DISCLOSURE_MODE(DISCLOSURE_MODE);
   builder_.add_HOW(HOW);
   return builder_.Finish();
 }
@@ -733,7 +927,20 @@ inline ::flatbuffers::Offset<COT> CreateCOTDirect(
     const char *QOS = nullptr,
     const char *OPEX = nullptr,
     ::flatbuffers::Offset<COTPoint> POINT = 0,
-    ::flatbuffers::Offset<COTDetail> DETAIL = 0) {
+    ::flatbuffers::Offset<COTDetail> DETAIL = 0,
+    const char *ROOM_ID = nullptr,
+    const char *AUTHOR_PUBKEY = nullptr,
+    const char *AUTHOR_EPM_CID = nullptr,
+    const char *DEVICE_ATTESTATION_CID = nullptr,
+    uint64_t KEY_EPOCH = 0,
+    cotDisclosureMode DISCLOSURE_MODE = cotDisclosureMode_UNSPECIFIED,
+    uint8_t H3_RESOLUTION = 0,
+    bool LOCATION_IS_SIMULATED = false,
+    uint32_t EPHEMERAL_TTL_MS = 30000,
+    ::flatbuffers::Offset<ENC> ENCRYPTION_HEADER = 0,
+    const std::vector<uint8_t> *CIPHERTEXT = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    const std::vector<uint8_t> *SIGNATURE = nullptr) {
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto UID__ = UID ? _fbb.CreateString(UID) : 0;
   auto TYPE__ = TYPE ? _fbb.CreateString(TYPE) : 0;
@@ -743,6 +950,13 @@ inline ::flatbuffers::Offset<COT> CreateCOTDirect(
   auto ACCESS__ = ACCESS ? _fbb.CreateString(ACCESS) : 0;
   auto QOS__ = QOS ? _fbb.CreateString(QOS) : 0;
   auto OPEX__ = OPEX ? _fbb.CreateString(OPEX) : 0;
+  auto ROOM_ID__ = ROOM_ID ? _fbb.CreateString(ROOM_ID) : 0;
+  auto AUTHOR_PUBKEY__ = AUTHOR_PUBKEY ? _fbb.CreateString(AUTHOR_PUBKEY) : 0;
+  auto AUTHOR_EPM_CID__ = AUTHOR_EPM_CID ? _fbb.CreateString(AUTHOR_EPM_CID) : 0;
+  auto DEVICE_ATTESTATION_CID__ = DEVICE_ATTESTATION_CID ? _fbb.CreateString(DEVICE_ATTESTATION_CID) : 0;
+  auto CIPHERTEXT__ = CIPHERTEXT ? _fbb.CreateVector<uint8_t>(*CIPHERTEXT) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
   return CreateCOT(
       _fbb,
       VERSION__,
@@ -756,7 +970,20 @@ inline ::flatbuffers::Offset<COT> CreateCOTDirect(
       QOS__,
       OPEX__,
       POINT,
-      DETAIL);
+      DETAIL,
+      ROOM_ID__,
+      AUTHOR_PUBKEY__,
+      AUTHOR_EPM_CID__,
+      DEVICE_ATTESTATION_CID__,
+      KEY_EPOCH,
+      DISCLOSURE_MODE,
+      H3_RESOLUTION,
+      LOCATION_IS_SIMULATED,
+      EPHEMERAL_TTL_MS,
+      ENCRYPTION_HEADER,
+      CIPHERTEXT__,
+      SIGNATURE_ALGORITHM__,
+      SIGNATURE__);
 }
 
 inline const COT *GetCOT(const void *buf) {

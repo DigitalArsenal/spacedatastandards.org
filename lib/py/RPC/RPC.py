@@ -159,7 +159,7 @@ class RPC(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         return o == 0
 
-    # Ed25519 public key (32 bytes) that verifies both signatures.
+    # Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
     # RPC
     def SIGNER_PUBLIC_KEY(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
@@ -187,7 +187,7 @@ class RPC(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
         return o == 0
 
-    # Signature algorithm name. Version 1 defines "Ed25519".
+    # Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
     # RPC
     def SIGNATURE_TYPE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))

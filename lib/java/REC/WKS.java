@@ -88,7 +88,7 @@ public final class WKS extends com.google.flatbuffers.Table {
    */
   public long UPDATED_AT() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   /**
-   * Ed25519 signature by the owner `$EPM`
+   * Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
    */
   public int SIGNATURE(int j) { int o = __offset(24); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
   public int SIGNATURELength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
@@ -96,6 +96,12 @@ public final class WKS extends com.google.flatbuffers.Table {
   public ByteVector signatureVector(ByteVector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
   public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createWKS(FlatBufferBuilder builder,
       int WORKSPACE_IDOffset,
@@ -108,10 +114,12 @@ public final class WKS extends com.google.flatbuffers.Table {
       int SHARE_GRANTSOffset,
       long CREATED_AT,
       long UPDATED_AT,
-      int SIGNATUREOffset) {
-    builder.startTable(11);
+      int SIGNATUREOffset,
+      int SIGNATURE_ALGORITHMOffset) {
+    builder.startTable(12);
     WKS.addUpdatedAt(builder, UPDATED_AT);
     WKS.addCreatedAt(builder, CREATED_AT);
+    WKS.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     WKS.addSignature(builder, SIGNATUREOffset);
     WKS.addShareGrants(builder, SHARE_GRANTSOffset);
     WKS.addQueries(builder, QUERIESOffset);
@@ -124,7 +132,7 @@ public final class WKS extends com.google.flatbuffers.Table {
     return WKS.endWKS(builder);
   }
 
-  public static void startWKS(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startWKS(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addWorkspaceId(FlatBufferBuilder builder, int WORKSPACE_IDOffset) { builder.addOffset(0, WORKSPACE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addDescription(FlatBufferBuilder builder, int DESCRIPTIONOffset) { builder.addOffset(2, DESCRIPTIONOffset, 0); }
@@ -143,6 +151,7 @@ public final class WKS extends com.google.flatbuffers.Table {
   public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(11, SIGNATURE_ALGORITHMOffset, 0); }
   public static int endWKS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // WORKSPACE_ID

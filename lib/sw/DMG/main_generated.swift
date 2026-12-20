@@ -46,8 +46,19 @@ public enum ModuleType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case propeller = 31
   case bridge = 32
   case magazine = 33
+  case spacecraftBus = 34
+  case solarArray = 35
+  case batteryEps = 36
+  case propulsionThruster = 37
+  case adcsReactionWheel = 38
+  case starTracker = 39
+  case payloadEoIr = 40
+  case payloadSar = 41
+  case payloadRf = 42
+  case ttcTransponder = 43
+  case thermalLouver = 44
 
-  public static var max: ModuleType { return .magazine }
+  public static var max: ModuleType { return .thermalLouver }
   public static var min: ModuleType { return .engine }
 }
 
@@ -111,11 +122,91 @@ public enum DestructionCause: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case crewLost = 3
   case structuralFailure = 4
   case flooding = 5
+  case hypervelocityImpact = 6
+  case dewThermalKill = 7
+  case hpmElectronicsKill = 8
+  case opticalSensorBlinded = 9
+  case rfCommsDenied = 10
+  case cyberBusTakeover = 11
 
-  public static var max: DestructionCause { return .flooding }
+  public static var max: DestructionCause { return .cyberBusTakeover }
   public static var min: DestructionCause { return .none_ }
 }
 
+
+///  Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
+public struct DMGSubsystemState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$DMG" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: DMGSubsystemState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SUBSYSTEM: VOffset = 4
+    static let STATE: VOffset = 6
+    static let HEALTH_BPS: VOffset = 8
+    static let CAUSE: VOffset = 10
+    static let EVENT_CID: VOffset = 12
+    static let LABEL: VOffset = 14
+  }
+
+  ///  Subsystem or component type.
+  public var SUBSYSTEM: ModuleType { let o = _accessor.offset(VT.SUBSYSTEM); return o == 0 ? .engine : ModuleType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .engine }
+  ///  Operational health state.
+  public var STATE: ModuleState { let o = _accessor.offset(VT.STATE); return o == 0 ? .operational : ModuleState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .operational }
+  ///  Remaining integrity in basis points [0..10000] (10000 = 100% nominal).
+  public var HEALTH_BPS: UInt16 { let o = _accessor.offset(VT.HEALTH_BPS); return o == 0 ? 10000 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Primary cause of damage or degradation.
+  public var CAUSE: DestructionCause { let o = _accessor.offset(VT.CAUSE); return o == 0 ? .none_ : DestructionCause(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .none_ }
+  ///  Optional originating adjudication event CID ($ADJ).
+  public var EVENT_CID: String? { let o = _accessor.offset(VT.EVENT_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EVENT_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EVENT_CID) }
+  ///  Optional human-readable subsystem label or instance index.
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  public static func startDMGSubsystemState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(SUBSYSTEM: ModuleType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUBSYSTEM.rawValue, def: 0, at: VT.SUBSYSTEM) }
+  public static func add(STATE: ModuleState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE.rawValue, def: 0, at: VT.STATE) }
+  public static func add(HEALTH_BPS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEALTH_BPS, def: 10000, at: VT.HEALTH_BPS) }
+  public static func add(CAUSE: DestructionCause, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CAUSE.rawValue, def: 0, at: VT.CAUSE) }
+  public static func add(EVENT_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_CID, at: VT.EVENT_CID) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func endDMGSubsystemState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createDMGSubsystemState(
+    _ fbb: inout FlatBufferBuilder,
+    SUBSYSTEM: ModuleType = .engine,
+    STATE: ModuleState = .operational,
+    HEALTH_BPS: UInt16 = 10000,
+    CAUSE: DestructionCause = .none_,
+    EVENT_CIDOffset EVENT_CID: Offset = Offset(),
+    LABELOffset LABEL: Offset = Offset()
+  ) -> Offset {
+    let __start = DMGSubsystemState.startDMGSubsystemState(&fbb)
+    DMGSubsystemState.add(SUBSYSTEM: SUBSYSTEM, &fbb)
+    DMGSubsystemState.add(STATE: STATE, &fbb)
+    DMGSubsystemState.add(HEALTH_BPS: HEALTH_BPS, &fbb)
+    DMGSubsystemState.add(CAUSE: CAUSE, &fbb)
+    DMGSubsystemState.add(EVENT_CID: EVENT_CID, &fbb)
+    DMGSubsystemState.add(LABEL: LABEL, &fbb)
+    return DMGSubsystemState.endDMGSubsystemState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SUBSYSTEM, fieldName: "SUBSYSTEM", required: false, type: ModuleType.self)
+    try _v.visit(field: VT.STATE, fieldName: "STATE", required: false, type: ModuleState.self)
+    try _v.visit(field: VT.HEALTH_BPS, fieldName: "HEALTH_BPS", required: false, type: UInt16.self)
+    try _v.visit(field: VT.CAUSE, fieldName: "CAUSE", required: false, type: DestructionCause.self)
+    try _v.visit(field: VT.EVENT_CID, fieldName: "EVENT_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
 
 ///  Damage Models
 public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -146,6 +237,12 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CREW_ALIVE: VOffset = 30
     static let CREW_WOUNDED: VOffset = 32
     static let RESERVED: VOffset = 34
+    static let ENTITY_ID: VOffset = 36
+    static let EPOCH: VOffset = 38
+    static let REFERENCE_FRAME: VOffset = 40
+    static let FACTION_ID: VOffset = 42
+    static let ADJUDICATION_CID: VOffset = 44
+    static let SUBSYSTEMS: VOffset = 46
   }
 
   public var OVERALL_HEALTH: Float32 { let o = _accessor.offset(VT.OVERALL_HEALTH); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -165,7 +262,24 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CREW_WOUNDED: UInt8 { let o = _accessor.offset(VT.CREW_WOUNDED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  Canonical damaged entity identifier.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  Epoch as an ISO-8601 UTC timestamp.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  ///  Optional originating $ADJ adjudication CID that produced this state.
+  public var ADJUDICATION_CID: String? { let o = _accessor.offset(VT.ADJUDICATION_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ADJUDICATION_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ADJUDICATION_CID) }
+  ///  Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+  public var SUBSYSTEMS: FlatbufferVector<DMGSubsystemState> { return _accessor.vector(at: VT.SUBSYSTEMS, byteSize: 4) }
+  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(OVERALL_HEALTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OVERALL_HEALTH, def: 0.0, at: VT.OVERALL_HEALTH) }
   public static func add(MOBILITY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOBILITY, def: 0.0, at: VT.MOBILITY) }
   public static func add(FIREPOWER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIREPOWER, def: 0.0, at: VT.FIREPOWER) }
@@ -182,6 +296,12 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CREW_ALIVE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREW_ALIVE, def: 0, at: VT.CREW_ALIVE) }
   public static func add(CREW_WOUNDED: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREW_WOUNDED, def: 0, at: VT.CREW_WOUNDED) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
+  public static func add(ADJUDICATION_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ADJUDICATION_CID, at: VT.ADJUDICATION_CID) }
+  public static func addVectorOf(SUBSYSTEMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBSYSTEMS, at: VT.SUBSYSTEMS) }
   public static func endDMG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createDMG(
     _ fbb: inout FlatBufferBuilder,
@@ -200,7 +320,13 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACCURACY_MULTIPLIER: Float32 = 0.0,
     CREW_ALIVE: UInt8 = 0,
     CREW_WOUNDED: UInt8 = 0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset(),
+    ADJUDICATION_CIDOffset ADJUDICATION_CID: Offset = Offset(),
+    SUBSYSTEMSVectorOffset SUBSYSTEMS: Offset = Offset()
   ) -> Offset {
     let __start = DMG.startDMG(&fbb)
     DMG.add(OVERALL_HEALTH: OVERALL_HEALTH, &fbb)
@@ -219,6 +345,12 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DMG.add(CREW_ALIVE: CREW_ALIVE, &fbb)
     DMG.add(CREW_WOUNDED: CREW_WOUNDED, &fbb)
     DMG.addVectorOf(RESERVED: RESERVED, &fbb)
+    DMG.add(ENTITY_ID: ENTITY_ID, &fbb)
+    DMG.add(EPOCH: EPOCH, &fbb)
+    DMG.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    DMG.add(FACTION_ID: FACTION_ID, &fbb)
+    DMG.add(ADJUDICATION_CID: ADJUDICATION_CID, &fbb)
+    DMG.addVectorOf(SUBSYSTEMS: SUBSYSTEMS, &fbb)
     return DMG.endDMG(&fbb, start: __start)
   }
 
@@ -240,6 +372,12 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CREW_ALIVE, fieldName: "CREW_ALIVE", required: false, type: UInt8.self)
     try _v.visit(field: VT.CREW_WOUNDED, fieldName: "CREW_WOUNDED", required: false, type: UInt8.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ADJUDICATION_CID, fieldName: "ADJUDICATION_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUBSYSTEMS, fieldName: "SUBSYSTEMS", required: false, type: ForwardOffset<Vector<ForwardOffset<DMGSubsystemState>, DMGSubsystemState>>.self)
     _v.finish()
   }
 }

@@ -23,6 +23,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../ACU/main_generated.h"
 #include "../ACW/main_generated.h"
 #include "../ADF/main_generated.h"
+#include "../ADJ/main_generated.h"
 #include "../AEM/main_generated.h"
 #include "../AGP/main_generated.h"
 #include "../AGR/main_generated.h"
@@ -93,6 +94,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../DSR/main_generated.h"
 #include "../DSS/main_generated.h"
 #include "../DTT/main_generated.h"
+#include "../DVA/main_generated.h"
 #include "../EGP/main_generated.h"
 #include "../EMC/main_generated.h"
 #include "../EME/main_generated.h"
@@ -211,6 +213,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OOT/main_generated.h"
 #include "../OPM/main_generated.h"
 #include "../OPP/main_generated.h"
+#include "../OPS/main_generated.h"
+#include "../ORD/main_generated.h"
 #include "../OSM/main_generated.h"
 #include "../PAP/main_generated.h"
 #include "../PCE/main_generated.h"
@@ -351,6 +355,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../WHA/main_generated.h"
 #include "../WKS/main_generated.h"
 #include "../WPN/main_generated.h"
+#include "../WRS/main_generated.h"
 #include "../WSH/main_generated.h"
 #include "../WTH/main_generated.h"
 #include "../WXA/main_generated.h"
@@ -2299,11 +2304,16 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_SSR = 343,
   RecordTypeExtended_TLN = 344,
   RecordTypeExtended_CSA = 345,
+  RecordTypeExtended_ADJ = 346,
+  RecordTypeExtended_DVA = 347,
+  RecordTypeExtended_OPS = 348,
+  RecordTypeExtended_ORD = 349,
+  RecordTypeExtended_WRS = 350,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_CSA
+  RecordTypeExtended_MAX = RecordTypeExtended_WRS
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[91] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[96] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2395,13 +2405,18 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[91] {
     RecordTypeExtended_SPE,
     RecordTypeExtended_SSR,
     RecordTypeExtended_TLN,
-    RecordTypeExtended_CSA
+    RecordTypeExtended_CSA,
+    RecordTypeExtended_ADJ,
+    RecordTypeExtended_DVA,
+    RecordTypeExtended_OPS,
+    RecordTypeExtended_ORD,
+    RecordTypeExtended_WRS
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[347] = {
+  static const char * const names[352] = {
     "NONE",
     "",
     "",
@@ -2748,13 +2763,18 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "SSR",
     "TLN",
     "CSA",
+    "ADJ",
+    "DVA",
+    "OPS",
+    "ORD",
+    "WRS",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_CSA)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_WRS)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

@@ -404,8 +404,111 @@ func (rcv *DMG) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Canonical damaged entity identifier.
+func (rcv *DMG) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Canonical damaged entity identifier.
+/// Epoch as an ISO-8601 UTC timestamp.
+func (rcv *DMG) EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) Epoch() []byte {
+	return rcv.EPOCH()
+}
+
+/// Epoch as an ISO-8601 UTC timestamp.
+/// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+func (rcv *DMG) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+func (rcv *DMG) FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) FactionId() []byte {
+	return rcv.FACTION_ID()
+}
+
+/// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+/// Optional originating $ADJ adjudication CID that produced this state.
+func (rcv *DMG) ADJUDICATION_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) AdjudicationCid() []byte {
+	return rcv.ADJUDICATION_CID()
+}
+
+/// Optional originating $ADJ adjudication CID that produced this state.
+/// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+func (rcv *DMG) SUBSYSTEMS(obj *DMGSubsystemState, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(DMGSubsystemState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *DMG) Subsystems(obj *DMGSubsystemState, j int) bool {
+	return rcv.SUBSYSTEMS(obj, j)
+}
+
+func (rcv *DMG) SUBSYSTEMSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DMG) SubsystemsLength() int {
+	return rcv.SUBSYSTEMSLength()
+}
+
+/// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
 func DMGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(22)
 }
 func DMGAddOVERALL_HEALTH(builder *flatbuffers.Builder, OVERALL_HEALTH float32) {
 	builder.PrependFloat32Slot(0, OVERALL_HEALTH, 0.0)
@@ -508,6 +611,48 @@ func DMGStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func DMGStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return DMGStartRESERVEDVector(builder, numElems)
+}
+func DMGAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func DMGAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	DMGAddENTITY_ID(builder, ENTITY_ID)
+}
+func DMGAddEPOCH(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(EPOCH), 0)
+}
+func DMGAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOffsetT) {
+	DMGAddEPOCH(builder, EPOCH)
+}
+func DMGAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func DMGAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	DMGAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func DMGAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(FACTION_ID), 0)
+}
+func DMGAddFactionId(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
+	DMGAddFACTION_ID(builder, FACTION_ID)
+}
+func DMGAddADJUDICATION_CID(builder *flatbuffers.Builder, ADJUDICATION_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(ADJUDICATION_CID), 0)
+}
+func DMGAddAdjudicationCid(builder *flatbuffers.Builder, ADJUDICATION_CID flatbuffers.UOffsetT) {
+	DMGAddADJUDICATION_CID(builder, ADJUDICATION_CID)
+}
+func DMGAddSUBSYSTEMS(builder *flatbuffers.Builder, SUBSYSTEMS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(SUBSYSTEMS), 0)
+}
+func DMGAddSubsystems(builder *flatbuffers.Builder, SUBSYSTEMS flatbuffers.UOffsetT) {
+	DMGAddSUBSYSTEMS(builder, SUBSYSTEMS)
+}
+func DMGStartSUBSYSTEMSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func DMGStartSubsystemsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DMGStartSUBSYSTEMSVector(builder, numElems)
 }
 func DMGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

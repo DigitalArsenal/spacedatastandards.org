@@ -162,7 +162,7 @@ public final class RFE extends com.google.flatbuffers.Table {
   public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
   public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
   /**
-   * Ed25519 signature over canonical JSON with IDL field order and
+   * Signature over canonical JSON with IDL field order and
    * capitalization, no insignificant whitespace, and both signature fields
    * omitted.
    */
@@ -172,6 +172,12 @@ public final class RFE extends com.google.flatbuffers.Table {
   public ByteVector canonicalJsonSignatureVector(ByteVector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer CANONICAL_JSON_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
   public ByteBuffer CANONICAL_JSON_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
 
   public static int createRFE(FlatBufferBuilder builder,
       int IDOffset,
@@ -198,14 +204,16 @@ public final class RFE extends com.google.flatbuffers.Table {
       long COMPUTED_AT,
       int PRODUCER_IDOffset,
       int SIGNATUREOffset,
-      int CANONICAL_JSON_SIGNATUREOffset) {
-    builder.startTable(25);
+      int CANONICAL_JSON_SIGNATUREOffset,
+      int SIGNATURE_ALGORITHMOffset) {
+    builder.startTable(26);
     RFE.addComputedAt(builder, COMPUTED_AT);
     RFE.addAntennaGain(builder, ANTENNA_GAIN);
     RFE.addAvgPower(builder, AVG_POWER);
     RFE.addPeakPower(builder, PEAK_POWER);
     RFE.addFreqMax(builder, FREQ_MAX);
     RFE.addFreqMin(builder, FREQ_MIN);
+    RFE.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     RFE.addCanonicalJsonSignature(builder, CANONICAL_JSON_SIGNATUREOffset);
     RFE.addSignature(builder, SIGNATUREOffset);
     RFE.addProducerId(builder, PRODUCER_IDOffset);
@@ -228,7 +236,7 @@ public final class RFE extends com.google.flatbuffers.Table {
     return RFE.endRFE(builder);
   }
 
-  public static void startRFE(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startRFE(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdEntity(FlatBufferBuilder builder, int ID_ENTITYOffset) { builder.addOffset(1, ID_ENTITYOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -262,6 +270,7 @@ public final class RFE extends com.google.flatbuffers.Table {
   public static int createCanonicalJsonSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createCanonicalJsonSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCanonicalJsonSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(25, SIGNATURE_ALGORITHMOffset, 0); }
   public static int endRFE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

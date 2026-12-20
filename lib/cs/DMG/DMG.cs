@@ -42,6 +42,49 @@ public struct DMG : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(34); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(34); }
+  /// Canonical damaged entity identifier.
+  public string ENTITY_ID { get { int o = __p.__offset(36); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(36, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(36); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(36); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(38); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(38, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(38); }
+  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(40); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(40, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(40); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(42); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(42, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(42); }
+  /// Optional originating $ADJ adjudication CID that produced this state.
+  public string ADJUDICATION_CID { get { int o = __p.__offset(44); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetADJUDICATION_CIDBytes() { return __p.__vector_as_span<byte>(44, 1); }
+#else
+  public ArraySegment<byte>? GetADJUDICATION_CIDBytes() { return __p.__vector_as_arraysegment(44); }
+#endif
+  public byte[] GetADJUDICATION_CIDArray() { return __p.__vector_as_array<byte>(44); }
+  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+  public DMGSubsystemState? SUBSYSTEMS(int j) { int o = __p.__offset(46); return o != 0 ? (DMGSubsystemState?)(new DMGSubsystemState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SUBSYSTEMSLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<DMG> CreateDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH = 0.0f,
@@ -59,8 +102,20 @@ public struct DMG : IFlatbufferObject
       float ACCURACY_MULTIPLIER = 0.0f,
       byte CREW_ALIVE = 0,
       byte CREW_WOUNDED = 0,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(16);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset),
+      StringOffset ADJUDICATION_CIDOffset = default(StringOffset),
+      VectorOffset SUBSYSTEMSOffset = default(VectorOffset)) {
+    builder.StartTable(22);
+    DMG.AddSUBSYSTEMS(builder, SUBSYSTEMSOffset);
+    DMG.AddADJUDICATION_CID(builder, ADJUDICATION_CIDOffset);
+    DMG.AddFACTION_ID(builder, FACTION_IDOffset);
+    DMG.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    DMG.AddEPOCH(builder, EPOCHOffset);
+    DMG.AddENTITY_ID(builder, ENTITY_IDOffset);
     DMG.AddRESERVED(builder, RESERVEDOffset);
     DMG.AddACCURACY_MULTIPLIER(builder, ACCURACY_MULTIPLIER);
     DMG.AddRELOAD_MULTIPLIER(builder, RELOAD_MULTIPLIER);
@@ -80,7 +135,7 @@ public struct DMG : IFlatbufferObject
     return DMG.EndDMG(builder);
   }
 
-  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddOVERALL_HEALTH(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.AddFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void AddMOBILITY(FlatBufferBuilder builder, float MOBILITY) { builder.AddFloat(1, MOBILITY, 0.0f); }
   public static void AddFIREPOWER(FlatBufferBuilder builder, float FIREPOWER) { builder.AddFloat(2, FIREPOWER, 0.0f); }
@@ -102,6 +157,17 @@ public struct DMG : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(16, ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(17, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(18, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(19, FACTION_IDOffset.Value, 0); }
+  public static void AddADJUDICATION_CID(FlatBufferBuilder builder, StringOffset ADJUDICATION_CIDOffset) { builder.AddOffset(20, ADJUDICATION_CIDOffset.Value, 0); }
+  public static void AddSUBSYSTEMS(FlatBufferBuilder builder, VectorOffset SUBSYSTEMSOffset) { builder.AddOffset(21, SUBSYSTEMSOffset.Value, 0); }
+  public static VectorOffset CreateSUBSYSTEMSVector(FlatBufferBuilder builder, Offset<DMGSubsystemState>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSUBSYSTEMSVectorBlock(FlatBufferBuilder builder, Offset<DMGSubsystemState>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSUBSYSTEMSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DMGSubsystemState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSUBSYSTEMSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DMGSubsystemState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSUBSYSTEMSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<DMG> EndDMG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<DMG>(o);
@@ -131,6 +197,13 @@ public struct DMG : IFlatbufferObject
     _o.CREW_WOUNDED = this.CREW_WOUNDED;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
+    _o.ADJUDICATION_CID = this.ADJUDICATION_CID;
+    _o.SUBSYSTEMS = new List<DMGSubsystemStateT>();
+    for (var _j = 0; _j < this.SUBSYSTEMSLength; ++_j) {_o.SUBSYSTEMS.Add(this.SUBSYSTEMS(_j).HasValue ? this.SUBSYSTEMS(_j).Value.UnPack() : null);}
   }
   public static Offset<DMG> Pack(FlatBufferBuilder builder, DMGT _o) {
     if (_o == null) return default(Offset<DMG>);
@@ -138,6 +211,17 @@ public struct DMG : IFlatbufferObject
     if (_o.RESERVED != null) {
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
+    }
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
+    var _ADJUDICATION_CID = _o.ADJUDICATION_CID == null ? default(StringOffset) : builder.CreateString(_o.ADJUDICATION_CID);
+    var _SUBSYSTEMS = default(VectorOffset);
+    if (_o.SUBSYSTEMS != null) {
+      var __SUBSYSTEMS = new Offset<DMGSubsystemState>[_o.SUBSYSTEMS.Count];
+      for (var _j = 0; _j < __SUBSYSTEMS.Length; ++_j) { __SUBSYSTEMS[_j] = DMGSubsystemState.Pack(builder, _o.SUBSYSTEMS[_j]); }
+      _SUBSYSTEMS = CreateSUBSYSTEMSVector(builder, __SUBSYSTEMS);
     }
     return CreateDMG(
       builder,
@@ -156,7 +240,13 @@ public struct DMG : IFlatbufferObject
       _o.ACCURACY_MULTIPLIER,
       _o.CREW_ALIVE,
       _o.CREW_WOUNDED,
-      _RESERVED);
+      _RESERVED,
+      _ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID,
+      _ADJUDICATION_CID,
+      _SUBSYSTEMS);
   }
 }
 
@@ -178,6 +268,12 @@ public class DMGT
   public byte CREW_ALIVE { get; set; }
   public byte CREW_WOUNDED { get; set; }
   public List<byte> RESERVED { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
+  public string ADJUDICATION_CID { get; set; }
+  public List<DMGSubsystemStateT> SUBSYSTEMS { get; set; }
 
   public DMGT() {
     this.OVERALL_HEALTH = 0.0f;
@@ -196,6 +292,12 @@ public class DMGT
     this.CREW_ALIVE = 0;
     this.CREW_WOUNDED = 0;
     this.RESERVED = null;
+    this.ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
+    this.ADJUDICATION_CID = null;
+    this.SUBSYSTEMS = null;
   }
   public static DMGT DeserializeFromBinary(byte[] fbBuffer) {
     return DMG.GetRootAsDMG(new ByteBuffer(fbBuffer)).UnPack();
@@ -229,6 +331,12 @@ static public class DMGVerify
       && verifier.VerifyField(tablePos, 30 /*CREW_ALIVE*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 32 /*CREW_WOUNDED*/, 1 /*byte*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 34 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 36 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 38 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 40 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 42 /*FACTION_ID*/, false)
+      && verifier.VerifyString(tablePos, 44 /*ADJUDICATION_CID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 46 /*SUBSYSTEMS*/, DMGSubsystemStateVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

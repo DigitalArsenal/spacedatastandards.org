@@ -414,20 +414,23 @@ class RFE : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 50) + i * 1)
     def SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 50)
-    /// Ed25519 signature over canonical JSON with IDL field order and
+    /// Signature over canonical JSON with IDL field order and
     /// capitalization, no insignificant whitespace, and both signature fields
     /// omitted.
     def CANONICAL_JSON_SIGNATURE(i:int) -> int:
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 52) + i * 1)
     def CANONICAL_JSON_SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 52)
+    /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
 
 def GetRootAsRFE(buf:string): return RFE { buf, flatbuffers.indirect(buf, 0) }
 
 struct RFEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(26)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -503,6 +506,9 @@ struct RFEBuilder:
         return this
     def add_CANONICAL_JSON_SIGNATURE(CANONICAL_JSON_SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(24, CANONICAL_JSON_SIGNATURE)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, SIGNATURE_ALGORITHM)
         return this
     def end():
         return b_.EndObject()

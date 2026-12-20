@@ -3,7 +3,7 @@
   "definitions": {
     "ArmorMaterial" : {
       "type" : "string",
-      "enum": ["RHA", "CHA", "FHA", "HHA", "ALUMINUM", "COMPOSITE", "CERAMIC", "ERA", "NERA", "SPACED", "RUBBER", "STRUCTURAL", "TITANIUM", "KEVLAR", "GLASS"]
+      "enum": ["RHA", "CHA", "FHA", "HHA", "ALUMINUM", "COMPOSITE", "CERAMIC", "ERA", "NERA", "SPACED", "RUBBER", "STRUCTURAL", "TITANIUM", "KEVLAR", "GLASS", "WHIPPLE_SHIELD", "MLI_THERMAL_BLANKET", "CFRP_SPACECRAFT", "RADIATION_SHIELDING"]
     },
     "AmmoType" : {
       "type" : "string",
@@ -55,6 +55,22 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Canonical protected entity identifier."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch as an ISO-8601 UTC timestamp."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Reference frame code (e.g. \"BODY\", \"RIC\", \"ECEF\")."
+              },
+        "FACTION_ID" : {
+                "type" : "string",
+                "description" : "Faction identifier ($OPS.FACTIONS[].FACTION_ID)."
               }
       },
       "additionalProperties" : false

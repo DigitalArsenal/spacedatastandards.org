@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_WEAPON_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WEAPON_TYPE: i8 = 13;
+pub const ENUM_MAX_WEAPON_TYPE: i8 = 22;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 14] = [
+pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 23] = [
     WeaponType::MG_SMALL,
     WeaponType::MG_HEAVY,
     WeaponType::AUTOCANNON,
@@ -25,6 +25,15 @@ pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 14] = [
     WeaponType::DEPTH_CHARGE,
     WeaponType::MINE,
     WeaponType::GRENADE,
+    WeaponType::KKV_INTERCEPTOR,
+    WeaponType::CO_ORBITAL_ASAT,
+    WeaponType::DIRECT_ASCENT_ASAT,
+    WeaponType::SPACE_LASER_DEW,
+    WeaponType::GROUND_LASER_DAZZLER,
+    WeaponType::HIGH_POWER_MICROWAVE,
+    WeaponType::RF_UPLINK_JAMMER,
+    WeaponType::GNSS_SPOOFER,
+    WeaponType::CYBER_TTC_EXPLOIT,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -47,9 +56,18 @@ impl WeaponType {
     pub const DEPTH_CHARGE: Self = Self(11);
     pub const MINE: Self = Self(12);
     pub const GRENADE: Self = Self(13);
+    pub const KKV_INTERCEPTOR: Self = Self(14);
+    pub const CO_ORBITAL_ASAT: Self = Self(15);
+    pub const DIRECT_ASCENT_ASAT: Self = Self(16);
+    pub const SPACE_LASER_DEW: Self = Self(17);
+    pub const GROUND_LASER_DAZZLER: Self = Self(18);
+    pub const HIGH_POWER_MICROWAVE: Self = Self(19);
+    pub const RF_UPLINK_JAMMER: Self = Self(20);
+    pub const GNSS_SPOOFER: Self = Self(21);
+    pub const CYBER_TTC_EXPLOIT: Self = Self(22);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 13;
+    pub const ENUM_MAX: i8 = 22;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::MG_SMALL,
         Self::MG_HEAVY,
@@ -65,6 +83,15 @@ impl WeaponType {
         Self::DEPTH_CHARGE,
         Self::MINE,
         Self::GRENADE,
+        Self::KKV_INTERCEPTOR,
+        Self::CO_ORBITAL_ASAT,
+        Self::DIRECT_ASCENT_ASAT,
+        Self::SPACE_LASER_DEW,
+        Self::GROUND_LASER_DAZZLER,
+        Self::HIGH_POWER_MICROWAVE,
+        Self::RF_UPLINK_JAMMER,
+        Self::GNSS_SPOOFER,
+        Self::CYBER_TTC_EXPLOIT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -84,6 +111,15 @@ impl WeaponType {
             Self::DEPTH_CHARGE => Some("DEPTH_CHARGE"),
             Self::MINE => Some("MINE"),
             Self::GRENADE => Some("GRENADE"),
+            Self::KKV_INTERCEPTOR => Some("KKV_INTERCEPTOR"),
+            Self::CO_ORBITAL_ASAT => Some("CO_ORBITAL_ASAT"),
+            Self::DIRECT_ASCENT_ASAT => Some("DIRECT_ASCENT_ASAT"),
+            Self::SPACE_LASER_DEW => Some("SPACE_LASER_DEW"),
+            Self::GROUND_LASER_DAZZLER => Some("GROUND_LASER_DAZZLER"),
+            Self::HIGH_POWER_MICROWAVE => Some("HIGH_POWER_MICROWAVE"),
+            Self::RF_UPLINK_JAMMER => Some("RF_UPLINK_JAMMER"),
+            Self::GNSS_SPOOFER => Some("GNSS_SPOOFER"),
+            Self::CYBER_TTC_EXPLOIT => Some("CYBER_TTC_EXPLOIT"),
             _ => None,
         }
     }
@@ -371,6 +407,300 @@ impl<'a> ::flatbuffers::Verifiable for ProjectilePhase {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ProjectilePhase {}
 
+pub enum WPNEngagementEnvelopeOffset {}
+
+/// Orbital / directed-energy / EW engagement envelope parameters.
+#[derive(Copy, Clone, PartialEq)]
+pub struct WPNEngagementEnvelope<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for WPNEngagementEnvelope<'a> {
+    type Inner = WPNEngagementEnvelope<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> WPNEngagementEnvelope<'a> {
+    pub const VT_MAX_DELTA_V_MPS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BEAM_POWER_W: ::flatbuffers::VOffsetT = 6;
+    pub const VT_APERTURE_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_RANGE_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MIN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAGAZINE_REMAINING: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        WPNEngagementEnvelope { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args WPNEngagementEnvelopeArgs
+    ) -> ::flatbuffers::WIPOffset<WPNEngagementEnvelope<'bldr>> {
+        let mut builder = WPNEngagementEnvelopeBuilder::new(_fbb);
+        builder.add_MIN_ELEVATION_DEG(args.MIN_ELEVATION_DEG);
+        builder.add_MAX_RANGE_M(args.MAX_RANGE_M);
+        builder.add_WAVELENGTH_NM(args.WAVELENGTH_NM);
+        builder.add_APERTURE_M(args.APERTURE_M);
+        builder.add_BEAM_POWER_W(args.BEAM_POWER_W);
+        builder.add_MAX_DELTA_V_MPS(args.MAX_DELTA_V_MPS);
+        builder.add_MAGAZINE_REMAINING(args.MAGAZINE_REMAINING);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> WPNEngagementEnvelopeT {
+        let MAX_DELTA_V_MPS = self.MAX_DELTA_V_MPS();
+        let BEAM_POWER_W = self.BEAM_POWER_W();
+        let APERTURE_M = self.APERTURE_M();
+        let WAVELENGTH_NM = self.WAVELENGTH_NM();
+        let MAX_RANGE_M = self.MAX_RANGE_M();
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG();
+        let MAGAZINE_REMAINING = self.MAGAZINE_REMAINING();
+        WPNEngagementEnvelopeT {
+            MAX_DELTA_V_MPS,
+            BEAM_POWER_W,
+            APERTURE_M,
+            WAVELENGTH_NM,
+            MAX_RANGE_M,
+            MIN_ELEVATION_DEG,
+            MAGAZINE_REMAINING,
+        }
+    }
+
+    /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
+    #[inline]
+    pub fn MAX_DELTA_V_MPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_MAX_DELTA_V_MPS, Some(0.0)).unwrap()}
+    }
+
+    /// Directed-energy optical or HPM beam power in watts.
+    #[inline]
+    pub fn BEAM_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_BEAM_POWER_W, Some(0.0)).unwrap()}
+    }
+
+    /// Optical transmitter aperture diameter in meters.
+    #[inline]
+    pub fn APERTURE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_APERTURE_M, Some(0.0)).unwrap()}
+    }
+
+    /// Laser wavelength in nanometers (or RF wavelength for HPM).
+    #[inline]
+    pub fn WAVELENGTH_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_WAVELENGTH_NM, Some(0.0)).unwrap()}
+    }
+
+    /// Maximum effective slant range in meters.
+    #[inline]
+    pub fn MAX_RANGE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_MAX_RANGE_M, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum engagement elevation angle in degrees (ground-based assets).
+    #[inline]
+    pub fn MIN_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_MIN_ELEVATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Remaining magazine, interceptors, or charge pulses.
+    #[inline]
+    pub fn MAGAZINE_REMAINING(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(WPNEngagementEnvelope::VT_MAGAZINE_REMAINING, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for WPNEngagementEnvelope<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("MAX_DELTA_V_MPS", Self::VT_MAX_DELTA_V_MPS, false)?
+            .visit_field::<f64>("BEAM_POWER_W", Self::VT_BEAM_POWER_W, false)?
+            .visit_field::<f64>("APERTURE_M", Self::VT_APERTURE_M, false)?
+            .visit_field::<f64>("WAVELENGTH_NM", Self::VT_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("MAX_RANGE_M", Self::VT_MAX_RANGE_M, false)?
+            .visit_field::<f64>("MIN_ELEVATION_DEG", Self::VT_MIN_ELEVATION_DEG, false)?
+            .visit_field::<u32>("MAGAZINE_REMAINING", Self::VT_MAGAZINE_REMAINING, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct WPNEngagementEnvelopeArgs {
+    pub MAX_DELTA_V_MPS: f64,
+    pub BEAM_POWER_W: f64,
+    pub APERTURE_M: f64,
+    pub WAVELENGTH_NM: f64,
+    pub MAX_RANGE_M: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MAGAZINE_REMAINING: u32,
+}
+
+impl<'a> Default for WPNEngagementEnvelopeArgs {
+    #[inline]
+    fn default() -> Self {
+        WPNEngagementEnvelopeArgs {
+            MAX_DELTA_V_MPS: 0.0,
+            BEAM_POWER_W: 0.0,
+            APERTURE_M: 0.0,
+            WAVELENGTH_NM: 0.0,
+            MAX_RANGE_M: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MAGAZINE_REMAINING: 0,
+        }
+    }
+}
+
+pub struct WPNEngagementEnvelopeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNEngagementEnvelopeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MAX_DELTA_V_MPS(&mut self, MAX_DELTA_V_MPS: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_MAX_DELTA_V_MPS, MAX_DELTA_V_MPS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BEAM_POWER_W(&mut self, BEAM_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_BEAM_POWER_W, BEAM_POWER_W, 0.0);
+    }
+
+    #[inline]
+    pub fn add_APERTURE_M(&mut self, APERTURE_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_APERTURE_M, APERTURE_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WAVELENGTH_NM(&mut self, WAVELENGTH_NM: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_WAVELENGTH_NM, WAVELENGTH_NM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_RANGE_M(&mut self, MAX_RANGE_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_MAX_RANGE_M, MAX_RANGE_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_ELEVATION_DEG(&mut self, MIN_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAGAZINE_REMAINING(&mut self, MAGAZINE_REMAINING: u32) {
+        self.fbb_.push_slot::<u32>(WPNEngagementEnvelope::VT_MAGAZINE_REMAINING, MAGAZINE_REMAINING, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNEngagementEnvelopeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        WPNEngagementEnvelopeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<WPNEngagementEnvelope<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for WPNEngagementEnvelope<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("WPNEngagementEnvelope");
+        ds.field("MAX_DELTA_V_MPS", &self.MAX_DELTA_V_MPS());
+        ds.field("BEAM_POWER_W", &self.BEAM_POWER_W());
+        ds.field("APERTURE_M", &self.APERTURE_M());
+        ds.field("WAVELENGTH_NM", &self.WAVELENGTH_NM());
+        ds.field("MAX_RANGE_M", &self.MAX_RANGE_M());
+        ds.field("MIN_ELEVATION_DEG", &self.MIN_ELEVATION_DEG());
+        ds.field("MAGAZINE_REMAINING", &self.MAGAZINE_REMAINING());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct WPNEngagementEnvelopeT {
+    pub MAX_DELTA_V_MPS: f64,
+    pub BEAM_POWER_W: f64,
+    pub APERTURE_M: f64,
+    pub WAVELENGTH_NM: f64,
+    pub MAX_RANGE_M: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MAGAZINE_REMAINING: u32,
+}
+
+impl Default for WPNEngagementEnvelopeT {
+    fn default() -> Self {
+        Self {
+            MAX_DELTA_V_MPS: 0.0,
+            BEAM_POWER_W: 0.0,
+            APERTURE_M: 0.0,
+            WAVELENGTH_NM: 0.0,
+            MAX_RANGE_M: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MAGAZINE_REMAINING: 0,
+        }
+    }
+}
+
+impl WPNEngagementEnvelopeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<WPNEngagementEnvelope<'b>> {
+        let MAX_DELTA_V_MPS = self.MAX_DELTA_V_MPS;
+        let BEAM_POWER_W = self.BEAM_POWER_W;
+        let APERTURE_M = self.APERTURE_M;
+        let WAVELENGTH_NM = self.WAVELENGTH_NM;
+        let MAX_RANGE_M = self.MAX_RANGE_M;
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG;
+        let MAGAZINE_REMAINING = self.MAGAZINE_REMAINING;
+        WPNEngagementEnvelope::create(_fbb, &WPNEngagementEnvelopeArgs{
+            MAX_DELTA_V_MPS,
+            BEAM_POWER_W,
+            APERTURE_M,
+            WAVELENGTH_NM,
+            MAX_RANGE_M,
+            MIN_ELEVATION_DEG,
+            MAGAZINE_REMAINING,
+        })
+    }
+}
+
 pub enum WPNOffset {}
 
 /// Weapons and Munitions
@@ -406,6 +736,12 @@ impl<'a> WPN<'a> {
     pub const VT_WEAPON_TYPE: ::flatbuffers::VOffsetT = 32;
     pub const VT_FUZE_TYPE: ::flatbuffers::VOffsetT = 34;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 36;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 38;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 40;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 42;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 46;
+    pub const VT_ENGAGEMENT_ENVELOPE: ::flatbuffers::VOffsetT = 48;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -418,6 +754,12 @@ impl<'a> WPN<'a> {
         args: &'args WPNArgs<'args>
     ) -> ::flatbuffers::WIPOffset<WPN<'bldr>> {
         let mut builder = WPNBuilder::new(_fbb);
+        if let Some(x) = args.ENGAGEMENT_ENVELOPE { builder.add_ENGAGEMENT_ENVELOPE(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_SLEW_RATE(args.SLEW_RATE);
         builder.add_TRAVERSE_MAX(args.TRAVERSE_MAX);
@@ -458,6 +800,24 @@ impl<'a> WPN<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         WPNT {
             CALIBER,
             MUZZLE_VELOCITY,
@@ -476,6 +836,12 @@ impl<'a> WPN<'a> {
             WEAPON_TYPE,
             FUZE_TYPE,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            NAME,
+            ENGAGEMENT_ENVELOPE,
         }
     }
 
@@ -614,6 +980,60 @@ impl<'a> WPN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(WPN::VT_RESERVED, None)}
     }
+
+    /// Canonical host entity identifier owning this weapon/capability.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPN::VT_ENTITY_ID, None)}
+    }
+
+    /// Epoch as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPN::VT_EPOCH, None)}
+    }
+
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPN::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPN::VT_FACTION_ID, None)}
+    }
+
+    /// Human-readable weapon system name or designation.
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPN::VT_NAME, None)}
+    }
+
+    /// Orbital, directed-energy, and EW engagement envelope parameters.
+    #[inline]
+    pub fn ENGAGEMENT_ENVELOPE(&self) -> Option<WPNEngagementEnvelope<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<WPNEngagementEnvelope>>(WPN::VT_ENGAGEMENT_ENVELOPE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WPN<'_> {
@@ -639,6 +1059,12 @@ impl ::flatbuffers::Verifiable for WPN<'_> {
             .visit_field::<u8>("WEAPON_TYPE", Self::VT_WEAPON_TYPE, false)?
             .visit_field::<u8>("FUZE_TYPE", Self::VT_FUZE_TYPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<WPNEngagementEnvelope>>("ENGAGEMENT_ENVELOPE", Self::VT_ENGAGEMENT_ENVELOPE, false)?
             .finish();
         Ok(())
     }
@@ -662,6 +1088,12 @@ pub struct WPNArgs<'a> {
     pub WEAPON_TYPE: u8,
     pub FUZE_TYPE: u8,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENGAGEMENT_ENVELOPE: Option<::flatbuffers::WIPOffset<WPNEngagementEnvelope<'a>>>,
 }
 
 impl<'a> Default for WPNArgs<'a> {
@@ -685,6 +1117,12 @@ impl<'a> Default for WPNArgs<'a> {
             WEAPON_TYPE: 0,
             FUZE_TYPE: 0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            NAME: None,
+            ENGAGEMENT_ENVELOPE: None,
         }
     }
 }
@@ -781,6 +1219,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPN::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPN::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPN::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPN::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPN::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_ENGAGEMENT_ENVELOPE(&mut self, ENGAGEMENT_ENVELOPE: ::flatbuffers::WIPOffset<WPNEngagementEnvelope<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<WPNEngagementEnvelope>>(WPN::VT_ENGAGEMENT_ENVELOPE, ENGAGEMENT_ENVELOPE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WPNBuilder {
@@ -816,6 +1284,12 @@ impl ::core::fmt::Debug for WPN<'_> {
         ds.field("WEAPON_TYPE", &self.WEAPON_TYPE());
         ds.field("FUZE_TYPE", &self.FUZE_TYPE());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("NAME", &self.NAME());
+        ds.field("ENGAGEMENT_ENVELOPE", &self.ENGAGEMENT_ENVELOPE());
         ds.finish()
     }
 }
@@ -840,6 +1314,12 @@ pub struct WPNT {
     pub WEAPON_TYPE: u8,
     pub FUZE_TYPE: u8,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub NAME: Option<alloc::string::String>,
+    pub ENGAGEMENT_ENVELOPE: Option<alloc::boxed::Box<WPNEngagementEnvelopeT>>,
 }
 
 impl Default for WPNT {
@@ -862,6 +1342,12 @@ impl Default for WPNT {
             WEAPON_TYPE: 0,
             FUZE_TYPE: 0,
             RESERVED: None,
+            ENTITY_ID: None,
+            EPOCH: None,
+            REFERENCE_FRAME: None,
+            FACTION_ID: None,
+            NAME: None,
+            ENGAGEMENT_ENVELOPE: None,
         }
     }
 }
@@ -890,6 +1376,24 @@ impl WPNT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         WPN::create(_fbb, &WPNArgs{
             CALIBER,
             MUZZLE_VELOCITY,
@@ -908,6 +1412,12 @@ impl WPNT {
             WEAPON_TYPE,
             FUZE_TYPE,
             RESERVED,
+            ENTITY_ID,
+            EPOCH,
+            REFERENCE_FRAME,
+            FACTION_ID,
+            NAME,
+            ENGAGEMENT_ENVELOPE,
         })
     }
 }

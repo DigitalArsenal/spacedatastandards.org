@@ -173,10 +173,10 @@ public struct RPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Encrypted size-prefixed RPCBody.
   public var CIPHERTEXT: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CIPHERTEXT, byteSize: 1) }
   public func withUnsafePointerToCiphertext<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CIPHERTEXT, body: body) }
-  ///  Ed25519 public key (32 bytes) that verifies both signatures.
+  ///  Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
   public var SIGNER_PUBLIC_KEY: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNER_PUBLIC_KEY, byteSize: 1) }
   public func withUnsafePointerToSignerPublicKey<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNER_PUBLIC_KEY, body: body) }
-  ///  Signature algorithm name. Version 1 defines "Ed25519".
+  ///  Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
   public var SIGNATURE_TYPE: String? { let o = _accessor.offset(VT.SIGNATURE_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
   public var SIGNATURE_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_TYPE) }
   ///  Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte

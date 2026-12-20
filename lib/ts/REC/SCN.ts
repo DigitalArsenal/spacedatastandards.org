@@ -350,8 +350,19 @@ executionReceiptCidsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+ * Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scenario/2).
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(31);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -522,6 +533,10 @@ static startExecutionReceiptCidsVector(builder:flatbuffers.Builder, numElems:num
   builder.startVector(4, numElems, 4);
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, SIGNATURE_ALGORITHMOffset, 0);
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -567,7 +582,8 @@ unpack(): SCNT {
     this.REVISION_NOTE(),
     this.REVISION_SEQ(),
     this.CREATED_AT(),
-    this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength())
+    this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength()),
+    this.SIGNATURE_ALGORITHM()
   );
 }
 
@@ -603,6 +619,7 @@ unpackTo(_o: SCNT): void {
   _o.REVISION_SEQ = this.REVISION_SEQ();
   _o.CREATED_AT = this.CREATED_AT();
   _o.EXECUTION_RECEIPT_CIDS = this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength());
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
 }
 }
 
@@ -637,7 +654,8 @@ constructor(
   public REVISION_NOTE: string|Uint8Array|null = null,
   public REVISION_SEQ: number = 0,
   public CREATED_AT: bigint = BigInt('0'),
-  public EXECUTION_RECEIPT_CIDS: (string)[] = []
+  public EXECUTION_RECEIPT_CIDS: (string)[] = [],
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null
 ){}
 
 
@@ -665,6 +683,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const REVISION_NOTE = (this.REVISION_NOTE !== null ? builder.createString(this.REVISION_NOTE!) : 0);
   const EXECUTION_RECEIPT_CIDS = SCN.createExecutionReceiptCidsVector(builder, builder.createObjectOffsetList(this.EXECUTION_RECEIPT_CIDS));
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -697,6 +716,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addRevisionSeq(builder, this.REVISION_SEQ);
   SCN.addCreatedAt(builder, this.CREATED_AT);
   SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDS);
+  SCN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
 
   return SCN.endSCN(builder);
 }

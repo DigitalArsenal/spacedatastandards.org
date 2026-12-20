@@ -76,6 +76,54 @@ public struct MSL : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(66); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(66); }
+  /// Canonical interceptor / missile entity identifier.
+  public string ENTITY_ID { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(68); }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  public string EPOCH { get { int o = __p.__offset(70); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(70, 1); }
+#else
+  public ArraySegment<byte>? GetEPOCHBytes() { return __p.__vector_as_arraysegment(70); }
+#endif
+  public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(70); }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").
+  public string REFERENCE_FRAME { get { int o = __p.__offset(72); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(72, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(72); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(72); }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  public string FACTION_ID { get { int o = __p.__offset(74); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACTION_IDBytes() { return __p.__vector_as_span<byte>(74, 1); }
+#else
+  public ArraySegment<byte>? GetFACTION_IDBytes() { return __p.__vector_as_arraysegment(74); }
+#endif
+  public byte[] GetFACTION_IDArray() { return __p.__vector_as_array<byte>(74); }
+  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).
+  public string TARGET_ENTITY_ID { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetTARGET_ENTITY_IDArray() { return __p.__vector_as_array<byte>(76); }
+  /// Optional originating $ORD order identifier that launched this interceptor.
+  public string ORDER_ID { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORDER_IDBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetORDER_IDBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetORDER_IDArray() { return __p.__vector_as_array<byte>(78); }
 
   public static Offset<MSL> CreateMSL(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -109,8 +157,14 @@ public struct MSL : IFlatbufferObject
       byte ARMED = 0,
       float TIME_OF_FLIGHT = 0.0f,
       float MAX_G = 0.0f,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(32);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset EPOCHOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      StringOffset FACTION_IDOffset = default(StringOffset),
+      StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
+      StringOffset ORDER_IDOffset = default(StringOffset)) {
+    builder.StartTable(38);
     MSL.AddMISS_DISTANCE(builder, MISS_DISTANCE);
     MSL.AddTARGET_VELOCITY_Z(builder, TARGET_VELOCITY_Z);
     MSL.AddTARGET_VELOCITY_Y(builder, TARGET_VELOCITY_Y);
@@ -133,6 +187,12 @@ public struct MSL : IFlatbufferObject
     MSL.AddPOSITION_Z(builder, POSITION_Z);
     MSL.AddPOSITION_Y(builder, POSITION_Y);
     MSL.AddPOSITION_X(builder, POSITION_X);
+    MSL.AddORDER_ID(builder, ORDER_IDOffset);
+    MSL.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
+    MSL.AddFACTION_ID(builder, FACTION_IDOffset);
+    MSL.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    MSL.AddEPOCH(builder, EPOCHOffset);
+    MSL.AddENTITY_ID(builder, ENTITY_IDOffset);
     MSL.AddRESERVED(builder, RESERVEDOffset);
     MSL.AddMAX_G(builder, MAX_G);
     MSL.AddTIME_OF_FLIGHT(builder, TIME_OF_FLIGHT);
@@ -146,7 +206,7 @@ public struct MSL : IFlatbufferObject
     return MSL.EndMSL(builder);
   }
 
-  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -184,6 +244,12 @@ public struct MSL : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(32, ENTITY_IDOffset.Value, 0); }
+  public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(33, EPOCHOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(34, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(35, FACTION_IDOffset.Value, 0); }
+  public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(36, TARGET_ENTITY_IDOffset.Value, 0); }
+  public static void AddORDER_ID(FlatBufferBuilder builder, StringOffset ORDER_IDOffset) { builder.AddOffset(37, ORDER_IDOffset.Value, 0); }
   public static Offset<MSL> EndMSL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MSL>(o);
@@ -229,6 +295,12 @@ public struct MSL : IFlatbufferObject
     _o.MAX_G = this.MAX_G;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.EPOCH = this.EPOCH;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.FACTION_ID = this.FACTION_ID;
+    _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID;
+    _o.ORDER_ID = this.ORDER_ID;
   }
   public static Offset<MSL> Pack(FlatBufferBuilder builder, MSLT _o) {
     if (_o == null) return default(Offset<MSL>);
@@ -240,6 +312,12 @@ public struct MSL : IFlatbufferObject
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
     }
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
+    var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
+    var _TARGET_ENTITY_ID = _o.TARGET_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_ENTITY_ID);
+    var _ORDER_ID = _o.ORDER_ID == null ? default(StringOffset) : builder.CreateString(_o.ORDER_ID);
     return CreateMSL(
       builder,
       _o.POSITION_X,
@@ -273,7 +351,13 @@ public struct MSL : IFlatbufferObject
       _o.ARMED,
       _o.TIME_OF_FLIGHT,
       _o.MAX_G,
-      _RESERVED);
+      _RESERVED,
+      _ENTITY_ID,
+      _EPOCH,
+      _REFERENCE_FRAME,
+      _FACTION_ID,
+      _TARGET_ENTITY_ID,
+      _ORDER_ID);
   }
 }
 
@@ -311,6 +395,12 @@ public class MSLT
   public float TIME_OF_FLIGHT { get; set; }
   public float MAX_G { get; set; }
   public List<byte> RESERVED { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string EPOCH { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public string FACTION_ID { get; set; }
+  public string TARGET_ENTITY_ID { get; set; }
+  public string ORDER_ID { get; set; }
 
   public MSLT() {
     this.POSITION_X = 0.0;
@@ -345,6 +435,12 @@ public class MSLT
     this.TIME_OF_FLIGHT = 0.0f;
     this.MAX_G = 0.0f;
     this.RESERVED = null;
+    this.ENTITY_ID = null;
+    this.EPOCH = null;
+    this.REFERENCE_FRAME = null;
+    this.FACTION_ID = null;
+    this.TARGET_ENTITY_ID = null;
+    this.ORDER_ID = null;
   }
   public static MSLT DeserializeFromBinary(byte[] fbBuffer) {
     return MSL.GetRootAsMSL(new ByteBuffer(fbBuffer)).UnPack();
@@ -394,6 +490,12 @@ static public class MSLVerify
       && verifier.VerifyField(tablePos, 62 /*TIME_OF_FLIGHT*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 64 /*MAX_G*/, 4 /*float*/, 4, false)
       && verifier.VerifyVectorOfData(tablePos, 66 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 68 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 70 /*EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 72 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyString(tablePos, 74 /*FACTION_ID*/, false)
+      && verifier.VerifyString(tablePos, 76 /*TARGET_ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 78 /*ORDER_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

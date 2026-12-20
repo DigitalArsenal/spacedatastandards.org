@@ -71,7 +71,7 @@ public struct WKS : IFlatbufferObject
   public ulong CREATED_AT { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
   /// Unix ms the workspace was last updated
   public ulong UPDATED_AT { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
-  /// Ed25519 signature by the owner `$EPM`
+  /// Signature by the owner `$EPM` (Ed25519 or ML-DSA-65 per SIGNATURE_ALGORITHM)
   public byte SIGNATURE(int j) { int o = __p.__offset(24); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
   public int SIGNATURELength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T
@@ -80,6 +80,14 @@ public struct WKS : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(24); }
 #endif
   public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(24); }
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519"). Empty defaults to "ed25519".
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(26); }
 
   public static Offset<WKS> CreateWKS(FlatBufferBuilder builder,
       StringOffset WORKSPACE_IDOffset = default(StringOffset),
@@ -92,10 +100,12 @@ public struct WKS : IFlatbufferObject
       VectorOffset SHARE_GRANTSOffset = default(VectorOffset),
       ulong CREATED_AT = 0,
       ulong UPDATED_AT = 0,
-      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(11);
+      VectorOffset SIGNATUREOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset)) {
+    builder.StartTable(12);
     WKS.AddUPDATED_AT(builder, UPDATED_AT);
     WKS.AddCREATED_AT(builder, CREATED_AT);
+    WKS.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     WKS.AddSIGNATURE(builder, SIGNATUREOffset);
     WKS.AddSHARE_GRANTS(builder, SHARE_GRANTSOffset);
     WKS.AddQUERIES(builder, QUERIESOffset);
@@ -108,7 +118,7 @@ public struct WKS : IFlatbufferObject
     return WKS.EndWKS(builder);
   }
 
-  public static void StartWKS(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartWKS(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddWORKSPACE_ID(FlatBufferBuilder builder, StringOffset WORKSPACE_IDOffset) { builder.AddOffset(0, WORKSPACE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddDESCRIPTION(FlatBufferBuilder builder, StringOffset DESCRIPTIONOffset) { builder.AddOffset(2, DESCRIPTIONOffset.Value, 0); }
@@ -135,6 +145,7 @@ public struct WKS : IFlatbufferObject
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(11, SIGNATURE_ALGORITHMOffset.Value, 0); }
   public static Offset<WKS> EndWKS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // WORKSPACE_ID
@@ -162,6 +173,7 @@ public struct WKS : IFlatbufferObject
     _o.UPDATED_AT = this.UPDATED_AT;
     _o.SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
   }
   public static Offset<WKS> Pack(FlatBufferBuilder builder, WKST _o) {
     if (_o == null) return default(Offset<WKS>);
@@ -188,6 +200,7 @@ public struct WKS : IFlatbufferObject
       var __SIGNATURE = _o.SIGNATURE.ToArray();
       _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
     return CreateWKS(
       builder,
       _WORKSPACE_ID,
@@ -200,7 +213,8 @@ public struct WKS : IFlatbufferObject
       _SHARE_GRANTS,
       _o.CREATED_AT,
       _o.UPDATED_AT,
-      _SIGNATURE);
+      _SIGNATURE,
+      _SIGNATURE_ALGORITHM);
   }
 }
 
@@ -217,6 +231,7 @@ public class WKST
   public ulong CREATED_AT { get; set; }
   public ulong UPDATED_AT { get; set; }
   public List<byte> SIGNATURE { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
 
   public WKST() {
     this.WORKSPACE_ID = null;
@@ -230,6 +245,7 @@ public class WKST
     this.CREATED_AT = 0;
     this.UPDATED_AT = 0;
     this.SIGNATURE = null;
+    this.SIGNATURE_ALGORITHM = null;
   }
   public static WKST DeserializeFromBinary(byte[] fbBuffer) {
     return WKS.GetRootAsWKS(new ByteBuffer(fbBuffer)).UnPack();
@@ -258,6 +274,7 @@ static public class WKSVerify
       && verifier.VerifyField(tablePos, 20 /*CREATED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyField(tablePos, 22 /*UPDATED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 24 /*SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 26 /*SIGNATURE_ALGORITHM*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

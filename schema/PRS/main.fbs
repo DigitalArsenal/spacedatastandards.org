@@ -1,5 +1,5 @@
-// Hash: 0de45a4cee0c2c7a979a405f130d6323163bfd93648049a772c4754e3935234d
-// Version: 1.321.0
+// Hash: 7fc23a580b1aedd07b82554dfc3d2dbe15f95b2e41826fc4dfeea9cced632446
+// Version: 1.321.1
 // -----------------------------------END_HEADER
 // Ephemeral Room Presence & Presenter State (PRS)
 // Ephemeral pubsub-only frame (never persisted to FlatSQL) carrying live
@@ -41,6 +41,18 @@ table PRSPayload {
   VIEW_STATE: VST;
   /// IPFS CID of the scenario revision currently loaded by the collaborator.
   LOADED_SCENARIO_CID: string;
+  /// Monotonic synchronized-clock sequence number emitted by the session clock authority (#2800).
+  CLOCK_SEQ: uint64 = 0;
+  /// Wall-clock UTC anchor timestamp in milliseconds when SIM_EPOCH_TAI_MS was sampled.
+  WALL_ANCHOR_UTC_MS: int64 = 0;
+  /// Authoritative simulation epoch in milliseconds since Unix epoch (TAI) at WALL_ANCHOR_UTC_MS.
+  SIM_EPOCH_TAI_MS: int64 = 0;
+  /// Target multi-station drift bound in milliseconds (default 150 ms).
+  DRIFT_BOUND_MS: uint32 = 150;
+  /// True when the sender is broadcasting as the session's active clock authority.
+  IS_CLOCK_AUTHORITY: bool = false;
+  /// Optional 64-bit nonce echoed in RTT ping-pong probes for NTP-style clock offset estimation.
+  RTT_PROBE_NONCE: uint64 = 0;
 }
 
 /// Ephemeral Room Presence & Presenter State ($PRS)

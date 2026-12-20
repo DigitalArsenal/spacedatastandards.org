@@ -15,6 +15,7 @@ import '../ACT/main_generated.dart';
 import '../ACU/main_generated.dart';
 import '../ACW/main_generated.dart';
 import '../ADF/main_generated.dart';
+import '../ADJ/main_generated.dart';
 import '../AEM/main_generated.dart';
 import '../AGP/main_generated.dart';
 import '../AGR/main_generated.dart';
@@ -85,6 +86,7 @@ import '../DRB/main_generated.dart';
 import '../DSR/main_generated.dart';
 import '../DSS/main_generated.dart';
 import '../DTT/main_generated.dart';
+import '../DVA/main_generated.dart';
 import '../EGP/main_generated.dart';
 import '../EMC/main_generated.dart';
 import '../EME/main_generated.dart';
@@ -203,6 +205,8 @@ import '../OOS/main_generated.dart';
 import '../OOT/main_generated.dart';
 import '../OPM/main_generated.dart';
 import '../OPP/main_generated.dart';
+import '../OPS/main_generated.dart';
+import '../ORD/main_generated.dart';
 import '../OSM/main_generated.dart';
 import '../PAP/main_generated.dart';
 import '../PCE/main_generated.dart';
@@ -343,6 +347,7 @@ import '../VST/main_generated.dart';
 import '../WHA/main_generated.dart';
 import '../WKS/main_generated.dart';
 import '../WPN/main_generated.dart';
+import '../WRS/main_generated.dart';
 import '../WSH/main_generated.dart';
 import '../WTH/main_generated.dart';
 import '../WXA/main_generated.dart';
@@ -1005,7 +1010,12 @@ enum RecordTypeExtended {
   SPE(342),
   SSR(343),
   TLN(344),
-  CSA(345);
+  CSA(345),
+  ADJ(346),
+  DVA(347),
+  OPS(348),
+  ORD(349),
+  WRS(350);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1103,6 +1113,11 @@ enum RecordTypeExtended {
       case 343: return RecordTypeExtended.SSR;
       case 344: return RecordTypeExtended.TLN;
       case 345: return RecordTypeExtended.CSA;
+      case 346: return RecordTypeExtended.ADJ;
+      case 347: return RecordTypeExtended.DVA;
+      case 348: return RecordTypeExtended.OPS;
+      case 349: return RecordTypeExtended.ORD;
+      case 350: return RecordTypeExtended.WRS;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1111,7 +1126,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 345;
+  static const int maxValue = 350;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

@@ -7,57 +7,69 @@ import "strconv"
 type MissileType int8
 
 const (
-	MissileTypeAAM_IR      MissileType = 0
-	MissileTypeAAM_SARH    MissileType = 1
-	MissileTypeAAM_ARH     MissileType = 2
-	MissileTypeSAM_IR      MissileType = 3
-	MissileTypeSAM_SARH    MissileType = 4
-	MissileTypeSAM_COMMAND MissileType = 5
-	MissileTypeASM_AR      MissileType = 6
-	MissileTypeASM_TV      MissileType = 7
-	MissileTypeASM_LASER   MissileType = 8
-	MissileTypeATGM_SACLOS MissileType = 9
-	MissileTypeATGM_BEAM   MissileType = 10
-	MissileTypeATGM_TOP    MissileType = 11
-	MissileTypeCRUISE      MissileType = 12
-	MissileTypeBALLISTIC   MissileType = 13
-	MissileTypeTORPEDO     MissileType = 14
+	MissileTypeAAM_IR                 MissileType = 0
+	MissileTypeAAM_SARH               MissileType = 1
+	MissileTypeAAM_ARH                MissileType = 2
+	MissileTypeSAM_IR                 MissileType = 3
+	MissileTypeSAM_SARH               MissileType = 4
+	MissileTypeSAM_COMMAND            MissileType = 5
+	MissileTypeASM_AR                 MissileType = 6
+	MissileTypeASM_TV                 MissileType = 7
+	MissileTypeASM_LASER              MissileType = 8
+	MissileTypeATGM_SACLOS            MissileType = 9
+	MissileTypeATGM_BEAM              MissileType = 10
+	MissileTypeATGM_TOP               MissileType = 11
+	MissileTypeCRUISE                 MissileType = 12
+	MissileTypeBALLISTIC              MissileType = 13
+	MissileTypeTORPEDO                MissileType = 14
+	MissileTypeDIRECT_ASCENT_ASAT     MissileType = 15
+	MissileTypeEXO_KKV                MissileType = 16
+	MissileTypeCO_ORBITAL_INTERCEPTOR MissileType = 17
+	MissileTypeHYPERSONIC_GLIDE       MissileType = 18
 )
 
 var EnumNamesMissileType = map[MissileType]string{
-	MissileTypeAAM_IR:      "AAM_IR",
-	MissileTypeAAM_SARH:    "AAM_SARH",
-	MissileTypeAAM_ARH:     "AAM_ARH",
-	MissileTypeSAM_IR:      "SAM_IR",
-	MissileTypeSAM_SARH:    "SAM_SARH",
-	MissileTypeSAM_COMMAND: "SAM_COMMAND",
-	MissileTypeASM_AR:      "ASM_AR",
-	MissileTypeASM_TV:      "ASM_TV",
-	MissileTypeASM_LASER:   "ASM_LASER",
-	MissileTypeATGM_SACLOS: "ATGM_SACLOS",
-	MissileTypeATGM_BEAM:   "ATGM_BEAM",
-	MissileTypeATGM_TOP:    "ATGM_TOP",
-	MissileTypeCRUISE:      "CRUISE",
-	MissileTypeBALLISTIC:   "BALLISTIC",
-	MissileTypeTORPEDO:     "TORPEDO",
+	MissileTypeAAM_IR:                 "AAM_IR",
+	MissileTypeAAM_SARH:               "AAM_SARH",
+	MissileTypeAAM_ARH:                "AAM_ARH",
+	MissileTypeSAM_IR:                 "SAM_IR",
+	MissileTypeSAM_SARH:               "SAM_SARH",
+	MissileTypeSAM_COMMAND:            "SAM_COMMAND",
+	MissileTypeASM_AR:                 "ASM_AR",
+	MissileTypeASM_TV:                 "ASM_TV",
+	MissileTypeASM_LASER:              "ASM_LASER",
+	MissileTypeATGM_SACLOS:            "ATGM_SACLOS",
+	MissileTypeATGM_BEAM:              "ATGM_BEAM",
+	MissileTypeATGM_TOP:               "ATGM_TOP",
+	MissileTypeCRUISE:                 "CRUISE",
+	MissileTypeBALLISTIC:              "BALLISTIC",
+	MissileTypeTORPEDO:                "TORPEDO",
+	MissileTypeDIRECT_ASCENT_ASAT:     "DIRECT_ASCENT_ASAT",
+	MissileTypeEXO_KKV:                "EXO_KKV",
+	MissileTypeCO_ORBITAL_INTERCEPTOR: "CO_ORBITAL_INTERCEPTOR",
+	MissileTypeHYPERSONIC_GLIDE:       "HYPERSONIC_GLIDE",
 }
 
 var EnumValuesMissileType = map[string]MissileType{
-	"AAM_IR":      MissileTypeAAM_IR,
-	"AAM_SARH":    MissileTypeAAM_SARH,
-	"AAM_ARH":     MissileTypeAAM_ARH,
-	"SAM_IR":      MissileTypeSAM_IR,
-	"SAM_SARH":    MissileTypeSAM_SARH,
-	"SAM_COMMAND": MissileTypeSAM_COMMAND,
-	"ASM_AR":      MissileTypeASM_AR,
-	"ASM_TV":      MissileTypeASM_TV,
-	"ASM_LASER":   MissileTypeASM_LASER,
-	"ATGM_SACLOS": MissileTypeATGM_SACLOS,
-	"ATGM_BEAM":   MissileTypeATGM_BEAM,
-	"ATGM_TOP":    MissileTypeATGM_TOP,
-	"CRUISE":      MissileTypeCRUISE,
-	"BALLISTIC":   MissileTypeBALLISTIC,
-	"TORPEDO":     MissileTypeTORPEDO,
+	"AAM_IR":                 MissileTypeAAM_IR,
+	"AAM_SARH":               MissileTypeAAM_SARH,
+	"AAM_ARH":                MissileTypeAAM_ARH,
+	"SAM_IR":                 MissileTypeSAM_IR,
+	"SAM_SARH":               MissileTypeSAM_SARH,
+	"SAM_COMMAND":            MissileTypeSAM_COMMAND,
+	"ASM_AR":                 MissileTypeASM_AR,
+	"ASM_TV":                 MissileTypeASM_TV,
+	"ASM_LASER":              MissileTypeASM_LASER,
+	"ATGM_SACLOS":            MissileTypeATGM_SACLOS,
+	"ATGM_BEAM":              MissileTypeATGM_BEAM,
+	"ATGM_TOP":               MissileTypeATGM_TOP,
+	"CRUISE":                 MissileTypeCRUISE,
+	"BALLISTIC":              MissileTypeBALLISTIC,
+	"TORPEDO":                MissileTypeTORPEDO,
+	"DIRECT_ASCENT_ASAT":     MissileTypeDIRECT_ASCENT_ASAT,
+	"EXO_KKV":                MissileTypeEXO_KKV,
+	"CO_ORBITAL_INTERCEPTOR": MissileTypeCO_ORBITAL_INTERCEPTOR,
+	"HYPERSONIC_GLIDE":       MissileTypeHYPERSONIC_GLIDE,
 }
 
 func (v MissileType) String() string {

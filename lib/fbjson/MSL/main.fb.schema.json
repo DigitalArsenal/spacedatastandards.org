@@ -18,7 +18,11 @@
         "ATGM_TOP",
         "CRUISE",
         "BALLISTIC",
-        "TORPEDO"
+        "TORPEDO",
+        "DIRECT_ASCENT_ASAT",
+        "EXO_KKV",
+        "CO_ORBITAL_INTERCEPTOR",
+        "HYPERSONIC_GLIDE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -67,6 +71,18 @@
         },
         "TORPEDO": {
           "value": 14
+        },
+        "DIRECT_ASCENT_ASAT": {
+          "value": 15
+        },
+        "EXO_KKV": {
+          "value": 16
+        },
+        "CO_ORBITAL_INTERCEPTOR": {
+          "value": 17
+        },
+        "HYPERSONIC_GLIDE": {
+          "value": 18
         }
       }
     },
@@ -410,6 +426,36 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[uint8]"
+        },
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical interceptor / missile entity identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Epoch as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Reference frame code (e.g. \"ECEF\", \"ECI_J2000\", \"TEME\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction identifier ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Target entity identifier (spacecraft NORAD ID or scenario entity ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "ORDER_ID": {
+          "type": "string",
+          "description": "Optional originating $ORD order identifier that launched this interceptor.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

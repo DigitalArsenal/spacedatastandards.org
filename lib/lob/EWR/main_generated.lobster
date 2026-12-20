@@ -16,6 +16,11 @@ enum JammingType:
     JammingType_CHAFF = 11
     JammingType_FLARE = 12
     JammingType_TOWED_DECOY = 13
+    JammingType_UPLINK_DENIAL = 14
+    JammingType_DOWNLINK_DENIAL = 15
+    JammingType_GNSS_SPOOFING = 16
+    JammingType_SATCOM_TRANSPONDER_CAPTURE = 17
+    JammingType_LASER_DAZZLE = 18
 
 enum ThreatCategory:
     ThreatCategory_UNKNOWN = 0
@@ -63,7 +68,121 @@ enum WaveformType:
     WaveformType_COMPLEX = 8
     WaveformType_LPI = 9
 
+class EWRActiveJamming
+
+class EWRContact
+
 class EWR
+
+/// Structured active jamming assignment referencing an authoritative $RFE emitter.
+class EWRActiveJamming : flatbuffers.handle
+    /// Optional CID of the authoritative $RFE emitter record.
+    def EMITTER_RFE_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Target entity or satellite link identifier.
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Jamming technique.
+    def TECHNIQUE() -> JammingType:
+        return JammingType(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Center frequency in MHz.
+    def FREQUENCY_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Bandwidth in MHz.
+    def BANDWIDTH_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Effective isotropic radiated power in dBW.
+    def EIRP_DBW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Waveform modulation type.
+    def WAVEFORM() -> WaveformType:
+        return WaveformType(flatbuffers.field_int8(buf_, pos_, 16, 0))
+
+def GetRootAsEWRActiveJamming(buf:string): return EWRActiveJamming { buf, flatbuffers.indirect(buf, 0) }
+
+struct EWRActiveJammingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_EMITTER_RFE_CID(EMITTER_RFE_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EMITTER_RFE_CID)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TARGET_ENTITY_ID)
+        return this
+    def add_TECHNIQUE(TECHNIQUE:JammingType):
+        b_.PrependInt8Slot(2, TECHNIQUE, 0)
+        return this
+    def add_FREQUENCY_MHZ(FREQUENCY_MHZ:float):
+        b_.PrependFloat64Slot(3, FREQUENCY_MHZ, 0.0)
+        return this
+    def add_BANDWIDTH_MHZ(BANDWIDTH_MHZ:float):
+        b_.PrependFloat64Slot(4, BANDWIDTH_MHZ, 0.0)
+        return this
+    def add_EIRP_DBW(EIRP_DBW:float):
+        b_.PrependFloat64Slot(5, EIRP_DBW, 0.0)
+        return this
+    def add_WAVEFORM(WAVEFORM:WaveformType):
+        b_.PrependInt8Slot(6, WAVEFORM, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Structured ESM/ELINT contact detection.
+class EWRContact : flatbuffers.handle
+    /// Detected emitter track identifier.
+    def CONTACT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Optional matched $RFE emitter catalog CID.
+    def MATCHED_RFE_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Threat classification category.
+    def CATEGORY() -> ThreatCategory:
+        return ThreatCategory(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Measured center frequency in MHz.
+    def FREQUENCY_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Measured received power in dBm.
+    def RECEIVED_POWER_DBM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Bearing / azimuth in degrees true (0..360).
+    def BEARING_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Elevation angle in degrees (-90..90).
+    def ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+
+def GetRootAsEWRContact(buf:string): return EWRContact { buf, flatbuffers.indirect(buf, 0) }
+
+struct EWRContactBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_CONTACT_ID(CONTACT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CONTACT_ID)
+        return this
+    def add_MATCHED_RFE_CID(MATCHED_RFE_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, MATCHED_RFE_CID)
+        return this
+    def add_CATEGORY(CATEGORY:ThreatCategory):
+        b_.PrependInt8Slot(2, CATEGORY, 0)
+        return this
+    def add_FREQUENCY_MHZ(FREQUENCY_MHZ:float):
+        b_.PrependFloat64Slot(3, FREQUENCY_MHZ, 0.0)
+        return this
+    def add_RECEIVED_POWER_DBM(RECEIVED_POWER_DBM:float):
+        b_.PrependFloat64Slot(4, RECEIVED_POWER_DBM, 0.0)
+        return this
+    def add_BEARING_DEG(BEARING_DEG:float):
+        b_.PrependFloat64Slot(5, BEARING_DEG, 0.0)
+        return this
+    def add_ELEVATION_DEG(ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(6, ELEVATION_DEG, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Electronic Warfare
 class EWR : flatbuffers.handle
@@ -95,13 +214,35 @@ class EWR : flatbuffers.handle
         return flatbuffers.field_uint8(buf_, pos_, 22, 0)
     def LAST_UPDATE_MS() -> int:
         return flatbuffers.field_int64(buf_, pos_, 24, 0)
+    /// Canonical string entity identifier owning this EW suite.
+    def HOST_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Epoch as an ISO-8601 UTC timestamp.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Reference frame code (e.g. "ECEF", "ECI_J2000", "BODY").
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Typed active jamming assignments (superseding untyped ACTIVE_JAMMING strings).
+    def TYPED_JAMMING(i:int) -> EWRActiveJamming:
+        return EWRActiveJamming { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 34) + i * 4) }
+    def TYPED_JAMMING_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 34)
+    /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+    def TYPED_CONTACTS(i:int) -> EWRContact:
+        return EWRContact { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 36) + i * 4) }
+    def TYPED_CONTACTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 36)
 
 def GetRootAsEWR(buf:string): return EWR { buf, flatbuffers.indirect(buf, 0) }
 
 struct EWRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(17)
         return this
     def add_SYSTEM_ID(SYSTEM_ID:int):
         b_.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -136,6 +277,24 @@ struct EWRBuilder:
     def add_LAST_UPDATE_MS(LAST_UPDATE_MS:int):
         b_.PrependInt64Slot(10, LAST_UPDATE_MS, 0)
         return this
+    def add_HOST_ENTITY_ID(HOST_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, HOST_ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, EPOCH)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, REFERENCE_FRAME)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, FACTION_ID)
+        return this
+    def add_TYPED_JAMMING(TYPED_JAMMING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, TYPED_JAMMING)
+        return this
+    def add_TYPED_CONTACTS(TYPED_CONTACTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, TYPED_CONTACTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -156,6 +315,20 @@ def EWRCreateACTIVEJAMMINGVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]
 def EWRStartTHREATWARNINGSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def EWRCreateTHREATWARNINGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EWRStartTYPEDJAMMINGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EWRCreateTYPEDJAMMINGVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EWRStartTYPEDCONTACTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EWRCreateTYPEDCONTACTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ENC, ENCT } from './ENC.js';
 import { SRMMember, SRMMemberT } from './SRMMember.js';
+import { srmOperationKind } from './srmOperationKind.js';
 import { srmVisibility } from './srmVisibility.js';
 /**
  * Social Room Manifest ($SRM)
@@ -145,6 +146,28 @@ export declare class SRM implements flatbuffers.IUnpackableObject<SRMT> {
     SIGNATURE(index: number): number | null;
     signatureLength(): number;
     signatureArray(): Uint8Array | null;
+    /**
+     * Operational room purpose (social, collab, exercise, PvP compartment, live ops).
+     */
+    OPERATION_KIND(): srmOperationKind;
+    /**
+     * Optional parent room identifier grouping faction/team compartments under one operation.
+     */
+    PARENT_ROOM_ID(): string | null;
+    PARENT_ROOM_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional CID of the governing $OPS session manifest.
+     */
+    SESSION_CID(): string | null;
+    SESSION_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * True when ephemeral live $COT/$TRK tracks are archived into session replay bundles (default false).
+     */
+    EPHEMERAL_TRACKS_PERSIST(): boolean;
+    /**
+     * Threshold above which rooms transition from flat per-member wraps to subgroup TreeKEM/MLS rekeying.
+     */
+    MAX_KEY_EPOCH_MEMBERS(): number;
     static startSRM(builder: flatbuffers.Builder): void;
     static addRoomId(builder: flatbuffers.Builder, ROOM_IDOffset: flatbuffers.Offset): void;
     static addPrevManifestCid(builder: flatbuffers.Builder, PREV_MANIFEST_CIDOffset: flatbuffers.Offset): void;
@@ -186,6 +209,11 @@ export declare class SRM implements flatbuffers.IUnpackableObject<SRMT> {
     static addSignature(builder: flatbuffers.Builder, SIGNATUREOffset: flatbuffers.Offset): void;
     static createSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addOperationKind(builder: flatbuffers.Builder, OPERATION_KIND: srmOperationKind): void;
+    static addParentRoomId(builder: flatbuffers.Builder, PARENT_ROOM_IDOffset: flatbuffers.Offset): void;
+    static addSessionCid(builder: flatbuffers.Builder, SESSION_CIDOffset: flatbuffers.Offset): void;
+    static addEphemeralTracksPersist(builder: flatbuffers.Builder, EPHEMERAL_TRACKS_PERSIST: boolean): void;
+    static addMaxKeyEpochMembers(builder: flatbuffers.Builder, MAX_KEY_EPOCH_MEMBERS: number): void;
     static endSRM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSRMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSRMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -219,7 +247,12 @@ export declare class SRMT implements flatbuffers.IGeneratedObject {
     MEMBERS: (SRMMemberT)[];
     SIGNER_PUBKEY: string | Uint8Array | null;
     SIGNATURE: (number)[];
-    constructor(ROOM_ID?: string | Uint8Array | null, PREV_MANIFEST_CID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, VISIBILITY?: srmVisibility, SCENARIO_ID?: string | Uint8Array | null, HEAD_SCENARIO_CID?: string | Uint8Array | null, CREATOR_PUBKEY?: string | Uint8Array | null, ISSUER_PEER_ID?: string | Uint8Array | null, KEY_EPOCH?: bigint, CREATED_AT?: bigint, UPDATED_AT?: bigint, DELETED?: boolean, SHARE_HISTORY_ON_JOIN?: boolean, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, TAGS?: (string)[], AVATAR_CID?: string | Uint8Array | null, RECOMMENDED_SOURCES?: (string)[], KEY_COMMITMENT?: (number)[], ENCRYPTED_METADATA_ENC?: ENCT | null, ENCRYPTED_METADATA?: (number)[], PREV_KEY_ENC?: ENCT | null, PREV_KEY_CIPHERTEXT?: (number)[], MEMBERS?: (SRMMemberT)[], SIGNER_PUBKEY?: string | Uint8Array | null, SIGNATURE?: (number)[]);
+    OPERATION_KIND: srmOperationKind;
+    PARENT_ROOM_ID: string | Uint8Array | null;
+    SESSION_CID: string | Uint8Array | null;
+    EPHEMERAL_TRACKS_PERSIST: boolean;
+    MAX_KEY_EPOCH_MEMBERS: number;
+    constructor(ROOM_ID?: string | Uint8Array | null, PREV_MANIFEST_CID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, VISIBILITY?: srmVisibility, SCENARIO_ID?: string | Uint8Array | null, HEAD_SCENARIO_CID?: string | Uint8Array | null, CREATOR_PUBKEY?: string | Uint8Array | null, ISSUER_PEER_ID?: string | Uint8Array | null, KEY_EPOCH?: bigint, CREATED_AT?: bigint, UPDATED_AT?: bigint, DELETED?: boolean, SHARE_HISTORY_ON_JOIN?: boolean, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, TAGS?: (string)[], AVATAR_CID?: string | Uint8Array | null, RECOMMENDED_SOURCES?: (string)[], KEY_COMMITMENT?: (number)[], ENCRYPTED_METADATA_ENC?: ENCT | null, ENCRYPTED_METADATA?: (number)[], PREV_KEY_ENC?: ENCT | null, PREV_KEY_CIPHERTEXT?: (number)[], MEMBERS?: (SRMMemberT)[], SIGNER_PUBKEY?: string | Uint8Array | null, SIGNATURE?: (number)[], OPERATION_KIND?: srmOperationKind, PARENT_ROOM_ID?: string | Uint8Array | null, SESSION_CID?: string | Uint8Array | null, EPHEMERAL_TRACKS_PERSIST?: boolean, MAX_KEY_EPOCH_MEMBERS?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SRM.d.ts.map

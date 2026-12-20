@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct WPNEngagementEnvelope;
+struct WPNEngagementEnvelopeBuilder;
+
 struct WPN;
 struct WPNBuilder;
 
@@ -31,11 +34,20 @@ enum WeaponType : int8_t {
   WeaponType_DEPTH_CHARGE = 11,
   WeaponType_MINE = 12,
   WeaponType_GRENADE = 13,
+  WeaponType_KKV_INTERCEPTOR = 14,
+  WeaponType_CO_ORBITAL_ASAT = 15,
+  WeaponType_DIRECT_ASCENT_ASAT = 16,
+  WeaponType_SPACE_LASER_DEW = 17,
+  WeaponType_GROUND_LASER_DAZZLER = 18,
+  WeaponType_HIGH_POWER_MICROWAVE = 19,
+  WeaponType_RF_UPLINK_JAMMER = 20,
+  WeaponType_GNSS_SPOOFER = 21,
+  WeaponType_CYBER_TTC_EXPLOIT = 22,
   WeaponType_MIN = WeaponType_MG_SMALL,
-  WeaponType_MAX = WeaponType_GRENADE
+  WeaponType_MAX = WeaponType_CYBER_TTC_EXPLOIT
 };
 
-inline const WeaponType (&EnumValuesWeaponType())[14] {
+inline const WeaponType (&EnumValuesWeaponType())[23] {
   static const WeaponType values[] = {
     WeaponType_MG_SMALL,
     WeaponType_MG_HEAVY,
@@ -50,13 +62,22 @@ inline const WeaponType (&EnumValuesWeaponType())[14] {
     WeaponType_TORPEDO,
     WeaponType_DEPTH_CHARGE,
     WeaponType_MINE,
-    WeaponType_GRENADE
+    WeaponType_GRENADE,
+    WeaponType_KKV_INTERCEPTOR,
+    WeaponType_CO_ORBITAL_ASAT,
+    WeaponType_DIRECT_ASCENT_ASAT,
+    WeaponType_SPACE_LASER_DEW,
+    WeaponType_GROUND_LASER_DAZZLER,
+    WeaponType_HIGH_POWER_MICROWAVE,
+    WeaponType_RF_UPLINK_JAMMER,
+    WeaponType_GNSS_SPOOFER,
+    WeaponType_CYBER_TTC_EXPLOIT
   };
   return values;
 }
 
 inline const char * const *EnumNamesWeaponType() {
-  static const char * const names[15] = {
+  static const char * const names[24] = {
     "MG_SMALL",
     "MG_HEAVY",
     "AUTOCANNON",
@@ -71,13 +92,22 @@ inline const char * const *EnumNamesWeaponType() {
     "DEPTH_CHARGE",
     "MINE",
     "GRENADE",
+    "KKV_INTERCEPTOR",
+    "CO_ORBITAL_ASAT",
+    "DIRECT_ASCENT_ASAT",
+    "SPACE_LASER_DEW",
+    "GROUND_LASER_DAZZLER",
+    "HIGH_POWER_MICROWAVE",
+    "RF_UPLINK_JAMMER",
+    "GNSS_SPOOFER",
+    "CYBER_TTC_EXPLOIT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameWeaponType(WeaponType e) {
-  if (::flatbuffers::IsOutRange(e, WeaponType_MG_SMALL, WeaponType_GRENADE)) return "";
+  if (::flatbuffers::IsOutRange(e, WeaponType_MG_SMALL, WeaponType_CYBER_TTC_EXPLOIT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesWeaponType()[index];
 }
@@ -169,6 +199,116 @@ inline const char *EnumNameProjectilePhase(ProjectilePhase e) {
   return EnumNamesProjectilePhase()[index];
 }
 
+/// Orbital / directed-energy / EW engagement envelope parameters.
+struct WPNEngagementEnvelope FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef WPNEngagementEnvelopeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MAX_DELTA_V_MPS = 4,
+    VT_BEAM_POWER_W = 6,
+    VT_APERTURE_M = 8,
+    VT_WAVELENGTH_NM = 10,
+    VT_MAX_RANGE_M = 12,
+    VT_MIN_ELEVATION_DEG = 14,
+    VT_MAGAZINE_REMAINING = 16
+  };
+  /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
+  double MAX_DELTA_V_MPS() const {
+    return GetField<double>(VT_MAX_DELTA_V_MPS, 0.0);
+  }
+  /// Directed-energy optical or HPM beam power in watts.
+  double BEAM_POWER_W() const {
+    return GetField<double>(VT_BEAM_POWER_W, 0.0);
+  }
+  /// Optical transmitter aperture diameter in meters.
+  double APERTURE_M() const {
+    return GetField<double>(VT_APERTURE_M, 0.0);
+  }
+  /// Laser wavelength in nanometers (or RF wavelength for HPM).
+  double WAVELENGTH_NM() const {
+    return GetField<double>(VT_WAVELENGTH_NM, 0.0);
+  }
+  /// Maximum effective slant range in meters.
+  double MAX_RANGE_M() const {
+    return GetField<double>(VT_MAX_RANGE_M, 0.0);
+  }
+  /// Minimum engagement elevation angle in degrees (ground-based assets).
+  double MIN_ELEVATION_DEG() const {
+    return GetField<double>(VT_MIN_ELEVATION_DEG, 0.0);
+  }
+  /// Remaining magazine, interceptors, or charge pulses.
+  uint32_t MAGAZINE_REMAINING() const {
+    return GetField<uint32_t>(VT_MAGAZINE_REMAINING, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_MAX_DELTA_V_MPS, 8) &&
+           VerifyField<double>(verifier, VT_BEAM_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_APERTURE_M, 8) &&
+           VerifyField<double>(verifier, VT_WAVELENGTH_NM, 8) &&
+           VerifyField<double>(verifier, VT_MAX_RANGE_M, 8) &&
+           VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
+           VerifyField<uint32_t>(verifier, VT_MAGAZINE_REMAINING, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct WPNEngagementEnvelopeBuilder {
+  typedef WPNEngagementEnvelope Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MAX_DELTA_V_MPS(double MAX_DELTA_V_MPS) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_MAX_DELTA_V_MPS, MAX_DELTA_V_MPS, 0.0);
+  }
+  void add_BEAM_POWER_W(double BEAM_POWER_W) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_BEAM_POWER_W, BEAM_POWER_W, 0.0);
+  }
+  void add_APERTURE_M(double APERTURE_M) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_APERTURE_M, APERTURE_M, 0.0);
+  }
+  void add_WAVELENGTH_NM(double WAVELENGTH_NM) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_WAVELENGTH_NM, WAVELENGTH_NM, 0.0);
+  }
+  void add_MAX_RANGE_M(double MAX_RANGE_M) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_MAX_RANGE_M, MAX_RANGE_M, 0.0);
+  }
+  void add_MIN_ELEVATION_DEG(double MIN_ELEVATION_DEG) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+  }
+  void add_MAGAZINE_REMAINING(uint32_t MAGAZINE_REMAINING) {
+    fbb_.AddElement<uint32_t>(WPNEngagementEnvelope::VT_MAGAZINE_REMAINING, MAGAZINE_REMAINING, 0);
+  }
+  explicit WPNEngagementEnvelopeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<WPNEngagementEnvelope> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<WPNEngagementEnvelope>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<WPNEngagementEnvelope> CreateWPNEngagementEnvelope(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double MAX_DELTA_V_MPS = 0.0,
+    double BEAM_POWER_W = 0.0,
+    double APERTURE_M = 0.0,
+    double WAVELENGTH_NM = 0.0,
+    double MAX_RANGE_M = 0.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    uint32_t MAGAZINE_REMAINING = 0) {
+  WPNEngagementEnvelopeBuilder builder_(_fbb);
+  builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
+  builder_.add_MAX_RANGE_M(MAX_RANGE_M);
+  builder_.add_WAVELENGTH_NM(WAVELENGTH_NM);
+  builder_.add_APERTURE_M(APERTURE_M);
+  builder_.add_BEAM_POWER_W(BEAM_POWER_W);
+  builder_.add_MAX_DELTA_V_MPS(MAX_DELTA_V_MPS);
+  builder_.add_MAGAZINE_REMAINING(MAGAZINE_REMAINING);
+  return builder_.Finish();
+}
+
 /// Weapons and Munitions
 struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef WPNBuilder Builder;
@@ -189,7 +329,13 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SLEW_RATE = 30,
     VT_WEAPON_TYPE = 32,
     VT_FUZE_TYPE = 34,
-    VT_RESERVED = 36
+    VT_RESERVED = 36,
+    VT_ENTITY_ID = 38,
+    VT_EPOCH = 40,
+    VT_REFERENCE_FRAME = 42,
+    VT_FACTION_ID = 44,
+    VT_NAME = 46,
+    VT_ENGAGEMENT_ENVELOPE = 48
   };
   float CALIBER() const {
     return GetField<float>(VT_CALIBER, 0.0f);
@@ -242,6 +388,30 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Canonical host entity identifier owning this weapon/capability.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Epoch as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Human-readable weapon system name or designation.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// Orbital, directed-energy, and EW engagement envelope parameters.
+  const WPNEngagementEnvelope *ENGAGEMENT_ENVELOPE() const {
+    return GetPointer<const WPNEngagementEnvelope *>(VT_ENGAGEMENT_ENVELOPE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -263,6 +433,18 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_FUZE_TYPE, 1) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyOffset(verifier, VT_ENGAGEMENT_ENVELOPE) &&
+           verifier.VerifyTable(ENGAGEMENT_ENVELOPE()) &&
            verifier.EndTable();
   }
 };
@@ -322,6 +504,24 @@ struct WPNBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(WPN::VT_RESERVED, RESERVED);
   }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(WPN::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(WPN::VT_EPOCH, EPOCH);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(WPN::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(WPN::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(WPN::VT_NAME, NAME);
+  }
+  void add_ENGAGEMENT_ENVELOPE(::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE) {
+    fbb_.AddOffset(WPN::VT_ENGAGEMENT_ENVELOPE, ENGAGEMENT_ENVELOPE);
+  }
   explicit WPNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -351,8 +551,20 @@ inline ::flatbuffers::Offset<WPN> CreateWPN(
     float SLEW_RATE = 0.0f,
     uint8_t WEAPON_TYPE = 0,
     uint8_t FUZE_TYPE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0) {
   WPNBuilder builder_(_fbb);
+  builder_.add_ENGAGEMENT_ENVELOPE(ENGAGEMENT_ENVELOPE);
+  builder_.add_NAME(NAME);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_RESERVED(RESERVED);
   builder_.add_SLEW_RATE(SLEW_RATE);
   builder_.add_TRAVERSE_MAX(TRAVERSE_MAX);
@@ -391,8 +603,19 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
     float SLEW_RATE = 0.0f,
     uint8_t WEAPON_TYPE = 0,
     uint8_t FUZE_TYPE = 0,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    const char *FACTION_ID = nullptr,
+    const char *NAME = nullptr,
+    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   return CreateWPN(
       _fbb,
       CALIBER,
@@ -411,7 +634,13 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
       SLEW_RATE,
       WEAPON_TYPE,
       FUZE_TYPE,
-      RESERVED__);
+      RESERVED__,
+      ENTITY_ID__,
+      EPOCH__,
+      REFERENCE_FRAME__,
+      FACTION_ID__,
+      NAME__,
+      ENGAGEMENT_ENVELOPE);
 }
 
 inline const WPN *GetWPN(const void *buf) {

@@ -313,7 +313,7 @@ func (rcv *RPC) MutateCiphertext(j int, n byte) bool {
 	return rcv.MutateCIPHERTEXT(j, n)
 }
 
-/// Ed25519 public key (32 bytes) that verifies both signatures.
+/// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
 func (rcv *RPC) SIGNER_PUBLIC_KEY(j int) byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -351,7 +351,7 @@ func (rcv *RPC) SignerPublicKeyBytes() []byte {
 	return rcv.SIGNER_PUBLIC_KEYBytes()
 }
 
-/// Ed25519 public key (32 bytes) that verifies both signatures.
+/// Signing public key that verifies both signatures (32B Ed25519 or 1952B ML-DSA-65 per SIGNATURE_TYPE).
 func (rcv *RPC) MutateSIGNER_PUBLIC_KEY(j int, n byte) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -365,7 +365,7 @@ func (rcv *RPC) MutateSignerPublicKey(j int, n byte) bool {
 	return rcv.MutateSIGNER_PUBLIC_KEY(j, n)
 }
 
-/// Signature algorithm name. Version 1 defines "Ed25519".
+/// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
 func (rcv *RPC) SIGNATURE_TYPE() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
@@ -378,7 +378,7 @@ func (rcv *RPC) SignatureType() []byte {
 	return rcv.SIGNATURE_TYPE()
 }
 
-/// Signature algorithm name. Version 1 defines "Ed25519".
+/// Signature algorithm name ("Ed25519", "ml-dsa-65", "ml-dsa-87").
 /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
 /// signature payloads zeroed while preserving their vectors and offsets.
 func (rcv *RPC) SIGNATURE(j int) byte {

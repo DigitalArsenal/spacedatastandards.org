@@ -1,0 +1,165 @@
+// Hash: 637bffc70e6bf2c17837ebdfe1d137182abe371eda1419d38a460cbfbb591910
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Deterministic Turn & Engagement Adjudication Record (ADJ)
+// Signed, hash-chained adjudication output emitted by a deterministic
+// wasm32-wasip1-threads referee or lockstep peer cohort for each wargame turn
+// or tactical engagement window. Links exact input orders ($ORD), verifiable
+// combined RNG seed, engagement outcomes, debris/consequence CIDs ($SBM/$CSA),
+// per-faction encrypted $GSD belief heads, and execution receipt ($XRC) so any
+// participant can independently replay and verify bit-exact fairness post-match.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Combat or disruption phenomenology resolved by an engagement event. Append new values only.
+enum adjPhenomenology : byte {
+  /// Phenomenology not specified.
+  UNSPECIFIED = 0,
+  /// Co-orbital rendezvous / proximity kinetic or grappling engagement.
+  CO_ORBITAL_KINETIC = 1,
+  /// Direct-ascent ASAT or exo-atmospheric ballistic intercept.
+  DIRECT_ASCENT_INTERCEPT = 2,
+  /// Directed-energy laser dazzling or optical sensor blinding.
+  DIRECTED_ENERGY_DAZZLE = 3,
+  /// Directed-energy thermal or high-power microwave (HPM) kill/degradation.
+  DIRECTED_ENERGY_KILL = 4,
+  /// RF uplink, downlink, or crosslink jamming / denial.
+  RF_JAMMING = 5,
+  /// GNSS signal denial or spoofing.
+  GNSS_DENIAL_SPOOF = 6,
+  /// Ground-segment or TT&C cyber disruption / station outage.
+  CYBER_TTC_DISRUPTION = 7,
+  /// Secondary debris cloud fragment impact ($SBM).
+  DEBRIS_IMPACT = 8,
+  /// Multi-domain air, surface, or ground kinetic/EW engagement.
+  MULTI_DOMAIN_ENGAGEMENT = 9
+}
+
+/// Resolution disposition of an adjudicated engagement. Append new values only.
+enum adjOutcome : byte {
+  /// Outcome not specified.
+  UNSPECIFIED = 0,
+  /// Shot / action aborted or blocked by ROE, propellant, or comm outage ($GSD).
+  BLOCKED = 1,
+  /// Engagement missed or failed to exceed burnthrough / damage threshold.
+  MISS_OR_NO_EFFECT = 2,
+  /// Target subsystem degraded (temporary dazzle, link degradation, partial damage).
+  DEGRADED = 3,
+  /// Target mission-killed (primary payload or TT&C lost; bus intact).
+  MISSION_KILL = 4,
+  /// Target catastrophically destroyed (structural breakup / debris event).
+  CATASTROPHIC_KILL = 5
+}
+
+/// One resolved engagement or disruption event inside an adjudication window.
+table ADJEngagement {
+  /// Stable event identifier within the session.
+  EVENT_ID: string (required);
+  /// Originating $ORD.ORDER_ID that triggered this engagement (empty for debris/passive events).
+  TRIGGER_ORDER_ID: string;
+  /// Acting / attacking entity identifier.
+  ATTACKER_ENTITY_ID: string;
+  /// Target entity identifier.
+  TARGET_ENTITY_ID: string (required);
+  /// Acting faction identifier.
+  ATTACKER_FACTION_ID: string;
+  /// Target faction identifier.
+  TARGET_FACTION_ID: string;
+  /// Phenomenology category.
+  PHENOMENOLOGY: adjPhenomenology = UNSPECIFIED;
+  /// Resolved outcome.
+  OUTCOME: adjOutcome = UNSPECIFIED;
+  /// Epoch of closest approach or peak effect in milliseconds since Unix epoch (TAI).
+  EVENT_EPOCH_TAI_MS: int64 = 0;
+  /// Closest-approach miss distance in meters (-1 when not applicable).
+  MISS_DISTANCE_M: double = -1;
+  /// Computed probability of kill / effect in basis points [0..10000] (-1 if deterministic/NA).
+  PK_BPS: int32 = -1;
+  /// Deterministic ChaCha20-DRBG draw in basis points [0..9999] (-1 if deterministic/NA).
+  RNG_ROLL_BPS: int32 = -1;
+  /// Achieved jammer-to-signal ratio in dB when HAS_JS_DB is true.
+  JS_RATIO_DB: double = 0;
+  /// True when JS_RATIO_DB is populated.
+  HAS_JS_DB: bool = false;
+  /// Delivered irradiance or fluence metric (W/m^2 or J/cm^2) when HAS_DEW_METRIC is true.
+  DEW_IRRADIANCE_WM2: double = 0;
+  /// True when DEW_IRRADIANCE_WM2 is populated.
+  HAS_DEW_METRIC: bool = false;
+  /// Optional CID of the updated $DMG damage record applied to TARGET_ENTITY_ID.
+  DAMAGE_RECORD_CID: string;
+  /// Optional CID of the generated $SBM satellite breakup debris cloud record.
+  BREAKUP_SBM_CID: string;
+  /// Optional CID of the generated $CSA third-party consequence assessment record.
+  CONSEQUENCE_CSA_CID: string;
+  /// Optional CID of the $RFL RF link / interference budget record.
+  RF_LINK_RFL_CID: string;
+  /// Short structured summary note for AAR timeline display.
+  SUMMARY: string;
+}
+
+/// Reference to one faction's compartmentalized belief projection emitted for this turn.
+table ADJFactionBelief {
+  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID: string (required);
+  /// Compartment $SRM room identifier under whose key the belief record is encrypted.
+  COMPARTMENT_ROOM_ID: string (required);
+  /// CID of the encrypted $REC carrying this faction's $GSD + $TRK + $CDM belief snapshot.
+  BELIEF_REC_CID: string (required);
+  /// SHA-256 hex digest of the plaintext belief snapshot before encryption (for post-match audit).
+  PLAINTEXT_BELIEF_SHA256: string;
+}
+
+/// One referee or peer counter-signature attesting agreement on STATE_HASH_SHA256.
+table ADJAttestation {
+  /// Signer public key hex.
+  SIGNER_PUBKEY: string (required);
+  /// Signature algorithm identifier ("ml-dsa-65", "ml-dsa-87", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Optional hardware TEE / confidential-VM attestation quote CID (Phase 4b).
+  TEE_QUOTE_CID: string;
+  /// Signature over ("SDN-ADJ-STATE\0" || SESSION_ID || be64(TURN_SEQ) || STATE_HASH_SHA256).
+  SIGNATURE: [ubyte] (required);
+}
+
+/// Deterministic Turn & Engagement Adjudication Record ($ADJ)
+table ADJ {
+  /// Globally unique adjudication identifier.
+  ADJUDICATION_ID: string (required);
+  /// Operational session identifier ($OPS.SESSION_ID).
+  SESSION_ID: string (required);
+  /// CID of the preceding $ADJ record in this session (empty for turn 1).
+  PREV_ADJUDICATION_CID: string;
+  /// Monotonic turn sequence number (starts at 1).
+  TURN_SEQ: uint64 = 1;
+  /// Turn start simulation epoch in milliseconds since Unix epoch (TAI).
+  EPOCH_START_TAI_MS: int64 = 0;
+  /// Turn end simulation epoch in milliseconds since Unix epoch (TAI).
+  EPOCH_END_TAI_MS: int64 = 0;
+  /// Wall-clock adjudication completion time in milliseconds since Unix epoch (UTC).
+  ADJUDICATED_AT: uint64;
+  /// Authoritative adjudication WASM module identifier.
+  ENGINE_MODULE_ID: string (required);
+  /// SHA-256 hex digest of the deterministic WASM module binary that produced this record.
+  ENGINE_WASM_SHA256: string (required);
+  /// CID of the accompanying $XRC execution receipt.
+  EXECUTION_RECEIPT_CID: string;
+  /// CID of the updated canonical Truth $SCN/$REC checkpoint (published to White-Cell / post-match).
+  TRUTH_STATE_CID: string;
+  /// True when this record is from a notional wargame or exercise.
+  NOTIONAL: bool = true;
+  /// 32-byte combined deterministic RNG seed derived from all factions' revealed RNG_SEED_SHARES.
+  COMBINED_RNG_SEED: [ubyte];
+  /// 32-byte SHA-256 digest of the canonical serialized post-turn simulation state (cross-runtime parity hash).
+  STATE_HASH_SHA256: [ubyte] (required);
+  /// Ordered list of input $ORD CIDs consumed in this turn (canonical lexicographic sort).
+  INPUT_ORDER_CIDS: [string];
+  /// Resolved engagement and disruption events within [EPOCH_START_TAI_MS, EPOCH_END_TAI_MS].
+  ENGAGEMENTS: [ADJEngagement];
+  /// Per-faction compartmentalized belief projections emitted for this turn.
+  FACTION_BELIEFS: [ADJFactionBelief];
+  /// Signatures from the referee(s) or all lockstep peers attesting STATE_HASH_SHA256.
+  ATTESTATIONS: [ADJAttestation];
+}
+
+root_type ADJ;
+file_identifier "$ADJ";
