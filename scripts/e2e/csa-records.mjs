@@ -21,7 +21,8 @@ import { closure, cppCopySource, goCopySource, parseIdl, populate } from './lib/
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const schemaRoot = path.join(root, 'schema');
 const PRIOR = '779018a42'; // 1.358.0, the last release before $CSA
-const APPENDED = ['MSR', 'PLN', 'RFL', 'SBM', 'REC']; // changed by this release (#3298 appends to the first three; #3299 appends the ordinal to $REC)
+const APPENDED = ['MSR', 'PLN', 'RFL', 'SBM', 'REC', 'SIT', 'ION', 'ARM', 'COT', 'DMG', 'EWR', 'FCS', 'MSL', 'PRS', 'RFE', 'RPC', 'SCN', 'SRM', 'WKS', 'WPN', 'CVG', 'CTE']; // changed since 1.358.0 (#3298 appends to the first three; #3299 appends the ordinal to $REC; 1.360.0 (#3319) appends to $ARM to $WPN; 1.361.0 appends to $MSR, $RFL, $SIT, $ION, $CVG, $PLN, $CTE)
+const LATER = ['ADJ', 'DVA', 'OPS', 'ORD', 'WRS']; // added in 1.360.0 (#3319), after $CSA; scripts/e2e/p2p-ops-records.mjs checks them
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-csa-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const CXX = process.env.CXX || 'c++';
@@ -49,8 +50,8 @@ try {
   fs.mkdirSync(prior);
   run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/REC lib/js/SBM | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
-  const dirs = fs.readdirSync(schemaRoot).sort();
-  assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'CSA'].sort(), 'only CSA is added since 1.358.0');
+  const dirs = fs.readdirSync(schemaRoot).filter((d) => !LATER.includes(d)).sort();
+  assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'CSA'].sort(), 'only CSA is added since 1.358.0, before 1.360.0');
   let unchanged = 0;
   for (const dir of dirs.filter((d) => d !== 'CSA' && !APPENDED.includes(d))) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
@@ -60,7 +61,7 @@ try {
   const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
   assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
   assert.deepEqual(wide(recNow).slice(0, wide(recWas).length), wide(recWas), 'released wide ordinals untouched');
-  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['CSA=345'], 'only CSA appended');
+  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['CSA=345', ...LATER.map((c, i) => `${c}=${346 + i}`)], 'CSA appended, then only the 1.360.0 standards');
   const ordinals = JSON.parse(fs.readFileSync(path.join(schemaRoot, 'REC/RECORDTYPE_ORDINALS.json'), 'utf8')).extended_ordinals;
   assert.equal(ordinals.CSA, 345, 'the ordinal contract records CSA');
 

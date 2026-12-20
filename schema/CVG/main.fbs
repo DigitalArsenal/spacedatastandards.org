@@ -1,13 +1,24 @@
 // Hash: a91dc81b12c947ec453535e59e0ed161289fa1271b141c7181e6751faa344fa2
 // Version: 1.161.0
 // -----------------------------------END_HEADER
+include "../CVP/main.fbs";
 // Coverage Grid Figure-of-Merit (CVG)
 // Description
-// H3-indexed coverage-grid figures of merit over an epoch window: per-cell
-// revisit, response, gap, and access statistics for a sensor/asset set.
+// Coverage-grid figures of merit over an epoch window: per-cell revisit,
+// response, gap, and access statistics for a sensor/asset set, and (package
+// 1.361.0) one RF metric field on the same grid, such as a jammer's J/S at
+// every cell, with the emitters, receivers and provenance behind it.
 // COMPACT FORMAT: cell metrics are parallel arrays aligned index-for-index
 // with CELL_INDEXES (the same columnar philosophy as the OCM v2 state layout)
 // so a global grid at high resolution stays cheap to store, query, and render.
+//
+// A METRIC FIELD is what a `$CVP` is contoured from: `$CVP.CVG_COVERAGE_ID`
+// names this record, `$CVP.METRIC` equals METRIC, and `$CVP.GRID_SCHEME` and
+// `GRID_CELL_COUNT` restate the grid. Its vocabularies are `$CVP`'s own
+// (rflBudgetTerm, cvpAltitudeReference, CVPEmitterRef, CVPReceiverRef,
+// CVPProvenance), so a contour copies them across and never translates.
+// The field carries no threshold: one field gives a contour for each
+// receiver tolerance, and the tolerance is the `$CVP`'s THRESHOLD_VALUE.
 
 /// Coverage Grid Figure-of-Merit
 table CVG {
@@ -15,11 +26,15 @@ table CVG {
   COVERAGE_ID: string (required);
   /// Display name
   NAME: string;
-  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid
+  /// Grid scheme identifier; "H3" for the H3 hexagonal hierarchical grid,
+  /// "ENU_RASTER" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly
+  /// spaced on a local east-north plane, each cell's centre stated in
+  /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG
   GRID_SCHEME: string;
   /// Grid resolution (H3 resolution 0-15)
   GRID_RESOLUTION: uint8;
-  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order
+  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.
+  /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)
   CELL_INDEXES: [uint64];
   /// Epoch window start (UNIX timestamp) [numeric seconds since
   /// 1970-01-01T00:00:00 UTC]
@@ -53,6 +68,49 @@ table CVG {
   COMPUTED_AT: uint64;
   /// Ed25519 signature by the producing `$EPM`
   SIGNATURE: [ubyte];
+
+  // ---- A metric field (package 1.361.0, stack #3331) ----
+  /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s
+  /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.
+  /// UNSPECIFIED: the record carries no metric field.
+  METRIC: rflBudgetTerm = UNSPECIFIED;
+  /// Unit of METRIC_VALUES as the producer states it ("dB" for J/S).
+  /// A metric field without a unit MUST be refused.
+  METRIC_UNITS: string;
+  /// The metric at each cell, in the grid's cell order. NaN: not evaluated
+  /// at that cell, never zero; 0 dB is a real value.
+  METRIC_VALUES: [double];
+  /// Columns of an ENU_RASTER: column x runs east from the west edge.
+  /// 0 for an indexed scheme.
+  GRID_WIDTH: uint32;
+  /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell
+  /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.
+  GRID_HEIGHT: uint32;
+  /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in
+  /// the grid's cell order.
+  CELL_LONGITUDE_DEG: [double];
+  /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same
+  /// length as CELL_LONGITUDE_DEG.
+  CELL_LATITUDE_DEG: [double];
+  /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE
+  /// (with TERRAIN, a receiving antenna's height above the ground). Absent
+  /// when the samples lie on the reference surface.
+  CELL_ALTITUDE_M: [double];
+  /// The surface the cell altitudes are referenced to, as `$CVP` states it.
+  ALTITUDE_REFERENCE: cvpAltitudeReference = UNSPECIFIED;
+  /// The constant altitude, metres, when ALTITUDE_REFERENCE is
+  /// FIXED_ALTITUDE. NaN: not stated.
+  FIXED_ALTITUDE_M: double = nan;
+  /// Emitters behind the field, each with its role (for J/S: the jammer
+  /// INTERFERER, the wanted signal WANTED).
+  CONTRIBUTING_EMITTERS: [CVPEmitterRef];
+  /// Receivers the field is evaluated for (for J/S: the victim receiver).
+  RECEIVERS: [CVPReceiverRef];
+  /// How the field was computed: method, module, terrain dataset, and each
+  /// model with its parameters and units (for J/S, the wanted signal's
+  /// received power in dBW is a RECEIVED_POWER model binding naming its
+  /// source). A metric field without PROVENANCE MUST be refused.
+  PROVENANCE: CVPProvenance;
 }
 
 root_type CVG;

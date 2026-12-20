@@ -30,6 +30,16 @@ enum cteLegalReview : byte {
   COMPLETED_OBJECTION = 3
 }
 
+/// Whether a desired effect is reversible. Append new values only; never reorder or reuse a value.
+enum cteEffectReversibility : byte {
+  /// Not stated. The default; a reader never reads it as REVERSIBLE or IRREVERSIBLE.
+  UNSPECIFIED = 0,
+  /// The capability or function returns once the effect stops.
+  REVERSIBLE = 1,
+  /// The capability or function does not return once the effect stops.
+  IRREVERSIBLE = 2
+}
+
 /// What the entry may cost others.
 table CTEConsequences {
   /// Debris expected, in words, and the records it rests on (a debris estimate, STANDARD set by
@@ -71,6 +81,8 @@ table CTE {
   LEGAL_NOTE:string;
   /// When the entry was prepared.
   PREPARED_AT:string;
+  /// Whether the effect in DESIRED_EFFECT_TEXT is reversible. UNSPECIFIED: not stated.
+  DESIRED_EFFECT_REVERSIBILITY:cteEffectReversibility = UNSPECIFIED;
 }
 
 root_type CTE;

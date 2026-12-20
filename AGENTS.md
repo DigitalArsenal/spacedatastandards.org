@@ -598,3 +598,38 @@ for unified P2P operations (Epic `#3318`, owner-approved 2026-12-20):
   `$RFE` gain `SIGNATURE_ALGORITHM` (`ml-dsa-65` parity; `$RPC.SIGNATURE_TYPE` updated); `$WPN`, `$DMG`, `$ARM`, `$MSL`,
   `$EWR`, `$FCS` gain typed entity/epoch/frame/faction identifiers and orbital-warfare enums/subtables.
 E2E: `scripts/e2e/p2p-ops-records.mjs`.
+
+Space weather in link figures (package 1.361.0, `DigitalArsenal/spacedatanetwork-stack#3304`, `#3282`, `#3305`), all appended, no new
+standard. `$MSR` `SPACE_WEATHER_SOURCES` is a list of `msrSpaceWeatherSource` (NONE, SWS_SERIES, SWA_MESSAGE, SPW_INDICES, ION_OBSERVATION,
+CLIMATOLOGY), because one figure can take scintillation from `$ION` and blackout from `$SWS`; empty is not stated and a reader refuses it on
+a path or link-margin row; `WEATHER_SOURCE` keeps the tropospheric weather. `OUTAGE_CAUSES` is a list of `MSROutageCause`
+(`LIMITING_CONSTRAINT` in `$RFL`'s `rflConstraint`, the vocabulary `$ACI` and `$CVP` already share, `LIMITING_CONSTRAINT_NOTE`, `OUTAGE_S`,
+`MAX_LOSS_DB`): per step the condition failed, the largest loss term, or the geometric or budget condition when the clear-sky budget alone
+fails; highest first, adding up to the block's failed time. `$MSR` now includes `$RFL`. `rflConstraint` gains `IONOSPHERIC_SCINTILLATION`
+and `IONOSPHERIC_ABSORPTION`. A site's rain climate is two `$SIT` `sitQuantityKind` values, `RAIN_RATE_0_01_PERCENT` (mm/h, ITU-R P.618's
+R0.01) and `RAIN_HEIGHT` (km above mean sea level, ITU-R P.839), each a `SITQuantity` whose `CITATION` names the source and edition
+(`SOURCE_FIELD` "map:<file>" or "series:<id>"). `$ION` gains `S4_FREQUENCY_HZ`, the ray (`RAY_ELEVATION_DEG`, `RAY_AZIMUTH_DEG`,
+`IPP_LATITUDE_DEG`, `IPP_LONGITUDE_DEG`, `IPP_HEIGHT_KM`; NaN not stated), `SIGNAL_SYSTEM` (`ionoSignalSystem`) and `SIGNAL_CODE` (RINEX 3
+signal-strength code, "S1C"). E2E: `scripts/e2e/space-weather-link-records.mjs`.
+
+A metric field on a grid (package 1.361.0, `DigitalArsenal/spacedatanetwork-stack#3331`), appended to `$CVG`, no new standard. A field a
+`$CVP` is contoured from, such as a jammer's J/S at every cell, is a `$CVG` that `$CVP.CVG_COVERAGE_ID` names: `METRIC` (`rflBudgetTerm`,
+JAMMER_TO_SIGNAL), `METRIC_UNITS` (a field without a unit is refused) and `METRIC_VALUES` (per cell; NaN not evaluated, never zero).
+`GRID_SCHEME` "ENU_RASTER" is a `GRID_WIDTH` x `GRID_HEIGHT` raster on a local east-north plane, row-major (cell x, y is entry
+y * GRID_WIDTH + x, x east, y north), `CELL_INDEXES` absent, each cell's centre in `CELL_LONGITUDE_DEG` and `CELL_LATITUDE_DEG`; the sample
+height is `CELL_ALTITUDE_M` above `ALTITUDE_REFERENCE` (`cvpAltitudeReference`; TERRAIN for a receiver's antenna height above the ground)
+or `FIXED_ALTITUDE_M` (NaN not stated). `CONTRIBUTING_EMITTERS` (the jammer INTERFERER, the wanted signal WANTED), `RECEIVERS` and
+`PROVENANCE` (a field without it is refused; the wanted signal's received power is a RECEIVED_POWER model binding with its unit and
+source) are `$CVP`'s own tables: `$CVG` now includes `$CVP`, and a contour copies them across without translating. The field carries no
+threshold: the receiver's tolerance is the `$CVP`'s `THRESHOLD_VALUE`, so one field gives one zone per tolerance. An instantaneous field
+states `WINDOW_START` = `WINDOW_STOP`. E2E: `scripts/e2e/cvg-metric-field-records.mjs`.
+
+Courses of action kept with the plan and a reversible desired effect (package 1.361.0, `DigitalArsenal/spacedatanetwork-stack#3317`,
+`#3326`), all appended, no new standard. A `PLNVariant` is a course of action other than the plan's own: it states a branch `$SCN`, a
+change list `CHANGES` of `PLNVariantChange`, or both, and a reader refuses a variant with neither. Each change has `KIND`
+(`plnChangeKind`: ADD_ENTITY, REMOVE_ENTITY, ADD_SITE, REMOVE_SITE, ADD_LINK, REMOVE_LINK), `TASK_ID` (empty: every task), `TARGET_ID`,
+`NORAD_CAT_ID` (0: none), `RECORD_STANDARD` / `RECORD_CID` for what is added, and `NOTE`; changes apply in order over the variant's
+scenario (its branch `$SCN` when stated, else the plan's). The plan's own course of action is the plan itself (`$MSR.VARIANT_ID` empty),
+with its decision points in `PLN.DECISION_POINTS`; there is no BASE flag, so the plan's case has one name. `$CTE`
+`DESIRED_EFFECT_REVERSIBILITY` (`cteEffectReversibility` UNSPECIFIED, REVERSIBLE, IRREVERSIBLE) says whether the effect in
+`DESIRED_EFFECT_TEXT` is reversible; UNSPECIFIED is not stated, never either. E2E: `scripts/e2e/plan-coa-changes-records.mjs`.

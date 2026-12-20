@@ -36,10 +36,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const schemaRoot = path.join(root, 'schema');
 const RELEASE = '40ce5bb62c3'; // 1.350.0, the last release before these standards
 const PRIOR = '09ec2f0a4'; // 1.355.0, the last release before the weather, comparison and $MLC additions (DigitalArsenal/spacedatanetwork-stack#3258, #3259, #3260)
-const REQUEST_RECORDS = ['CTE', 'SPE', 'SSR', 'TLN', 'CSA']; // added later, in 1.357.0 (DigitalArsenal/spacedatanetwork-stack#3196, #3197); scripts/e2e/plan-requests-records.mjs checks them
+const REQUEST_RECORDS = ['CTE', 'SPE', 'SSR', 'TLN', 'CSA', 'ADJ', 'DVA', 'OPS', 'ORD', 'WRS']; // added later: 1.357.0 to 1.359.0 (DigitalArsenal/spacedatanetwork-stack#3196, #3197, #3299; scripts/e2e/plan-requests-records.mjs and csa-records.mjs check them) and 1.360.0 (#3319; scripts/e2e/p2p-ops-records.mjs)
 const WIDE = { MSR: 338, PLN: 339, MLC: 340 };
-const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'], MLC: ['MSR', 'XRC'] };
-const NEEDS = { MLC: ['MSR', 'TMX', 'XRC'] }; // includes flatc needs to read a record, transitively
+const INCLUDES = { PLN: ['GJN'], MSR: ['RFL', 'TMX', 'XRC'], MLC: ['MSR', 'XRC'] }; // $MSR includes $RFL from 1.361.0 (OUTAGE_CAUSES, stack #3304)
+const RFL_NEEDS = ['RFL', 'RFB', 'LKS', 'TIM'];
+const NEEDS = { MSR: [...RFL_NEEDS, 'TMX', 'XRC'], MLC: ['MSR', ...RFL_NEEDS, 'TMX', 'XRC'] }; // includes flatc needs to read a record, transitively
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-plan-measure-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const CXX = process.env.CXX || 'c++';
@@ -71,7 +72,7 @@ try {
   const dirs = fs.readdirSync(schemaRoot).filter((d) => !REQUEST_RECORDS.includes(d)).sort();
   assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'MLC'].sort(), 'only $MLC is added since 1.355.0');
   let unchanged = 0;
-  for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC', 'SPC', 'SBM', 'RFL'].includes(d))) {
+  for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC', 'SPC', 'SBM', 'RFL', 'SIT', 'ION', 'ARM', 'COT', 'DMG', 'EWR', 'FCS', 'MSL', 'PRS', 'RFE', 'RPC', 'SCN', 'SRM', 'WKS', 'WPN', 'CVG'].includes(d))) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
@@ -99,8 +100,10 @@ try {
   assert.deepEqual(msrNow, [...msrWas, { name: 'WEATHER_SOURCE', type: 'msrWeatherSource', def: 'UNSPECIFIED', attrs: '' }, { name: 'BASELINE_VARIANT_ID', type: 'string', def: null, attrs: '' },
     { name: 'VALUE_DELTA', type: 'double', def: 'nan', attrs: '' }, { name: 'LONGEST_GAP_DELTA_S', type: 'double', def: 'nan', attrs: '' }, { name: 'RANK', type: 'uint', def: null, attrs: '' },
     { name: 'MIN_IN_VIEW', type: 'int', def: '-1', attrs: '' }, ...['GDOP_MAX', 'PDOP_MAX', 'HDOP_MAX', 'VDOP_MAX', 'GDOP_MEAN', 'PDOP_MEAN', 'HDOP_MEAN', 'VDOP_MEAN', 'NO_FIX_S'].map((name) => ({ name, type: 'double', def: 'nan', attrs: '' })),
-    { name: 'AREA_PART', type: 'msrAreaPart', def: 'UNSPECIFIED', attrs: '' }, { name: 'POINT_COUNT', type: 'int', def: '-1', attrs: '' }],
-    '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended, then the DOP figures and AREA_PART, POINT_COUNT last (#3298)');
+    { name: 'AREA_PART', type: 'msrAreaPart', def: 'UNSPECIFIED', attrs: '' }, { name: 'POINT_COUNT', type: 'int', def: '-1', attrs: '' },
+    { name: 'SPACE_WEATHER_SOURCES', type: '[msrSpaceWeatherSource]', def: null, attrs: '' }, { name: 'OUTAGE_CAUSES', type: '[MSROutageCause]', def: null, attrs: '' }],
+    '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended, then the DOP figures and AREA_PART, POINT_COUNT (#3298), '
+    + 'then SPACE_WEATHER_SOURCES and OUTAGE_CAUSES last (#3304; scripts/e2e/space-weather-link-records.mjs checks them)');
   assert.deepEqual(msrNow.find((f) => f.name === 'PROVIDER_NORAD_CAT_IDS'), { name: 'PROVIDER_NORAD_CAT_IDS', type: '[uint]', def: null, attrs: 'deprecated' }, 'the retired slot keeps its type');
   const appended = (file, table, extra) => {
     const was = declaredOf(path.join(prior, 'schema', file), table), now = declaredOf(path.join(schemaRoot, file), table);

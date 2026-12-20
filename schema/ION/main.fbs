@@ -21,6 +21,24 @@ enum ionoSource : byte {
   MODEL
 }
 
+/// Which system sent the signal S4 and STEC were measured on. Append new values only; never
+/// reorder or reuse a value.
+enum ionoSignalSystem : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  GPS = 1,
+  GLONASS = 2,
+  GALILEO = 3,
+  BEIDOU = 4,
+  QZSS = 5,
+  IRNSS = 6,
+  SBAS = 7,
+  /// A beacon transmitter carried for ionospheric measurement
+  BEACON = 8,
+  /// A communications satellite's carrier
+  SATCOM = 9
+}
+
 /// Ionospheric Observation Data Point
 table ionoDataPoint {
   /// Observation epoch (ISO 8601)
@@ -101,6 +119,27 @@ table ION {
   QUALITY:uint8;
   /// Additional notes
   NOTES:string;
+  /// Carrier frequency of the signal S4 was computed from, Hz (ITU-R P.531 scales S4 as f^-1.5).
+  /// NaN: not stated, never zero.
+  S4_FREQUENCY_HZ:double = nan;
+  /// The ray S4 and STEC were measured along, from the station to the transmitter, at the middle of
+  /// START_TIME to STOP_TIME: elevation above the station's geodetic horizon, degrees. A station's
+  /// other rays are other records. NaN: not stated.
+  RAY_ELEVATION_DEG:double = nan;
+  /// Its azimuth, degrees clockwise from geodetic north, 0 to 360. NaN: not stated.
+  RAY_AZIMUTH_DEG:double = nan;
+  /// Where the ray crosses the thin shell at IPP_HEIGHT_KM (ionospheric pierce point): geodetic
+  /// latitude, degrees. NaN: not stated.
+  IPP_LATITUDE_DEG:double = nan;
+  /// Its geodetic longitude, degrees east. NaN: not stated.
+  IPP_LONGITUDE_DEG:double = nan;
+  /// Height of the shell, km above the WGS 84 ellipsoid. NaN: not stated.
+  IPP_HEIGHT_KM:double = nan;
+  /// Which system sent the signal
+  SIGNAL_SYSTEM:ionoSignalSystem = UNSPECIFIED;
+  /// The signal, as the RINEX 3 observation code of its signal strength, read with SIGNAL_SYSTEM
+  /// ("S1C" of GPS: L1 C/A). Empty: not stated, or not a GNSS signal.
+  SIGNAL_CODE:string;
 }
 
 root_type ION;
