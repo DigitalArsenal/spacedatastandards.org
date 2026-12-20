@@ -7,7 +7,11 @@
 enum sbmEventType : byte {
   UNKNOWN,
   EXPLOSION,
-  COLLISION
+  COLLISION,
+  /// A fragment leaves a parent spacecraft at EPOCH with a relative delta-V,
+  /// as a natural or intentional release rather than a breakup. The parent is
+  /// the target object; FRAGMENTS carry the released pieces.
+  RELEASE
 }
 
 /// Parent object class. Selects the SSBM characteristic-length distribution
@@ -73,6 +77,21 @@ table sbmFragment {
   VELOCITY_Y_KM_PER_S:double;
   /// Fragment velocity Z component in kilometers per second.
   VELOCITY_Z_KM_PER_S:double;
+  /// Solar radiation pressure coefficient Cr of the fragment, dimensionless (1 absorbing, 2 specular).
+  /// NaN: not stated, never zero. Cr x AM_RATIO_M2_PER_KG is the SRP term of the fragment.
+  SOLAR_RAD_COEFF:double = nan;
+  /// One-sigma uncertainty of SOLAR_RAD_COEFF, dimensionless. NaN: not stated.
+  SOLAR_RAD_COEFF_UNC:double = nan;
+  /// Covariance of the fragment state at SBM.EPOCH: the 21 lower-triangular elements of the 6x6 matrix in row order,
+  /// in REF_FRAME axes, position in kilometers and velocity in kilometers per second. Empty: not stated.
+  STATE_COVARIANCE:[double];
+  /// How the fragment's delta-V, AM_RATIO_M2_PER_KG and SOLAR_RAD_COEFF were obtained when they were fitted to
+  /// observations, e.g. "batch least squares". Empty: not fitted, or not stated.
+  FIT_METHOD:string;
+  /// RMS of the fit residuals in the units of the observations fitted, e.g. arcseconds. NaN: not stated.
+  FIT_RMS:double = nan;
+  /// Number of observations in the fit. 0: not stated.
+  FIT_OBS_COUNT:uint32;
 }
 
 /// Satellite Breakup Model
@@ -181,6 +200,12 @@ table SBM {
   ENFORCE_MASS_CONSERVATION:sbmMassConservation = UNSPECIFIED;
   /// Dimensionless multiplier S on the explosion fragment count of the SSBM. NaN: the model's own value.
   EXPLOSION_SCALE_FACTOR:double = nan;
+  /// Central body or origin of REF_FRAME, the CCSDS CENTER_NAME of $OEM and $OPM, e.g. "EARTH", "SUN",
+  /// "SUN-EARTH L1". Empty: not stated, Earth for a record written before this field existed.
+  CENTER_NAME:string;
+  /// Frame the delta-V components of the fragments are expressed in, e.g. "RTN" of the parent at EPOCH.
+  /// Empty: REF_FRAME.
+  DELTA_V_REF_FRAME:string;
 }
 
 root_type SBM;
