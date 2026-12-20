@@ -877,6 +877,203 @@ impl MSRProviderT {
     }
 }
 
+pub enum MSRGapOffset {}
+
+/// One interval of the block when the measure's condition did not hold.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSRGap<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSRGap<'a> {
+    type Inner = MSRGap<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSRGap<'a> {
+    pub const VT_START_TIME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STOP_TIME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSRGap { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSRGapArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSRGap<'bldr>> {
+        let mut builder = MSRGapBuilder::new(_fbb);
+        builder.add_DURATION_S(args.DURATION_S);
+        if let Some(x) = args.STOP_TIME { builder.add_STOP_TIME(x); }
+        if let Some(x) = args.START_TIME { builder.add_START_TIME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSRGapT {
+        let START_TIME = self.START_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STOP_TIME = self.STOP_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DURATION_S = self.DURATION_S();
+        MSRGapT {
+            START_TIME,
+            STOP_TIME,
+            DURATION_S,
+        }
+    }
+
+    /// Its edges, cut at the block's edges.
+    #[inline]
+    pub fn START_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSRGap::VT_START_TIME, None)}
+    }
+
+    #[inline]
+    pub fn STOP_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSRGap::VT_STOP_TIME, None)}
+    }
+
+    /// STOP_TIME minus START_TIME, in seconds.
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSRGap::VT_DURATION_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSRGap<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START_TIME", Self::VT_START_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STOP_TIME", Self::VT_STOP_TIME, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSRGapArgs<'a> {
+    pub START_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STOP_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DURATION_S: f64,
+}
+
+impl<'a> Default for MSRGapArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSRGapArgs {
+            START_TIME: None,
+            STOP_TIME: None,
+            DURATION_S: f64::NAN,
+        }
+    }
+}
+
+pub struct MSRGapBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRGapBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_START_TIME(&mut self, START_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSRGap::VT_START_TIME, START_TIME);
+    }
+
+    #[inline]
+    pub fn add_STOP_TIME(&mut self, STOP_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSRGap::VT_STOP_TIME, STOP_TIME);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(MSRGap::VT_DURATION_S, DURATION_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRGapBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSRGapBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSRGap<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSRGap<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSRGap");
+        ds.field("START_TIME", &self.START_TIME());
+        ds.field("STOP_TIME", &self.STOP_TIME());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSRGapT {
+    pub START_TIME: Option<alloc::string::String>,
+    pub STOP_TIME: Option<alloc::string::String>,
+    pub DURATION_S: f64,
+}
+
+impl Default for MSRGapT {
+    fn default() -> Self {
+        Self {
+            START_TIME: None,
+            STOP_TIME: None,
+            DURATION_S: f64::NAN,
+        }
+    }
+}
+
+impl MSRGapT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSRGap<'b>> {
+        let START_TIME = self.START_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STOP_TIME = self.STOP_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DURATION_S = self.DURATION_S;
+        MSRGap::create(_fbb, &MSRGapArgs{
+            START_TIME,
+            STOP_TIME,
+            DURATION_S,
+        })
+    }
+}
+
 pub enum MSROffset {}
 
 /// Measure Result
@@ -932,6 +1129,8 @@ impl<'a> MSR<'a> {
     pub const VT_POINT_COUNT: ::flatbuffers::VOffsetT = 74;
     pub const VT_SPACE_WEATHER_SOURCES: ::flatbuffers::VOffsetT = 76;
     pub const VT_OUTAGE_CAUSES: ::flatbuffers::VOffsetT = 78;
+    pub const VT_GAPS: ::flatbuffers::VOffsetT = 80;
+    pub const VT_GAP_COUNT_OVER_THRESHOLD: ::flatbuffers::VOffsetT = 82;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -959,6 +1158,8 @@ impl<'a> MSR<'a> {
         builder.add_STEP_S(args.STEP_S);
         builder.add_LONGEST_GAP_S(args.LONGEST_GAP_S);
         builder.add_VALUE(args.VALUE);
+        builder.add_GAP_COUNT_OVER_THRESHOLD(args.GAP_COUNT_OVER_THRESHOLD);
+        if let Some(x) = args.GAPS { builder.add_GAPS(x); }
         if let Some(x) = args.OUTAGE_CAUSES { builder.add_OUTAGE_CAUSES(x); }
         if let Some(x) = args.SPACE_WEATHER_SOURCES { builder.add_SPACE_WEATHER_SOURCES(x); }
         builder.add_POINT_COUNT(args.POINT_COUNT);
@@ -1054,6 +1255,10 @@ impl<'a> MSR<'a> {
         let OUTAGE_CAUSES = self.OUTAGE_CAUSES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let GAPS = self.GAPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let GAP_COUNT_OVER_THRESHOLD = self.GAP_COUNT_OVER_THRESHOLD();
         MSRT {
             PLAN_ID,
             TASK_ID,
@@ -1092,6 +1297,8 @@ impl<'a> MSR<'a> {
             POINT_COUNT,
             SPACE_WEATHER_SOURCES,
             OUTAGE_CAUSES,
+            GAPS,
+            GAP_COUNT_OVER_THRESHOLD,
         }
     }
 
@@ -1437,6 +1644,27 @@ impl<'a> MSR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSROutageCause>>>>(MSR::VT_OUTAGE_CAUSES, None)}
     }
+
+    /// Every interval of the block when the measure's condition did not hold, from the sweep that
+    /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+    /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+    #[inline]
+    pub fn GAPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap>>>>(MSR::VT_GAPS, None)}
+    }
+
+    /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+    /// states no threshold.
+    #[inline]
+    pub fn GAP_COUNT_OVER_THRESHOLD(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSR<'_> {
@@ -1482,6 +1710,8 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<i32>("POINT_COUNT", Self::VT_POINT_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, msrSpaceWeatherSource>>>("SPACE_WEATHER_SOURCES", Self::VT_SPACE_WEATHER_SOURCES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSROutageCause>>>>("OUTAGE_CAUSES", Self::VT_OUTAGE_CAUSES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSRGap>>>>("GAPS", Self::VT_GAPS, false)?
+            .visit_field::<i32>("GAP_COUNT_OVER_THRESHOLD", Self::VT_GAP_COUNT_OVER_THRESHOLD, false)?
             .finish();
         Ok(())
     }
@@ -1525,6 +1755,8 @@ pub struct MSRArgs<'a> {
     pub POINT_COUNT: i32,
     pub SPACE_WEATHER_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, msrSpaceWeatherSource>>>,
     pub OUTAGE_CAUSES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSROutageCause<'a>>>>>,
+    pub GAPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRGap<'a>>>>>,
+    pub GAP_COUNT_OVER_THRESHOLD: i32,
 }
 
 impl<'a> Default for MSRArgs<'a> {
@@ -1568,6 +1800,8 @@ impl<'a> Default for MSRArgs<'a> {
             POINT_COUNT: -1,
             SPACE_WEATHER_SOURCES: None,
             OUTAGE_CAUSES: None,
+            GAPS: None,
+            GAP_COUNT_OVER_THRESHOLD: -1,
         }
     }
 }
@@ -1764,6 +1998,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_GAPS(&mut self, GAPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MSRGap<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_GAPS, GAPS);
+    }
+
+    #[inline]
+    pub fn add_GAP_COUNT_OVER_THRESHOLD(&mut self, GAP_COUNT_OVER_THRESHOLD: i32) {
+        self.fbb_.push_slot::<i32>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, GAP_COUNT_OVER_THRESHOLD, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSRBuilder {
@@ -1821,6 +2065,8 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("POINT_COUNT", &self.POINT_COUNT());
         ds.field("SPACE_WEATHER_SOURCES", &self.SPACE_WEATHER_SOURCES());
         ds.field("OUTAGE_CAUSES", &self.OUTAGE_CAUSES());
+        ds.field("GAPS", &self.GAPS());
+        ds.field("GAP_COUNT_OVER_THRESHOLD", &self.GAP_COUNT_OVER_THRESHOLD());
         ds.finish()
     }
 }
@@ -1865,6 +2111,8 @@ pub struct MSRT {
     pub POINT_COUNT: i32,
     pub SPACE_WEATHER_SOURCES: Option<alloc::vec::Vec<msrSpaceWeatherSource>>,
     pub OUTAGE_CAUSES: Option<alloc::vec::Vec<MSROutageCauseT>>,
+    pub GAPS: Option<alloc::vec::Vec<MSRGapT>>,
+    pub GAP_COUNT_OVER_THRESHOLD: i32,
 }
 
 impl Default for MSRT {
@@ -1907,6 +2155,8 @@ impl Default for MSRT {
             POINT_COUNT: -1,
             SPACE_WEATHER_SOURCES: None,
             OUTAGE_CAUSES: None,
+            GAPS: None,
+            GAP_COUNT_OVER_THRESHOLD: -1,
         }
     }
 }
@@ -1985,6 +2235,10 @@ impl MSRT {
         let OUTAGE_CAUSES = self.OUTAGE_CAUSES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let GAPS = self.GAPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let GAP_COUNT_OVER_THRESHOLD = self.GAP_COUNT_OVER_THRESHOLD;
         MSR::create(_fbb, &MSRArgs{
             PLAN_ID,
             TASK_ID,
@@ -2023,6 +2277,8 @@ impl MSRT {
             POINT_COUNT,
             SPACE_WEATHER_SOURCES,
             OUTAGE_CAUSES,
+            GAPS,
+            GAP_COUNT_OVER_THRESHOLD,
         })
     }
 }

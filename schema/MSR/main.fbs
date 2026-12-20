@@ -1,5 +1,5 @@
-// Hash: 488dde15267bbbf5e0c7dfbc66de39ab952a6e83a90ceb27eef84fabfd230812
-// Version: 1.350.4
+// Hash: dd01ab6d710b57845d1b858b9635b7b88c3537eb05b6cbc972c0b1a67f8f16d7
+// Version: 1.350.5
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -103,6 +103,15 @@ table MSRProvider {
   SHARE:double = nan;
 }
 
+/// One interval of the block when the measure's condition did not hold.
+table MSRGap {
+  /// Its edges, cut at the block's edges.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// STOP_TIME minus START_TIME, in seconds.
+  DURATION_S:double = nan;
+}
+
 /// Measure Result
 table MSR {
   /// $PLN.ID of the plan.
@@ -191,6 +200,13 @@ table MSR {
   /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
   /// did not hold. Absent or empty: not stated, or no such time in the block.
   OUTAGE_CAUSES:[MSROutageCause];
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  GAPS:[MSRGap];
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  GAP_COUNT_OVER_THRESHOLD:int = -1;
 }
 
 root_type MSR;

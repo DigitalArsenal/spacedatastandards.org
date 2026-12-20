@@ -411,6 +411,33 @@ class MSR : Table() {
         get() {
             val o = __offset(78); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Every interval of the block when the measure's condition did not hold, from the sweep that
+     * gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+     * DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+     */
+    fun gaps(j: Int) : MSRGap? = gaps(MSRGap(), j)
+    fun gaps(obj: MSRGap, j: Int) : MSRGap? {
+        val o = __offset(80)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val gapsLength : Int
+        get() {
+            val o = __offset(80); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+     * states no threshold.
+     */
+    val gapCountOverThreshold : Int
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSR(_bb: ByteBuffer): MSR = getRootAsMSR(_bb, MSR())
@@ -419,8 +446,8 @@ class MSR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSR")
-        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt, minInView: Int, gdopMax: Double, pdopMax: Double, hdopMax: Double, vdopMax: Double, gdopMean: Double, pdopMean: Double, hdopMean: Double, vdopMean: Double, noFixS: Double, areaPart: Byte, pointCount: Int, spaceWeatherSourcesOffset: Int, outageCausesOffset: Int) : Int {
-            builder.startTable(38)
+        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt, minInView: Int, gdopMax: Double, pdopMax: Double, hdopMax: Double, vdopMax: Double, gdopMean: Double, pdopMean: Double, hdopMean: Double, vdopMean: Double, noFixS: Double, areaPart: Byte, pointCount: Int, spaceWeatherSourcesOffset: Int, outageCausesOffset: Int, gapsOffset: Int, gapCountOverThreshold: Int) : Int {
+            builder.startTable(40)
             addNOFIXS(builder, noFixS)
             addVDOPMEAN(builder, vdopMean)
             addHDOPMEAN(builder, hdopMean)
@@ -436,6 +463,8 @@ class MSR : Table() {
             addSTEPS(builder, stepS)
             addLONGESTGAPS(builder, longestGapS)
             addVALUE(builder, value)
+            addGAPCOUNTOVERTHRESHOLD(builder, gapCountOverThreshold)
+            addGAPS(builder, gapsOffset)
             addOUTAGECAUSES(builder, outageCausesOffset)
             addSPACEWEATHERSOURCES(builder, spaceWeatherSourcesOffset)
             addPOINTCOUNT(builder, pointCount)
@@ -460,7 +489,7 @@ class MSR : Table() {
             addBASIS(builder, basis)
             return endMSR(builder)
         }
-        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(38)
+        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(40)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(0, planId, 0)
         fun addTASKID(builder: FlatBufferBuilder, taskId: Int) = builder.addOffset(1, taskId, 0)
         fun addVARIANTID(builder: FlatBufferBuilder, variantId: Int) = builder.addOffset(2, variantId, 0)
@@ -538,6 +567,16 @@ class MSR : Table() {
             return builder.endVector()
         }
         fun startOutageCausesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addGAPS(builder: FlatBufferBuilder, gaps: Int) = builder.addOffset(38, gaps, 0)
+        fun createGapsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startGapsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addGAPCOUNTOVERTHRESHOLD(builder: FlatBufferBuilder, gapCountOverThreshold: Int) = builder.addInt(39, gapCountOverThreshold, -1)
         fun endMSR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -185,6 +185,47 @@ class _plnChangeKindReader extends fb.Reader<plnChangeKind> {
       plnChangeKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+///  plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+///  a value.
+enum plnSide {
+  UNSPECIFIED(0),
+  FRIENDLY(1),
+  ADVERSARY(2),
+  NEUTRAL(3);
+
+  final int value;
+  const plnSide(this.value);
+
+  factory plnSide.fromValue(int value) {
+    switch (value) {
+      case 0: return plnSide.UNSPECIFIED;
+      case 1: return plnSide.FRIENDLY;
+      case 2: return plnSide.ADVERSARY;
+      case 3: return plnSide.NEUTRAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static plnSide? _createOrNull(int? value) =>
+      value == null ? null : plnSide.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<plnSide> reader = _plnSideReader();
+}
+
+class _plnSideReader extends fb.Reader<plnSide> {
+  const _plnSideReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  plnSide read(fb.BufferContext bc, int offset) =>
+      plnSide.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  The minimum essential level of one capability in one phase.
 class PLNCapabilityLevel {
   PLNCapabilityLevel._(this._bc, this._bcOffset);
@@ -465,10 +506,19 @@ class PLNTask {
   ///  no unit) for the fix to count. NaN: not stated, not applied.
   double get MOP_MAX_PDOP => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
   double get mopMaxPdop => MOP_MAX_PDOP;
+  ///  Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  ///  tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  ///  NEUTRAL set apart from the plan's own capability, never as it.
+  plnSide get SET_SIDE => plnSide.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 40, 0));
+  plnSide get setSide => SET_SIDE;
+  ///  Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  ///  GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  double get MOP_GAP_THRESHOLD_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get mopGapThresholdS => MOP_GAP_THRESHOLD_S;
 
   @override
   String toString() {
-    return 'PLNTask{ID: ${ID}, OBJECTIVE: ${OBJECTIVE}, taskText: ${taskText}, noradCatIds: ${noradCatIds}, groupIds: ${groupIds}, AREA: ${AREA}, mopText: ${mopText}, mopKind: ${mopKind}, mopBlockS: ${mopBlockS}, mopMinCount: ${mopMinCount}, mopMaskDeg: ${mopMaskDeg}, mopRequired: ${mopRequired}, moeText: ${moeText}, mopMaxCloudFraction: ${mopMaxCloudFraction}, mopMinLinkMarginDb: ${mopMinLinkMarginDb}, mopMinSunElevationDeg: ${mopMinSunElevationDeg}, mopMaxOffNadirDeg: ${mopMaxOffNadirDeg}, mopMaxPdop: ${mopMaxPdop}}';
+    return 'PLNTask{ID: ${ID}, OBJECTIVE: ${OBJECTIVE}, taskText: ${taskText}, noradCatIds: ${noradCatIds}, groupIds: ${groupIds}, AREA: ${AREA}, mopText: ${mopText}, mopKind: ${mopKind}, mopBlockS: ${mopBlockS}, mopMinCount: ${mopMinCount}, mopMaskDeg: ${mopMaskDeg}, mopRequired: ${mopRequired}, moeText: ${moeText}, mopMaxCloudFraction: ${mopMaxCloudFraction}, mopMinLinkMarginDb: ${mopMinLinkMarginDb}, mopMinSunElevationDeg: ${mopMinSunElevationDeg}, mopMaxOffNadirDeg: ${mopMaxOffNadirDeg}, mopMaxPdop: ${mopMaxPdop}, setSide: ${setSide}, mopGapThresholdS: ${mopGapThresholdS}}';
   }
 }
 
@@ -486,7 +536,7 @@ class PLNTaskBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(20);
   }
 
   int addIdOffset(int? offset) {
@@ -561,6 +611,14 @@ class PLNTaskBuilder {
     fbBuilder.addFloat64(17, MOP_MAX_PDOP);
     return fbBuilder.offset;
   }
+  int addSetSide(plnSide? SET_SIDE) {
+    fbBuilder.addInt8(18, SET_SIDE?.value);
+    return fbBuilder.offset;
+  }
+  int addMopGapThresholdS(double? MOP_GAP_THRESHOLD_S) {
+    fbBuilder.addFloat64(19, MOP_GAP_THRESHOLD_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -586,6 +644,8 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
   final double? _MOP_MIN_SUN_ELEVATION_DEG;
   final double? _MOP_MAX_OFF_NADIR_DEG;
   final double? _MOP_MAX_PDOP;
+  final plnSide? _SET_SIDE;
+  final double? _MOP_GAP_THRESHOLD_S;
 
   PLNTaskObjectBuilder({
     String? ID,
@@ -621,6 +681,10 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
     double? mopMaxOffNadirDeg,
     double? MOP_MAX_PDOP,
     double? mopMaxPdop,
+    plnSide? SET_SIDE,
+    plnSide? setSide,
+    double? MOP_GAP_THRESHOLD_S,
+    double? mopGapThresholdS,
   })
       : _ID = ID,
         _OBJECTIVE = OBJECTIVE,
@@ -639,7 +703,9 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
         _MOP_MIN_LINK_MARGIN_DB = mopMinLinkMarginDb ?? MOP_MIN_LINK_MARGIN_DB,
         _MOP_MIN_SUN_ELEVATION_DEG = mopMinSunElevationDeg ?? MOP_MIN_SUN_ELEVATION_DEG,
         _MOP_MAX_OFF_NADIR_DEG = mopMaxOffNadirDeg ?? MOP_MAX_OFF_NADIR_DEG,
-        _MOP_MAX_PDOP = mopMaxPdop ?? MOP_MAX_PDOP;
+        _MOP_MAX_PDOP = mopMaxPdop ?? MOP_MAX_PDOP,
+        _SET_SIDE = setSide ?? SET_SIDE,
+        _MOP_GAP_THRESHOLD_S = mopGapThresholdS ?? MOP_GAP_THRESHOLD_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -659,7 +725,7 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MOP_TEXT!);
     final int? MOE_TEXTOffset = _MOE_TEXT == null ? null
         : fbBuilder.writeString(_MOE_TEXT!);
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(20);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, OBJECTIVEOffset);
     fbBuilder.addOffset(2, TASK_TEXTOffset);
@@ -678,6 +744,8 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(15, _MOP_MIN_SUN_ELEVATION_DEG);
     fbBuilder.addFloat64(16, _MOP_MAX_OFF_NADIR_DEG);
     fbBuilder.addFloat64(17, _MOP_MAX_PDOP);
+    fbBuilder.addInt8(18, _SET_SIDE?.value);
+    fbBuilder.addFloat64(19, _MOP_GAP_THRESHOLD_S);
     return fbBuilder.endTable();
   }
 

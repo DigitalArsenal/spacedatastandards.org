@@ -91,6 +91,21 @@ enum plnChangeKind:
     /// A link is taken out: TARGET_ID is the link's ID in the scenario.
     plnChangeKind_REMOVE_LINK = 6
 
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide:
+    /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+    /// There is no separate OWN value.
+    plnSide_UNSPECIFIED = 0
+    /// Allied, partner or commercial satellites that support the plan and that it does not task.
+    plnSide_FRIENDLY = 1
+    /// The other side's satellites: the measure is that side's capability over AREA, such as its
+    /// coverage of it.
+    plnSide_ADVERSARY = 2
+    /// Satellites of neither side.
+    plnSide_NEUTRAL = 3
+
 class PLNCapabilityLevel
 
 class PLNPhase
@@ -247,13 +262,22 @@ class PLNTask : flatbuffers.handle
     /// no unit) for the fix to count. NaN: not stated, not applied.
     def MOP_MAX_PDOP() -> float:
         return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+    /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+    /// NEUTRAL set apart from the plan's own capability, never as it.
+    def SET_SIDE() -> plnSide:
+        return plnSide(flatbuffers.field_int8(buf_, pos_, 40, 0))
+    /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+    /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+    def MOP_GAP_THRESHOLD_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
 
 def GetRootAsPLNTask(buf:string): return PLNTask { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLNTaskBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(18)
+        b_.StartObject(20)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -308,6 +332,12 @@ struct PLNTaskBuilder:
         return this
     def add_MOP_MAX_PDOP(MOP_MAX_PDOP:float):
         b_.PrependFloat64Slot(17, MOP_MAX_PDOP, nan)
+        return this
+    def add_SET_SIDE(SET_SIDE:plnSide):
+        b_.PrependInt8Slot(18, SET_SIDE, 0)
+        return this
+    def add_MOP_GAP_THRESHOLD_S(MOP_GAP_THRESHOLD_S:float):
+        b_.PrependFloat64Slot(19, MOP_GAP_THRESHOLD_S, nan)
         return this
     def end():
         return b_.EndObject()

@@ -58,6 +58,7 @@ const declared = (file, table) => {
   });
 };
 const APPENDED = {
+  PLNTask: ['SET_SIDE:plnSide=UNSPECIFIED()', 'MOP_GAP_THRESHOLD_S:double=nan()'], // stack #3343, #3344; scripts/e2e/plan-side-gaps-records.mjs checks them
   PLNVariant: ['CHANGES:[PLNVariantChange]=()'],
   PLN: ['DECISION_POINTS:[PLNDecisionPoint]=()'],
   CTE: ['DESIRED_EFFECT_REVERSIBILITY:cteEffectReversibility=UNSPECIFIED()'],
@@ -66,6 +67,7 @@ const NEW_TABLES = { PLN: ['PLNVariantChange'], CTE: [] };
 const NEW_ENUMS = {
   plnChangeKind: ['UNSPECIFIED=0', 'ADD_ENTITY=1', 'REMOVE_ENTITY=2', 'ADD_SITE=3', 'REMOVE_SITE=4', 'ADD_LINK=5', 'REMOVE_LINK=6'],
   cteEffectReversibility: ['UNSPECIFIED=0', 'REVERSIBLE=1', 'IRREVERSIBLE=2'],
+  plnSide: ['UNSPECIFIED=0', 'FRIENDLY=1', 'ADVERSARY=2', 'NEUTRAL=3'], // stack #3343; plan-side-gaps-records.mjs
 };
 
 try {

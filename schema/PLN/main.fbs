@@ -1,5 +1,5 @@
-// Hash: 84132cec08462ff1e6d478b13a6b746cf17ebf75b9d7fcc28f35c6ed52fb99b7
-// Version: 1.350.3
+// Hash: 0c1e5473586fcb3657dfebf2369a884eafd4ff2cd22fd6a6e2869b13cfb61bb1
+// Version: 1.350.4
 // -----------------------------------END_HEADER
 // Space Plan (PLN)
 // Description
@@ -112,6 +112,22 @@ enum plnChangeKind : byte {
   REMOVE_LINK = 6
 }
 
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide : byte {
+  /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  /// There is no separate OWN value.
+  UNSPECIFIED = 0,
+  /// Allied, partner or commercial satellites that support the plan and that it does not task.
+  FRIENDLY = 1,
+  /// The other side's satellites: the measure is that side's capability over AREA, such as its
+  /// coverage of it.
+  ADVERSARY = 2,
+  /// Satellites of neither side.
+  NEUTRAL = 3
+}
+
 /// The minimum essential level of one capability in one phase.
 table PLNCapabilityLevel {
   CAPABILITY:plnCapability = UNSPECIFIED;
@@ -174,6 +190,13 @@ table PLNTask {
   /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
   /// no unit) for the fix to count. NaN: not stated, not applied.
   MOP_MAX_PDOP:double = nan;
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  SET_SIDE:plnSide = UNSPECIFIED;
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  MOP_GAP_THRESHOLD_S:double = nan;
 }
 
 /// A decision the commander expects to make on this course of action.

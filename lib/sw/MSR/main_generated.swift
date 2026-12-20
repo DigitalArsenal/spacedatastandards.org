@@ -209,6 +209,58 @@ public struct MSRProvider: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  One interval of the block when the measure's condition did not hold.
+public struct MSRGap: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSRGap.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let START_TIME: VOffset = 4
+    static let STOP_TIME: VOffset = 6
+    static let DURATION_S: VOffset = 8
+  }
+
+  ///  Its edges, cut at the block's edges.
+  public var START_TIME: String? { let o = _accessor.offset(VT.START_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var START_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.START_TIME) }
+  public var STOP_TIME: String? { let o = _accessor.offset(VT.STOP_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STOP_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STOP_TIME) }
+  ///  STOP_TIME minus START_TIME, in seconds.
+  public var DURATION_S: Double { let o = _accessor.offset(VT.DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMSRGap(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(START_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_TIME, at: VT.START_TIME) }
+  public static func add(STOP_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STOP_TIME, at: VT.STOP_TIME) }
+  public static func add(DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_S, def: .nan, at: VT.DURATION_S) }
+  public static func endMSRGap(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMSRGap(
+    _ fbb: inout FlatBufferBuilder,
+    START_TIMEOffset START_TIME: Offset = Offset(),
+    STOP_TIMEOffset STOP_TIME: Offset = Offset(),
+    DURATION_S: Double = .nan
+  ) -> Offset {
+    let __start = MSRGap.startMSRGap(&fbb)
+    MSRGap.add(START_TIME: START_TIME, &fbb)
+    MSRGap.add(STOP_TIME: STOP_TIME, &fbb)
+    MSRGap.add(DURATION_S: DURATION_S, &fbb)
+    return MSRGap.endMSRGap(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.START_TIME, fieldName: "START_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STOP_TIME, fieldName: "STOP_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DURATION_S, fieldName: "DURATION_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Measure Result
 public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -259,6 +311,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let POINT_COUNT: VOffset = 74
     static let SPACE_WEATHER_SOURCES: VOffset = 76
     static let OUTAGE_CAUSES: VOffset = 78
+    static let GAPS: VOffset = 80
+    static let GAP_COUNT_OVER_THRESHOLD: VOffset = 82
   }
 
   ///  $PLN.ID of the plan.
@@ -355,7 +409,14 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
   ///  did not hold. Absent or empty: not stated, or no such time in the block.
   public var OUTAGE_CAUSES: FlatbufferVector<MSROutageCause> { return _accessor.vector(at: VT.OUTAGE_CAUSES, byteSize: 4) }
-  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  ///  Every interval of the block when the measure's condition did not hold, from the sweep that
+  ///  gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  ///  DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  public var GAPS: FlatbufferVector<MSRGap> { return _accessor.vector(at: VT.GAPS, byteSize: 4) }
+  ///  How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  ///  states no threshold.
+  public var GAP_COUNT_OVER_THRESHOLD: Int32 { let o = _accessor.offset(VT.GAP_COUNT_OVER_THRESHOLD); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startMSR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 40) }
   public static func add(PLAN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLAN_ID, at: VT.PLAN_ID) }
   public static func add(TASK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_ID, at: VT.TASK_ID) }
   public static func add(VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT_ID, at: VT.VARIANT_ID) }
@@ -393,6 +454,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(POINT_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POINT_COUNT, def: -1, at: VT.POINT_COUNT) }
   public static func addVectorOf(SPACE_WEATHER_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER_SOURCES, at: VT.SPACE_WEATHER_SOURCES) }
   public static func addVectorOf(OUTAGE_CAUSES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTAGE_CAUSES, at: VT.OUTAGE_CAUSES) }
+  public static func addVectorOf(GAPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GAPS, at: VT.GAPS) }
+  public static func add(GAP_COUNT_OVER_THRESHOLD: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GAP_COUNT_OVER_THRESHOLD, def: -1, at: VT.GAP_COUNT_OVER_THRESHOLD) }
   public static func endMSR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
   public static func createMSR(
     _ fbb: inout FlatBufferBuilder,
@@ -432,7 +495,9 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     AREA_PART: msrAreaPart = .unspecified,
     POINT_COUNT: Int32 = -1,
     SPACE_WEATHER_SOURCESVectorOffset SPACE_WEATHER_SOURCES: Offset = Offset(),
-    OUTAGE_CAUSESVectorOffset OUTAGE_CAUSES: Offset = Offset()
+    OUTAGE_CAUSESVectorOffset OUTAGE_CAUSES: Offset = Offset(),
+    GAPSVectorOffset GAPS: Offset = Offset(),
+    GAP_COUNT_OVER_THRESHOLD: Int32 = -1
   ) -> Offset {
     let __start = MSR.startMSR(&fbb)
     MSR.add(PLAN_ID: PLAN_ID, &fbb)
@@ -472,6 +537,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSR.add(POINT_COUNT: POINT_COUNT, &fbb)
     MSR.addVectorOf(SPACE_WEATHER_SOURCES: SPACE_WEATHER_SOURCES, &fbb)
     MSR.addVectorOf(OUTAGE_CAUSES: OUTAGE_CAUSES, &fbb)
+    MSR.addVectorOf(GAPS: GAPS, &fbb)
+    MSR.add(GAP_COUNT_OVER_THRESHOLD: GAP_COUNT_OVER_THRESHOLD, &fbb)
     return MSR.endMSR(&fbb, start: __start)
   }
 
@@ -514,6 +581,8 @@ public struct MSR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.POINT_COUNT, fieldName: "POINT_COUNT", required: false, type: Int32.self)
     try _v.visit(field: VT.SPACE_WEATHER_SOURCES, fieldName: "SPACE_WEATHER_SOURCES", required: false, type: ForwardOffset<Vector<msrSpaceWeatherSource, msrSpaceWeatherSource>>.self)
     try _v.visit(field: VT.OUTAGE_CAUSES, fieldName: "OUTAGE_CAUSES", required: false, type: ForwardOffset<Vector<ForwardOffset<MSROutageCause>, MSROutageCause>>.self)
+    try _v.visit(field: VT.GAPS, fieldName: "GAPS", required: false, type: ForwardOffset<Vector<ForwardOffset<MSRGap>, MSRGap>>.self)
+    try _v.visit(field: VT.GAP_COUNT_OVER_THRESHOLD, fieldName: "GAP_COUNT_OVER_THRESHOLD", required: false, type: Int32.self)
     _v.finish()
   }
 }

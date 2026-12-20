@@ -23,6 +23,9 @@ struct MSROutageCauseBuilder;
 struct MSRProvider;
 struct MSRProviderBuilder;
 
+struct MSRGap;
+struct MSRGapBuilder;
+
 struct MSR;
 struct MSRBuilder;
 
@@ -382,6 +385,87 @@ inline ::flatbuffers::Offset<MSRProvider> CreateMSRProviderDirect(
       SHARE);
 }
 
+/// One interval of the block when the measure's condition did not hold.
+struct MSRGap FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSRGapBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_START_TIME = 4,
+    VT_STOP_TIME = 6,
+    VT_DURATION_S = 8
+  };
+  /// Its edges, cut at the block's edges.
+  const ::flatbuffers::String *START_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_START_TIME);
+  }
+  const ::flatbuffers::String *STOP_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STOP_TIME);
+  }
+  /// STOP_TIME minus START_TIME, in seconds.
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_START_TIME) &&
+           verifier.VerifyString(START_TIME()) &&
+           VerifyOffset(verifier, VT_STOP_TIME) &&
+           verifier.VerifyString(STOP_TIME()) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSRGapBuilder {
+  typedef MSRGap Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_START_TIME(::flatbuffers::Offset<::flatbuffers::String> START_TIME) {
+    fbb_.AddOffset(MSRGap::VT_START_TIME, START_TIME);
+  }
+  void add_STOP_TIME(::flatbuffers::Offset<::flatbuffers::String> STOP_TIME) {
+    fbb_.AddOffset(MSRGap::VT_STOP_TIME, STOP_TIME);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(MSRGap::VT_DURATION_S, DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MSRGapBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSRGap> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSRGap>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSRGap> CreateMSRGap(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> START_TIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STOP_TIME = 0,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
+  MSRGapBuilder builder_(_fbb);
+  builder_.add_DURATION_S(DURATION_S);
+  builder_.add_STOP_TIME(STOP_TIME);
+  builder_.add_START_TIME(START_TIME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSRGap> CreateMSRGapDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *START_TIME = nullptr,
+    const char *STOP_TIME = nullptr,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto START_TIME__ = START_TIME ? _fbb.CreateString(START_TIME) : 0;
+  auto STOP_TIME__ = STOP_TIME ? _fbb.CreateString(STOP_TIME) : 0;
+  return CreateMSRGap(
+      _fbb,
+      START_TIME__,
+      STOP_TIME__,
+      DURATION_S);
+}
+
 /// Measure Result
 struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSRBuilder Builder;
@@ -422,7 +506,9 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_AREA_PART = 72,
     VT_POINT_COUNT = 74,
     VT_SPACE_WEATHER_SOURCES = 76,
-    VT_OUTAGE_CAUSES = 78
+    VT_OUTAGE_CAUSES = 78,
+    VT_GAPS = 80,
+    VT_GAP_COUNT_OVER_THRESHOLD = 82
   };
   /// $PLN.ID of the plan.
   const ::flatbuffers::String *PLAN_ID() const {
@@ -582,6 +668,17 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>> *OUTAGE_CAUSES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>> *>(VT_OUTAGE_CAUSES);
   }
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>> *GAPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>> *>(VT_GAPS);
+  }
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  int32_t GAP_COUNT_OVER_THRESHOLD() const {
+    return GetField<int32_t>(VT_GAP_COUNT_OVER_THRESHOLD, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -641,6 +738,10 @@ struct MSR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_OUTAGE_CAUSES) &&
            verifier.VerifyVector(OUTAGE_CAUSES()) &&
            verifier.VerifyVectorOfTables(OUTAGE_CAUSES()) &&
+           VerifyOffset(verifier, VT_GAPS) &&
+           verifier.VerifyVector(GAPS()) &&
+           verifier.VerifyVectorOfTables(GAPS()) &&
+           VerifyField<int32_t>(verifier, VT_GAP_COUNT_OVER_THRESHOLD, 4) &&
            verifier.EndTable();
   }
 };
@@ -760,6 +861,12 @@ struct MSRBuilder {
   void add_OUTAGE_CAUSES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>>> OUTAGE_CAUSES) {
     fbb_.AddOffset(MSR::VT_OUTAGE_CAUSES, OUTAGE_CAUSES);
   }
+  void add_GAPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>>> GAPS) {
+    fbb_.AddOffset(MSR::VT_GAPS, GAPS);
+  }
+  void add_GAP_COUNT_OVER_THRESHOLD(int32_t GAP_COUNT_OVER_THRESHOLD) {
+    fbb_.AddElement<int32_t>(MSR::VT_GAP_COUNT_OVER_THRESHOLD, GAP_COUNT_OVER_THRESHOLD, -1);
+  }
   explicit MSRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -811,7 +918,9 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
     msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
     int32_t POINT_COUNT = -1,
     ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> SPACE_WEATHER_SOURCES = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>>> OUTAGE_CAUSES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSROutageCause>>> OUTAGE_CAUSES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSRGap>>> GAPS = 0,
+    int32_t GAP_COUNT_OVER_THRESHOLD = -1) {
   MSRBuilder builder_(_fbb);
   builder_.add_NO_FIX_S(NO_FIX_S);
   builder_.add_VDOP_MEAN(VDOP_MEAN);
@@ -828,6 +937,8 @@ inline ::flatbuffers::Offset<MSR> CreateMSR(
   builder_.add_STEP_S(STEP_S);
   builder_.add_LONGEST_GAP_S(LONGEST_GAP_S);
   builder_.add_VALUE(VALUE);
+  builder_.add_GAP_COUNT_OVER_THRESHOLD(GAP_COUNT_OVER_THRESHOLD);
+  builder_.add_GAPS(GAPS);
   builder_.add_OUTAGE_CAUSES(OUTAGE_CAUSES);
   builder_.add_SPACE_WEATHER_SOURCES(SPACE_WEATHER_SOURCES);
   builder_.add_POINT_COUNT(POINT_COUNT);
@@ -891,7 +1002,9 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
     msrAreaPart AREA_PART = msrAreaPart_UNSPECIFIED,
     int32_t POINT_COUNT = -1,
     const std::vector<int8_t> *SPACE_WEATHER_SOURCES = nullptr,
-    const std::vector<::flatbuffers::Offset<MSROutageCause>> *OUTAGE_CAUSES = nullptr) {
+    const std::vector<::flatbuffers::Offset<MSROutageCause>> *OUTAGE_CAUSES = nullptr,
+    const std::vector<::flatbuffers::Offset<MSRGap>> *GAPS = nullptr,
+    int32_t GAP_COUNT_OVER_THRESHOLD = -1) {
   auto PLAN_ID__ = PLAN_ID ? _fbb.CreateString(PLAN_ID) : 0;
   auto TASK_ID__ = TASK_ID ? _fbb.CreateString(TASK_ID) : 0;
   auto VARIANT_ID__ = VARIANT_ID ? _fbb.CreateString(VARIANT_ID) : 0;
@@ -907,6 +1020,7 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
   auto BASELINE_VARIANT_ID__ = BASELINE_VARIANT_ID ? _fbb.CreateString(BASELINE_VARIANT_ID) : 0;
   auto SPACE_WEATHER_SOURCES__ = SPACE_WEATHER_SOURCES ? _fbb.CreateVector<int8_t>(*SPACE_WEATHER_SOURCES) : 0;
   auto OUTAGE_CAUSES__ = OUTAGE_CAUSES ? _fbb.CreateVector<::flatbuffers::Offset<MSROutageCause>>(*OUTAGE_CAUSES) : 0;
+  auto GAPS__ = GAPS ? _fbb.CreateVector<::flatbuffers::Offset<MSRGap>>(*GAPS) : 0;
   return CreateMSR(
       _fbb,
       PLAN_ID__,
@@ -945,7 +1059,9 @@ inline ::flatbuffers::Offset<MSR> CreateMSRDirect(
       AREA_PART,
       POINT_COUNT,
       SPACE_WEATHER_SOURCES__,
-      OUTAGE_CAUSES__);
+      OUTAGE_CAUSES__,
+      GAPS__,
+      GAP_COUNT_OVER_THRESHOLD);
 }
 
 inline const MSR *GetMSR(const void *buf) {

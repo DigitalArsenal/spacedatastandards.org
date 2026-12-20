@@ -266,6 +266,51 @@ inline const char *EnumNameplnChangeKind(plnChangeKind e) {
   return EnumNamesplnChangeKind()[index];
 }
 
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide : int8_t {
+  /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  /// There is no separate OWN value.
+  plnSide_UNSPECIFIED = 0,
+  /// Allied, partner or commercial satellites that support the plan and that it does not task.
+  plnSide_FRIENDLY = 1,
+  /// The other side's satellites: the measure is that side's capability over AREA, such as its
+  /// coverage of it.
+  plnSide_ADVERSARY = 2,
+  /// Satellites of neither side.
+  plnSide_NEUTRAL = 3,
+  plnSide_MIN = plnSide_UNSPECIFIED,
+  plnSide_MAX = plnSide_NEUTRAL
+};
+
+inline const plnSide (&EnumValuesplnSide())[4] {
+  static const plnSide values[] = {
+    plnSide_UNSPECIFIED,
+    plnSide_FRIENDLY,
+    plnSide_ADVERSARY,
+    plnSide_NEUTRAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesplnSide() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "FRIENDLY",
+    "ADVERSARY",
+    "NEUTRAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameplnSide(plnSide e) {
+  if (::flatbuffers::IsOutRange(e, plnSide_UNSPECIFIED, plnSide_NEUTRAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesplnSide()[index];
+}
+
 /// The minimum essential level of one capability in one phase.
 struct PLNCapabilityLevel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PLNCapabilityLevelBuilder Builder;
@@ -464,7 +509,9 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MOP_MIN_LINK_MARGIN_DB = 32,
     VT_MOP_MIN_SUN_ELEVATION_DEG = 34,
     VT_MOP_MAX_OFF_NADIR_DEG = 36,
-    VT_MOP_MAX_PDOP = 38
+    VT_MOP_MAX_PDOP = 38,
+    VT_SET_SIDE = 40,
+    VT_MOP_GAP_THRESHOLD_S = 42
   };
   /// Unique within the plan; $MSR.TASK_ID refers to it.
   const ::flatbuffers::String *ID() const {
@@ -543,6 +590,17 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double MOP_MAX_PDOP() const {
     return GetField<double>(VT_MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  plnSide SET_SIDE() const {
+    return static_cast<plnSide>(GetField<int8_t>(VT_SET_SIDE, 0));
+  }
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  double MOP_GAP_THRESHOLD_S() const {
+    return GetField<double>(VT_MOP_GAP_THRESHOLD_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -573,6 +631,8 @@ struct PLNTask FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MOP_MIN_SUN_ELEVATION_DEG, 8) &&
            VerifyField<double>(verifier, VT_MOP_MAX_OFF_NADIR_DEG, 8) &&
            VerifyField<double>(verifier, VT_MOP_MAX_PDOP, 8) &&
+           VerifyField<int8_t>(verifier, VT_SET_SIDE, 1) &&
+           VerifyField<double>(verifier, VT_MOP_GAP_THRESHOLD_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -635,6 +695,12 @@ struct PLNTaskBuilder {
   void add_MOP_MAX_PDOP(double MOP_MAX_PDOP) {
     fbb_.AddElement<double>(PLNTask::VT_MOP_MAX_PDOP, MOP_MAX_PDOP, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_SET_SIDE(plnSide SET_SIDE) {
+    fbb_.AddElement<int8_t>(PLNTask::VT_SET_SIDE, static_cast<int8_t>(SET_SIDE), 0);
+  }
+  void add_MOP_GAP_THRESHOLD_S(double MOP_GAP_THRESHOLD_S) {
+    fbb_.AddElement<double>(PLNTask::VT_MOP_GAP_THRESHOLD_S, MOP_GAP_THRESHOLD_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit PLNTaskBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -666,8 +732,11 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTask(
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN(),
+    plnSide SET_SIDE = plnSide_UNSPECIFIED,
+    double MOP_GAP_THRESHOLD_S = std::numeric_limits<double>::quiet_NaN()) {
   PLNTaskBuilder builder_(_fbb);
+  builder_.add_MOP_GAP_THRESHOLD_S(MOP_GAP_THRESHOLD_S);
   builder_.add_MOP_MAX_PDOP(MOP_MAX_PDOP);
   builder_.add_MOP_MAX_OFF_NADIR_DEG(MOP_MAX_OFF_NADIR_DEG);
   builder_.add_MOP_MIN_SUN_ELEVATION_DEG(MOP_MIN_SUN_ELEVATION_DEG);
@@ -685,6 +754,7 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTask(
   builder_.add_TASK_TEXT(TASK_TEXT);
   builder_.add_OBJECTIVE(OBJECTIVE);
   builder_.add_ID(ID);
+  builder_.add_SET_SIDE(SET_SIDE);
   builder_.add_MOP_KIND(MOP_KIND);
   return builder_.Finish();
 }
@@ -708,7 +778,9 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
     double MOP_MIN_LINK_MARGIN_DB = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MIN_SUN_ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
     double MOP_MAX_OFF_NADIR_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN()) {
+    double MOP_MAX_PDOP = std::numeric_limits<double>::quiet_NaN(),
+    plnSide SET_SIDE = plnSide_UNSPECIFIED,
+    double MOP_GAP_THRESHOLD_S = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto OBJECTIVE__ = OBJECTIVE ? _fbb.CreateString(OBJECTIVE) : 0;
   auto TASK_TEXT__ = TASK_TEXT ? _fbb.CreateString(TASK_TEXT) : 0;
@@ -735,7 +807,9 @@ inline ::flatbuffers::Offset<PLNTask> CreatePLNTaskDirect(
       MOP_MIN_LINK_MARGIN_DB,
       MOP_MIN_SUN_ELEVATION_DEG,
       MOP_MAX_OFF_NADIR_DEG,
-      MOP_MAX_PDOP);
+      MOP_MAX_PDOP,
+      SET_SIDE,
+      MOP_GAP_THRESHOLD_S);
 }
 
 /// A decision the commander expects to make on this course of action.

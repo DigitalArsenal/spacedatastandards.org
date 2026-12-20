@@ -119,6 +119,17 @@ public final class PLNTask extends com.google.flatbuffers.Table {
    * no unit) for the fix to count. NaN: not stated, not applied.
    */
   public double MOP_MAX_PDOP() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+   * tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+   * NEUTRAL set apart from the plan's own capability, never as it.
+   */
+  public byte SET_SIDE() { int o = __offset(40); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+   * GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+   */
+  public double MOP_GAP_THRESHOLD_S() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPLNTask(FlatBufferBuilder builder,
       int IDOffset,
@@ -138,8 +149,11 @@ public final class PLNTask extends com.google.flatbuffers.Table {
       double MOP_MIN_LINK_MARGIN_DB,
       double MOP_MIN_SUN_ELEVATION_DEG,
       double MOP_MAX_OFF_NADIR_DEG,
-      double MOP_MAX_PDOP) {
-    builder.startTable(18);
+      double MOP_MAX_PDOP,
+      byte SET_SIDE,
+      double MOP_GAP_THRESHOLD_S) {
+    builder.startTable(20);
+    PLNTask.addMopGapThresholdS(builder, MOP_GAP_THRESHOLD_S);
     PLNTask.addMopMaxPdop(builder, MOP_MAX_PDOP);
     PLNTask.addMopMaxOffNadirDeg(builder, MOP_MAX_OFF_NADIR_DEG);
     PLNTask.addMopMinSunElevationDeg(builder, MOP_MIN_SUN_ELEVATION_DEG);
@@ -157,11 +171,12 @@ public final class PLNTask extends com.google.flatbuffers.Table {
     PLNTask.addTaskText(builder, TASK_TEXTOffset);
     PLNTask.addObjective(builder, OBJECTIVEOffset);
     PLNTask.addId(builder, IDOffset);
+    PLNTask.addSetSide(builder, SET_SIDE);
     PLNTask.addMopKind(builder, MOP_KIND);
     return PLNTask.endPLNTask(builder);
   }
 
-  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(18); }
+  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addObjective(FlatBufferBuilder builder, int OBJECTIVEOffset) { builder.addOffset(1, OBJECTIVEOffset, 0); }
   public static void addTaskText(FlatBufferBuilder builder, int TASK_TEXTOffset) { builder.addOffset(2, TASK_TEXTOffset, 0); }
@@ -184,6 +199,8 @@ public final class PLNTask extends com.google.flatbuffers.Table {
   public static void addMopMinSunElevationDeg(FlatBufferBuilder builder, double MOP_MIN_SUN_ELEVATION_DEG) { builder.addDouble(15, MOP_MIN_SUN_ELEVATION_DEG, Double.NaN); }
   public static void addMopMaxOffNadirDeg(FlatBufferBuilder builder, double MOP_MAX_OFF_NADIR_DEG) { builder.addDouble(16, MOP_MAX_OFF_NADIR_DEG, Double.NaN); }
   public static void addMopMaxPdop(FlatBufferBuilder builder, double MOP_MAX_PDOP) { builder.addDouble(17, MOP_MAX_PDOP, Double.NaN); }
+  public static void addSetSide(FlatBufferBuilder builder, byte SET_SIDE) { builder.addByte(18, SET_SIDE, 0); }
+  public static void addMopGapThresholdS(FlatBufferBuilder builder, double MOP_GAP_THRESHOLD_S) { builder.addDouble(19, MOP_GAP_THRESHOLD_S, Double.NaN); }
   public static int endPLNTask(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

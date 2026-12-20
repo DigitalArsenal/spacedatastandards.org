@@ -129,6 +129,29 @@ public enum plnChangeKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+///  plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+///  a value.
+public enum plnSide: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  ///  There is no separate OWN value.
+  case unspecified = 0
+  ///  Allied, partner or commercial satellites that support the plan and that it does not task.
+  case friendly = 1
+  ///  The other side's satellites: the measure is that side's capability over AREA, such as its
+  ///  coverage of it.
+  case adversary = 2
+  ///  Satellites of neither side.
+  case neutral = 3
+
+  public static var max: plnSide { return .neutral }
+  public static var min: plnSide { return .unspecified }
+}
+
+
 ///  The minimum essential level of one capability in one phase.
 public struct PLNCapabilityLevel: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -270,6 +293,8 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let MOP_MIN_SUN_ELEVATION_DEG: VOffset = 34
     static let MOP_MAX_OFF_NADIR_DEG: VOffset = 36
     static let MOP_MAX_PDOP: VOffset = 38
+    static let SET_SIDE: VOffset = 40
+    static let MOP_GAP_THRESHOLD_S: VOffset = 42
   }
 
   ///  Unique within the plan; $MSR.TASK_ID refers to it.
@@ -319,7 +344,14 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
   ///  no unit) for the fix to count. NaN: not stated, not applied.
   public var MOP_MAX_PDOP: Double { let o = _accessor.offset(VT.MOP_MAX_PDOP); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
+  ///  Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  ///  tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  ///  NEUTRAL set apart from the plan's own capability, never as it.
+  public var SET_SIDE: plnSide { let o = _accessor.offset(VT.SET_SIDE); return o == 0 ? .unspecified : plnSide(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  ///  GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  public var MOP_GAP_THRESHOLD_S: Double { let o = _accessor.offset(VT.MOP_GAP_THRESHOLD_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(OBJECTIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE, at: VT.OBJECTIVE) }
   public static func add(TASK_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_TEXT, at: VT.TASK_TEXT) }
@@ -338,6 +370,8 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(MOP_MIN_SUN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MIN_SUN_ELEVATION_DEG, def: .nan, at: VT.MOP_MIN_SUN_ELEVATION_DEG) }
   public static func add(MOP_MAX_OFF_NADIR_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_OFF_NADIR_DEG, def: .nan, at: VT.MOP_MAX_OFF_NADIR_DEG) }
   public static func add(MOP_MAX_PDOP: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_PDOP, def: .nan, at: VT.MOP_MAX_PDOP) }
+  public static func add(SET_SIDE: plnSide, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SET_SIDE.rawValue, def: 0, at: VT.SET_SIDE) }
+  public static func add(MOP_GAP_THRESHOLD_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_GAP_THRESHOLD_S, def: .nan, at: VT.MOP_GAP_THRESHOLD_S) }
   public static func endPLNTask(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPLNTask(
     _ fbb: inout FlatBufferBuilder,
@@ -358,7 +392,9 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     MOP_MIN_LINK_MARGIN_DB: Double = .nan,
     MOP_MIN_SUN_ELEVATION_DEG: Double = .nan,
     MOP_MAX_OFF_NADIR_DEG: Double = .nan,
-    MOP_MAX_PDOP: Double = .nan
+    MOP_MAX_PDOP: Double = .nan,
+    SET_SIDE: plnSide = .unspecified,
+    MOP_GAP_THRESHOLD_S: Double = .nan
   ) -> Offset {
     let __start = PLNTask.startPLNTask(&fbb)
     PLNTask.add(ID: ID, &fbb)
@@ -379,6 +415,8 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PLNTask.add(MOP_MIN_SUN_ELEVATION_DEG: MOP_MIN_SUN_ELEVATION_DEG, &fbb)
     PLNTask.add(MOP_MAX_OFF_NADIR_DEG: MOP_MAX_OFF_NADIR_DEG, &fbb)
     PLNTask.add(MOP_MAX_PDOP: MOP_MAX_PDOP, &fbb)
+    PLNTask.add(SET_SIDE: SET_SIDE, &fbb)
+    PLNTask.add(MOP_GAP_THRESHOLD_S: MOP_GAP_THRESHOLD_S, &fbb)
     return PLNTask.endPLNTask(&fbb, start: __start)
   }
 
@@ -402,6 +440,8 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.MOP_MIN_SUN_ELEVATION_DEG, fieldName: "MOP_MIN_SUN_ELEVATION_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MOP_MAX_OFF_NADIR_DEG, fieldName: "MOP_MAX_OFF_NADIR_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MOP_MAX_PDOP, fieldName: "MOP_MAX_PDOP", required: false, type: Double.self)
+    try _v.visit(field: VT.SET_SIDE, fieldName: "SET_SIDE", required: false, type: plnSide.self)
+    try _v.visit(field: VT.MOP_GAP_THRESHOLD_S, fieldName: "MOP_GAP_THRESHOLD_S", required: false, type: Double.self)
     _v.finish()
   }
 }

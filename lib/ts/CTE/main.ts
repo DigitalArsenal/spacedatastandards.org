@@ -13,6 +13,7 @@ export * from './LKS.js';
 export * from './MSR.js';
 export * from './msrAreaPart.js';
 export * from './msrBasis.js';
+export * from './MSRGap.js';
 export * from './MSROutageCause.js';
 export * from './MSRProvider.js';
 export * from './msrSpaceWeatherSource.js';

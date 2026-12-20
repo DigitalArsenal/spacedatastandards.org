@@ -507,6 +507,118 @@ impl<'a> ::flatbuffers::Verifiable for plnChangeKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for plnChangeKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLN_SIDE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLN_SIDE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLN_SIDE: [plnSide; 4] = [
+    plnSide::UNSPECIFIED,
+    plnSide::FRIENDLY,
+    plnSide::ADVERSARY,
+    plnSide::NEUTRAL,
+];
+
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct plnSide(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl plnSide {
+    /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+    /// There is no separate OWN value.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Allied, partner or commercial satellites that support the plan and that it does not task.
+    pub const FRIENDLY: Self = Self(1);
+    /// The other side's satellites: the measure is that side's capability over AREA, such as its
+    /// coverage of it.
+    pub const ADVERSARY: Self = Self(2);
+    /// Satellites of neither side.
+    pub const NEUTRAL: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FRIENDLY,
+        Self::ADVERSARY,
+        Self::NEUTRAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FRIENDLY => Some("FRIENDLY"),
+            Self::ADVERSARY => Some("ADVERSARY"),
+            Self::NEUTRAL => Some("NEUTRAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for plnSide {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for plnSide {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for plnSide {
+    type Output = plnSide;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for plnSide {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for plnSide {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for plnSide {}
+
 pub enum PLNCapabilityLevelOffset {}
 
 /// The minimum essential level of one capability in one phase.
@@ -966,6 +1078,8 @@ impl<'a> PLNTask<'a> {
     pub const VT_MOP_MIN_SUN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 34;
     pub const VT_MOP_MAX_OFF_NADIR_DEG: ::flatbuffers::VOffsetT = 36;
     pub const VT_MOP_MAX_PDOP: ::flatbuffers::VOffsetT = 38;
+    pub const VT_SET_SIDE: ::flatbuffers::VOffsetT = 40;
+    pub const VT_MOP_GAP_THRESHOLD_S: ::flatbuffers::VOffsetT = 42;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -978,6 +1092,7 @@ impl<'a> PLNTask<'a> {
         args: &'args PLNTaskArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLNTask<'bldr>> {
         let mut builder = PLNTaskBuilder::new(_fbb);
+        builder.add_MOP_GAP_THRESHOLD_S(args.MOP_GAP_THRESHOLD_S);
         builder.add_MOP_MAX_PDOP(args.MOP_MAX_PDOP);
         builder.add_MOP_MAX_OFF_NADIR_DEG(args.MOP_MAX_OFF_NADIR_DEG);
         builder.add_MOP_MIN_SUN_ELEVATION_DEG(args.MOP_MIN_SUN_ELEVATION_DEG);
@@ -995,6 +1110,7 @@ impl<'a> PLNTask<'a> {
         if let Some(x) = args.TASK_TEXT { builder.add_TASK_TEXT(x); }
         if let Some(x) = args.OBJECTIVE { builder.add_OBJECTIVE(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_SET_SIDE(args.SET_SIDE);
         builder.add_MOP_KIND(args.MOP_KIND);
         builder.finish()
     }
@@ -1035,6 +1151,8 @@ impl<'a> PLNTask<'a> {
         let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG();
         let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG();
         let MOP_MAX_PDOP = self.MOP_MAX_PDOP();
+        let SET_SIDE = self.SET_SIDE();
+        let MOP_GAP_THRESHOLD_S = self.MOP_GAP_THRESHOLD_S();
         PLNTaskT {
             ID,
             OBJECTIVE,
@@ -1054,6 +1172,8 @@ impl<'a> PLNTask<'a> {
             MOP_MIN_SUN_ELEVATION_DEG,
             MOP_MAX_OFF_NADIR_DEG,
             MOP_MAX_PDOP,
+            SET_SIDE,
+            MOP_GAP_THRESHOLD_S,
         }
     }
 
@@ -1223,6 +1343,27 @@ impl<'a> PLNTask<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MAX_PDOP, Some(f64::NAN)).unwrap()}
     }
+
+    /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+    /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+    /// NEUTRAL set apart from the plan's own capability, never as it.
+    #[inline]
+    pub fn SET_SIDE(&self) -> plnSide {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<plnSide>(PLNTask::VT_SET_SIDE, Some(plnSide::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+    /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+    #[inline]
+    pub fn MOP_GAP_THRESHOLD_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_GAP_THRESHOLD_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLNTask<'_> {
@@ -1249,6 +1390,8 @@ impl ::flatbuffers::Verifiable for PLNTask<'_> {
             .visit_field::<f64>("MOP_MIN_SUN_ELEVATION_DEG", Self::VT_MOP_MIN_SUN_ELEVATION_DEG, false)?
             .visit_field::<f64>("MOP_MAX_OFF_NADIR_DEG", Self::VT_MOP_MAX_OFF_NADIR_DEG, false)?
             .visit_field::<f64>("MOP_MAX_PDOP", Self::VT_MOP_MAX_PDOP, false)?
+            .visit_field::<plnSide>("SET_SIDE", Self::VT_SET_SIDE, false)?
+            .visit_field::<f64>("MOP_GAP_THRESHOLD_S", Self::VT_MOP_GAP_THRESHOLD_S, false)?
             .finish();
         Ok(())
     }
@@ -1273,6 +1416,8 @@ pub struct PLNTaskArgs<'a> {
     pub MOP_MIN_SUN_ELEVATION_DEG: f64,
     pub MOP_MAX_OFF_NADIR_DEG: f64,
     pub MOP_MAX_PDOP: f64,
+    pub SET_SIDE: plnSide,
+    pub MOP_GAP_THRESHOLD_S: f64,
 }
 
 impl<'a> Default for PLNTaskArgs<'a> {
@@ -1297,6 +1442,8 @@ impl<'a> Default for PLNTaskArgs<'a> {
             MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
             MOP_MAX_OFF_NADIR_DEG: f64::NAN,
             MOP_MAX_PDOP: f64::NAN,
+            SET_SIDE: plnSide::UNSPECIFIED,
+            MOP_GAP_THRESHOLD_S: f64::NAN,
         }
     }
 }
@@ -1398,6 +1545,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNTaskBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SET_SIDE(&mut self, SET_SIDE: plnSide) {
+        self.fbb_.push_slot::<plnSide>(PLNTask::VT_SET_SIDE, SET_SIDE, plnSide::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_MOP_GAP_THRESHOLD_S(&mut self, MOP_GAP_THRESHOLD_S: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_GAP_THRESHOLD_S, MOP_GAP_THRESHOLD_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNTaskBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLNTaskBuilder {
@@ -1435,6 +1592,8 @@ impl ::core::fmt::Debug for PLNTask<'_> {
         ds.field("MOP_MIN_SUN_ELEVATION_DEG", &self.MOP_MIN_SUN_ELEVATION_DEG());
         ds.field("MOP_MAX_OFF_NADIR_DEG", &self.MOP_MAX_OFF_NADIR_DEG());
         ds.field("MOP_MAX_PDOP", &self.MOP_MAX_PDOP());
+        ds.field("SET_SIDE", &self.SET_SIDE());
+        ds.field("MOP_GAP_THRESHOLD_S", &self.MOP_GAP_THRESHOLD_S());
         ds.finish()
     }
 }
@@ -1460,6 +1619,8 @@ pub struct PLNTaskT {
     pub MOP_MIN_SUN_ELEVATION_DEG: f64,
     pub MOP_MAX_OFF_NADIR_DEG: f64,
     pub MOP_MAX_PDOP: f64,
+    pub SET_SIDE: plnSide,
+    pub MOP_GAP_THRESHOLD_S: f64,
 }
 
 impl Default for PLNTaskT {
@@ -1483,6 +1644,8 @@ impl Default for PLNTaskT {
             MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
             MOP_MAX_OFF_NADIR_DEG: f64::NAN,
             MOP_MAX_PDOP: f64::NAN,
+            SET_SIDE: plnSide::UNSPECIFIED,
+            MOP_GAP_THRESHOLD_S: f64::NAN,
         }
     }
 }
@@ -1527,6 +1690,8 @@ impl PLNTaskT {
         let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG;
         let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG;
         let MOP_MAX_PDOP = self.MOP_MAX_PDOP;
+        let SET_SIDE = self.SET_SIDE;
+        let MOP_GAP_THRESHOLD_S = self.MOP_GAP_THRESHOLD_S;
         PLNTask::create(_fbb, &PLNTaskArgs{
             ID,
             OBJECTIVE,
@@ -1546,6 +1711,8 @@ impl PLNTaskT {
             MOP_MIN_SUN_ELEVATION_DEG,
             MOP_MAX_OFF_NADIR_DEG,
             MOP_MAX_PDOP,
+            SET_SIDE,
+            MOP_GAP_THRESHOLD_S,
         })
     }
 }

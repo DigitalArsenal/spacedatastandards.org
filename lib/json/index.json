@@ -44182,6 +44182,24 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRGap": {
+                    "type": "object",
+                    "description": "One interval of the block when the measure's condition did not hold.",
+                    "properties": {
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Its edges, cut at the block's edges."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "STOP_TIME minus START_TIME, in seconds."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -44352,6 +44370,19 @@
                                 "$ref": "#/definitions/MSROutageCause"
                             },
                             "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+                        },
+                        "GAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRGap"
+                            },
+                            "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+                        },
+                        "GAP_COUNT_OVER_THRESHOLD": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
                         }
                     },
                     "required": [
@@ -58639,6 +58670,24 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRGap": {
+                    "type": "object",
+                    "description": "One interval of the block when the measure's condition did not hold.",
+                    "properties": {
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Its edges, cut at the block's edges."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "STOP_TIME minus START_TIME, in seconds."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -58809,6 +58858,19 @@
                                 "$ref": "#/definitions/MSROutageCause"
                             },
                             "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+                        },
+                        "GAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRGap"
+                            },
+                            "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+                        },
+                        "GAP_COUNT_OVER_THRESHOLD": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
                         }
                     },
                     "required": [
@@ -142136,6 +142198,24 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRGap": {
+                    "type": "object",
+                    "description": "One interval of the block when the measure's condition did not hold.",
+                    "properties": {
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Its edges, cut at the block's edges."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "STOP_TIME minus START_TIME, in seconds."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -142306,6 +142386,19 @@
                                 "$ref": "#/definitions/MSROutageCause"
                             },
                             "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+                        },
+                        "GAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRGap"
+                            },
+                            "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+                        },
+                        "GAP_COUNT_OVER_THRESHOLD": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
                         }
                     },
                     "required": [
@@ -153807,6 +153900,24 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRGap": {
+                    "type": "object",
+                    "description": "One interval of the block when the measure's condition did not hold.",
+                    "properties": {
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Its edges, cut at the block's edges."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "STOP_TIME minus START_TIME, in seconds."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -153977,6 +154088,19 @@
                                 "$ref": "#/definitions/MSROutageCause"
                             },
                             "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+                        },
+                        "GAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRGap"
+                            },
+                            "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+                        },
+                        "GAP_COUNT_OVER_THRESHOLD": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
                         }
                     },
                     "required": [
@@ -184391,6 +184515,15 @@
                         "REMOVE_LINK"
                     ]
                 },
+                "plnSide": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FRIENDLY",
+                        "ADVERSARY",
+                        "NEUTRAL"
+                    ]
+                },
                 "GJNPosition": {
                     "type": "object",
                     "description": "A single position (longitude, latitude, optional altitude)",
@@ -184747,6 +184880,14 @@
                         "MOP_MAX_PDOP": {
                             "type": "number",
                             "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+                        },
+                        "SET_SIDE": {
+                            "$ref": "#/definitions/plnSide",
+                            "description": "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+                        },
+                        "MOP_GAP_THRESHOLD_S": {
+                            "type": "number",
+                            "description": "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
                         }
                     },
                     "required": [
@@ -212844,6 +212985,15 @@
                         "REMOVE_SITE",
                         "ADD_LINK",
                         "REMOVE_LINK"
+                    ]
+                },
+                "plnSide": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FRIENDLY",
+                        "ADVERSARY",
+                        "NEUTRAL"
                     ]
                 },
                 "pmmTrustTier": {
@@ -243759,6 +243909,24 @@
                     ],
                     "additionalProperties": false
                 },
+                "MSRGap": {
+                    "type": "object",
+                    "description": "One interval of the block when the measure's condition did not hold.",
+                    "properties": {
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Its edges, cut at the block's edges."
+                        },
+                        "STOP_TIME": {
+                            "type": "string"
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "STOP_TIME minus START_TIME, in seconds."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSR": {
                     "type": "object",
                     "description": "Measure Result",
@@ -243929,6 +244097,19 @@
                                 "$ref": "#/definitions/MSROutageCause"
                             },
                             "description": "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+                        },
+                        "GAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MSRGap"
+                            },
+                            "description": "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+                        },
+                        "GAP_COUNT_OVER_THRESHOLD": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
                         }
                     },
                     "required": [
@@ -279492,6 +279673,14 @@
                         "MOP_MAX_PDOP": {
                             "type": "number",
                             "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+                        },
+                        "SET_SIDE": {
+                            "$ref": "#/definitions/plnSide",
+                            "description": "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+                        },
+                        "MOP_GAP_THRESHOLD_S": {
+                            "type": "number",
+                            "description": "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
                         }
                     },
                     "required": [
@@ -369405,6 +369594,15 @@
                         "REMOVE_LINK"
                     ]
                 },
+                "plnSide": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FRIENDLY",
+                        "ADVERSARY",
+                        "NEUTRAL"
+                    ]
+                },
                 "xrcStepKind": {
                     "type": "string",
                     "enum": [
@@ -369807,6 +370005,14 @@
                         "MOP_MAX_PDOP": {
                             "type": "number",
                             "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+                        },
+                        "SET_SIDE": {
+                            "$ref": "#/definitions/plnSide",
+                            "description": "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+                        },
+                        "MOP_GAP_THRESHOLD_S": {
+                            "type": "number",
+                            "description": "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
                         }
                     },
                     "required": [

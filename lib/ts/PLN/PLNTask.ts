@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { GJNGeometry, GJNGeometryT } from './GJNGeometry.js';
 import { plnMeasureKind } from './plnMeasureKind.js';
+import { plnSide } from './plnSide.js';
 
 
 /**
@@ -201,8 +202,27 @@ MOP_MAX_PDOP():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+ * tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+ * NEUTRAL set apart from the plan's own capability, never as it.
+ */
+SET_SIDE():plnSide {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : plnSide.UNSPECIFIED;
+}
+
+/**
+ * Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+ * GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+ */
+MOP_GAP_THRESHOLD_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startPLNTask(builder:flatbuffers.Builder) {
-  builder.startObject(18);
+  builder.startObject(20);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -306,6 +326,14 @@ static addMopMaxPdop(builder:flatbuffers.Builder, MOP_MAX_PDOP:number) {
   builder.addFieldFloat64(17, MOP_MAX_PDOP, NaN);
 }
 
+static addSetSide(builder:flatbuffers.Builder, SET_SIDE:plnSide) {
+  builder.addFieldInt8(18, SET_SIDE, plnSide.UNSPECIFIED);
+}
+
+static addMopGapThresholdS(builder:flatbuffers.Builder, MOP_GAP_THRESHOLD_S:number) {
+  builder.addFieldFloat64(19, MOP_GAP_THRESHOLD_S, NaN);
+}
+
 static endPLNTask(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -332,7 +360,9 @@ unpack(): PLNTaskT {
     this.MOP_MIN_LINK_MARGIN_DB(),
     this.MOP_MIN_SUN_ELEVATION_DEG(),
     this.MOP_MAX_OFF_NADIR_DEG(),
-    this.MOP_MAX_PDOP()
+    this.MOP_MAX_PDOP(),
+    this.SET_SIDE(),
+    this.MOP_GAP_THRESHOLD_S()
   );
 }
 
@@ -356,6 +386,8 @@ unpackTo(_o: PLNTaskT): void {
   _o.MOP_MIN_SUN_ELEVATION_DEG = this.MOP_MIN_SUN_ELEVATION_DEG();
   _o.MOP_MAX_OFF_NADIR_DEG = this.MOP_MAX_OFF_NADIR_DEG();
   _o.MOP_MAX_PDOP = this.MOP_MAX_PDOP();
+  _o.SET_SIDE = this.SET_SIDE();
+  _o.MOP_GAP_THRESHOLD_S = this.MOP_GAP_THRESHOLD_S();
 }
 }
 
@@ -378,7 +410,9 @@ constructor(
   public MOP_MIN_LINK_MARGIN_DB: number = NaN,
   public MOP_MIN_SUN_ELEVATION_DEG: number = NaN,
   public MOP_MAX_OFF_NADIR_DEG: number = NaN,
-  public MOP_MAX_PDOP: number = NaN
+  public MOP_MAX_PDOP: number = NaN,
+  public SET_SIDE: plnSide = plnSide.UNSPECIFIED,
+  public MOP_GAP_THRESHOLD_S: number = NaN
 ){}
 
 
@@ -411,6 +445,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PLNTask.addMopMinSunElevationDeg(builder, this.MOP_MIN_SUN_ELEVATION_DEG);
   PLNTask.addMopMaxOffNadirDeg(builder, this.MOP_MAX_OFF_NADIR_DEG);
   PLNTask.addMopMaxPdop(builder, this.MOP_MAX_PDOP);
+  PLNTask.addSetSide(builder, this.SET_SIDE);
+  PLNTask.addMopGapThresholdS(builder, this.MOP_GAP_THRESHOLD_S);
 
   return PLNTask.endPLNTask(builder);
 }

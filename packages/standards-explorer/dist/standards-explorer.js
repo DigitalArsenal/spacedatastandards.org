@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.361.0+1797786881215",
+  version: "1.361.0+1797791175065",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -21025,8 +21025,8 @@ file_identifier "$MPL";`,
       ]
     },
     MSR: {
-      IDL: `// Hash: 488dde15267bbbf5e0c7dfbc66de39ab952a6e83a90ceb27eef84fabfd230812
-// Version: 1.350.4
+      IDL: `// Hash: dd01ab6d710b57845d1b858b9635b7b88c3537eb05b6cbc972c0b1a67f8f16d7
+// Version: 1.350.5
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -21130,6 +21130,15 @@ table MSRProvider {
   SHARE:double = nan;
 }
 
+/// One interval of the block when the measure's condition did not hold.
+table MSRGap {
+  /// Its edges, cut at the block's edges.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// STOP_TIME minus START_TIME, in seconds.
+  DURATION_S:double = nan;
+}
+
 /// Measure Result
 table MSR {
   /// $PLN.ID of the plan.
@@ -21218,6 +21227,13 @@ table MSR {
   /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
   /// did not hold. Absent or empty: not stated, or no such time in the block.
   OUTAGE_CAUSES:[MSROutageCause];
+  /// Every interval of the block when the measure's condition did not hold, from the sweep that
+  /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  GAPS:[MSRGap];
+  /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  /// states no threshold.
+  GAP_COUNT_OVER_THRESHOLD:int = -1;
 }
 
 root_type MSR;
@@ -28049,8 +28065,8 @@ file_identifier "$PLK";`,
       ]
     },
     PLN: {
-      IDL: `// Hash: 84132cec08462ff1e6d478b13a6b746cf17ebf75b9d7fcc28f35c6ed52fb99b7
-// Version: 1.350.3
+      IDL: `// Hash: 0c1e5473586fcb3657dfebf2369a884eafd4ff2cd22fd6a6e2869b13cfb61bb1
+// Version: 1.350.4
 // -----------------------------------END_HEADER
 // Space Plan (PLN)
 // Description
@@ -28163,6 +28179,22 @@ enum plnChangeKind : byte {
   REMOVE_LINK = 6
 }
 
+/// Whose satellites a task's set is, as the plan's author sees them: sides are relative to the
+/// plan, not exercise colors ($OPS opsFactionSide). Append new values only; never reorder or reuse
+/// a value.
+enum plnSide : byte {
+  /// Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE.
+  /// There is no separate OWN value.
+  UNSPECIFIED = 0,
+  /// Allied, partner or commercial satellites that support the plan and that it does not task.
+  FRIENDLY = 1,
+  /// The other side's satellites: the measure is that side's capability over AREA, such as its
+  /// coverage of it.
+  ADVERSARY = 2,
+  /// Satellites of neither side.
+  NEUTRAL = 3
+}
+
 /// The minimum essential level of one capability in one phase.
 table PLNCapabilityLevel {
   CAPABILITY:plnCapability = UNSPECIFIED;
@@ -28225,6 +28257,13 @@ table PLNTask {
   /// Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,
   /// no unit) for the fix to count. NaN: not stated, not applied.
   MOP_MAX_PDOP:double = nan;
+  /// Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+  /// tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+  /// NEUTRAL set apart from the plan's own capability, never as it.
+  SET_SIDE:plnSide = UNSPECIFIED;
+  /// Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+  /// GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+  MOP_GAP_THRESHOLD_S:double = nan;
 }
 
 /// A decision the commander expects to make on this course of action.
@@ -89118,6 +89157,24 @@ assumptions".`
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds."
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -89288,6 +89345,19 @@ assumptions".`
                 $ref: "#/definitions/MSROutageCause"
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
             }
           },
           required: [
@@ -103630,6 +103700,24 @@ matching short name never shows that two records describe one object.`
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds."
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -103800,6 +103888,19 @@ matching short name never shows that two records describe one object.`
                 $ref: "#/definitions/MSROutageCause"
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
             }
           },
           required: [
@@ -187294,6 +187395,24 @@ matching short name never shows that two records describe one object.`
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds."
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -187464,6 +187583,19 @@ matching short name never shows that two records describe one object.`
                 $ref: "#/definitions/MSROutageCause"
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
             }
           },
           required: [
@@ -199012,6 +199144,24 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds."
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -199182,6 +199332,19 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 $ref: "#/definitions/MSROutageCause"
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
             }
           },
           required: [
@@ -229637,6 +229800,15 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             "REMOVE_LINK"
           ]
         },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
+          ]
+        },
         GJNPosition: {
           type: "object",
           description: "A single position (longitude, latitude, optional altitude)",
@@ -229993,6 +230165,14 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
             }
           },
           required: [
@@ -258137,6 +258317,15 @@ empty = the provider's native frame.`
             "REMOVE_SITE",
             "ADD_LINK",
             "REMOVE_LINK"
+          ]
+        },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
           ]
         },
         pmmTrustTier: {
@@ -289137,6 +289326,24 @@ assumptions".`
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds."
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -289307,6 +289514,19 @@ assumptions".`
                 $ref: "#/definitions/MSROutageCause"
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block."
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated."
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold."
             }
           },
           required: [
@@ -324906,6 +325126,14 @@ turned into a number.`
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
             }
           },
           required: [
@@ -414978,6 +415206,15 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             "REMOVE_LINK"
           ]
         },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
+          ]
+        },
         xrcStepKind: {
           type: "string",
           enum: [
@@ -415380,6 +415617,14 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied."
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it."
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted."
             }
           },
           required: [
@@ -557199,6 +557444,28 @@ assumptions".`,
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -557502,6 +557769,22 @@ assumptions".`,
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
               "x-flatbuffer-type": "[MSROutageCause]"
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+              "x-flatbuffer-type": "[MSRGap]"
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
             }
           },
           required: [
@@ -591109,6 +591392,28 @@ matching short name never shows that two records describe one object.`,
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -591412,6 +591717,22 @@ matching short name never shows that two records describe one object.`,
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
               "x-flatbuffer-type": "[MSROutageCause]"
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+              "x-flatbuffer-type": "[MSRGap]"
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
             }
           },
           required: [
@@ -782146,6 +782467,28 @@ matching short name never shows that two records describe one object.`,
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -782449,6 +782792,22 @@ matching short name never shows that two records describe one object.`,
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
               "x-flatbuffer-type": "[MSROutageCause]"
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+              "x-flatbuffer-type": "[MSRGap]"
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
             }
           },
           required: [
@@ -807013,6 +807372,28 @@ the delta-v (rad). Applied as an impulse at the burn's middle
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -807316,6 +807697,22 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
               "x-flatbuffer-type": "[MSROutageCause]"
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+              "x-flatbuffer-type": "[MSRGap]"
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
             }
           },
           required: [
@@ -894200,6 +894597,35 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             }
           }
         },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+            },
+            FRIENDLY: {
+              value: 1,
+              description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+            },
+            ADVERSARY: {
+              value: 2,
+              description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+            },
+            NEUTRAL: {
+              value: 3,
+              description: "Satellites of neither side."
+            }
+          }
+        },
         GJNPosition: {
           type: "object",
           description: "A single position (longitude, latitude, optional altitude)",
@@ -894708,6 +895134,37 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+                },
+                FRIENDLY: {
+                  value: 1,
+                  description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+                },
+                ADVERSARY: {
+                  value: 2,
+                  description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+                },
+                NEUTRAL: {
+                  value: 3,
+                  description: "Satellites of neither side."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -973115,6 +973572,35 @@ empty = the provider's native frame.`,
             }
           }
         },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+            },
+            FRIENDLY: {
+              value: 1,
+              description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+            },
+            ADVERSARY: {
+              value: 2,
+              description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+            },
+            NEUTRAL: {
+              value: 3,
+              description: "Satellites of neither side."
+            }
+          }
+        },
         pmmTrustTier: {
           type: "string",
           enum: [
@@ -1035722,6 +1036208,28 @@ assumptions".`,
           ],
           additionalProperties: false
         },
+        MSRGap: {
+          type: "object",
+          description: "One interval of the block when the measure's condition did not hold.",
+          properties: {
+            START_TIME: {
+              type: "string",
+              description: "Its edges, cut at the block's edges.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "STOP_TIME minus START_TIME, in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         MSR: {
           type: "object",
           description: "Measure Result",
@@ -1036025,6 +1036533,22 @@ assumptions".`,
               },
               description: "For a link or path measure, what cost the block its time: one entry per condition that bound a\nstep in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by\nLIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition\ndid not hold. Absent or empty: not stated, or no such time in the block.",
               "x-flatbuffer-type": "[MSROutageCause]"
+            },
+            GAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRGap"
+              },
+              description: "Every interval of the block when the measure's condition did not hold, from the sweep that\ngives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's\nDURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.",
+              "x-flatbuffer-type": "[MSRGap]"
+            },
+            GAP_COUNT_OVER_THRESHOLD: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task\nstates no threshold.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
             }
           },
           required: [
@@ -1089653,6 +1090177,37 @@ turned into a number.`,
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+                },
+                FRIENDLY: {
+                  value: 1,
+                  description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+                },
+                ADVERSARY: {
+                  value: 2,
+                  description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+                },
+                NEUTRAL: {
+                  value: 3,
+                  description: "Satellites of neither side."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -1279709,6 +1280264,35 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             }
           }
         },
+        plnSide: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FRIENDLY",
+            "ADVERSARY",
+            "NEUTRAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+            },
+            FRIENDLY: {
+              value: 1,
+              description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+            },
+            ADVERSARY: {
+              value: 2,
+              description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+            },
+            NEUTRAL: {
+              value: 3,
+              description: "Satellites of neither side."
+            }
+          }
+        },
         xrcStepKind: {
           type: "string",
           enum: [
@@ -1280363,6 +1280947,37 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             MOP_MAX_PDOP: {
               type: "number",
               description: "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SET_SIDE: {
+              $ref: "#/definitions/plnSide",
+              description: "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+                },
+                FRIENDLY: {
+                  value: 1,
+                  description: "Allied, partner or commercial satellites that support the plan and that it does not task."
+                },
+                ADVERSARY: {
+                  value: 2,
+                  description: "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+                },
+                NEUTRAL: {
+                  value: 3,
+                  description: "Satellites of neither side."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MOP_GAP_THRESHOLD_S: {
+              type: "number",
+              description: "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }

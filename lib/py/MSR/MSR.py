@@ -422,8 +422,45 @@ class MSR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
         return o == 0
 
+    # Every interval of the block when the measure's condition did not hold, from the sweep that
+    # gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+    # DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+    # MSR
+    def GAPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MSRGap import MSRGap
+            obj = MSRGap()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # MSR
+    def GAPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # MSR
+    def GAPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        return o == 0
+
+    # How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+    # states no threshold.
+    # MSR
+    def GAP_COUNT_OVER_THRESHOLD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
 def MSRStart(builder):
-    builder.StartObject(38)
+    builder.StartObject(40)
 
 def Start(builder):
     MSRStart(builder)
@@ -714,12 +751,37 @@ def MSRCreateOUTAGE_CAUSESVector(builder, data):
 def CreateOUTAGE_CAUSESVector(builder, data):
     return MSRCreateOUTAGE_CAUSESVector(builder, data)
 
+def MSRAddGAPS(builder, GAPS):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(GAPS), 0)
+
+def AddGAPS(builder, GAPS):
+    MSRAddGAPS(builder, GAPS)
+
+def MSRStartGAPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartGAPSVector(builder, numElems):
+    return MSRStartGAPSVector(builder, numElems)
+
+def MSRCreateGAPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateGAPSVector(builder, data):
+    return MSRCreateGAPSVector(builder, data)
+
+def MSRAddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD):
+    builder.PrependInt32Slot(39, GAP_COUNT_OVER_THRESHOLD, -1)
+
+def AddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD):
+    MSRAddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD)
+
 def MSREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MSREnd(builder)
 
+import MSRGap
 import MSROutageCause
 import MSRProvider
 import XRCArtifact
@@ -770,6 +832,8 @@ class MSRT(object):
         POINT_COUNT = -1,
         SPACE_WEATHER_SOURCES = None,
         OUTAGE_CAUSES = None,
+        GAPS = None,
+        GAP_COUNT_OVER_THRESHOLD = -1,
     ):
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
         self.TASK_ID = TASK_ID  # type: Optional[str]
@@ -808,6 +872,8 @@ class MSRT(object):
         self.POINT_COUNT = POINT_COUNT  # type: int
         self.SPACE_WEATHER_SOURCES = SPACE_WEATHER_SOURCES  # type: Optional[List[int]]
         self.OUTAGE_CAUSES = OUTAGE_CAUSES  # type: Optional[List[MSROutageCause.MSROutageCauseT]]
+        self.GAPS = GAPS  # type: Optional[List[MSRGap.MSRGapT]]
+        self.GAP_COUNT_OVER_THRESHOLD = GAP_COUNT_OVER_THRESHOLD  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -897,6 +963,15 @@ class MSRT(object):
                 else:
                     mSROutageCause_ = MSROutageCause.MSROutageCauseT.InitFromObj(MSR.OUTAGE_CAUSES(i))
                     self.OUTAGE_CAUSES.append(mSROutageCause_)
+        if not MSR.GAPSIsNone():
+            self.GAPS = []
+            for i in range(MSR.GAPSLength()):
+                if MSR.GAPS(i) is None:
+                    self.GAPS.append(None)
+                else:
+                    mSRGap_ = MSRGap.MSRGapT.InitFromObj(MSR.GAPS(i))
+                    self.GAPS.append(mSRGap_)
+        self.GAP_COUNT_OVER_THRESHOLD = MSR.GAP_COUNT_OVER_THRESHOLD()
 
     # MSRT
     def Pack(self, builder):
@@ -960,6 +1035,14 @@ class MSRT(object):
             for i in reversed(range(len(self.OUTAGE_CAUSES))):
                 builder.PrependUOffsetTRelative(OUTAGE_CAUSESlist[i])
             OUTAGE_CAUSES = builder.EndVector()
+        if self.GAPS is not None:
+            GAPSlist = []
+            for i in range(len(self.GAPS)):
+                GAPSlist.append(self.GAPS[i].Pack(builder))
+            MSRStartGAPSVector(builder, len(self.GAPS))
+            for i in reversed(range(len(self.GAPS))):
+                builder.PrependUOffsetTRelative(GAPSlist[i])
+            GAPS = builder.EndVector()
         MSRStart(builder)
         if self.PLAN_ID is not None:
             MSRAddPLAN_ID(builder, PLAN_ID)
@@ -1013,5 +1096,8 @@ class MSRT(object):
             MSRAddSPACE_WEATHER_SOURCES(builder, SPACE_WEATHER_SOURCES)
         if self.OUTAGE_CAUSES is not None:
             MSRAddOUTAGE_CAUSES(builder, OUTAGE_CAUSES)
+        if self.GAPS is not None:
+            MSRAddGAPS(builder, GAPS)
+        MSRAddGAP_COUNT_OVER_THRESHOLD(builder, self.GAP_COUNT_OVER_THRESHOLD)
         MSR = MSREnd(builder)
         return MSR

@@ -199,6 +199,35 @@
         }
       }
     },
+    "plnSide": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FRIENDLY",
+        "ADVERSARY",
+        "NEUTRAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+        },
+        "FRIENDLY": {
+          "value": 1,
+          "description": "Allied, partner or commercial satellites that support the plan and that it does not task."
+        },
+        "ADVERSARY": {
+          "value": 2,
+          "description": "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+        },
+        "NEUTRAL": {
+          "value": 3,
+          "description": "Satellites of neither side."
+        }
+      }
+    },
     "xrcStepKind": {
       "type": "string",
       "enum": [
@@ -853,6 +882,37 @@
         "MOP_MAX_PDOP": {
           "type": "number",
           "description": "Threshold of PERCENT_TIME_DOP_UNDER_LIMIT: the largest position dilution of precision (a ratio,\nno unit) for the fix to count. NaN: not stated, not applied.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SET_SIDE": {
+          "$ref": "#/definitions/plnSide",
+          "description": "Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is\ntasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or\nNEUTRAL set apart from the plan's own capability, never as it.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated: the plan's own satellites, which it tasks, as every task written before SET_SIDE. There is no separate OWN value."
+            },
+            "FRIENDLY": {
+              "value": 1,
+              "description": "Allied, partner or commercial satellites that support the plan and that it does not task."
+            },
+            "ADVERSARY": {
+              "value": 2,
+              "description": "The other side's satellites: the measure is that side's capability over AREA, such as its coverage of it."
+            },
+            "NEUTRAL": {
+              "value": 3,
+              "description": "Satellites of neither side."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MOP_GAP_THRESHOLD_S": {
+          "type": "number",
+          "description": "Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'\nGAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         }

@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { MSRGap, MSRGapT } from './MSRGap.js';
 import { MSROutageCause, MSROutageCauseT } from './MSROutageCause.js';
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
@@ -168,6 +169,18 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
      */
     OUTAGE_CAUSES(index: number, obj?: MSROutageCause): MSROutageCause | null;
     outageCausesLength(): number;
+    /**
+     * Every interval of the block when the measure's condition did not hold, from the sweep that
+     * gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+     * DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+     */
+    GAPS(index: number, obj?: MSRGap): MSRGap | null;
+    gapsLength(): number;
+    /**
+     * How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+     * states no threshold.
+     */
+    GAP_COUNT_OVER_THRESHOLD(): number;
     static startMSR(builder: flatbuffers.Builder): void;
     static addPlanId(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset): void;
     static addTaskId(builder: flatbuffers.Builder, TASK_IDOffset: flatbuffers.Offset): void;
@@ -216,10 +229,14 @@ export declare class MSR implements flatbuffers.IUnpackableObject<MSRT> {
     static addOutageCauses(builder: flatbuffers.Builder, OUTAGE_CAUSESOffset: flatbuffers.Offset): void;
     static createOutageCausesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startOutageCausesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addGaps(builder: flatbuffers.Builder, GAPSOffset: flatbuffers.Offset): void;
+    static createGapsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startGapsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addGapCountOverThreshold(builder: flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD: number): void;
     static endMSR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMSRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset, PROVIDERSOffset: flatbuffers.Offset, WEATHER_SOURCE: msrWeatherSource, BASELINE_VARIANT_IDOffset: flatbuffers.Offset, VALUE_DELTA: number, LONGEST_GAP_DELTA_S: number, RANK: number, MIN_IN_VIEW: number, GDOP_MAX: number, PDOP_MAX: number, HDOP_MAX: number, VDOP_MAX: number, GDOP_MEAN: number, PDOP_MEAN: number, HDOP_MEAN: number, VDOP_MEAN: number, NO_FIX_S: number, AREA_PART: msrAreaPart, POINT_COUNT: number, SPACE_WEATHER_SOURCESOffset: flatbuffers.Offset, OUTAGE_CAUSESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createMSR(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, TASK_IDOffset: flatbuffers.Offset, VARIANT_IDOffset: flatbuffers.Offset, DEGRADATION_IDSOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, STOP_TIMEOffset: flatbuffers.Offset, VALUE: number, LONGEST_GAP_S: number, BASIS: msrBasis, METHOD_IDOffset: flatbuffers.Offset, IMPLEMENTATION_IDOffset: flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset: flatbuffers.Offset, PROPAGATOR: tmxPropagatorKind, STEP_S: number, GRID_SPACING_KM: number, INPUTSOffset: flatbuffers.Offset, COMPUTED_ATOffset: flatbuffers.Offset, PROVIDERSOffset: flatbuffers.Offset, WEATHER_SOURCE: msrWeatherSource, BASELINE_VARIANT_IDOffset: flatbuffers.Offset, VALUE_DELTA: number, LONGEST_GAP_DELTA_S: number, RANK: number, MIN_IN_VIEW: number, GDOP_MAX: number, PDOP_MAX: number, HDOP_MAX: number, VDOP_MAX: number, GDOP_MEAN: number, PDOP_MEAN: number, HDOP_MEAN: number, VDOP_MEAN: number, NO_FIX_S: number, AREA_PART: msrAreaPart, POINT_COUNT: number, SPACE_WEATHER_SOURCESOffset: flatbuffers.Offset, OUTAGE_CAUSESOffset: flatbuffers.Offset, GAPSOffset: flatbuffers.Offset, GAP_COUNT_OVER_THRESHOLD: number): flatbuffers.Offset;
     unpack(): MSRT;
     unpackTo(_o: MSRT): void;
 }
@@ -261,7 +278,9 @@ export declare class MSRT implements flatbuffers.IGeneratedObject {
     POINT_COUNT: number;
     SPACE_WEATHER_SOURCES: (msrSpaceWeatherSource)[];
     OUTAGE_CAUSES: (MSROutageCauseT)[];
-    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null, PROVIDERS?: (MSRProviderT)[], WEATHER_SOURCE?: msrWeatherSource, BASELINE_VARIANT_ID?: string | Uint8Array | null, VALUE_DELTA?: number, LONGEST_GAP_DELTA_S?: number, RANK?: number, MIN_IN_VIEW?: number, GDOP_MAX?: number, PDOP_MAX?: number, HDOP_MAX?: number, VDOP_MAX?: number, GDOP_MEAN?: number, PDOP_MEAN?: number, HDOP_MEAN?: number, VDOP_MEAN?: number, NO_FIX_S?: number, AREA_PART?: msrAreaPart, POINT_COUNT?: number, SPACE_WEATHER_SOURCES?: (msrSpaceWeatherSource)[], OUTAGE_CAUSES?: (MSROutageCauseT)[]);
+    GAPS: (MSRGapT)[];
+    GAP_COUNT_OVER_THRESHOLD: number;
+    constructor(PLAN_ID?: string | Uint8Array | null, TASK_ID?: string | Uint8Array | null, VARIANT_ID?: string | Uint8Array | null, DEGRADATION_IDS?: (string)[], START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, VALUE?: number, LONGEST_GAP_S?: number, BASIS?: msrBasis, METHOD_ID?: string | Uint8Array | null, IMPLEMENTATION_ID?: string | Uint8Array | null, IMPLEMENTATION_VERSION?: string | Uint8Array | null, PROPAGATOR?: tmxPropagatorKind, STEP_S?: number, GRID_SPACING_KM?: number, INPUTS?: (XRCArtifactT)[], COMPUTED_AT?: string | Uint8Array | null, PROVIDERS?: (MSRProviderT)[], WEATHER_SOURCE?: msrWeatherSource, BASELINE_VARIANT_ID?: string | Uint8Array | null, VALUE_DELTA?: number, LONGEST_GAP_DELTA_S?: number, RANK?: number, MIN_IN_VIEW?: number, GDOP_MAX?: number, PDOP_MAX?: number, HDOP_MAX?: number, VDOP_MAX?: number, GDOP_MEAN?: number, PDOP_MEAN?: number, HDOP_MEAN?: number, VDOP_MEAN?: number, NO_FIX_S?: number, AREA_PART?: msrAreaPart, POINT_COUNT?: number, SPACE_WEATHER_SOURCES?: (msrSpaceWeatherSource)[], OUTAGE_CAUSES?: (MSROutageCauseT)[], GAPS?: (MSRGapT)[], GAP_COUNT_OVER_THRESHOLD?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MSR.d.ts.map

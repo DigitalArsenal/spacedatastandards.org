@@ -224,6 +224,25 @@ class PLNTask : Table() {
             val o = __offset(38)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+     * tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+     * NEUTRAL set apart from the plan's own capability, never as it.
+     */
+    val setSide : Byte
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+     * GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+     */
+    val mopGapThresholdS : Double
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLNTask(_bb: ByteBuffer): PLNTask = getRootAsPLNTask(_bb, PLNTask())
@@ -231,8 +250,9 @@ class PLNTask : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPLNTask(builder: FlatBufferBuilder, idOffset: Int, objectiveOffset: Int, taskTextOffset: Int, noradCatIdsOffset: Int, groupIdsOffset: Int, areaOffset: Int, mopTextOffset: Int, mopKind: Byte, mopBlockS: Double, mopMinCount: Int, mopMaskDeg: Double, mopRequired: Double, moeTextOffset: Int, mopMaxCloudFraction: Double, mopMinLinkMarginDb: Double, mopMinSunElevationDeg: Double, mopMaxOffNadirDeg: Double, mopMaxPdop: Double) : Int {
-            builder.startTable(18)
+        fun createPLNTask(builder: FlatBufferBuilder, idOffset: Int, objectiveOffset: Int, taskTextOffset: Int, noradCatIdsOffset: Int, groupIdsOffset: Int, areaOffset: Int, mopTextOffset: Int, mopKind: Byte, mopBlockS: Double, mopMinCount: Int, mopMaskDeg: Double, mopRequired: Double, moeTextOffset: Int, mopMaxCloudFraction: Double, mopMinLinkMarginDb: Double, mopMinSunElevationDeg: Double, mopMaxOffNadirDeg: Double, mopMaxPdop: Double, setSide: Byte, mopGapThresholdS: Double) : Int {
+            builder.startTable(20)
+            addMOPGAPTHRESHOLDS(builder, mopGapThresholdS)
             addMOPMAXPDOP(builder, mopMaxPdop)
             addMOPMAXOFFNADIRDEG(builder, mopMaxOffNadirDeg)
             addMOPMINSUNELEVATIONDEG(builder, mopMinSunElevationDeg)
@@ -250,10 +270,11 @@ class PLNTask : Table() {
             addTASKTEXT(builder, taskTextOffset)
             addOBJECTIVE(builder, objectiveOffset)
             addID(builder, idOffset)
+            addSETSIDE(builder, setSide)
             addMOPKIND(builder, mopKind)
             return endPLNTask(builder)
         }
-        fun startPLNTask(builder: FlatBufferBuilder) = builder.startTable(18)
+        fun startPLNTask(builder: FlatBufferBuilder) = builder.startTable(20)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addOBJECTIVE(builder: FlatBufferBuilder, objective: Int) = builder.addOffset(1, objective, 0)
         fun addTASKTEXT(builder: FlatBufferBuilder, taskText: Int) = builder.addOffset(2, taskText, 0)
@@ -289,6 +310,8 @@ class PLNTask : Table() {
         fun addMOPMINSUNELEVATIONDEG(builder: FlatBufferBuilder, mopMinSunElevationDeg: Double) = builder.addDouble(15, mopMinSunElevationDeg, Double.NaN)
         fun addMOPMAXOFFNADIRDEG(builder: FlatBufferBuilder, mopMaxOffNadirDeg: Double) = builder.addDouble(16, mopMaxOffNadirDeg, Double.NaN)
         fun addMOPMAXPDOP(builder: FlatBufferBuilder, mopMaxPdop: Double) = builder.addDouble(17, mopMaxPdop, Double.NaN)
+        fun addSETSIDE(builder: FlatBufferBuilder, setSide: Byte) = builder.addByte(18, setSide, 0)
+        fun addMOPGAPTHRESHOLDS(builder: FlatBufferBuilder, mopGapThresholdS: Double) = builder.addDouble(19, mopGapThresholdS, Double.NaN)
         fun endPLNTask(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

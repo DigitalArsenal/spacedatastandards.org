@@ -215,8 +215,27 @@ class PLNTask(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Whose satellites the set is. Only the set of a task with no side stated (the plan's own) is
+    # tasked, so a $TLN lists no other; a reader states the measure of a FRIENDLY, ADVERSARY or
+    # NEUTRAL set apart from the plan's own capability, never as it.
+    # PLNTask
+    def SET_SIDE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Gaps of the measure at least this long, in seconds, are counted in its $MSR rows'
+    # GAP_COUNT_OVER_THRESHOLD. NaN: not stated, not counted.
+    # PLNTask
+    def MOP_GAP_THRESHOLD_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PLNTaskStart(builder):
-    builder.StartObject(18)
+    builder.StartObject(20)
 
 def Start(builder):
     PLNTaskStart(builder)
@@ -357,6 +376,18 @@ def PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP):
 def AddMOP_MAX_PDOP(builder, MOP_MAX_PDOP):
     PLNTaskAddMOP_MAX_PDOP(builder, MOP_MAX_PDOP)
 
+def PLNTaskAddSET_SIDE(builder, SET_SIDE):
+    builder.PrependInt8Slot(18, SET_SIDE, 0)
+
+def AddSET_SIDE(builder, SET_SIDE):
+    PLNTaskAddSET_SIDE(builder, SET_SIDE)
+
+def PLNTaskAddMOP_GAP_THRESHOLD_S(builder, MOP_GAP_THRESHOLD_S):
+    builder.PrependFloat64Slot(19, MOP_GAP_THRESHOLD_S, float('nan'))
+
+def AddMOP_GAP_THRESHOLD_S(builder, MOP_GAP_THRESHOLD_S):
+    PLNTaskAddMOP_GAP_THRESHOLD_S(builder, MOP_GAP_THRESHOLD_S)
+
 def PLNTaskEnd(builder):
     return builder.EndObject()
 
@@ -392,6 +423,8 @@ class PLNTaskT(object):
         MOP_MIN_SUN_ELEVATION_DEG = float('nan'),
         MOP_MAX_OFF_NADIR_DEG = float('nan'),
         MOP_MAX_PDOP = float('nan'),
+        SET_SIDE = 0,
+        MOP_GAP_THRESHOLD_S = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.OBJECTIVE = OBJECTIVE  # type: Optional[str]
@@ -411,6 +444,8 @@ class PLNTaskT(object):
         self.MOP_MIN_SUN_ELEVATION_DEG = MOP_MIN_SUN_ELEVATION_DEG  # type: float
         self.MOP_MAX_OFF_NADIR_DEG = MOP_MAX_OFF_NADIR_DEG  # type: float
         self.MOP_MAX_PDOP = MOP_MAX_PDOP  # type: float
+        self.SET_SIDE = SET_SIDE  # type: int
+        self.MOP_GAP_THRESHOLD_S = MOP_GAP_THRESHOLD_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -461,6 +496,8 @@ class PLNTaskT(object):
         self.MOP_MIN_SUN_ELEVATION_DEG = PLNTask.MOP_MIN_SUN_ELEVATION_DEG()
         self.MOP_MAX_OFF_NADIR_DEG = PLNTask.MOP_MAX_OFF_NADIR_DEG()
         self.MOP_MAX_PDOP = PLNTask.MOP_MAX_PDOP()
+        self.SET_SIDE = PLNTask.SET_SIDE()
+        self.MOP_GAP_THRESHOLD_S = PLNTask.MOP_GAP_THRESHOLD_S()
 
     # PLNTaskT
     def Pack(self, builder):
@@ -519,5 +556,7 @@ class PLNTaskT(object):
         PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, self.MOP_MIN_SUN_ELEVATION_DEG)
         PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, self.MOP_MAX_OFF_NADIR_DEG)
         PLNTaskAddMOP_MAX_PDOP(builder, self.MOP_MAX_PDOP)
+        PLNTaskAddSET_SIDE(builder, self.SET_SIDE)
+        PLNTaskAddMOP_GAP_THRESHOLD_S(builder, self.MOP_GAP_THRESHOLD_S)
         PLNTask = PLNTaskEnd(builder)
         return PLNTask

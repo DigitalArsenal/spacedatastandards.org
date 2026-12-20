@@ -633,3 +633,14 @@ scenario (its branch `$SCN` when stated, else the plan's). The plan's own course
 with its decision points in `PLN.DECISION_POINTS`; there is no BASE flag, so the plan's case has one name. `$CTE`
 `DESIRED_EFFECT_REVERSIBILITY` (`cteEffectReversibility` UNSPECIFIED, REVERSIBLE, IRREVERSIBLE) says whether the effect in
 `DESIRED_EFFECT_TEXT` is reversible; UNSPECIFIED is not stated, never either. E2E: `scripts/e2e/plan-coa-changes-records.mjs`.
+
+The side of a plan task's set and the gap intervals of a measure (package 1.361.0, `DigitalArsenal/spacedatanetwork-stack#3343`,
+`#3344`), all appended, no new standard. `PLNTask.SET_SIDE` (`plnSide`: UNSPECIFIED, FRIENDLY, ADVERSARY, NEUTRAL) says whose satellites
+the task's set is, relative to the plan's author, not as exercise colors (`$OPS` `opsFactionSide` is not reused, and `$PLN` does not
+include `$OPS`). UNSPECIFIED is the plan's own set, as every task written before it; there is no separate OWN value. Only an own set is
+tasked, so a `$TLN` lists no other; a reader states a FRIENDLY, ADVERSARY or NEUTRAL measure apart from the plan's own capability, so the
+other side's coverage is a task of the plan. `PLNTask.MOP_GAP_THRESHOLD_S` (NaN not stated) is the gap length the measure counts.
+`$MSR.GAPS` lists every interval of the block when the condition did not hold (`MSRGap`: `START_TIME`, `STOP_TIME`, `DURATION_S`), from
+the sweep that gives `LONGEST_GAP_S`, cut at the block's edges, longest first (a tie by `START_TIME`), the first one's length being
+`LONGEST_GAP_S`; empty is no gap when `LONGEST_GAP_S` is 0, else not stated. `GAP_COUNT_OVER_THRESHOLD` counts those at least the task's
+threshold long (-1 not stated). The engine fills them (OrbPro, `#3344`). E2E: `scripts/e2e/plan-side-gaps-records.mjs`.

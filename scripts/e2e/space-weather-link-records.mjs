@@ -65,7 +65,9 @@ try {
   // #3304: $MSR (1.359.0 appended its DOP figures first; plan-measure-records.mjs checks those).
   const msrWas = declared(was('MSR'), 'MSR'), msrNow = declared(now('MSR'), 'MSR');
   assert.deepEqual(msrNow.slice(0, msrWas.length), msrWas, 'MSR: every 1.358.0 slot unchanged, in place');
-  assert.deepEqual(msrNow.slice(-2), ['SPACE_WEATHER_SOURCES:[msrSpaceWeatherSource]=()', 'OUTAGE_CAUSES:[MSROutageCause]=()'], 'MSR: SPACE_WEATHER_SOURCES and OUTAGE_CAUSES appended last');
+  // GAPS and GAP_COUNT_OVER_THRESHOLD follow them (#3344; scripts/e2e/plan-side-gaps-records.mjs checks those).
+  assert.deepEqual(msrNow.slice(-4), ['SPACE_WEATHER_SOURCES:[msrSpaceWeatherSource]=()', 'OUTAGE_CAUSES:[MSROutageCause]=()', 'GAPS:[MSRGap]=()', 'GAP_COUNT_OVER_THRESHOLD:int=-1()'],
+    'MSR: SPACE_WEATHER_SOURCES and OUTAGE_CAUSES appended, then only GAPS and GAP_COUNT_OVER_THRESHOLD');
   assert.deepEqual(declared(now('MSR'), 'MSROutageCause'), ['LIMITING_CONSTRAINT:rflConstraint=UNSPECIFIED()', 'LIMITING_CONSTRAINT_NOTE:string=()', D('OUTAGE_S'), D('MAX_LOSS_DB')], 'MSROutageCause');
   assert.deepEqual(members(schemaRoot, 'MSR', 'msrSpaceWeatherSource'), ['UNSPECIFIED=0', 'NONE=1', 'SWS_SERIES=2', 'SWA_MESSAGE=3', 'SPW_INDICES=4', 'ION_OBSERVATION=5', 'CLIMATOLOGY=6'], 'msrSpaceWeatherSource');
   assert.deepEqual([...fs.readFileSync(now('MSR'), 'utf8').matchAll(/^include "\.\.\/(\w+)\/main\.fbs";$/gm)].map((m) => m[1]), ['RFL', 'TMX', 'XRC'], 'MSR includes $RFL for its constraint vocabulary');

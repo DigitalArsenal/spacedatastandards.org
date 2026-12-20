@@ -441,22 +441,55 @@ class MSR extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Every interval of the block when the measure's condition did not hold, from the sweep that
+    /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+    /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+    /**
+     * @returnVectorOffset
+     */
+    public function getGAPS($j)
+    {
+        $o = $this->__offset(80);
+        $obj = new MSRGap();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getGAPSLength()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+    /// states no threshold.
+    /**
+     * @return int
+     */
+    public function getGAP_COUNT_OVER_THRESHOLD()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(38);
+        $builder->StartObject(40);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSR
      */
-    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS, $WEATHER_SOURCE, $BASELINE_VARIANT_ID, $VALUE_DELTA, $LONGEST_GAP_DELTA_S, $RANK, $MIN_IN_VIEW, $GDOP_MAX, $PDOP_MAX, $HDOP_MAX, $VDOP_MAX, $GDOP_MEAN, $PDOP_MEAN, $HDOP_MEAN, $VDOP_MEAN, $NO_FIX_S, $AREA_PART, $POINT_COUNT, $SPACE_WEATHER_SOURCES, $OUTAGE_CAUSES)
+    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS, $WEATHER_SOURCE, $BASELINE_VARIANT_ID, $VALUE_DELTA, $LONGEST_GAP_DELTA_S, $RANK, $MIN_IN_VIEW, $GDOP_MAX, $PDOP_MAX, $HDOP_MAX, $VDOP_MAX, $GDOP_MEAN, $PDOP_MEAN, $HDOP_MEAN, $VDOP_MEAN, $NO_FIX_S, $AREA_PART, $POINT_COUNT, $SPACE_WEATHER_SOURCES, $OUTAGE_CAUSES, $GAPS, $GAP_COUNT_OVER_THRESHOLD)
     {
-        $builder->startObject(38);
+        $builder->startObject(40);
         self::addPLAN_ID($builder, $PLAN_ID);
         self::addTASK_ID($builder, $TASK_ID);
         self::addVARIANT_ID($builder, $VARIANT_ID);
@@ -494,6 +527,8 @@ class MSR extends Table
         self::addPOINT_COUNT($builder, $POINT_COUNT);
         self::addSPACE_WEATHER_SOURCES($builder, $SPACE_WEATHER_SOURCES);
         self::addOUTAGE_CAUSES($builder, $OUTAGE_CAUSES);
+        self::addGAPS($builder, $GAPS);
+        self::addGAP_COUNT_OVER_THRESHOLD($builder, $GAP_COUNT_OVER_THRESHOLD);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PLAN_ID
         $builder->required($o, 6);  // TASK_ID
@@ -988,6 +1023,50 @@ class MSR extends Table
     public static function startOUTAGE_CAUSESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addGAPS(FlatBufferBuilder $builder, $GAPS)
+    {
+        $builder->addOffsetX(38, $GAPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createGAPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startGAPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addGAP_COUNT_OVER_THRESHOLD(FlatBufferBuilder $builder, $GAP_COUNT_OVER_THRESHOLD)
+    {
+        $builder->addIntX(39, $GAP_COUNT_OVER_THRESHOLD, -1);
     }
 
     /**

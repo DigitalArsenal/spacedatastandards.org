@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MSRGap, MSRGapT } from './MSRGap.js';
 import { MSROutageCause, MSROutageCauseT } from './MSROutageCause.js';
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
@@ -373,8 +374,32 @@ outageCausesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Every interval of the block when the measure's condition did not hold, from the sweep that
+ * gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+ * DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+ */
+GAPS(index: number, obj?:MSRGap):MSRGap|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? (obj || new MSRGap()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+gapsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+ * states no threshold.
+ */
+GAP_COUNT_OVER_THRESHOLD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
 static startMSR(builder:flatbuffers.Builder) {
-  builder.startObject(38);
+  builder.startObject(40);
 }
 
 static addPlanId(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset) {
@@ -585,6 +610,26 @@ static startOutageCausesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addGaps(builder:flatbuffers.Builder, GAPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, GAPSOffset, 0);
+}
+
+static createGapsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startGapsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addGapCountOverThreshold(builder:flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD:number) {
+  builder.addFieldInt32(39, GAP_COUNT_OVER_THRESHOLD, -1);
+}
+
 static endMSR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PLAN_ID
@@ -600,7 +645,7 @@ static finishSizePrefixedMSRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSR', true);
 }
 
-static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number, MIN_IN_VIEW:number, GDOP_MAX:number, PDOP_MAX:number, HDOP_MAX:number, VDOP_MAX:number, GDOP_MEAN:number, PDOP_MEAN:number, HDOP_MEAN:number, VDOP_MEAN:number, NO_FIX_S:number, AREA_PART:msrAreaPart, POINT_COUNT:number, SPACE_WEATHER_SOURCESOffset:flatbuffers.Offset, OUTAGE_CAUSESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number, MIN_IN_VIEW:number, GDOP_MAX:number, PDOP_MAX:number, HDOP_MAX:number, VDOP_MAX:number, GDOP_MEAN:number, PDOP_MEAN:number, HDOP_MEAN:number, VDOP_MEAN:number, NO_FIX_S:number, AREA_PART:msrAreaPart, POINT_COUNT:number, SPACE_WEATHER_SOURCESOffset:flatbuffers.Offset, OUTAGE_CAUSESOffset:flatbuffers.Offset, GAPSOffset:flatbuffers.Offset, GAP_COUNT_OVER_THRESHOLD:number):flatbuffers.Offset {
   MSR.startMSR(builder);
   MSR.addPlanId(builder, PLAN_IDOffset);
   MSR.addTaskId(builder, TASK_IDOffset);
@@ -639,6 +684,8 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addPointCount(builder, POINT_COUNT);
   MSR.addSpaceWeatherSources(builder, SPACE_WEATHER_SOURCESOffset);
   MSR.addOutageCauses(builder, OUTAGE_CAUSESOffset);
+  MSR.addGaps(builder, GAPSOffset);
+  MSR.addGapCountOverThreshold(builder, GAP_COUNT_OVER_THRESHOLD);
   return MSR.endMSR(builder);
 }
 
@@ -680,7 +727,9 @@ unpack(): MSRT {
     this.AREA_PART(),
     this.POINT_COUNT(),
     this.bb!.createScalarList<msrSpaceWeatherSource>(this.SPACE_WEATHER_SOURCES.bind(this), this.spaceWeatherSourcesLength()),
-    this.bb!.createObjList<MSROutageCause, MSROutageCauseT>(this.OUTAGE_CAUSES.bind(this), this.outageCausesLength())
+    this.bb!.createObjList<MSROutageCause, MSROutageCauseT>(this.OUTAGE_CAUSES.bind(this), this.outageCausesLength()),
+    this.bb!.createObjList<MSRGap, MSRGapT>(this.GAPS.bind(this), this.gapsLength()),
+    this.GAP_COUNT_OVER_THRESHOLD()
   );
 }
 
@@ -723,6 +772,8 @@ unpackTo(_o: MSRT): void {
   _o.POINT_COUNT = this.POINT_COUNT();
   _o.SPACE_WEATHER_SOURCES = this.bb!.createScalarList<msrSpaceWeatherSource>(this.SPACE_WEATHER_SOURCES.bind(this), this.spaceWeatherSourcesLength());
   _o.OUTAGE_CAUSES = this.bb!.createObjList<MSROutageCause, MSROutageCauseT>(this.OUTAGE_CAUSES.bind(this), this.outageCausesLength());
+  _o.GAPS = this.bb!.createObjList<MSRGap, MSRGapT>(this.GAPS.bind(this), this.gapsLength());
+  _o.GAP_COUNT_OVER_THRESHOLD = this.GAP_COUNT_OVER_THRESHOLD();
 }
 }
 
@@ -764,7 +815,9 @@ constructor(
   public AREA_PART: msrAreaPart = msrAreaPart.UNSPECIFIED,
   public POINT_COUNT: number = -1,
   public SPACE_WEATHER_SOURCES: (msrSpaceWeatherSource)[] = [],
-  public OUTAGE_CAUSES: (MSROutageCauseT)[] = []
+  public OUTAGE_CAUSES: (MSROutageCauseT)[] = [],
+  public GAPS: (MSRGapT)[] = [],
+  public GAP_COUNT_OVER_THRESHOLD: number = -1
 ){}
 
 
@@ -784,6 +837,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BASELINE_VARIANT_ID = (this.BASELINE_VARIANT_ID !== null ? builder.createString(this.BASELINE_VARIANT_ID!) : 0);
   const SPACE_WEATHER_SOURCES = MSR.createSpaceWeatherSourcesVector(builder, this.SPACE_WEATHER_SOURCES);
   const OUTAGE_CAUSES = MSR.createOutageCausesVector(builder, builder.createObjectOffsetList(this.OUTAGE_CAUSES));
+  const GAPS = MSR.createGapsVector(builder, builder.createObjectOffsetList(this.GAPS));
 
   return MSR.createMSR(builder,
     PLAN_ID,
@@ -822,7 +876,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.AREA_PART,
     this.POINT_COUNT,
     SPACE_WEATHER_SOURCES,
-    OUTAGE_CAUSES
+    OUTAGE_CAUSES,
+    GAPS,
+    this.GAP_COUNT_OVER_THRESHOLD
   );
 }
 }

@@ -63,6 +63,8 @@ class MSROutageCause
 
 class MSRProvider
 
+class MSRGap
+
 class MSR
 
 /// One condition that bound a link or path in the steps of the block in which the measure's
@@ -135,6 +137,36 @@ struct MSRProviderBuilder:
         return this
     def add_SHARE(SHARE:float):
         b_.PrependFloat64Slot(2, SHARE, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One interval of the block when the measure's condition did not hold.
+class MSRGap : flatbuffers.handle
+    /// Its edges, cut at the block's edges.
+    def START_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def STOP_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// STOP_TIME minus START_TIME, in seconds.
+    def DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+
+def GetRootAsMSRGap(buf:string): return MSRGap { buf, flatbuffers.indirect(buf, 0) }
+
+struct MSRGapBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_START_TIME(START_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, START_TIME)
+        return this
+    def add_STOP_TIME(STOP_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, STOP_TIME)
+        return this
+    def add_DURATION_S(DURATION_S:float):
+        b_.PrependFloat64Slot(2, DURATION_S, nan)
         return this
     def end():
         return b_.EndObject()
@@ -272,13 +304,24 @@ class MSR : flatbuffers.handle
         return MSROutageCause { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 78) + i * 4) }
     def OUTAGE_CAUSES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 78)
+    /// Every interval of the block when the measure's condition did not hold, from the sweep that
+    /// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+    /// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+    def GAPS(i:int) -> MSRGap:
+        return MSRGap { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 80) + i * 4) }
+    def GAPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 80)
+    /// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+    /// states no threshold.
+    def GAP_COUNT_OVER_THRESHOLD() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 82, -1)
 
 def GetRootAsMSR(buf:string): return MSR { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(38)
+        b_.StartObject(40)
         return this
     def add_PLAN_ID(PLAN_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PLAN_ID)
@@ -391,6 +434,12 @@ struct MSRBuilder:
     def add_OUTAGE_CAUSES(OUTAGE_CAUSES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(37, OUTAGE_CAUSES)
         return this
+    def add_GAPS(GAPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, GAPS)
+        return this
+    def add_GAP_COUNT_OVER_THRESHOLD(GAP_COUNT_OVER_THRESHOLD:int):
+        b_.PrependInt32Slot(39, GAP_COUNT_OVER_THRESHOLD, -1)
+        return this
     def end():
         return b_.EndObject()
 
@@ -425,6 +474,13 @@ def MSRCreateSPACEWEATHERSOURCESVector(b_:flatbuffers.builder, v_:[msrSpaceWeath
 def MSRStartOUTAGECAUSESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def MSRCreateOUTAGECAUSESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def MSRStartGAPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def MSRCreateGAPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

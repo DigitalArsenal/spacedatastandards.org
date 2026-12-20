@@ -389,6 +389,108 @@ class MSRProviderObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One interval of the block when the measure's condition did not hold.
+class MSRGap {
+  MSRGap._(this._bc, this._bcOffset);
+  factory MSRGap(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSRGap> reader = _MSRGapReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Its edges, cut at the block's edges.
+  String? get START_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get startTime => START_TIME;
+  String? get STOP_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get stopTime => STOP_TIME;
+  ///  STOP_TIME minus START_TIME, in seconds.
+  double get DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get durationS => DURATION_S;
+
+  @override
+  String toString() {
+    return 'MSRGap{startTime: ${startTime}, stopTime: ${stopTime}, durationS: ${durationS}}';
+  }
+}
+
+class _MSRGapReader extends fb.TableReader<MSRGap> {
+  const _MSRGapReader();
+
+  @override
+  MSRGap createObject(fb.BufferContext bc, int offset) =>
+    MSRGap._(bc, offset);
+}
+
+class MSRGapBuilder {
+  MSRGapBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addStartTimeOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addStopTimeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addDurationS(double? DURATION_S) {
+    fbBuilder.addFloat64(2, DURATION_S);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSRGapObjectBuilder extends fb.ObjectBuilder {
+  final String? _START_TIME;
+  final String? _STOP_TIME;
+  final double? _DURATION_S;
+
+  MSRGapObjectBuilder({
+    String? START_TIME,
+    String? startTime,
+    String? STOP_TIME,
+    String? stopTime,
+    double? DURATION_S,
+    double? durationS,
+  })
+      : _START_TIME = startTime ?? START_TIME,
+        _STOP_TIME = stopTime ?? STOP_TIME,
+        _DURATION_S = durationS ?? DURATION_S;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? START_TIMEOffset = _START_TIME == null ? null
+        : fbBuilder.writeString(_START_TIME!);
+    final int? STOP_TIMEOffset = _STOP_TIME == null ? null
+        : fbBuilder.writeString(_STOP_TIME!);
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, START_TIMEOffset);
+    fbBuilder.addOffset(1, STOP_TIMEOffset);
+    fbBuilder.addFloat64(2, _DURATION_S);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Measure Result
 class MSR {
   MSR._(this._bc, this._bcOffset);
@@ -517,10 +619,18 @@ class MSR {
   ///  did not hold. Absent or empty: not stated, or no such time in the block.
   List<MSROutageCause>? get OUTAGE_CAUSES => const fb.ListReader<MSROutageCause>(MSROutageCause.reader).vTableGetNullable(_bc, _bcOffset, 78);
   List<MSROutageCause>? get outageCauses => OUTAGE_CAUSES;
+  ///  Every interval of the block when the measure's condition did not hold, from the sweep that
+  ///  gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+  ///  DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+  List<MSRGap>? get GAPS => const fb.ListReader<MSRGap>(MSRGap.reader).vTableGetNullable(_bc, _bcOffset, 80);
+  ///  How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+  ///  states no threshold.
+  int get GAP_COUNT_OVER_THRESHOLD => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 82, -1);
+  int get gapCountOverThreshold => GAP_COUNT_OVER_THRESHOLD;
 
   @override
   String toString() {
-    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}, minInView: ${minInView}, gdopMax: ${gdopMax}, pdopMax: ${pdopMax}, hdopMax: ${hdopMax}, vdopMax: ${vdopMax}, gdopMean: ${gdopMean}, pdopMean: ${pdopMean}, hdopMean: ${hdopMean}, vdopMean: ${vdopMean}, noFixS: ${noFixS}, areaPart: ${areaPart}, pointCount: ${pointCount}, spaceWeatherSources: ${spaceWeatherSources}, outageCauses: ${outageCauses}}';
+    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}, minInView: ${minInView}, gdopMax: ${gdopMax}, pdopMax: ${pdopMax}, hdopMax: ${hdopMax}, vdopMax: ${vdopMax}, gdopMean: ${gdopMean}, pdopMean: ${pdopMean}, hdopMean: ${hdopMean}, vdopMean: ${vdopMean}, noFixS: ${noFixS}, areaPart: ${areaPart}, pointCount: ${pointCount}, spaceWeatherSources: ${spaceWeatherSources}, outageCauses: ${outageCauses}, GAPS: ${GAPS}, gapCountOverThreshold: ${gapCountOverThreshold}}';
   }
 }
 
@@ -538,7 +648,7 @@ class MSRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(38);
+    fbBuilder.startTable(40);
   }
 
   int addPlanIdOffset(int? offset) {
@@ -689,6 +799,14 @@ class MSRBuilder {
     fbBuilder.addOffset(37, offset);
     return fbBuilder.offset;
   }
+  int addGapsOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addGapCountOverThreshold(int? GAP_COUNT_OVER_THRESHOLD) {
+    fbBuilder.addInt32(39, GAP_COUNT_OVER_THRESHOLD);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -733,6 +851,8 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final int? _POINT_COUNT;
   final List<msrSpaceWeatherSource>? _SPACE_WEATHER_SOURCES;
   final List<MSROutageCauseObjectBuilder>? _OUTAGE_CAUSES;
+  final List<MSRGapObjectBuilder>? _GAPS;
+  final int? _GAP_COUNT_OVER_THRESHOLD;
 
   MSRObjectBuilder({
     String? PLAN_ID,
@@ -803,6 +923,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     List<msrSpaceWeatherSource>? spaceWeatherSources,
     List<MSROutageCauseObjectBuilder>? OUTAGE_CAUSES,
     List<MSROutageCauseObjectBuilder>? outageCauses,
+    List<MSRGapObjectBuilder>? GAPS,
+    int? GAP_COUNT_OVER_THRESHOLD,
+    int? gapCountOverThreshold,
   })
       : _PLAN_ID = planId ?? PLAN_ID,
         _TASK_ID = taskId ?? TASK_ID,
@@ -840,7 +963,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _AREA_PART = areaPart ?? AREA_PART,
         _POINT_COUNT = pointCount ?? POINT_COUNT,
         _SPACE_WEATHER_SOURCES = spaceWeatherSources ?? SPACE_WEATHER_SOURCES,
-        _OUTAGE_CAUSES = outageCauses ?? OUTAGE_CAUSES;
+        _OUTAGE_CAUSES = outageCauses ?? OUTAGE_CAUSES,
+        _GAPS = GAPS,
+        _GAP_COUNT_OVER_THRESHOLD = gapCountOverThreshold ?? GAP_COUNT_OVER_THRESHOLD;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -875,7 +1000,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListInt8(_SPACE_WEATHER_SOURCES!.map((f) => f.value).toList());
     final int? OUTAGE_CAUSESOffset = _OUTAGE_CAUSES == null ? null
         : fbBuilder.writeList(_OUTAGE_CAUSES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(38);
+    final int? GAPSOffset = _GAPS == null ? null
+        : fbBuilder.writeList(_GAPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(40);
     fbBuilder.addOffset(0, PLAN_IDOffset);
     fbBuilder.addOffset(1, TASK_IDOffset);
     fbBuilder.addOffset(2, VARIANT_IDOffset);
@@ -913,6 +1040,8 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt32(35, _POINT_COUNT);
     fbBuilder.addOffset(36, SPACE_WEATHER_SOURCESOffset);
     fbBuilder.addOffset(37, OUTAGE_CAUSESOffset);
+    fbBuilder.addOffset(38, GAPSOffset);
+    fbBuilder.addInt32(39, _GAP_COUNT_OVER_THRESHOLD);
     return fbBuilder.endTable();
   }
 

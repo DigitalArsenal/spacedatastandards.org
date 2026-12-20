@@ -865,8 +865,69 @@ func (rcv *MSR) OutageCausesLength() int {
 /// step in which the measure's condition did not hold, listed by OUTAGE_S, highest first (a tie by
 /// LIMITING_CONSTRAINT's value). Their OUTAGE_S add up to the block's time in which the condition
 /// did not hold. Absent or empty: not stated, or no such time in the block.
+/// Every interval of the block when the measure's condition did not hold, from the sweep that
+/// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+/// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+func (rcv *MSR) GAPS(obj *MSRGap, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MSRGap)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *MSR) Gaps(obj *MSRGap, j int) bool {
+	return rcv.GAPS(obj, j)
+}
+
+func (rcv *MSR) GAPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSR) GapsLength() int {
+	return rcv.GAPSLength()
+}
+
+/// Every interval of the block when the measure's condition did not hold, from the sweep that
+/// gives LONGEST_GAP_S, listed by DURATION_S, longest first (a tie by START_TIME): the first one's
+/// DURATION_S is LONGEST_GAP_S. Absent or empty: no gap when LONGEST_GAP_S is 0, else not stated.
+/// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+/// states no threshold.
+func (rcv *MSR) GAP_COUNT_OVER_THRESHOLD() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *MSR) GapCountOverThreshold() int32 {
+	return rcv.GAP_COUNT_OVER_THRESHOLD()
+}
+
+/// How many of GAPS are at least the task's MOP_GAP_THRESHOLD_S long. -1: not stated, or the task
+/// states no threshold.
+func (rcv *MSR) MutateGAP_COUNT_OVER_THRESHOLD(n int32) bool {
+	return rcv._tab.MutateInt32Slot(82, n)
+}
+
+func (rcv *MSR) MutateGapCountOverThreshold(n int32) bool {
+	return rcv.MutateGAP_COUNT_OVER_THRESHOLD(n)
+}
+
 func MSRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(38)
+	builder.StartObject(40)
 }
 func MSRAddPLAN_ID(builder *flatbuffers.Builder, PLAN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLAN_ID), 0)
@@ -1119,6 +1180,24 @@ func MSRStartOUTAGE_CAUSESVector(builder *flatbuffers.Builder, numElems int) fla
 }
 func MSRStartOutageCausesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return MSRStartOUTAGE_CAUSESVector(builder, numElems)
+}
+func MSRAddGAPS(builder *flatbuffers.Builder, GAPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(GAPS), 0)
+}
+func MSRAddGaps(builder *flatbuffers.Builder, GAPS flatbuffers.UOffsetT) {
+	MSRAddGAPS(builder, GAPS)
+}
+func MSRStartGAPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MSRStartGapsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSRStartGAPSVector(builder, numElems)
+}
+func MSRAddGAP_COUNT_OVER_THRESHOLD(builder *flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD int32) {
+	builder.PrependInt32Slot(39, GAP_COUNT_OVER_THRESHOLD, -1)
+}
+func MSRAddGapCountOverThreshold(builder *flatbuffers.Builder, GAP_COUNT_OVER_THRESHOLD int32) {
+	MSRAddGAP_COUNT_OVER_THRESHOLD(builder, GAP_COUNT_OVER_THRESHOLD)
 }
 func MSREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

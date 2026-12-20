@@ -101,16 +101,19 @@ try {
     { name: 'VALUE_DELTA', type: 'double', def: 'nan', attrs: '' }, { name: 'LONGEST_GAP_DELTA_S', type: 'double', def: 'nan', attrs: '' }, { name: 'RANK', type: 'uint', def: null, attrs: '' },
     { name: 'MIN_IN_VIEW', type: 'int', def: '-1', attrs: '' }, ...['GDOP_MAX', 'PDOP_MAX', 'HDOP_MAX', 'VDOP_MAX', 'GDOP_MEAN', 'PDOP_MEAN', 'HDOP_MEAN', 'VDOP_MEAN', 'NO_FIX_S'].map((name) => ({ name, type: 'double', def: 'nan', attrs: '' })),
     { name: 'AREA_PART', type: 'msrAreaPart', def: 'UNSPECIFIED', attrs: '' }, { name: 'POINT_COUNT', type: 'int', def: '-1', attrs: '' },
-    { name: 'SPACE_WEATHER_SOURCES', type: '[msrSpaceWeatherSource]', def: null, attrs: '' }, { name: 'OUTAGE_CAUSES', type: '[MSROutageCause]', def: null, attrs: '' }],
+    { name: 'SPACE_WEATHER_SOURCES', type: '[msrSpaceWeatherSource]', def: null, attrs: '' }, { name: 'OUTAGE_CAUSES', type: '[MSROutageCause]', def: null, attrs: '' },
+    { name: 'GAPS', type: '[MSRGap]', def: null, attrs: '' }, { name: 'GAP_COUNT_OVER_THRESHOLD', type: 'int', def: '-1', attrs: '' }],
     '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended, then the DOP figures and AREA_PART, POINT_COUNT (#3298), '
-    + 'then SPACE_WEATHER_SOURCES and OUTAGE_CAUSES last (#3304; scripts/e2e/space-weather-link-records.mjs checks them)');
+    + 'then SPACE_WEATHER_SOURCES and OUTAGE_CAUSES (#3304; scripts/e2e/space-weather-link-records.mjs checks them), then GAPS and GAP_COUNT_OVER_THRESHOLD last '
+    + '(#3344; scripts/e2e/plan-side-gaps-records.mjs checks them)');
   assert.deepEqual(msrNow.find((f) => f.name === 'PROVIDER_NORAD_CAT_IDS'), { name: 'PROVIDER_NORAD_CAT_IDS', type: '[uint]', def: null, attrs: 'deprecated' }, 'the retired slot keeps its type');
   const appended = (file, table, extra) => {
     const was = declaredOf(path.join(prior, 'schema', file), table), now = declaredOf(path.join(schemaRoot, file), table);
     assert.deepEqual(now.slice(0, was.length), was, `${table}: every released slot unchanged`);
     assert.deepEqual(now.slice(was.length).map((f) => f.name), extra, `${table}: only ${extra.join(', ')} appended, last`);
   };
-  appended('PLN/main.fbs', 'PLNTask', ['MOP_MAX_CLOUD_FRACTION', 'MOP_MIN_LINK_MARGIN_DB', 'MOP_MIN_SUN_ELEVATION_DEG', 'MOP_MAX_OFF_NADIR_DEG', 'MOP_MAX_PDOP']);
+  appended('PLN/main.fbs', 'PLNTask', ['MOP_MAX_CLOUD_FRACTION', 'MOP_MIN_LINK_MARGIN_DB', 'MOP_MIN_SUN_ELEVATION_DEG', 'MOP_MAX_OFF_NADIR_DEG', 'MOP_MAX_PDOP',
+    'SET_SIDE', 'MOP_GAP_THRESHOLD_S']); // the last two: #3343, #3344 (scripts/e2e/plan-side-gaps-records.mjs)
   appended('ACW/main.fbs', 'ACWAccessWindow', ['CLOUD_FRACTION', 'USABLE', 'UNUSABLE_REASONS']);
   appended('ACW/main.fbs', 'ACWResult', ['WEATHER']);
   const kindsWas = parseIdl(path.join(prior, 'schema'), 'PLN').enums.get('plnMeasureKind').members, kindsNow = parseIdl(schemaRoot, 'PLN').enums.get('plnMeasureKind').members;

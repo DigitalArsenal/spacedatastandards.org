@@ -20,6 +20,7 @@ export * from './PLNDegradation.js';
 export * from './plnDegradationKind.js';
 export * from './plnMeasureKind.js';
 export * from './PLNPhase.js';
+export * from './plnSide.js';
 export * from './PLNTask.js';
 export * from './PLNVariant.js';
 export * from './PLNVariantChange.js';
