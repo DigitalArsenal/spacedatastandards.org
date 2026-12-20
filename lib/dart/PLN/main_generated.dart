@@ -57,7 +57,9 @@ class _plnCapabilityReader extends fb.Reader<plnCapability> {
 ///  new values only; never reorder or reuse a value.
 enum plnMeasureKind {
   UNSPECIFIED(0),
-  PERCENT_TIME_IN_VIEW(1);
+  PERCENT_TIME_IN_VIEW(1),
+  PERCENT_USABLE_ACCESS_TIME(2),
+  PERCENT_PATH_AVAILABILITY(3);
 
   final int value;
   const plnMeasureKind(this.value);
@@ -66,6 +68,8 @@ enum plnMeasureKind {
     switch (value) {
       case 0: return plnMeasureKind.UNSPECIFIED;
       case 1: return plnMeasureKind.PERCENT_TIME_IN_VIEW;
+      case 2: return plnMeasureKind.PERCENT_USABLE_ACCESS_TIME;
+      case 3: return plnMeasureKind.PERCENT_PATH_AVAILABILITY;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -74,7 +78,7 @@ enum plnMeasureKind {
       value == null ? null : plnMeasureKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 1;
+  static const int maxValue = 3;
   static const fb.Reader<plnMeasureKind> reader = _plnMeasureKindReader();
 }
 
@@ -395,10 +399,24 @@ class PLNTask {
   ///  The measure of effectiveness as the planner words it.
   String? get MOE_TEXT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
   String? get moeText => MOE_TEXT;
+  ///  Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+  ///  applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+  ///  Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+  double get MOP_MAX_CLOUD_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get mopMaxCloudFraction => MOP_MAX_CLOUD_FRACTION;
+  ///  Smallest link margin, in dB, for the path to close.
+  double get MOP_MIN_LINK_MARGIN_DB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get mopMinLinkMarginDb => MOP_MIN_LINK_MARGIN_DB;
+  ///  Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+  double get MOP_MIN_SUN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get mopMinSunElevationDeg => MOP_MIN_SUN_ELEVATION_DEG;
+  ///  Largest off-nadir angle, in degrees, for an optical access to be usable.
+  double get MOP_MAX_OFF_NADIR_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get mopMaxOffNadirDeg => MOP_MAX_OFF_NADIR_DEG;
 
   @override
   String toString() {
-    return 'PLNTask{ID: ${ID}, OBJECTIVE: ${OBJECTIVE}, taskText: ${taskText}, noradCatIds: ${noradCatIds}, groupIds: ${groupIds}, AREA: ${AREA}, mopText: ${mopText}, mopKind: ${mopKind}, mopBlockS: ${mopBlockS}, mopMinCount: ${mopMinCount}, mopMaskDeg: ${mopMaskDeg}, mopRequired: ${mopRequired}, moeText: ${moeText}}';
+    return 'PLNTask{ID: ${ID}, OBJECTIVE: ${OBJECTIVE}, taskText: ${taskText}, noradCatIds: ${noradCatIds}, groupIds: ${groupIds}, AREA: ${AREA}, mopText: ${mopText}, mopKind: ${mopKind}, mopBlockS: ${mopBlockS}, mopMinCount: ${mopMinCount}, mopMaskDeg: ${mopMaskDeg}, mopRequired: ${mopRequired}, moeText: ${moeText}, mopMaxCloudFraction: ${mopMaxCloudFraction}, mopMinLinkMarginDb: ${mopMinLinkMarginDb}, mopMinSunElevationDeg: ${mopMinSunElevationDeg}, mopMaxOffNadirDeg: ${mopMaxOffNadirDeg}}';
   }
 }
 
@@ -416,7 +434,7 @@ class PLNTaskBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(17);
   }
 
   int addIdOffset(int? offset) {
@@ -471,6 +489,22 @@ class PLNTaskBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addMopMaxCloudFraction(double? MOP_MAX_CLOUD_FRACTION) {
+    fbBuilder.addFloat64(13, MOP_MAX_CLOUD_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addMopMinLinkMarginDb(double? MOP_MIN_LINK_MARGIN_DB) {
+    fbBuilder.addFloat64(14, MOP_MIN_LINK_MARGIN_DB);
+    return fbBuilder.offset;
+  }
+  int addMopMinSunElevationDeg(double? MOP_MIN_SUN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(15, MOP_MIN_SUN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addMopMaxOffNadirDeg(double? MOP_MAX_OFF_NADIR_DEG) {
+    fbBuilder.addFloat64(16, MOP_MAX_OFF_NADIR_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -491,6 +525,10 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
   final double? _MOP_MASK_DEG;
   final double? _MOP_REQUIRED;
   final String? _MOE_TEXT;
+  final double? _MOP_MAX_CLOUD_FRACTION;
+  final double? _MOP_MIN_LINK_MARGIN_DB;
+  final double? _MOP_MIN_SUN_ELEVATION_DEG;
+  final double? _MOP_MAX_OFF_NADIR_DEG;
 
   PLNTaskObjectBuilder({
     String? ID,
@@ -516,6 +554,14 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
     double? mopRequired,
     String? MOE_TEXT,
     String? moeText,
+    double? MOP_MAX_CLOUD_FRACTION,
+    double? mopMaxCloudFraction,
+    double? MOP_MIN_LINK_MARGIN_DB,
+    double? mopMinLinkMarginDb,
+    double? MOP_MIN_SUN_ELEVATION_DEG,
+    double? mopMinSunElevationDeg,
+    double? MOP_MAX_OFF_NADIR_DEG,
+    double? mopMaxOffNadirDeg,
   })
       : _ID = ID,
         _OBJECTIVE = OBJECTIVE,
@@ -529,7 +575,11 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
         _MOP_MIN_COUNT = mopMinCount ?? MOP_MIN_COUNT,
         _MOP_MASK_DEG = mopMaskDeg ?? MOP_MASK_DEG,
         _MOP_REQUIRED = mopRequired ?? MOP_REQUIRED,
-        _MOE_TEXT = moeText ?? MOE_TEXT;
+        _MOE_TEXT = moeText ?? MOE_TEXT,
+        _MOP_MAX_CLOUD_FRACTION = mopMaxCloudFraction ?? MOP_MAX_CLOUD_FRACTION,
+        _MOP_MIN_LINK_MARGIN_DB = mopMinLinkMarginDb ?? MOP_MIN_LINK_MARGIN_DB,
+        _MOP_MIN_SUN_ELEVATION_DEG = mopMinSunElevationDeg ?? MOP_MIN_SUN_ELEVATION_DEG,
+        _MOP_MAX_OFF_NADIR_DEG = mopMaxOffNadirDeg ?? MOP_MAX_OFF_NADIR_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -549,7 +599,7 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MOP_TEXT!);
     final int? MOE_TEXTOffset = _MOE_TEXT == null ? null
         : fbBuilder.writeString(_MOE_TEXT!);
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(17);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, OBJECTIVEOffset);
     fbBuilder.addOffset(2, TASK_TEXTOffset);
@@ -563,6 +613,10 @@ class PLNTaskObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(10, _MOP_MASK_DEG);
     fbBuilder.addFloat64(11, _MOP_REQUIRED);
     fbBuilder.addOffset(12, MOE_TEXTOffset);
+    fbBuilder.addFloat64(13, _MOP_MAX_CLOUD_FRACTION);
+    fbBuilder.addFloat64(14, _MOP_MIN_LINK_MARGIN_DB);
+    fbBuilder.addFloat64(15, _MOP_MIN_SUN_ELEVATION_DEG);
+    fbBuilder.addFloat64(16, _MOP_MAX_OFF_NADIR_DEG);
     return fbBuilder.endTable();
   }
 

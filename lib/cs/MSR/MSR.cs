@@ -115,6 +115,24 @@ public struct MSR : IFlatbufferObject
   /// each its share of the met time.
   public MSRProvider? PROVIDERS(int j) { int o = __p.__offset(40); return o != 0 ? (MSRProvider?)(new MSRProvider()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int PROVIDERSLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+  public msrWeatherSource WEATHER_SOURCE { get { int o = __p.__offset(42); return o != 0 ? (msrWeatherSource)__p.bb.GetSbyte(o + __p.bb_pos) : msrWeatherSource.UNSPECIFIED; } }
+  /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+  /// is compared against ("" is the plan itself; absent: not a comparison row).
+  public string BASELINE_VARIANT_ID { get { int o = __p.__offset(44); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBASELINE_VARIANT_IDBytes() { return __p.__vector_as_span<byte>(44, 1); }
+#else
+  public ArraySegment<byte>? GetBASELINE_VARIANT_IDBytes() { return __p.__vector_as_arraysegment(44); }
+#endif
+  public byte[] GetBASELINE_VARIANT_IDArray() { return __p.__vector_as_array<byte>(44); }
+  /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+  public double VALUE_DELTA { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+  public double LONGEST_GAP_DELTA_S { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+  /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+  public uint RANK { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<MSR> CreateMSR(FlatBufferBuilder builder,
       StringOffset PLAN_IDOffset = default(StringOffset),
@@ -134,12 +152,21 @@ public struct MSR : IFlatbufferObject
       double GRID_SPACING_KM = Double.NaN,
       VectorOffset INPUTSOffset = default(VectorOffset),
       StringOffset COMPUTED_ATOffset = default(StringOffset),
-      VectorOffset PROVIDERSOffset = default(VectorOffset)) {
-    builder.StartTable(19);
+      VectorOffset PROVIDERSOffset = default(VectorOffset),
+      msrWeatherSource WEATHER_SOURCE = msrWeatherSource.UNSPECIFIED,
+      StringOffset BASELINE_VARIANT_IDOffset = default(StringOffset),
+      double VALUE_DELTA = Double.NaN,
+      double LONGEST_GAP_DELTA_S = Double.NaN,
+      uint RANK = 0) {
+    builder.StartTable(24);
+    MSR.AddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S);
+    MSR.AddVALUE_DELTA(builder, VALUE_DELTA);
     MSR.AddGRID_SPACING_KM(builder, GRID_SPACING_KM);
     MSR.AddSTEP_S(builder, STEP_S);
     MSR.AddLONGEST_GAP_S(builder, LONGEST_GAP_S);
     MSR.AddVALUE(builder, VALUE);
+    MSR.AddRANK(builder, RANK);
+    MSR.AddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_IDOffset);
     MSR.AddPROVIDERS(builder, PROVIDERSOffset);
     MSR.AddCOMPUTED_AT(builder, COMPUTED_ATOffset);
     MSR.AddINPUTS(builder, INPUTSOffset);
@@ -152,12 +179,13 @@ public struct MSR : IFlatbufferObject
     MSR.AddVARIANT_ID(builder, VARIANT_IDOffset);
     MSR.AddTASK_ID(builder, TASK_IDOffset);
     MSR.AddPLAN_ID(builder, PLAN_IDOffset);
+    MSR.AddWEATHER_SOURCE(builder, WEATHER_SOURCE);
     MSR.AddPROPAGATOR(builder, PROPAGATOR);
     MSR.AddBASIS(builder, BASIS);
     return MSR.EndMSR(builder);
   }
 
-  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(19); }
+  public static void StartMSR(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddPLAN_ID(FlatBufferBuilder builder, StringOffset PLAN_IDOffset) { builder.AddOffset(0, PLAN_IDOffset.Value, 0); }
   public static void AddTASK_ID(FlatBufferBuilder builder, StringOffset TASK_IDOffset) { builder.AddOffset(1, TASK_IDOffset.Value, 0); }
   public static void AddVARIANT_ID(FlatBufferBuilder builder, StringOffset VARIANT_IDOffset) { builder.AddOffset(2, VARIANT_IDOffset.Value, 0); }
@@ -191,6 +219,11 @@ public struct MSR : IFlatbufferObject
   public static VectorOffset CreatePROVIDERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MSRProvider>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreatePROVIDERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MSRProvider>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPROVIDERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddWEATHER_SOURCE(FlatBufferBuilder builder, msrWeatherSource WEATHER_SOURCE) { builder.AddSbyte(19, (sbyte)WEATHER_SOURCE, 0); }
+  public static void AddBASELINE_VARIANT_ID(FlatBufferBuilder builder, StringOffset BASELINE_VARIANT_IDOffset) { builder.AddOffset(20, BASELINE_VARIANT_IDOffset.Value, 0); }
+  public static void AddVALUE_DELTA(FlatBufferBuilder builder, double VALUE_DELTA) { builder.AddDouble(21, VALUE_DELTA, Double.NaN); }
+  public static void AddLONGEST_GAP_DELTA_S(FlatBufferBuilder builder, double LONGEST_GAP_DELTA_S) { builder.AddDouble(22, LONGEST_GAP_DELTA_S, Double.NaN); }
+  public static void AddRANK(FlatBufferBuilder builder, uint RANK) { builder.AddUint(23, RANK, 0); }
   public static Offset<MSR> EndMSR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PLAN_ID
@@ -226,6 +259,11 @@ public struct MSR : IFlatbufferObject
     _o.COMPUTED_AT = this.COMPUTED_AT;
     _o.PROVIDERS = new List<MSRProviderT>();
     for (var _j = 0; _j < this.PROVIDERSLength; ++_j) {_o.PROVIDERS.Add(this.PROVIDERS(_j).HasValue ? this.PROVIDERS(_j).Value.UnPack() : null);}
+    _o.WEATHER_SOURCE = this.WEATHER_SOURCE;
+    _o.BASELINE_VARIANT_ID = this.BASELINE_VARIANT_ID;
+    _o.VALUE_DELTA = this.VALUE_DELTA;
+    _o.LONGEST_GAP_DELTA_S = this.LONGEST_GAP_DELTA_S;
+    _o.RANK = this.RANK;
   }
   public static Offset<MSR> Pack(FlatBufferBuilder builder, MSRT _o) {
     if (_o == null) return default(Offset<MSR>);
@@ -256,6 +294,7 @@ public struct MSR : IFlatbufferObject
       for (var _j = 0; _j < __PROVIDERS.Length; ++_j) { __PROVIDERS[_j] = MSRProvider.Pack(builder, _o.PROVIDERS[_j]); }
       _PROVIDERS = CreatePROVIDERSVector(builder, __PROVIDERS);
     }
+    var _BASELINE_VARIANT_ID = _o.BASELINE_VARIANT_ID == null ? default(StringOffset) : builder.CreateString(_o.BASELINE_VARIANT_ID);
     return CreateMSR(
       builder,
       _PLAN_ID,
@@ -275,7 +314,12 @@ public struct MSR : IFlatbufferObject
       _o.GRID_SPACING_KM,
       _INPUTS,
       _COMPUTED_AT,
-      _PROVIDERS);
+      _PROVIDERS,
+      _o.WEATHER_SOURCE,
+      _BASELINE_VARIANT_ID,
+      _o.VALUE_DELTA,
+      _o.LONGEST_GAP_DELTA_S,
+      _o.RANK);
   }
 }
 
@@ -299,6 +343,11 @@ public class MSRT
   public List<XRCArtifactT> INPUTS { get; set; }
   public string COMPUTED_AT { get; set; }
   public List<MSRProviderT> PROVIDERS { get; set; }
+  public msrWeatherSource WEATHER_SOURCE { get; set; }
+  public string BASELINE_VARIANT_ID { get; set; }
+  public double VALUE_DELTA { get; set; }
+  public double LONGEST_GAP_DELTA_S { get; set; }
+  public uint RANK { get; set; }
 
   public MSRT() {
     this.PLAN_ID = null;
@@ -319,6 +368,11 @@ public class MSRT
     this.INPUTS = null;
     this.COMPUTED_AT = null;
     this.PROVIDERS = null;
+    this.WEATHER_SOURCE = msrWeatherSource.UNSPECIFIED;
+    this.BASELINE_VARIANT_ID = null;
+    this.VALUE_DELTA = Double.NaN;
+    this.LONGEST_GAP_DELTA_S = Double.NaN;
+    this.RANK = 0;
   }
   public static MSRT DeserializeFromBinary(byte[] fbBuffer) {
     return MSR.GetRootAsMSR(new ByteBuffer(fbBuffer)).UnPack();
@@ -354,6 +408,11 @@ static public class MSRVerify
       && verifier.VerifyVectorOfTables(tablePos, 36 /*INPUTS*/, XRCArtifactVerify.Verify, false)
       && verifier.VerifyString(tablePos, 38 /*COMPUTED_AT*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 40 /*PROVIDERS*/, MSRProviderVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 42 /*WEATHER_SOURCE*/, 1 /*msrWeatherSource*/, 1, false)
+      && verifier.VerifyString(tablePos, 44 /*BASELINE_VARIANT_ID*/, false)
+      && verifier.VerifyField(tablePos, 46 /*VALUE_DELTA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 48 /*LONGEST_GAP_DELTA_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 50 /*RANK*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -45,6 +45,10 @@ public struct ACWResult : IFlatbufferObject
   public int TRACKSLength { get { int o = __p.__offset(16); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Observations emitted, including false alarms.
   public uint OBSERVATION_COUNT { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  /// weather was applied.
+  public ACWWeatherSource? WEATHER(int j) { int o = __p.__offset(20); return o != 0 ? (ACWWeatherSource?)(new ACWWeatherSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WEATHERLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ACWResult> CreateACWResult(FlatBufferBuilder builder,
       acwResultStatus STATUS = acwResultStatus.OK,
@@ -54,8 +58,10 @@ public struct ACWResult : IFlatbufferObject
       acwEvaluationMode EVALUATION_MODE = acwEvaluationMode.DISCRETE,
       VectorOffset CONSTRAINT_LABELSOffset = default(VectorOffset),
       VectorOffset TRACKSOffset = default(VectorOffset),
-      uint OBSERVATION_COUNT = 0) {
-    builder.StartTable(8);
+      uint OBSERVATION_COUNT = 0,
+      VectorOffset WEATHEROffset = default(VectorOffset)) {
+    builder.StartTable(9);
+    ACWResult.AddWEATHER(builder, WEATHEROffset);
     ACWResult.AddOBSERVATION_COUNT(builder, OBSERVATION_COUNT);
     ACWResult.AddTRACKS(builder, TRACKSOffset);
     ACWResult.AddCONSTRAINT_LABELS(builder, CONSTRAINT_LABELSOffset);
@@ -67,7 +73,7 @@ public struct ACWResult : IFlatbufferObject
     return ACWResult.EndACWResult(builder);
   }
 
-  public static void StartACWResult(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartACWResult(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddSTATUS(FlatBufferBuilder builder, acwResultStatus STATUS) { builder.AddSbyte(0, (sbyte)STATUS, 0); }
   public static void AddERROR_MESSAGE(FlatBufferBuilder builder, StringOffset ERROR_MESSAGEOffset) { builder.AddOffset(1, ERROR_MESSAGEOffset.Value, 0); }
   public static void AddWINDOWS(FlatBufferBuilder builder, VectorOffset WINDOWSOffset) { builder.AddOffset(2, WINDOWSOffset.Value, 0); }
@@ -91,6 +97,12 @@ public struct ACWResult : IFlatbufferObject
   public static VectorOffset CreateTRACKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ACWTrack>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartTRACKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddOBSERVATION_COUNT(FlatBufferBuilder builder, uint OBSERVATION_COUNT) { builder.AddUint(7, OBSERVATION_COUNT, 0); }
+  public static void AddWEATHER(FlatBufferBuilder builder, VectorOffset WEATHEROffset) { builder.AddOffset(8, WEATHEROffset.Value, 0); }
+  public static VectorOffset CreateWEATHERVector(FlatBufferBuilder builder, Offset<ACWWeatherSource>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHERVectorBlock(FlatBufferBuilder builder, Offset<ACWWeatherSource>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHERVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ACWWeatherSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHERVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ACWWeatherSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWEATHERVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ACWResult> EndACWResult(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ACWResult>(o);
@@ -112,6 +124,8 @@ public struct ACWResult : IFlatbufferObject
     _o.TRACKS = new List<ACWTrackT>();
     for (var _j = 0; _j < this.TRACKSLength; ++_j) {_o.TRACKS.Add(this.TRACKS(_j).HasValue ? this.TRACKS(_j).Value.UnPack() : null);}
     _o.OBSERVATION_COUNT = this.OBSERVATION_COUNT;
+    _o.WEATHER = new List<ACWWeatherSourceT>();
+    for (var _j = 0; _j < this.WEATHERLength; ++_j) {_o.WEATHER.Add(this.WEATHER(_j).HasValue ? this.WEATHER(_j).Value.UnPack() : null);}
   }
   public static Offset<ACWResult> Pack(FlatBufferBuilder builder, ACWResultT _o) {
     if (_o == null) return default(Offset<ACWResult>);
@@ -135,6 +149,12 @@ public struct ACWResult : IFlatbufferObject
       for (var _j = 0; _j < __TRACKS.Length; ++_j) { __TRACKS[_j] = ACWTrack.Pack(builder, _o.TRACKS[_j]); }
       _TRACKS = CreateTRACKSVector(builder, __TRACKS);
     }
+    var _WEATHER = default(VectorOffset);
+    if (_o.WEATHER != null) {
+      var __WEATHER = new Offset<ACWWeatherSource>[_o.WEATHER.Count];
+      for (var _j = 0; _j < __WEATHER.Length; ++_j) { __WEATHER[_j] = ACWWeatherSource.Pack(builder, _o.WEATHER[_j]); }
+      _WEATHER = CreateWEATHERVector(builder, __WEATHER);
+    }
     return CreateACWResult(
       builder,
       _o.STATUS,
@@ -144,7 +164,8 @@ public struct ACWResult : IFlatbufferObject
       _o.EVALUATION_MODE,
       _CONSTRAINT_LABELS,
       _TRACKS,
-      _o.OBSERVATION_COUNT);
+      _o.OBSERVATION_COUNT,
+      _WEATHER);
   }
 }
 
@@ -158,6 +179,7 @@ public class ACWResultT
   public List<string> CONSTRAINT_LABELS { get; set; }
   public List<ACWTrackT> TRACKS { get; set; }
   public uint OBSERVATION_COUNT { get; set; }
+  public List<ACWWeatherSourceT> WEATHER { get; set; }
 
   public ACWResultT() {
     this.STATUS = acwResultStatus.OK;
@@ -168,6 +190,7 @@ public class ACWResultT
     this.CONSTRAINT_LABELS = null;
     this.TRACKS = null;
     this.OBSERVATION_COUNT = 0;
+    this.WEATHER = null;
   }
 }
 
@@ -185,6 +208,7 @@ static public class ACWResultVerify
       && verifier.VerifyVectorOfStrings(tablePos, 14 /*CONSTRAINT_LABELS*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 16 /*TRACKS*/, ACWTrackVerify.Verify, false)
       && verifier.VerifyField(tablePos, 18 /*OBSERVATION_COUNT*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyVectorOfTables(tablePos, 20 /*WEATHER*/, ACWWeatherSourceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -13,6 +13,9 @@
 //   c. flatc JSON: every key is the IDL's UPPER_SNAKE field name, and JSON -> binary gives back the same records;
 //   d. across releases: the 1.350.0 bindings read a $REC carrying the new wide records beside a released record;
 //   e. fbjson defines every field.
+// Weather and comparison additions (stack #3258, #3259, #3260): $ACW windows carry a cloud fraction and a usable verdict and the
+// result its weather products; $PLN has two measure kinds and four thresholds; $MSR a weather source and comparison fields; $MLC is
+// a new record. Parts a and d check them against 1.355.0; $ACW and $MLC round-trip JS -> C++ -> Go -> JS.
 // 1.350.1 (DigitalArsenal/spacedatanetwork-stack#3222): $MSR names its providers with PROVIDERS, a list of MSRProvider
 // (ID, NORAD_CAT_ID, SHARE); PROVIDER_NORAD_CAT_IDS is deprecated in place. Part a checks that change against 1.353.0 (the
 // last release before it) and part d reads the new bytes with the 1.353.0 $MSR bindings; the plan and the other
@@ -32,9 +35,10 @@ import { closure, cppCopySource, goCopySource, kindOf, parseIdl, populate } from
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const schemaRoot = path.join(root, 'schema');
 const RELEASE = '40ce5bb62c3'; // 1.350.0, the last release before these standards
-const PRIOR = '802c1a6395c'; // 1.353.0, the last release before $MSR PROVIDERS
-const WIDE = { MSR: 338, PLN: 339 };
-const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'] };
+const PRIOR = '09ec2f0a4'; // 1.355.0, the last release before the weather, comparison and $MLC additions (DigitalArsenal/spacedatanetwork-stack#3258, #3259, #3260)
+const WIDE = { MSR: 338, PLN: 339, MLC: 340 };
+const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'], MLC: ['MSR', 'XRC'] };
+const NEEDS = { MLC: ['MSR', 'TMX', 'XRC'] }; // includes flatc needs to read a record, transitively
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-plan-measure-e2e-'));
 const run = (cmd, args, cwd = tmp) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const CXX = process.env.CXX || 'c++';
@@ -62,21 +66,25 @@ try {
   fs.mkdirSync(prior);
   run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/MSR | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
-  const added = ['MSR', 'PLN'];
+  const added = ['MLC', 'MSR', 'PLN'];
   const dirs = fs.readdirSync(schemaRoot).sort();
-  assert.deepEqual(dirs, fs.readdirSync(path.join(prior, 'schema')).sort(), 'no standard added or removed since 1.353.0');
+  assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'MLC'].sort(), 'only $MLC is added since 1.355.0');
   let unchanged = 0;
-  for (const dir of dirs.filter((d) => d !== 'MSR')) {
+  for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC'].includes(d))) {
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(prior, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
   const recNow = parseIdl(schemaRoot, 'REC');
   const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
-  assert.ok(wide(recNow).includes('MSR=338') && wide(recNow).includes('PLN=339'), 'wide ordinals: MSR 338 and PLN 339');
+  assert.ok(['MSR=338', 'PLN=339', 'MLC=340'].every((x) => wide(recNow).includes(x)), 'wide ordinals: MSR 338, PLN 339, MLC 340');
+  const recWas = parseIdl(path.join(prior, 'schema'), 'REC');
+  assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
+  assert.deepEqual(wide(recNow).slice(0, wide(recWas).length), wide(recWas), 'wide ordinals: the released ones are untouched');
+  assert.deepEqual(wide(recNow).slice(wide(recWas).length), ['MLC=340'], 'wide ordinals: only MLC appended');
   const ordinals = JSON.parse(fs.readFileSync(path.join(schemaRoot, 'REC/RECORDTYPE_ORDINALS.json'), 'utf8')).extended_ordinals;
   for (const [code, n] of Object.entries(WIDE)) assert.equal(ordinals[code], n, `the ordinal contract records ${code}`);
 
-  // The $MSR change against 1.353.0: only append and deprecate in place.
+  // The changes against 1.355.0: append only.
   const declaredOf = (file, table) => {
     const body = fs.readFileSync(file, 'utf8').replace(/\/\/[^\n]*/g, '').match(new RegExp(`\\btable\\s+${table}\\s*\\{([^}]*)\\}`))?.[1];
     assert.ok(body, `${file} declares ${table}`);
@@ -87,9 +95,21 @@ try {
     });
   };
   const msrWas = declaredOf(path.join(prior, 'schema/MSR/main.fbs'), 'MSR'), msrNow = declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSR');
-  assert.deepEqual(msrNow, [...msrWas.map((f) => (f.name === 'PROVIDER_NORAD_CAT_IDS' ? { ...f, attrs: 'deprecated' } : f)), { name: 'PROVIDERS', type: '[MSRProvider]', def: null, attrs: '' }],
-    '$MSR: every slot unchanged, PROVIDER_NORAD_CAT_IDS deprecated in place, PROVIDERS appended last');
+  assert.deepEqual(msrNow, [...msrWas, { name: 'WEATHER_SOURCE', type: 'msrWeatherSource', def: 'UNSPECIFIED', attrs: '' }, { name: 'BASELINE_VARIANT_ID', type: 'string', def: null, attrs: '' },
+    { name: 'VALUE_DELTA', type: 'double', def: 'nan', attrs: '' }, { name: 'LONGEST_GAP_DELTA_S', type: 'double', def: 'nan', attrs: '' }, { name: 'RANK', type: 'uint', def: null, attrs: '' }],
+    '$MSR: every slot unchanged, WEATHER_SOURCE, BASELINE_VARIANT_ID, VALUE_DELTA, LONGEST_GAP_DELTA_S and RANK appended last');
   assert.deepEqual(msrNow.find((f) => f.name === 'PROVIDER_NORAD_CAT_IDS'), { name: 'PROVIDER_NORAD_CAT_IDS', type: '[uint]', def: null, attrs: 'deprecated' }, 'the retired slot keeps its type');
+  const appended = (file, table, extra) => {
+    const was = declaredOf(path.join(prior, 'schema', file), table), now = declaredOf(path.join(schemaRoot, file), table);
+    assert.deepEqual(now.slice(0, was.length), was, `${table}: every released slot unchanged`);
+    assert.deepEqual(now.slice(was.length).map((f) => f.name), extra, `${table}: only ${extra.join(', ')} appended, last`);
+  };
+  appended('PLN/main.fbs', 'PLNTask', ['MOP_MAX_CLOUD_FRACTION', 'MOP_MIN_LINK_MARGIN_DB', 'MOP_MIN_SUN_ELEVATION_DEG', 'MOP_MAX_OFF_NADIR_DEG']);
+  appended('ACW/main.fbs', 'ACWAccessWindow', ['CLOUD_FRACTION', 'USABLE', 'UNUSABLE_REASONS']);
+  appended('ACW/main.fbs', 'ACWResult', ['WEATHER']);
+  const kindsWas = parseIdl(path.join(prior, 'schema'), 'PLN').enums.get('plnMeasureKind').members, kindsNow = parseIdl(schemaRoot, 'PLN').enums.get('plnMeasureKind').members;
+  assert.deepEqual(kindsNow.slice(0, kindsWas.length), kindsWas, 'plnMeasureKind: released values untouched');
+  assert.deepEqual(kindsNow.slice(kindsWas.length), [{ name: 'PERCENT_USABLE_ACCESS_TIME', value: 2 }, { name: 'PERCENT_PATH_AVAILABILITY', value: 3 }], 'plnMeasureKind: two kinds appended');
   assert.deepEqual(declaredOf(path.join(schemaRoot, 'MSR/main.fbs'), 'MSRProvider'), [
     { name: 'ID', type: 'string', def: null, attrs: 'required' }, { name: 'NORAD_CAT_ID', type: 'uint', def: null, attrs: '' }, { name: 'SHARE', type: 'double', def: 'nan', attrs: '' },
   ], 'MSRProvider: ID (required), NORAD_CAT_ID, SHARE (unknown is NaN)');
@@ -211,6 +231,11 @@ try {
         MOP_TEXT: 'Percent of each 24 hours with at least one WGS satellite above 10 degrees', MOE_TEXT: 'The task group keeps beyond-line-of-sight command and control' }),
       task({ ID: 'pnt-gps', TASK_TEXT: 'Provide positioning, navigation and timing', GROUP_IDS: ['GPS-OPS'], MOP_MIN_COUNT: 6, MOP_REQUIRED: 95,
         MOP_TEXT: 'Percent of each 24 hours with at least six GPS satellites above 10 degrees', MOE_TEXT: 'The task group navigates and times its networks without GPS outages' }),
+      task({ ID: 'imint-usable', TASK_TEXT: 'Collect optical imagery of the area', GROUP_IDS: ['EO'], MOP_KIND: P.plnMeasureKind.PERCENT_USABLE_ACCESS_TIME, MOP_MIN_COUNT: 1, MOP_REQUIRED: 60,
+        MOP_MAX_CLOUD_FRACTION: 0.3, MOP_MIN_SUN_ELEVATION_DEG: 15, MOP_MAX_OFF_NADIR_DEG: 35,
+        MOP_TEXT: 'Percent of each 24 hours with a usable optical access to the area', MOE_TEXT: 'The task group has current imagery of the area' }),
+      task({ ID: 'path-ka', TASK_TEXT: 'Keep a Ka-band path closed', GROUP_IDS: ['WGS'], MOP_KIND: P.plnMeasureKind.PERCENT_PATH_AVAILABILITY, MOP_MIN_COUNT: 1, MOP_REQUIRED: 99,
+        MOP_MIN_LINK_MARGIN_DB: 3, MOP_TEXT: 'Percent of each 24 hours with the Ka-band path closed at 3 dB margin', MOE_TEXT: 'The task group keeps its Ka-band path' }),
     ],
     VARIANTS: [
       T(P.PLNVariantT, { ID: 'coa-a', NAME: 'COA A', SCENARIO_ID: 'tide-watch-coa-a', SCENARIO_CID: cidOf(Buffer.from('notional COA A $SCN')),
@@ -239,6 +264,11 @@ try {
     // Owned satellites of a new Walker have no NORAD number: they are named by the ID the run used.
     ['r7', result({ ...block(1), ...computed, VARIANT_ID: 'coa-a', VALUE: 100, LONGEST_GAP_S: 0,
       PROVIDERS: [provider('walker-03', 0, 0.5), provider('walker-07', 0, 0.3125), provider('wgs-81003', 81003, 0.1875)] })],
+    // Weather source, a comparison row against the plan itself (baseline ""), and one against a variant.
+    ['r8', result({ ...block(1), ...computed, TASK_ID: 'imint-usable', VARIANT_ID: 'coa-a', WEATHER_SOURCE: R.msrWeatherSource.WXF_FIELD, VALUE: 55, LONGEST_GAP_S: 7200,
+      BASELINE_VARIANT_ID: '', VALUE_DELTA: -5, LONGEST_GAP_DELTA_S: 1800, RANK: 2 })],
+    ['r9', result({ ...block(1), ...computed, TASK_ID: 'path-ka', VARIANT_ID: 'coa-b', WEATHER_SOURCE: R.msrWeatherSource.ITU_STATISTICAL, VALUE: 99.5, LONGEST_GAP_S: 0,
+      BASELINE_VARIANT_ID: 'coa-a', VALUE_DELTA: 0.25, LONGEST_GAP_DELTA_S: -60, RANK: 1 })],
     ['r6', result({ ...block(2), VARIANT_ID: 'coa-b', DEGRADATION_IDS: ['loss-wgs-high'], BASIS: R.msrBasis.ASSUMED, VALUE: 90, INPUTS: [inputs[0]] })],
   ];
   const plnBack = wire('PLN', [['plan', plan], ['populated', populatedOf('PLN')]]);
@@ -249,12 +279,12 @@ try {
   const got = plnBack.plan.go;
   assert.equal(got.PHASES.length, 3, 'three phases');
   for (const phase of got.PHASES) assert.equal(phase.LEVELS.length, 2, `${phase.NAME}: two capability levels`);
-  assert.deepEqual([got.TASKS.length, got.VARIANTS.length, got.DEGRADATIONS.length, got.VARIANTS.flatMap((v) => v.DECISION_POINTS).length], [2, 2, 1, 1],
-    'two tasks, two variants, one degraded case, one decision point');
+  assert.deepEqual([got.TASKS.length, got.VARIANTS.length, got.DEGRADATIONS.length, got.VARIANTS.flatMap((v) => v.DECISION_POINTS).length], [4, 2, 1, 1],
+    'four tasks, two variants, one degraded case, one decision point');
   const ids = (list) => new Set(list.map((x) => x.ID));
   const taskIds = ids(got.TASKS), variantIds = ids(got.VARIANTS), degradationIds = ids(got.DEGRADATIONS);
   for (const phase of got.PHASES) for (const l of phase.LEVELS) assert.ok(taskIds.has(l.TASK_ID), `${phase.NAME}: level names task ${l.TASK_ID}`);
-  assert.equal(new Set([...taskIds, ...variantIds, ...degradationIds]).size, 5, 'task, variant and degradation IDs are unique within the plan');
+  assert.equal(new Set([...taskIds, ...variantIds, ...degradationIds]).size, 7, 'task, variant and degradation IDs are unique within the plan');
   const bases = new Set();
   for (const [name] of results) {
     const r = msrBack[name].go;
@@ -285,6 +315,14 @@ try {
   assert.ok(Number.isNaN(noShare.SHARE), 'a provider that states no share reads NaN, never zero');
   assert.equal(decode('MSR', encode('MSR', T(R.MSRT, { PLAN_ID: 'p', TASK_ID: 't', PROVIDERS: [provider('x', 0, 0)] }))).PROVIDERS[0].SHARE, 0, 'a share of zero is data');
   assert.equal(R.MSR.prototype.PROVIDER_NORAD_CAT_IDS, undefined, 'the deprecated slot has no accessor');
+  // Weather and comparison: a plain row is no comparison (absent baseline, NaN deltas, rank 0); "" is the plan itself, present and distinct.
+  assert.equal(msrBack.r1.go.BASELINE_VARIANT_ID, null, 'a plain row states no baseline');
+  assert.ok(Number.isNaN(msrBack.r1.go.VALUE_DELTA) && Number.isNaN(msrBack.r1.go.LONGEST_GAP_DELTA_S) && msrBack.r1.go.RANK === 0 && msrBack.r1.go.WEATHER_SOURCE === R.msrWeatherSource.UNSPECIFIED, 'and no deltas, no rank, no weather source');
+  assert.deepEqual([msrBack.r8.go.BASELINE_VARIANT_ID, msrBack.r8.go.VALUE_DELTA, msrBack.r8.go.LONGEST_GAP_DELTA_S, msrBack.r8.go.RANK, msrBack.r8.go.WEATHER_SOURCE], ['', -5, 1800, 2, R.msrWeatherSource.WXF_FIELD], 'a comparison row against the plan itself keeps its empty baseline through C++ and Go');
+  assert.deepEqual([msrBack.r9.go.BASELINE_VARIANT_ID, msrBack.r9.go.RANK, msrBack.r9.go.WEATHER_SOURCE], ['coa-a', 1, R.msrWeatherSource.ITU_STATISTICAL], 'a comparison row against a variant');
+  for (const n of ['r8', 'r9']) assert.ok(msrBack[n].go.BASELINE_VARIANT_ID === '' || variantIds.has(msrBack[n].go.BASELINE_VARIANT_ID), `${n}: its baseline is the plan or a variant of it`);
+  assert.deepEqual(got.TASKS.filter((t) => t.MOP_MAX_CLOUD_FRACTION === 0.3).map((t) => [t.MOP_KIND, t.MOP_MIN_SUN_ELEVATION_DEG, t.MOP_MAX_OFF_NADIR_DEG]), [[P.plnMeasureKind.PERCENT_USABLE_ACCESS_TIME, 15, 35]], 'the usable-access task keeps its thresholds');
+  assert.equal(got.TASKS.find((t) => t.ID === 'path-ka').MOP_MIN_LINK_MARGIN_DB, 3, 'the path task keeps its link margin');
   assert.deepEqual([...bases].sort(), [R.msrBasis.COMPUTED, R.msrBasis.REASONED, R.msrBasis.ASSUMED].sort(), 'the results cover every basis');
   assert.deepEqual(new Set(results.map(([n]) => msrBack[n].go.VARIANT_ID ?? '')), new Set(['', 'coa-a', 'coa-b']), 'the plan itself and both variants are measured');
   // Unset reads as stated in the IDL: a plan is notional, a value unknown, a basis unstated.
@@ -298,7 +336,43 @@ try {
     && bareResult.PROPAGATOR === R.tmxPropagatorKind.UNSPECIFIED, 'an unset result reads NaN and UNSPECIFIED');
   const bareTask = new P.PLNTaskT();
   assert.ok(bareTask.MOP_MIN_COUNT === -1 && Number.isNaN(bareTask.MOP_MASK_DEG) && bareTask.MOP_KIND === P.plnMeasureKind.UNSPECIFIED, 'an unset task states no measure');
+  assert.ok([bareTask.MOP_MAX_CLOUD_FRACTION, bareTask.MOP_MIN_LINK_MARGIN_DB, bareTask.MOP_MIN_SUN_ELEVATION_DEG, bareTask.MOP_MAX_OFF_NADIR_DEG].every(Number.isNaN), 'and no thresholds');
   assert.equal(decode('MSR', encode('MSR', T(R.MSRT, { PLAN_ID: 'p', TASK_ID: 't', VALUE: 0 }))).VALUE, 0, 'zero is data');
+
+  // $ACW windows with a cloud fraction and a verdict, and the weather product they used.
+  models.ACW = parseIdl(schemaRoot, 'ACW');
+  lib.ACW = await import(pathToFileURL(path.join(root, 'lib/js/ACW/main.js')));
+  const A = lib.ACW;
+  const window = (o) => T(A.ACWAccessWindowT, { STATION_ID: 'sensor-1', START_JULIAN_DATE_TT: 2461000.5, END_JULIAN_DATE_TT: 2461000.51, MAX_ELEVATION_RAD: 1.2, SAMPLE_COUNT: 10, ...o });
+  const acw = T(A.ACWT, { RESULT: T(A.ACWResultT, { STATUS: A.acwResultStatus.OK, WINDOWS: [
+    window({ CLOUD_FRACTION: 0.12, USABLE: A.acwUsability.USABLE }),
+    window({ CLOUD_FRACTION: 0.82, USABLE: A.acwUsability.NOT_USABLE, UNUSABLE_REASONS: [A.acwUnusableReason.CLOUD, A.acwUnusableReason.OFF_NADIR] }),
+    window({}),
+  ], WEATHER: [T(A.ACWWeatherSourceT, { WXF_CID: cidOf(Buffer.from('notional $WXF cloud field')), MODEL_ID: 'notional-model', VARIABLE: A.wxfVariable.TotalCloudCover,
+    VALID_TIME_MS: 1797811200000n, INIT_TIME_MS: 1797796800000n, LEAD_HOURS: 4, MODEL_CLASS: A.wxfModelClass.Analysis, CLOUD_THRESHOLD: 0.3 })] }) });
+  const acwBack = wire('ACW', [['acw', acw]]).acw;
+  const [w0, w1, w2] = acwBack.go.RESULT.WINDOWS;
+  assert.deepEqual([w0.USABLE, w1.USABLE, w1.UNUSABLE_REASONS, w1.CLOUD_FRACTION], [A.acwUsability.USABLE, A.acwUsability.NOT_USABLE, [A.acwUnusableReason.CLOUD, A.acwUnusableReason.OFF_NADIR], 0.82], 'windows keep verdict, reasons and cloud fraction through C++ and Go');
+  assert.ok(Number.isNaN(w2.CLOUD_FRACTION) && w2.USABLE === A.acwUsability.UNKNOWN && w2.UNUSABLE_REASONS.length === 0, 'an unevaluated window reads NaN and UNKNOWN, never usable');
+  assert.deepEqual([acwBack.go.RESULT.WEATHER[0].MODEL_CLASS, acwBack.go.RESULT.WEATHER[0].VARIABLE, acwBack.go.RESULT.WEATHER[0].CLOUD_THRESHOLD], [A.wxfModelClass.Analysis, A.wxfVariable.TotalCloudCover, 0.3], 'the weather product survives');
+
+  // $MLC: a result with each kind of figure, one of them unknown.
+  const L = lib.MLC;
+  const figure = (KIND, VALUE, UNIT, o = {}) => T(L.MLCFigureT, { KIND, VALUE, UNIT, BASIS: L.msrBasis.COMPUTED, METHOD_ID: 'rocket-equation', IMPLEMENTATION_ID: 'org.sdn.analysis.maneuver',
+    IMPLEMENTATION_VERSION: '0.0.0-e2e', INPUTS: [T(L.XRCArtifactT, { ...inputs[1] })], ...o });
+  const units = { DELTA_V_M_S: 'm/s', PROPELLANT_KG: 'kg', PROPELLANT_REMAINING_AFTER_KG: 'kg', PERCENT_OF_REMAINING_PROPELLANT: '%', LIFETIME_BEFORE_S: 's', LIFETIME_AFTER_S: 's',
+    LIFETIME_CHANGE_S: 's', PERCENT_OF_DESIGN_LIFE: '%', MIN_BATTERY_WH: 'Wh', MIN_STATE_OF_CHARGE_PERCENT: '%', UNMET_LOAD_WH: 'Wh' };
+  const kinds = Object.entries(L.mlcFigureKind).filter(([k]) => units[k]);
+  assert.equal(kinds.length, 11, 'every kind but UNSPECIFIED has a unit');
+  const mlc = T(L.MLCT, { MPL_ID: 'mpl-1', OBJECT_ID: 'walker-03', NORAD_CAT_ID: 0, PLAN_ID: 'tide-watch', START_TIME: hours(0), STOP_TIME: hours(24), PROPELLANT_REMAINING_BEFORE_KG: 20, DESIGN_LIFE_S: 4.7e8,
+    REMAINING_DESIGN_LIFE_S: 2.4e8, STATION_KEEPING_DELTA_V_M_S_PER_YEAR: 2, DRAG_AREA_M2: 4, DRAG_COEFFICIENT: 2.2, PPS_ID: 'pps-1', COMPUTED_AT: '2026-12-20T05:03:00Z',
+    FIGURES: kinds.map(([k, v], i) => (k === 'LIFETIME_AFTER_S' ? figure(v, NaN, units[k], { BASIS: L.msrBasis.ASSUMED, METHOD_ID: null, IMPLEMENTATION_ID: null, IMPLEMENTATION_VERSION: null, INPUTS: [] }) : figure(v, 10.5 + i, units[k]))) });
+  const mlcBack = wire('MLC', [['mlc', mlc], ['populated', populatedOf('MLC')]]);
+  assert.deepEqual(mlcBack.mlc.go.FIGURES.map((f) => [f.KIND, f.UNIT]), kinds.map(([k, v]) => [v, units[k]]), 'every figure keeps its kind and unit');
+  const unknown = mlcBack.mlc.go.FIGURES.find((f) => f.KIND === L.mlcFigureKind.LIFETIME_AFTER_S);
+  assert.ok(Number.isNaN(unknown.VALUE) && unknown.BASIS === L.msrBasis.ASSUMED, 'an unknown figure reads NaN with its basis');
+  assert.ok(mlcBack.mlc.go.FIGURES.filter((f) => f !== unknown).every((f) => f.METHOD_ID && f.IMPLEMENTATION_ID && f.INPUTS.length === 1), 'every computed figure keeps its method, implementation and inputs');
+  assert.ok(Number.isNaN(decode('MLC', encode('MLC', T(L.MLCT, { MPL_ID: 'm' }))).DRAG_AREA_M2), 'an unset request value reads NaN');
 
   // Controls: a copy that drops one field loses it, and the comparison catches it.
   const cppDropped = wire('MSR', [results[3]], { cppDrop: 'if (s->DEGRADATION_IDS()) x.add_DEGRADATION_IDS(v_DEGRADATION_IDS);' });
@@ -311,9 +385,9 @@ try {
   // ---- c. flatc JSON keys and JSON -> binary.
   const flatc = await FlatcRunner.init();
   let keys = 0;
-  for (const [code, name, o] of [['PLN', 'plan', plan], ['MSR', 'r4', results[3][1]]]) {
+  for (const [code, name, o] of [['PLN', 'plan', plan], ['MSR', 'r9', results.find(([n]) => n === 'r9')[1]], ['MLC', 'mlc', mlc]]) {
     const files = {};
-    for (const c of [code, ...INCLUDES[code]]) files[`/schema/${c}/main.fbs`] = fs.readFileSync(path.join(schemaRoot, c, 'main.fbs'), 'utf8');
+    for (const c of [code, ...(NEEDS[code] ?? INCLUDES[code])]) files[`/schema/${c}/main.fbs`] = fs.readFileSync(path.join(schemaRoot, c, 'main.fbs'), 'utf8');
     const schemaInput = { entry: `/schema/${code}/main.fbs`, files };
     const bytes = encode(code, o);
     const sized = new Uint8Array(4 + bytes.length);
@@ -344,22 +418,22 @@ try {
   const bus = T(New.BUS.BUST, { ID: 'notional-bus', NAME: 'Notional bus' });
   const rec = T(New.REC.RECT, { version: 'plan-measure-e2e', RECORDS: [
     T(New.REC.RecordT, { value_type: New.REC.RecordType.BUS, value: bus, standard: 'BUS' }),
-    wideRecord('PLN', planBytes), ...results.map(([n]) => wideRecord('MSR', msrBack[n].js)),
+    wideRecord('PLN', planBytes), ...results.map(([n]) => wideRecord('MSR', msrBack[n].js)), wideRecord('MLC', mlcBack.mlc.js),
   ] });
   const viaOld = read(Old, 'REC', wrote(New, 'REC', rec));
   assert.deepStrictEqual(plain(viaOld.RECORDS.map((r) => [r.standard, r.value_type, r.EXTENDED_TYPE])),
-    [['BUS', Old.REC.RecordType.BUS, 0], ['PLN', 0, 339], ...results.map(() => ['MSR', 0, 338])], '1.350.0 reads each record\'s standard and ordinal');
+    [['BUS', Old.REC.RecordType.BUS, 0], ['PLN', 0, 339], ...results.map(() => ['MSR', 0, 338]), ['MLC', 0, 340]], '1.350.0 reads each record\'s standard and ordinal');
   assert.deepStrictEqual([viaOld.RECORDS[0].value.ID, viaOld.RECORDS[0].value.NAME], [bus.ID, bus.NAME], '1.350.0 reads the released record beside them (it predates later $BUS fields)');
   assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[1].EXTENDED_VALUE), planBytes), 0, '1.350.0 carries the $PLN bytes unchanged');
   assert.deepStrictEqual(decode('PLN', Buffer.from(viaOld.RECORDS[1].EXTENDED_VALUE)), plan, 'and this release reads them back as the same plan');
   results.forEach(([n], i) => assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[2 + i].EXTENDED_VALUE), msrBack[n].js), 0, `1.350.0 carries ${n} unchanged`));
 
-  // The 1.353.0 $MSR bindings read the new bytes: every value is intact, and they see no providers (they never knew PROVIDERS).
+  // The 1.355.0 $MSR bindings read the new bytes: every value and provider is intact; they never knew the weather and comparison fields.
   const PriorMSR = await import(pathToFileURL(path.join(prior, 'lib/js/MSR/main.js')));
   for (const [n, o] of results) {
     const old = PriorMSR.MSR.getRootAsMSR(new fb.ByteBuffer(new Uint8Array(msrBack[n].js))).unpack();
-    assert.deepStrictEqual([old.PLAN_ID, old.TASK_ID, old.VALUE, old.BASIS, old.INPUTS.length], [o.PLAN_ID, o.TASK_ID, o.VALUE, o.BASIS, o.INPUTS.length], `1.353.0 reads ${n}'s value and inputs`);
-    assert.equal(old.PROVIDER_NORAD_CAT_IDS.length, 0, `1.353.0 sees no NORAD list in ${n}`);
+    assert.deepStrictEqual([old.PLAN_ID, old.TASK_ID, old.VALUE, old.BASIS, old.INPUTS.length], [o.PLAN_ID, o.TASK_ID, o.VALUE, o.BASIS, o.INPUTS.length], `1.355.0 reads ${n}'s value and inputs`);
+    assert.equal(old.PROVIDERS.length, o.PROVIDERS.length, `1.355.0 reads ${n}'s providers`);
   }
 
   // ---- e. fbjson.
@@ -369,7 +443,7 @@ try {
   }
 
   const versions = added.map((c) => `$${c} ${fs.readFileSync(path.join(schemaRoot, c, 'main.fbs'), 'utf8').match(/^\/\/ Version: (\S+)$/m)[1]}`).join(', ');
-  console.log(`PASS: ${versions} added (wide ordinals MSR 338, PLN 339), ${unchanged} standards byte-identical to 1.353.0, $MSR appended and deprecated in place only, ${providers} providers with ids and shares (owned ones without a NORAD number); `
+  console.log(`PASS: ${versions} added (wide ordinals MSR 338, PLN 339, MLC 340), ${unchanged} standards byte-identical to 1.355.0, $MSR, $PLN and $ACW appended to only, $MLC added (wide ordinal 340), ${providers} providers with ids and shares (owned ones without a NORAD number); `
     + 'a notional plan (3 phases x 2 levels, 2 tasks, 2 variants, 1 degraded case, 1 decision point) and 7 results (computed, reasoned, assumed; '
     + 'plan, both variants, degraded) plus fully populated $PLN and $MSR are byte-equal JS -> C++ -> Go -> JS, every reference resolves and every '
     + `result cites the plan's CID; unset reads notional, NaN, UNSPECIFIED; dropped DEGRADATION_IDS (C++) and MOP_MASK_DEG (Go) caught; ${keys} JSON keys `

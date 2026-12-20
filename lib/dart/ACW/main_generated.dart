@@ -8,6 +8,7 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 import '../EOP/main_generated.dart';
 import '../MEM/main_generated.dart';
 import '../PVN/main_generated.dart';
+import '../WXF/main_generated.dart';
 
 enum acwOperationCode {
   UNKNOWN(0),
@@ -321,6 +322,86 @@ class _acwSensorPhenomenologyReader extends fb.Reader<acwSensorPhenomenology> {
   @override
   acwSensorPhenomenology read(fb.BufferContext bc, int offset) =>
       acwSensorPhenomenology.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Whether an optical sensor can use an access window, given the weather and the sun and viewing
+///  geometry. Append new values only; never reorder or reuse a value.
+enum acwUsability {
+  UNKNOWN(0),
+  USABLE(1),
+  NOT_USABLE(2);
+
+  final int value;
+  const acwUsability(this.value);
+
+  factory acwUsability.fromValue(int value) {
+    switch (value) {
+      case 0: return acwUsability.UNKNOWN;
+      case 1: return acwUsability.USABLE;
+      case 2: return acwUsability.NOT_USABLE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acwUsability? _createOrNull(int? value) =>
+      value == null ? null : acwUsability.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<acwUsability> reader = _acwUsabilityReader();
+}
+
+class _acwUsabilityReader extends fb.Reader<acwUsability> {
+  const _acwUsabilityReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acwUsability read(fb.BufferContext bc, int offset) =>
+      acwUsability.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+///  each. Append new values only; never reorder or reuse a value.
+enum acwUnusableReason {
+  UNSPECIFIED(0),
+  CLOUD(1),
+  SUN_ELEVATION(2),
+  OFF_NADIR(3),
+  FIELD_OF_REGARD(4);
+
+  final int value;
+  const acwUnusableReason(this.value);
+
+  factory acwUnusableReason.fromValue(int value) {
+    switch (value) {
+      case 0: return acwUnusableReason.UNSPECIFIED;
+      case 1: return acwUnusableReason.CLOUD;
+      case 2: return acwUnusableReason.SUN_ELEVATION;
+      case 3: return acwUnusableReason.OFF_NADIR;
+      case 4: return acwUnusableReason.FIELD_OF_REGARD;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acwUnusableReason? _createOrNull(int? value) =>
+      value == null ? null : acwUnusableReason.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<acwUnusableReason> reader = _acwUnusableReasonReader();
+}
+
+class _acwUnusableReasonReader extends fb.Reader<acwUnusableReason> {
+  const _acwUnusableReasonReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acwUnusableReason read(fb.BufferContext bc, int offset) =>
+      acwUnusableReason.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Target Cartesian state sample in an Earth-fixed frame.
@@ -2731,10 +2812,19 @@ class ACWAccessWindow {
   ///  Same, for the closing edge.
   int get END_OCCULTING_BODY_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 32, 0);
   int get endOccultingBodyId => END_OCCULTING_BODY_ID;
+  ///  Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  ///  product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  double get CLOUD_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get cloudFraction => CLOUD_FRACTION;
+  ///  The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  acwUsability get USABLE => acwUsability.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 36, 0));
+  ///  Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  List<acwUnusableReason>? get UNUSABLE_REASONS => const fb.ListReader<acwUnusableReason>(acwUnusableReason.reader).vTableGetNullable(_bc, _bcOffset, 38);
+  List<acwUnusableReason>? get unusableReasons => UNUSABLE_REASONS;
 
   @override
   String toString() {
-    return 'ACWAccessWindow{stationId: ${stationId}, startJulianDateTt: ${startJulianDateTt}, endJulianDateTt: ${endJulianDateTt}, maxElevationRad: ${maxElevationRad}, sampleCount: ${sampleCount}, observerId: ${observerId}, startLimitingConstraintIndex: ${startLimitingConstraintIndex}, endLimitingConstraintIndex: ${endLimitingConstraintIndex}, startLimitingConstraintLabel: ${startLimitingConstraintLabel}, endLimitingConstraintLabel: ${endLimitingConstraintLabel}, minRangeM: ${minRangeM}, maxRangeM: ${maxRangeM}, edgesRefined: ${edgesRefined}, startOccultingBodyId: ${startOccultingBodyId}, endOccultingBodyId: ${endOccultingBodyId}}';
+    return 'ACWAccessWindow{stationId: ${stationId}, startJulianDateTt: ${startJulianDateTt}, endJulianDateTt: ${endJulianDateTt}, maxElevationRad: ${maxElevationRad}, sampleCount: ${sampleCount}, observerId: ${observerId}, startLimitingConstraintIndex: ${startLimitingConstraintIndex}, endLimitingConstraintIndex: ${endLimitingConstraintIndex}, startLimitingConstraintLabel: ${startLimitingConstraintLabel}, endLimitingConstraintLabel: ${endLimitingConstraintLabel}, minRangeM: ${minRangeM}, maxRangeM: ${maxRangeM}, edgesRefined: ${edgesRefined}, startOccultingBodyId: ${startOccultingBodyId}, endOccultingBodyId: ${endOccultingBodyId}, cloudFraction: ${cloudFraction}, USABLE: ${USABLE}, unusableReasons: ${unusableReasons}}';
   }
 }
 
@@ -2752,7 +2842,7 @@ class ACWAccessWindowBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(18);
   }
 
   int addStationIdOffset(int? offset) {
@@ -2815,6 +2905,18 @@ class ACWAccessWindowBuilder {
     fbBuilder.addInt32(14, END_OCCULTING_BODY_ID);
     return fbBuilder.offset;
   }
+  int addCloudFraction(double? CLOUD_FRACTION) {
+    fbBuilder.addFloat64(15, CLOUD_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addUsable(acwUsability? USABLE) {
+    fbBuilder.addInt8(16, USABLE?.value);
+    return fbBuilder.offset;
+  }
+  int addUnusableReasonsOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2837,6 +2939,9 @@ class ACWAccessWindowObjectBuilder extends fb.ObjectBuilder {
   final bool? _EDGES_REFINED;
   final int? _START_OCCULTING_BODY_ID;
   final int? _END_OCCULTING_BODY_ID;
+  final double? _CLOUD_FRACTION;
+  final acwUsability? _USABLE;
+  final List<acwUnusableReason>? _UNUSABLE_REASONS;
 
   ACWAccessWindowObjectBuilder({
     String? STATION_ID,
@@ -2869,6 +2974,11 @@ class ACWAccessWindowObjectBuilder extends fb.ObjectBuilder {
     int? startOccultingBodyId,
     int? END_OCCULTING_BODY_ID,
     int? endOccultingBodyId,
+    double? CLOUD_FRACTION,
+    double? cloudFraction,
+    acwUsability? USABLE,
+    List<acwUnusableReason>? UNUSABLE_REASONS,
+    List<acwUnusableReason>? unusableReasons,
   })
       : _STATION_ID = stationId ?? STATION_ID,
         _START_JULIAN_DATE_TT = startJulianDateTt ?? START_JULIAN_DATE_TT,
@@ -2884,7 +2994,10 @@ class ACWAccessWindowObjectBuilder extends fb.ObjectBuilder {
         _MAX_RANGE_M = maxRangeM ?? MAX_RANGE_M,
         _EDGES_REFINED = edgesRefined ?? EDGES_REFINED,
         _START_OCCULTING_BODY_ID = startOccultingBodyId ?? START_OCCULTING_BODY_ID,
-        _END_OCCULTING_BODY_ID = endOccultingBodyId ?? END_OCCULTING_BODY_ID;
+        _END_OCCULTING_BODY_ID = endOccultingBodyId ?? END_OCCULTING_BODY_ID,
+        _CLOUD_FRACTION = cloudFraction ?? CLOUD_FRACTION,
+        _USABLE = USABLE,
+        _UNUSABLE_REASONS = unusableReasons ?? UNUSABLE_REASONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2897,7 +3010,9 @@ class ACWAccessWindowObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_START_LIMITING_CONSTRAINT_LABEL!);
     final int? END_LIMITING_CONSTRAINT_LABELOffset = _END_LIMITING_CONSTRAINT_LABEL == null ? null
         : fbBuilder.writeString(_END_LIMITING_CONSTRAINT_LABEL!);
-    fbBuilder.startTable(15);
+    final int? UNUSABLE_REASONSOffset = _UNUSABLE_REASONS == null ? null
+        : fbBuilder.writeListInt8(_UNUSABLE_REASONS!.map((f) => f.value).toList());
+    fbBuilder.startTable(18);
     fbBuilder.addOffset(0, STATION_IDOffset);
     fbBuilder.addFloat64(1, _START_JULIAN_DATE_TT);
     fbBuilder.addFloat64(2, _END_JULIAN_DATE_TT);
@@ -2913,6 +3028,169 @@ class ACWAccessWindowObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(12, _EDGES_REFINED);
     fbBuilder.addInt32(13, _START_OCCULTING_BODY_ID);
     fbBuilder.addInt32(14, _END_OCCULTING_BODY_ID);
+    fbBuilder.addFloat64(15, _CLOUD_FRACTION);
+    fbBuilder.addInt8(16, _USABLE?.value);
+    fbBuilder.addOffset(17, UNUSABLE_REASONSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The weather product a verdict used, stated from its $WXF record.
+class ACWWeatherSource {
+  ACWWeatherSource._(this._bc, this._bcOffset);
+  factory ACWWeatherSource(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACWWeatherSource> reader = _ACWWeatherSourceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  CIDv1 of the $WXF record bytes the verdict read.
+  String? get WXF_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get wxfCid => WXF_CID;
+  ///  $WXF.MODEL_ID.
+  String? get MODEL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get modelId => MODEL_ID;
+  ///  $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+  wxfVariable get VARIABLE => wxfVariable.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+  int get VALID_TIME_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get validTimeMs => VALID_TIME_MS;
+  int get INIT_TIME_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get initTimeMs => INIT_TIME_MS;
+  double get LEAD_HOURS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get leadHours => LEAD_HOURS;
+  ///  $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+  ///  or a nowcast from this and the window's time.
+  wxfModelClass get MODEL_CLASS => wxfModelClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  wxfModelClass get modelClass => MODEL_CLASS;
+  ///  Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+  double get CLOUD_THRESHOLD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get cloudThreshold => CLOUD_THRESHOLD;
+
+  @override
+  String toString() {
+    return 'ACWWeatherSource{wxfCid: ${wxfCid}, modelId: ${modelId}, VARIABLE: ${VARIABLE}, validTimeMs: ${validTimeMs}, initTimeMs: ${initTimeMs}, leadHours: ${leadHours}, modelClass: ${modelClass}, cloudThreshold: ${cloudThreshold}}';
+  }
+}
+
+class _ACWWeatherSourceReader extends fb.TableReader<ACWWeatherSource> {
+  const _ACWWeatherSourceReader();
+
+  @override
+  ACWWeatherSource createObject(fb.BufferContext bc, int offset) =>
+    ACWWeatherSource._(bc, offset);
+}
+
+class ACWWeatherSourceBuilder {
+  ACWWeatherSourceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addWxfCidOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addModelIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addVariable(wxfVariable? VARIABLE) {
+    fbBuilder.addInt8(2, VARIABLE?.value);
+    return fbBuilder.offset;
+  }
+  int addValidTimeMs(int? VALID_TIME_MS) {
+    fbBuilder.addUint64(3, VALID_TIME_MS);
+    return fbBuilder.offset;
+  }
+  int addInitTimeMs(int? INIT_TIME_MS) {
+    fbBuilder.addUint64(4, INIT_TIME_MS);
+    return fbBuilder.offset;
+  }
+  int addLeadHours(double? LEAD_HOURS) {
+    fbBuilder.addFloat32(5, LEAD_HOURS);
+    return fbBuilder.offset;
+  }
+  int addModelClass(wxfModelClass? MODEL_CLASS) {
+    fbBuilder.addInt8(6, MODEL_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addCloudThreshold(double? CLOUD_THRESHOLD) {
+    fbBuilder.addFloat64(7, CLOUD_THRESHOLD);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACWWeatherSourceObjectBuilder extends fb.ObjectBuilder {
+  final String? _WXF_CID;
+  final String? _MODEL_ID;
+  final wxfVariable? _VARIABLE;
+  final int? _VALID_TIME_MS;
+  final int? _INIT_TIME_MS;
+  final double? _LEAD_HOURS;
+  final wxfModelClass? _MODEL_CLASS;
+  final double? _CLOUD_THRESHOLD;
+
+  ACWWeatherSourceObjectBuilder({
+    String? WXF_CID,
+    String? wxfCid,
+    String? MODEL_ID,
+    String? modelId,
+    wxfVariable? VARIABLE,
+    int? VALID_TIME_MS,
+    int? validTimeMs,
+    int? INIT_TIME_MS,
+    int? initTimeMs,
+    double? LEAD_HOURS,
+    double? leadHours,
+    wxfModelClass? MODEL_CLASS,
+    wxfModelClass? modelClass,
+    double? CLOUD_THRESHOLD,
+    double? cloudThreshold,
+  })
+      : _WXF_CID = wxfCid ?? WXF_CID,
+        _MODEL_ID = modelId ?? MODEL_ID,
+        _VARIABLE = VARIABLE,
+        _VALID_TIME_MS = validTimeMs ?? VALID_TIME_MS,
+        _INIT_TIME_MS = initTimeMs ?? INIT_TIME_MS,
+        _LEAD_HOURS = leadHours ?? LEAD_HOURS,
+        _MODEL_CLASS = modelClass ?? MODEL_CLASS,
+        _CLOUD_THRESHOLD = cloudThreshold ?? CLOUD_THRESHOLD;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? WXF_CIDOffset = _WXF_CID == null ? null
+        : fbBuilder.writeString(_WXF_CID!);
+    final int? MODEL_IDOffset = _MODEL_ID == null ? null
+        : fbBuilder.writeString(_MODEL_ID!);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, WXF_CIDOffset);
+    fbBuilder.addOffset(1, MODEL_IDOffset);
+    fbBuilder.addInt8(2, _VARIABLE?.value);
+    fbBuilder.addUint64(3, _VALID_TIME_MS);
+    fbBuilder.addUint64(4, _INIT_TIME_MS);
+    fbBuilder.addFloat32(5, _LEAD_HOURS);
+    fbBuilder.addInt8(6, _MODEL_CLASS?.value);
+    fbBuilder.addFloat64(7, _CLOUD_THRESHOLD);
     return fbBuilder.endTable();
   }
 
@@ -2955,10 +3233,13 @@ class ACWResult {
   ///  Observations emitted, including false alarms.
   int get OBSERVATION_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
   int get observationCount => OBSERVATION_COUNT;
+  ///  The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  ///  weather was applied.
+  List<ACWWeatherSource>? get WEATHER => const fb.ListReader<ACWWeatherSource>(ACWWeatherSource.reader).vTableGetNullable(_bc, _bcOffset, 20);
 
   @override
   String toString() {
-    return 'ACWResult{STATUS: ${STATUS}, errorMessage: ${errorMessage}, WINDOWS: ${WINDOWS}, traceId: ${traceId}, evaluationMode: ${evaluationMode}, constraintLabels: ${constraintLabels}, TRACKS: ${TRACKS}, observationCount: ${observationCount}}';
+    return 'ACWResult{STATUS: ${STATUS}, errorMessage: ${errorMessage}, WINDOWS: ${WINDOWS}, traceId: ${traceId}, evaluationMode: ${evaluationMode}, constraintLabels: ${constraintLabels}, TRACKS: ${TRACKS}, observationCount: ${observationCount}, WEATHER: ${WEATHER}}';
   }
 }
 
@@ -2976,7 +3257,7 @@ class ACWResultBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(9);
   }
 
   int addStatus(acwResultStatus? STATUS) {
@@ -3011,6 +3292,10 @@ class ACWResultBuilder {
     fbBuilder.addUint32(7, OBSERVATION_COUNT);
     return fbBuilder.offset;
   }
+  int addWeatherOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3026,6 +3311,7 @@ class ACWResultObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _CONSTRAINT_LABELS;
   final List<ACWTrackObjectBuilder>? _TRACKS;
   final int? _OBSERVATION_COUNT;
+  final List<ACWWeatherSourceObjectBuilder>? _WEATHER;
 
   ACWResultObjectBuilder({
     acwResultStatus? STATUS,
@@ -3041,6 +3327,7 @@ class ACWResultObjectBuilder extends fb.ObjectBuilder {
     List<ACWTrackObjectBuilder>? TRACKS,
     int? OBSERVATION_COUNT,
     int? observationCount,
+    List<ACWWeatherSourceObjectBuilder>? WEATHER,
   })
       : _STATUS = STATUS,
         _ERROR_MESSAGE = errorMessage ?? ERROR_MESSAGE,
@@ -3049,7 +3336,8 @@ class ACWResultObjectBuilder extends fb.ObjectBuilder {
         _EVALUATION_MODE = evaluationMode ?? EVALUATION_MODE,
         _CONSTRAINT_LABELS = constraintLabels ?? CONSTRAINT_LABELS,
         _TRACKS = TRACKS,
-        _OBSERVATION_COUNT = observationCount ?? OBSERVATION_COUNT;
+        _OBSERVATION_COUNT = observationCount ?? OBSERVATION_COUNT,
+        _WEATHER = WEATHER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3064,7 +3352,9 @@ class ACWResultObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_CONSTRAINT_LABELS!.map(fbBuilder.writeString).toList());
     final int? TRACKSOffset = _TRACKS == null ? null
         : fbBuilder.writeList(_TRACKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(8);
+    final int? WEATHEROffset = _WEATHER == null ? null
+        : fbBuilder.writeList(_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(9);
     fbBuilder.addInt8(0, _STATUS?.value);
     fbBuilder.addOffset(1, ERROR_MESSAGEOffset);
     fbBuilder.addOffset(2, WINDOWSOffset);
@@ -3073,6 +3363,7 @@ class ACWResultObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, CONSTRAINT_LABELSOffset);
     fbBuilder.addOffset(6, TRACKSOffset);
     fbBuilder.addUint32(7, _OBSERVATION_COUNT);
+    fbBuilder.addOffset(8, WEATHEROffset);
     return fbBuilder.endTable();
   }
 

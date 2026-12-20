@@ -14,6 +14,18 @@ enum msrBasis:
     /// Assumed by the planner.
     msrBasis_ASSUMED = 3
 
+/// Which weather the value used. Append new values only; never reorder or reuse a value.
+enum msrWeatherSource:
+    /// Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED.
+    msrWeatherSource_UNSPECIFIED = 0
+    /// No weather applied: the measure does not depend on it.
+    msrWeatherSource_NONE = 1
+    /// Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS.
+    msrWeatherSource_WXF_FIELD = 2
+    /// The ITU-R statistical model of the site and the percentage of time, not an observed or
+    /// forecast field.
+    msrWeatherSource_ITU_STATISTICAL = 3
+
 class MSRProvider
 
 class MSR
@@ -116,13 +128,30 @@ class MSR : flatbuffers.handle
         return MSRProvider { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 40) + i * 4) }
     def PROVIDERS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+    def WEATHER_SOURCE() -> msrWeatherSource:
+        return msrWeatherSource(flatbuffers.field_int8(buf_, pos_, 42, 0))
+    /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+    /// is compared against ("" is the plan itself; absent: not a comparison row).
+    def BASELINE_VARIANT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 44)
+    /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+    def VALUE_DELTA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, nan)
+    /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+    def LONGEST_GAP_DELTA_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, nan)
+    /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+    /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+    def RANK() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 50, 0)
 
 def GetRootAsMSR(buf:string): return MSR { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(19)
+        b_.StartObject(24)
         return this
     def add_PLAN_ID(PLAN_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PLAN_ID)
@@ -177,6 +206,21 @@ struct MSRBuilder:
         return this
     def add_PROVIDERS(PROVIDERS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(18, PROVIDERS)
+        return this
+    def add_WEATHER_SOURCE(WEATHER_SOURCE:msrWeatherSource):
+        b_.PrependInt8Slot(19, WEATHER_SOURCE, 0)
+        return this
+    def add_BASELINE_VARIANT_ID(BASELINE_VARIANT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, BASELINE_VARIANT_ID)
+        return this
+    def add_VALUE_DELTA(VALUE_DELTA:float):
+        b_.PrependFloat64Slot(21, VALUE_DELTA, nan)
+        return this
+    def add_LONGEST_GAP_DELTA_S(LONGEST_GAP_DELTA_S:float):
+        b_.PrependFloat64Slot(22, LONGEST_GAP_DELTA_S, nan)
+        return this
+    def add_RANK(RANK:int):
+        b_.PrependUint32Slot(23, RANK, 0)
         return this
     def end():
         return b_.EndObject()

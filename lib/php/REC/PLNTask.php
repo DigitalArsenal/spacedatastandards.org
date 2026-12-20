@@ -176,22 +176,64 @@ class PLNTask extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+    /// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+    /// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+    /**
+     * @return double
+     */
+    public function getMOP_MAX_CLOUD_FRACTION()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Smallest link margin, in dB, for the path to close.
+    /**
+     * @return double
+     */
+    public function getMOP_MIN_LINK_MARGIN_DB()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+    /**
+     * @return double
+     */
+    public function getMOP_MIN_SUN_ELEVATION_DEG()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Largest off-nadir angle, in degrees, for an optical access to be usable.
+    /**
+     * @return double
+     */
+    public function getMOP_MAX_OFF_NADIR_DEG()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLNTask(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLNTask
      */
-    public static function createPLNTask(FlatBufferBuilder $builder, $ID, $OBJECTIVE, $TASK_TEXT, $NORAD_CAT_IDS, $GROUP_IDS, $AREA, $MOP_TEXT, $MOP_KIND, $MOP_BLOCK_S, $MOP_MIN_COUNT, $MOP_MASK_DEG, $MOP_REQUIRED, $MOE_TEXT)
+    public static function createPLNTask(FlatBufferBuilder $builder, $ID, $OBJECTIVE, $TASK_TEXT, $NORAD_CAT_IDS, $GROUP_IDS, $AREA, $MOP_TEXT, $MOP_KIND, $MOP_BLOCK_S, $MOP_MIN_COUNT, $MOP_MASK_DEG, $MOP_REQUIRED, $MOE_TEXT, $MOP_MAX_CLOUD_FRACTION, $MOP_MIN_LINK_MARGIN_DB, $MOP_MIN_SUN_ELEVATION_DEG, $MOP_MAX_OFF_NADIR_DEG)
     {
-        $builder->startObject(13);
+        $builder->startObject(17);
         self::addID($builder, $ID);
         self::addOBJECTIVE($builder, $OBJECTIVE);
         self::addTASK_TEXT($builder, $TASK_TEXT);
@@ -205,6 +247,10 @@ class PLNTask extends Table
         self::addMOP_MASK_DEG($builder, $MOP_MASK_DEG);
         self::addMOP_REQUIRED($builder, $MOP_REQUIRED);
         self::addMOE_TEXT($builder, $MOE_TEXT);
+        self::addMOP_MAX_CLOUD_FRACTION($builder, $MOP_MAX_CLOUD_FRACTION);
+        self::addMOP_MIN_LINK_MARGIN_DB($builder, $MOP_MIN_LINK_MARGIN_DB);
+        self::addMOP_MIN_SUN_ELEVATION_DEG($builder, $MOP_MIN_SUN_ELEVATION_DEG);
+        self::addMOP_MAX_OFF_NADIR_DEG($builder, $MOP_MAX_OFF_NADIR_DEG);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -386,6 +432,46 @@ class PLNTask extends Table
     public static function addMOE_TEXT(FlatBufferBuilder $builder, $MOE_TEXT)
     {
         $builder->addOffsetX(12, $MOE_TEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMOP_MAX_CLOUD_FRACTION(FlatBufferBuilder $builder, $MOP_MAX_CLOUD_FRACTION)
+    {
+        $builder->addDoubleX(13, $MOP_MAX_CLOUD_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMOP_MIN_LINK_MARGIN_DB(FlatBufferBuilder $builder, $MOP_MIN_LINK_MARGIN_DB)
+    {
+        $builder->addDoubleX(14, $MOP_MIN_LINK_MARGIN_DB, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMOP_MIN_SUN_ELEVATION_DEG(FlatBufferBuilder $builder, $MOP_MIN_SUN_ELEVATION_DEG)
+    {
+        $builder->addDoubleX(15, $MOP_MIN_SUN_ELEVATION_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMOP_MAX_OFF_NADIR_DEG(FlatBufferBuilder $builder, $MOP_MAX_OFF_NADIR_DEG)
+    {
+        $builder->addDoubleX(16, $MOP_MAX_OFF_NADIR_DEG, NAN);
     }
 
     /**

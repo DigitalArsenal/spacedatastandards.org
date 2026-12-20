@@ -412,8 +412,114 @@ func (rcv *MSR) ProvidersLength() int {
 /// Members of the task's set that counted toward the condition at some time in the block, listed by
 /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
 /// each its share of the met time.
+/// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+func (rcv *MSR) WEATHER_SOURCE() msrWeatherSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return msrWeatherSource(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MSR) WeatherSource() msrWeatherSource {
+	return rcv.WEATHER_SOURCE()
+}
+
+/// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+func (rcv *MSR) MutateWEATHER_SOURCE(n msrWeatherSource) bool {
+	return rcv._tab.MutateInt8Slot(42, int8(n))
+}
+
+func (rcv *MSR) MutateWeatherSource(n msrWeatherSource) bool {
+	return rcv.MutateWEATHER_SOURCE(n)
+}
+
+/// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+/// is compared against ("" is the plan itself; absent: not a comparison row).
+func (rcv *MSR) BASELINE_VARIANT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSR) BaselineVariantId() []byte {
+	return rcv.BASELINE_VARIANT_ID()
+}
+
+/// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+/// is compared against ("" is the plan itself; absent: not a comparison row).
+/// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+func (rcv *MSR) VALUE_DELTA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) ValueDelta() float64 {
+	return rcv.VALUE_DELTA()
+}
+
+/// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+func (rcv *MSR) MutateVALUE_DELTA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *MSR) MutateValueDelta(n float64) bool {
+	return rcv.MutateVALUE_DELTA(n)
+}
+
+/// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+func (rcv *MSR) LONGEST_GAP_DELTA_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSR) LongestGapDeltaS() float64 {
+	return rcv.LONGEST_GAP_DELTA_S()
+}
+
+/// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+func (rcv *MSR) MutateLONGEST_GAP_DELTA_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *MSR) MutateLongestGapDeltaS(n float64) bool {
+	return rcv.MutateLONGEST_GAP_DELTA_S(n)
+}
+
+/// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+/// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+func (rcv *MSR) RANK() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MSR) Rank() uint32 {
+	return rcv.RANK()
+}
+
+/// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+/// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+func (rcv *MSR) MutateRANK(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(50, n)
+}
+
+func (rcv *MSR) MutateRank(n uint32) bool {
+	return rcv.MutateRANK(n)
+}
+
 func MSRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(19)
+	builder.StartObject(24)
 }
 func MSRAddPLAN_ID(builder *flatbuffers.Builder, PLAN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLAN_ID), 0)
@@ -540,6 +646,36 @@ func MSRStartPROVIDERSVector(builder *flatbuffers.Builder, numElems int) flatbuf
 }
 func MSRStartProvidersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return MSRStartPROVIDERSVector(builder, numElems)
+}
+func MSRAddWEATHER_SOURCE(builder *flatbuffers.Builder, WEATHER_SOURCE msrWeatherSource) {
+	builder.PrependInt8Slot(19, int8(WEATHER_SOURCE), 0)
+}
+func MSRAddWeatherSource(builder *flatbuffers.Builder, WEATHER_SOURCE msrWeatherSource) {
+	MSRAddWEATHER_SOURCE(builder, WEATHER_SOURCE)
+}
+func MSRAddBASELINE_VARIANT_ID(builder *flatbuffers.Builder, BASELINE_VARIANT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(BASELINE_VARIANT_ID), 0)
+}
+func MSRAddBaselineVariantId(builder *flatbuffers.Builder, BASELINE_VARIANT_ID flatbuffers.UOffsetT) {
+	MSRAddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_ID)
+}
+func MSRAddVALUE_DELTA(builder *flatbuffers.Builder, VALUE_DELTA float64) {
+	builder.PrependFloat64Slot(21, VALUE_DELTA, float64(math.NaN()))
+}
+func MSRAddValueDelta(builder *flatbuffers.Builder, VALUE_DELTA float64) {
+	MSRAddVALUE_DELTA(builder, VALUE_DELTA)
+}
+func MSRAddLONGEST_GAP_DELTA_S(builder *flatbuffers.Builder, LONGEST_GAP_DELTA_S float64) {
+	builder.PrependFloat64Slot(22, LONGEST_GAP_DELTA_S, float64(math.NaN()))
+}
+func MSRAddLongestGapDeltaS(builder *flatbuffers.Builder, LONGEST_GAP_DELTA_S float64) {
+	MSRAddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S)
+}
+func MSRAddRANK(builder *flatbuffers.Builder, RANK uint32) {
+	builder.PrependUint32Slot(23, RANK, 0)
+}
+func MSRAddRank(builder *flatbuffers.Builder, RANK uint32) {
+	MSRAddRANK(builder, RANK)
 }
 func MSREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

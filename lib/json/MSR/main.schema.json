@@ -45,6 +45,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "COMPUTED", "REASONED", "ASSUMED"]
     },
+    "msrWeatherSource" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NONE", "WXF_FIELD", "ITU_STATISTICAL"]
+    },
     "TMXRequest" : {
       "type" : "object",
       "description" : "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
@@ -795,6 +799,26 @@
         "PROVIDERS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MSRProvider"},
                 "description" : "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
+              },
+        "WEATHER_SOURCE" : {
+                "$ref" : "#/definitions/msrWeatherSource",
+                "description" : "Which weather the value used. Forecast or nowcast stays derived from INPUTS."
+              },
+        "BASELINE_VARIANT_ID" : {
+                "type" : "string",
+                "description" : "Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against (\"\" is the plan itself; absent: not a comparison row)."
+              },
+        "VALUE_DELTA" : {
+                "type" : "number",
+                "description" : "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison."
+              },
+        "LONGEST_GAP_DELTA_S" : {
+                "type" : "number",
+                "description" : "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison."
+              },
+        "RANK" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked."
               }
       },
       "required" : ["PLAN_ID", "TASK_ID"],

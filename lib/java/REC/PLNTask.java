@@ -96,6 +96,24 @@ public final class PLNTask extends com.google.flatbuffers.Table {
   public String MOE_TEXT() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer MOE_TEXTAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer MOE_TEXTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+   * applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+   * Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+   */
+  public double MOP_MAX_CLOUD_FRACTION() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Smallest link margin, in dB, for the path to close.
+   */
+  public double MOP_MIN_LINK_MARGIN_DB() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+   */
+  public double MOP_MIN_SUN_ELEVATION_DEG() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Largest off-nadir angle, in degrees, for an optical access to be usable.
+   */
+  public double MOP_MAX_OFF_NADIR_DEG() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPLNTask(FlatBufferBuilder builder,
       int IDOffset,
@@ -110,8 +128,16 @@ public final class PLNTask extends com.google.flatbuffers.Table {
       int MOP_MIN_COUNT,
       double MOP_MASK_DEG,
       double MOP_REQUIRED,
-      int MOE_TEXTOffset) {
-    builder.startTable(13);
+      int MOE_TEXTOffset,
+      double MOP_MAX_CLOUD_FRACTION,
+      double MOP_MIN_LINK_MARGIN_DB,
+      double MOP_MIN_SUN_ELEVATION_DEG,
+      double MOP_MAX_OFF_NADIR_DEG) {
+    builder.startTable(17);
+    PLNTask.addMopMaxOffNadirDeg(builder, MOP_MAX_OFF_NADIR_DEG);
+    PLNTask.addMopMinSunElevationDeg(builder, MOP_MIN_SUN_ELEVATION_DEG);
+    PLNTask.addMopMinLinkMarginDb(builder, MOP_MIN_LINK_MARGIN_DB);
+    PLNTask.addMopMaxCloudFraction(builder, MOP_MAX_CLOUD_FRACTION);
     PLNTask.addMopRequired(builder, MOP_REQUIRED);
     PLNTask.addMopMaskDeg(builder, MOP_MASK_DEG);
     PLNTask.addMopBlockS(builder, MOP_BLOCK_S);
@@ -128,7 +154,7 @@ public final class PLNTask extends com.google.flatbuffers.Table {
     return PLNTask.endPLNTask(builder);
   }
 
-  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startPLNTask(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addObjective(FlatBufferBuilder builder, int OBJECTIVEOffset) { builder.addOffset(1, OBJECTIVEOffset, 0); }
   public static void addTaskText(FlatBufferBuilder builder, int TASK_TEXTOffset) { builder.addOffset(2, TASK_TEXTOffset, 0); }
@@ -146,6 +172,10 @@ public final class PLNTask extends com.google.flatbuffers.Table {
   public static void addMopMaskDeg(FlatBufferBuilder builder, double MOP_MASK_DEG) { builder.addDouble(10, MOP_MASK_DEG, Double.NaN); }
   public static void addMopRequired(FlatBufferBuilder builder, double MOP_REQUIRED) { builder.addDouble(11, MOP_REQUIRED, Double.NaN); }
   public static void addMoeText(FlatBufferBuilder builder, int MOE_TEXTOffset) { builder.addOffset(12, MOE_TEXTOffset, 0); }
+  public static void addMopMaxCloudFraction(FlatBufferBuilder builder, double MOP_MAX_CLOUD_FRACTION) { builder.addDouble(13, MOP_MAX_CLOUD_FRACTION, Double.NaN); }
+  public static void addMopMinLinkMarginDb(FlatBufferBuilder builder, double MOP_MIN_LINK_MARGIN_DB) { builder.addDouble(14, MOP_MIN_LINK_MARGIN_DB, Double.NaN); }
+  public static void addMopMinSunElevationDeg(FlatBufferBuilder builder, double MOP_MIN_SUN_ELEVATION_DEG) { builder.addDouble(15, MOP_MIN_SUN_ELEVATION_DEG, Double.NaN); }
+  public static void addMopMaxOffNadirDeg(FlatBufferBuilder builder, double MOP_MAX_OFF_NADIR_DEG) { builder.addDouble(16, MOP_MAX_OFF_NADIR_DEG, Double.NaN); }
   public static int endPLNTask(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

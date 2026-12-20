@@ -1,8 +1,9 @@
-// Hash: 73acf86ec2ed567442110b099ef74d2dcc4c5c56ce9d9d4b0052ca4927e9ac88
-// Version: 0.0.7
+// Hash: f6592128cc3bf595c5498252e25cc3d73890645224faa5077bfa1c8f601d0ca2
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../MEM/main.fbs";
 include "../EOP/main.fbs";
+include "../WXF/main.fbs";
 
 // Access-window request/result records for ground-station visibility analysis.
 
@@ -384,6 +385,29 @@ table ACWRequest {
   OCCULTING_BODIES:[ACWOccultingBody];
 }
 
+/// Whether an optical sensor can use an access window, given the weather and the sun and viewing
+/// geometry. Append new values only; never reorder or reuse a value.
+enum acwUsability : byte {
+  /// Not evaluated, or the weather product needed was not available. Never read as usable.
+  UNKNOWN = 0,
+  USABLE = 1,
+  NOT_USABLE = 2
+}
+
+/// Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+/// each. Append new values only; never reorder or reuse a value.
+enum acwUnusableReason : byte {
+  UNSPECIFIED = 0,
+  /// The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+  CLOUD = 1,
+  /// The sun is below the task's minimum elevation at the target.
+  SUN_ELEVATION = 2,
+  /// The off-nadir angle exceeds the sensor's or the task's maximum.
+  OFF_NADIR = 3,
+  /// The target is outside the sensor's field of regard.
+  FIELD_OF_REGARD = 4
+}
+
 /// One computed access interval.
 table ACWAccessWindow {
   STATION_ID:string;
@@ -418,6 +442,32 @@ table ACWAccessWindow {
   START_OCCULTING_BODY_ID:int;
   /// Same, for the closing edge.
   END_OCCULTING_BODY_ID:int;
+  /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  CLOUD_FRACTION:double = nan;
+  /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  USABLE:acwUsability = UNKNOWN;
+  /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  UNUSABLE_REASONS:[acwUnusableReason];
+}
+
+/// The weather product a verdict used, stated from its $WXF record.
+table ACWWeatherSource {
+  /// CIDv1 of the $WXF record bytes the verdict read.
+  WXF_CID:string;
+  /// $WXF.MODEL_ID.
+  MODEL_ID:string;
+  /// $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+  VARIABLE:wxfVariable = Unspecified;
+  /// $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+  VALID_TIME_MS:uint64;
+  INIT_TIME_MS:uint64;
+  LEAD_HOURS:float = nan;
+  /// $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+  /// or a nowcast from this and the window's time.
+  MODEL_CLASS:wxfModelClass = Unspecified;
+  /// Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+  CLOUD_THRESHOLD:double = nan;
 }
 
 /// Result for one access-window compute request.
@@ -435,6 +485,9 @@ table ACWResult {
   TRACKS:[ACWTrack];
   /// Observations emitted, including false alarms.
   OBSERVATION_COUNT:uint32;
+  /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  /// weather was applied.
+  WEATHER:[ACWWeatherSource];
 }
 
 /// Access-window analysis envelope.

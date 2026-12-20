@@ -65,6 +65,15 @@ public final class ACWResult extends com.google.flatbuffers.Table {
    * Observations emitted, including false alarms.
    */
   public long OBSERVATION_COUNT() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+   * weather was applied.
+   */
+  public ACWWeatherSource WEATHER(int j) { return WEATHER(new ACWWeatherSource(), j); }
+  public ACWWeatherSource WEATHER(ACWWeatherSource obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WEATHERLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public ACWWeatherSource.Vector weatherVector() { return weatherVector(new ACWWeatherSource.Vector()); }
+  public ACWWeatherSource.Vector weatherVector(ACWWeatherSource.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createACWResult(FlatBufferBuilder builder,
       byte STATUS,
@@ -74,8 +83,10 @@ public final class ACWResult extends com.google.flatbuffers.Table {
       byte EVALUATION_MODE,
       int CONSTRAINT_LABELSOffset,
       int TRACKSOffset,
-      long OBSERVATION_COUNT) {
-    builder.startTable(8);
+      long OBSERVATION_COUNT,
+      int WEATHEROffset) {
+    builder.startTable(9);
+    ACWResult.addWeather(builder, WEATHEROffset);
     ACWResult.addObservationCount(builder, OBSERVATION_COUNT);
     ACWResult.addTracks(builder, TRACKSOffset);
     ACWResult.addConstraintLabels(builder, CONSTRAINT_LABELSOffset);
@@ -87,7 +98,7 @@ public final class ACWResult extends com.google.flatbuffers.Table {
     return ACWResult.endACWResult(builder);
   }
 
-  public static void startACWResult(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startACWResult(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addStatus(FlatBufferBuilder builder, byte STATUS) { builder.addByte(0, STATUS, 0); }
   public static void addErrorMessage(FlatBufferBuilder builder, int ERROR_MESSAGEOffset) { builder.addOffset(1, ERROR_MESSAGEOffset, 0); }
   public static void addWindows(FlatBufferBuilder builder, int WINDOWSOffset) { builder.addOffset(2, WINDOWSOffset, 0); }
@@ -102,6 +113,9 @@ public final class ACWResult extends com.google.flatbuffers.Table {
   public static int createTracksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTracksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addObservationCount(FlatBufferBuilder builder, long OBSERVATION_COUNT) { builder.addInt(7, (int) OBSERVATION_COUNT, (int) 0L); }
+  public static void addWeather(FlatBufferBuilder builder, int WEATHEROffset) { builder.addOffset(8, WEATHEROffset, 0); }
+  public static int createWeatherVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWeatherVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endACWResult(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

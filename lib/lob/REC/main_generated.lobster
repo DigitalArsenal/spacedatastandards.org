@@ -158,6 +158,7 @@ import MDS.main_generated
 import MEM.main_generated
 import MET.main_generated
 import MFE.main_generated
+import MLC.main_generated
 import MLS.main_generated
 import MNF.main_generated
 import MNV.main_generated
@@ -1084,6 +1085,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_SUE = 337
     RecordTypeExtended_MSR = 338
     RecordTypeExtended_PLN = 339
+    RecordTypeExtended_MLC = 340
 
 class Record
 

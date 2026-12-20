@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ACWAccessWindow, ACWAccessWindowT } from './ACWAccessWindow.js';
 import { ACWTrack, ACWTrackT } from './ACWTrack.js';
+import { ACWWeatherSource, ACWWeatherSourceT } from './ACWWeatherSource.js';
 import { acwEvaluationMode } from './acwEvaluationMode.js';
 import { acwResultStatus } from './acwResultStatus.js';
 
@@ -107,8 +108,22 @@ OBSERVATION_COUNT():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+ * weather was applied.
+ */
+WEATHER(index: number, obj?:ACWWeatherSource):ACWWeatherSource|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? (obj || new ACWWeatherSource()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+weatherLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startACWResult(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(9);
 }
 
 static addStatus(builder:flatbuffers.Builder, STATUS:acwResultStatus) {
@@ -179,12 +194,28 @@ static addObservationCount(builder:flatbuffers.Builder, OBSERVATION_COUNT:number
   builder.addFieldInt32(7, OBSERVATION_COUNT, 0);
 }
 
+static addWeather(builder:flatbuffers.Builder, WEATHEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, WEATHEROffset, 0);
+}
+
+static createWeatherVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWeatherVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endACWResult(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createACWResult(builder:flatbuffers.Builder, STATUS:acwResultStatus, ERROR_MESSAGEOffset:flatbuffers.Offset, WINDOWSOffset:flatbuffers.Offset, TRACE_IDOffset:flatbuffers.Offset, EVALUATION_MODE:acwEvaluationMode, CONSTRAINT_LABELSOffset:flatbuffers.Offset, TRACKSOffset:flatbuffers.Offset, OBSERVATION_COUNT:number):flatbuffers.Offset {
+static createACWResult(builder:flatbuffers.Builder, STATUS:acwResultStatus, ERROR_MESSAGEOffset:flatbuffers.Offset, WINDOWSOffset:flatbuffers.Offset, TRACE_IDOffset:flatbuffers.Offset, EVALUATION_MODE:acwEvaluationMode, CONSTRAINT_LABELSOffset:flatbuffers.Offset, TRACKSOffset:flatbuffers.Offset, OBSERVATION_COUNT:number, WEATHEROffset:flatbuffers.Offset):flatbuffers.Offset {
   ACWResult.startACWResult(builder);
   ACWResult.addStatus(builder, STATUS);
   ACWResult.addErrorMessage(builder, ERROR_MESSAGEOffset);
@@ -194,6 +225,7 @@ static createACWResult(builder:flatbuffers.Builder, STATUS:acwResultStatus, ERRO
   ACWResult.addConstraintLabels(builder, CONSTRAINT_LABELSOffset);
   ACWResult.addTracks(builder, TRACKSOffset);
   ACWResult.addObservationCount(builder, OBSERVATION_COUNT);
+  ACWResult.addWeather(builder, WEATHEROffset);
   return ACWResult.endACWResult(builder);
 }
 
@@ -206,7 +238,8 @@ unpack(): ACWResultT {
     this.EVALUATION_MODE(),
     this.bb!.createScalarList<string>(this.CONSTRAINT_LABELS.bind(this), this.constraintLabelsLength()),
     this.bb!.createObjList<ACWTrack, ACWTrackT>(this.TRACKS.bind(this), this.tracksLength()),
-    this.OBSERVATION_COUNT()
+    this.OBSERVATION_COUNT(),
+    this.bb!.createObjList<ACWWeatherSource, ACWWeatherSourceT>(this.WEATHER.bind(this), this.weatherLength())
   );
 }
 
@@ -220,6 +253,7 @@ unpackTo(_o: ACWResultT): void {
   _o.CONSTRAINT_LABELS = this.bb!.createScalarList<string>(this.CONSTRAINT_LABELS.bind(this), this.constraintLabelsLength());
   _o.TRACKS = this.bb!.createObjList<ACWTrack, ACWTrackT>(this.TRACKS.bind(this), this.tracksLength());
   _o.OBSERVATION_COUNT = this.OBSERVATION_COUNT();
+  _o.WEATHER = this.bb!.createObjList<ACWWeatherSource, ACWWeatherSourceT>(this.WEATHER.bind(this), this.weatherLength());
 }
 }
 
@@ -232,7 +266,8 @@ constructor(
   public EVALUATION_MODE: acwEvaluationMode = acwEvaluationMode.DISCRETE,
   public CONSTRAINT_LABELS: (string)[] = [],
   public TRACKS: (ACWTrackT)[] = [],
-  public OBSERVATION_COUNT: number = 0
+  public OBSERVATION_COUNT: number = 0,
+  public WEATHER: (ACWWeatherSourceT)[] = []
 ){}
 
 
@@ -242,6 +277,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TRACE_ID = (this.TRACE_ID !== null ? builder.createString(this.TRACE_ID!) : 0);
   const CONSTRAINT_LABELS = ACWResult.createConstraintLabelsVector(builder, builder.createObjectOffsetList(this.CONSTRAINT_LABELS));
   const TRACKS = ACWResult.createTracksVector(builder, builder.createObjectOffsetList(this.TRACKS));
+  const WEATHER = ACWResult.createWeatherVector(builder, builder.createObjectOffsetList(this.WEATHER));
 
   return ACWResult.createACWResult(builder,
     this.STATUS,
@@ -251,7 +287,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.EVALUATION_MODE,
     CONSTRAINT_LABELS,
     TRACKS,
-    this.OBSERVATION_COUNT
+    this.OBSERVATION_COUNT,
+    WEATHER
   );
 }
 }

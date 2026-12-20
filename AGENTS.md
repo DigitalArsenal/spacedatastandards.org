@@ -522,3 +522,13 @@ keys, and reads a `$REC` carrying them with the 1.350.0 bindings.
 `NORAD_CAT_ID` (0: none) and `SHARE` (NaN unknown; the fraction 0 to 1 of the block's met time during which the member
 counted toward the condition). Listed by `SHARE`, highest first, a tie by `ID`. `PROVIDER_NORAD_CAT_IDS` is deprecated in
 place (the slot is never reused): a writer sets `PROVIDERS` only and a reader reads only `PROVIDERS`.
+
+Weather, comparison and maneuver life cost (package 1.356.0, `DigitalArsenal/spacedatanetwork-stack#3258`, `#3259`, `#3260`), all appended:
+`$ACW` windows carry `CLOUD_FRACTION` (NaN unknown), `USABLE` (`acwUsability`, UNKNOWN is never read as usable) and
+`UNUSABLE_REASONS`; `ACWResult.WEATHER` is a list of `ACWWeatherSource` (the `$WXF` CID, MODEL_ID, VARIABLE, VALID_TIME_MS,
+INIT_TIME_MS, LEAD_HOURS, MODEL_CLASS and the cloud threshold applied). `plnMeasureKind` gains PERCENT_USABLE_ACCESS_TIME and
+PERCENT_PATH_AVAILABILITY; `PLNTask` the thresholds `MOP_MAX_CLOUD_FRACTION`, `MOP_MIN_LINK_MARGIN_DB`,
+`MOP_MIN_SUN_ELEVATION_DEG`, `MOP_MAX_OFF_NADIR_DEG` (NaN: not applied). `$MSR` gains `WEATHER_SOURCE` and the comparison fields
+`BASELINE_VARIANT_ID` (absent: not a comparison row; "" is the plan itself), `VALUE_DELTA`, `LONGEST_GAP_DELTA_S`, `RANK`
+(1 best, 0 unranked). `$MLC` (wide ordinal 340) is the maneuver life cost: the request values and a list of `MLCFigure`, each with
+KIND, VALUE (NaN unknown), UNIT, BASIS, METHOD_ID, IMPLEMENTATION_ID, IMPLEMENTATION_VERSION and INPUTS.

@@ -223,8 +223,43 @@ func (rcv *ACWResult) MutateObservationCount(n uint32) bool {
 	return rcv.MutateOBSERVATION_COUNT(n)
 }
 
+/// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+/// weather was applied.
+func (rcv *ACWResult) WEATHER(obj *ACWWeatherSource, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ACWWeatherSource)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ACWResult) Weather(obj *ACWWeatherSource, j int) bool {
+	return rcv.WEATHER(obj, j)
+}
+
+func (rcv *ACWResult) WEATHERLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACWResult) WeatherLength() int {
+	return rcv.WEATHERLength()
+}
+
+/// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+/// weather was applied.
 func ACWResultStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(9)
 }
 func ACWResultAddSTATUS(builder *flatbuffers.Builder, STATUS acwResultStatus) {
 	builder.PrependInt8Slot(0, int8(STATUS), 0)
@@ -291,6 +326,18 @@ func ACWResultAddOBSERVATION_COUNT(builder *flatbuffers.Builder, OBSERVATION_COU
 }
 func ACWResultAddObservationCount(builder *flatbuffers.Builder, OBSERVATION_COUNT uint32) {
 	ACWResultAddOBSERVATION_COUNT(builder, OBSERVATION_COUNT)
+}
+func ACWResultAddWEATHER(builder *flatbuffers.Builder, WEATHER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(WEATHER), 0)
+}
+func ACWResultAddWeather(builder *flatbuffers.Builder, WEATHER flatbuffers.UOffsetT) {
+	ACWResultAddWEATHER(builder, WEATHER)
+}
+func ACWResultStartWEATHERVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ACWResultStartWeatherVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACWResultStartWEATHERVector(builder, numElems)
 }
 func ACWResultEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

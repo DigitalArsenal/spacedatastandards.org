@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { MSRProvider, MSRProviderT } from './MSRProvider.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { msrBasis } from './msrBasis.js';
+import { msrWeatherSource } from './msrWeatherSource.js';
 import { tmxPropagatorKind } from './tmxPropagatorKind.js';
 
 
@@ -209,8 +210,52 @@ providersLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+ */
+WEATHER_SOURCE():msrWeatherSource {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : msrWeatherSource.UNSPECIFIED;
+}
+
+/**
+ * Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+ * is compared against ("" is the plan itself; absent: not a comparison row).
+ */
+BASELINE_VARIANT_ID():string|null
+BASELINE_VARIANT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BASELINE_VARIANT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+ */
+VALUE_DELTA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+ */
+LONGEST_GAP_DELTA_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+ * LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+ */
+RANK():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startMSR(builder:flatbuffers.Builder) {
-  builder.startObject(19);
+  builder.startObject(24);
 }
 
 static addPlanId(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset) {
@@ -321,6 +366,26 @@ static startProvidersVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addWeatherSource(builder:flatbuffers.Builder, WEATHER_SOURCE:msrWeatherSource) {
+  builder.addFieldInt8(19, WEATHER_SOURCE, msrWeatherSource.UNSPECIFIED);
+}
+
+static addBaselineVariantId(builder:flatbuffers.Builder, BASELINE_VARIANT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, BASELINE_VARIANT_IDOffset, 0);
+}
+
+static addValueDelta(builder:flatbuffers.Builder, VALUE_DELTA:number) {
+  builder.addFieldFloat64(21, VALUE_DELTA, NaN);
+}
+
+static addLongestGapDeltaS(builder:flatbuffers.Builder, LONGEST_GAP_DELTA_S:number) {
+  builder.addFieldFloat64(22, LONGEST_GAP_DELTA_S, NaN);
+}
+
+static addRank(builder:flatbuffers.Builder, RANK:number) {
+  builder.addFieldInt32(23, RANK, 0);
+}
+
 static endMSR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PLAN_ID
@@ -336,7 +401,7 @@ static finishSizePrefixedMSRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$MSR', true);
 }
 
-static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, TASK_IDOffset:flatbuffers.Offset, VARIANT_IDOffset:flatbuffers.Offset, DEGRADATION_IDSOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, STOP_TIMEOffset:flatbuffers.Offset, VALUE:number, LONGEST_GAP_S:number, BASIS:msrBasis, METHOD_IDOffset:flatbuffers.Offset, IMPLEMENTATION_IDOffset:flatbuffers.Offset, IMPLEMENTATION_VERSIONOffset:flatbuffers.Offset, PROPAGATOR:tmxPropagatorKind, STEP_S:number, GRID_SPACING_KM:number, INPUTSOffset:flatbuffers.Offset, COMPUTED_ATOffset:flatbuffers.Offset, PROVIDERSOffset:flatbuffers.Offset, WEATHER_SOURCE:msrWeatherSource, BASELINE_VARIANT_IDOffset:flatbuffers.Offset, VALUE_DELTA:number, LONGEST_GAP_DELTA_S:number, RANK:number):flatbuffers.Offset {
   MSR.startMSR(builder);
   MSR.addPlanId(builder, PLAN_IDOffset);
   MSR.addTaskId(builder, TASK_IDOffset);
@@ -356,6 +421,11 @@ static createMSR(builder:flatbuffers.Builder, PLAN_IDOffset:flatbuffers.Offset, 
   MSR.addInputs(builder, INPUTSOffset);
   MSR.addComputedAt(builder, COMPUTED_ATOffset);
   MSR.addProviders(builder, PROVIDERSOffset);
+  MSR.addWeatherSource(builder, WEATHER_SOURCE);
+  MSR.addBaselineVariantId(builder, BASELINE_VARIANT_IDOffset);
+  MSR.addValueDelta(builder, VALUE_DELTA);
+  MSR.addLongestGapDeltaS(builder, LONGEST_GAP_DELTA_S);
+  MSR.addRank(builder, RANK);
   return MSR.endMSR(builder);
 }
 
@@ -378,7 +448,12 @@ unpack(): MSRT {
     this.GRID_SPACING_KM(),
     this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength()),
     this.COMPUTED_AT(),
-    this.bb!.createObjList<MSRProvider, MSRProviderT>(this.PROVIDERS.bind(this), this.providersLength())
+    this.bb!.createObjList<MSRProvider, MSRProviderT>(this.PROVIDERS.bind(this), this.providersLength()),
+    this.WEATHER_SOURCE(),
+    this.BASELINE_VARIANT_ID(),
+    this.VALUE_DELTA(),
+    this.LONGEST_GAP_DELTA_S(),
+    this.RANK()
   );
 }
 
@@ -402,6 +477,11 @@ unpackTo(_o: MSRT): void {
   _o.INPUTS = this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength());
   _o.COMPUTED_AT = this.COMPUTED_AT();
   _o.PROVIDERS = this.bb!.createObjList<MSRProvider, MSRProviderT>(this.PROVIDERS.bind(this), this.providersLength());
+  _o.WEATHER_SOURCE = this.WEATHER_SOURCE();
+  _o.BASELINE_VARIANT_ID = this.BASELINE_VARIANT_ID();
+  _o.VALUE_DELTA = this.VALUE_DELTA();
+  _o.LONGEST_GAP_DELTA_S = this.LONGEST_GAP_DELTA_S();
+  _o.RANK = this.RANK();
 }
 }
 
@@ -424,7 +504,12 @@ constructor(
   public GRID_SPACING_KM: number = NaN,
   public INPUTS: (XRCArtifactT)[] = [],
   public COMPUTED_AT: string|Uint8Array|null = null,
-  public PROVIDERS: (MSRProviderT)[] = []
+  public PROVIDERS: (MSRProviderT)[] = [],
+  public WEATHER_SOURCE: msrWeatherSource = msrWeatherSource.UNSPECIFIED,
+  public BASELINE_VARIANT_ID: string|Uint8Array|null = null,
+  public VALUE_DELTA: number = NaN,
+  public LONGEST_GAP_DELTA_S: number = NaN,
+  public RANK: number = 0
 ){}
 
 
@@ -441,6 +526,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const INPUTS = MSR.createInputsVector(builder, builder.createObjectOffsetList(this.INPUTS));
   const COMPUTED_AT = (this.COMPUTED_AT !== null ? builder.createString(this.COMPUTED_AT!) : 0);
   const PROVIDERS = MSR.createProvidersVector(builder, builder.createObjectOffsetList(this.PROVIDERS));
+  const BASELINE_VARIANT_ID = (this.BASELINE_VARIANT_ID !== null ? builder.createString(this.BASELINE_VARIANT_ID!) : 0);
 
   return MSR.createMSR(builder,
     PLAN_ID,
@@ -460,7 +546,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.GRID_SPACING_KM,
     INPUTS,
     COMPUTED_AT,
-    PROVIDERS
+    PROVIDERS,
+    this.WEATHER_SOURCE,
+    BASELINE_VARIANT_ID,
+    this.VALUE_DELTA,
+    this.LONGEST_GAP_DELTA_S,
+    this.RANK
   );
 }
 }

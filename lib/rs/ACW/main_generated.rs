@@ -3,6 +3,7 @@
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -882,6 +883,221 @@ impl<'a> ::flatbuffers::Verifiable for acwSensorPhenomenology {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for acwSensorPhenomenology {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACW_USABILITY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACW_USABILITY: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACW_USABILITY: [acwUsability; 3] = [
+    acwUsability::UNKNOWN,
+    acwUsability::USABLE,
+    acwUsability::NOT_USABLE,
+];
+
+/// Whether an optical sensor can use an access window, given the weather and the sun and viewing
+/// geometry. Append new values only; never reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acwUsability(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acwUsability {
+    /// Not evaluated, or the weather product needed was not available. Never read as usable.
+    pub const UNKNOWN: Self = Self(0);
+    pub const USABLE: Self = Self(1);
+    pub const NOT_USABLE: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::USABLE,
+        Self::NOT_USABLE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::USABLE => Some("USABLE"),
+            Self::NOT_USABLE => Some("NOT_USABLE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acwUsability {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acwUsability {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acwUsability {
+    type Output = acwUsability;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acwUsability {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acwUsability {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acwUsability {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACW_UNUSABLE_REASON: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACW_UNUSABLE_REASON: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACW_UNUSABLE_REASON: [acwUnusableReason; 5] = [
+    acwUnusableReason::UNSPECIFIED,
+    acwUnusableReason::CLOUD,
+    acwUnusableReason::SUN_ELEVATION,
+    acwUnusableReason::OFF_NADIR,
+    acwUnusableReason::FIELD_OF_REGARD,
+];
+
+/// Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+/// each. Append new values only; never reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acwUnusableReason(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acwUnusableReason {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+    pub const CLOUD: Self = Self(1);
+    /// The sun is below the task's minimum elevation at the target.
+    pub const SUN_ELEVATION: Self = Self(2);
+    /// The off-nadir angle exceeds the sensor's or the task's maximum.
+    pub const OFF_NADIR: Self = Self(3);
+    /// The target is outside the sensor's field of regard.
+    pub const FIELD_OF_REGARD: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CLOUD,
+        Self::SUN_ELEVATION,
+        Self::OFF_NADIR,
+        Self::FIELD_OF_REGARD,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CLOUD => Some("CLOUD"),
+            Self::SUN_ELEVATION => Some("SUN_ELEVATION"),
+            Self::OFF_NADIR => Some("OFF_NADIR"),
+            Self::FIELD_OF_REGARD => Some("FIELD_OF_REGARD"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acwUnusableReason {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acwUnusableReason {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acwUnusableReason {
+    type Output = acwUnusableReason;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acwUnusableReason {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acwUnusableReason {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acwUnusableReason {}
 
 pub enum ACWStateSampleOffset {}
 
@@ -5736,6 +5952,9 @@ impl<'a> ACWAccessWindow<'a> {
     pub const VT_EDGES_REFINED: ::flatbuffers::VOffsetT = 28;
     pub const VT_START_OCCULTING_BODY_ID: ::flatbuffers::VOffsetT = 30;
     pub const VT_END_OCCULTING_BODY_ID: ::flatbuffers::VOffsetT = 32;
+    pub const VT_CLOUD_FRACTION: ::flatbuffers::VOffsetT = 34;
+    pub const VT_USABLE: ::flatbuffers::VOffsetT = 36;
+    pub const VT_UNUSABLE_REASONS: ::flatbuffers::VOffsetT = 38;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5748,11 +5967,13 @@ impl<'a> ACWAccessWindow<'a> {
         args: &'args ACWAccessWindowArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ACWAccessWindow<'bldr>> {
         let mut builder = ACWAccessWindowBuilder::new(_fbb);
+        builder.add_CLOUD_FRACTION(args.CLOUD_FRACTION);
         builder.add_MAX_RANGE_M(args.MAX_RANGE_M);
         builder.add_MIN_RANGE_M(args.MIN_RANGE_M);
         builder.add_MAX_ELEVATION_RAD(args.MAX_ELEVATION_RAD);
         builder.add_END_JULIAN_DATE_TT(args.END_JULIAN_DATE_TT);
         builder.add_START_JULIAN_DATE_TT(args.START_JULIAN_DATE_TT);
+        if let Some(x) = args.UNUSABLE_REASONS { builder.add_UNUSABLE_REASONS(x); }
         builder.add_END_OCCULTING_BODY_ID(args.END_OCCULTING_BODY_ID);
         builder.add_START_OCCULTING_BODY_ID(args.START_OCCULTING_BODY_ID);
         if let Some(x) = args.END_LIMITING_CONSTRAINT_LABEL { builder.add_END_LIMITING_CONSTRAINT_LABEL(x); }
@@ -5762,6 +5983,7 @@ impl<'a> ACWAccessWindow<'a> {
         if let Some(x) = args.OBSERVER_ID { builder.add_OBSERVER_ID(x); }
         builder.add_SAMPLE_COUNT(args.SAMPLE_COUNT);
         if let Some(x) = args.STATION_ID { builder.add_STATION_ID(x); }
+        builder.add_USABLE(args.USABLE);
         builder.add_EDGES_REFINED(args.EDGES_REFINED);
         builder.finish()
     }
@@ -5790,6 +6012,11 @@ impl<'a> ACWAccessWindow<'a> {
         let EDGES_REFINED = self.EDGES_REFINED();
         let START_OCCULTING_BODY_ID = self.START_OCCULTING_BODY_ID();
         let END_OCCULTING_BODY_ID = self.END_OCCULTING_BODY_ID();
+        let CLOUD_FRACTION = self.CLOUD_FRACTION();
+        let USABLE = self.USABLE();
+        let UNUSABLE_REASONS = self.UNUSABLE_REASONS().map(|x| {
+            x.into_iter().collect()
+        });
         ACWAccessWindowT {
             STATION_ID,
             START_JULIAN_DATE_TT,
@@ -5806,6 +6033,9 @@ impl<'a> ACWAccessWindow<'a> {
             EDGES_REFINED,
             START_OCCULTING_BODY_ID,
             END_OCCULTING_BODY_ID,
+            CLOUD_FRACTION,
+            USABLE,
+            UNUSABLE_REASONS,
         }
     }
 
@@ -5945,6 +6175,34 @@ impl<'a> ACWAccessWindow<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(ACWAccessWindow::VT_END_OCCULTING_BODY_ID, Some(0)).unwrap()}
     }
+
+    /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+    /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+    #[inline]
+    pub fn CLOUD_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACWAccessWindow::VT_CLOUD_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+    #[inline]
+    pub fn USABLE(&self) -> acwUsability {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acwUsability>(ACWAccessWindow::VT_USABLE, Some(acwUsability::UNKNOWN)).unwrap()}
+    }
+
+    /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+    #[inline]
+    pub fn UNUSABLE_REASONS(&self) -> Option<::flatbuffers::Vector<'a, acwUnusableReason>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, acwUnusableReason>>>(ACWAccessWindow::VT_UNUSABLE_REASONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACWAccessWindow<'_> {
@@ -5968,6 +6226,9 @@ impl ::flatbuffers::Verifiable for ACWAccessWindow<'_> {
             .visit_field::<bool>("EDGES_REFINED", Self::VT_EDGES_REFINED, false)?
             .visit_field::<i32>("START_OCCULTING_BODY_ID", Self::VT_START_OCCULTING_BODY_ID, false)?
             .visit_field::<i32>("END_OCCULTING_BODY_ID", Self::VT_END_OCCULTING_BODY_ID, false)?
+            .visit_field::<f64>("CLOUD_FRACTION", Self::VT_CLOUD_FRACTION, false)?
+            .visit_field::<acwUsability>("USABLE", Self::VT_USABLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, acwUnusableReason>>>("UNUSABLE_REASONS", Self::VT_UNUSABLE_REASONS, false)?
             .finish();
         Ok(())
     }
@@ -5989,6 +6250,9 @@ pub struct ACWAccessWindowArgs<'a> {
     pub EDGES_REFINED: bool,
     pub START_OCCULTING_BODY_ID: i32,
     pub END_OCCULTING_BODY_ID: i32,
+    pub CLOUD_FRACTION: f64,
+    pub USABLE: acwUsability,
+    pub UNUSABLE_REASONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, acwUnusableReason>>>,
 }
 
 impl<'a> Default for ACWAccessWindowArgs<'a> {
@@ -6010,6 +6274,9 @@ impl<'a> Default for ACWAccessWindowArgs<'a> {
             EDGES_REFINED: false,
             START_OCCULTING_BODY_ID: 0,
             END_OCCULTING_BODY_ID: 0,
+            CLOUD_FRACTION: f64::NAN,
+            USABLE: acwUsability::UNKNOWN,
+            UNUSABLE_REASONS: None,
         }
     }
 }
@@ -6096,6 +6363,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACWAccessWindowBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_CLOUD_FRACTION(&mut self, CLOUD_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ACWAccessWindow::VT_CLOUD_FRACTION, CLOUD_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_USABLE(&mut self, USABLE: acwUsability) {
+        self.fbb_.push_slot::<acwUsability>(ACWAccessWindow::VT_USABLE, USABLE, acwUsability::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_UNUSABLE_REASONS(&mut self, UNUSABLE_REASONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , acwUnusableReason>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACWAccessWindow::VT_UNUSABLE_REASONS, UNUSABLE_REASONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACWAccessWindowBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACWAccessWindowBuilder {
@@ -6129,6 +6411,9 @@ impl ::core::fmt::Debug for ACWAccessWindow<'_> {
         ds.field("EDGES_REFINED", &self.EDGES_REFINED());
         ds.field("START_OCCULTING_BODY_ID", &self.START_OCCULTING_BODY_ID());
         ds.field("END_OCCULTING_BODY_ID", &self.END_OCCULTING_BODY_ID());
+        ds.field("CLOUD_FRACTION", &self.CLOUD_FRACTION());
+        ds.field("USABLE", &self.USABLE());
+        ds.field("UNUSABLE_REASONS", &self.UNUSABLE_REASONS());
         ds.finish()
     }
 }
@@ -6151,6 +6436,9 @@ pub struct ACWAccessWindowT {
     pub EDGES_REFINED: bool,
     pub START_OCCULTING_BODY_ID: i32,
     pub END_OCCULTING_BODY_ID: i32,
+    pub CLOUD_FRACTION: f64,
+    pub USABLE: acwUsability,
+    pub UNUSABLE_REASONS: Option<alloc::vec::Vec<acwUnusableReason>>,
 }
 
 impl Default for ACWAccessWindowT {
@@ -6171,6 +6459,9 @@ impl Default for ACWAccessWindowT {
             EDGES_REFINED: false,
             START_OCCULTING_BODY_ID: 0,
             END_OCCULTING_BODY_ID: 0,
+            CLOUD_FRACTION: f64::NAN,
+            USABLE: acwUsability::UNKNOWN,
+            UNUSABLE_REASONS: None,
         }
     }
 }
@@ -6203,6 +6494,11 @@ impl ACWAccessWindowT {
         let EDGES_REFINED = self.EDGES_REFINED;
         let START_OCCULTING_BODY_ID = self.START_OCCULTING_BODY_ID;
         let END_OCCULTING_BODY_ID = self.END_OCCULTING_BODY_ID;
+        let CLOUD_FRACTION = self.CLOUD_FRACTION;
+        let USABLE = self.USABLE;
+        let UNUSABLE_REASONS = self.UNUSABLE_REASONS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         ACWAccessWindow::create(_fbb, &ACWAccessWindowArgs{
             STATION_ID,
             START_JULIAN_DATE_TT,
@@ -6219,6 +6515,336 @@ impl ACWAccessWindowT {
             EDGES_REFINED,
             START_OCCULTING_BODY_ID,
             END_OCCULTING_BODY_ID,
+            CLOUD_FRACTION,
+            USABLE,
+            UNUSABLE_REASONS,
+        })
+    }
+}
+
+pub enum ACWWeatherSourceOffset {}
+
+/// The weather product a verdict used, stated from its $WXF record.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACWWeatherSource<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACWWeatherSource<'a> {
+    type Inner = ACWWeatherSource<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACWWeatherSource<'a> {
+    pub const VT_WXF_CID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MODEL_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VARIABLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_VALID_TIME_MS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_INIT_TIME_MS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LEAD_HOURS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MODEL_CLASS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_CLOUD_THRESHOLD: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACWWeatherSource { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACWWeatherSourceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACWWeatherSource<'bldr>> {
+        let mut builder = ACWWeatherSourceBuilder::new(_fbb);
+        builder.add_CLOUD_THRESHOLD(args.CLOUD_THRESHOLD);
+        builder.add_INIT_TIME_MS(args.INIT_TIME_MS);
+        builder.add_VALID_TIME_MS(args.VALID_TIME_MS);
+        builder.add_LEAD_HOURS(args.LEAD_HOURS);
+        if let Some(x) = args.MODEL_ID { builder.add_MODEL_ID(x); }
+        if let Some(x) = args.WXF_CID { builder.add_WXF_CID(x); }
+        builder.add_MODEL_CLASS(args.MODEL_CLASS);
+        builder.add_VARIABLE(args.VARIABLE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACWWeatherSourceT {
+        let WXF_CID = self.WXF_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MODEL_ID = self.MODEL_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VARIABLE = self.VARIABLE();
+        let VALID_TIME_MS = self.VALID_TIME_MS();
+        let INIT_TIME_MS = self.INIT_TIME_MS();
+        let LEAD_HOURS = self.LEAD_HOURS();
+        let MODEL_CLASS = self.MODEL_CLASS();
+        let CLOUD_THRESHOLD = self.CLOUD_THRESHOLD();
+        ACWWeatherSourceT {
+            WXF_CID,
+            MODEL_ID,
+            VARIABLE,
+            VALID_TIME_MS,
+            INIT_TIME_MS,
+            LEAD_HOURS,
+            MODEL_CLASS,
+            CLOUD_THRESHOLD,
+        }
+    }
+
+    /// CIDv1 of the $WXF record bytes the verdict read.
+    #[inline]
+    pub fn WXF_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACWWeatherSource::VT_WXF_CID, None)}
+    }
+
+    /// $WXF.MODEL_ID.
+    #[inline]
+    pub fn MODEL_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACWWeatherSource::VT_MODEL_ID, None)}
+    }
+
+    /// $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+    #[inline]
+    pub fn VARIABLE(&self) -> wxfVariable {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<wxfVariable>(ACWWeatherSource::VT_VARIABLE, Some(wxfVariable::Unspecified)).unwrap()}
+    }
+
+    /// $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+    #[inline]
+    pub fn VALID_TIME_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(ACWWeatherSource::VT_VALID_TIME_MS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INIT_TIME_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(ACWWeatherSource::VT_INIT_TIME_MS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LEAD_HOURS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ACWWeatherSource::VT_LEAD_HOURS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+    /// or a nowcast from this and the window's time.
+    #[inline]
+    pub fn MODEL_CLASS(&self) -> wxfModelClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<wxfModelClass>(ACWWeatherSource::VT_MODEL_CLASS, Some(wxfModelClass::Unspecified)).unwrap()}
+    }
+
+    /// Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+    #[inline]
+    pub fn CLOUD_THRESHOLD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACWWeatherSource::VT_CLOUD_THRESHOLD, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACWWeatherSource<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WXF_CID", Self::VT_WXF_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODEL_ID", Self::VT_MODEL_ID, false)?
+            .visit_field::<wxfVariable>("VARIABLE", Self::VT_VARIABLE, false)?
+            .visit_field::<u64>("VALID_TIME_MS", Self::VT_VALID_TIME_MS, false)?
+            .visit_field::<u64>("INIT_TIME_MS", Self::VT_INIT_TIME_MS, false)?
+            .visit_field::<f32>("LEAD_HOURS", Self::VT_LEAD_HOURS, false)?
+            .visit_field::<wxfModelClass>("MODEL_CLASS", Self::VT_MODEL_CLASS, false)?
+            .visit_field::<f64>("CLOUD_THRESHOLD", Self::VT_CLOUD_THRESHOLD, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACWWeatherSourceArgs<'a> {
+    pub WXF_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MODEL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VARIABLE: wxfVariable,
+    pub VALID_TIME_MS: u64,
+    pub INIT_TIME_MS: u64,
+    pub LEAD_HOURS: f32,
+    pub MODEL_CLASS: wxfModelClass,
+    pub CLOUD_THRESHOLD: f64,
+}
+
+impl<'a> Default for ACWWeatherSourceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACWWeatherSourceArgs {
+            WXF_CID: None,
+            MODEL_ID: None,
+            VARIABLE: wxfVariable::Unspecified,
+            VALID_TIME_MS: 0,
+            INIT_TIME_MS: 0,
+            LEAD_HOURS: f32::NAN,
+            MODEL_CLASS: wxfModelClass::Unspecified,
+            CLOUD_THRESHOLD: f64::NAN,
+        }
+    }
+}
+
+pub struct ACWWeatherSourceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACWWeatherSourceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WXF_CID(&mut self, WXF_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACWWeatherSource::VT_WXF_CID, WXF_CID);
+    }
+
+    #[inline]
+    pub fn add_MODEL_ID(&mut self, MODEL_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACWWeatherSource::VT_MODEL_ID, MODEL_ID);
+    }
+
+    #[inline]
+    pub fn add_VARIABLE(&mut self, VARIABLE: wxfVariable) {
+        self.fbb_.push_slot::<wxfVariable>(ACWWeatherSource::VT_VARIABLE, VARIABLE, wxfVariable::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_VALID_TIME_MS(&mut self, VALID_TIME_MS: u64) {
+        self.fbb_.push_slot::<u64>(ACWWeatherSource::VT_VALID_TIME_MS, VALID_TIME_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_INIT_TIME_MS(&mut self, INIT_TIME_MS: u64) {
+        self.fbb_.push_slot::<u64>(ACWWeatherSource::VT_INIT_TIME_MS, INIT_TIME_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_LEAD_HOURS(&mut self, LEAD_HOURS: f32) {
+        self.fbb_.push_slot::<f32>(ACWWeatherSource::VT_LEAD_HOURS, LEAD_HOURS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MODEL_CLASS(&mut self, MODEL_CLASS: wxfModelClass) {
+        self.fbb_.push_slot::<wxfModelClass>(ACWWeatherSource::VT_MODEL_CLASS, MODEL_CLASS, wxfModelClass::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_CLOUD_THRESHOLD(&mut self, CLOUD_THRESHOLD: f64) {
+        self.fbb_.push_slot::<f64>(ACWWeatherSource::VT_CLOUD_THRESHOLD, CLOUD_THRESHOLD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACWWeatherSourceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACWWeatherSourceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACWWeatherSource<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACWWeatherSource<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACWWeatherSource");
+        ds.field("WXF_CID", &self.WXF_CID());
+        ds.field("MODEL_ID", &self.MODEL_ID());
+        ds.field("VARIABLE", &self.VARIABLE());
+        ds.field("VALID_TIME_MS", &self.VALID_TIME_MS());
+        ds.field("INIT_TIME_MS", &self.INIT_TIME_MS());
+        ds.field("LEAD_HOURS", &self.LEAD_HOURS());
+        ds.field("MODEL_CLASS", &self.MODEL_CLASS());
+        ds.field("CLOUD_THRESHOLD", &self.CLOUD_THRESHOLD());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACWWeatherSourceT {
+    pub WXF_CID: Option<alloc::string::String>,
+    pub MODEL_ID: Option<alloc::string::String>,
+    pub VARIABLE: wxfVariable,
+    pub VALID_TIME_MS: u64,
+    pub INIT_TIME_MS: u64,
+    pub LEAD_HOURS: f32,
+    pub MODEL_CLASS: wxfModelClass,
+    pub CLOUD_THRESHOLD: f64,
+}
+
+impl Default for ACWWeatherSourceT {
+    fn default() -> Self {
+        Self {
+            WXF_CID: None,
+            MODEL_ID: None,
+            VARIABLE: wxfVariable::Unspecified,
+            VALID_TIME_MS: 0,
+            INIT_TIME_MS: 0,
+            LEAD_HOURS: f32::NAN,
+            MODEL_CLASS: wxfModelClass::Unspecified,
+            CLOUD_THRESHOLD: f64::NAN,
+        }
+    }
+}
+
+impl ACWWeatherSourceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACWWeatherSource<'b>> {
+        let WXF_CID = self.WXF_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MODEL_ID = self.MODEL_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VARIABLE = self.VARIABLE;
+        let VALID_TIME_MS = self.VALID_TIME_MS;
+        let INIT_TIME_MS = self.INIT_TIME_MS;
+        let LEAD_HOURS = self.LEAD_HOURS;
+        let MODEL_CLASS = self.MODEL_CLASS;
+        let CLOUD_THRESHOLD = self.CLOUD_THRESHOLD;
+        ACWWeatherSource::create(_fbb, &ACWWeatherSourceArgs{
+            WXF_CID,
+            MODEL_ID,
+            VARIABLE,
+            VALID_TIME_MS,
+            INIT_TIME_MS,
+            LEAD_HOURS,
+            MODEL_CLASS,
+            CLOUD_THRESHOLD,
         })
     }
 }
@@ -6249,6 +6875,7 @@ impl<'a> ACWResult<'a> {
     pub const VT_CONSTRAINT_LABELS: ::flatbuffers::VOffsetT = 14;
     pub const VT_TRACKS: ::flatbuffers::VOffsetT = 16;
     pub const VT_OBSERVATION_COUNT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_WEATHER: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6261,6 +6888,7 @@ impl<'a> ACWResult<'a> {
         args: &'args ACWResultArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ACWResult<'bldr>> {
         let mut builder = ACWResultBuilder::new(_fbb);
+        if let Some(x) = args.WEATHER { builder.add_WEATHER(x); }
         builder.add_OBSERVATION_COUNT(args.OBSERVATION_COUNT);
         if let Some(x) = args.TRACKS { builder.add_TRACKS(x); }
         if let Some(x) = args.CONSTRAINT_LABELS { builder.add_CONSTRAINT_LABELS(x); }
@@ -6291,6 +6919,9 @@ impl<'a> ACWResult<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let OBSERVATION_COUNT = self.OBSERVATION_COUNT();
+        let WEATHER = self.WEATHER().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ACWResultT {
             STATUS,
             ERROR_MESSAGE,
@@ -6300,6 +6931,7 @@ impl<'a> ACWResult<'a> {
             CONSTRAINT_LABELS,
             TRACKS,
             OBSERVATION_COUNT,
+            WEATHER,
         }
     }
 
@@ -6371,6 +7003,16 @@ impl<'a> ACWResult<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(ACWResult::VT_OBSERVATION_COUNT, Some(0)).unwrap()}
     }
+
+    /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+    /// weather was applied.
+    #[inline]
+    pub fn WEATHER(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACWWeatherSource<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACWWeatherSource>>>>(ACWResult::VT_WEATHER, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACWResult<'_> {
@@ -6387,6 +7029,7 @@ impl ::flatbuffers::Verifiable for ACWResult<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("CONSTRAINT_LABELS", Self::VT_CONSTRAINT_LABELS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACWTrack>>>>("TRACKS", Self::VT_TRACKS, false)?
             .visit_field::<u32>("OBSERVATION_COUNT", Self::VT_OBSERVATION_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACWWeatherSource>>>>("WEATHER", Self::VT_WEATHER, false)?
             .finish();
         Ok(())
     }
@@ -6401,6 +7044,7 @@ pub struct ACWResultArgs<'a> {
     pub CONSTRAINT_LABELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub TRACKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACWTrack<'a>>>>>,
     pub OBSERVATION_COUNT: u32,
+    pub WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACWWeatherSource<'a>>>>>,
 }
 
 impl<'a> Default for ACWResultArgs<'a> {
@@ -6415,6 +7059,7 @@ impl<'a> Default for ACWResultArgs<'a> {
             CONSTRAINT_LABELS: None,
             TRACKS: None,
             OBSERVATION_COUNT: 0,
+            WEATHER: None,
         }
     }
 }
@@ -6466,6 +7111,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACWResultBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WEATHER(&mut self, WEATHER: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ACWWeatherSource<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACWResult::VT_WEATHER, WEATHER);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACWResultBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACWResultBuilder {
@@ -6492,6 +7142,7 @@ impl ::core::fmt::Debug for ACWResult<'_> {
         ds.field("CONSTRAINT_LABELS", &self.CONSTRAINT_LABELS());
         ds.field("TRACKS", &self.TRACKS());
         ds.field("OBSERVATION_COUNT", &self.OBSERVATION_COUNT());
+        ds.field("WEATHER", &self.WEATHER());
         ds.finish()
     }
 }
@@ -6507,6 +7158,7 @@ pub struct ACWResultT {
     pub CONSTRAINT_LABELS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub TRACKS: Option<alloc::vec::Vec<ACWTrackT>>,
     pub OBSERVATION_COUNT: u32,
+    pub WEATHER: Option<alloc::vec::Vec<ACWWeatherSourceT>>,
 }
 
 impl Default for ACWResultT {
@@ -6520,6 +7172,7 @@ impl Default for ACWResultT {
             CONSTRAINT_LABELS: None,
             TRACKS: None,
             OBSERVATION_COUNT: 0,
+            WEATHER: None,
         }
     }
 }
@@ -6547,6 +7200,9 @@ impl ACWResultT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let OBSERVATION_COUNT = self.OBSERVATION_COUNT;
+        let WEATHER = self.WEATHER.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ACWResult::create(_fbb, &ACWResultArgs{
             STATUS,
             ERROR_MESSAGE,
@@ -6556,6 +7212,7 @@ impl ACWResultT {
             CONSTRAINT_LABELS,
             TRACKS,
             OBSERVATION_COUNT,
+            WEATHER,
         })
     }
 }

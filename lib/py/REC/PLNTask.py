@@ -172,8 +172,42 @@ class PLNTask(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+    # applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+    # Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+    # PLNTask
+    def MOP_MAX_CLOUD_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Smallest link margin, in dB, for the path to close.
+    # PLNTask
+    def MOP_MIN_LINK_MARGIN_DB(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+    # PLNTask
+    def MOP_MIN_SUN_ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Largest off-nadir angle, in degrees, for an optical access to be usable.
+    # PLNTask
+    def MOP_MAX_OFF_NADIR_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PLNTaskStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(17)
 
 def Start(builder):
     PLNTaskStart(builder)
@@ -284,6 +318,30 @@ def PLNTaskAddMOE_TEXT(builder, MOE_TEXT):
 def AddMOE_TEXT(builder, MOE_TEXT):
     PLNTaskAddMOE_TEXT(builder, MOE_TEXT)
 
+def PLNTaskAddMOP_MAX_CLOUD_FRACTION(builder, MOP_MAX_CLOUD_FRACTION):
+    builder.PrependFloat64Slot(13, MOP_MAX_CLOUD_FRACTION, float('nan'))
+
+def AddMOP_MAX_CLOUD_FRACTION(builder, MOP_MAX_CLOUD_FRACTION):
+    PLNTaskAddMOP_MAX_CLOUD_FRACTION(builder, MOP_MAX_CLOUD_FRACTION)
+
+def PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder, MOP_MIN_LINK_MARGIN_DB):
+    builder.PrependFloat64Slot(14, MOP_MIN_LINK_MARGIN_DB, float('nan'))
+
+def AddMOP_MIN_LINK_MARGIN_DB(builder, MOP_MIN_LINK_MARGIN_DB):
+    PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder, MOP_MIN_LINK_MARGIN_DB)
+
+def PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG):
+    builder.PrependFloat64Slot(15, MOP_MIN_SUN_ELEVATION_DEG, float('nan'))
+
+def AddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG):
+    PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, MOP_MIN_SUN_ELEVATION_DEG)
+
+def PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG):
+    builder.PrependFloat64Slot(16, MOP_MAX_OFF_NADIR_DEG, float('nan'))
+
+def AddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG):
+    PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, MOP_MAX_OFF_NADIR_DEG)
+
 def PLNTaskEnd(builder):
     return builder.EndObject()
 
@@ -314,6 +372,10 @@ class PLNTaskT(object):
         MOP_MASK_DEG = float('nan'),
         MOP_REQUIRED = float('nan'),
         MOE_TEXT = None,
+        MOP_MAX_CLOUD_FRACTION = float('nan'),
+        MOP_MIN_LINK_MARGIN_DB = float('nan'),
+        MOP_MIN_SUN_ELEVATION_DEG = float('nan'),
+        MOP_MAX_OFF_NADIR_DEG = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.OBJECTIVE = OBJECTIVE  # type: Optional[str]
@@ -328,6 +390,10 @@ class PLNTaskT(object):
         self.MOP_MASK_DEG = MOP_MASK_DEG  # type: float
         self.MOP_REQUIRED = MOP_REQUIRED  # type: float
         self.MOE_TEXT = MOE_TEXT  # type: Optional[str]
+        self.MOP_MAX_CLOUD_FRACTION = MOP_MAX_CLOUD_FRACTION  # type: float
+        self.MOP_MIN_LINK_MARGIN_DB = MOP_MIN_LINK_MARGIN_DB  # type: float
+        self.MOP_MIN_SUN_ELEVATION_DEG = MOP_MIN_SUN_ELEVATION_DEG  # type: float
+        self.MOP_MAX_OFF_NADIR_DEG = MOP_MAX_OFF_NADIR_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -373,6 +439,10 @@ class PLNTaskT(object):
         self.MOP_MASK_DEG = PLNTask.MOP_MASK_DEG()
         self.MOP_REQUIRED = PLNTask.MOP_REQUIRED()
         self.MOE_TEXT = PLNTask.MOE_TEXT()
+        self.MOP_MAX_CLOUD_FRACTION = PLNTask.MOP_MAX_CLOUD_FRACTION()
+        self.MOP_MIN_LINK_MARGIN_DB = PLNTask.MOP_MIN_LINK_MARGIN_DB()
+        self.MOP_MIN_SUN_ELEVATION_DEG = PLNTask.MOP_MIN_SUN_ELEVATION_DEG()
+        self.MOP_MAX_OFF_NADIR_DEG = PLNTask.MOP_MAX_OFF_NADIR_DEG()
 
     # PLNTaskT
     def Pack(self, builder):
@@ -426,5 +496,9 @@ class PLNTaskT(object):
         PLNTaskAddMOP_REQUIRED(builder, self.MOP_REQUIRED)
         if self.MOE_TEXT is not None:
             PLNTaskAddMOE_TEXT(builder, MOE_TEXT)
+        PLNTaskAddMOP_MAX_CLOUD_FRACTION(builder, self.MOP_MAX_CLOUD_FRACTION)
+        PLNTaskAddMOP_MIN_LINK_MARGIN_DB(builder, self.MOP_MIN_LINK_MARGIN_DB)
+        PLNTaskAddMOP_MIN_SUN_ELEVATION_DEG(builder, self.MOP_MIN_SUN_ELEVATION_DEG)
+        PLNTaskAddMOP_MAX_OFF_NADIR_DEG(builder, self.MOP_MAX_OFF_NADIR_DEG)
         PLNTask = PLNTaskEnd(builder)
         return PLNTask

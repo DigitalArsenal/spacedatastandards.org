@@ -169,6 +169,40 @@ class ACWAccessWindow : Table() {
             val o = __offset(32)
             return if(o != 0) bb.getInt(o + bb_pos) else 0
         }
+    /**
+     * Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+     * product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+     */
+    val cloudFraction : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+     */
+    val usable : Byte
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+     */
+    fun unusableReasons(j: Int) : Byte {
+        val o = __offset(38)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val unusableReasonsLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    val unusableReasonsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
+    fun unusableReasonsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACWAccessWindow(_bb: ByteBuffer): ACWAccessWindow = getRootAsACWAccessWindow(_bb, ACWAccessWindow())
@@ -176,13 +210,15 @@ class ACWAccessWindow : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createACWAccessWindow(builder: FlatBufferBuilder, stationIdOffset: Int, startJulianDateTt: Double, endJulianDateTt: Double, maxElevationRad: Double, sampleCount: UInt, observerIdOffset: Int, startLimitingConstraintIndex: Int, endLimitingConstraintIndex: Int, startLimitingConstraintLabelOffset: Int, endLimitingConstraintLabelOffset: Int, minRangeM: Double, maxRangeM: Double, edgesRefined: Boolean, startOccultingBodyId: Int, endOccultingBodyId: Int) : Int {
-            builder.startTable(15)
+        fun createACWAccessWindow(builder: FlatBufferBuilder, stationIdOffset: Int, startJulianDateTt: Double, endJulianDateTt: Double, maxElevationRad: Double, sampleCount: UInt, observerIdOffset: Int, startLimitingConstraintIndex: Int, endLimitingConstraintIndex: Int, startLimitingConstraintLabelOffset: Int, endLimitingConstraintLabelOffset: Int, minRangeM: Double, maxRangeM: Double, edgesRefined: Boolean, startOccultingBodyId: Int, endOccultingBodyId: Int, cloudFraction: Double, usable: Byte, unusableReasonsOffset: Int) : Int {
+            builder.startTable(18)
+            addCLOUDFRACTION(builder, cloudFraction)
             addMAXRANGEM(builder, maxRangeM)
             addMINRANGEM(builder, minRangeM)
             addMAXELEVATIONRAD(builder, maxElevationRad)
             addENDJULIANDATETT(builder, endJulianDateTt)
             addSTARTJULIANDATETT(builder, startJulianDateTt)
+            addUNUSABLEREASONS(builder, unusableReasonsOffset)
             addENDOCCULTINGBODYID(builder, endOccultingBodyId)
             addSTARTOCCULTINGBODYID(builder, startOccultingBodyId)
             addENDLIMITINGCONSTRAINTLABEL(builder, endLimitingConstraintLabelOffset)
@@ -192,10 +228,11 @@ class ACWAccessWindow : Table() {
             addOBSERVERID(builder, observerIdOffset)
             addSAMPLECOUNT(builder, sampleCount)
             addSTATIONID(builder, stationIdOffset)
+            addUSABLE(builder, usable)
             addEDGESREFINED(builder, edgesRefined)
             return endACWAccessWindow(builder)
         }
-        fun startACWAccessWindow(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startACWAccessWindow(builder: FlatBufferBuilder) = builder.startTable(18)
         fun addSTATIONID(builder: FlatBufferBuilder, stationId: Int) = builder.addOffset(0, stationId, 0)
         fun addSTARTJULIANDATETT(builder: FlatBufferBuilder, startJulianDateTt: Double) = builder.addDouble(1, startJulianDateTt, 0.0)
         fun addENDJULIANDATETT(builder: FlatBufferBuilder, endJulianDateTt: Double) = builder.addDouble(2, endJulianDateTt, 0.0)
@@ -211,6 +248,17 @@ class ACWAccessWindow : Table() {
         fun addEDGESREFINED(builder: FlatBufferBuilder, edgesRefined: Boolean) = builder.addBoolean(12, edgesRefined, false)
         fun addSTARTOCCULTINGBODYID(builder: FlatBufferBuilder, startOccultingBodyId: Int) = builder.addInt(13, startOccultingBodyId, 0)
         fun addENDOCCULTINGBODYID(builder: FlatBufferBuilder, endOccultingBodyId: Int) = builder.addInt(14, endOccultingBodyId, 0)
+        fun addCLOUDFRACTION(builder: FlatBufferBuilder, cloudFraction: Double) = builder.addDouble(15, cloudFraction, Double.NaN)
+        fun addUSABLE(builder: FlatBufferBuilder, usable: Byte) = builder.addByte(16, usable, 0)
+        fun addUNUSABLEREASONS(builder: FlatBufferBuilder, unusableReasons: Int) = builder.addOffset(17, unusableReasons, 0)
+        fun createUnusableReasonsVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startUnusableReasonsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endACWAccessWindow(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

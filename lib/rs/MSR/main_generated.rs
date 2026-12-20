@@ -112,6 +112,115 @@ impl<'a> ::flatbuffers::Verifiable for msrBasis {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for msrBasis {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSR_WEATHER_SOURCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSR_WEATHER_SOURCE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSR_WEATHER_SOURCE: [msrWeatherSource; 4] = [
+    msrWeatherSource::UNSPECIFIED,
+    msrWeatherSource::NONE,
+    msrWeatherSource::WXF_FIELD,
+    msrWeatherSource::ITU_STATISTICAL,
+];
+
+/// Which weather the value used. Append new values only; never reorder or reuse a value.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct msrWeatherSource(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl msrWeatherSource {
+    /// Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No weather applied: the measure does not depend on it.
+    pub const NONE: Self = Self(1);
+    /// Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS.
+    pub const WXF_FIELD: Self = Self(2);
+    /// The ITU-R statistical model of the site and the percentage of time, not an observed or
+    /// forecast field.
+    pub const ITU_STATISTICAL: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NONE,
+        Self::WXF_FIELD,
+        Self::ITU_STATISTICAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NONE => Some("NONE"),
+            Self::WXF_FIELD => Some("WXF_FIELD"),
+            Self::ITU_STATISTICAL => Some("ITU_STATISTICAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for msrWeatherSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for msrWeatherSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for msrWeatherSource {
+    type Output = msrWeatherSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for msrWeatherSource {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for msrWeatherSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for msrWeatherSource {}
+
 pub enum MSRProviderOffset {}
 
 /// One member of the task's set that counted toward the condition in the block.
@@ -347,6 +456,11 @@ impl<'a> MSR<'a> {
     pub const VT_INPUTS: ::flatbuffers::VOffsetT = 36;
     pub const VT_COMPUTED_AT: ::flatbuffers::VOffsetT = 38;
     pub const VT_PROVIDERS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_WEATHER_SOURCE: ::flatbuffers::VOffsetT = 42;
+    pub const VT_BASELINE_VARIANT_ID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_VALUE_DELTA: ::flatbuffers::VOffsetT = 46;
+    pub const VT_LONGEST_GAP_DELTA_S: ::flatbuffers::VOffsetT = 48;
+    pub const VT_RANK: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -359,10 +473,14 @@ impl<'a> MSR<'a> {
         args: &'args MSRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MSR<'bldr>> {
         let mut builder = MSRBuilder::new(_fbb);
+        builder.add_LONGEST_GAP_DELTA_S(args.LONGEST_GAP_DELTA_S);
+        builder.add_VALUE_DELTA(args.VALUE_DELTA);
         builder.add_GRID_SPACING_KM(args.GRID_SPACING_KM);
         builder.add_STEP_S(args.STEP_S);
         builder.add_LONGEST_GAP_S(args.LONGEST_GAP_S);
         builder.add_VALUE(args.VALUE);
+        builder.add_RANK(args.RANK);
+        if let Some(x) = args.BASELINE_VARIANT_ID { builder.add_BASELINE_VARIANT_ID(x); }
         if let Some(x) = args.PROVIDERS { builder.add_PROVIDERS(x); }
         if let Some(x) = args.COMPUTED_AT { builder.add_COMPUTED_AT(x); }
         if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
@@ -375,6 +493,7 @@ impl<'a> MSR<'a> {
         if let Some(x) = args.VARIANT_ID { builder.add_VARIANT_ID(x); }
         if let Some(x) = args.TASK_ID { builder.add_TASK_ID(x); }
         if let Some(x) = args.PLAN_ID { builder.add_PLAN_ID(x); }
+        builder.add_WEATHER_SOURCE(args.WEATHER_SOURCE);
         builder.add_PROPAGATOR(args.PROPAGATOR);
         builder.add_BASIS(args.BASIS);
         builder.finish()
@@ -425,6 +544,13 @@ impl<'a> MSR<'a> {
         let PROVIDERS = self.PROVIDERS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let WEATHER_SOURCE = self.WEATHER_SOURCE();
+        let BASELINE_VARIANT_ID = self.BASELINE_VARIANT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VALUE_DELTA = self.VALUE_DELTA();
+        let LONGEST_GAP_DELTA_S = self.LONGEST_GAP_DELTA_S();
+        let RANK = self.RANK();
         MSRT {
             PLAN_ID,
             TASK_ID,
@@ -444,6 +570,11 @@ impl<'a> MSR<'a> {
             INPUTS,
             COMPUTED_AT,
             PROVIDERS,
+            WEATHER_SOURCE,
+            BASELINE_VARIANT_ID,
+            VALUE_DELTA,
+            LONGEST_GAP_DELTA_S,
+            RANK,
         }
     }
 
@@ -611,6 +742,53 @@ impl<'a> MSR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRProvider>>>>(MSR::VT_PROVIDERS, None)}
     }
+
+    /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+    #[inline]
+    pub fn WEATHER_SOURCE(&self) -> msrWeatherSource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<msrWeatherSource>(MSR::VT_WEATHER_SOURCE, Some(msrWeatherSource::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+    /// is compared against ("" is the plan itself; absent: not a comparison row).
+    #[inline]
+    pub fn BASELINE_VARIANT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSR::VT_BASELINE_VARIANT_ID, None)}
+    }
+
+    /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+    #[inline]
+    pub fn VALUE_DELTA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_VALUE_DELTA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+    #[inline]
+    pub fn LONGEST_GAP_DELTA_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSR::VT_LONGEST_GAP_DELTA_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+    /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+    #[inline]
+    pub fn RANK(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MSR::VT_RANK, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSR<'_> {
@@ -637,6 +815,11 @@ impl ::flatbuffers::Verifiable for MSR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XRCArtifact>>>>("INPUTS", Self::VT_INPUTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COMPUTED_AT", Self::VT_COMPUTED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSRProvider>>>>("PROVIDERS", Self::VT_PROVIDERS, false)?
+            .visit_field::<msrWeatherSource>("WEATHER_SOURCE", Self::VT_WEATHER_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BASELINE_VARIANT_ID", Self::VT_BASELINE_VARIANT_ID, false)?
+            .visit_field::<f64>("VALUE_DELTA", Self::VT_VALUE_DELTA, false)?
+            .visit_field::<f64>("LONGEST_GAP_DELTA_S", Self::VT_LONGEST_GAP_DELTA_S, false)?
+            .visit_field::<u32>("RANK", Self::VT_RANK, false)?
             .finish();
         Ok(())
     }
@@ -661,6 +844,11 @@ pub struct MSRArgs<'a> {
     pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XRCArtifact<'a>>>>>,
     pub COMPUTED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVIDERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSRProvider<'a>>>>>,
+    pub WEATHER_SOURCE: msrWeatherSource,
+    pub BASELINE_VARIANT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VALUE_DELTA: f64,
+    pub LONGEST_GAP_DELTA_S: f64,
+    pub RANK: u32,
 }
 
 impl<'a> Default for MSRArgs<'a> {
@@ -685,6 +873,11 @@ impl<'a> Default for MSRArgs<'a> {
             INPUTS: None,
             COMPUTED_AT: None,
             PROVIDERS: None,
+            WEATHER_SOURCE: msrWeatherSource::UNSPECIFIED,
+            BASELINE_VARIANT_ID: None,
+            VALUE_DELTA: f64::NAN,
+            LONGEST_GAP_DELTA_S: f64::NAN,
+            RANK: 0,
         }
     }
 }
@@ -786,6 +979,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WEATHER_SOURCE(&mut self, WEATHER_SOURCE: msrWeatherSource) {
+        self.fbb_.push_slot::<msrWeatherSource>(MSR::VT_WEATHER_SOURCE, WEATHER_SOURCE, msrWeatherSource::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BASELINE_VARIANT_ID(&mut self, BASELINE_VARIANT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSR::VT_BASELINE_VARIANT_ID, BASELINE_VARIANT_ID);
+    }
+
+    #[inline]
+    pub fn add_VALUE_DELTA(&mut self, VALUE_DELTA: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_VALUE_DELTA, VALUE_DELTA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LONGEST_GAP_DELTA_S(&mut self, LONGEST_GAP_DELTA_S: f64) {
+        self.fbb_.push_slot::<f64>(MSR::VT_LONGEST_GAP_DELTA_S, LONGEST_GAP_DELTA_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RANK(&mut self, RANK: u32) {
+        self.fbb_.push_slot::<u32>(MSR::VT_RANK, RANK, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSRBuilder {
@@ -824,6 +1042,11 @@ impl ::core::fmt::Debug for MSR<'_> {
         ds.field("INPUTS", &self.INPUTS());
         ds.field("COMPUTED_AT", &self.COMPUTED_AT());
         ds.field("PROVIDERS", &self.PROVIDERS());
+        ds.field("WEATHER_SOURCE", &self.WEATHER_SOURCE());
+        ds.field("BASELINE_VARIANT_ID", &self.BASELINE_VARIANT_ID());
+        ds.field("VALUE_DELTA", &self.VALUE_DELTA());
+        ds.field("LONGEST_GAP_DELTA_S", &self.LONGEST_GAP_DELTA_S());
+        ds.field("RANK", &self.RANK());
         ds.finish()
     }
 }
@@ -849,6 +1072,11 @@ pub struct MSRT {
     pub INPUTS: Option<alloc::vec::Vec<XRCArtifactT>>,
     pub COMPUTED_AT: Option<alloc::string::String>,
     pub PROVIDERS: Option<alloc::vec::Vec<MSRProviderT>>,
+    pub WEATHER_SOURCE: msrWeatherSource,
+    pub BASELINE_VARIANT_ID: Option<alloc::string::String>,
+    pub VALUE_DELTA: f64,
+    pub LONGEST_GAP_DELTA_S: f64,
+    pub RANK: u32,
 }
 
 impl Default for MSRT {
@@ -872,6 +1100,11 @@ impl Default for MSRT {
             INPUTS: None,
             COMPUTED_AT: None,
             PROVIDERS: None,
+            WEATHER_SOURCE: msrWeatherSource::UNSPECIFIED,
+            BASELINE_VARIANT_ID: None,
+            VALUE_DELTA: f64::NAN,
+            LONGEST_GAP_DELTA_S: f64::NAN,
+            RANK: 0,
         }
     }
 }
@@ -925,6 +1158,13 @@ impl MSRT {
         let PROVIDERS = self.PROVIDERS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let WEATHER_SOURCE = self.WEATHER_SOURCE;
+        let BASELINE_VARIANT_ID = self.BASELINE_VARIANT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VALUE_DELTA = self.VALUE_DELTA;
+        let LONGEST_GAP_DELTA_S = self.LONGEST_GAP_DELTA_S;
+        let RANK = self.RANK;
         MSR::create(_fbb, &MSRArgs{
             PLAN_ID,
             TASK_ID,
@@ -944,6 +1184,11 @@ impl MSRT {
             INPUTS,
             COMPUTED_AT,
             PROVIDERS,
+            WEATHER_SOURCE,
+            BASELINE_VARIANT_ID,
+            VALUE_DELTA,
+            LONGEST_GAP_DELTA_S,
+            RANK,
         })
     }
 }

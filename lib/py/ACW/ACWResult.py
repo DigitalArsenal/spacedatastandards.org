@@ -139,8 +139,35 @@ class ACWResult(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+    # weather was applied.
+    # ACWResult
+    def WEATHER(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ACWWeatherSource import ACWWeatherSource
+            obj = ACWWeatherSource()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ACWResult
+    def WEATHERLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACWResult
+    def WEATHERIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        return o == 0
+
 def ACWResultStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(9)
 
 def Start(builder):
     ACWResultStart(builder)
@@ -229,6 +256,24 @@ def ACWResultAddOBSERVATION_COUNT(builder, OBSERVATION_COUNT):
 def AddOBSERVATION_COUNT(builder, OBSERVATION_COUNT):
     ACWResultAddOBSERVATION_COUNT(builder, OBSERVATION_COUNT)
 
+def ACWResultAddWEATHER(builder, WEATHER):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(WEATHER), 0)
+
+def AddWEATHER(builder, WEATHER):
+    ACWResultAddWEATHER(builder, WEATHER)
+
+def ACWResultStartWEATHERVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWEATHERVector(builder, numElems):
+    return ACWResultStartWEATHERVector(builder, numElems)
+
+def ACWResultCreateWEATHERVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWEATHERVector(builder, data):
+    return ACWResultCreateWEATHERVector(builder, data)
+
 def ACWResultEnd(builder):
     return builder.EndObject()
 
@@ -237,6 +282,7 @@ def End(builder):
 
 import ACWAccessWindow
 import ACWTrack
+import ACWWeatherSource
 try:
     from typing import List
 except:
@@ -255,6 +301,7 @@ class ACWResultT(object):
         CONSTRAINT_LABELS = None,
         TRACKS = None,
         OBSERVATION_COUNT = 0,
+        WEATHER = None,
     ):
         self.STATUS = STATUS  # type: int
         self.ERROR_MESSAGE = ERROR_MESSAGE  # type: Optional[str]
@@ -264,6 +311,7 @@ class ACWResultT(object):
         self.CONSTRAINT_LABELS = CONSTRAINT_LABELS  # type: Optional[List[Optional[str]]]
         self.TRACKS = TRACKS  # type: Optional[List[ACWTrack.ACWTrackT]]
         self.OBSERVATION_COUNT = OBSERVATION_COUNT  # type: int
+        self.WEATHER = WEATHER  # type: Optional[List[ACWWeatherSource.ACWWeatherSourceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -311,6 +359,14 @@ class ACWResultT(object):
                     aCWTrack_ = ACWTrack.ACWTrackT.InitFromObj(ACWResult.TRACKS(i))
                     self.TRACKS.append(aCWTrack_)
         self.OBSERVATION_COUNT = ACWResult.OBSERVATION_COUNT()
+        if not ACWResult.WEATHERIsNone():
+            self.WEATHER = []
+            for i in range(ACWResult.WEATHERLength()):
+                if ACWResult.WEATHER(i) is None:
+                    self.WEATHER.append(None)
+                else:
+                    aCWWeatherSource_ = ACWWeatherSource.ACWWeatherSourceT.InitFromObj(ACWResult.WEATHER(i))
+                    self.WEATHER.append(aCWWeatherSource_)
 
     # ACWResultT
     def Pack(self, builder):
@@ -342,6 +398,14 @@ class ACWResultT(object):
             for i in reversed(range(len(self.TRACKS))):
                 builder.PrependUOffsetTRelative(TRACKSlist[i])
             TRACKS = builder.EndVector()
+        if self.WEATHER is not None:
+            WEATHERlist = []
+            for i in range(len(self.WEATHER)):
+                WEATHERlist.append(self.WEATHER[i].Pack(builder))
+            ACWResultStartWEATHERVector(builder, len(self.WEATHER))
+            for i in reversed(range(len(self.WEATHER))):
+                builder.PrependUOffsetTRelative(WEATHERlist[i])
+            WEATHER = builder.EndVector()
         ACWResultStart(builder)
         ACWResultAddSTATUS(builder, self.STATUS)
         if self.ERROR_MESSAGE is not None:
@@ -356,5 +420,7 @@ class ACWResultT(object):
         if self.TRACKS is not None:
             ACWResultAddTRACKS(builder, TRACKS)
         ACWResultAddOBSERVATION_COUNT(builder, self.OBSERVATION_COUNT)
+        if self.WEATHER is not None:
+            ACWResultAddWEATHER(builder, WEATHER)
         ACWResult = ACWResultEnd(builder)
         return ACWResult

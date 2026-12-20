@@ -47,6 +47,45 @@ class _msrBasisReader extends fb.Reader<msrBasis> {
       msrBasis.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Which weather the value used. Append new values only; never reorder or reuse a value.
+enum msrWeatherSource {
+  UNSPECIFIED(0),
+  NONE(1),
+  WXF_FIELD(2),
+  ITU_STATISTICAL(3);
+
+  final int value;
+  const msrWeatherSource(this.value);
+
+  factory msrWeatherSource.fromValue(int value) {
+    switch (value) {
+      case 0: return msrWeatherSource.UNSPECIFIED;
+      case 1: return msrWeatherSource.NONE;
+      case 2: return msrWeatherSource.WXF_FIELD;
+      case 3: return msrWeatherSource.ITU_STATISTICAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static msrWeatherSource? _createOrNull(int? value) =>
+      value == null ? null : msrWeatherSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<msrWeatherSource> reader = _msrWeatherSourceReader();
+}
+
+class _msrWeatherSourceReader extends fb.Reader<msrWeatherSource> {
+  const _msrWeatherSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  msrWeatherSource read(fb.BufferContext bc, int offset) =>
+      msrWeatherSource.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One member of the task's set that counted toward the condition in the block.
 class MSRProvider {
   MSRProvider._(this._bc, this._bcOffset);
@@ -211,10 +250,26 @@ class MSR {
   ///  SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
   ///  each its share of the met time.
   List<MSRProvider>? get PROVIDERS => const fb.ListReader<MSRProvider>(MSRProvider.reader).vTableGetNullable(_bc, _bcOffset, 40);
+  ///  Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+  msrWeatherSource get WEATHER_SOURCE => msrWeatherSource.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 42, 0));
+  msrWeatherSource get weatherSource => WEATHER_SOURCE;
+  ///  Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+  ///  is compared against ("" is the plan itself; absent: not a comparison row).
+  String? get BASELINE_VARIANT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get baselineVariantId => BASELINE_VARIANT_ID;
+  ///  This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+  double get VALUE_DELTA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, double.nan);
+  double get valueDelta => VALUE_DELTA;
+  ///  The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+  double get LONGEST_GAP_DELTA_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get longestGapDeltaS => LONGEST_GAP_DELTA_S;
+  ///  1 is best among the variants compared for this task and block: higher VALUE, then shorter
+  ///  LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+  int get RANK => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 50, 0);
 
   @override
   String toString() {
-    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}}';
+    return 'MSR{planId: ${planId}, taskId: ${taskId}, variantId: ${variantId}, degradationIds: ${degradationIds}, startTime: ${startTime}, stopTime: ${stopTime}, VALUE: ${VALUE}, longestGapS: ${longestGapS}, BASIS: ${BASIS}, methodId: ${methodId}, implementationId: ${implementationId}, implementationVersion: ${implementationVersion}, PROPAGATOR: ${PROPAGATOR}, stepS: ${stepS}, gridSpacingKm: ${gridSpacingKm}, INPUTS: ${INPUTS}, computedAt: ${computedAt}, PROVIDERS: ${PROVIDERS}, weatherSource: ${weatherSource}, baselineVariantId: ${baselineVariantId}, valueDelta: ${valueDelta}, longestGapDeltaS: ${longestGapDeltaS}, RANK: ${RANK}}';
   }
 }
 
@@ -232,7 +287,7 @@ class MSRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(19);
+    fbBuilder.startTable(24);
   }
 
   int addPlanIdOffset(int? offset) {
@@ -307,6 +362,26 @@ class MSRBuilder {
     fbBuilder.addOffset(18, offset);
     return fbBuilder.offset;
   }
+  int addWeatherSource(msrWeatherSource? WEATHER_SOURCE) {
+    fbBuilder.addInt8(19, WEATHER_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addBaselineVariantIdOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addValueDelta(double? VALUE_DELTA) {
+    fbBuilder.addFloat64(21, VALUE_DELTA);
+    return fbBuilder.offset;
+  }
+  int addLongestGapDeltaS(double? LONGEST_GAP_DELTA_S) {
+    fbBuilder.addFloat64(22, LONGEST_GAP_DELTA_S);
+    return fbBuilder.offset;
+  }
+  int addRank(int? RANK) {
+    fbBuilder.addUint32(23, RANK);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -332,6 +407,11 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
   final List<XRCArtifactObjectBuilder>? _INPUTS;
   final String? _COMPUTED_AT;
   final List<MSRProviderObjectBuilder>? _PROVIDERS;
+  final msrWeatherSource? _WEATHER_SOURCE;
+  final String? _BASELINE_VARIANT_ID;
+  final double? _VALUE_DELTA;
+  final double? _LONGEST_GAP_DELTA_S;
+  final int? _RANK;
 
   MSRObjectBuilder({
     String? PLAN_ID,
@@ -365,6 +445,15 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     String? COMPUTED_AT,
     String? computedAt,
     List<MSRProviderObjectBuilder>? PROVIDERS,
+    msrWeatherSource? WEATHER_SOURCE,
+    msrWeatherSource? weatherSource,
+    String? BASELINE_VARIANT_ID,
+    String? baselineVariantId,
+    double? VALUE_DELTA,
+    double? valueDelta,
+    double? LONGEST_GAP_DELTA_S,
+    double? longestGapDeltaS,
+    int? RANK,
   })
       : _PLAN_ID = planId ?? PLAN_ID,
         _TASK_ID = taskId ?? TASK_ID,
@@ -383,7 +472,12 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         _GRID_SPACING_KM = gridSpacingKm ?? GRID_SPACING_KM,
         _INPUTS = INPUTS,
         _COMPUTED_AT = computedAt ?? COMPUTED_AT,
-        _PROVIDERS = PROVIDERS;
+        _PROVIDERS = PROVIDERS,
+        _WEATHER_SOURCE = weatherSource ?? WEATHER_SOURCE,
+        _BASELINE_VARIANT_ID = baselineVariantId ?? BASELINE_VARIANT_ID,
+        _VALUE_DELTA = valueDelta ?? VALUE_DELTA,
+        _LONGEST_GAP_DELTA_S = longestGapDeltaS ?? LONGEST_GAP_DELTA_S,
+        _RANK = RANK;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -412,7 +506,9 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_COMPUTED_AT!);
     final int? PROVIDERSOffset = _PROVIDERS == null ? null
         : fbBuilder.writeList(_PROVIDERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(19);
+    final int? BASELINE_VARIANT_IDOffset = _BASELINE_VARIANT_ID == null ? null
+        : fbBuilder.writeString(_BASELINE_VARIANT_ID!);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, PLAN_IDOffset);
     fbBuilder.addOffset(1, TASK_IDOffset);
     fbBuilder.addOffset(2, VARIANT_IDOffset);
@@ -431,6 +527,11 @@ class MSRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(16, INPUTSOffset);
     fbBuilder.addOffset(17, COMPUTED_ATOffset);
     fbBuilder.addOffset(18, PROVIDERSOffset);
+    fbBuilder.addInt8(19, _WEATHER_SOURCE?.value);
+    fbBuilder.addOffset(20, BASELINE_VARIANT_IDOffset);
+    fbBuilder.addFloat64(21, _VALUE_DELTA);
+    fbBuilder.addFloat64(22, _LONGEST_GAP_DELTA_S);
+    fbBuilder.addUint32(23, _RANK);
     return fbBuilder.endTable();
   }
 

@@ -73,6 +73,20 @@ public struct ACWAccessWindow : IFlatbufferObject
   public int START_OCCULTING_BODY_ID { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
   /// Same, for the closing edge.
   public int END_OCCULTING_BODY_ID { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  public double CLOUD_FRACTION { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  public acwUsability USABLE { get { int o = __p.__offset(36); return o != 0 ? (acwUsability)__p.bb.GetSbyte(o + __p.bb_pos) : acwUsability.UNKNOWN; } }
+  /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  public acwUnusableReason UNUSABLE_REASONS(int j) { int o = __p.__offset(38); return o != 0 ? (acwUnusableReason)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (acwUnusableReason)0; }
+  public int UNUSABLE_REASONSLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<acwUnusableReason> GetUNUSABLE_REASONSBytes() { return __p.__vector_as_span<acwUnusableReason>(38, 1); }
+#else
+  public ArraySegment<byte>? GetUNUSABLE_REASONSBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public acwUnusableReason[] GetUNUSABLE_REASONSArray() { int o = __p.__offset(38); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); acwUnusableReason[] a = new acwUnusableReason[l]; for (int i = 0; i < l; i++) { a[i] = (acwUnusableReason)__p.bb.GetSbyte(p + i * 1); } return a; }
 
   public static Offset<ACWAccessWindow> CreateACWAccessWindow(FlatBufferBuilder builder,
       StringOffset STATION_IDOffset = default(StringOffset),
@@ -89,13 +103,18 @@ public struct ACWAccessWindow : IFlatbufferObject
       double MAX_RANGE_M = 0.0,
       bool EDGES_REFINED = false,
       int START_OCCULTING_BODY_ID = 0,
-      int END_OCCULTING_BODY_ID = 0) {
-    builder.StartTable(15);
+      int END_OCCULTING_BODY_ID = 0,
+      double CLOUD_FRACTION = Double.NaN,
+      acwUsability USABLE = acwUsability.UNKNOWN,
+      VectorOffset UNUSABLE_REASONSOffset = default(VectorOffset)) {
+    builder.StartTable(18);
+    ACWAccessWindow.AddCLOUD_FRACTION(builder, CLOUD_FRACTION);
     ACWAccessWindow.AddMAX_RANGE_M(builder, MAX_RANGE_M);
     ACWAccessWindow.AddMIN_RANGE_M(builder, MIN_RANGE_M);
     ACWAccessWindow.AddMAX_ELEVATION_RAD(builder, MAX_ELEVATION_RAD);
     ACWAccessWindow.AddEND_JULIAN_DATE_TT(builder, END_JULIAN_DATE_TT);
     ACWAccessWindow.AddSTART_JULIAN_DATE_TT(builder, START_JULIAN_DATE_TT);
+    ACWAccessWindow.AddUNUSABLE_REASONS(builder, UNUSABLE_REASONSOffset);
     ACWAccessWindow.AddEND_OCCULTING_BODY_ID(builder, END_OCCULTING_BODY_ID);
     ACWAccessWindow.AddSTART_OCCULTING_BODY_ID(builder, START_OCCULTING_BODY_ID);
     ACWAccessWindow.AddEND_LIMITING_CONSTRAINT_LABEL(builder, END_LIMITING_CONSTRAINT_LABELOffset);
@@ -105,11 +124,12 @@ public struct ACWAccessWindow : IFlatbufferObject
     ACWAccessWindow.AddOBSERVER_ID(builder, OBSERVER_IDOffset);
     ACWAccessWindow.AddSAMPLE_COUNT(builder, SAMPLE_COUNT);
     ACWAccessWindow.AddSTATION_ID(builder, STATION_IDOffset);
+    ACWAccessWindow.AddUSABLE(builder, USABLE);
     ACWAccessWindow.AddEDGES_REFINED(builder, EDGES_REFINED);
     return ACWAccessWindow.EndACWAccessWindow(builder);
   }
 
-  public static void StartACWAccessWindow(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartACWAccessWindow(FlatBufferBuilder builder) { builder.StartTable(18); }
   public static void AddSTATION_ID(FlatBufferBuilder builder, StringOffset STATION_IDOffset) { builder.AddOffset(0, STATION_IDOffset.Value, 0); }
   public static void AddSTART_JULIAN_DATE_TT(FlatBufferBuilder builder, double START_JULIAN_DATE_TT) { builder.AddDouble(1, START_JULIAN_DATE_TT, 0.0); }
   public static void AddEND_JULIAN_DATE_TT(FlatBufferBuilder builder, double END_JULIAN_DATE_TT) { builder.AddDouble(2, END_JULIAN_DATE_TT, 0.0); }
@@ -125,6 +145,14 @@ public struct ACWAccessWindow : IFlatbufferObject
   public static void AddEDGES_REFINED(FlatBufferBuilder builder, bool EDGES_REFINED) { builder.AddBool(12, EDGES_REFINED, false); }
   public static void AddSTART_OCCULTING_BODY_ID(FlatBufferBuilder builder, int START_OCCULTING_BODY_ID) { builder.AddInt(13, START_OCCULTING_BODY_ID, 0); }
   public static void AddEND_OCCULTING_BODY_ID(FlatBufferBuilder builder, int END_OCCULTING_BODY_ID) { builder.AddInt(14, END_OCCULTING_BODY_ID, 0); }
+  public static void AddCLOUD_FRACTION(FlatBufferBuilder builder, double CLOUD_FRACTION) { builder.AddDouble(15, CLOUD_FRACTION, Double.NaN); }
+  public static void AddUSABLE(FlatBufferBuilder builder, acwUsability USABLE) { builder.AddSbyte(16, (sbyte)USABLE, 0); }
+  public static void AddUNUSABLE_REASONS(FlatBufferBuilder builder, VectorOffset UNUSABLE_REASONSOffset) { builder.AddOffset(17, UNUSABLE_REASONSOffset.Value, 0); }
+  public static VectorOffset CreateUNUSABLE_REASONSVector(FlatBufferBuilder builder, acwUnusableReason[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateUNUSABLE_REASONSVectorBlock(FlatBufferBuilder builder, acwUnusableReason[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateUNUSABLE_REASONSVectorBlock(FlatBufferBuilder builder, ArraySegment<acwUnusableReason> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateUNUSABLE_REASONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<acwUnusableReason>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartUNUSABLE_REASONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<ACWAccessWindow> EndACWAccessWindow(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ACWAccessWindow>(o);
@@ -150,6 +178,10 @@ public struct ACWAccessWindow : IFlatbufferObject
     _o.EDGES_REFINED = this.EDGES_REFINED;
     _o.START_OCCULTING_BODY_ID = this.START_OCCULTING_BODY_ID;
     _o.END_OCCULTING_BODY_ID = this.END_OCCULTING_BODY_ID;
+    _o.CLOUD_FRACTION = this.CLOUD_FRACTION;
+    _o.USABLE = this.USABLE;
+    _o.UNUSABLE_REASONS = new List<acwUnusableReason>();
+    for (var _j = 0; _j < this.UNUSABLE_REASONSLength; ++_j) {_o.UNUSABLE_REASONS.Add(this.UNUSABLE_REASONS(_j));}
   }
   public static Offset<ACWAccessWindow> Pack(FlatBufferBuilder builder, ACWAccessWindowT _o) {
     if (_o == null) return default(Offset<ACWAccessWindow>);
@@ -157,6 +189,11 @@ public struct ACWAccessWindow : IFlatbufferObject
     var _OBSERVER_ID = _o.OBSERVER_ID == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_ID);
     var _START_LIMITING_CONSTRAINT_LABEL = _o.START_LIMITING_CONSTRAINT_LABEL == null ? default(StringOffset) : builder.CreateString(_o.START_LIMITING_CONSTRAINT_LABEL);
     var _END_LIMITING_CONSTRAINT_LABEL = _o.END_LIMITING_CONSTRAINT_LABEL == null ? default(StringOffset) : builder.CreateString(_o.END_LIMITING_CONSTRAINT_LABEL);
+    var _UNUSABLE_REASONS = default(VectorOffset);
+    if (_o.UNUSABLE_REASONS != null) {
+      var __UNUSABLE_REASONS = _o.UNUSABLE_REASONS.ToArray();
+      _UNUSABLE_REASONS = CreateUNUSABLE_REASONSVector(builder, __UNUSABLE_REASONS);
+    }
     return CreateACWAccessWindow(
       builder,
       _STATION_ID,
@@ -173,7 +210,10 @@ public struct ACWAccessWindow : IFlatbufferObject
       _o.MAX_RANGE_M,
       _o.EDGES_REFINED,
       _o.START_OCCULTING_BODY_ID,
-      _o.END_OCCULTING_BODY_ID);
+      _o.END_OCCULTING_BODY_ID,
+      _o.CLOUD_FRACTION,
+      _o.USABLE,
+      _UNUSABLE_REASONS);
   }
 }
 
@@ -194,6 +234,9 @@ public class ACWAccessWindowT
   public bool EDGES_REFINED { get; set; }
   public int START_OCCULTING_BODY_ID { get; set; }
   public int END_OCCULTING_BODY_ID { get; set; }
+  public double CLOUD_FRACTION { get; set; }
+  public acwUsability USABLE { get; set; }
+  public List<acwUnusableReason> UNUSABLE_REASONS { get; set; }
 
   public ACWAccessWindowT() {
     this.STATION_ID = null;
@@ -211,6 +254,9 @@ public class ACWAccessWindowT
     this.EDGES_REFINED = false;
     this.START_OCCULTING_BODY_ID = 0;
     this.END_OCCULTING_BODY_ID = 0;
+    this.CLOUD_FRACTION = Double.NaN;
+    this.USABLE = acwUsability.UNKNOWN;
+    this.UNUSABLE_REASONS = null;
   }
 }
 
@@ -235,6 +281,9 @@ static public class ACWAccessWindowVerify
       && verifier.VerifyField(tablePos, 28 /*EDGES_REFINED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 30 /*START_OCCULTING_BODY_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 32 /*END_OCCULTING_BODY_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 34 /*CLOUD_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*USABLE*/, 1 /*acwUsability*/, 1, false)
+      && verifier.VerifyVectorOfData(tablePos, 38 /*UNUSABLE_REASONS*/, 1 /*acwUnusableReason*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -18,5 +18,20 @@ class plnMeasureKind private constructor() {
          * The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
          */
         const val PERCENT_TIME_IN_VIEW: Byte = 1
+        /**
+         * Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+         * access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+         * fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+         * MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+         * MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+         * interval in the block with no usable access.
+         */
+        const val PERCENT_USABLE_ACCESS_TIME: Byte = 2
+        /**
+         * Percent (0 to 100) of each block during which the communication path from AREA through at
+         * least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+         * margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+         */
+        const val PERCENT_PATH_AVAILABILITY: Byte = 3
     }
 }

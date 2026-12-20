@@ -131,13 +131,15 @@ impl ::flatbuffers::SimpleToVerifyInSlice for plnCapability {}
 pub const ENUM_MIN_PLN_MEASURE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PLN_MEASURE_KIND: i8 = 1;
+pub const ENUM_MAX_PLN_MEASURE_KIND: i8 = 3;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PLN_MEASURE_KIND: [plnMeasureKind; 2] = [
+pub const ENUM_VALUES_PLN_MEASURE_KIND: [plnMeasureKind; 4] = [
     plnMeasureKind::UNSPECIFIED,
     plnMeasureKind::PERCENT_TIME_IN_VIEW,
+    plnMeasureKind::PERCENT_USABLE_ACCESS_TIME,
+    plnMeasureKind::PERCENT_PATH_AVAILABILITY,
 ];
 
 /// What a task's measure of performance computes, and in which units its value is stated. Append
@@ -155,12 +157,25 @@ impl plnMeasureKind {
     /// when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
     /// The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
     pub const PERCENT_TIME_IN_VIEW: Self = Self(1);
+    /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+    /// access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+    /// fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+    /// MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+    /// MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+    /// interval in the block with no usable access.
+    pub const PERCENT_USABLE_ACCESS_TIME: Self = Self(2);
+    /// Percent (0 to 100) of each block during which the communication path from AREA through at
+    /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+    /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+    pub const PERCENT_PATH_AVAILABILITY: Self = Self(3);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 1;
+    pub const ENUM_MAX: i8 = 3;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::PERCENT_TIME_IN_VIEW,
+        Self::PERCENT_USABLE_ACCESS_TIME,
+        Self::PERCENT_PATH_AVAILABILITY,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -168,6 +183,8 @@ impl plnMeasureKind {
         match self {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::PERCENT_TIME_IN_VIEW => Some("PERCENT_TIME_IN_VIEW"),
+            Self::PERCENT_USABLE_ACCESS_TIME => Some("PERCENT_USABLE_ACCESS_TIME"),
+            Self::PERCENT_PATH_AVAILABILITY => Some("PERCENT_PATH_AVAILABILITY"),
             _ => None,
         }
     }
@@ -802,6 +819,10 @@ impl<'a> PLNTask<'a> {
     pub const VT_MOP_MASK_DEG: ::flatbuffers::VOffsetT = 24;
     pub const VT_MOP_REQUIRED: ::flatbuffers::VOffsetT = 26;
     pub const VT_MOE_TEXT: ::flatbuffers::VOffsetT = 28;
+    pub const VT_MOP_MAX_CLOUD_FRACTION: ::flatbuffers::VOffsetT = 30;
+    pub const VT_MOP_MIN_LINK_MARGIN_DB: ::flatbuffers::VOffsetT = 32;
+    pub const VT_MOP_MIN_SUN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_MOP_MAX_OFF_NADIR_DEG: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -814,6 +835,10 @@ impl<'a> PLNTask<'a> {
         args: &'args PLNTaskArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLNTask<'bldr>> {
         let mut builder = PLNTaskBuilder::new(_fbb);
+        builder.add_MOP_MAX_OFF_NADIR_DEG(args.MOP_MAX_OFF_NADIR_DEG);
+        builder.add_MOP_MIN_SUN_ELEVATION_DEG(args.MOP_MIN_SUN_ELEVATION_DEG);
+        builder.add_MOP_MIN_LINK_MARGIN_DB(args.MOP_MIN_LINK_MARGIN_DB);
+        builder.add_MOP_MAX_CLOUD_FRACTION(args.MOP_MAX_CLOUD_FRACTION);
         builder.add_MOP_REQUIRED(args.MOP_REQUIRED);
         builder.add_MOP_MASK_DEG(args.MOP_MASK_DEG);
         builder.add_MOP_BLOCK_S(args.MOP_BLOCK_S);
@@ -861,6 +886,10 @@ impl<'a> PLNTask<'a> {
         let MOE_TEXT = self.MOE_TEXT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let MOP_MAX_CLOUD_FRACTION = self.MOP_MAX_CLOUD_FRACTION();
+        let MOP_MIN_LINK_MARGIN_DB = self.MOP_MIN_LINK_MARGIN_DB();
+        let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG();
+        let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG();
         PLNTaskT {
             ID,
             OBJECTIVE,
@@ -875,6 +904,10 @@ impl<'a> PLNTask<'a> {
             MOP_MASK_DEG,
             MOP_REQUIRED,
             MOE_TEXT,
+            MOP_MAX_CLOUD_FRACTION,
+            MOP_MIN_LINK_MARGIN_DB,
+            MOP_MIN_SUN_ELEVATION_DEG,
+            MOP_MAX_OFF_NADIR_DEG,
         }
     }
 
@@ -996,6 +1029,44 @@ impl<'a> PLNTask<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLNTask::VT_MOE_TEXT, None)}
     }
+
+    /// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+    /// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+    /// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+    #[inline]
+    pub fn MOP_MAX_CLOUD_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MAX_CLOUD_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Smallest link margin, in dB, for the path to close.
+    #[inline]
+    pub fn MOP_MIN_LINK_MARGIN_DB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MIN_LINK_MARGIN_DB, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+    #[inline]
+    pub fn MOP_MIN_SUN_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MIN_SUN_ELEVATION_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Largest off-nadir angle, in degrees, for an optical access to be usable.
+    #[inline]
+    pub fn MOP_MAX_OFF_NADIR_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLNTask::VT_MOP_MAX_OFF_NADIR_DEG, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLNTask<'_> {
@@ -1017,6 +1088,10 @@ impl ::flatbuffers::Verifiable for PLNTask<'_> {
             .visit_field::<f64>("MOP_MASK_DEG", Self::VT_MOP_MASK_DEG, false)?
             .visit_field::<f64>("MOP_REQUIRED", Self::VT_MOP_REQUIRED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MOE_TEXT", Self::VT_MOE_TEXT, false)?
+            .visit_field::<f64>("MOP_MAX_CLOUD_FRACTION", Self::VT_MOP_MAX_CLOUD_FRACTION, false)?
+            .visit_field::<f64>("MOP_MIN_LINK_MARGIN_DB", Self::VT_MOP_MIN_LINK_MARGIN_DB, false)?
+            .visit_field::<f64>("MOP_MIN_SUN_ELEVATION_DEG", Self::VT_MOP_MIN_SUN_ELEVATION_DEG, false)?
+            .visit_field::<f64>("MOP_MAX_OFF_NADIR_DEG", Self::VT_MOP_MAX_OFF_NADIR_DEG, false)?
             .finish();
         Ok(())
     }
@@ -1036,6 +1111,10 @@ pub struct PLNTaskArgs<'a> {
     pub MOP_MASK_DEG: f64,
     pub MOP_REQUIRED: f64,
     pub MOE_TEXT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MOP_MAX_CLOUD_FRACTION: f64,
+    pub MOP_MIN_LINK_MARGIN_DB: f64,
+    pub MOP_MIN_SUN_ELEVATION_DEG: f64,
+    pub MOP_MAX_OFF_NADIR_DEG: f64,
 }
 
 impl<'a> Default for PLNTaskArgs<'a> {
@@ -1055,6 +1134,10 @@ impl<'a> Default for PLNTaskArgs<'a> {
             MOP_MASK_DEG: f64::NAN,
             MOP_REQUIRED: f64::NAN,
             MOE_TEXT: None,
+            MOP_MAX_CLOUD_FRACTION: f64::NAN,
+            MOP_MIN_LINK_MARGIN_DB: f64::NAN,
+            MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
+            MOP_MAX_OFF_NADIR_DEG: f64::NAN,
         }
     }
 }
@@ -1131,6 +1214,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLNTaskBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MOP_MAX_CLOUD_FRACTION(&mut self, MOP_MAX_CLOUD_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_MAX_CLOUD_FRACTION, MOP_MAX_CLOUD_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MOP_MIN_LINK_MARGIN_DB(&mut self, MOP_MIN_LINK_MARGIN_DB: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_MIN_LINK_MARGIN_DB, MOP_MIN_LINK_MARGIN_DB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MOP_MIN_SUN_ELEVATION_DEG(&mut self, MOP_MIN_SUN_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_MIN_SUN_ELEVATION_DEG, MOP_MIN_SUN_ELEVATION_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MOP_MAX_OFF_NADIR_DEG(&mut self, MOP_MAX_OFF_NADIR_DEG: f64) {
+        self.fbb_.push_slot::<f64>(PLNTask::VT_MOP_MAX_OFF_NADIR_DEG, MOP_MAX_OFF_NADIR_DEG, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLNTaskBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLNTaskBuilder {
@@ -1163,6 +1266,10 @@ impl ::core::fmt::Debug for PLNTask<'_> {
         ds.field("MOP_MASK_DEG", &self.MOP_MASK_DEG());
         ds.field("MOP_REQUIRED", &self.MOP_REQUIRED());
         ds.field("MOE_TEXT", &self.MOE_TEXT());
+        ds.field("MOP_MAX_CLOUD_FRACTION", &self.MOP_MAX_CLOUD_FRACTION());
+        ds.field("MOP_MIN_LINK_MARGIN_DB", &self.MOP_MIN_LINK_MARGIN_DB());
+        ds.field("MOP_MIN_SUN_ELEVATION_DEG", &self.MOP_MIN_SUN_ELEVATION_DEG());
+        ds.field("MOP_MAX_OFF_NADIR_DEG", &self.MOP_MAX_OFF_NADIR_DEG());
         ds.finish()
     }
 }
@@ -1183,6 +1290,10 @@ pub struct PLNTaskT {
     pub MOP_MASK_DEG: f64,
     pub MOP_REQUIRED: f64,
     pub MOE_TEXT: Option<alloc::string::String>,
+    pub MOP_MAX_CLOUD_FRACTION: f64,
+    pub MOP_MIN_LINK_MARGIN_DB: f64,
+    pub MOP_MIN_SUN_ELEVATION_DEG: f64,
+    pub MOP_MAX_OFF_NADIR_DEG: f64,
 }
 
 impl Default for PLNTaskT {
@@ -1201,6 +1312,10 @@ impl Default for PLNTaskT {
             MOP_MASK_DEG: f64::NAN,
             MOP_REQUIRED: f64::NAN,
             MOE_TEXT: None,
+            MOP_MAX_CLOUD_FRACTION: f64::NAN,
+            MOP_MIN_LINK_MARGIN_DB: f64::NAN,
+            MOP_MIN_SUN_ELEVATION_DEG: f64::NAN,
+            MOP_MAX_OFF_NADIR_DEG: f64::NAN,
         }
     }
 }
@@ -1240,6 +1355,10 @@ impl PLNTaskT {
         let MOE_TEXT = self.MOE_TEXT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let MOP_MAX_CLOUD_FRACTION = self.MOP_MAX_CLOUD_FRACTION;
+        let MOP_MIN_LINK_MARGIN_DB = self.MOP_MIN_LINK_MARGIN_DB;
+        let MOP_MIN_SUN_ELEVATION_DEG = self.MOP_MIN_SUN_ELEVATION_DEG;
+        let MOP_MAX_OFF_NADIR_DEG = self.MOP_MAX_OFF_NADIR_DEG;
         PLNTask::create(_fbb, &PLNTaskArgs{
             ID,
             OBJECTIVE,
@@ -1254,6 +1373,10 @@ impl PLNTaskT {
             MOP_MASK_DEG,
             MOP_REQUIRED,
             MOE_TEXT,
+            MOP_MAX_CLOUD_FRACTION,
+            MOP_MIN_LINK_MARGIN_DB,
+            MOP_MIN_SUN_ELEVATION_DEG,
+            MOP_MAX_OFF_NADIR_DEG,
         })
     }
 }

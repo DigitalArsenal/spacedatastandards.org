@@ -47,8 +47,19 @@ public enum plnMeasureKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   ///  when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
   ///  The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
   case percentTimeInView = 1
+  ///  Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+  ///  access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+  ///  fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+  ///  MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+  ///  MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+  ///  interval in the block with no usable access.
+  case percentUsableAccessTime = 2
+  ///  Percent (0 to 100) of each block during which the communication path from AREA through at
+  ///  least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+  ///  margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+  case percentPathAvailability = 3
 
-  public static var max: plnMeasureKind { return .percentTimeInView }
+  public static var max: plnMeasureKind { return .percentPathAvailability }
   public static var min: plnMeasureKind { return .unspecified }
 }
 
@@ -213,6 +224,10 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let MOP_MASK_DEG: VOffset = 24
     static let MOP_REQUIRED: VOffset = 26
     static let MOE_TEXT: VOffset = 28
+    static let MOP_MAX_CLOUD_FRACTION: VOffset = 30
+    static let MOP_MIN_LINK_MARGIN_DB: VOffset = 32
+    static let MOP_MIN_SUN_ELEVATION_DEG: VOffset = 34
+    static let MOP_MAX_OFF_NADIR_DEG: VOffset = 36
   }
 
   ///  Unique within the plan; $MSR.TASK_ID refers to it.
@@ -249,7 +264,17 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  The measure of effectiveness as the planner words it.
   public var MOE_TEXT: String? { let o = _accessor.offset(VT.MOE_TEXT); return o == 0 ? nil : _accessor.string(at: o) }
   public var MOE_TEXTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MOE_TEXT) }
-  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+  ///  applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+  ///  Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+  public var MOP_MAX_CLOUD_FRACTION: Double { let o = _accessor.offset(VT.MOP_MAX_CLOUD_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Smallest link margin, in dB, for the path to close.
+  public var MOP_MIN_LINK_MARGIN_DB: Double { let o = _accessor.offset(VT.MOP_MIN_LINK_MARGIN_DB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+  public var MOP_MIN_SUN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MOP_MIN_SUN_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Largest off-nadir angle, in degrees, for an optical access to be usable.
+  public var MOP_MAX_OFF_NADIR_DEG: Double { let o = _accessor.offset(VT.MOP_MAX_OFF_NADIR_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPLNTask(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(OBJECTIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE, at: VT.OBJECTIVE) }
   public static func add(TASK_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASK_TEXT, at: VT.TASK_TEXT) }
@@ -263,6 +288,10 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(MOP_MASK_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MASK_DEG, def: .nan, at: VT.MOP_MASK_DEG) }
   public static func add(MOP_REQUIRED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_REQUIRED, def: .nan, at: VT.MOP_REQUIRED) }
   public static func add(MOE_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MOE_TEXT, at: VT.MOE_TEXT) }
+  public static func add(MOP_MAX_CLOUD_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_CLOUD_FRACTION, def: .nan, at: VT.MOP_MAX_CLOUD_FRACTION) }
+  public static func add(MOP_MIN_LINK_MARGIN_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MIN_LINK_MARGIN_DB, def: .nan, at: VT.MOP_MIN_LINK_MARGIN_DB) }
+  public static func add(MOP_MIN_SUN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MIN_SUN_ELEVATION_DEG, def: .nan, at: VT.MOP_MIN_SUN_ELEVATION_DEG) }
+  public static func add(MOP_MAX_OFF_NADIR_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOP_MAX_OFF_NADIR_DEG, def: .nan, at: VT.MOP_MAX_OFF_NADIR_DEG) }
   public static func endPLNTask(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPLNTask(
     _ fbb: inout FlatBufferBuilder,
@@ -278,7 +307,11 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     MOP_MIN_COUNT: Int32 = -1,
     MOP_MASK_DEG: Double = .nan,
     MOP_REQUIRED: Double = .nan,
-    MOE_TEXTOffset MOE_TEXT: Offset = Offset()
+    MOE_TEXTOffset MOE_TEXT: Offset = Offset(),
+    MOP_MAX_CLOUD_FRACTION: Double = .nan,
+    MOP_MIN_LINK_MARGIN_DB: Double = .nan,
+    MOP_MIN_SUN_ELEVATION_DEG: Double = .nan,
+    MOP_MAX_OFF_NADIR_DEG: Double = .nan
   ) -> Offset {
     let __start = PLNTask.startPLNTask(&fbb)
     PLNTask.add(ID: ID, &fbb)
@@ -294,6 +327,10 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PLNTask.add(MOP_MASK_DEG: MOP_MASK_DEG, &fbb)
     PLNTask.add(MOP_REQUIRED: MOP_REQUIRED, &fbb)
     PLNTask.add(MOE_TEXT: MOE_TEXT, &fbb)
+    PLNTask.add(MOP_MAX_CLOUD_FRACTION: MOP_MAX_CLOUD_FRACTION, &fbb)
+    PLNTask.add(MOP_MIN_LINK_MARGIN_DB: MOP_MIN_LINK_MARGIN_DB, &fbb)
+    PLNTask.add(MOP_MIN_SUN_ELEVATION_DEG: MOP_MIN_SUN_ELEVATION_DEG, &fbb)
+    PLNTask.add(MOP_MAX_OFF_NADIR_DEG: MOP_MAX_OFF_NADIR_DEG, &fbb)
     return PLNTask.endPLNTask(&fbb, start: __start)
   }
 
@@ -312,6 +349,10 @@ public struct PLNTask: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.MOP_MASK_DEG, fieldName: "MOP_MASK_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MOP_REQUIRED, fieldName: "MOP_REQUIRED", required: false, type: Double.self)
     try _v.visit(field: VT.MOE_TEXT, fieldName: "MOE_TEXT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MOP_MAX_CLOUD_FRACTION, fieldName: "MOP_MAX_CLOUD_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.MOP_MIN_LINK_MARGIN_DB, fieldName: "MOP_MIN_LINK_MARGIN_DB", required: false, type: Double.self)
+    try _v.visit(field: VT.MOP_MIN_SUN_ELEVATION_DEG, fieldName: "MOP_MIN_SUN_ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MOP_MAX_OFF_NADIR_DEG, fieldName: "MOP_MAX_OFF_NADIR_DEG", required: false, type: Double.self)
     _v.finish()
   }
 }

@@ -225,8 +225,50 @@ class MSR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
         return o == 0
 
+    # Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+    # MSR
+    def WEATHER_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+    # is compared against ("" is the plan itself; absent: not a comparison row).
+    # MSR
+    def BASELINE_VARIANT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+    # MSR
+    def VALUE_DELTA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+    # MSR
+    def LONGEST_GAP_DELTA_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+    # LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+    # MSR
+    def RANK(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def MSRStart(builder):
-    builder.StartObject(19)
+    builder.StartObject(24)
 
 def Start(builder):
     MSRStart(builder)
@@ -375,6 +417,36 @@ def MSRCreatePROVIDERSVector(builder, data):
 def CreatePROVIDERSVector(builder, data):
     return MSRCreatePROVIDERSVector(builder, data)
 
+def MSRAddWEATHER_SOURCE(builder, WEATHER_SOURCE):
+    builder.PrependInt8Slot(19, WEATHER_SOURCE, 0)
+
+def AddWEATHER_SOURCE(builder, WEATHER_SOURCE):
+    MSRAddWEATHER_SOURCE(builder, WEATHER_SOURCE)
+
+def MSRAddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_ID):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(BASELINE_VARIANT_ID), 0)
+
+def AddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_ID):
+    MSRAddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_ID)
+
+def MSRAddVALUE_DELTA(builder, VALUE_DELTA):
+    builder.PrependFloat64Slot(21, VALUE_DELTA, float('nan'))
+
+def AddVALUE_DELTA(builder, VALUE_DELTA):
+    MSRAddVALUE_DELTA(builder, VALUE_DELTA)
+
+def MSRAddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S):
+    builder.PrependFloat64Slot(22, LONGEST_GAP_DELTA_S, float('nan'))
+
+def AddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S):
+    MSRAddLONGEST_GAP_DELTA_S(builder, LONGEST_GAP_DELTA_S)
+
+def MSRAddRANK(builder, RANK):
+    builder.PrependUint32Slot(23, RANK, 0)
+
+def AddRANK(builder, RANK):
+    MSRAddRANK(builder, RANK)
+
 def MSREnd(builder):
     return builder.EndObject()
 
@@ -411,6 +483,11 @@ class MSRT(object):
         INPUTS = None,
         COMPUTED_AT = None,
         PROVIDERS = None,
+        WEATHER_SOURCE = 0,
+        BASELINE_VARIANT_ID = None,
+        VALUE_DELTA = float('nan'),
+        LONGEST_GAP_DELTA_S = float('nan'),
+        RANK = 0,
     ):
         self.PLAN_ID = PLAN_ID  # type: Optional[str]
         self.TASK_ID = TASK_ID  # type: Optional[str]
@@ -430,6 +507,11 @@ class MSRT(object):
         self.INPUTS = INPUTS  # type: Optional[List[XRCArtifact.XRCArtifactT]]
         self.COMPUTED_AT = COMPUTED_AT  # type: Optional[str]
         self.PROVIDERS = PROVIDERS  # type: Optional[List[MSRProvider.MSRProviderT]]
+        self.WEATHER_SOURCE = WEATHER_SOURCE  # type: int
+        self.BASELINE_VARIANT_ID = BASELINE_VARIANT_ID  # type: Optional[str]
+        self.VALUE_DELTA = VALUE_DELTA  # type: float
+        self.LONGEST_GAP_DELTA_S = LONGEST_GAP_DELTA_S  # type: float
+        self.RANK = RANK  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -487,6 +569,11 @@ class MSRT(object):
                 else:
                     mSRProvider_ = MSRProvider.MSRProviderT.InitFromObj(MSR.PROVIDERS(i))
                     self.PROVIDERS.append(mSRProvider_)
+        self.WEATHER_SOURCE = MSR.WEATHER_SOURCE()
+        self.BASELINE_VARIANT_ID = MSR.BASELINE_VARIANT_ID()
+        self.VALUE_DELTA = MSR.VALUE_DELTA()
+        self.LONGEST_GAP_DELTA_S = MSR.LONGEST_GAP_DELTA_S()
+        self.RANK = MSR.RANK()
 
     # MSRT
     def Pack(self, builder):
@@ -532,6 +619,8 @@ class MSRT(object):
             for i in reversed(range(len(self.PROVIDERS))):
                 builder.PrependUOffsetTRelative(PROVIDERSlist[i])
             PROVIDERS = builder.EndVector()
+        if self.BASELINE_VARIANT_ID is not None:
+            BASELINE_VARIANT_ID = builder.CreateString(self.BASELINE_VARIANT_ID)
         MSRStart(builder)
         if self.PLAN_ID is not None:
             MSRAddPLAN_ID(builder, PLAN_ID)
@@ -563,5 +652,11 @@ class MSRT(object):
             MSRAddCOMPUTED_AT(builder, COMPUTED_AT)
         if self.PROVIDERS is not None:
             MSRAddPROVIDERS(builder, PROVIDERS)
+        MSRAddWEATHER_SOURCE(builder, self.WEATHER_SOURCE)
+        if self.BASELINE_VARIANT_ID is not None:
+            MSRAddBASELINE_VARIANT_ID(builder, BASELINE_VARIANT_ID)
+        MSRAddVALUE_DELTA(builder, self.VALUE_DELTA)
+        MSRAddLONGEST_GAP_DELTA_S(builder, self.LONGEST_GAP_DELTA_S)
+        MSRAddRANK(builder, self.RANK)
         MSR = MSREnd(builder)
         return MSR

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.355.0+1797752676920",
+  version: "1.356.0+1797754634484",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -792,11 +792,12 @@ file_identifier "$ACT";`,
       ]
     },
     ACW: {
-      IDL: `// Hash: 73acf86ec2ed567442110b099ef74d2dcc4c5c56ce9d9d4b0052ca4927e9ac88
-// Version: 0.0.7
+      IDL: `// Hash: f6592128cc3bf595c5498252e25cc3d73890645224faa5077bfa1c8f601d0ca2
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../MEM/main.fbs";
 include "../EOP/main.fbs";
+include "../WXF/main.fbs";
 
 // Access-window request/result records for ground-station visibility analysis.
 
@@ -1178,6 +1179,29 @@ table ACWRequest {
   OCCULTING_BODIES:[ACWOccultingBody];
 }
 
+/// Whether an optical sensor can use an access window, given the weather and the sun and viewing
+/// geometry. Append new values only; never reorder or reuse a value.
+enum acwUsability : byte {
+  /// Not evaluated, or the weather product needed was not available. Never read as usable.
+  UNKNOWN = 0,
+  USABLE = 1,
+  NOT_USABLE = 2
+}
+
+/// Why a window is NOT_USABLE. A window can fail for several reasons at once; UNUSABLE_REASONS lists
+/// each. Append new values only; never reorder or reuse a value.
+enum acwUnusableReason : byte {
+  UNSPECIFIED = 0,
+  /// The cloud fraction over the line-of-sight footprint exceeds the task's maximum.
+  CLOUD = 1,
+  /// The sun is below the task's minimum elevation at the target.
+  SUN_ELEVATION = 2,
+  /// The off-nadir angle exceeds the sensor's or the task's maximum.
+  OFF_NADIR = 3,
+  /// The target is outside the sensor's field of regard.
+  FIELD_OF_REGARD = 4
+}
+
 /// One computed access interval.
 table ACWAccessWindow {
   STATION_ID:string;
@@ -1212,6 +1236,32 @@ table ACWAccessWindow {
   START_OCCULTING_BODY_ID:int;
   /// Same, for the closing edge.
   END_OCCULTING_BODY_ID:int;
+  /// Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather
+  /// product named in ACWResult.WEATHER. NaN: not evaluated, never zero.
+  CLOUD_FRACTION:double = nan;
+  /// The verdict for an optical sensor. UNKNOWN unless the request asked for it.
+  USABLE:acwUsability = UNKNOWN;
+  /// Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.
+  UNUSABLE_REASONS:[acwUnusableReason];
+}
+
+/// The weather product a verdict used, stated from its $WXF record.
+table ACWWeatherSource {
+  /// CIDv1 of the $WXF record bytes the verdict read.
+  WXF_CID:string;
+  /// $WXF.MODEL_ID.
+  MODEL_ID:string;
+  /// $WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).
+  VARIABLE:wxfVariable = Unspecified;
+  /// $WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).
+  VALID_TIME_MS:uint64;
+  INIT_TIME_MS:uint64;
+  LEAD_HOURS:float = nan;
+  /// $WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast
+  /// or a nowcast from this and the window's time.
+  MODEL_CLASS:wxfModelClass = Unspecified;
+  /// Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.
+  CLOUD_THRESHOLD:double = nan;
 }
 
 /// Result for one access-window compute request.
@@ -1229,6 +1279,9 @@ table ACWResult {
   TRACKS:[ACWTrack];
   /// Observations emitted, including false alarms.
   OBSERVATION_COUNT:uint32;
+  /// The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no
+  /// weather was applied.
+  WEATHER:[ACWWeatherSource];
 }
 
 /// Access-window analysis envelope.
@@ -17662,6 +17715,116 @@ file_identifier "$MET";`,
         "./dist/MFE/MFE.ts.tar.gz"
       ]
     },
+    MLC: {
+      IDL: `// Hash: 4f3ff9e3a80f78fee05a24a306f6e51bb55f54f1e4464b4ea52fac276fd4b2c1
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Maneuver Life Cost (MLC)
+// Description
+// What a maneuver plan ($MPL) costs a spacecraft: the propellant it uses and leaves, the lifetime
+// before and after, and a power line, as a list of figures. The figures are unlike quantities, so
+// each one states its kind, value, unit, basis, method and the records it was computed from; none is
+// read without them. The request inputs (what the spacecraft has before the plan) are stated on the
+// record so a result can be recomputed from it and its INPUTS.
+//
+// Unknown is NaN, never zero. Times are RFC 3339 UTC. A figure whose BASIS is not COMPUTED carries
+// no method.
+include "../MSR/main.fbs";
+include "../XRC/main.fbs";
+
+/// What a figure is, and its canonical unit. Append new values only; never reorder or reuse a value.
+enum mlcFigureKind : byte {
+  UNSPECIFIED = 0,
+  /// Total delta-V of the plan, m/s.
+  DELTA_V_M_S = 1,
+  /// Propellant the plan uses, kg.
+  PROPELLANT_KG = 2,
+  /// Propellant remaining after the plan, kg.
+  PROPELLANT_REMAINING_AFTER_KG = 3,
+  /// Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it.
+  PERCENT_OF_REMAINING_PROPELLANT = 4,
+  /// Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life.
+  LIFETIME_BEFORE_S = 5,
+  /// Lifetime after the plan, s.
+  LIFETIME_AFTER_S = 6,
+  /// LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened).
+  LIFETIME_CHANGE_S = 7,
+  /// The change in lifetime as a percent of the design life.
+  PERCENT_OF_DESIGN_LIFE = 8,
+  /// Lowest battery energy over the plan's period, Wh.
+  MIN_BATTERY_WH = 9,
+  /// Lowest battery state of charge over the plan's period, percent (0 to 100).
+  MIN_STATE_OF_CHARGE_PERCENT = 10,
+  /// Load that could not be served over the plan's period, Wh.
+  UNMET_LOAD_WH = 11
+}
+
+/// One figure.
+table MLCFigure {
+  KIND:mlcFigureKind = UNSPECIFIED;
+  VALUE:double = nan;
+  /// The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".
+  UNIT:string;
+  BASIS:msrBasis = UNSPECIFIED;
+  /// What computed the value: the method, and the module (reverse-DNS ID) and version that
+  /// implement it.
+  METHOD_ID:string;
+  IMPLEMENTATION_ID:string;
+  IMPLEMENTATION_VERSION:string;
+  /// Every record the figure was computed from, each with the time it became available to the run.
+  INPUTS:[XRCArtifact];
+}
+
+/// Maneuver Life Cost
+table MLC {
+  /// $MPL.ID of the maneuver plan.
+  MPL_ID:string (required);
+  /// Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none).
+  OBJECT_ID:string;
+  NORAD_CAT_ID:uint;
+  /// $PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise.
+  PLAN_ID:string;
+  TASK_ID:string;
+  /// Period the power line covers.
+  START_TIME:string;
+  STOP_TIME:string;
+  /// Request: propellant remaining before the plan, kg.
+  PROPELLANT_REMAINING_BEFORE_KG:double = nan;
+  /// Request: design life and what remains of it, s.
+  DESIGN_LIFE_S:double = nan;
+  REMAINING_DESIGN_LIFE_S:double = nan;
+  /// Request: station-keeping delta-V rate, m/s per year.
+  STATION_KEEPING_DELTA_V_M_S_PER_YEAR:double = nan;
+  /// Request: drag area, m^2, and drag coefficient, for the decay lifetime.
+  DRAG_AREA_M2:double = nan;
+  DRAG_COEFFICIENT:double = nan;
+  /// Request: $PPS.ID of the power schedule behind the power line. Empty: no power line.
+  PPS_ID:string;
+  FIGURES:[MLCFigure];
+  /// When the figures were computed.
+  COMPUTED_AT:string;
+}
+
+root_type MLC;
+file_identifier "$MLC";`,
+      files: [
+        "./dist/MLC/MLC.cpp.tar.gz",
+        "./dist/MLC/MLC.cs.tar.gz",
+        "./dist/MLC/MLC.dart.tar.gz",
+        "./dist/MLC/MLC.fbjson.tar.gz",
+        "./dist/MLC/MLC.go.tar.gz",
+        "./dist/MLC/MLC.java.tar.gz",
+        "./dist/MLC/MLC.js.tar.gz",
+        "./dist/MLC/MLC.json.tar.gz",
+        "./dist/MLC/MLC.kt.tar.gz",
+        "./dist/MLC/MLC.lob.tar.gz",
+        "./dist/MLC/MLC.php.tar.gz",
+        "./dist/MLC/MLC.py.tar.gz",
+        "./dist/MLC/MLC.rs.tar.gz",
+        "./dist/MLC/MLC.sw.tar.gz",
+        "./dist/MLC/MLC.ts.tar.gz"
+      ]
+    },
     MLS: {
       IDL: `// Hash: 867fe980055de19d54f84213d67b6630a855120e9ef7ae0848504fca471ae155
 // Version: 1.333.0
@@ -19972,8 +20135,8 @@ file_identifier "$MPL";`,
       ]
     },
     MSR: {
-      IDL: `// Hash: 3c7bc44cdc2b4b9f584948c2ded1b56af6d7a3e64c20dc316734087934fd26c8
-// Version: 1.350.1
+      IDL: `// Hash: 0d697018a394b97c3061e2158d63d11830b50d00e5a5a11a37c74e7b05432669
+// Version: 1.350.2
 // -----------------------------------END_HEADER
 // Measure Result (MSR)
 // Description
@@ -20002,6 +20165,19 @@ enum msrBasis : byte {
   REASONED = 2,
   /// Assumed by the planner.
   ASSUMED = 3
+}
+
+/// Which weather the value used. Append new values only; never reorder or reuse a value.
+enum msrWeatherSource : byte {
+  /// Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED.
+  UNSPECIFIED = 0,
+  /// No weather applied: the measure does not depend on it.
+  NONE = 1,
+  /// Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS.
+  WXF_FIELD = 2,
+  /// The ITU-R statistical model of the site and the percentage of time, not an observed or
+  /// forecast field.
+  ITU_STATISTICAL = 3
 }
 
 /// One member of the task's set that counted toward the condition in the block.
@@ -20059,6 +20235,18 @@ table MSR {
   /// SHARE, highest first (a tie by ID). A task whose condition needs several members at once gives
   /// each its share of the met time.
   PROVIDERS:[MSRProvider];
+  /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+  WEATHER_SOURCE:msrWeatherSource = UNSPECIFIED;
+  /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+  /// is compared against ("" is the plan itself; absent: not a comparison row).
+  BASELINE_VARIANT_ID:string;
+  /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+  VALUE_DELTA:double = nan;
+  /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+  LONGEST_GAP_DELTA_S:double = nan;
+  /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+  /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+  RANK:uint;
 }
 
 root_type MSR;
@@ -26527,8 +26715,8 @@ file_identifier "$PLK";`,
       ]
     },
     PLN: {
-      IDL: `// Hash: 15cc2bd6ee77d4aa53f691f63ff9357afabee40b213b0e62cf15b38aa60dc841
-// Version: 1.350.0
+      IDL: `// Hash: 1bd0a97c676cf1181dde64f1b8759b31244831e86f2c2b111faa8e6df41f5b05
+// Version: 1.350.1
 // -----------------------------------END_HEADER
 // Space Plan (PLN)
 // Description
@@ -26576,7 +26764,18 @@ enum plnMeasureKind : byte {
   /// members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point
   /// when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon.
   /// The result's LONGEST_GAP_S is the longest interval in the block when that did not hold.
-  PERCENT_TIME_IN_VIEW = 1
+  PERCENT_TIME_IN_VIEW = 1,
+  /// Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an
+  /// access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud
+  /// fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least
+  /// MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most
+  /// MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest
+  /// interval in the block with no usable access.
+  PERCENT_USABLE_ACCESS_TIME = 2,
+  /// Percent (0 to 100) of each block during which the communication path from AREA through at
+  /// least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link
+  /// margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE.
+  PERCENT_PATH_AVAILABILITY = 3
 }
 
 /// How a degraded case changes the plan's scenario. Append new values only; never reorder or reuse
@@ -26645,6 +26844,16 @@ table PLNTask {
   MOP_REQUIRED:double = nan;
   /// The measure of effectiveness as the planner words it.
   MOE_TEXT:string;
+  /// Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not
+  /// applied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.
+  /// Largest cloud fraction, 0 to 1, over the footprint for an access to be usable.
+  MOP_MAX_CLOUD_FRACTION:double = nan;
+  /// Smallest link margin, in dB, for the path to close.
+  MOP_MIN_LINK_MARGIN_DB:double = nan;
+  /// Smallest sun elevation at AREA, in degrees, for an optical access to be usable.
+  MOP_MIN_SUN_ELEVATION_DEG:double = nan;
+  /// Largest off-nadir angle, in degrees, for an optical access to be usable.
+  MOP_MAX_OFF_NADIR_DEG:double = nan;
 }
 
 /// A decision the commander expects to make on this course of action.
@@ -29214,8 +29423,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: b7681e3e1639d4e4dcfbb787948ccb1586dceb4b9468b56029cf94d51cf159cd
-// Version: 1.44.112
+      IDL: `// Hash: 300b9f5f2ac1acedd5e1e0a560dacab65708442da22a312699665167f41344a2
+// Version: 1.44.113
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -29375,6 +29584,7 @@ include "../MDS/main.fbs";
 include "../MEM/main.fbs";
 include "../MET/main.fbs";
 include "../MFE/main.fbs";
+include "../MLC/main.fbs";
 include "../MLS/main.fbs";
 include "../MNF/main.fbs";
 include "../MNV/main.fbs";
@@ -29730,7 +29940,8 @@ enum RecordTypeExtended : ushort {
   SPC = 336,
   SUE = 337,
   MSR = 338,
-  PLN = 339
+  PLN = 339,
+  MLC = 340
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -47872,6 +48083,170 @@ var json_default = {
             "IAU_2006"
           ]
         },
+        wxfModelClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "MachineLearnedGlobalEnsemble",
+            "NumericalGlobalEnsemble",
+            "NumericalGlobalDeterministic",
+            "NumericalRegional",
+            "Reanalysis",
+            "Analysis",
+            "Other",
+            "EmpiricalClimatology"
+          ]
+        },
+        wxfMemberKind: {
+          type: "string",
+          enum: [
+            "Member",
+            "Control",
+            "Deterministic",
+            "Mean",
+            "Median",
+            "StandardDeviation",
+            "Minimum",
+            "Maximum",
+            "Percentile",
+            "ProbabilityAboveThreshold",
+            "ProbabilityBelowThreshold",
+            "Unspecified"
+          ]
+        },
+        wxfVariable: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Temperature2m",
+            "DewpointTemperature2m",
+            "WindU10m",
+            "WindV10m",
+            "WindSpeed10m",
+            "WindU100m",
+            "WindV100m",
+            "WindSpeed100m",
+            "MeanSeaLevelPressure",
+            "SeaSurfaceTemperature",
+            "TotalCloudCover",
+            "HighCloudCover",
+            "MediumCloudCover",
+            "LowCloudCover",
+            "SurfaceSolarRadiationDownwards",
+            "TotalSkyDirectSolarRadiationAtSurface",
+            "TotalPrecipitation",
+            "TotalPrecipitationSatelliteBlended",
+            "TotalPrecipitationExperimental",
+            "Geopotential",
+            "Temperature",
+            "SpecificHumidity",
+            "WindU",
+            "WindV",
+            "VerticalVelocity",
+            "PrecipitationRate",
+            "RelativeHumidity",
+            "TotalColumnWaterVapour",
+            "SurfacePressure",
+            "GeopotentialHeight",
+            "BrightnessTemperature",
+            "Reflectance",
+            "CloudMask",
+            "CloudPhase",
+            "CloudOpticalDepth",
+            "CloudEffectiveRadius",
+            "CloudEmissivity",
+            "AuroraProbability",
+            "CloudWaterMixingRatio",
+            "CloudIceMixingRatio",
+            "RainMixingRatio",
+            "SnowMixingRatio",
+            "GraupelMixingRatio",
+            "RadarReflectivity",
+            "LightningFlashDensity",
+            "UpdraftHelicity",
+            "MaximumHailDiameter",
+            "StormRelativeHelicity",
+            "DRegionAbsorptionMHz",
+            "RadialVelocity",
+            "AzimuthalShear",
+            "SpectrumWidth",
+            "CloudBaseHeight",
+            "CloudCeilingHeight",
+            "FloodDepth",
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex",
+            "ApparentTemperature2m"
+          ]
+        },
+        wxfLevelKind: {
+          type: "string",
+          enum: [
+            "Surface",
+            "HeightAboveGround",
+            "PressureLevel",
+            "MeanSeaLevel",
+            "EntireAtmosphere",
+            "TopOfAtmosphere",
+            "Tropopause",
+            "HeightAboveEllipsoid",
+            "CloudTop",
+            "HeightAboveMeanSeaLevel",
+            "RadarElevationAngle"
+          ]
+        },
+        wxfTemporalKind: {
+          type: "string",
+          enum: [
+            "Instantaneous",
+            "Accumulated",
+            "Averaged",
+            "Maximum",
+            "Minimum"
+          ]
+        },
+        wxfGridKind: {
+          type: "string",
+          enum: [
+            "RegularLatLon"
+          ]
+        },
+        wxfValuesEncoding: {
+          type: "string",
+          enum: [
+            "InlineFloat32",
+            "ContentAddressedChunk",
+            "InlineQuantizedUint16",
+            "InlineQuantizedUint8",
+            "InlineEncodedChunk"
+          ]
+        },
+        wxfLicenseClass: {
+          type: "string",
+          enum: [
+            "RealTimeExperimental",
+            "Historical",
+            "OpenAttribution"
+          ]
+        },
+        wxfTimeBasis: {
+          type: "string",
+          enum: [
+            "Initialization",
+            "ValidTimeOnly"
+          ]
+        },
         acwOperationCode: {
           type: "string",
           enum: [
@@ -47944,6 +48319,24 @@ var json_default = {
             "OPTICAL",
             "PASSIVE_RF",
             "LASER_RANGING"
+          ]
+        },
+        acwUsability: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "USABLE",
+            "NOT_USABLE"
+          ]
+        },
+        acwUnusableReason: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CLOUD",
+            "SUN_ELEVATION",
+            "OFF_NADIR",
+            "FIELD_OF_REGARD"
           ]
         },
         MEMErrorModel: {
@@ -48329,6 +48722,311 @@ var json_default = {
               description: "Where this Earth-orientation row comes from and the terms it travels under."
             }
           },
+          additionalProperties: false
+        },
+        WXFGrid: {
+          type: "object",
+          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/wxfGridKind",
+              description: "Grid geometry."
+            },
+            LAT0: {
+              type: "number",
+              description: "Latitude of the first row's cell centre, degrees north."
+            },
+            LON0: {
+              type: "number",
+              description: "Longitude of the first column's cell centre, degrees east."
+            },
+            DLAT: {
+              type: "number",
+              description: "Latitude step between rows, degrees (signed)."
+            },
+            DLON: {
+              type: "number",
+              description: "Longitude step between columns, degrees (signed)."
+            },
+            NLAT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of rows (latitudes)."
+            },
+            NLON: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of columns (longitudes)."
+            },
+            PERIODIC_LON: {
+              type: "boolean",
+              description: "Whether the last column wraps to the first (global grid)."
+            }
+          },
+          additionalProperties: false
+        },
+        WXF: {
+          type: "object",
+          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+          properties: {
+            FIELD_ID: {
+              type: "string",
+              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead)."
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "Class of the producing model."
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Producer-defined model identifier."
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Producer-defined model version."
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization."
+            },
+            LEAD_HOURS: {
+              type: "number",
+              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization."
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization)."
+            },
+            HORIZON_HOURS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly."
+            },
+            MEMBER_KIND: {
+              $ref: "#/definitions/wxfMemberKind",
+              description: "Ensemble realisation or statistic the field represents."
+            },
+            MEMBER_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Zero-based member index when MEMBER_KIND is Member."
+            },
+            ENSEMBLE_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of members in the ensemble the run produced."
+            },
+            PERCENTILE: {
+              type: "number",
+              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile."
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold in UNITS when MEMBER_KIND is a probability kind."
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "Variable carried by the field."
+            },
+            VARIABLE_NAME: {
+              type: "string",
+              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified)."
+            },
+            UNITS: {
+              type: "string",
+              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").'
+            },
+            LEVEL_KIND: {
+              $ref: "#/definitions/wxfLevelKind",
+              description: "Vertical coordinate kind."
+            },
+            LEVEL_VALUE: {
+              type: "number",
+              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND."
+            },
+            TEMPORAL_KIND: {
+              $ref: "#/definitions/wxfTemporalKind",
+              description: "Temporal character of each cell value."
+            },
+            ACCUMULATION_HOURS: {
+              type: "number",
+              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous."
+            },
+            GRID: {
+              $ref: "#/definitions/WXFGrid",
+              description: "Grid geometry of this record's samples (of this tile when tiled)."
+            },
+            TILE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field."
+            },
+            TILE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field."
+            },
+            VALUES_ENCODING: {
+              $ref: "#/definitions/wxfValuesEncoding",
+              description: "Where the samples live."
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576."
+            },
+            CHUNK_CID: {
+              type: "string",
+              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk."
+            },
+            CHUNK_DTYPE: {
+              type: "string",
+              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).'
+            },
+            CHUNK_CODECS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
+"zstd"). For InlineEncodedChunk, applied in order to the codes in the
+order of VALUES (little-endian elements):
+"delta"   each element less the one before it, the first kept,
+wrapping in the element type;
+"zigzag"  each element read as signed in its type and mapped to
+unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
+"shuffle" the elements' bytes grouped by significance, every
+element's least significant byte first.
+Decoding applies the inverses from the last back.`
+            },
+            CHUNK_BYTE_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Encoded chunk length in bytes."
+            },
+            VALUE_MIN: {
+              type: "number",
+              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk."
+            },
+            VALUE_MAX: {
+              type: "number",
+              description: "Maximum sample over the field (after decoding)."
+            },
+            MISSING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of cells with a missing value."
+            },
+            ORIGIN_ID: {
+              type: "string",
+              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier."
+            },
+            DATASET_ID: {
+              type: "string",
+              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name)."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Upstream URL or object path the field was retrieved from."
+            },
+            RETRIEVED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix milliseconds UTC when the field was retrieved from the origin."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/wxfLicenseClass",
+              description: "Licence class applicable at RETRIEVED_AT."
+            },
+            LICENSE_URL: {
+              type: "string",
+              description: "URL of the licence or terms the field is offered under."
+            },
+            CITATION: {
+              type: "string",
+              description: "Citation the upstream publisher asks for."
+            },
+            PRODUCER_PEER_ID: {
+              type: "string",
+              description: "Peer identifier of the node that ingested and published this record."
+            },
+            TIME_BASIS: {
+              $ref: "#/definitions/wxfTimeBasis",
+              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records."
+            },
+            QUANTIZED_U16: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES."
+            },
+            QUANTIZED_U8: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk."
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Scale applied to a quantized code, in UNITS per code step."
+            },
+            ADD_OFFSET: {
+              type: "number",
+              description: "Offset added after scaling a quantized code, in UNITS."
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output."
+            },
+            CHANNEL_WAVELENGTH_UM: {
+              type: "number",
+              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel."
+            },
+            PLATFORM_LONGITUDE_DEG: {
+              type: "number",
+              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated."
+            },
+            PLATFORM_LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated."
+            },
+            PLATFORM_HEIGHT_M: {
+              type: "number",
+              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated."
+            },
+            SCAN_END_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            }
+          },
+          required: [
+            "FIELD_ID",
+            "GRID"
+          ],
           additionalProperties: false
         },
         ACWStateSample: {
@@ -48996,6 +49694,62 @@ var json_default = {
               minimum: -2147483648,
               maximum: 2147483647,
               description: "Same, for the closing edge."
+            },
+            CLOUD_FRACTION: {
+              type: "number",
+              description: "Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather\nproduct named in ACWResult.WEATHER. NaN: not evaluated, never zero."
+            },
+            USABLE: {
+              $ref: "#/definitions/acwUsability",
+              description: "The verdict for an optical sensor. UNKNOWN unless the request asked for it."
+            },
+            UNUSABLE_REASONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/acwUnusableReason"
+              },
+              description: "Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN."
+            }
+          },
+          additionalProperties: false
+        },
+        ACWWeatherSource: {
+          type: "object",
+          description: "The weather product a verdict used, stated from its $WXF record.",
+          properties: {
+            WXF_CID: {
+              type: "string",
+              description: "CIDv1 of the $WXF record bytes the verdict read."
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "$WXF.MODEL_ID."
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "$WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover)."
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "$WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis)."
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3
+            },
+            LEAD_HOURS: {
+              type: "number"
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "$WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast\nor a nowcast from this and the window's time."
+            },
+            CLOUD_THRESHOLD: {
+              type: "number",
+              description: "Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied."
             }
           },
           additionalProperties: false
@@ -49043,6 +49797,13 @@ var json_default = {
               minimum: 0,
               maximum: 4294967295,
               description: "Observations emitted, including false alarms."
+            },
+            WEATHER: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ACWWeatherSource"
+              },
+              description: "The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no\nweather was applied."
             }
           },
           additionalProperties: false
@@ -160561,6 +161322,1211 @@ matching short name never shows that two records describe one object.`
       },
       $ref: "#/definitions/MFE"
     },
+    MLC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        tmxPhenomenologyKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ORBITAL_KINETIC",
+            "CO_ORBITAL_RPO",
+            "DIRECT_ASCENT_ASAT",
+            "RF_EW_GNSS",
+            "OPTICAL_DIRECTED_ENERGY",
+            "SPACE_ENV_RADIATION",
+            "GROUND_CUSTODY_CYBER"
+          ]
+        },
+        tmxSeverityLevel: {
+          type: "string",
+          enum: [
+            "UNAVAILABLE",
+            "NOMINAL",
+            "WATCH",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        tmxExecutionHostKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BROWSER_LOCAL",
+            "SDN_COMPUTE_NODE"
+          ]
+        },
+        tmxModuleRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OK",
+            "PARTIAL",
+            "UNAVAILABLE",
+            "NOT_PUBLIC"
+          ]
+        },
+        tmxBucketKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONSTELLATION",
+            "SHELL",
+            "PLANE",
+            "ASSET",
+            "GATEWAY"
+          ]
+        },
+        tmxPropagatorKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDN_AP",
+            "SGP4_XP",
+            "SGP4"
+          ]
+        },
+        tmxCertaintyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEASURED",
+            "PUBLISHED",
+            "KINEMATIC_BOUND",
+            "STATED_WHATIF",
+            "NOT_PUBLIC"
+          ]
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ]
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ]
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ]
+        },
+        msrBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "COMPUTED",
+            "REASONED",
+            "ASSUMED"
+          ]
+        },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ]
+        },
+        mlcFigureKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DELTA_V_M_S",
+            "PROPELLANT_KG",
+            "PROPELLANT_REMAINING_AFTER_KG",
+            "PERCENT_OF_REMAINING_PROPELLANT",
+            "LIFETIME_BEFORE_S",
+            "LIFETIME_AFTER_S",
+            "LIFETIME_CHANGE_S",
+            "PERCENT_OF_DESIGN_LIFE",
+            "MIN_BATTERY_WH",
+            "MIN_STATE_OF_CHARGE_PERCENT",
+            "UNMET_LOAD_WH"
+          ]
+        },
+        TMXRequest: {
+          type: "object",
+          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+          properties: {
+            REQUEST_ID: {
+              type: "string",
+              description: "Unique identifier of this matrix evaluation request."
+            },
+            TARGET_SCOPE: {
+              type: "string",
+              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").'
+            },
+            TARGET_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Explicit NORAD catalog numbers requested for screening."
+            },
+            GROUP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Entity group ($EGP) identifiers requested for screening."
+            },
+            CATALOG_REVISION: {
+              type: "string",
+              description: "Catalog revision or snapshot identifier pinned for parity."
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC."
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC."
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Selected propagator theory."
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").'
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Target execution host kind."
+            },
+            PHENOMENOLOGIES_REQUESTED: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Subset of phenomenologies to evaluate; empty requests all 7."
+            },
+            THP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Threat profile identifiers ($THP.THP_ID) to include."
+            },
+            THP_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Content identifiers pinning exact $THP payloads."
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Named deterministic scoring profile identifier."
+            },
+            INCLUDE_COAS: {
+              type: "boolean",
+              description: "True to synthesize and attach defensive COAs alongside matrix output."
+            },
+            WHAT_IF_OVERRIDES_JSON: {
+              type: "string",
+              description: "Optional serialized parameter overrides for analyst what-if runs."
+            }
+          },
+          required: [
+            "REQUEST_ID",
+            "TARGET_SCOPE",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        TMXBucket: {
+          type: "object",
+          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Stable identifier of this bucket within the matrix run."
+            },
+            PARENT_BUCKET_ID: {
+              type: "string",
+              description: "Optional parent bucket identifier in the hierarchy."
+            },
+            BUCKET_KIND: {
+              $ref: "#/definitions/tmxBucketKind",
+              description: "Granularity kind of this bucket."
+            },
+            LABEL: {
+              type: "string",
+              description: "Human-readable bucket label."
+            },
+            ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of assets represented by this bucket."
+            },
+            NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Member NORAD catalog numbers when enumerated."
+            },
+            ALTITUDE_MIN_KM: {
+              type: "number",
+              description: "Minimum shell altitude in km."
+            },
+            ALTITUDE_MAX_KM: {
+              type: "number",
+              description: "Maximum shell altitude in km."
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Representative orbital inclination in degrees."
+            }
+          },
+          required: [
+            "BUCKET_ID",
+            "LABEL"
+          ],
+          additionalProperties: false
+        },
+        TMXPhenomenologyWeight: {
+          type: "object",
+          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology configured by this entry."
+            },
+            WEIGHT_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
+            },
+            CRITICAL_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for CRITICAL tier."
+            },
+            HIGH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for HIGH tier."
+            },
+            WATCH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for WATCH tier."
+            }
+          },
+          additionalProperties: false
+        },
+        TMXCompoundRule: {
+          type: "object",
+          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+          properties: {
+            RULE_ID: {
+              type: "string",
+              description: "Stable rule identifier."
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
+            },
+            BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Additive bonus in basis points (0..2500)."
+            },
+            MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
+            }
+          },
+          required: [
+            "RULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXModuleRun: {
+          type: "object",
+          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis produced by this module."
+            },
+            MODULE_ID: {
+              type: "string",
+              description: 'Canonical module identifier (e.g. "analysis/asat-reach").'
+            },
+            MODULE_VERSION: {
+              type: "string",
+              description: "Module semantic version string."
+            },
+            WASM_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the executed portable WASM artifact."
+            },
+            STATUS: {
+              $ref: "#/definitions/tmxModuleRunStatus",
+              description: "Outcome status of this module invocation."
+            },
+            WALL_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Measured execution wall time in milliseconds."
+            },
+            REFUSAL_REASON: {
+              type: "string",
+              description: "Explicit refusal or degradation reason when STATUS is not OK."
+            }
+          },
+          required: [
+            "MODULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXRecordRef: {
+          type: "object",
+          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
+          properties: {
+            SCHEMA_FILE_ID: {
+              type: "string",
+              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".'
+            },
+            RECORD_ID: {
+              type: "string",
+              description: "Record identifier within the referenced SDS standard."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number associated with the event."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Event epoch or peak timestamp, RFC 3339 UTC."
+            },
+            METRIC_LABEL: {
+              type: "string",
+              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").'
+            },
+            METRIC_VALUE: {
+              type: "number",
+              description: "Primary metric numeric value."
+            },
+            METRIC_UNITS: {
+              type: "string",
+              description: "Physical units string for METRIC_VALUE."
+            }
+          },
+          required: [
+            "SCHEMA_FILE_ID",
+            "RECORD_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCell: {
+          type: "object",
+          description: "Single (bucket x phenomenology) cell in the threat matrix.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis for this cell."
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Categorical severity tier for this cell."
+            },
+            PHENOMENOLOGY_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Deterministic fixed-point severity score in basis points (0..10000)."
+            },
+            EXPOSED_ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Count of unique assets exposed in this cell."
+            },
+            PEAK_SIMULTANEOUS_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Peak simultaneous exposed asset count over the window."
+            },
+            EARLIEST_ONSET_UTC: {
+              type: "string",
+              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC."
+            },
+            TOTAL_EXPOSURE_MIN: {
+              type: "number",
+              description: "Total accumulated exposure duration in minutes."
+            },
+            WORST_METRIC_SUMMARY: {
+              type: "string",
+              description: "Compact human-readable worst-case metric summary."
+            },
+            CERTAINTY_FLOOR: {
+              $ref: "#/definitions/tmxCertaintyLevel",
+              description: "Minimum epistemic certainty across contributing threat inputs."
+            },
+            EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Underlying SDS event references supporting this cell."
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCompoundEvent: {
+          type: "object",
+          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+          properties: {
+            COMPOUND_ID: {
+              type: "string",
+              description: "Stable identifier of this compound overlap event."
+            },
+            BUCKET_ID: {
+              type: "string",
+              description: "Bucket identifier where the overlap occurs."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number of the affected asset."
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Optional ground site or gateway identifier."
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Co-occurring phenomenologies participating in the overlap."
+            },
+            MEMBER_EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Member SDS event references forming this compound event."
+            },
+            OVERLAP_START_UTC: {
+              type: "string",
+              description: "Inclusive overlap window start, RFC 3339 UTC."
+            },
+            OVERLAP_END_UTC: {
+              type: "string",
+              description: "Exclusive overlap window end, RFC 3339 UTC."
+            },
+            COMPOUND_MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound multiplier in basis points."
+            },
+            COMPOUND_BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound bonus in basis points."
+            },
+            COMBINED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final deterministic combined score in basis points (0..10000)."
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Resulting categorical severity tier."
+            }
+          },
+          required: [
+            "COMPOUND_ID",
+            "BUCKET_ID",
+            "OVERLAP_START_UTC",
+            "OVERLAP_END_UTC"
+          ],
+          additionalProperties: false
+        },
+        TMXRollup: {
+          type: "object",
+          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+            },
+            WORST_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Worst severity tier observed across evaluated phenomenologies."
+            },
+            COMPOSITE_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final composite score in basis points (0..10000)."
+            },
+            BASE_WEIGHTED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Pre-bonus weighted average score in basis points (0..10000)."
+            },
+            COMPOUND_BONUS_APPLIED_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Compound overlap bonus applied in basis points."
+            },
+            EVALUATED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of phenomenologies successfully evaluated for this bucket."
+            },
+            TOTAL_PHENOMENOLOGIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Total phenomenology axes configured in the matrix."
+            },
+            COVERAGE_RATIO: {
+              type: "string",
+              description: 'Coverage string such as "7/7".'
+            },
+            TOP_THREAT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Highest-severity underlying SDS event references for quick drill-down."
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMX: {
+          type: "object",
+          description: "Multi-Phenomenology Threat Matrix",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Unique run identifier for this threat matrix assessment."
+            },
+            CREATED_UTC: {
+              type: "string",
+              description: "Creation timestamp of this chunk/run, RFC 3339 UTC."
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC."
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC."
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Ephemeris propagator theory used for this run."
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: "Canonical propagator module identifier."
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Execution host that computed this matrix."
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Deterministic scoring profile identifier."
+            },
+            CHUNK_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based streaming chunk index for progressive delivery."
+            },
+            IS_FINAL_CHUNK: {
+              type: "boolean",
+              description: "True on the final chunk of a streamed matrix run."
+            },
+            REQUEST: {
+              $ref: "#/definitions/TMXRequest",
+              description: "Originating TMXRequest configuration for reproducibility."
+            },
+            PHENOMENOLOGY_WEIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXPhenomenologyWeight"
+              },
+              description: "Configured phenomenology weights and severity thresholds."
+            },
+            COMPOUND_MULTIPLIERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundRule"
+              },
+              description: "Configured compound overlap multiplier/bonus rules."
+            },
+            TARGET_BUCKETS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXBucket"
+              },
+              description: "Target aggregation buckets included in this run."
+            },
+            PHENOMENOLOGIES_RUN: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXModuleRun"
+              },
+              description: "Per-phenomenology module execution records."
+            },
+            CELLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCell"
+              },
+              description: "Evaluated matrix cells (bucket x phenomenology)."
+            },
+            COMPOUND_EVENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundEvent"
+              },
+              description: "Detected multi-phenomenology compound overlap events."
+            },
+            ROLLUPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRollup"
+              },
+              description: "Deterministic composite rollups per bucket."
+            }
+          },
+          required: [
+            "RUN_ID",
+            "CREATED_UTC",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier."
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign."
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes."
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known."
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs."
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained."
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known."
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known."
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID."
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action."
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces."
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known."
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted."
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution."
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call."
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available."
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step."
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt."
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero."
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics."
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC."
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC."
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step."
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs."
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record."
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision."
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made."
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task."
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID."
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap."
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none."
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
+        MSR: {
+          type: "object",
+          description: "Measure Result",
+          properties: {
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID of the plan."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "PLNTask.ID of the task whose measure this is."
+            },
+            VARIANT_ID: {
+              type: "string",
+              description: "PLNVariant.ID. Empty: the plan itself."
+            },
+            DEGRADATION_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded."
+            },
+            START_TIME: {
+              type: "string",
+              description: "The block of time the value covers."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            VALUE: {
+              type: "number",
+              description: "The value of the measure in the block."
+            },
+            LONGEST_GAP_S: {
+              type: "number",
+              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges."
+            },
+            PROVIDER_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string"
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Propagator family the run used for the set."
+            },
+            STEP_S: {
+              type: "number",
+              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
+            },
+            GRID_SPACING_KM: {
+              type: "number",
+              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord."
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the value was computed."
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS."
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).'
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison."
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison."
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked."
+            }
+          },
+          required: [
+            "PLAN_ID",
+            "TASK_ID"
+          ],
+          additionalProperties: false
+        },
+        MLCFigure: {
+          type: "object",
+          description: "One figure.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/mlcFigureKind"
+            },
+            VALUE: {
+              type: "number"
+            },
+            UNIT: {
+              type: "string",
+              description: 'The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".'
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the figure was computed from, each with the time it became available to the run."
+            }
+          },
+          additionalProperties: false
+        },
+        MLC: {
+          type: "object",
+          description: "Maneuver Life Cost",
+          properties: {
+            MPL_ID: {
+              type: "string",
+              description: "$MPL.ID of the maneuver plan."
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none)."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise."
+            },
+            TASK_ID: {
+              type: "string"
+            },
+            START_TIME: {
+              type: "string",
+              description: "Period the power line covers."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            PROPELLANT_REMAINING_BEFORE_KG: {
+              type: "number",
+              description: "Request: propellant remaining before the plan, kg."
+            },
+            DESIGN_LIFE_S: {
+              type: "number",
+              description: "Request: design life and what remains of it, s."
+            },
+            REMAINING_DESIGN_LIFE_S: {
+              type: "number"
+            },
+            STATION_KEEPING_DELTA_V_M_S_PER_YEAR: {
+              type: "number",
+              description: "Request: station-keeping delta-V rate, m/s per year."
+            },
+            DRAG_AREA_M2: {
+              type: "number",
+              description: "Request: drag area, m^2, and drag coefficient, for the decay lifetime."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number"
+            },
+            PPS_ID: {
+              type: "string",
+              description: "Request: $PPS.ID of the power schedule behind the power line. Empty: no power line."
+            },
+            FIGURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MLCFigure"
+              }
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the figures were computed."
+            }
+          },
+          required: [
+            "MPL_ID"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/MLC"
+    },
     MLS: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -169408,6 +171374,15 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "ASSUMED"
           ]
         },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ]
+        },
         TMXRequest: {
           type: "object",
           description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
@@ -170327,6 +172302,28 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 $ref: "#/definitions/MSRProvider"
               },
               description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS."
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).'
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison."
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison."
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked."
             }
           },
           required: [
@@ -200082,7 +202079,9 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PERCENT_TIME_IN_VIEW"
+            "PERCENT_TIME_IN_VIEW",
+            "PERCENT_USABLE_ACCESS_TIME",
+            "PERCENT_PATH_AVAILABILITY"
           ]
         },
         plnDegradationKind: {
@@ -200432,6 +202431,22 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             MOE_TEXT: {
               type: "string",
               description: "The measure of effectiveness as the planner words it."
+            },
+            MOP_MAX_CLOUD_FRACTION: {
+              type: "number",
+              description: "Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not\napplied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.\nLargest cloud fraction, 0 to 1, over the footprint for an access to be usable."
+            },
+            MOP_MIN_LINK_MARGIN_DB: {
+              type: "number",
+              description: "Smallest link margin, in dB, for the path to close."
+            },
+            MOP_MIN_SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Smallest sun elevation at AREA, in degrees, for an optical access to be usable."
+            },
+            MOP_MAX_OFF_NADIR_DEG: {
+              type: "number",
+              description: "Largest off-nadir angle, in degrees, for an optical access to be usable."
             }
           },
           required: [
@@ -221007,6 +223022,170 @@ empty = the provider's native frame.`
             "IAU_2006"
           ]
         },
+        wxfModelClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "MachineLearnedGlobalEnsemble",
+            "NumericalGlobalEnsemble",
+            "NumericalGlobalDeterministic",
+            "NumericalRegional",
+            "Reanalysis",
+            "Analysis",
+            "Other",
+            "EmpiricalClimatology"
+          ]
+        },
+        wxfMemberKind: {
+          type: "string",
+          enum: [
+            "Member",
+            "Control",
+            "Deterministic",
+            "Mean",
+            "Median",
+            "StandardDeviation",
+            "Minimum",
+            "Maximum",
+            "Percentile",
+            "ProbabilityAboveThreshold",
+            "ProbabilityBelowThreshold",
+            "Unspecified"
+          ]
+        },
+        wxfVariable: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Temperature2m",
+            "DewpointTemperature2m",
+            "WindU10m",
+            "WindV10m",
+            "WindSpeed10m",
+            "WindU100m",
+            "WindV100m",
+            "WindSpeed100m",
+            "MeanSeaLevelPressure",
+            "SeaSurfaceTemperature",
+            "TotalCloudCover",
+            "HighCloudCover",
+            "MediumCloudCover",
+            "LowCloudCover",
+            "SurfaceSolarRadiationDownwards",
+            "TotalSkyDirectSolarRadiationAtSurface",
+            "TotalPrecipitation",
+            "TotalPrecipitationSatelliteBlended",
+            "TotalPrecipitationExperimental",
+            "Geopotential",
+            "Temperature",
+            "SpecificHumidity",
+            "WindU",
+            "WindV",
+            "VerticalVelocity",
+            "PrecipitationRate",
+            "RelativeHumidity",
+            "TotalColumnWaterVapour",
+            "SurfacePressure",
+            "GeopotentialHeight",
+            "BrightnessTemperature",
+            "Reflectance",
+            "CloudMask",
+            "CloudPhase",
+            "CloudOpticalDepth",
+            "CloudEffectiveRadius",
+            "CloudEmissivity",
+            "AuroraProbability",
+            "CloudWaterMixingRatio",
+            "CloudIceMixingRatio",
+            "RainMixingRatio",
+            "SnowMixingRatio",
+            "GraupelMixingRatio",
+            "RadarReflectivity",
+            "LightningFlashDensity",
+            "UpdraftHelicity",
+            "MaximumHailDiameter",
+            "StormRelativeHelicity",
+            "DRegionAbsorptionMHz",
+            "RadialVelocity",
+            "AzimuthalShear",
+            "SpectrumWidth",
+            "CloudBaseHeight",
+            "CloudCeilingHeight",
+            "FloodDepth",
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex",
+            "ApparentTemperature2m"
+          ]
+        },
+        wxfLevelKind: {
+          type: "string",
+          enum: [
+            "Surface",
+            "HeightAboveGround",
+            "PressureLevel",
+            "MeanSeaLevel",
+            "EntireAtmosphere",
+            "TopOfAtmosphere",
+            "Tropopause",
+            "HeightAboveEllipsoid",
+            "CloudTop",
+            "HeightAboveMeanSeaLevel",
+            "RadarElevationAngle"
+          ]
+        },
+        wxfTemporalKind: {
+          type: "string",
+          enum: [
+            "Instantaneous",
+            "Accumulated",
+            "Averaged",
+            "Maximum",
+            "Minimum"
+          ]
+        },
+        wxfGridKind: {
+          type: "string",
+          enum: [
+            "RegularLatLon"
+          ]
+        },
+        wxfValuesEncoding: {
+          type: "string",
+          enum: [
+            "InlineFloat32",
+            "ContentAddressedChunk",
+            "InlineQuantizedUint16",
+            "InlineQuantizedUint8",
+            "InlineEncodedChunk"
+          ]
+        },
+        wxfLicenseClass: {
+          type: "string",
+          enum: [
+            "RealTimeExperimental",
+            "Historical",
+            "OpenAttribution"
+          ]
+        },
+        wxfTimeBasis: {
+          type: "string",
+          enum: [
+            "Initialization",
+            "ValidTimeOnly"
+          ]
+        },
         acwOperationCode: {
           type: "string",
           enum: [
@@ -221079,6 +223258,24 @@ empty = the provider's native frame.`
             "OPTICAL",
             "PASSIVE_RF",
             "LASER_RANGING"
+          ]
+        },
+        acwUsability: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "USABLE",
+            "NOT_USABLE"
+          ]
+        },
+        acwUnusableReason: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CLOUD",
+            "SUN_ELEVATION",
+            "OFF_NADIR",
+            "FIELD_OF_REGARD"
           ]
         },
         adfClaimType: {
@@ -225620,170 +227817,6 @@ empty = the provider's native frame.`
             "Expired"
           ]
         },
-        wxfModelClass: {
-          type: "string",
-          enum: [
-            "Unspecified",
-            "MachineLearnedGlobalEnsemble",
-            "NumericalGlobalEnsemble",
-            "NumericalGlobalDeterministic",
-            "NumericalRegional",
-            "Reanalysis",
-            "Analysis",
-            "Other",
-            "EmpiricalClimatology"
-          ]
-        },
-        wxfMemberKind: {
-          type: "string",
-          enum: [
-            "Member",
-            "Control",
-            "Deterministic",
-            "Mean",
-            "Median",
-            "StandardDeviation",
-            "Minimum",
-            "Maximum",
-            "Percentile",
-            "ProbabilityAboveThreshold",
-            "ProbabilityBelowThreshold",
-            "Unspecified"
-          ]
-        },
-        wxfVariable: {
-          type: "string",
-          enum: [
-            "Unspecified",
-            "Temperature2m",
-            "DewpointTemperature2m",
-            "WindU10m",
-            "WindV10m",
-            "WindSpeed10m",
-            "WindU100m",
-            "WindV100m",
-            "WindSpeed100m",
-            "MeanSeaLevelPressure",
-            "SeaSurfaceTemperature",
-            "TotalCloudCover",
-            "HighCloudCover",
-            "MediumCloudCover",
-            "LowCloudCover",
-            "SurfaceSolarRadiationDownwards",
-            "TotalSkyDirectSolarRadiationAtSurface",
-            "TotalPrecipitation",
-            "TotalPrecipitationSatelliteBlended",
-            "TotalPrecipitationExperimental",
-            "Geopotential",
-            "Temperature",
-            "SpecificHumidity",
-            "WindU",
-            "WindV",
-            "VerticalVelocity",
-            "PrecipitationRate",
-            "RelativeHumidity",
-            "TotalColumnWaterVapour",
-            "SurfacePressure",
-            "GeopotentialHeight",
-            "BrightnessTemperature",
-            "Reflectance",
-            "CloudMask",
-            "CloudPhase",
-            "CloudOpticalDepth",
-            "CloudEffectiveRadius",
-            "CloudEmissivity",
-            "AuroraProbability",
-            "CloudWaterMixingRatio",
-            "CloudIceMixingRatio",
-            "RainMixingRatio",
-            "SnowMixingRatio",
-            "GraupelMixingRatio",
-            "RadarReflectivity",
-            "LightningFlashDensity",
-            "UpdraftHelicity",
-            "MaximumHailDiameter",
-            "StormRelativeHelicity",
-            "DRegionAbsorptionMHz",
-            "RadialVelocity",
-            "AzimuthalShear",
-            "SpectrumWidth",
-            "CloudBaseHeight",
-            "CloudCeilingHeight",
-            "FloodDepth",
-            "WaterSurfaceElevation",
-            "WindGust10m",
-            "ConvectiveAvailablePotentialEnergy",
-            "SignificantWaveHeight",
-            "MeanWaveDirection",
-            "MeanWavePeriod",
-            "SnowDepth",
-            "SnowCoverFraction",
-            "SnowWaterEquivalent",
-            "PM2p5MassConcentration",
-            "PM10MassConcentration",
-            "OzoneSurfaceConcentration",
-            "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex",
-            "ApparentTemperature2m"
-          ]
-        },
-        wxfLevelKind: {
-          type: "string",
-          enum: [
-            "Surface",
-            "HeightAboveGround",
-            "PressureLevel",
-            "MeanSeaLevel",
-            "EntireAtmosphere",
-            "TopOfAtmosphere",
-            "Tropopause",
-            "HeightAboveEllipsoid",
-            "CloudTop",
-            "HeightAboveMeanSeaLevel",
-            "RadarElevationAngle"
-          ]
-        },
-        wxfTemporalKind: {
-          type: "string",
-          enum: [
-            "Instantaneous",
-            "Accumulated",
-            "Averaged",
-            "Maximum",
-            "Minimum"
-          ]
-        },
-        wxfGridKind: {
-          type: "string",
-          enum: [
-            "RegularLatLon"
-          ]
-        },
-        wxfValuesEncoding: {
-          type: "string",
-          enum: [
-            "InlineFloat32",
-            "ContentAddressedChunk",
-            "InlineQuantizedUint16",
-            "InlineQuantizedUint8",
-            "InlineEncodedChunk"
-          ]
-        },
-        wxfLicenseClass: {
-          type: "string",
-          enum: [
-            "RealTimeExperimental",
-            "Historical",
-            "OpenAttribution"
-          ]
-        },
-        wxfTimeBasis: {
-          type: "string",
-          enum: [
-            "Initialization",
-            "ValidTimeOnly"
-          ]
-        },
         gctTilingScheme: {
           type: "string",
           enum: [
@@ -227103,6 +229136,146 @@ empty = the provider's native frame.`
             "EITHER_END"
           ]
         },
+        tmxPhenomenologyKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ORBITAL_KINETIC",
+            "CO_ORBITAL_RPO",
+            "DIRECT_ASCENT_ASAT",
+            "RF_EW_GNSS",
+            "OPTICAL_DIRECTED_ENERGY",
+            "SPACE_ENV_RADIATION",
+            "GROUND_CUSTODY_CYBER"
+          ]
+        },
+        tmxSeverityLevel: {
+          type: "string",
+          enum: [
+            "UNAVAILABLE",
+            "NOMINAL",
+            "WATCH",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        tmxExecutionHostKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BROWSER_LOCAL",
+            "SDN_COMPUTE_NODE"
+          ]
+        },
+        tmxModuleRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OK",
+            "PARTIAL",
+            "UNAVAILABLE",
+            "NOT_PUBLIC"
+          ]
+        },
+        tmxBucketKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONSTELLATION",
+            "SHELL",
+            "PLANE",
+            "ASSET",
+            "GATEWAY"
+          ]
+        },
+        tmxPropagatorKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDN_AP",
+            "SGP4_XP",
+            "SGP4"
+          ]
+        },
+        tmxCertaintyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEASURED",
+            "PUBLISHED",
+            "KINEMATIC_BOUND",
+            "STATED_WHATIF",
+            "NOT_PUBLIC"
+          ]
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ]
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ]
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ]
+        },
+        msrBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "COMPUTED",
+            "REASONED",
+            "ASSUMED"
+          ]
+        },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ]
+        },
+        mlcFigureKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DELTA_V_M_S",
+            "PROPELLANT_KG",
+            "PROPELLANT_REMAINING_AFTER_KG",
+            "PERCENT_OF_REMAINING_PROPELLANT",
+            "LIFETIME_BEFORE_S",
+            "LIFETIME_AFTER_S",
+            "LIFETIME_CHANGE_S",
+            "PERCENT_OF_DESIGN_LIFE",
+            "MIN_BATTERY_WH",
+            "MIN_STATE_OF_CHARGE_PERCENT",
+            "UNMET_LOAD_WH"
+          ]
+        },
         mlsMilestoneKind: {
           type: "string",
           enum: [
@@ -227434,120 +229607,6 @@ empty = the provider's native frame.`
             "TRACKING",
             "MEMORY",
             "JAMMED"
-          ]
-        },
-        tmxPhenomenologyKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "ORBITAL_KINETIC",
-            "CO_ORBITAL_RPO",
-            "DIRECT_ASCENT_ASAT",
-            "RF_EW_GNSS",
-            "OPTICAL_DIRECTED_ENERGY",
-            "SPACE_ENV_RADIATION",
-            "GROUND_CUSTODY_CYBER"
-          ]
-        },
-        tmxSeverityLevel: {
-          type: "string",
-          enum: [
-            "UNAVAILABLE",
-            "NOMINAL",
-            "WATCH",
-            "HIGH",
-            "CRITICAL"
-          ]
-        },
-        tmxExecutionHostKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "BROWSER_LOCAL",
-            "SDN_COMPUTE_NODE"
-          ]
-        },
-        tmxModuleRunStatus: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "OK",
-            "PARTIAL",
-            "UNAVAILABLE",
-            "NOT_PUBLIC"
-          ]
-        },
-        tmxBucketKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "CONSTELLATION",
-            "SHELL",
-            "PLANE",
-            "ASSET",
-            "GATEWAY"
-          ]
-        },
-        tmxPropagatorKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "SDN_AP",
-            "SGP4_XP",
-            "SGP4"
-          ]
-        },
-        tmxCertaintyLevel: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "MEASURED",
-            "PUBLISHED",
-            "KINEMATIC_BOUND",
-            "STATED_WHATIF",
-            "NOT_PUBLIC"
-          ]
-        },
-        xrcStepKind: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "API",
-            "TOOL",
-            "MODULE",
-            "MODEL",
-            "SOLVER",
-            "DECISION"
-          ]
-        },
-        xrcBasis: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "OBSERVED",
-            "PLANNED",
-            "DERIVED",
-            "HYPOTHETICAL"
-          ]
-        },
-        xrcStatus: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "SUCCEEDED",
-            "FAILED",
-            "REFUSED",
-            "CANCELED",
-            "SUPERSEDED"
-          ]
-        },
-        msrBasis: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "COMPUTED",
-            "REASONED",
-            "ASSUMED"
           ]
         },
         mtiStandard: {
@@ -228159,7 +230218,9 @@ empty = the provider's native frame.`
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PERCENT_TIME_IN_VIEW"
+            "PERCENT_TIME_IN_VIEW",
+            "PERCENT_USABLE_ACCESS_TIME",
+            "PERCENT_PATH_AVAILABILITY"
           ]
         },
         plnDegradationKind: {
@@ -231950,7 +234011,8 @@ empty = the provider's native frame.`
             "SPC",
             "SUE",
             "MSR",
-            "PLN"
+            "PLN",
+            "MLC"
           ]
         },
         ABA: {
@@ -236711,6 +238773,311 @@ empty = the provider's native frame.`
           },
           additionalProperties: false
         },
+        WXFGrid: {
+          type: "object",
+          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/wxfGridKind",
+              description: "Grid geometry."
+            },
+            LAT0: {
+              type: "number",
+              description: "Latitude of the first row's cell centre, degrees north."
+            },
+            LON0: {
+              type: "number",
+              description: "Longitude of the first column's cell centre, degrees east."
+            },
+            DLAT: {
+              type: "number",
+              description: "Latitude step between rows, degrees (signed)."
+            },
+            DLON: {
+              type: "number",
+              description: "Longitude step between columns, degrees (signed)."
+            },
+            NLAT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of rows (latitudes)."
+            },
+            NLON: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of columns (longitudes)."
+            },
+            PERIODIC_LON: {
+              type: "boolean",
+              description: "Whether the last column wraps to the first (global grid)."
+            }
+          },
+          additionalProperties: false
+        },
+        WXF: {
+          type: "object",
+          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+          properties: {
+            FIELD_ID: {
+              type: "string",
+              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead)."
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "Class of the producing model."
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Producer-defined model identifier."
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Producer-defined model version."
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization."
+            },
+            LEAD_HOURS: {
+              type: "number",
+              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization."
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization)."
+            },
+            HORIZON_HOURS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly."
+            },
+            MEMBER_KIND: {
+              $ref: "#/definitions/wxfMemberKind",
+              description: "Ensemble realisation or statistic the field represents."
+            },
+            MEMBER_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Zero-based member index when MEMBER_KIND is Member."
+            },
+            ENSEMBLE_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of members in the ensemble the run produced."
+            },
+            PERCENTILE: {
+              type: "number",
+              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile."
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold in UNITS when MEMBER_KIND is a probability kind."
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "Variable carried by the field."
+            },
+            VARIABLE_NAME: {
+              type: "string",
+              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified)."
+            },
+            UNITS: {
+              type: "string",
+              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").'
+            },
+            LEVEL_KIND: {
+              $ref: "#/definitions/wxfLevelKind",
+              description: "Vertical coordinate kind."
+            },
+            LEVEL_VALUE: {
+              type: "number",
+              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND."
+            },
+            TEMPORAL_KIND: {
+              $ref: "#/definitions/wxfTemporalKind",
+              description: "Temporal character of each cell value."
+            },
+            ACCUMULATION_HOURS: {
+              type: "number",
+              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous."
+            },
+            GRID: {
+              $ref: "#/definitions/WXFGrid",
+              description: "Grid geometry of this record's samples (of this tile when tiled)."
+            },
+            TILE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field."
+            },
+            TILE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field."
+            },
+            VALUES_ENCODING: {
+              $ref: "#/definitions/wxfValuesEncoding",
+              description: "Where the samples live."
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576."
+            },
+            CHUNK_CID: {
+              type: "string",
+              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk."
+            },
+            CHUNK_DTYPE: {
+              type: "string",
+              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).'
+            },
+            CHUNK_CODECS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
+"zstd"). For InlineEncodedChunk, applied in order to the codes in the
+order of VALUES (little-endian elements):
+"delta"   each element less the one before it, the first kept,
+wrapping in the element type;
+"zigzag"  each element read as signed in its type and mapped to
+unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
+"shuffle" the elements' bytes grouped by significance, every
+element's least significant byte first.
+Decoding applies the inverses from the last back.`
+            },
+            CHUNK_BYTE_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Encoded chunk length in bytes."
+            },
+            VALUE_MIN: {
+              type: "number",
+              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk."
+            },
+            VALUE_MAX: {
+              type: "number",
+              description: "Maximum sample over the field (after decoding)."
+            },
+            MISSING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of cells with a missing value."
+            },
+            ORIGIN_ID: {
+              type: "string",
+              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier."
+            },
+            DATASET_ID: {
+              type: "string",
+              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name)."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Upstream URL or object path the field was retrieved from."
+            },
+            RETRIEVED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix milliseconds UTC when the field was retrieved from the origin."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/wxfLicenseClass",
+              description: "Licence class applicable at RETRIEVED_AT."
+            },
+            LICENSE_URL: {
+              type: "string",
+              description: "URL of the licence or terms the field is offered under."
+            },
+            CITATION: {
+              type: "string",
+              description: "Citation the upstream publisher asks for."
+            },
+            PRODUCER_PEER_ID: {
+              type: "string",
+              description: "Peer identifier of the node that ingested and published this record."
+            },
+            TIME_BASIS: {
+              $ref: "#/definitions/wxfTimeBasis",
+              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records."
+            },
+            QUANTIZED_U16: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES."
+            },
+            QUANTIZED_U8: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk."
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Scale applied to a quantized code, in UNITS per code step."
+            },
+            ADD_OFFSET: {
+              type: "number",
+              description: "Offset added after scaling a quantized code, in UNITS."
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output."
+            },
+            CHANNEL_WAVELENGTH_UM: {
+              type: "number",
+              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel."
+            },
+            PLATFORM_LONGITUDE_DEG: {
+              type: "number",
+              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated."
+            },
+            PLATFORM_LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated."
+            },
+            PLATFORM_HEIGHT_M: {
+              type: "number",
+              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated."
+            },
+            SCAN_END_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            }
+          },
+          required: [
+            "FIELD_ID",
+            "GRID"
+          ],
+          additionalProperties: false
+        },
         ACWStateSample: {
           type: "object",
           description: "Target Cartesian state sample in an Earth-fixed frame.",
@@ -237376,6 +239743,62 @@ empty = the provider's native frame.`
               minimum: -2147483648,
               maximum: 2147483647,
               description: "Same, for the closing edge."
+            },
+            CLOUD_FRACTION: {
+              type: "number",
+              description: "Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather\nproduct named in ACWResult.WEATHER. NaN: not evaluated, never zero."
+            },
+            USABLE: {
+              $ref: "#/definitions/acwUsability",
+              description: "The verdict for an optical sensor. UNKNOWN unless the request asked for it."
+            },
+            UNUSABLE_REASONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/acwUnusableReason"
+              },
+              description: "Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN."
+            }
+          },
+          additionalProperties: false
+        },
+        ACWWeatherSource: {
+          type: "object",
+          description: "The weather product a verdict used, stated from its $WXF record.",
+          properties: {
+            WXF_CID: {
+              type: "string",
+              description: "CIDv1 of the $WXF record bytes the verdict read."
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "$WXF.MODEL_ID."
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "$WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover)."
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "$WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis)."
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3
+            },
+            LEAD_HOURS: {
+              type: "number"
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "$WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast\nor a nowcast from this and the window's time."
+            },
+            CLOUD_THRESHOLD: {
+              type: "number",
+              description: "Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied."
             }
           },
           additionalProperties: false
@@ -237423,6 +239846,13 @@ empty = the provider's native frame.`
               minimum: 0,
               maximum: 4294967295,
               description: "Observations emitted, including false alarms."
+            },
+            WEATHER: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ACWWeatherSource"
+              },
+              description: "The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no\nweather was applied."
             }
           },
           additionalProperties: false
@@ -271708,311 +274138,6 @@ header, e.g. "1.324.2".`
           ],
           additionalProperties: false
         },
-        WXFGrid: {
-          type: "object",
-          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
-          properties: {
-            KIND: {
-              $ref: "#/definitions/wxfGridKind",
-              description: "Grid geometry."
-            },
-            LAT0: {
-              type: "number",
-              description: "Latitude of the first row's cell centre, degrees north."
-            },
-            LON0: {
-              type: "number",
-              description: "Longitude of the first column's cell centre, degrees east."
-            },
-            DLAT: {
-              type: "number",
-              description: "Latitude step between rows, degrees (signed)."
-            },
-            DLON: {
-              type: "number",
-              description: "Longitude step between columns, degrees (signed)."
-            },
-            NLAT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of rows (latitudes)."
-            },
-            NLON: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of columns (longitudes)."
-            },
-            PERIODIC_LON: {
-              type: "boolean",
-              description: "Whether the last column wraps to the first (global grid)."
-            }
-          },
-          additionalProperties: false
-        },
-        WXF: {
-          type: "object",
-          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
-          properties: {
-            FIELD_ID: {
-              type: "string",
-              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead)."
-            },
-            MODEL_CLASS: {
-              $ref: "#/definitions/wxfModelClass",
-              description: "Class of the producing model."
-            },
-            MODEL_ID: {
-              type: "string",
-              description: "Producer-defined model identifier."
-            },
-            MODEL_VERSION: {
-              type: "string",
-              description: "Producer-defined model version."
-            },
-            INIT_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization."
-            },
-            LEAD_HOURS: {
-              type: "number",
-              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization."
-            },
-            VALID_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization)."
-            },
-            HORIZON_HOURS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly."
-            },
-            MEMBER_KIND: {
-              $ref: "#/definitions/wxfMemberKind",
-              description: "Ensemble realisation or statistic the field represents."
-            },
-            MEMBER_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Zero-based member index when MEMBER_KIND is Member."
-            },
-            ENSEMBLE_SIZE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Number of members in the ensemble the run produced."
-            },
-            PERCENTILE: {
-              type: "number",
-              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile."
-            },
-            THRESHOLD_VALUE: {
-              type: "number",
-              description: "Threshold in UNITS when MEMBER_KIND is a probability kind."
-            },
-            VARIABLE: {
-              $ref: "#/definitions/wxfVariable",
-              description: "Variable carried by the field."
-            },
-            VARIABLE_NAME: {
-              type: "string",
-              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified)."
-            },
-            UNITS: {
-              type: "string",
-              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").'
-            },
-            LEVEL_KIND: {
-              $ref: "#/definitions/wxfLevelKind",
-              description: "Vertical coordinate kind."
-            },
-            LEVEL_VALUE: {
-              type: "number",
-              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND."
-            },
-            TEMPORAL_KIND: {
-              $ref: "#/definitions/wxfTemporalKind",
-              description: "Temporal character of each cell value."
-            },
-            ACCUMULATION_HOURS: {
-              type: "number",
-              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous."
-            },
-            GRID: {
-              $ref: "#/definitions/WXFGrid",
-              description: "Grid geometry of this record's samples (of this tile when tiled)."
-            },
-            TILE_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field."
-            },
-            TILE_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field."
-            },
-            VALUES_ENCODING: {
-              $ref: "#/definitions/wxfValuesEncoding",
-              description: "Where the samples live."
-            },
-            VALUES: {
-              type: "array",
-              items: {
-                type: "number"
-              },
-              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576."
-            },
-            CHUNK_CID: {
-              type: "string",
-              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk."
-            },
-            CHUNK_DTYPE: {
-              type: "string",
-              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).'
-            },
-            CHUNK_CODECS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
-"zstd"). For InlineEncodedChunk, applied in order to the codes in the
-order of VALUES (little-endian elements):
-"delta"   each element less the one before it, the first kept,
-wrapping in the element type;
-"zigzag"  each element read as signed in its type and mapped to
-unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
-"shuffle" the elements' bytes grouped by significance, every
-element's least significant byte first.
-Decoding applies the inverses from the last back.`
-            },
-            CHUNK_BYTE_LENGTH: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Encoded chunk length in bytes."
-            },
-            VALUE_MIN: {
-              type: "number",
-              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk."
-            },
-            VALUE_MAX: {
-              type: "number",
-              description: "Maximum sample over the field (after decoding)."
-            },
-            MISSING_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of cells with a missing value."
-            },
-            ORIGIN_ID: {
-              type: "string",
-              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier."
-            },
-            DATASET_ID: {
-              type: "string",
-              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name)."
-            },
-            SOURCE_URL: {
-              type: "string",
-              description: "Upstream URL or object path the field was retrieved from."
-            },
-            RETRIEVED_AT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Unix milliseconds UTC when the field was retrieved from the origin."
-            },
-            LICENSE_CLASS: {
-              $ref: "#/definitions/wxfLicenseClass",
-              description: "Licence class applicable at RETRIEVED_AT."
-            },
-            LICENSE_URL: {
-              type: "string",
-              description: "URL of the licence or terms the field is offered under."
-            },
-            CITATION: {
-              type: "string",
-              description: "Citation the upstream publisher asks for."
-            },
-            PRODUCER_PEER_ID: {
-              type: "string",
-              description: "Peer identifier of the node that ingested and published this record."
-            },
-            TIME_BASIS: {
-              $ref: "#/definitions/wxfTimeBasis",
-              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records."
-            },
-            QUANTIZED_U16: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 65535
-              },
-              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES."
-            },
-            QUANTIZED_U8: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 255
-              },
-              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk."
-            },
-            SCALE_FACTOR: {
-              type: "number",
-              description: "Scale applied to a quantized code, in UNITS per code step."
-            },
-            ADD_OFFSET: {
-              type: "number",
-              description: "Offset added after scaling a quantized code, in UNITS."
-            },
-            SENSOR_ID: {
-              type: "string",
-              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output."
-            },
-            CHANNEL_WAVELENGTH_UM: {
-              type: "number",
-              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel."
-            },
-            PLATFORM_LONGITUDE_DEG: {
-              type: "number",
-              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated."
-            },
-            PLATFORM_LATITUDE_DEG: {
-              type: "number",
-              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated."
-            },
-            PLATFORM_HEIGHT_M: {
-              type: "number",
-              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated."
-            },
-            SCAN_END_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
-            }
-          },
-          required: [
-            "FIELD_ID",
-            "GRID"
-          ],
-          additionalProperties: false
-        },
         GCTLevel: {
           type: "object",
           description: "One level of detail of one variant: a Gaussian mixture in the variant's\nown frame (metres, origin at the variant's reference point, Z up, base of\nthe cloud near Z = 0). Levels are ordered finest first. Every per-Gaussian\nvector holds exactly 4 * GAUSSIAN_COUNT float32 values \u2014 one RGBA texel\nper Gaussian \u2014 in the same Gaussian order.",
@@ -283838,6 +285963,1065 @@ provider's reviewed register). Never free text.`
           },
           additionalProperties: false
         },
+        TMXRequest: {
+          type: "object",
+          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+          properties: {
+            REQUEST_ID: {
+              type: "string",
+              description: "Unique identifier of this matrix evaluation request."
+            },
+            TARGET_SCOPE: {
+              type: "string",
+              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").'
+            },
+            TARGET_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Explicit NORAD catalog numbers requested for screening."
+            },
+            GROUP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Entity group ($EGP) identifiers requested for screening."
+            },
+            CATALOG_REVISION: {
+              type: "string",
+              description: "Catalog revision or snapshot identifier pinned for parity."
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC."
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC."
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Selected propagator theory."
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").'
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Target execution host kind."
+            },
+            PHENOMENOLOGIES_REQUESTED: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Subset of phenomenologies to evaluate; empty requests all 7."
+            },
+            THP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Threat profile identifiers ($THP.THP_ID) to include."
+            },
+            THP_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Content identifiers pinning exact $THP payloads."
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Named deterministic scoring profile identifier."
+            },
+            INCLUDE_COAS: {
+              type: "boolean",
+              description: "True to synthesize and attach defensive COAs alongside matrix output."
+            },
+            WHAT_IF_OVERRIDES_JSON: {
+              type: "string",
+              description: "Optional serialized parameter overrides for analyst what-if runs."
+            }
+          },
+          required: [
+            "REQUEST_ID",
+            "TARGET_SCOPE",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        TMXBucket: {
+          type: "object",
+          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Stable identifier of this bucket within the matrix run."
+            },
+            PARENT_BUCKET_ID: {
+              type: "string",
+              description: "Optional parent bucket identifier in the hierarchy."
+            },
+            BUCKET_KIND: {
+              $ref: "#/definitions/tmxBucketKind",
+              description: "Granularity kind of this bucket."
+            },
+            LABEL: {
+              type: "string",
+              description: "Human-readable bucket label."
+            },
+            ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of assets represented by this bucket."
+            },
+            NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Member NORAD catalog numbers when enumerated."
+            },
+            ALTITUDE_MIN_KM: {
+              type: "number",
+              description: "Minimum shell altitude in km."
+            },
+            ALTITUDE_MAX_KM: {
+              type: "number",
+              description: "Maximum shell altitude in km."
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Representative orbital inclination in degrees."
+            }
+          },
+          required: [
+            "BUCKET_ID",
+            "LABEL"
+          ],
+          additionalProperties: false
+        },
+        TMXPhenomenologyWeight: {
+          type: "object",
+          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology configured by this entry."
+            },
+            WEIGHT_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
+            },
+            CRITICAL_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for CRITICAL tier."
+            },
+            HIGH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for HIGH tier."
+            },
+            WATCH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for WATCH tier."
+            }
+          },
+          additionalProperties: false
+        },
+        TMXCompoundRule: {
+          type: "object",
+          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+          properties: {
+            RULE_ID: {
+              type: "string",
+              description: "Stable rule identifier."
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
+            },
+            BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Additive bonus in basis points (0..2500)."
+            },
+            MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
+            }
+          },
+          required: [
+            "RULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXModuleRun: {
+          type: "object",
+          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis produced by this module."
+            },
+            MODULE_ID: {
+              type: "string",
+              description: 'Canonical module identifier (e.g. "analysis/asat-reach").'
+            },
+            MODULE_VERSION: {
+              type: "string",
+              description: "Module semantic version string."
+            },
+            WASM_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the executed portable WASM artifact."
+            },
+            STATUS: {
+              $ref: "#/definitions/tmxModuleRunStatus",
+              description: "Outcome status of this module invocation."
+            },
+            WALL_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Measured execution wall time in milliseconds."
+            },
+            REFUSAL_REASON: {
+              type: "string",
+              description: "Explicit refusal or degradation reason when STATUS is not OK."
+            }
+          },
+          required: [
+            "MODULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXRecordRef: {
+          type: "object",
+          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
+          properties: {
+            SCHEMA_FILE_ID: {
+              type: "string",
+              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".'
+            },
+            RECORD_ID: {
+              type: "string",
+              description: "Record identifier within the referenced SDS standard."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number associated with the event."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Event epoch or peak timestamp, RFC 3339 UTC."
+            },
+            METRIC_LABEL: {
+              type: "string",
+              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").'
+            },
+            METRIC_VALUE: {
+              type: "number",
+              description: "Primary metric numeric value."
+            },
+            METRIC_UNITS: {
+              type: "string",
+              description: "Physical units string for METRIC_VALUE."
+            }
+          },
+          required: [
+            "SCHEMA_FILE_ID",
+            "RECORD_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCell: {
+          type: "object",
+          description: "Single (bucket x phenomenology) cell in the threat matrix.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis for this cell."
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Categorical severity tier for this cell."
+            },
+            PHENOMENOLOGY_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Deterministic fixed-point severity score in basis points (0..10000)."
+            },
+            EXPOSED_ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Count of unique assets exposed in this cell."
+            },
+            PEAK_SIMULTANEOUS_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Peak simultaneous exposed asset count over the window."
+            },
+            EARLIEST_ONSET_UTC: {
+              type: "string",
+              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC."
+            },
+            TOTAL_EXPOSURE_MIN: {
+              type: "number",
+              description: "Total accumulated exposure duration in minutes."
+            },
+            WORST_METRIC_SUMMARY: {
+              type: "string",
+              description: "Compact human-readable worst-case metric summary."
+            },
+            CERTAINTY_FLOOR: {
+              $ref: "#/definitions/tmxCertaintyLevel",
+              description: "Minimum epistemic certainty across contributing threat inputs."
+            },
+            EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Underlying SDS event references supporting this cell."
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCompoundEvent: {
+          type: "object",
+          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+          properties: {
+            COMPOUND_ID: {
+              type: "string",
+              description: "Stable identifier of this compound overlap event."
+            },
+            BUCKET_ID: {
+              type: "string",
+              description: "Bucket identifier where the overlap occurs."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number of the affected asset."
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Optional ground site or gateway identifier."
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Co-occurring phenomenologies participating in the overlap."
+            },
+            MEMBER_EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Member SDS event references forming this compound event."
+            },
+            OVERLAP_START_UTC: {
+              type: "string",
+              description: "Inclusive overlap window start, RFC 3339 UTC."
+            },
+            OVERLAP_END_UTC: {
+              type: "string",
+              description: "Exclusive overlap window end, RFC 3339 UTC."
+            },
+            COMPOUND_MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound multiplier in basis points."
+            },
+            COMPOUND_BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound bonus in basis points."
+            },
+            COMBINED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final deterministic combined score in basis points (0..10000)."
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Resulting categorical severity tier."
+            }
+          },
+          required: [
+            "COMPOUND_ID",
+            "BUCKET_ID",
+            "OVERLAP_START_UTC",
+            "OVERLAP_END_UTC"
+          ],
+          additionalProperties: false
+        },
+        TMXRollup: {
+          type: "object",
+          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
+            },
+            WORST_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Worst severity tier observed across evaluated phenomenologies."
+            },
+            COMPOSITE_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final composite score in basis points (0..10000)."
+            },
+            BASE_WEIGHTED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Pre-bonus weighted average score in basis points (0..10000)."
+            },
+            COMPOUND_BONUS_APPLIED_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Compound overlap bonus applied in basis points."
+            },
+            EVALUATED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of phenomenologies successfully evaluated for this bucket."
+            },
+            TOTAL_PHENOMENOLOGIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Total phenomenology axes configured in the matrix."
+            },
+            COVERAGE_RATIO: {
+              type: "string",
+              description: 'Coverage string such as "7/7".'
+            },
+            TOP_THREAT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Highest-severity underlying SDS event references for quick drill-down."
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMX: {
+          type: "object",
+          description: "Multi-Phenomenology Threat Matrix",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Unique run identifier for this threat matrix assessment."
+            },
+            CREATED_UTC: {
+              type: "string",
+              description: "Creation timestamp of this chunk/run, RFC 3339 UTC."
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC."
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC."
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Ephemeris propagator theory used for this run."
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: "Canonical propagator module identifier."
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Execution host that computed this matrix."
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Deterministic scoring profile identifier."
+            },
+            CHUNK_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based streaming chunk index for progressive delivery."
+            },
+            IS_FINAL_CHUNK: {
+              type: "boolean",
+              description: "True on the final chunk of a streamed matrix run."
+            },
+            REQUEST: {
+              $ref: "#/definitions/TMXRequest",
+              description: "Originating TMXRequest configuration for reproducibility."
+            },
+            PHENOMENOLOGY_WEIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXPhenomenologyWeight"
+              },
+              description: "Configured phenomenology weights and severity thresholds."
+            },
+            COMPOUND_MULTIPLIERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundRule"
+              },
+              description: "Configured compound overlap multiplier/bonus rules."
+            },
+            TARGET_BUCKETS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXBucket"
+              },
+              description: "Target aggregation buckets included in this run."
+            },
+            PHENOMENOLOGIES_RUN: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXModuleRun"
+              },
+              description: "Per-phenomenology module execution records."
+            },
+            CELLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCell"
+              },
+              description: "Evaluated matrix cells (bucket x phenomenology)."
+            },
+            COMPOUND_EVENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundEvent"
+              },
+              description: "Detected multi-phenomenology compound overlap events."
+            },
+            ROLLUPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRollup"
+              },
+              description: "Deterministic composite rollups per bucket."
+            }
+          },
+          required: [
+            "RUN_ID",
+            "CREATED_UTC",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier."
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign."
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes."
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known."
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs."
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained."
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known."
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known."
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID."
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action."
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces."
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known."
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted."
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution."
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call."
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available."
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step."
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt."
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero."
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics."
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC."
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC."
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step."
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs."
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record."
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision."
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made."
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task."
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID."
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap."
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none."
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
+        MSR: {
+          type: "object",
+          description: "Measure Result",
+          properties: {
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID of the plan."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "PLNTask.ID of the task whose measure this is."
+            },
+            VARIANT_ID: {
+              type: "string",
+              description: "PLNVariant.ID. Empty: the plan itself."
+            },
+            DEGRADATION_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded."
+            },
+            START_TIME: {
+              type: "string",
+              description: "The block of time the value covers."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            VALUE: {
+              type: "number",
+              description: "The value of the measure in the block."
+            },
+            LONGEST_GAP_S: {
+              type: "number",
+              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges."
+            },
+            PROVIDER_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string"
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Propagator family the run used for the set."
+            },
+            STEP_S: {
+              type: "number",
+              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
+            },
+            GRID_SPACING_KM: {
+              type: "number",
+              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord."
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the value was computed."
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS."
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).'
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison."
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison."
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked."
+            }
+          },
+          required: [
+            "PLAN_ID",
+            "TASK_ID"
+          ],
+          additionalProperties: false
+        },
+        MLCFigure: {
+          type: "object",
+          description: "One figure.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/mlcFigureKind"
+            },
+            VALUE: {
+              type: "number"
+            },
+            UNIT: {
+              type: "string",
+              description: 'The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".'
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the figure was computed from, each with the time it became available to the run."
+            }
+          },
+          additionalProperties: false
+        },
+        MLC: {
+          type: "object",
+          description: "Maneuver Life Cost",
+          properties: {
+            MPL_ID: {
+              type: "string",
+              description: "$MPL.ID of the maneuver plan."
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none)."
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise."
+            },
+            TASK_ID: {
+              type: "string"
+            },
+            START_TIME: {
+              type: "string",
+              description: "Period the power line covers."
+            },
+            STOP_TIME: {
+              type: "string"
+            },
+            PROPELLANT_REMAINING_BEFORE_KG: {
+              type: "number",
+              description: "Request: propellant remaining before the plan, kg."
+            },
+            DESIGN_LIFE_S: {
+              type: "number",
+              description: "Request: design life and what remains of it, s."
+            },
+            REMAINING_DESIGN_LIFE_S: {
+              type: "number"
+            },
+            STATION_KEEPING_DELTA_V_M_S_PER_YEAR: {
+              type: "number",
+              description: "Request: station-keeping delta-V rate, m/s per year."
+            },
+            DRAG_AREA_M2: {
+              type: "number",
+              description: "Request: drag area, m^2, and drag coefficient, for the decay lifetime."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number"
+            },
+            PPS_ID: {
+              type: "string",
+              description: "Request: $PPS.ID of the power schedule behind the power line. Empty: no power line."
+            },
+            FIGURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MLCFigure"
+              }
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the figures were computed."
+            }
+          },
+          required: [
+            "MPL_ID"
+          ],
+          additionalProperties: false
+        },
         MLSMilestone: {
           type: "object",
           description: "One timed milestone of a flight: an instant, or a span when END_EPOCH is\nset.",
@@ -287014,933 +290198,6 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               }
             }
           },
-          additionalProperties: false
-        },
-        TMXRequest: {
-          type: "object",
-          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
-          properties: {
-            REQUEST_ID: {
-              type: "string",
-              description: "Unique identifier of this matrix evaluation request."
-            },
-            TARGET_SCOPE: {
-              type: "string",
-              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").'
-            },
-            TARGET_NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              description: "Explicit NORAD catalog numbers requested for screening."
-            },
-            GROUP_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Entity group ($EGP) identifiers requested for screening."
-            },
-            CATALOG_REVISION: {
-              type: "string",
-              description: "Catalog revision or snapshot identifier pinned for parity."
-            },
-            WINDOW_START: {
-              type: "string",
-              description: "Inclusive analysis window start, RFC 3339 UTC."
-            },
-            WINDOW_END: {
-              type: "string",
-              description: "Exclusive analysis window end, RFC 3339 UTC."
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Selected propagator theory."
-            },
-            PROPAGATOR_ID: {
-              type: "string",
-              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").'
-            },
-            EXECUTION_HOST: {
-              $ref: "#/definitions/tmxExecutionHostKind",
-              description: "Target execution host kind."
-            },
-            PHENOMENOLOGIES_REQUESTED: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Subset of phenomenologies to evaluate; empty requests all 7."
-            },
-            THP_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Threat profile identifiers ($THP.THP_ID) to include."
-            },
-            THP_CIDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Content identifiers pinning exact $THP payloads."
-            },
-            SCORING_PROFILE_ID: {
-              type: "string",
-              description: "Named deterministic scoring profile identifier."
-            },
-            INCLUDE_COAS: {
-              type: "boolean",
-              description: "True to synthesize and attach defensive COAs alongside matrix output."
-            },
-            WHAT_IF_OVERRIDES_JSON: {
-              type: "string",
-              description: "Optional serialized parameter overrides for analyst what-if runs."
-            }
-          },
-          required: [
-            "REQUEST_ID",
-            "TARGET_SCOPE",
-            "WINDOW_START",
-            "WINDOW_END"
-          ],
-          additionalProperties: false
-        },
-        TMXBucket: {
-          type: "object",
-          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Stable identifier of this bucket within the matrix run."
-            },
-            PARENT_BUCKET_ID: {
-              type: "string",
-              description: "Optional parent bucket identifier in the hierarchy."
-            },
-            BUCKET_KIND: {
-              $ref: "#/definitions/tmxBucketKind",
-              description: "Granularity kind of this bucket."
-            },
-            LABEL: {
-              type: "string",
-              description: "Human-readable bucket label."
-            },
-            ASSET_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of assets represented by this bucket."
-            },
-            NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              description: "Member NORAD catalog numbers when enumerated."
-            },
-            ALTITUDE_MIN_KM: {
-              type: "number",
-              description: "Minimum shell altitude in km."
-            },
-            ALTITUDE_MAX_KM: {
-              type: "number",
-              description: "Maximum shell altitude in km."
-            },
-            INCLINATION_DEG: {
-              type: "number",
-              description: "Representative orbital inclination in degrees."
-            }
-          },
-          required: [
-            "BUCKET_ID",
-            "LABEL"
-          ],
-          additionalProperties: false
-        },
-        TMXPhenomenologyWeight: {
-          type: "object",
-          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
-          properties: {
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology configured by this entry."
-            },
-            WEIGHT_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000)."
-            },
-            CRITICAL_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for CRITICAL tier."
-            },
-            HIGH_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for HIGH tier."
-            },
-            WATCH_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for WATCH tier."
-            }
-          },
-          additionalProperties: false
-        },
-        TMXCompoundRule: {
-          type: "object",
-          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
-          properties: {
-            RULE_ID: {
-              type: "string",
-              description: "Stable rule identifier."
-            },
-            PHENOMENOLOGIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule."
-            },
-            BONUS_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Additive bonus in basis points (0..2500)."
-            },
-            MULTIPLIER_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x)."
-            }
-          },
-          required: [
-            "RULE_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXModuleRun: {
-          type: "object",
-          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
-          properties: {
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology axis produced by this module."
-            },
-            MODULE_ID: {
-              type: "string",
-              description: 'Canonical module identifier (e.g. "analysis/asat-reach").'
-            },
-            MODULE_VERSION: {
-              type: "string",
-              description: "Module semantic version string."
-            },
-            WASM_SHA256: {
-              type: "string",
-              description: "Lowercase hex SHA-256 of the executed portable WASM artifact."
-            },
-            STATUS: {
-              $ref: "#/definitions/tmxModuleRunStatus",
-              description: "Outcome status of this module invocation."
-            },
-            WALL_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Measured execution wall time in milliseconds."
-            },
-            REFUSAL_REASON: {
-              type: "string",
-              description: "Explicit refusal or degradation reason when STATUS is not OK."
-            }
-          },
-          required: [
-            "MODULE_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXRecordRef: {
-          type: "object",
-          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
-          properties: {
-            SCHEMA_FILE_ID: {
-              type: "string",
-              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".'
-            },
-            RECORD_ID: {
-              type: "string",
-              description: "Record identifier within the referenced SDS standard."
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Optional NORAD catalog number associated with the event."
-            },
-            EPOCH: {
-              type: "string",
-              description: "Event epoch or peak timestamp, RFC 3339 UTC."
-            },
-            METRIC_LABEL: {
-              type: "string",
-              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").'
-            },
-            METRIC_VALUE: {
-              type: "number",
-              description: "Primary metric numeric value."
-            },
-            METRIC_UNITS: {
-              type: "string",
-              description: "Physical units string for METRIC_VALUE."
-            }
-          },
-          required: [
-            "SCHEMA_FILE_ID",
-            "RECORD_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXCell: {
-          type: "object",
-          description: "Single (bucket x phenomenology) cell in the threat matrix.",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
-            },
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology axis for this cell."
-            },
-            SEVERITY_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Categorical severity tier for this cell."
-            },
-            PHENOMENOLOGY_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Deterministic fixed-point severity score in basis points (0..10000)."
-            },
-            EXPOSED_ASSET_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Count of unique assets exposed in this cell."
-            },
-            PEAK_SIMULTANEOUS_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Peak simultaneous exposed asset count over the window."
-            },
-            EARLIEST_ONSET_UTC: {
-              type: "string",
-              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC."
-            },
-            TOTAL_EXPOSURE_MIN: {
-              type: "number",
-              description: "Total accumulated exposure duration in minutes."
-            },
-            WORST_METRIC_SUMMARY: {
-              type: "string",
-              description: "Compact human-readable worst-case metric summary."
-            },
-            CERTAINTY_FLOOR: {
-              $ref: "#/definitions/tmxCertaintyLevel",
-              description: "Minimum epistemic certainty across contributing threat inputs."
-            },
-            EVENT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Underlying SDS event references supporting this cell."
-            }
-          },
-          required: [
-            "BUCKET_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXCompoundEvent: {
-          type: "object",
-          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
-          properties: {
-            COMPOUND_ID: {
-              type: "string",
-              description: "Stable identifier of this compound overlap event."
-            },
-            BUCKET_ID: {
-              type: "string",
-              description: "Bucket identifier where the overlap occurs."
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Optional NORAD catalog number of the affected asset."
-            },
-            SITE_ID: {
-              type: "string",
-              description: "Optional ground site or gateway identifier."
-            },
-            PHENOMENOLOGIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Co-occurring phenomenologies participating in the overlap."
-            },
-            MEMBER_EVENT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Member SDS event references forming this compound event."
-            },
-            OVERLAP_START_UTC: {
-              type: "string",
-              description: "Inclusive overlap window start, RFC 3339 UTC."
-            },
-            OVERLAP_END_UTC: {
-              type: "string",
-              description: "Exclusive overlap window end, RFC 3339 UTC."
-            },
-            COMPOUND_MULTIPLIER_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Applied compound multiplier in basis points."
-            },
-            COMPOUND_BONUS_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Applied compound bonus in basis points."
-            },
-            COMBINED_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Final deterministic combined score in basis points (0..10000)."
-            },
-            SEVERITY_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Resulting categorical severity tier."
-            }
-          },
-          required: [
-            "COMPOUND_ID",
-            "BUCKET_ID",
-            "OVERLAP_START_UTC",
-            "OVERLAP_END_UTC"
-          ],
-          additionalProperties: false
-        },
-        TMXRollup: {
-          type: "object",
-          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID."
-            },
-            WORST_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Worst severity tier observed across evaluated phenomenologies."
-            },
-            COMPOSITE_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Final composite score in basis points (0..10000)."
-            },
-            BASE_WEIGHTED_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Pre-bonus weighted average score in basis points (0..10000)."
-            },
-            COMPOUND_BONUS_APPLIED_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Compound overlap bonus applied in basis points."
-            },
-            EVALUATED_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 255,
-              description: "Number of phenomenologies successfully evaluated for this bucket."
-            },
-            TOTAL_PHENOMENOLOGIES: {
-              type: "integer",
-              minimum: 0,
-              maximum: 255,
-              description: "Total phenomenology axes configured in the matrix."
-            },
-            COVERAGE_RATIO: {
-              type: "string",
-              description: 'Coverage string such as "7/7".'
-            },
-            TOP_THREAT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Highest-severity underlying SDS event references for quick drill-down."
-            }
-          },
-          required: [
-            "BUCKET_ID"
-          ],
-          additionalProperties: false
-        },
-        TMX: {
-          type: "object",
-          description: "Multi-Phenomenology Threat Matrix",
-          properties: {
-            RUN_ID: {
-              type: "string",
-              description: "Unique run identifier for this threat matrix assessment."
-            },
-            CREATED_UTC: {
-              type: "string",
-              description: "Creation timestamp of this chunk/run, RFC 3339 UTC."
-            },
-            WINDOW_START: {
-              type: "string",
-              description: "Inclusive analysis window start, RFC 3339 UTC."
-            },
-            WINDOW_END: {
-              type: "string",
-              description: "Exclusive analysis window end, RFC 3339 UTC."
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Ephemeris propagator theory used for this run."
-            },
-            PROPAGATOR_ID: {
-              type: "string",
-              description: "Canonical propagator module identifier."
-            },
-            EXECUTION_HOST: {
-              $ref: "#/definitions/tmxExecutionHostKind",
-              description: "Execution host that computed this matrix."
-            },
-            SCORING_PROFILE_ID: {
-              type: "string",
-              description: "Deterministic scoring profile identifier."
-            },
-            CHUNK_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Zero-based streaming chunk index for progressive delivery."
-            },
-            IS_FINAL_CHUNK: {
-              type: "boolean",
-              description: "True on the final chunk of a streamed matrix run."
-            },
-            REQUEST: {
-              $ref: "#/definitions/TMXRequest",
-              description: "Originating TMXRequest configuration for reproducibility."
-            },
-            PHENOMENOLOGY_WEIGHTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXPhenomenologyWeight"
-              },
-              description: "Configured phenomenology weights and severity thresholds."
-            },
-            COMPOUND_MULTIPLIERS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCompoundRule"
-              },
-              description: "Configured compound overlap multiplier/bonus rules."
-            },
-            TARGET_BUCKETS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXBucket"
-              },
-              description: "Target aggregation buckets included in this run."
-            },
-            PHENOMENOLOGIES_RUN: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXModuleRun"
-              },
-              description: "Per-phenomenology module execution records."
-            },
-            CELLS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCell"
-              },
-              description: "Evaluated matrix cells (bucket x phenomenology)."
-            },
-            COMPOUND_EVENTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCompoundEvent"
-              },
-              description: "Detected multi-phenomenology compound overlap events."
-            },
-            ROLLUPS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRollup"
-              },
-              description: "Deterministic composite rollups per bucket."
-            }
-          },
-          required: [
-            "RUN_ID",
-            "CREATED_UTC",
-            "WINDOW_START",
-            "WINDOW_END"
-          ],
-          additionalProperties: false
-        },
-        XRCArtifact: {
-          type: "object",
-          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
-          properties: {
-            PORT_ID: {
-              type: "string",
-              description: "Port or role on this step, such as the $PIV frame's port identifier."
-            },
-            STANDARD: {
-              type: "string",
-              description: "Three-letter SDS code without the dollar sign."
-            },
-            CID: {
-              type: "string",
-              description: "CIDv1 raw SHA-256 of the referenced bytes."
-            },
-            MEDIA_TYPE: {
-              type: "string",
-              description: "Media type of the referenced bytes, when known."
-            },
-            SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
-            },
-            SOURCE_URL: {
-              type: "string",
-              description: "Public source location actually used. Omit private or signed URLs."
-            },
-            AVAILABLE_AT: {
-              type: "string",
-              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
-            },
-            BASIS: {
-              $ref: "#/definitions/xrcBasis",
-              description: "How the referenced information was obtained."
-            },
-            PUBLICATION_CID: {
-              type: "string",
-              description: "CID of the signed $DPM covering the publication, when known."
-            },
-            PROVENANCE_CID: {
-              type: "string",
-              description: "CID of the $PVN describing the source lineage, when known."
-            },
-            SOURCE_STEP_ID: {
-              type: "string",
-              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
-            }
-          },
-          additionalProperties: false
-        },
-        XRCStep: {
-          type: "object",
-          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
-          properties: {
-            STEP_ID: {
-              type: "string",
-              description: "Unique within the enclosing RUN_ID."
-            },
-            PARENT_STEP_ID: {
-              type: "string",
-              description: "Calling step in this run. Empty for a top-level action."
-            },
-            SUPERSEDES_STEP_ID: {
-              type: "string",
-              description: "Earlier step in this run which this attempt replaces."
-            },
-            ACTOR_ID: {
-              type: "string",
-              description: "Public identifier of the actor making the call, when known."
-            },
-            KIND: {
-              $ref: "#/definitions/xrcStepKind",
-              description: "Which kind of operation was attempted."
-            },
-            METHOD_ID: {
-              type: "string",
-              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
-            },
-            IMPLEMENTATION_ID: {
-              type: "string",
-              description: "Module, model, solver or service identifier as resolved at execution."
-            },
-            IMPLEMENTATION_VERSION: {
-              type: "string",
-              description: "Version or revision of the implementation that handled the call."
-            },
-            IMPLEMENTATION_CID: {
-              type: "string",
-              description: "Published artifact CID using the publisher's codec, when available."
-            },
-            IMPLEMENTATION_SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
-            },
-            CODE_SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
-            },
-            TRACE_ID: {
-              type: "string",
-              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
-            },
-            BASIS: {
-              $ref: "#/definitions/xrcBasis",
-              description: "Evidence for the occurrence of the step."
-            },
-            STATUS: {
-              $ref: "#/definitions/xrcStatus",
-              description: "Reported disposition of this attempt."
-            },
-            HAS_STATUS_CODE: {
-              type: "boolean",
-              description: "True when an integer status code was reported, including zero."
-            },
-            STATUS_CODE: {
-              type: "integer",
-              minimum: -2147483648,
-              maximum: 2147483647,
-              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
-            },
-            FAILURE_CODE: {
-              type: "string",
-              description: "Stable public failure or refusal code. Omit private diagnostics."
-            },
-            STARTED_AT: {
-              type: "string",
-              description: "Start of this attempt, RFC 3339 UTC."
-            },
-            ENDED_AT: {
-              type: "string",
-              description: "End of this attempt, RFC 3339 UTC."
-            },
-            DURATION_MS: {
-              type: "number",
-              description: "Measured elapsed milliseconds. -1 means unavailable."
-            },
-            INPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Inputs actually supplied, or intended inputs on a planned step."
-            },
-            OUTPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Results of this attempt, including any partial outputs."
-            },
-            CONFIGURATION: {
-              $ref: "#/definitions/XRCArtifact",
-              description: "Configuration in effect for this step, such as a $PCF record."
-            },
-            SELECTION_BASIS: {
-              type: "string",
-              description: "Concise public selection criterion or stated reason for the decision."
-            },
-            EVIDENCE: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Evidence available when that selection was made."
-            }
-          },
-          required: [
-            "STEP_ID"
-          ],
-          additionalProperties: false
-        },
-        XRC: {
-          type: "object",
-          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
-          properties: {
-            SCENARIO_ID: {
-              type: "string",
-              description: "SCENARIO_ID of the referring $SCN, if there is one."
-            },
-            TASK_ID: {
-              type: "string",
-              description: "Stable across separate attempts to perform the same task."
-            },
-            RUN_ID: {
-              type: "string",
-              description: "Unique identifier for this run of TASK_ID."
-            },
-            STEPS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCStep"
-              },
-              description: "Steps in recording order. Concurrent calls may overlap."
-            }
-          },
-          required: [
-            "TASK_ID",
-            "RUN_ID",
-            "STEPS"
-          ],
-          additionalProperties: false
-        },
-        MSRProvider: {
-          type: "object",
-          description: "One member of the task's set that counted toward the condition in the block.",
-          properties: {
-            ID: {
-              type: "string",
-              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one."
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "NORAD catalog number. 0: the member has none."
-            },
-            SHARE: {
-              type: "number",
-              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero."
-            }
-          },
-          required: [
-            "ID"
-          ],
-          additionalProperties: false
-        },
-        MSR: {
-          type: "object",
-          description: "Measure Result",
-          properties: {
-            PLAN_ID: {
-              type: "string",
-              description: "$PLN.ID of the plan."
-            },
-            TASK_ID: {
-              type: "string",
-              description: "PLNTask.ID of the task whose measure this is."
-            },
-            VARIANT_ID: {
-              type: "string",
-              description: "PLNVariant.ID. Empty: the plan itself."
-            },
-            DEGRADATION_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded."
-            },
-            START_TIME: {
-              type: "string",
-              description: "The block of time the value covers."
-            },
-            STOP_TIME: {
-              type: "string"
-            },
-            VALUE: {
-              type: "number",
-              description: "The value of the measure in the block."
-            },
-            LONGEST_GAP_S: {
-              type: "number",
-              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges."
-            },
-            PROVIDER_NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              deprecated: true,
-              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it."
-            },
-            BASIS: {
-              $ref: "#/definitions/msrBasis"
-            },
-            METHOD_ID: {
-              type: "string",
-              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it."
-            },
-            IMPLEMENTATION_ID: {
-              type: "string"
-            },
-            IMPLEMENTATION_VERSION: {
-              type: "string"
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Propagator family the run used for the set."
-            },
-            STEP_S: {
-              type: "number",
-              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling."
-            },
-            GRID_SPACING_KM: {
-              type: "number",
-              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point."
-            },
-            INPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord."
-            },
-            COMPUTED_AT: {
-              type: "string",
-              description: "When the value was computed."
-            },
-            PROVIDERS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/MSRProvider"
-              },
-              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time."
-            }
-          },
-          required: [
-            "PLAN_ID",
-            "TASK_ID"
-          ],
           additionalProperties: false
         },
         MTI: {
@@ -292951,6 +295208,22 @@ turned into a number.`
             MOE_TEXT: {
               type: "string",
               description: "The measure of effectiveness as the planner words it."
+            },
+            MOP_MAX_CLOUD_FRACTION: {
+              type: "number",
+              description: "Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not\napplied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.\nLargest cloud fraction, 0 to 1, over the footprint for an access to be usable."
+            },
+            MOP_MIN_LINK_MARGIN_DB: {
+              type: "number",
+              description: "Smallest link margin, in dB, for the path to close."
+            },
+            MOP_MIN_SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Smallest sun elevation at AREA, in degrees, for an optical access to be usable."
+            },
+            MOP_MAX_OFF_NADIR_DEG: {
+              type: "number",
+              description: "Largest off-nadir angle, in degrees, for an optical access to be usable."
             }
           },
           required: [
@@ -431413,6 +433686,681 @@ var fbjson_default = {
             }
           }
         },
+        wxfModelClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "MachineLearnedGlobalEnsemble",
+            "NumericalGlobalEnsemble",
+            "NumericalGlobalDeterministic",
+            "NumericalRegional",
+            "Reanalysis",
+            "Analysis",
+            "Other",
+            "EmpiricalClimatology"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0
+            },
+            MachineLearnedGlobalEnsemble: {
+              value: 1,
+              description: "Machine-learned global ensemble forecast model."
+            },
+            NumericalGlobalEnsemble: {
+              value: 2,
+              description: "Physics-based numerical global ensemble forecast model."
+            },
+            NumericalGlobalDeterministic: {
+              value: 3,
+              description: "Physics-based numerical global deterministic forecast model."
+            },
+            NumericalRegional: {
+              value: 4,
+              description: "Limited-area numerical forecast model."
+            },
+            Reanalysis: {
+              value: 5,
+              description: "Retrospective analysis produced by assimilating observations."
+            },
+            Analysis: {
+              value: 6,
+              description: "Objective analysis at the initialisation time (lead 0)."
+            },
+            Other: {
+              value: 7,
+              description: "A class not covered above; MODEL_ID identifies the producer's model."
+            },
+            EmpiricalClimatology: {
+              value: 8,
+              description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+            }
+          }
+        },
+        wxfMemberKind: {
+          type: "string",
+          enum: [
+            "Member",
+            "Control",
+            "Deterministic",
+            "Mean",
+            "Median",
+            "StandardDeviation",
+            "Minimum",
+            "Maximum",
+            "Percentile",
+            "ProbabilityAboveThreshold",
+            "ProbabilityBelowThreshold",
+            "Unspecified"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Member: {
+              value: 0,
+              description: "One perturbed ensemble member; MEMBER_INDEX selects it."
+            },
+            Control: {
+              value: 1,
+              description: "The unperturbed control member."
+            },
+            Deterministic: {
+              value: 2,
+              description: "A single deterministic run (no ensemble)."
+            },
+            Mean: {
+              value: 3,
+              description: "Ensemble arithmetic mean."
+            },
+            Median: {
+              value: 4,
+              description: "Ensemble median."
+            },
+            StandardDeviation: {
+              value: 5,
+              description: "Ensemble standard deviation."
+            },
+            Minimum: {
+              value: 6,
+              description: "Ensemble minimum."
+            },
+            Maximum: {
+              value: 7,
+              description: "Ensemble maximum."
+            },
+            Percentile: {
+              value: 8,
+              description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
+            },
+            ProbabilityAboveThreshold: {
+              value: 9,
+              description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
+            },
+            ProbabilityBelowThreshold: {
+              value: 10,
+              description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
+            },
+            Unspecified: {
+              value: 11,
+              description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
+            }
+          }
+        },
+        wxfVariable: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Temperature2m",
+            "DewpointTemperature2m",
+            "WindU10m",
+            "WindV10m",
+            "WindSpeed10m",
+            "WindU100m",
+            "WindV100m",
+            "WindSpeed100m",
+            "MeanSeaLevelPressure",
+            "SeaSurfaceTemperature",
+            "TotalCloudCover",
+            "HighCloudCover",
+            "MediumCloudCover",
+            "LowCloudCover",
+            "SurfaceSolarRadiationDownwards",
+            "TotalSkyDirectSolarRadiationAtSurface",
+            "TotalPrecipitation",
+            "TotalPrecipitationSatelliteBlended",
+            "TotalPrecipitationExperimental",
+            "Geopotential",
+            "Temperature",
+            "SpecificHumidity",
+            "WindU",
+            "WindV",
+            "VerticalVelocity",
+            "PrecipitationRate",
+            "RelativeHumidity",
+            "TotalColumnWaterVapour",
+            "SurfacePressure",
+            "GeopotentialHeight",
+            "BrightnessTemperature",
+            "Reflectance",
+            "CloudMask",
+            "CloudPhase",
+            "CloudOpticalDepth",
+            "CloudEffectiveRadius",
+            "CloudEmissivity",
+            "AuroraProbability",
+            "CloudWaterMixingRatio",
+            "CloudIceMixingRatio",
+            "RainMixingRatio",
+            "SnowMixingRatio",
+            "GraupelMixingRatio",
+            "RadarReflectivity",
+            "LightningFlashDensity",
+            "UpdraftHelicity",
+            "MaximumHailDiameter",
+            "StormRelativeHelicity",
+            "DRegionAbsorptionMHz",
+            "RadialVelocity",
+            "AzimuthalShear",
+            "SpectrumWidth",
+            "CloudBaseHeight",
+            "CloudCeilingHeight",
+            "FloodDepth",
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex",
+            "ApparentTemperature2m"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "VARIABLE_NAME carries the producer's own variable name."
+            },
+            Temperature2m: {
+              value: 1,
+              description: "Air temperature at 2 m above ground, kelvin."
+            },
+            DewpointTemperature2m: {
+              value: 2,
+              description: "Dew-point temperature at 2 m above ground, kelvin."
+            },
+            WindU10m: {
+              value: 3,
+              description: "Eastward wind component at 10 m above ground, m/s."
+            },
+            WindV10m: {
+              value: 4,
+              description: "Northward wind component at 10 m above ground, m/s."
+            },
+            WindSpeed10m: {
+              value: 5,
+              description: "Wind speed at 10 m above ground, m/s."
+            },
+            WindU100m: {
+              value: 6,
+              description: "Eastward wind component at 100 m above ground, m/s."
+            },
+            WindV100m: {
+              value: 7,
+              description: "Northward wind component at 100 m above ground, m/s."
+            },
+            WindSpeed100m: {
+              value: 8,
+              description: "Wind speed at 100 m above ground, m/s."
+            },
+            MeanSeaLevelPressure: {
+              value: 9,
+              description: "Mean sea-level pressure, pascal."
+            },
+            SeaSurfaceTemperature: {
+              value: 10,
+              description: "Sea-surface temperature, kelvin."
+            },
+            TotalCloudCover: {
+              value: 11,
+              description: "Total cloud cover fraction, [0, 1]."
+            },
+            HighCloudCover: {
+              value: 12,
+              description: "High-cloud cover fraction, [0, 1]."
+            },
+            MediumCloudCover: {
+              value: 13,
+              description: "Medium-cloud cover fraction, [0, 1]."
+            },
+            LowCloudCover: {
+              value: 14,
+              description: "Low-cloud cover fraction, [0, 1]."
+            },
+            SurfaceSolarRadiationDownwards: {
+              value: 15,
+              description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+            },
+            TotalSkyDirectSolarRadiationAtSurface: {
+              value: 16,
+              description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+            },
+            TotalPrecipitation: {
+              value: 17,
+              description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            TotalPrecipitationSatelliteBlended: {
+              value: 18,
+              description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            TotalPrecipitationExperimental: {
+              value: 19,
+              description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            Geopotential: {
+              value: 20,
+              description: "Geopotential on a pressure level, m^2/s^2."
+            },
+            Temperature: {
+              value: 21,
+              description: "Air temperature on a pressure level, kelvin."
+            },
+            SpecificHumidity: {
+              value: 22,
+              description: "Specific humidity on a pressure level, kg/kg."
+            },
+            WindU: {
+              value: 23,
+              description: "Eastward wind component on a pressure level, m/s."
+            },
+            WindV: {
+              value: 24,
+              description: "Northward wind component on a pressure level, m/s."
+            },
+            VerticalVelocity: {
+              value: 25,
+              description: "Vertical velocity on a pressure level, Pa/s."
+            },
+            PrecipitationRate: {
+              value: 26,
+              description: "Precipitation rate, kg/(m^2 s)."
+            },
+            RelativeHumidity: {
+              value: 27,
+              description: "Relative humidity, [0, 1]."
+            },
+            TotalColumnWaterVapour: {
+              value: 28,
+              description: "Total column water vapour, kg/m^2."
+            },
+            SurfacePressure: {
+              value: 29,
+              description: "Surface pressure, pascal."
+            },
+            GeopotentialHeight: {
+              value: 30,
+              description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+            },
+            BrightnessTemperature: {
+              value: 31,
+              description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+            },
+            Reflectance: {
+              value: 32,
+              description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+            },
+            CloudMask: {
+              value: 33,
+              description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+            },
+            CloudPhase: {
+              value: 34,
+              description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+            },
+            CloudOpticalDepth: {
+              value: 35,
+              description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+            },
+            CloudEffectiveRadius: {
+              value: 36,
+              description: 'Cloud-top effective particle radius, micrometres (units "um").'
+            },
+            CloudEmissivity: {
+              value: 37,
+              description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+            },
+            AuroraProbability: {
+              value: 38,
+              description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+            },
+            CloudWaterMixingRatio: {
+              value: 39,
+              description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+            },
+            CloudIceMixingRatio: {
+              value: 40,
+              description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+            },
+            RainMixingRatio: {
+              value: 41,
+              description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+            },
+            SnowMixingRatio: {
+              value: 42,
+              description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+            },
+            GraupelMixingRatio: {
+              value: 43,
+              description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+            },
+            RadarReflectivity: {
+              value: 44,
+              description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+            },
+            LightningFlashDensity: {
+              value: 45,
+              description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+            },
+            UpdraftHelicity: {
+              value: 46,
+              description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+            },
+            MaximumHailDiameter: {
+              value: 47,
+              description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+            },
+            StormRelativeHelicity: {
+              value: 48,
+              description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+            },
+            DRegionAbsorptionMHz: {
+              value: 49,
+              description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+            },
+            RadialVelocity: {
+              value: 50,
+              description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+            },
+            AzimuthalShear: {
+              value: 51,
+              description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+            },
+            SpectrumWidth: {
+              value: 52,
+              description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+            },
+            CloudBaseHeight: {
+              value: 53,
+              description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+            },
+            CloudCeilingHeight: {
+              value: 54,
+              description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+            },
+            FloodDepth: {
+              value: 55,
+              description: 'Inundation water depth above local terrain, metres (units "m").'
+            },
+            WaterSurfaceElevation: {
+              value: 56,
+              description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+            }
+          }
+        },
+        wxfLevelKind: {
+          type: "string",
+          enum: [
+            "Surface",
+            "HeightAboveGround",
+            "PressureLevel",
+            "MeanSeaLevel",
+            "EntireAtmosphere",
+            "TopOfAtmosphere",
+            "Tropopause",
+            "HeightAboveEllipsoid",
+            "CloudTop",
+            "HeightAboveMeanSeaLevel",
+            "RadarElevationAngle"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Surface: {
+              value: 0,
+              description: "Earth's surface; LEVEL_VALUE is unused."
+            },
+            HeightAboveGround: {
+              value: 1,
+              description: "Fixed height above ground; LEVEL_VALUE in metres."
+            },
+            PressureLevel: {
+              value: 2,
+              description: "Isobaric level; LEVEL_VALUE in pascal."
+            },
+            MeanSeaLevel: {
+              value: 3,
+              description: "Mean sea level; LEVEL_VALUE is unused."
+            },
+            EntireAtmosphere: {
+              value: 4,
+              description: "Whole atmospheric column; LEVEL_VALUE is unused."
+            },
+            TopOfAtmosphere: {
+              value: 5,
+              description: "Top of atmosphere; LEVEL_VALUE is unused."
+            },
+            Tropopause: {
+              value: 6,
+              description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
+            },
+            HeightAboveEllipsoid: {
+              value: 7,
+              description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
+            },
+            CloudTop: {
+              value: 8,
+              description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+            },
+            HeightAboveMeanSeaLevel: {
+              value: 9,
+              description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+            },
+            RadarElevationAngle: {
+              value: 10,
+              description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
+            }
+          }
+        },
+        wxfTemporalKind: {
+          type: "string",
+          enum: [
+            "Instantaneous",
+            "Accumulated",
+            "Averaged",
+            "Maximum",
+            "Minimum"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Instantaneous: {
+              value: 0,
+              description: "Value at VALID_TIME_MS."
+            },
+            Accumulated: {
+              value: 1,
+              description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Averaged: {
+              value: 2,
+              description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Maximum: {
+              value: 3,
+              description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Minimum: {
+              value: 4,
+              description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            }
+          }
+        },
+        wxfGridKind: {
+          type: "string",
+          enum: [
+            "RegularLatLon"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            RegularLatLon: {
+              value: 0,
+              description: "Regular latitude-longitude grid with constant DLAT / DLON."
+            }
+          }
+        },
+        wxfValuesEncoding: {
+          type: "string",
+          enum: [
+            "InlineFloat32",
+            "ContentAddressedChunk",
+            "InlineQuantizedUint16",
+            "InlineQuantizedUint8",
+            "InlineEncodedChunk"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            InlineFloat32: {
+              value: 0,
+              description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
+            },
+            ContentAddressedChunk: {
+              value: 1,
+              description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
+            },
+            InlineQuantizedUint16: {
+              value: 2,
+              description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
+            },
+            InlineQuantizedUint8: {
+              value: 3,
+              description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
+            },
+            InlineEncodedChunk: {
+              value: 4,
+              description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
+            }
+          }
+        },
+        wxfLicenseClass: {
+          type: "string",
+          enum: [
+            "RealTimeExperimental",
+            "Historical",
+            "OpenAttribution"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            RealTimeExperimental: {
+              value: 0,
+              description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
+            },
+            Historical: {
+              value: 1,
+              description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
+            },
+            OpenAttribution: {
+              value: 2,
+              description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
+            }
+          }
+        },
+        wxfTimeBasis: {
+          type: "string",
+          enum: [
+            "Initialization",
+            "ValidTimeOnly"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Initialization: {
+              value: 0,
+              description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
+            },
+            ValidTimeOnly: {
+              value: 1,
+              description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
+            }
+          }
+        },
         acwOperationCode: {
           type: "string",
           enum: [
@@ -431644,6 +434592,61 @@ var fbjson_default = {
             LASER_RANGING: {
               value: 4,
               description: "Satellite laser ranging: two-way range."
+            }
+          }
+        },
+        acwUsability: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "USABLE",
+            "NOT_USABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not evaluated, or the weather product needed was not available. Never read as usable."
+            },
+            USABLE: {
+              value: 1
+            },
+            NOT_USABLE: {
+              value: 2
+            }
+          }
+        },
+        acwUnusableReason: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CLOUD",
+            "SUN_ELEVATION",
+            "OFF_NADIR",
+            "FIELD_OF_REGARD"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CLOUD: {
+              value: 1,
+              description: "The cloud fraction over the line-of-sight footprint exceeds the task's maximum."
+            },
+            SUN_ELEVATION: {
+              value: 2,
+              description: "The sun is below the task's minimum elevation at the target."
+            },
+            OFF_NADIR: {
+              value: 3,
+              description: "The off-nadir angle exceeds the sensor's or the task's maximum."
+            },
+            FIELD_OF_REGARD: {
+              value: 4,
+              description: "The target is outside the sensor's field of regard."
             }
           }
         },
@@ -432371,6 +435374,888 @@ var fbjson_default = {
               "x-flatbuffer-type": "PVN"
             }
           },
+          additionalProperties: false
+        },
+        WXFGrid: {
+          type: "object",
+          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/wxfGridKind",
+              description: "Grid geometry.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                RegularLatLon: {
+                  value: 0,
+                  description: "Regular latitude-longitude grid with constant DLAT / DLON."
+                }
+              },
+              "x-flatbuffer-default": "RegularLatLon"
+            },
+            LAT0: {
+              type: "number",
+              description: "Latitude of the first row's cell centre, degrees north.",
+              "x-flatbuffer-type": "double"
+            },
+            LON0: {
+              type: "number",
+              description: "Longitude of the first column's cell centre, degrees east.",
+              "x-flatbuffer-type": "double"
+            },
+            DLAT: {
+              type: "number",
+              description: "Latitude step between rows, degrees (signed).",
+              "x-flatbuffer-type": "double"
+            },
+            DLON: {
+              type: "number",
+              description: "Longitude step between columns, degrees (signed).",
+              "x-flatbuffer-type": "double"
+            },
+            NLAT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of rows (latitudes).",
+              "x-flatbuffer-type": "uint32"
+            },
+            NLON: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of columns (longitudes).",
+              "x-flatbuffer-type": "uint32"
+            },
+            PERIODIC_LON: {
+              type: "boolean",
+              description: "Whether the last column wraps to the first (global grid).",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        WXF: {
+          type: "object",
+          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+          properties: {
+            FIELD_ID: {
+              type: "string",
+              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "Class of the producing model.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0
+                },
+                MachineLearnedGlobalEnsemble: {
+                  value: 1,
+                  description: "Machine-learned global ensemble forecast model."
+                },
+                NumericalGlobalEnsemble: {
+                  value: 2,
+                  description: "Physics-based numerical global ensemble forecast model."
+                },
+                NumericalGlobalDeterministic: {
+                  value: 3,
+                  description: "Physics-based numerical global deterministic forecast model."
+                },
+                NumericalRegional: {
+                  value: 4,
+                  description: "Limited-area numerical forecast model."
+                },
+                Reanalysis: {
+                  value: 5,
+                  description: "Retrospective analysis produced by assimilating observations."
+                },
+                Analysis: {
+                  value: 6,
+                  description: "Objective analysis at the initialisation time (lead 0)."
+                },
+                Other: {
+                  value: 7,
+                  description: "A class not covered above; MODEL_ID identifies the producer's model."
+                },
+                EmpiricalClimatology: {
+                  value: 8,
+                  description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Producer-defined model identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Producer-defined model version.",
+              "x-flatbuffer-type": "string"
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization.",
+              "x-flatbuffer-type": "uint64"
+            },
+            LEAD_HOURS: {
+              type: "number",
+              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization.",
+              "x-flatbuffer-type": "float"
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization).",
+              "x-flatbuffer-type": "uint64"
+            },
+            HORIZON_HOURS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly.",
+              "x-flatbuffer-type": "uint16"
+            },
+            MEMBER_KIND: {
+              $ref: "#/definitions/wxfMemberKind",
+              description: "Ensemble realisation or statistic the field represents.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Member: {
+                  value: 0,
+                  description: "One perturbed ensemble member; MEMBER_INDEX selects it."
+                },
+                Control: {
+                  value: 1,
+                  description: "The unperturbed control member."
+                },
+                Deterministic: {
+                  value: 2,
+                  description: "A single deterministic run (no ensemble)."
+                },
+                Mean: {
+                  value: 3,
+                  description: "Ensemble arithmetic mean."
+                },
+                Median: {
+                  value: 4,
+                  description: "Ensemble median."
+                },
+                StandardDeviation: {
+                  value: 5,
+                  description: "Ensemble standard deviation."
+                },
+                Minimum: {
+                  value: 6,
+                  description: "Ensemble minimum."
+                },
+                Maximum: {
+                  value: 7,
+                  description: "Ensemble maximum."
+                },
+                Percentile: {
+                  value: 8,
+                  description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
+                },
+                ProbabilityAboveThreshold: {
+                  value: 9,
+                  description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
+                },
+                ProbabilityBelowThreshold: {
+                  value: 10,
+                  description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
+                },
+                Unspecified: {
+                  value: 11,
+                  description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
+                }
+              },
+              "x-flatbuffer-default": "Member"
+            },
+            MEMBER_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Zero-based member index when MEMBER_KIND is Member.",
+              "x-flatbuffer-type": "uint16"
+            },
+            ENSEMBLE_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of members in the ensemble the run produced.",
+              "x-flatbuffer-type": "uint16"
+            },
+            PERCENTILE: {
+              type: "number",
+              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile.",
+              "x-flatbuffer-type": "float"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold in UNITS when MEMBER_KIND is a probability kind.",
+              "x-flatbuffer-type": "float"
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "Variable carried by the field.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "VARIABLE_NAME carries the producer's own variable name."
+                },
+                Temperature2m: {
+                  value: 1,
+                  description: "Air temperature at 2 m above ground, kelvin."
+                },
+                DewpointTemperature2m: {
+                  value: 2,
+                  description: "Dew-point temperature at 2 m above ground, kelvin."
+                },
+                WindU10m: {
+                  value: 3,
+                  description: "Eastward wind component at 10 m above ground, m/s."
+                },
+                WindV10m: {
+                  value: 4,
+                  description: "Northward wind component at 10 m above ground, m/s."
+                },
+                WindSpeed10m: {
+                  value: 5,
+                  description: "Wind speed at 10 m above ground, m/s."
+                },
+                WindU100m: {
+                  value: 6,
+                  description: "Eastward wind component at 100 m above ground, m/s."
+                },
+                WindV100m: {
+                  value: 7,
+                  description: "Northward wind component at 100 m above ground, m/s."
+                },
+                WindSpeed100m: {
+                  value: 8,
+                  description: "Wind speed at 100 m above ground, m/s."
+                },
+                MeanSeaLevelPressure: {
+                  value: 9,
+                  description: "Mean sea-level pressure, pascal."
+                },
+                SeaSurfaceTemperature: {
+                  value: 10,
+                  description: "Sea-surface temperature, kelvin."
+                },
+                TotalCloudCover: {
+                  value: 11,
+                  description: "Total cloud cover fraction, [0, 1]."
+                },
+                HighCloudCover: {
+                  value: 12,
+                  description: "High-cloud cover fraction, [0, 1]."
+                },
+                MediumCloudCover: {
+                  value: 13,
+                  description: "Medium-cloud cover fraction, [0, 1]."
+                },
+                LowCloudCover: {
+                  value: 14,
+                  description: "Low-cloud cover fraction, [0, 1]."
+                },
+                SurfaceSolarRadiationDownwards: {
+                  value: 15,
+                  description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalSkyDirectSolarRadiationAtSurface: {
+                  value: 16,
+                  description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalPrecipitation: {
+                  value: 17,
+                  description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationSatelliteBlended: {
+                  value: 18,
+                  description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationExperimental: {
+                  value: 19,
+                  description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                Geopotential: {
+                  value: 20,
+                  description: "Geopotential on a pressure level, m^2/s^2."
+                },
+                Temperature: {
+                  value: 21,
+                  description: "Air temperature on a pressure level, kelvin."
+                },
+                SpecificHumidity: {
+                  value: 22,
+                  description: "Specific humidity on a pressure level, kg/kg."
+                },
+                WindU: {
+                  value: 23,
+                  description: "Eastward wind component on a pressure level, m/s."
+                },
+                WindV: {
+                  value: 24,
+                  description: "Northward wind component on a pressure level, m/s."
+                },
+                VerticalVelocity: {
+                  value: 25,
+                  description: "Vertical velocity on a pressure level, Pa/s."
+                },
+                PrecipitationRate: {
+                  value: 26,
+                  description: "Precipitation rate, kg/(m^2 s)."
+                },
+                RelativeHumidity: {
+                  value: 27,
+                  description: "Relative humidity, [0, 1]."
+                },
+                TotalColumnWaterVapour: {
+                  value: 28,
+                  description: "Total column water vapour, kg/m^2."
+                },
+                SurfacePressure: {
+                  value: 29,
+                  description: "Surface pressure, pascal."
+                },
+                GeopotentialHeight: {
+                  value: 30,
+                  description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+                },
+                BrightnessTemperature: {
+                  value: 31,
+                  description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+                },
+                Reflectance: {
+                  value: 32,
+                  description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+                },
+                CloudMask: {
+                  value: 33,
+                  description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+                },
+                CloudPhase: {
+                  value: 34,
+                  description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+                },
+                CloudOpticalDepth: {
+                  value: 35,
+                  description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+                },
+                CloudEffectiveRadius: {
+                  value: 36,
+                  description: 'Cloud-top effective particle radius, micrometres (units "um").'
+                },
+                CloudEmissivity: {
+                  value: 37,
+                  description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+                },
+                AuroraProbability: {
+                  value: 38,
+                  description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+                },
+                CloudWaterMixingRatio: {
+                  value: 39,
+                  description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+                },
+                CloudIceMixingRatio: {
+                  value: 40,
+                  description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+                },
+                RainMixingRatio: {
+                  value: 41,
+                  description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+                },
+                SnowMixingRatio: {
+                  value: 42,
+                  description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+                },
+                GraupelMixingRatio: {
+                  value: 43,
+                  description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+                },
+                RadarReflectivity: {
+                  value: 44,
+                  description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+                },
+                LightningFlashDensity: {
+                  value: 45,
+                  description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+                },
+                UpdraftHelicity: {
+                  value: 46,
+                  description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+                },
+                MaximumHailDiameter: {
+                  value: 47,
+                  description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+                },
+                StormRelativeHelicity: {
+                  value: 48,
+                  description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+                },
+                DRegionAbsorptionMHz: {
+                  value: 49,
+                  description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+                },
+                RadialVelocity: {
+                  value: 50,
+                  description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+                },
+                AzimuthalShear: {
+                  value: 51,
+                  description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+                },
+                SpectrumWidth: {
+                  value: 52,
+                  description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+                },
+                CloudBaseHeight: {
+                  value: 53,
+                  description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+                },
+                CloudCeilingHeight: {
+                  value: 54,
+                  description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+                },
+                FloodDepth: {
+                  value: 55,
+                  description: 'Inundation water depth above local terrain, metres (units "m").'
+                },
+                WaterSurfaceElevation: {
+                  value: 56,
+                  description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            VARIABLE_NAME: {
+              type: "string",
+              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified).",
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").',
+              "x-flatbuffer-type": "string"
+            },
+            LEVEL_KIND: {
+              $ref: "#/definitions/wxfLevelKind",
+              description: "Vertical coordinate kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Surface: {
+                  value: 0,
+                  description: "Earth's surface; LEVEL_VALUE is unused."
+                },
+                HeightAboveGround: {
+                  value: 1,
+                  description: "Fixed height above ground; LEVEL_VALUE in metres."
+                },
+                PressureLevel: {
+                  value: 2,
+                  description: "Isobaric level; LEVEL_VALUE in pascal."
+                },
+                MeanSeaLevel: {
+                  value: 3,
+                  description: "Mean sea level; LEVEL_VALUE is unused."
+                },
+                EntireAtmosphere: {
+                  value: 4,
+                  description: "Whole atmospheric column; LEVEL_VALUE is unused."
+                },
+                TopOfAtmosphere: {
+                  value: 5,
+                  description: "Top of atmosphere; LEVEL_VALUE is unused."
+                },
+                Tropopause: {
+                  value: 6,
+                  description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
+                },
+                HeightAboveEllipsoid: {
+                  value: 7,
+                  description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
+                },
+                CloudTop: {
+                  value: 8,
+                  description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+                },
+                HeightAboveMeanSeaLevel: {
+                  value: 9,
+                  description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+                },
+                RadarElevationAngle: {
+                  value: 10,
+                  description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
+                }
+              },
+              "x-flatbuffer-default": "Surface"
+            },
+            LEVEL_VALUE: {
+              type: "number",
+              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND.",
+              "x-flatbuffer-type": "float"
+            },
+            TEMPORAL_KIND: {
+              $ref: "#/definitions/wxfTemporalKind",
+              description: "Temporal character of each cell value.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Instantaneous: {
+                  value: 0,
+                  description: "Value at VALID_TIME_MS."
+                },
+                Accumulated: {
+                  value: 1,
+                  description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Averaged: {
+                  value: 2,
+                  description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Maximum: {
+                  value: 3,
+                  description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Minimum: {
+                  value: 4,
+                  description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                }
+              },
+              "x-flatbuffer-default": "Instantaneous"
+            },
+            ACCUMULATION_HOURS: {
+              type: "number",
+              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous.",
+              "x-flatbuffer-type": "float"
+            },
+            GRID: {
+              $ref: "#/definitions/WXFGrid",
+              description: "Grid geometry of this record's samples (of this tile when tiled).",
+              "x-flatbuffer-type": "WXFGrid",
+              "x-flatbuffer-required": true
+            },
+            TILE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field.",
+              "x-flatbuffer-type": "uint32"
+            },
+            TILE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            VALUES_ENCODING: {
+              $ref: "#/definitions/wxfValuesEncoding",
+              description: "Where the samples live.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                InlineFloat32: {
+                  value: 0,
+                  description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
+                },
+                ContentAddressedChunk: {
+                  value: 1,
+                  description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
+                },
+                InlineQuantizedUint16: {
+                  value: 2,
+                  description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
+                },
+                InlineQuantizedUint8: {
+                  value: 3,
+                  description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
+                },
+                InlineEncodedChunk: {
+                  value: 4,
+                  description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
+                }
+              },
+              "x-flatbuffer-default": "InlineFloat32"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576.",
+              "x-flatbuffer-type": "[float]"
+            },
+            CHUNK_CID: {
+              type: "string",
+              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk.",
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_DTYPE: {
+              type: "string",
+              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).',
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_CODECS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
+"zstd"). For InlineEncodedChunk, applied in order to the codes in the
+order of VALUES (little-endian elements):
+"delta"   each element less the one before it, the first kept,
+wrapping in the element type;
+"zigzag"  each element read as signed in its type and mapped to
+unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
+"shuffle" the elements' bytes grouped by significance, every
+element's least significant byte first.
+Decoding applies the inverses from the last back.`,
+              "x-flatbuffer-type": "[string]"
+            },
+            CHUNK_BYTE_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Encoded chunk length in bytes.",
+              "x-flatbuffer-type": "uint64"
+            },
+            VALUE_MIN: {
+              type: "number",
+              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk.",
+              "x-flatbuffer-type": "float"
+            },
+            VALUE_MAX: {
+              type: "number",
+              description: "Maximum sample over the field (after decoding).",
+              "x-flatbuffer-type": "float"
+            },
+            MISSING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of cells with a missing value.",
+              "x-flatbuffer-type": "uint32"
+            },
+            ORIGIN_ID: {
+              type: "string",
+              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            DATASET_ID: {
+              type: "string",
+              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Upstream URL or object path the field was retrieved from.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix milliseconds UTC when the field was retrieved from the origin.",
+              "x-flatbuffer-type": "uint64"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/wxfLicenseClass",
+              description: "Licence class applicable at RETRIEVED_AT.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                RealTimeExperimental: {
+                  value: 0,
+                  description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
+                },
+                Historical: {
+                  value: 1,
+                  description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
+                },
+                OpenAttribution: {
+                  value: 2,
+                  description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
+                }
+              },
+              "x-flatbuffer-default": "RealTimeExperimental"
+            },
+            LICENSE_URL: {
+              type: "string",
+              description: "URL of the licence or terms the field is offered under.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              type: "string",
+              description: "Citation the upstream publisher asks for.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER_PEER_ID: {
+              type: "string",
+              description: "Peer identifier of the node that ingested and published this record.",
+              "x-flatbuffer-type": "string"
+            },
+            TIME_BASIS: {
+              $ref: "#/definitions/wxfTimeBasis",
+              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Initialization: {
+                  value: 0,
+                  description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
+                },
+                ValidTimeOnly: {
+                  value: 1,
+                  description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
+                }
+              },
+              "x-flatbuffer-default": "Initialization"
+            },
+            QUANTIZED_U16: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES.",
+              "x-flatbuffer-type": "[ushort]"
+            },
+            QUANTIZED_U8: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Scale applied to a quantized code, in UNITS per code step.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            ADD_OFFSET: {
+              type: "number",
+              description: "Offset added after scaling a quantized code, in UNITS.",
+              "x-flatbuffer-type": "double"
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output.",
+              "x-flatbuffer-type": "string"
+            },
+            CHANNEL_WAVELENGTH_UM: {
+              type: "number",
+              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel.",
+              "x-flatbuffer-type": "float"
+            },
+            PLATFORM_LONGITUDE_DEG: {
+              type: "number",
+              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PLATFORM_LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PLATFORM_HEIGHT_M: {
+              type: "number",
+              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SCAN_END_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
+              "x-flatbuffer-type": "uint64"
+            }
+          },
+          required: [
+            "FIELD_ID",
+            "GRID"
+          ],
           additionalProperties: false
         },
         ACWStateSample: {
@@ -433307,6 +437192,417 @@ var fbjson_default = {
               maximum: 2147483647,
               description: "Same, for the closing edge.",
               "x-flatbuffer-type": "int"
+            },
+            CLOUD_FRACTION: {
+              type: "number",
+              description: "Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather\nproduct named in ACWResult.WEATHER. NaN: not evaluated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            USABLE: {
+              $ref: "#/definitions/acwUsability",
+              description: "The verdict for an optical sensor. UNKNOWN unless the request asked for it.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not evaluated, or the weather product needed was not available. Never read as usable."
+                },
+                USABLE: {
+                  value: 1
+                },
+                NOT_USABLE: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            UNUSABLE_REASONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/acwUnusableReason"
+              },
+              description: "Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.",
+              "x-flatbuffer-type": "[acwUnusableReason]"
+            }
+          },
+          additionalProperties: false
+        },
+        ACWWeatherSource: {
+          type: "object",
+          description: "The weather product a verdict used, stated from its $WXF record.",
+          properties: {
+            WXF_CID: {
+              type: "string",
+              description: "CIDv1 of the $WXF record bytes the verdict read.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "$WXF.MODEL_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "$WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "VARIABLE_NAME carries the producer's own variable name."
+                },
+                Temperature2m: {
+                  value: 1,
+                  description: "Air temperature at 2 m above ground, kelvin."
+                },
+                DewpointTemperature2m: {
+                  value: 2,
+                  description: "Dew-point temperature at 2 m above ground, kelvin."
+                },
+                WindU10m: {
+                  value: 3,
+                  description: "Eastward wind component at 10 m above ground, m/s."
+                },
+                WindV10m: {
+                  value: 4,
+                  description: "Northward wind component at 10 m above ground, m/s."
+                },
+                WindSpeed10m: {
+                  value: 5,
+                  description: "Wind speed at 10 m above ground, m/s."
+                },
+                WindU100m: {
+                  value: 6,
+                  description: "Eastward wind component at 100 m above ground, m/s."
+                },
+                WindV100m: {
+                  value: 7,
+                  description: "Northward wind component at 100 m above ground, m/s."
+                },
+                WindSpeed100m: {
+                  value: 8,
+                  description: "Wind speed at 100 m above ground, m/s."
+                },
+                MeanSeaLevelPressure: {
+                  value: 9,
+                  description: "Mean sea-level pressure, pascal."
+                },
+                SeaSurfaceTemperature: {
+                  value: 10,
+                  description: "Sea-surface temperature, kelvin."
+                },
+                TotalCloudCover: {
+                  value: 11,
+                  description: "Total cloud cover fraction, [0, 1]."
+                },
+                HighCloudCover: {
+                  value: 12,
+                  description: "High-cloud cover fraction, [0, 1]."
+                },
+                MediumCloudCover: {
+                  value: 13,
+                  description: "Medium-cloud cover fraction, [0, 1]."
+                },
+                LowCloudCover: {
+                  value: 14,
+                  description: "Low-cloud cover fraction, [0, 1]."
+                },
+                SurfaceSolarRadiationDownwards: {
+                  value: 15,
+                  description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalSkyDirectSolarRadiationAtSurface: {
+                  value: 16,
+                  description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalPrecipitation: {
+                  value: 17,
+                  description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationSatelliteBlended: {
+                  value: 18,
+                  description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationExperimental: {
+                  value: 19,
+                  description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                Geopotential: {
+                  value: 20,
+                  description: "Geopotential on a pressure level, m^2/s^2."
+                },
+                Temperature: {
+                  value: 21,
+                  description: "Air temperature on a pressure level, kelvin."
+                },
+                SpecificHumidity: {
+                  value: 22,
+                  description: "Specific humidity on a pressure level, kg/kg."
+                },
+                WindU: {
+                  value: 23,
+                  description: "Eastward wind component on a pressure level, m/s."
+                },
+                WindV: {
+                  value: 24,
+                  description: "Northward wind component on a pressure level, m/s."
+                },
+                VerticalVelocity: {
+                  value: 25,
+                  description: "Vertical velocity on a pressure level, Pa/s."
+                },
+                PrecipitationRate: {
+                  value: 26,
+                  description: "Precipitation rate, kg/(m^2 s)."
+                },
+                RelativeHumidity: {
+                  value: 27,
+                  description: "Relative humidity, [0, 1]."
+                },
+                TotalColumnWaterVapour: {
+                  value: 28,
+                  description: "Total column water vapour, kg/m^2."
+                },
+                SurfacePressure: {
+                  value: 29,
+                  description: "Surface pressure, pascal."
+                },
+                GeopotentialHeight: {
+                  value: 30,
+                  description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+                },
+                BrightnessTemperature: {
+                  value: 31,
+                  description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+                },
+                Reflectance: {
+                  value: 32,
+                  description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+                },
+                CloudMask: {
+                  value: 33,
+                  description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+                },
+                CloudPhase: {
+                  value: 34,
+                  description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+                },
+                CloudOpticalDepth: {
+                  value: 35,
+                  description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+                },
+                CloudEffectiveRadius: {
+                  value: 36,
+                  description: 'Cloud-top effective particle radius, micrometres (units "um").'
+                },
+                CloudEmissivity: {
+                  value: 37,
+                  description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+                },
+                AuroraProbability: {
+                  value: 38,
+                  description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+                },
+                CloudWaterMixingRatio: {
+                  value: 39,
+                  description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+                },
+                CloudIceMixingRatio: {
+                  value: 40,
+                  description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+                },
+                RainMixingRatio: {
+                  value: 41,
+                  description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+                },
+                SnowMixingRatio: {
+                  value: 42,
+                  description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+                },
+                GraupelMixingRatio: {
+                  value: 43,
+                  description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+                },
+                RadarReflectivity: {
+                  value: 44,
+                  description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+                },
+                LightningFlashDensity: {
+                  value: 45,
+                  description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+                },
+                UpdraftHelicity: {
+                  value: 46,
+                  description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+                },
+                MaximumHailDiameter: {
+                  value: 47,
+                  description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+                },
+                StormRelativeHelicity: {
+                  value: 48,
+                  description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+                },
+                DRegionAbsorptionMHz: {
+                  value: 49,
+                  description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+                },
+                RadialVelocity: {
+                  value: 50,
+                  description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+                },
+                AzimuthalShear: {
+                  value: 51,
+                  description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+                },
+                SpectrumWidth: {
+                  value: 52,
+                  description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+                },
+                CloudBaseHeight: {
+                  value: 53,
+                  description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+                },
+                CloudCeilingHeight: {
+                  value: 54,
+                  description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+                },
+                FloodDepth: {
+                  value: 55,
+                  description: 'Inundation water depth above local terrain, metres (units "m").'
+                },
+                WaterSurfaceElevation: {
+                  value: 56,
+                  description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "$WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).",
+              "x-flatbuffer-type": "uint64"
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              "x-flatbuffer-type": "uint64"
+            },
+            LEAD_HOURS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "$WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast\nor a nowcast from this and the window's time.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0
+                },
+                MachineLearnedGlobalEnsemble: {
+                  value: 1,
+                  description: "Machine-learned global ensemble forecast model."
+                },
+                NumericalGlobalEnsemble: {
+                  value: 2,
+                  description: "Physics-based numerical global ensemble forecast model."
+                },
+                NumericalGlobalDeterministic: {
+                  value: 3,
+                  description: "Physics-based numerical global deterministic forecast model."
+                },
+                NumericalRegional: {
+                  value: 4,
+                  description: "Limited-area numerical forecast model."
+                },
+                Reanalysis: {
+                  value: 5,
+                  description: "Retrospective analysis produced by assimilating observations."
+                },
+                Analysis: {
+                  value: 6,
+                  description: "Objective analysis at the initialisation time (lead 0)."
+                },
+                Other: {
+                  value: 7,
+                  description: "A class not covered above; MODEL_ID identifies the producer's model."
+                },
+                EmpiricalClimatology: {
+                  value: 8,
+                  description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            CLOUD_THRESHOLD: {
+              type: "number",
+              description: "Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -433388,6 +437684,14 @@ var fbjson_default = {
               maximum: 4294967295,
               description: "Observations emitted, including false alarms.",
               "x-flatbuffer-type": "uint32"
+            },
+            WEATHER: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ACWWeatherSource"
+              },
+              description: "The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no\nweather was applied.",
+              "x-flatbuffer-type": "[ACWWeatherSource]"
             }
           },
           additionalProperties: false
@@ -689692,6 +693996,2344 @@ matching short name never shows that two records describe one object.`,
       "x-flatbuffer-root-type": "MFE",
       "x-flatbuffer-file-identifier": "$MFE"
     },
+    MLC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        tmxPhenomenologyKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ORBITAL_KINETIC",
+            "CO_ORBITAL_RPO",
+            "DIRECT_ASCENT_ASAT",
+            "RF_EW_GNSS",
+            "OPTICAL_DIRECTED_ENERGY",
+            "SPACE_ENV_RADIATION",
+            "GROUND_CUSTODY_CYBER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            ORBITAL_KINETIC: {
+              value: 1,
+              description: "Orbital kinetic conjunctions."
+            },
+            CO_ORBITAL_RPO: {
+              value: 2,
+              description: "Co-orbital / rendezvous & proximity operations."
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 3,
+              description: "Direct-ascent anti-satellite reach."
+            },
+            RF_EW_GNSS: {
+              value: 4,
+              description: "RF jamming, electronic warfare, and GNSS denial."
+            },
+            OPTICAL_DIRECTED_ENERGY: {
+              value: 5,
+              description: "Optical / laser directed energy."
+            },
+            SPACE_ENV_RADIATION: {
+              value: 6,
+              description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+            },
+            GROUND_CUSTODY_CYBER: {
+              value: 7,
+              description: "Ground custody tracking and cyber/gateway exposure."
+            }
+          }
+        },
+        tmxSeverityLevel: {
+          type: "string",
+          enum: [
+            "UNAVAILABLE",
+            "NOMINAL",
+            "WATCH",
+            "HIGH",
+            "CRITICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNAVAILABLE: {
+              value: 0,
+              description: "Phenomenology could not be evaluated."
+            },
+            NOMINAL: {
+              value: 1,
+              description: "Evaluated within nominal thresholds."
+            },
+            WATCH: {
+              value: 2,
+              description: "Elevated threat warranting monitoring."
+            },
+            HIGH: {
+              value: 3,
+              description: "High threat warranting defensive COA preparation."
+            },
+            CRITICAL: {
+              value: 4,
+              description: "Critical threat requiring immediate mitigation."
+            }
+          }
+        },
+        tmxExecutionHostKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BROWSER_LOCAL",
+            "SDN_COMPUTE_NODE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            BROWSER_LOCAL: {
+              value: 1,
+              description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+            },
+            SDN_COMPUTE_NODE: {
+              value: 2,
+              description: "Executed remotely on an SDN WasmEdge compute node."
+            }
+          }
+        },
+        tmxModuleRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OK",
+            "PARTIAL",
+            "UNAVAILABLE",
+            "NOT_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            OK: {
+              value: 1,
+              description: "Module completed all targets cleanly."
+            },
+            PARTIAL: {
+              value: 2,
+              description: "Module completed a subset of targets or inputs."
+            },
+            UNAVAILABLE: {
+              value: 3,
+              description: "Module unavailable or missing required inputs."
+            },
+            NOT_PUBLIC: {
+              value: 4,
+              description: "Module or lane restricted by access tier / policy."
+            }
+          }
+        },
+        tmxBucketKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONSTELLATION",
+            "SHELL",
+            "PLANE",
+            "ASSET",
+            "GATEWAY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            CONSTELLATION: {
+              value: 1,
+              description: "Whole constellation bucket."
+            },
+            SHELL: {
+              value: 2,
+              description: "Orbital shell bucket."
+            },
+            PLANE: {
+              value: 3,
+              description: "Orbital plane bucket."
+            },
+            ASSET: {
+              value: 4,
+              description: "Individual space object / asset bucket."
+            },
+            GATEWAY: {
+              value: 5,
+              description: "Ground gateway or site bucket."
+            }
+          }
+        },
+        tmxPropagatorKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDN_AP",
+            "SGP4_XP",
+            "SGP4"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            SDN_AP: {
+              value: 1,
+              description: "SDN advanced propagator (propagator/sdn-ap)."
+            },
+            SGP4_XP: {
+              value: 2,
+              description: "SGP4-XP propagator (propagator/sgp4-xp)."
+            },
+            SGP4: {
+              value: 3,
+              description: "Classic SGP4 propagator (propagator/sgp4)."
+            }
+          }
+        },
+        tmxCertaintyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEASURED",
+            "PUBLISHED",
+            "KINEMATIC_BOUND",
+            "STATED_WHATIF",
+            "NOT_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            MEASURED: {
+              value: 1,
+              description: "Directly measured."
+            },
+            PUBLISHED: {
+              value: 2,
+              description: "Authoritative published data."
+            },
+            KINEMATIC_BOUND: {
+              value: 3,
+              description: "Derived from kinematic bounds."
+            },
+            STATED_WHATIF: {
+              value: 4,
+              description: "Analyst-stated what-if override."
+            },
+            NOT_PUBLIC: {
+              value: 5,
+              description: "Redacted or restricted; not public."
+            }
+          }
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            API: {
+              value: 1
+            },
+            TOOL: {
+              value: 2
+            },
+            MODULE: {
+              value: 3
+            },
+            MODEL: {
+              value: 4
+            },
+            SOLVER: {
+              value: 5
+            },
+            DECISION: {
+              value: 6
+            }
+          }
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            OBSERVED: {
+              value: 1,
+              description: "Directly recorded from the call or the source."
+            },
+            PLANNED: {
+              value: 2,
+              description: "Scheduled or proposed, with no assertion of execution."
+            },
+            DERIVED: {
+              value: 3,
+              description: "Computed or inferred from other evidence."
+            },
+            HYPOTHETICAL: {
+              value: 4,
+              description: "Describes a counterfactual case."
+            }
+          }
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            SUCCEEDED: {
+              value: 1
+            },
+            FAILED: {
+              value: 2
+            },
+            REFUSED: {
+              value: 3
+            },
+            CANCELED: {
+              value: 4
+            },
+            SUPERSEDED: {
+              value: 5
+            }
+          }
+        },
+        msrBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "COMPUTED",
+            "REASONED",
+            "ASSUMED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+            },
+            COMPUTED: {
+              value: 1,
+              description: "Computed by a module from the records in INPUTS with the stated method and settings."
+            },
+            REASONED: {
+              value: 2,
+              description: "Argued from stated facts without a computation."
+            },
+            ASSUMED: {
+              value: 3,
+              description: "Assumed by the planner."
+            }
+          }
+        },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+            },
+            NONE: {
+              value: 1,
+              description: "No weather applied: the measure does not depend on it."
+            },
+            WXF_FIELD: {
+              value: 2,
+              description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+            },
+            ITU_STATISTICAL: {
+              value: 3,
+              description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+            }
+          }
+        },
+        mlcFigureKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DELTA_V_M_S",
+            "PROPELLANT_KG",
+            "PROPELLANT_REMAINING_AFTER_KG",
+            "PERCENT_OF_REMAINING_PROPELLANT",
+            "LIFETIME_BEFORE_S",
+            "LIFETIME_AFTER_S",
+            "LIFETIME_CHANGE_S",
+            "PERCENT_OF_DESIGN_LIFE",
+            "MIN_BATTERY_WH",
+            "MIN_STATE_OF_CHARGE_PERCENT",
+            "UNMET_LOAD_WH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            DELTA_V_M_S: {
+              value: 1,
+              description: "Total delta-V of the plan, m/s."
+            },
+            PROPELLANT_KG: {
+              value: 2,
+              description: "Propellant the plan uses, kg."
+            },
+            PROPELLANT_REMAINING_AFTER_KG: {
+              value: 3,
+              description: "Propellant remaining after the plan, kg."
+            },
+            PERCENT_OF_REMAINING_PROPELLANT: {
+              value: 4,
+              description: "Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it."
+            },
+            LIFETIME_BEFORE_S: {
+              value: 5,
+              description: "Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life."
+            },
+            LIFETIME_AFTER_S: {
+              value: 6,
+              description: "Lifetime after the plan, s."
+            },
+            LIFETIME_CHANGE_S: {
+              value: 7,
+              description: "LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened)."
+            },
+            PERCENT_OF_DESIGN_LIFE: {
+              value: 8,
+              description: "The change in lifetime as a percent of the design life."
+            },
+            MIN_BATTERY_WH: {
+              value: 9,
+              description: "Lowest battery energy over the plan's period, Wh."
+            },
+            MIN_STATE_OF_CHARGE_PERCENT: {
+              value: 10,
+              description: "Lowest battery state of charge over the plan's period, percent (0 to 100)."
+            },
+            UNMET_LOAD_WH: {
+              value: 11,
+              description: "Load that could not be served over the plan's period, Wh."
+            }
+          }
+        },
+        TMXRequest: {
+          type: "object",
+          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+          properties: {
+            REQUEST_ID: {
+              type: "string",
+              description: "Unique identifier of this matrix evaluation request.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TARGET_SCOPE: {
+              type: "string",
+              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TARGET_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Explicit NORAD catalog numbers requested for screening.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            GROUP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Entity group ($EGP) identifiers requested for screening.",
+              "x-flatbuffer-type": "[string]"
+            },
+            CATALOG_REVISION: {
+              type: "string",
+              description: "Catalog revision or snapshot identifier pinned for parity.",
+              "x-flatbuffer-type": "string"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Selected propagator theory.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "SDN_AP"
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").',
+              "x-flatbuffer-type": "string"
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Target execution host kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                BROWSER_LOCAL: {
+                  value: 1,
+                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+                },
+                SDN_COMPUTE_NODE: {
+                  value: 2,
+                  description: "Executed remotely on an SDN WasmEdge compute node."
+                }
+              },
+              "x-flatbuffer-default": "BROWSER_LOCAL"
+            },
+            PHENOMENOLOGIES_REQUESTED: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Subset of phenomenologies to evaluate; empty requests all 7.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            THP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Threat profile identifiers ($THP.THP_ID) to include.",
+              "x-flatbuffer-type": "[string]"
+            },
+            THP_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Content identifiers pinning exact $THP payloads.",
+              "x-flatbuffer-type": "[string]"
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Named deterministic scoring profile identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            INCLUDE_COAS: {
+              type: "boolean",
+              description: "True to synthesize and attach defensive COAs alongside matrix output.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            WHAT_IF_OVERRIDES_JSON: {
+              type: "string",
+              description: "Optional serialized parameter overrides for analyst what-if runs.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "REQUEST_ID",
+            "TARGET_SCOPE",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        TMXBucket: {
+          type: "object",
+          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Stable identifier of this bucket within the matrix run.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_BUCKET_ID: {
+              type: "string",
+              description: "Optional parent bucket identifier in the hierarchy.",
+              "x-flatbuffer-type": "string"
+            },
+            BUCKET_KIND: {
+              $ref: "#/definitions/tmxBucketKind",
+              description: "Granularity kind of this bucket.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                CONSTELLATION: {
+                  value: 1,
+                  description: "Whole constellation bucket."
+                },
+                SHELL: {
+                  value: 2,
+                  description: "Orbital shell bucket."
+                },
+                PLANE: {
+                  value: 3,
+                  description: "Orbital plane bucket."
+                },
+                ASSET: {
+                  value: 4,
+                  description: "Individual space object / asset bucket."
+                },
+                GATEWAY: {
+                  value: 5,
+                  description: "Ground gateway or site bucket."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: "Human-readable bucket label.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of assets represented by this bucket.",
+              "x-flatbuffer-type": "uint"
+            },
+            NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Member NORAD catalog numbers when enumerated.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            ALTITUDE_MIN_KM: {
+              type: "number",
+              description: "Minimum shell altitude in km.",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE_MAX_KM: {
+              type: "number",
+              description: "Maximum shell altitude in km.",
+              "x-flatbuffer-type": "double"
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Representative orbital inclination in degrees.",
+              "x-flatbuffer-type": "double"
+            }
+          },
+          required: [
+            "BUCKET_ID",
+            "LABEL"
+          ],
+          additionalProperties: false
+        },
+        TMXPhenomenologyWeight: {
+          type: "object",
+          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology configured by this entry.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WEIGHT_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            CRITICAL_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for CRITICAL tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "8000"
+            },
+            HIGH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for HIGH tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "5000"
+            },
+            WATCH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for WATCH tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "2000"
+            }
+          },
+          additionalProperties: false
+        },
+        TMXCompoundRule: {
+          type: "object",
+          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+          properties: {
+            RULE_ID: {
+              type: "string",
+              description: "Stable rule identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Additive bonus in basis points (0..2500).",
+              "x-flatbuffer-type": "uint16"
+            },
+            MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x).",
+              "x-flatbuffer-type": "uint16"
+            }
+          },
+          required: [
+            "RULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXModuleRun: {
+          type: "object",
+          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis produced by this module.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MODULE_ID: {
+              type: "string",
+              description: 'Canonical module identifier (e.g. "analysis/asat-reach").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            MODULE_VERSION: {
+              type: "string",
+              description: "Module semantic version string.",
+              "x-flatbuffer-type": "string"
+            },
+            WASM_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the executed portable WASM artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            STATUS: {
+              $ref: "#/definitions/tmxModuleRunStatus",
+              description: "Outcome status of this module invocation.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                OK: {
+                  value: 1,
+                  description: "Module completed all targets cleanly."
+                },
+                PARTIAL: {
+                  value: 2,
+                  description: "Module completed a subset of targets or inputs."
+                },
+                UNAVAILABLE: {
+                  value: 3,
+                  description: "Module unavailable or missing required inputs."
+                },
+                NOT_PUBLIC: {
+                  value: 4,
+                  description: "Module or lane restricted by access tier / policy."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WALL_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Measured execution wall time in milliseconds.",
+              "x-flatbuffer-type": "uint32"
+            },
+            REFUSAL_REASON: {
+              type: "string",
+              description: "Explicit refusal or degradation reason when STATUS is not OK.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "MODULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXRecordRef: {
+          type: "object",
+          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
+          properties: {
+            SCHEMA_FILE_ID: {
+              type: "string",
+              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RECORD_ID: {
+              type: "string",
+              description: "Record identifier within the referenced SDS standard.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number associated with the event.",
+              "x-flatbuffer-type": "uint"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Event epoch or peak timestamp, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            METRIC_LABEL: {
+              type: "string",
+              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").',
+              "x-flatbuffer-type": "string"
+            },
+            METRIC_VALUE: {
+              type: "number",
+              description: "Primary metric numeric value.",
+              "x-flatbuffer-type": "double"
+            },
+            METRIC_UNITS: {
+              type: "string",
+              description: "Physical units string for METRIC_VALUE.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "SCHEMA_FILE_ID",
+            "RECORD_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCell: {
+          type: "object",
+          description: "Single (bucket x phenomenology) cell in the threat matrix.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis for this cell.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Categorical severity tier for this cell.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "UNAVAILABLE"
+            },
+            PHENOMENOLOGY_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Deterministic fixed-point severity score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            EXPOSED_ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Count of unique assets exposed in this cell.",
+              "x-flatbuffer-type": "uint"
+            },
+            PEAK_SIMULTANEOUS_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Peak simultaneous exposed asset count over the window.",
+              "x-flatbuffer-type": "uint"
+            },
+            EARLIEST_ONSET_UTC: {
+              type: "string",
+              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            TOTAL_EXPOSURE_MIN: {
+              type: "number",
+              description: "Total accumulated exposure duration in minutes.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_METRIC_SUMMARY: {
+              type: "string",
+              description: "Compact human-readable worst-case metric summary.",
+              "x-flatbuffer-type": "string"
+            },
+            CERTAINTY_FLOOR: {
+              $ref: "#/definitions/tmxCertaintyLevel",
+              description: "Minimum epistemic certainty across contributing threat inputs.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                MEASURED: {
+                  value: 1,
+                  description: "Directly measured."
+                },
+                PUBLISHED: {
+                  value: 2,
+                  description: "Authoritative published data."
+                },
+                KINEMATIC_BOUND: {
+                  value: 3,
+                  description: "Derived from kinematic bounds."
+                },
+                STATED_WHATIF: {
+                  value: 4,
+                  description: "Analyst-stated what-if override."
+                },
+                NOT_PUBLIC: {
+                  value: 5,
+                  description: "Redacted or restricted; not public."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Underlying SDS event references supporting this cell.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCompoundEvent: {
+          type: "object",
+          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+          properties: {
+            COMPOUND_ID: {
+              type: "string",
+              description: "Stable identifier of this compound overlap event.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            BUCKET_ID: {
+              type: "string",
+              description: "Bucket identifier where the overlap occurs.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number of the affected asset.",
+              "x-flatbuffer-type": "uint"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Optional ground site or gateway identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Co-occurring phenomenologies participating in the overlap.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            MEMBER_EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Member SDS event references forming this compound event.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            },
+            OVERLAP_START_UTC: {
+              type: "string",
+              description: "Inclusive overlap window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OVERLAP_END_UTC: {
+              type: "string",
+              description: "Exclusive overlap window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            COMPOUND_MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound multiplier in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMPOUND_BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound bonus in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMBINED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final deterministic combined score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Resulting categorical severity tier.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "WATCH"
+            }
+          },
+          required: [
+            "COMPOUND_ID",
+            "BUCKET_ID",
+            "OVERLAP_START_UTC",
+            "OVERLAP_END_UTC"
+          ],
+          additionalProperties: false
+        },
+        TMXRollup: {
+          type: "object",
+          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WORST_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Worst severity tier observed across evaluated phenomenologies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "UNAVAILABLE"
+            },
+            COMPOSITE_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final composite score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            BASE_WEIGHTED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Pre-bonus weighted average score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMPOUND_BONUS_APPLIED_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Compound overlap bonus applied in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            EVALUATED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of phenomenologies successfully evaluated for this bucket.",
+              "x-flatbuffer-type": "ubyte"
+            },
+            TOTAL_PHENOMENOLOGIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Total phenomenology axes configured in the matrix.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "7"
+            },
+            COVERAGE_RATIO: {
+              type: "string",
+              description: 'Coverage string such as "7/7".',
+              "x-flatbuffer-type": "string"
+            },
+            TOP_THREAT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Highest-severity underlying SDS event references for quick drill-down.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMX: {
+          type: "object",
+          description: "Multi-Phenomenology Threat Matrix",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Unique run identifier for this threat matrix assessment.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CREATED_UTC: {
+              type: "string",
+              description: "Creation timestamp of this chunk/run, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Ephemeris propagator theory used for this run.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "SDN_AP"
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: "Canonical propagator module identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Execution host that computed this matrix.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                BROWSER_LOCAL: {
+                  value: 1,
+                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+                },
+                SDN_COMPUTE_NODE: {
+                  value: 2,
+                  description: "Executed remotely on an SDN WasmEdge compute node."
+                }
+              },
+              "x-flatbuffer-default": "BROWSER_LOCAL"
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Deterministic scoring profile identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based streaming chunk index for progressive delivery.",
+              "x-flatbuffer-type": "uint32"
+            },
+            IS_FINAL_CHUNK: {
+              type: "boolean",
+              description: "True on the final chunk of a streamed matrix run.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            REQUEST: {
+              $ref: "#/definitions/TMXRequest",
+              description: "Originating TMXRequest configuration for reproducibility.",
+              "x-flatbuffer-type": "TMXRequest"
+            },
+            PHENOMENOLOGY_WEIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXPhenomenologyWeight"
+              },
+              description: "Configured phenomenology weights and severity thresholds.",
+              "x-flatbuffer-type": "[TMXPhenomenologyWeight]"
+            },
+            COMPOUND_MULTIPLIERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundRule"
+              },
+              description: "Configured compound overlap multiplier/bonus rules.",
+              "x-flatbuffer-type": "[TMXCompoundRule]"
+            },
+            TARGET_BUCKETS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXBucket"
+              },
+              description: "Target aggregation buckets included in this run.",
+              "x-flatbuffer-type": "[TMXBucket]"
+            },
+            PHENOMENOLOGIES_RUN: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXModuleRun"
+              },
+              description: "Per-phenomenology module execution records.",
+              "x-flatbuffer-type": "[TMXModuleRun]"
+            },
+            CELLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCell"
+              },
+              description: "Evaluated matrix cells (bucket x phenomenology).",
+              "x-flatbuffer-type": "[TMXCell]"
+            },
+            COMPOUND_EVENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundEvent"
+              },
+              description: "Detected multi-phenomenology compound overlap events.",
+              "x-flatbuffer-type": "[TMXCompoundEvent]"
+            },
+            ROLLUPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRollup"
+              },
+              description: "Deterministic composite rollups per bucket.",
+              "x-flatbuffer-type": "[TMXRollup]"
+            }
+          },
+          required: [
+            "RUN_ID",
+            "CREATED_UTC",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign.",
+              "x-flatbuffer-type": "string"
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs.",
+              "x-flatbuffer-type": "string"
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action.",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces.",
+              "x-flatbuffer-type": "string"
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                API: {
+                  value: 1
+                },
+                TOOL: {
+                  value: 2
+                },
+                MODULE: {
+                  value: 3
+                },
+                MODEL: {
+                  value: 4
+                },
+                SOLVER: {
+                  value: 5
+                },
+                DECISION: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
+              "x-flatbuffer-type": "string"
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                SUCCEEDED: {
+                  value: 1
+                },
+                FAILED: {
+                  value: 2
+                },
+                REFUSED: {
+                  value: 3
+                },
+                CANCELED: {
+                  value: 4
+                },
+                SUPERSEDED: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero.",
+              "x-flatbuffer-type": "bool"
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
+              "x-flatbuffer-type": "int"
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics.",
+              "x-flatbuffer-type": "string"
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record.",
+              "x-flatbuffer-type": "XRCArtifact"
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision.",
+              "x-flatbuffer-type": "string"
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap.",
+              "x-flatbuffer-type": "[XRCStep]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
+        MSR: {
+          type: "object",
+          description: "Measure Result",
+          properties: {
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID of the plan.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TASK_ID: {
+              type: "string",
+              description: "PLNTask.ID of the task whose measure this is.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            VARIANT_ID: {
+              type: "string",
+              description: "PLNVariant.ID. Empty: the plan itself.",
+              "x-flatbuffer-type": "string"
+            },
+            DEGRADATION_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded.",
+              "x-flatbuffer-type": "[string]"
+            },
+            START_TIME: {
+              type: "string",
+              description: "The block of time the value covers.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            VALUE: {
+              type: "number",
+              description: "The value of the measure in the block.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGEST_GAP_S: {
+              type: "number",
+              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROVIDER_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+                },
+                COMPUTED: {
+                  value: 1,
+                  description: "Computed by a module from the records in INPUTS with the stated method and settings."
+                },
+                REASONED: {
+                  value: 2,
+                  description: "Argued from stated facts without a computation."
+                },
+                ASSUMED: {
+                  value: 3,
+                  description: "Assumed by the planner."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Propagator family the run used for the set.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GRID_SPACING_KM: {
+              type: "number",
+              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the value was computed.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
+              "x-flatbuffer-type": "[MSRProvider]"
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No weather applied: the measure does not depend on it."
+                },
+                WXF_FIELD: {
+                  value: 2,
+                  description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+                },
+                ITU_STATISTICAL: {
+                  value: 3,
+                  description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).',
+              "x-flatbuffer-type": "string"
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          required: [
+            "PLAN_ID",
+            "TASK_ID"
+          ],
+          additionalProperties: false
+        },
+        MLCFigure: {
+          type: "object",
+          description: "One figure.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/mlcFigureKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                DELTA_V_M_S: {
+                  value: 1,
+                  description: "Total delta-V of the plan, m/s."
+                },
+                PROPELLANT_KG: {
+                  value: 2,
+                  description: "Propellant the plan uses, kg."
+                },
+                PROPELLANT_REMAINING_AFTER_KG: {
+                  value: 3,
+                  description: "Propellant remaining after the plan, kg."
+                },
+                PERCENT_OF_REMAINING_PROPELLANT: {
+                  value: 4,
+                  description: "Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it."
+                },
+                LIFETIME_BEFORE_S: {
+                  value: 5,
+                  description: "Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life."
+                },
+                LIFETIME_AFTER_S: {
+                  value: 6,
+                  description: "Lifetime after the plan, s."
+                },
+                LIFETIME_CHANGE_S: {
+                  value: 7,
+                  description: "LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened)."
+                },
+                PERCENT_OF_DESIGN_LIFE: {
+                  value: 8,
+                  description: "The change in lifetime as a percent of the design life."
+                },
+                MIN_BATTERY_WH: {
+                  value: 9,
+                  description: "Lowest battery energy over the plan's period, Wh."
+                },
+                MIN_STATE_OF_CHARGE_PERCENT: {
+                  value: 10,
+                  description: "Lowest battery state of charge over the plan's period, percent (0 to 100)."
+                },
+                UNMET_LOAD_WH: {
+                  value: 11,
+                  description: "Load that could not be served over the plan's period, Wh."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            VALUE: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UNIT: {
+              type: "string",
+              description: 'The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".',
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+                },
+                COMPUTED: {
+                  value: 1,
+                  description: "Computed by a module from the records in INPUTS with the stated method and settings."
+                },
+                REASONED: {
+                  value: 2,
+                  description: "Argued from stated facts without a computation."
+                },
+                ASSUMED: {
+                  value: 3,
+                  description: "Assumed by the planner."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the figure was computed from, each with the time it became available to the run.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          additionalProperties: false
+        },
+        MLC: {
+          type: "object",
+          description: "Maneuver Life Cost",
+          properties: {
+            MPL_ID: {
+              type: "string",
+              description: "$MPL.ID of the maneuver plan.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none).",
+              "x-flatbuffer-type": "string"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_TIME: {
+              type: "string",
+              description: "Period the power line covers.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_REMAINING_BEFORE_KG: {
+              type: "number",
+              description: "Request: propellant remaining before the plan, kg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DESIGN_LIFE_S: {
+              type: "number",
+              description: "Request: design life and what remains of it, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REMAINING_DESIGN_LIFE_S: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATION_KEEPING_DELTA_V_M_S_PER_YEAR: {
+              type: "number",
+              description: "Request: station-keeping delta-V rate, m/s per year.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_AREA_M2: {
+              type: "number",
+              description: "Request: drag area, m^2, and drag coefficient, for the decay lifetime.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PPS_ID: {
+              type: "string",
+              description: "Request: $PPS.ID of the power schedule behind the power line. Empty: no power line.",
+              "x-flatbuffer-type": "string"
+            },
+            FIGURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MLCFigure"
+              },
+              "x-flatbuffer-type": "[MLCFigure]"
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the figures were computed.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "MPL_ID"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/MLC",
+      "x-flatbuffer-root-type": "MLC",
+      "x-flatbuffer-file-identifier": "$MLC"
+    },
     MLS: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -708595,6 +715237,35 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             }
           }
         },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+            },
+            NONE: {
+              value: 1,
+              description: "No weather applied: the measure does not depend on it."
+            },
+            WXF_FIELD: {
+              value: 2,
+              description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+            },
+            ITU_STATISTICAL: {
+              value: 3,
+              description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+            }
+          }
+        },
         TMXRequest: {
           type: "object",
           description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
@@ -710178,6 +716849,55 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               },
               description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
               "x-flatbuffer-type": "[MSRProvider]"
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No weather applied: the measure does not depend on it."
+                },
+                WXF_FIELD: {
+                  value: 2,
+                  description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+                },
+                ITU_STATISTICAL: {
+                  value: 3,
+                  description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).',
+              "x-flatbuffer-type": "string"
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked.",
+              "x-flatbuffer-type": "uint"
             }
           },
           required: [
@@ -795642,7 +802362,9 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PERCENT_TIME_IN_VIEW"
+            "PERCENT_TIME_IN_VIEW",
+            "PERCENT_USABLE_ACCESS_TIME",
+            "PERCENT_PATH_AVAILABILITY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -795654,6 +802376,14 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             PERCENT_TIME_IN_VIEW: {
               value: 1,
               description: "Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon. The result's LONGEST_GAP_S is the longest interval in the block when that did not hold."
+            },
+            PERCENT_USABLE_ACCESS_TIME: {
+              value: 2,
+              description: "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest interval in the block with no usable access."
+            },
+            PERCENT_PATH_AVAILABILITY: {
+              value: 3,
+              description: "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
             }
           }
         },
@@ -796130,6 +802860,14 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
                 PERCENT_TIME_IN_VIEW: {
                   value: 1,
                   description: "Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon. The result's LONGEST_GAP_S is the longest interval in the block when that did not hold."
+                },
+                PERCENT_USABLE_ACCESS_TIME: {
+                  value: 2,
+                  description: "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest interval in the block with no usable access."
+                },
+                PERCENT_PATH_AVAILABILITY: {
+                  value: 3,
+                  description: "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -796164,6 +802902,30 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
               type: "string",
               description: "The measure of effectiveness as the planner words it.",
               "x-flatbuffer-type": "string"
+            },
+            MOP_MAX_CLOUD_FRACTION: {
+              type: "number",
+              description: "Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not\napplied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.\nLargest cloud fraction, 0 to 1, over the footprint for an access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MIN_LINK_MARGIN_DB: {
+              type: "number",
+              description: "Smallest link margin, in dB, for the path to close.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MIN_SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Smallest sun elevation at AREA, in degrees, for an optical access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MAX_OFF_NADIR_DEG: {
+              type: "number",
+              description: "Largest off-nadir angle, in degrees, for an optical access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -849448,6 +856210,681 @@ empty = the provider's native frame.`,
             }
           }
         },
+        wxfModelClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "MachineLearnedGlobalEnsemble",
+            "NumericalGlobalEnsemble",
+            "NumericalGlobalDeterministic",
+            "NumericalRegional",
+            "Reanalysis",
+            "Analysis",
+            "Other",
+            "EmpiricalClimatology"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0
+            },
+            MachineLearnedGlobalEnsemble: {
+              value: 1,
+              description: "Machine-learned global ensemble forecast model."
+            },
+            NumericalGlobalEnsemble: {
+              value: 2,
+              description: "Physics-based numerical global ensemble forecast model."
+            },
+            NumericalGlobalDeterministic: {
+              value: 3,
+              description: "Physics-based numerical global deterministic forecast model."
+            },
+            NumericalRegional: {
+              value: 4,
+              description: "Limited-area numerical forecast model."
+            },
+            Reanalysis: {
+              value: 5,
+              description: "Retrospective analysis produced by assimilating observations."
+            },
+            Analysis: {
+              value: 6,
+              description: "Objective analysis at the initialisation time (lead 0)."
+            },
+            Other: {
+              value: 7,
+              description: "A class not covered above; MODEL_ID identifies the producer's model."
+            },
+            EmpiricalClimatology: {
+              value: 8,
+              description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+            }
+          }
+        },
+        wxfMemberKind: {
+          type: "string",
+          enum: [
+            "Member",
+            "Control",
+            "Deterministic",
+            "Mean",
+            "Median",
+            "StandardDeviation",
+            "Minimum",
+            "Maximum",
+            "Percentile",
+            "ProbabilityAboveThreshold",
+            "ProbabilityBelowThreshold",
+            "Unspecified"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Member: {
+              value: 0,
+              description: "One perturbed ensemble member; MEMBER_INDEX selects it."
+            },
+            Control: {
+              value: 1,
+              description: "The unperturbed control member."
+            },
+            Deterministic: {
+              value: 2,
+              description: "A single deterministic run (no ensemble)."
+            },
+            Mean: {
+              value: 3,
+              description: "Ensemble arithmetic mean."
+            },
+            Median: {
+              value: 4,
+              description: "Ensemble median."
+            },
+            StandardDeviation: {
+              value: 5,
+              description: "Ensemble standard deviation."
+            },
+            Minimum: {
+              value: 6,
+              description: "Ensemble minimum."
+            },
+            Maximum: {
+              value: 7,
+              description: "Ensemble maximum."
+            },
+            Percentile: {
+              value: 8,
+              description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
+            },
+            ProbabilityAboveThreshold: {
+              value: 9,
+              description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
+            },
+            ProbabilityBelowThreshold: {
+              value: 10,
+              description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
+            },
+            Unspecified: {
+              value: 11,
+              description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
+            }
+          }
+        },
+        wxfVariable: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Temperature2m",
+            "DewpointTemperature2m",
+            "WindU10m",
+            "WindV10m",
+            "WindSpeed10m",
+            "WindU100m",
+            "WindV100m",
+            "WindSpeed100m",
+            "MeanSeaLevelPressure",
+            "SeaSurfaceTemperature",
+            "TotalCloudCover",
+            "HighCloudCover",
+            "MediumCloudCover",
+            "LowCloudCover",
+            "SurfaceSolarRadiationDownwards",
+            "TotalSkyDirectSolarRadiationAtSurface",
+            "TotalPrecipitation",
+            "TotalPrecipitationSatelliteBlended",
+            "TotalPrecipitationExperimental",
+            "Geopotential",
+            "Temperature",
+            "SpecificHumidity",
+            "WindU",
+            "WindV",
+            "VerticalVelocity",
+            "PrecipitationRate",
+            "RelativeHumidity",
+            "TotalColumnWaterVapour",
+            "SurfacePressure",
+            "GeopotentialHeight",
+            "BrightnessTemperature",
+            "Reflectance",
+            "CloudMask",
+            "CloudPhase",
+            "CloudOpticalDepth",
+            "CloudEffectiveRadius",
+            "CloudEmissivity",
+            "AuroraProbability",
+            "CloudWaterMixingRatio",
+            "CloudIceMixingRatio",
+            "RainMixingRatio",
+            "SnowMixingRatio",
+            "GraupelMixingRatio",
+            "RadarReflectivity",
+            "LightningFlashDensity",
+            "UpdraftHelicity",
+            "MaximumHailDiameter",
+            "StormRelativeHelicity",
+            "DRegionAbsorptionMHz",
+            "RadialVelocity",
+            "AzimuthalShear",
+            "SpectrumWidth",
+            "CloudBaseHeight",
+            "CloudCeilingHeight",
+            "FloodDepth",
+            "WaterSurfaceElevation",
+            "WindGust10m",
+            "ConvectiveAvailablePotentialEnergy",
+            "SignificantWaveHeight",
+            "MeanWaveDirection",
+            "MeanWavePeriod",
+            "SnowDepth",
+            "SnowCoverFraction",
+            "SnowWaterEquivalent",
+            "PM2p5MassConcentration",
+            "PM10MassConcentration",
+            "OzoneSurfaceConcentration",
+            "NitrogenDioxideSurfaceConcentration",
+            "AirQualityIndex",
+            "ApparentTemperature2m"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "VARIABLE_NAME carries the producer's own variable name."
+            },
+            Temperature2m: {
+              value: 1,
+              description: "Air temperature at 2 m above ground, kelvin."
+            },
+            DewpointTemperature2m: {
+              value: 2,
+              description: "Dew-point temperature at 2 m above ground, kelvin."
+            },
+            WindU10m: {
+              value: 3,
+              description: "Eastward wind component at 10 m above ground, m/s."
+            },
+            WindV10m: {
+              value: 4,
+              description: "Northward wind component at 10 m above ground, m/s."
+            },
+            WindSpeed10m: {
+              value: 5,
+              description: "Wind speed at 10 m above ground, m/s."
+            },
+            WindU100m: {
+              value: 6,
+              description: "Eastward wind component at 100 m above ground, m/s."
+            },
+            WindV100m: {
+              value: 7,
+              description: "Northward wind component at 100 m above ground, m/s."
+            },
+            WindSpeed100m: {
+              value: 8,
+              description: "Wind speed at 100 m above ground, m/s."
+            },
+            MeanSeaLevelPressure: {
+              value: 9,
+              description: "Mean sea-level pressure, pascal."
+            },
+            SeaSurfaceTemperature: {
+              value: 10,
+              description: "Sea-surface temperature, kelvin."
+            },
+            TotalCloudCover: {
+              value: 11,
+              description: "Total cloud cover fraction, [0, 1]."
+            },
+            HighCloudCover: {
+              value: 12,
+              description: "High-cloud cover fraction, [0, 1]."
+            },
+            MediumCloudCover: {
+              value: 13,
+              description: "Medium-cloud cover fraction, [0, 1]."
+            },
+            LowCloudCover: {
+              value: 14,
+              description: "Low-cloud cover fraction, [0, 1]."
+            },
+            SurfaceSolarRadiationDownwards: {
+              value: 15,
+              description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+            },
+            TotalSkyDirectSolarRadiationAtSurface: {
+              value: 16,
+              description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+            },
+            TotalPrecipitation: {
+              value: 17,
+              description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            TotalPrecipitationSatelliteBlended: {
+              value: 18,
+              description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            TotalPrecipitationExperimental: {
+              value: 19,
+              description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+            },
+            Geopotential: {
+              value: 20,
+              description: "Geopotential on a pressure level, m^2/s^2."
+            },
+            Temperature: {
+              value: 21,
+              description: "Air temperature on a pressure level, kelvin."
+            },
+            SpecificHumidity: {
+              value: 22,
+              description: "Specific humidity on a pressure level, kg/kg."
+            },
+            WindU: {
+              value: 23,
+              description: "Eastward wind component on a pressure level, m/s."
+            },
+            WindV: {
+              value: 24,
+              description: "Northward wind component on a pressure level, m/s."
+            },
+            VerticalVelocity: {
+              value: 25,
+              description: "Vertical velocity on a pressure level, Pa/s."
+            },
+            PrecipitationRate: {
+              value: 26,
+              description: "Precipitation rate, kg/(m^2 s)."
+            },
+            RelativeHumidity: {
+              value: 27,
+              description: "Relative humidity, [0, 1]."
+            },
+            TotalColumnWaterVapour: {
+              value: 28,
+              description: "Total column water vapour, kg/m^2."
+            },
+            SurfacePressure: {
+              value: 29,
+              description: "Surface pressure, pascal."
+            },
+            GeopotentialHeight: {
+              value: 30,
+              description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+            },
+            BrightnessTemperature: {
+              value: 31,
+              description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+            },
+            Reflectance: {
+              value: 32,
+              description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+            },
+            CloudMask: {
+              value: 33,
+              description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+            },
+            CloudPhase: {
+              value: 34,
+              description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+            },
+            CloudOpticalDepth: {
+              value: 35,
+              description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+            },
+            CloudEffectiveRadius: {
+              value: 36,
+              description: 'Cloud-top effective particle radius, micrometres (units "um").'
+            },
+            CloudEmissivity: {
+              value: 37,
+              description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+            },
+            AuroraProbability: {
+              value: 38,
+              description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+            },
+            CloudWaterMixingRatio: {
+              value: 39,
+              description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+            },
+            CloudIceMixingRatio: {
+              value: 40,
+              description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+            },
+            RainMixingRatio: {
+              value: 41,
+              description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+            },
+            SnowMixingRatio: {
+              value: 42,
+              description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+            },
+            GraupelMixingRatio: {
+              value: 43,
+              description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+            },
+            RadarReflectivity: {
+              value: 44,
+              description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+            },
+            LightningFlashDensity: {
+              value: 45,
+              description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+            },
+            UpdraftHelicity: {
+              value: 46,
+              description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+            },
+            MaximumHailDiameter: {
+              value: 47,
+              description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+            },
+            StormRelativeHelicity: {
+              value: 48,
+              description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+            },
+            DRegionAbsorptionMHz: {
+              value: 49,
+              description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+            },
+            RadialVelocity: {
+              value: 50,
+              description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+            },
+            AzimuthalShear: {
+              value: 51,
+              description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+            },
+            SpectrumWidth: {
+              value: 52,
+              description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+            },
+            CloudBaseHeight: {
+              value: 53,
+              description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+            },
+            CloudCeilingHeight: {
+              value: 54,
+              description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+            },
+            FloodDepth: {
+              value: 55,
+              description: 'Inundation water depth above local terrain, metres (units "m").'
+            },
+            WaterSurfaceElevation: {
+              value: 56,
+              description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+            },
+            WindGust10m: {
+              value: 57,
+              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+            },
+            ConvectiveAvailablePotentialEnergy: {
+              value: 58,
+              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+            },
+            SignificantWaveHeight: {
+              value: 59,
+              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWaveDirection: {
+              value: 60,
+              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+            },
+            MeanWavePeriod: {
+              value: 61,
+              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+            },
+            SnowDepth: {
+              value: 62,
+              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+            },
+            SnowCoverFraction: {
+              value: 63,
+              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+            },
+            SnowWaterEquivalent: {
+              value: 64,
+              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+            },
+            PM2p5MassConcentration: {
+              value: 65,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            PM10MassConcentration: {
+              value: 66,
+              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+            },
+            OzoneSurfaceConcentration: {
+              value: 67,
+              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            NitrogenDioxideSurfaceConcentration: {
+              value: 68,
+              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+            },
+            AirQualityIndex: {
+              value: 69,
+              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+            },
+            ApparentTemperature2m: {
+              value: 70,
+              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+            }
+          }
+        },
+        wxfLevelKind: {
+          type: "string",
+          enum: [
+            "Surface",
+            "HeightAboveGround",
+            "PressureLevel",
+            "MeanSeaLevel",
+            "EntireAtmosphere",
+            "TopOfAtmosphere",
+            "Tropopause",
+            "HeightAboveEllipsoid",
+            "CloudTop",
+            "HeightAboveMeanSeaLevel",
+            "RadarElevationAngle"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Surface: {
+              value: 0,
+              description: "Earth's surface; LEVEL_VALUE is unused."
+            },
+            HeightAboveGround: {
+              value: 1,
+              description: "Fixed height above ground; LEVEL_VALUE in metres."
+            },
+            PressureLevel: {
+              value: 2,
+              description: "Isobaric level; LEVEL_VALUE in pascal."
+            },
+            MeanSeaLevel: {
+              value: 3,
+              description: "Mean sea level; LEVEL_VALUE is unused."
+            },
+            EntireAtmosphere: {
+              value: 4,
+              description: "Whole atmospheric column; LEVEL_VALUE is unused."
+            },
+            TopOfAtmosphere: {
+              value: 5,
+              description: "Top of atmosphere; LEVEL_VALUE is unused."
+            },
+            Tropopause: {
+              value: 6,
+              description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
+            },
+            HeightAboveEllipsoid: {
+              value: 7,
+              description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
+            },
+            CloudTop: {
+              value: 8,
+              description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+            },
+            HeightAboveMeanSeaLevel: {
+              value: 9,
+              description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+            },
+            RadarElevationAngle: {
+              value: 10,
+              description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
+            }
+          }
+        },
+        wxfTemporalKind: {
+          type: "string",
+          enum: [
+            "Instantaneous",
+            "Accumulated",
+            "Averaged",
+            "Maximum",
+            "Minimum"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Instantaneous: {
+              value: 0,
+              description: "Value at VALID_TIME_MS."
+            },
+            Accumulated: {
+              value: 1,
+              description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Averaged: {
+              value: 2,
+              description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Maximum: {
+              value: 3,
+              description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            },
+            Minimum: {
+              value: 4,
+              description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+            }
+          }
+        },
+        wxfGridKind: {
+          type: "string",
+          enum: [
+            "RegularLatLon"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            RegularLatLon: {
+              value: 0,
+              description: "Regular latitude-longitude grid with constant DLAT / DLON."
+            }
+          }
+        },
+        wxfValuesEncoding: {
+          type: "string",
+          enum: [
+            "InlineFloat32",
+            "ContentAddressedChunk",
+            "InlineQuantizedUint16",
+            "InlineQuantizedUint8",
+            "InlineEncodedChunk"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            InlineFloat32: {
+              value: 0,
+              description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
+            },
+            ContentAddressedChunk: {
+              value: 1,
+              description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
+            },
+            InlineQuantizedUint16: {
+              value: 2,
+              description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
+            },
+            InlineQuantizedUint8: {
+              value: 3,
+              description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
+            },
+            InlineEncodedChunk: {
+              value: 4,
+              description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
+            }
+          }
+        },
+        wxfLicenseClass: {
+          type: "string",
+          enum: [
+            "RealTimeExperimental",
+            "Historical",
+            "OpenAttribution"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            RealTimeExperimental: {
+              value: 0,
+              description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
+            },
+            Historical: {
+              value: 1,
+              description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
+            },
+            OpenAttribution: {
+              value: 2,
+              description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
+            }
+          }
+        },
+        wxfTimeBasis: {
+          type: "string",
+          enum: [
+            "Initialization",
+            "ValidTimeOnly"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Initialization: {
+              value: 0,
+              description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
+            },
+            ValidTimeOnly: {
+              value: 1,
+              description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
+            }
+          }
+        },
         acwOperationCode: {
           type: "string",
           enum: [
@@ -849679,6 +857116,61 @@ empty = the provider's native frame.`,
             LASER_RANGING: {
               value: 4,
               description: "Satellite laser ranging: two-way range."
+            }
+          }
+        },
+        acwUsability: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "USABLE",
+            "NOT_USABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not evaluated, or the weather product needed was not available. Never read as usable."
+            },
+            USABLE: {
+              value: 1
+            },
+            NOT_USABLE: {
+              value: 2
+            }
+          }
+        },
+        acwUnusableReason: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CLOUD",
+            "SUN_ELEVATION",
+            "OFF_NADIR",
+            "FIELD_OF_REGARD"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CLOUD: {
+              value: 1,
+              description: "The cloud fraction over the line-of-sight footprint exceeds the task's maximum."
+            },
+            SUN_ELEVATION: {
+              value: 2,
+              description: "The sun is below the task's minimum elevation at the target."
+            },
+            OFF_NADIR: {
+              value: 3,
+              description: "The off-nadir angle exceeds the sensor's or the task's maximum."
+            },
+            FIELD_OF_REGARD: {
+              value: 4,
+              description: "The target is outside the sensor's field of regard."
             }
           }
         },
@@ -865027,681 +872519,6 @@ empty = the provider's native frame.`,
             }
           }
         },
-        wxfModelClass: {
-          type: "string",
-          enum: [
-            "Unspecified",
-            "MachineLearnedGlobalEnsemble",
-            "NumericalGlobalEnsemble",
-            "NumericalGlobalDeterministic",
-            "NumericalRegional",
-            "Reanalysis",
-            "Analysis",
-            "Other",
-            "EmpiricalClimatology"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Unspecified: {
-              value: 0
-            },
-            MachineLearnedGlobalEnsemble: {
-              value: 1,
-              description: "Machine-learned global ensemble forecast model."
-            },
-            NumericalGlobalEnsemble: {
-              value: 2,
-              description: "Physics-based numerical global ensemble forecast model."
-            },
-            NumericalGlobalDeterministic: {
-              value: 3,
-              description: "Physics-based numerical global deterministic forecast model."
-            },
-            NumericalRegional: {
-              value: 4,
-              description: "Limited-area numerical forecast model."
-            },
-            Reanalysis: {
-              value: 5,
-              description: "Retrospective analysis produced by assimilating observations."
-            },
-            Analysis: {
-              value: 6,
-              description: "Objective analysis at the initialisation time (lead 0)."
-            },
-            Other: {
-              value: 7,
-              description: "A class not covered above; MODEL_ID identifies the producer's model."
-            },
-            EmpiricalClimatology: {
-              value: 8,
-              description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
-            }
-          }
-        },
-        wxfMemberKind: {
-          type: "string",
-          enum: [
-            "Member",
-            "Control",
-            "Deterministic",
-            "Mean",
-            "Median",
-            "StandardDeviation",
-            "Minimum",
-            "Maximum",
-            "Percentile",
-            "ProbabilityAboveThreshold",
-            "ProbabilityBelowThreshold",
-            "Unspecified"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Member: {
-              value: 0,
-              description: "One perturbed ensemble member; MEMBER_INDEX selects it."
-            },
-            Control: {
-              value: 1,
-              description: "The unperturbed control member."
-            },
-            Deterministic: {
-              value: 2,
-              description: "A single deterministic run (no ensemble)."
-            },
-            Mean: {
-              value: 3,
-              description: "Ensemble arithmetic mean."
-            },
-            Median: {
-              value: 4,
-              description: "Ensemble median."
-            },
-            StandardDeviation: {
-              value: 5,
-              description: "Ensemble standard deviation."
-            },
-            Minimum: {
-              value: 6,
-              description: "Ensemble minimum."
-            },
-            Maximum: {
-              value: 7,
-              description: "Ensemble maximum."
-            },
-            Percentile: {
-              value: 8,
-              description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
-            },
-            ProbabilityAboveThreshold: {
-              value: 9,
-              description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
-            },
-            ProbabilityBelowThreshold: {
-              value: 10,
-              description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
-            },
-            Unspecified: {
-              value: 11,
-              description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
-            }
-          }
-        },
-        wxfVariable: {
-          type: "string",
-          enum: [
-            "Unspecified",
-            "Temperature2m",
-            "DewpointTemperature2m",
-            "WindU10m",
-            "WindV10m",
-            "WindSpeed10m",
-            "WindU100m",
-            "WindV100m",
-            "WindSpeed100m",
-            "MeanSeaLevelPressure",
-            "SeaSurfaceTemperature",
-            "TotalCloudCover",
-            "HighCloudCover",
-            "MediumCloudCover",
-            "LowCloudCover",
-            "SurfaceSolarRadiationDownwards",
-            "TotalSkyDirectSolarRadiationAtSurface",
-            "TotalPrecipitation",
-            "TotalPrecipitationSatelliteBlended",
-            "TotalPrecipitationExperimental",
-            "Geopotential",
-            "Temperature",
-            "SpecificHumidity",
-            "WindU",
-            "WindV",
-            "VerticalVelocity",
-            "PrecipitationRate",
-            "RelativeHumidity",
-            "TotalColumnWaterVapour",
-            "SurfacePressure",
-            "GeopotentialHeight",
-            "BrightnessTemperature",
-            "Reflectance",
-            "CloudMask",
-            "CloudPhase",
-            "CloudOpticalDepth",
-            "CloudEffectiveRadius",
-            "CloudEmissivity",
-            "AuroraProbability",
-            "CloudWaterMixingRatio",
-            "CloudIceMixingRatio",
-            "RainMixingRatio",
-            "SnowMixingRatio",
-            "GraupelMixingRatio",
-            "RadarReflectivity",
-            "LightningFlashDensity",
-            "UpdraftHelicity",
-            "MaximumHailDiameter",
-            "StormRelativeHelicity",
-            "DRegionAbsorptionMHz",
-            "RadialVelocity",
-            "AzimuthalShear",
-            "SpectrumWidth",
-            "CloudBaseHeight",
-            "CloudCeilingHeight",
-            "FloodDepth",
-            "WaterSurfaceElevation",
-            "WindGust10m",
-            "ConvectiveAvailablePotentialEnergy",
-            "SignificantWaveHeight",
-            "MeanWaveDirection",
-            "MeanWavePeriod",
-            "SnowDepth",
-            "SnowCoverFraction",
-            "SnowWaterEquivalent",
-            "PM2p5MassConcentration",
-            "PM10MassConcentration",
-            "OzoneSurfaceConcentration",
-            "NitrogenDioxideSurfaceConcentration",
-            "AirQualityIndex",
-            "ApparentTemperature2m"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Unspecified: {
-              value: 0,
-              description: "VARIABLE_NAME carries the producer's own variable name."
-            },
-            Temperature2m: {
-              value: 1,
-              description: "Air temperature at 2 m above ground, kelvin."
-            },
-            DewpointTemperature2m: {
-              value: 2,
-              description: "Dew-point temperature at 2 m above ground, kelvin."
-            },
-            WindU10m: {
-              value: 3,
-              description: "Eastward wind component at 10 m above ground, m/s."
-            },
-            WindV10m: {
-              value: 4,
-              description: "Northward wind component at 10 m above ground, m/s."
-            },
-            WindSpeed10m: {
-              value: 5,
-              description: "Wind speed at 10 m above ground, m/s."
-            },
-            WindU100m: {
-              value: 6,
-              description: "Eastward wind component at 100 m above ground, m/s."
-            },
-            WindV100m: {
-              value: 7,
-              description: "Northward wind component at 100 m above ground, m/s."
-            },
-            WindSpeed100m: {
-              value: 8,
-              description: "Wind speed at 100 m above ground, m/s."
-            },
-            MeanSeaLevelPressure: {
-              value: 9,
-              description: "Mean sea-level pressure, pascal."
-            },
-            SeaSurfaceTemperature: {
-              value: 10,
-              description: "Sea-surface temperature, kelvin."
-            },
-            TotalCloudCover: {
-              value: 11,
-              description: "Total cloud cover fraction, [0, 1]."
-            },
-            HighCloudCover: {
-              value: 12,
-              description: "High-cloud cover fraction, [0, 1]."
-            },
-            MediumCloudCover: {
-              value: 13,
-              description: "Medium-cloud cover fraction, [0, 1]."
-            },
-            LowCloudCover: {
-              value: 14,
-              description: "Low-cloud cover fraction, [0, 1]."
-            },
-            SurfaceSolarRadiationDownwards: {
-              value: 15,
-              description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
-            },
-            TotalSkyDirectSolarRadiationAtSurface: {
-              value: 16,
-              description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
-            },
-            TotalPrecipitation: {
-              value: 17,
-              description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-            },
-            TotalPrecipitationSatelliteBlended: {
-              value: 18,
-              description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-            },
-            TotalPrecipitationExperimental: {
-              value: 19,
-              description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-            },
-            Geopotential: {
-              value: 20,
-              description: "Geopotential on a pressure level, m^2/s^2."
-            },
-            Temperature: {
-              value: 21,
-              description: "Air temperature on a pressure level, kelvin."
-            },
-            SpecificHumidity: {
-              value: 22,
-              description: "Specific humidity on a pressure level, kg/kg."
-            },
-            WindU: {
-              value: 23,
-              description: "Eastward wind component on a pressure level, m/s."
-            },
-            WindV: {
-              value: 24,
-              description: "Northward wind component on a pressure level, m/s."
-            },
-            VerticalVelocity: {
-              value: 25,
-              description: "Vertical velocity on a pressure level, Pa/s."
-            },
-            PrecipitationRate: {
-              value: 26,
-              description: "Precipitation rate, kg/(m^2 s)."
-            },
-            RelativeHumidity: {
-              value: 27,
-              description: "Relative humidity, [0, 1]."
-            },
-            TotalColumnWaterVapour: {
-              value: 28,
-              description: "Total column water vapour, kg/m^2."
-            },
-            SurfacePressure: {
-              value: 29,
-              description: "Surface pressure, pascal."
-            },
-            GeopotentialHeight: {
-              value: 30,
-              description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
-            },
-            BrightnessTemperature: {
-              value: 31,
-              description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
-            },
-            Reflectance: {
-              value: 32,
-              description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
-            },
-            CloudMask: {
-              value: 33,
-              description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
-            },
-            CloudPhase: {
-              value: 34,
-              description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
-            },
-            CloudOpticalDepth: {
-              value: 35,
-              description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
-            },
-            CloudEffectiveRadius: {
-              value: 36,
-              description: 'Cloud-top effective particle radius, micrometres (units "um").'
-            },
-            CloudEmissivity: {
-              value: 37,
-              description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
-            },
-            AuroraProbability: {
-              value: 38,
-              description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
-            },
-            CloudWaterMixingRatio: {
-              value: 39,
-              description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
-            },
-            CloudIceMixingRatio: {
-              value: 40,
-              description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
-            },
-            RainMixingRatio: {
-              value: 41,
-              description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
-            },
-            SnowMixingRatio: {
-              value: 42,
-              description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
-            },
-            GraupelMixingRatio: {
-              value: 43,
-              description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
-            },
-            RadarReflectivity: {
-              value: 44,
-              description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
-            },
-            LightningFlashDensity: {
-              value: 45,
-              description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
-            },
-            UpdraftHelicity: {
-              value: 46,
-              description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
-            },
-            MaximumHailDiameter: {
-              value: 47,
-              description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
-            },
-            StormRelativeHelicity: {
-              value: 48,
-              description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
-            },
-            DRegionAbsorptionMHz: {
-              value: 49,
-              description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
-            },
-            RadialVelocity: {
-              value: 50,
-              description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
-            },
-            AzimuthalShear: {
-              value: 51,
-              description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
-            },
-            SpectrumWidth: {
-              value: 52,
-              description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
-            },
-            CloudBaseHeight: {
-              value: 53,
-              description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
-            },
-            CloudCeilingHeight: {
-              value: 54,
-              description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
-            },
-            FloodDepth: {
-              value: 55,
-              description: 'Inundation water depth above local terrain, metres (units "m").'
-            },
-            WaterSurfaceElevation: {
-              value: 56,
-              description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
-            },
-            WindGust10m: {
-              value: 57,
-              description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
-            },
-            ConvectiveAvailablePotentialEnergy: {
-              value: 58,
-              description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
-            },
-            SignificantWaveHeight: {
-              value: 59,
-              description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
-            },
-            MeanWaveDirection: {
-              value: 60,
-              description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
-            },
-            MeanWavePeriod: {
-              value: 61,
-              description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
-            },
-            SnowDepth: {
-              value: 62,
-              description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
-            },
-            SnowCoverFraction: {
-              value: 63,
-              description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
-            },
-            SnowWaterEquivalent: {
-              value: 64,
-              description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
-            },
-            PM2p5MassConcentration: {
-              value: 65,
-              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
-            },
-            PM10MassConcentration: {
-              value: 66,
-              description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
-            },
-            OzoneSurfaceConcentration: {
-              value: 67,
-              description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
-            },
-            NitrogenDioxideSurfaceConcentration: {
-              value: 68,
-              description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
-            },
-            AirQualityIndex: {
-              value: 69,
-              description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
-            },
-            ApparentTemperature2m: {
-              value: 70,
-              description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
-            }
-          }
-        },
-        wxfLevelKind: {
-          type: "string",
-          enum: [
-            "Surface",
-            "HeightAboveGround",
-            "PressureLevel",
-            "MeanSeaLevel",
-            "EntireAtmosphere",
-            "TopOfAtmosphere",
-            "Tropopause",
-            "HeightAboveEllipsoid",
-            "CloudTop",
-            "HeightAboveMeanSeaLevel",
-            "RadarElevationAngle"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Surface: {
-              value: 0,
-              description: "Earth's surface; LEVEL_VALUE is unused."
-            },
-            HeightAboveGround: {
-              value: 1,
-              description: "Fixed height above ground; LEVEL_VALUE in metres."
-            },
-            PressureLevel: {
-              value: 2,
-              description: "Isobaric level; LEVEL_VALUE in pascal."
-            },
-            MeanSeaLevel: {
-              value: 3,
-              description: "Mean sea level; LEVEL_VALUE is unused."
-            },
-            EntireAtmosphere: {
-              value: 4,
-              description: "Whole atmospheric column; LEVEL_VALUE is unused."
-            },
-            TopOfAtmosphere: {
-              value: 5,
-              description: "Top of atmosphere; LEVEL_VALUE is unused."
-            },
-            Tropopause: {
-              value: 6,
-              description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
-            },
-            HeightAboveEllipsoid: {
-              value: 7,
-              description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
-            },
-            CloudTop: {
-              value: 8,
-              description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
-            },
-            HeightAboveMeanSeaLevel: {
-              value: 9,
-              description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
-            },
-            RadarElevationAngle: {
-              value: 10,
-              description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
-            }
-          }
-        },
-        wxfTemporalKind: {
-          type: "string",
-          enum: [
-            "Instantaneous",
-            "Accumulated",
-            "Averaged",
-            "Maximum",
-            "Minimum"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Instantaneous: {
-              value: 0,
-              description: "Value at VALID_TIME_MS."
-            },
-            Accumulated: {
-              value: 1,
-              description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-            },
-            Averaged: {
-              value: 2,
-              description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-            },
-            Maximum: {
-              value: 3,
-              description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-            },
-            Minimum: {
-              value: 4,
-              description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-            }
-          }
-        },
-        wxfGridKind: {
-          type: "string",
-          enum: [
-            "RegularLatLon"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            RegularLatLon: {
-              value: 0,
-              description: "Regular latitude-longitude grid with constant DLAT / DLON."
-            }
-          }
-        },
-        wxfValuesEncoding: {
-          type: "string",
-          enum: [
-            "InlineFloat32",
-            "ContentAddressedChunk",
-            "InlineQuantizedUint16",
-            "InlineQuantizedUint8",
-            "InlineEncodedChunk"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            InlineFloat32: {
-              value: 0,
-              description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
-            },
-            ContentAddressedChunk: {
-              value: 1,
-              description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
-            },
-            InlineQuantizedUint16: {
-              value: 2,
-              description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
-            },
-            InlineQuantizedUint8: {
-              value: 3,
-              description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
-            },
-            InlineEncodedChunk: {
-              value: 4,
-              description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
-            }
-          }
-        },
-        wxfLicenseClass: {
-          type: "string",
-          enum: [
-            "RealTimeExperimental",
-            "Historical",
-            "OpenAttribution"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            RealTimeExperimental: {
-              value: 0,
-              description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
-            },
-            Historical: {
-              value: 1,
-              description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
-            },
-            OpenAttribution: {
-              value: 2,
-              description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
-            }
-          }
-        },
-        wxfTimeBasis: {
-          type: "string",
-          enum: [
-            "Initialization",
-            "ValidTimeOnly"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            Initialization: {
-              value: 0,
-              description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
-            },
-            ValidTimeOnly: {
-              value: 1,
-              description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
-            }
-          }
-        },
         gctTilingScheme: {
           type: "string",
           enum: [
@@ -869793,6 +876610,483 @@ empty = the provider's native frame.`,
             }
           }
         },
+        tmxPhenomenologyKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "ORBITAL_KINETIC",
+            "CO_ORBITAL_RPO",
+            "DIRECT_ASCENT_ASAT",
+            "RF_EW_GNSS",
+            "OPTICAL_DIRECTED_ENERGY",
+            "SPACE_ENV_RADIATION",
+            "GROUND_CUSTODY_CYBER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            ORBITAL_KINETIC: {
+              value: 1,
+              description: "Orbital kinetic conjunctions."
+            },
+            CO_ORBITAL_RPO: {
+              value: 2,
+              description: "Co-orbital / rendezvous & proximity operations."
+            },
+            DIRECT_ASCENT_ASAT: {
+              value: 3,
+              description: "Direct-ascent anti-satellite reach."
+            },
+            RF_EW_GNSS: {
+              value: 4,
+              description: "RF jamming, electronic warfare, and GNSS denial."
+            },
+            OPTICAL_DIRECTED_ENERGY: {
+              value: 5,
+              description: "Optical / laser directed energy."
+            },
+            SPACE_ENV_RADIATION: {
+              value: 6,
+              description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+            },
+            GROUND_CUSTODY_CYBER: {
+              value: 7,
+              description: "Ground custody tracking and cyber/gateway exposure."
+            }
+          }
+        },
+        tmxSeverityLevel: {
+          type: "string",
+          enum: [
+            "UNAVAILABLE",
+            "NOMINAL",
+            "WATCH",
+            "HIGH",
+            "CRITICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNAVAILABLE: {
+              value: 0,
+              description: "Phenomenology could not be evaluated."
+            },
+            NOMINAL: {
+              value: 1,
+              description: "Evaluated within nominal thresholds."
+            },
+            WATCH: {
+              value: 2,
+              description: "Elevated threat warranting monitoring."
+            },
+            HIGH: {
+              value: 3,
+              description: "High threat warranting defensive COA preparation."
+            },
+            CRITICAL: {
+              value: 4,
+              description: "Critical threat requiring immediate mitigation."
+            }
+          }
+        },
+        tmxExecutionHostKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "BROWSER_LOCAL",
+            "SDN_COMPUTE_NODE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            BROWSER_LOCAL: {
+              value: 1,
+              description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+            },
+            SDN_COMPUTE_NODE: {
+              value: 2,
+              description: "Executed remotely on an SDN WasmEdge compute node."
+            }
+          }
+        },
+        tmxModuleRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "OK",
+            "PARTIAL",
+            "UNAVAILABLE",
+            "NOT_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            OK: {
+              value: 1,
+              description: "Module completed all targets cleanly."
+            },
+            PARTIAL: {
+              value: 2,
+              description: "Module completed a subset of targets or inputs."
+            },
+            UNAVAILABLE: {
+              value: 3,
+              description: "Module unavailable or missing required inputs."
+            },
+            NOT_PUBLIC: {
+              value: 4,
+              description: "Module or lane restricted by access tier / policy."
+            }
+          }
+        },
+        tmxBucketKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONSTELLATION",
+            "SHELL",
+            "PLANE",
+            "ASSET",
+            "GATEWAY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            CONSTELLATION: {
+              value: 1,
+              description: "Whole constellation bucket."
+            },
+            SHELL: {
+              value: 2,
+              description: "Orbital shell bucket."
+            },
+            PLANE: {
+              value: 3,
+              description: "Orbital plane bucket."
+            },
+            ASSET: {
+              value: 4,
+              description: "Individual space object / asset bucket."
+            },
+            GATEWAY: {
+              value: 5,
+              description: "Ground gateway or site bucket."
+            }
+          }
+        },
+        tmxPropagatorKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SDN_AP",
+            "SGP4_XP",
+            "SGP4"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            SDN_AP: {
+              value: 1,
+              description: "SDN advanced propagator (propagator/sdn-ap)."
+            },
+            SGP4_XP: {
+              value: 2,
+              description: "SGP4-XP propagator (propagator/sgp4-xp)."
+            },
+            SGP4: {
+              value: 3,
+              description: "Classic SGP4 propagator (propagator/sgp4)."
+            }
+          }
+        },
+        tmxCertaintyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEASURED",
+            "PUBLISHED",
+            "KINEMATIC_BOUND",
+            "STATED_WHATIF",
+            "NOT_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            MEASURED: {
+              value: 1,
+              description: "Directly measured."
+            },
+            PUBLISHED: {
+              value: 2,
+              description: "Authoritative published data."
+            },
+            KINEMATIC_BOUND: {
+              value: 3,
+              description: "Derived from kinematic bounds."
+            },
+            STATED_WHATIF: {
+              value: 4,
+              description: "Analyst-stated what-if override."
+            },
+            NOT_PUBLIC: {
+              value: 5,
+              description: "Redacted or restricted; not public."
+            }
+          }
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            API: {
+              value: 1
+            },
+            TOOL: {
+              value: 2
+            },
+            MODULE: {
+              value: 3
+            },
+            MODEL: {
+              value: 4
+            },
+            SOLVER: {
+              value: 5
+            },
+            DECISION: {
+              value: 6
+            }
+          }
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            OBSERVED: {
+              value: 1,
+              description: "Directly recorded from the call or the source."
+            },
+            PLANNED: {
+              value: 2,
+              description: "Scheduled or proposed, with no assertion of execution."
+            },
+            DERIVED: {
+              value: 3,
+              description: "Computed or inferred from other evidence."
+            },
+            HYPOTHETICAL: {
+              value: 4,
+              description: "Describes a counterfactual case."
+            }
+          }
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            SUCCEEDED: {
+              value: 1
+            },
+            FAILED: {
+              value: 2
+            },
+            REFUSED: {
+              value: 3
+            },
+            CANCELED: {
+              value: 4
+            },
+            SUPERSEDED: {
+              value: 5
+            }
+          }
+        },
+        msrBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "COMPUTED",
+            "REASONED",
+            "ASSUMED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+            },
+            COMPUTED: {
+              value: 1,
+              description: "Computed by a module from the records in INPUTS with the stated method and settings."
+            },
+            REASONED: {
+              value: 2,
+              description: "Argued from stated facts without a computation."
+            },
+            ASSUMED: {
+              value: 3,
+              description: "Assumed by the planner."
+            }
+          }
+        },
+        msrWeatherSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "WXF_FIELD",
+            "ITU_STATISTICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+            },
+            NONE: {
+              value: 1,
+              description: "No weather applied: the measure does not depend on it."
+            },
+            WXF_FIELD: {
+              value: 2,
+              description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+            },
+            ITU_STATISTICAL: {
+              value: 3,
+              description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+            }
+          }
+        },
+        mlcFigureKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DELTA_V_M_S",
+            "PROPELLANT_KG",
+            "PROPELLANT_REMAINING_AFTER_KG",
+            "PERCENT_OF_REMAINING_PROPELLANT",
+            "LIFETIME_BEFORE_S",
+            "LIFETIME_AFTER_S",
+            "LIFETIME_CHANGE_S",
+            "PERCENT_OF_DESIGN_LIFE",
+            "MIN_BATTERY_WH",
+            "MIN_STATE_OF_CHARGE_PERCENT",
+            "UNMET_LOAD_WH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            DELTA_V_M_S: {
+              value: 1,
+              description: "Total delta-V of the plan, m/s."
+            },
+            PROPELLANT_KG: {
+              value: 2,
+              description: "Propellant the plan uses, kg."
+            },
+            PROPELLANT_REMAINING_AFTER_KG: {
+              value: 3,
+              description: "Propellant remaining after the plan, kg."
+            },
+            PERCENT_OF_REMAINING_PROPELLANT: {
+              value: 4,
+              description: "Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it."
+            },
+            LIFETIME_BEFORE_S: {
+              value: 5,
+              description: "Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life."
+            },
+            LIFETIME_AFTER_S: {
+              value: 6,
+              description: "Lifetime after the plan, s."
+            },
+            LIFETIME_CHANGE_S: {
+              value: 7,
+              description: "LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened)."
+            },
+            PERCENT_OF_DESIGN_LIFE: {
+              value: 8,
+              description: "The change in lifetime as a percent of the design life."
+            },
+            MIN_BATTERY_WH: {
+              value: 9,
+              description: "Lowest battery energy over the plan's period, Wh."
+            },
+            MIN_STATE_OF_CHARGE_PERCENT: {
+              value: 10,
+              description: "Lowest battery state of charge over the plan's period, percent (0 to 100)."
+            },
+            UNMET_LOAD_WH: {
+              value: 11,
+              description: "Load that could not be served over the plan's period, Wh."
+            }
+          }
+        },
         mlsMilestoneKind: {
           type: "string",
           enum: [
@@ -870869,386 +878163,6 @@ empty = the provider's native frame.`,
             },
             JAMMED: {
               value: 6
-            }
-          }
-        },
-        tmxPhenomenologyKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "ORBITAL_KINETIC",
-            "CO_ORBITAL_RPO",
-            "DIRECT_ASCENT_ASAT",
-            "RF_EW_GNSS",
-            "OPTICAL_DIRECTED_ENERGY",
-            "SPACE_ENV_RADIATION",
-            "GROUND_CUSTODY_CYBER"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            ORBITAL_KINETIC: {
-              value: 1,
-              description: "Orbital kinetic conjunctions."
-            },
-            CO_ORBITAL_RPO: {
-              value: 2,
-              description: "Co-orbital / rendezvous & proximity operations."
-            },
-            DIRECT_ASCENT_ASAT: {
-              value: 3,
-              description: "Direct-ascent anti-satellite reach."
-            },
-            RF_EW_GNSS: {
-              value: 4,
-              description: "RF jamming, electronic warfare, and GNSS denial."
-            },
-            OPTICAL_DIRECTED_ENERGY: {
-              value: 5,
-              description: "Optical / laser directed energy."
-            },
-            SPACE_ENV_RADIATION: {
-              value: 6,
-              description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
-            },
-            GROUND_CUSTODY_CYBER: {
-              value: 7,
-              description: "Ground custody tracking and cyber/gateway exposure."
-            }
-          }
-        },
-        tmxSeverityLevel: {
-          type: "string",
-          enum: [
-            "UNAVAILABLE",
-            "NOMINAL",
-            "WATCH",
-            "HIGH",
-            "CRITICAL"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNAVAILABLE: {
-              value: 0,
-              description: "Phenomenology could not be evaluated."
-            },
-            NOMINAL: {
-              value: 1,
-              description: "Evaluated within nominal thresholds."
-            },
-            WATCH: {
-              value: 2,
-              description: "Elevated threat warranting monitoring."
-            },
-            HIGH: {
-              value: 3,
-              description: "High threat warranting defensive COA preparation."
-            },
-            CRITICAL: {
-              value: 4,
-              description: "Critical threat requiring immediate mitigation."
-            }
-          }
-        },
-        tmxExecutionHostKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "BROWSER_LOCAL",
-            "SDN_COMPUTE_NODE"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            BROWSER_LOCAL: {
-              value: 1,
-              description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
-            },
-            SDN_COMPUTE_NODE: {
-              value: 2,
-              description: "Executed remotely on an SDN WasmEdge compute node."
-            }
-          }
-        },
-        tmxModuleRunStatus: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "OK",
-            "PARTIAL",
-            "UNAVAILABLE",
-            "NOT_PUBLIC"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            OK: {
-              value: 1,
-              description: "Module completed all targets cleanly."
-            },
-            PARTIAL: {
-              value: 2,
-              description: "Module completed a subset of targets or inputs."
-            },
-            UNAVAILABLE: {
-              value: 3,
-              description: "Module unavailable or missing required inputs."
-            },
-            NOT_PUBLIC: {
-              value: 4,
-              description: "Module or lane restricted by access tier / policy."
-            }
-          }
-        },
-        tmxBucketKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "CONSTELLATION",
-            "SHELL",
-            "PLANE",
-            "ASSET",
-            "GATEWAY"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            CONSTELLATION: {
-              value: 1,
-              description: "Whole constellation bucket."
-            },
-            SHELL: {
-              value: 2,
-              description: "Orbital shell bucket."
-            },
-            PLANE: {
-              value: 3,
-              description: "Orbital plane bucket."
-            },
-            ASSET: {
-              value: 4,
-              description: "Individual space object / asset bucket."
-            },
-            GATEWAY: {
-              value: 5,
-              description: "Ground gateway or site bucket."
-            }
-          }
-        },
-        tmxPropagatorKind: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "SDN_AP",
-            "SGP4_XP",
-            "SGP4"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            SDN_AP: {
-              value: 1,
-              description: "SDN advanced propagator (propagator/sdn-ap)."
-            },
-            SGP4_XP: {
-              value: 2,
-              description: "SGP4-XP propagator (propagator/sgp4-xp)."
-            },
-            SGP4: {
-              value: 3,
-              description: "Classic SGP4 propagator (propagator/sgp4)."
-            }
-          }
-        },
-        tmxCertaintyLevel: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "MEASURED",
-            "PUBLISHED",
-            "KINEMATIC_BOUND",
-            "STATED_WHATIF",
-            "NOT_PUBLIC"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated."
-            },
-            MEASURED: {
-              value: 1,
-              description: "Directly measured."
-            },
-            PUBLISHED: {
-              value: 2,
-              description: "Authoritative published data."
-            },
-            KINEMATIC_BOUND: {
-              value: 3,
-              description: "Derived from kinematic bounds."
-            },
-            STATED_WHATIF: {
-              value: 4,
-              description: "Analyst-stated what-if override."
-            },
-            NOT_PUBLIC: {
-              value: 5,
-              description: "Redacted or restricted; not public."
-            }
-          }
-        },
-        xrcStepKind: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "API",
-            "TOOL",
-            "MODULE",
-            "MODEL",
-            "SOLVER",
-            "DECISION"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNKNOWN: {
-              value: 0
-            },
-            API: {
-              value: 1
-            },
-            TOOL: {
-              value: 2
-            },
-            MODULE: {
-              value: 3
-            },
-            MODEL: {
-              value: 4
-            },
-            SOLVER: {
-              value: 5
-            },
-            DECISION: {
-              value: 6
-            }
-          }
-        },
-        xrcBasis: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "OBSERVED",
-            "PLANNED",
-            "DERIVED",
-            "HYPOTHETICAL"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNKNOWN: {
-              value: 0
-            },
-            OBSERVED: {
-              value: 1,
-              description: "Directly recorded from the call or the source."
-            },
-            PLANNED: {
-              value: 2,
-              description: "Scheduled or proposed, with no assertion of execution."
-            },
-            DERIVED: {
-              value: 3,
-              description: "Computed or inferred from other evidence."
-            },
-            HYPOTHETICAL: {
-              value: 4,
-              description: "Describes a counterfactual case."
-            }
-          }
-        },
-        xrcStatus: {
-          type: "string",
-          enum: [
-            "UNKNOWN",
-            "SUCCEEDED",
-            "FAILED",
-            "REFUSED",
-            "CANCELED",
-            "SUPERSEDED"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNKNOWN: {
-              value: 0
-            },
-            SUCCEEDED: {
-              value: 1
-            },
-            FAILED: {
-              value: 2
-            },
-            REFUSED: {
-              value: 3
-            },
-            CANCELED: {
-              value: 4
-            },
-            SUPERSEDED: {
-              value: 5
-            }
-          }
-        },
-        msrBasis: {
-          type: "string",
-          enum: [
-            "UNSPECIFIED",
-            "COMPUTED",
-            "REASONED",
-            "ASSUMED"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            UNSPECIFIED: {
-              value: 0,
-              description: "Not stated. A reader refuses to present an UNSPECIFIED value."
-            },
-            COMPUTED: {
-              value: 1,
-              description: "Computed by a module from the records in INPUTS with the stated method and settings."
-            },
-            REASONED: {
-              value: 2,
-              description: "Argued from stated facts without a computation."
-            },
-            ASSUMED: {
-              value: 3,
-              description: "Assumed by the planner."
             }
           }
         },
@@ -873238,7 +880152,9 @@ empty = the provider's native frame.`,
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PERCENT_TIME_IN_VIEW"
+            "PERCENT_TIME_IN_VIEW",
+            "PERCENT_USABLE_ACCESS_TIME",
+            "PERCENT_PATH_AVAILABILITY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -873250,6 +880166,14 @@ empty = the provider's native frame.`,
             PERCENT_TIME_IN_VIEW: {
               value: 1,
               description: "Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon. The result's LONGEST_GAP_S is the longest interval in the block when that did not hold."
+            },
+            PERCENT_USABLE_ACCESS_TIME: {
+              value: 2,
+              description: "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest interval in the block with no usable access."
+            },
+            PERCENT_PATH_AVAILABILITY: {
+              value: 3,
+              description: "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
             }
           }
         },
@@ -884754,7 +891678,8 @@ empty = the provider's native frame.`,
             "SPC",
             "SUE",
             "MSR",
-            "PLN"
+            "PLN",
+            "MLC"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -885013,6 +891938,9 @@ empty = the provider's native frame.`,
             },
             PLN: {
               value: 339
+            },
+            MLC: {
+              value: 340
             }
           }
         },
@@ -893554,6 +900482,888 @@ empty = the provider's native frame.`,
           },
           additionalProperties: false
         },
+        WXFGrid: {
+          type: "object",
+          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/wxfGridKind",
+              description: "Grid geometry.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                RegularLatLon: {
+                  value: 0,
+                  description: "Regular latitude-longitude grid with constant DLAT / DLON."
+                }
+              },
+              "x-flatbuffer-default": "RegularLatLon"
+            },
+            LAT0: {
+              type: "number",
+              description: "Latitude of the first row's cell centre, degrees north.",
+              "x-flatbuffer-type": "double"
+            },
+            LON0: {
+              type: "number",
+              description: "Longitude of the first column's cell centre, degrees east.",
+              "x-flatbuffer-type": "double"
+            },
+            DLAT: {
+              type: "number",
+              description: "Latitude step between rows, degrees (signed).",
+              "x-flatbuffer-type": "double"
+            },
+            DLON: {
+              type: "number",
+              description: "Longitude step between columns, degrees (signed).",
+              "x-flatbuffer-type": "double"
+            },
+            NLAT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of rows (latitudes).",
+              "x-flatbuffer-type": "uint32"
+            },
+            NLON: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of columns (longitudes).",
+              "x-flatbuffer-type": "uint32"
+            },
+            PERIODIC_LON: {
+              type: "boolean",
+              description: "Whether the last column wraps to the first (global grid).",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        WXF: {
+          type: "object",
+          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+          properties: {
+            FIELD_ID: {
+              type: "string",
+              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "Class of the producing model.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0
+                },
+                MachineLearnedGlobalEnsemble: {
+                  value: 1,
+                  description: "Machine-learned global ensemble forecast model."
+                },
+                NumericalGlobalEnsemble: {
+                  value: 2,
+                  description: "Physics-based numerical global ensemble forecast model."
+                },
+                NumericalGlobalDeterministic: {
+                  value: 3,
+                  description: "Physics-based numerical global deterministic forecast model."
+                },
+                NumericalRegional: {
+                  value: 4,
+                  description: "Limited-area numerical forecast model."
+                },
+                Reanalysis: {
+                  value: 5,
+                  description: "Retrospective analysis produced by assimilating observations."
+                },
+                Analysis: {
+                  value: 6,
+                  description: "Objective analysis at the initialisation time (lead 0)."
+                },
+                Other: {
+                  value: 7,
+                  description: "A class not covered above; MODEL_ID identifies the producer's model."
+                },
+                EmpiricalClimatology: {
+                  value: 8,
+                  description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Producer-defined model identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Producer-defined model version.",
+              "x-flatbuffer-type": "string"
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization.",
+              "x-flatbuffer-type": "uint64"
+            },
+            LEAD_HOURS: {
+              type: "number",
+              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization.",
+              "x-flatbuffer-type": "float"
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization).",
+              "x-flatbuffer-type": "uint64"
+            },
+            HORIZON_HOURS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly.",
+              "x-flatbuffer-type": "uint16"
+            },
+            MEMBER_KIND: {
+              $ref: "#/definitions/wxfMemberKind",
+              description: "Ensemble realisation or statistic the field represents.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Member: {
+                  value: 0,
+                  description: "One perturbed ensemble member; MEMBER_INDEX selects it."
+                },
+                Control: {
+                  value: 1,
+                  description: "The unperturbed control member."
+                },
+                Deterministic: {
+                  value: 2,
+                  description: "A single deterministic run (no ensemble)."
+                },
+                Mean: {
+                  value: 3,
+                  description: "Ensemble arithmetic mean."
+                },
+                Median: {
+                  value: 4,
+                  description: "Ensemble median."
+                },
+                StandardDeviation: {
+                  value: 5,
+                  description: "Ensemble standard deviation."
+                },
+                Minimum: {
+                  value: 6,
+                  description: "Ensemble minimum."
+                },
+                Maximum: {
+                  value: 7,
+                  description: "Ensemble maximum."
+                },
+                Percentile: {
+                  value: 8,
+                  description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
+                },
+                ProbabilityAboveThreshold: {
+                  value: 9,
+                  description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
+                },
+                ProbabilityBelowThreshold: {
+                  value: 10,
+                  description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
+                },
+                Unspecified: {
+                  value: 11,
+                  description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
+                }
+              },
+              "x-flatbuffer-default": "Member"
+            },
+            MEMBER_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Zero-based member index when MEMBER_KIND is Member.",
+              "x-flatbuffer-type": "uint16"
+            },
+            ENSEMBLE_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of members in the ensemble the run produced.",
+              "x-flatbuffer-type": "uint16"
+            },
+            PERCENTILE: {
+              type: "number",
+              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile.",
+              "x-flatbuffer-type": "float"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold in UNITS when MEMBER_KIND is a probability kind.",
+              "x-flatbuffer-type": "float"
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "Variable carried by the field.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "VARIABLE_NAME carries the producer's own variable name."
+                },
+                Temperature2m: {
+                  value: 1,
+                  description: "Air temperature at 2 m above ground, kelvin."
+                },
+                DewpointTemperature2m: {
+                  value: 2,
+                  description: "Dew-point temperature at 2 m above ground, kelvin."
+                },
+                WindU10m: {
+                  value: 3,
+                  description: "Eastward wind component at 10 m above ground, m/s."
+                },
+                WindV10m: {
+                  value: 4,
+                  description: "Northward wind component at 10 m above ground, m/s."
+                },
+                WindSpeed10m: {
+                  value: 5,
+                  description: "Wind speed at 10 m above ground, m/s."
+                },
+                WindU100m: {
+                  value: 6,
+                  description: "Eastward wind component at 100 m above ground, m/s."
+                },
+                WindV100m: {
+                  value: 7,
+                  description: "Northward wind component at 100 m above ground, m/s."
+                },
+                WindSpeed100m: {
+                  value: 8,
+                  description: "Wind speed at 100 m above ground, m/s."
+                },
+                MeanSeaLevelPressure: {
+                  value: 9,
+                  description: "Mean sea-level pressure, pascal."
+                },
+                SeaSurfaceTemperature: {
+                  value: 10,
+                  description: "Sea-surface temperature, kelvin."
+                },
+                TotalCloudCover: {
+                  value: 11,
+                  description: "Total cloud cover fraction, [0, 1]."
+                },
+                HighCloudCover: {
+                  value: 12,
+                  description: "High-cloud cover fraction, [0, 1]."
+                },
+                MediumCloudCover: {
+                  value: 13,
+                  description: "Medium-cloud cover fraction, [0, 1]."
+                },
+                LowCloudCover: {
+                  value: 14,
+                  description: "Low-cloud cover fraction, [0, 1]."
+                },
+                SurfaceSolarRadiationDownwards: {
+                  value: 15,
+                  description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalSkyDirectSolarRadiationAtSurface: {
+                  value: 16,
+                  description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalPrecipitation: {
+                  value: 17,
+                  description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationSatelliteBlended: {
+                  value: 18,
+                  description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationExperimental: {
+                  value: 19,
+                  description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                Geopotential: {
+                  value: 20,
+                  description: "Geopotential on a pressure level, m^2/s^2."
+                },
+                Temperature: {
+                  value: 21,
+                  description: "Air temperature on a pressure level, kelvin."
+                },
+                SpecificHumidity: {
+                  value: 22,
+                  description: "Specific humidity on a pressure level, kg/kg."
+                },
+                WindU: {
+                  value: 23,
+                  description: "Eastward wind component on a pressure level, m/s."
+                },
+                WindV: {
+                  value: 24,
+                  description: "Northward wind component on a pressure level, m/s."
+                },
+                VerticalVelocity: {
+                  value: 25,
+                  description: "Vertical velocity on a pressure level, Pa/s."
+                },
+                PrecipitationRate: {
+                  value: 26,
+                  description: "Precipitation rate, kg/(m^2 s)."
+                },
+                RelativeHumidity: {
+                  value: 27,
+                  description: "Relative humidity, [0, 1]."
+                },
+                TotalColumnWaterVapour: {
+                  value: 28,
+                  description: "Total column water vapour, kg/m^2."
+                },
+                SurfacePressure: {
+                  value: 29,
+                  description: "Surface pressure, pascal."
+                },
+                GeopotentialHeight: {
+                  value: 30,
+                  description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+                },
+                BrightnessTemperature: {
+                  value: 31,
+                  description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+                },
+                Reflectance: {
+                  value: 32,
+                  description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+                },
+                CloudMask: {
+                  value: 33,
+                  description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+                },
+                CloudPhase: {
+                  value: 34,
+                  description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+                },
+                CloudOpticalDepth: {
+                  value: 35,
+                  description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+                },
+                CloudEffectiveRadius: {
+                  value: 36,
+                  description: 'Cloud-top effective particle radius, micrometres (units "um").'
+                },
+                CloudEmissivity: {
+                  value: 37,
+                  description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+                },
+                AuroraProbability: {
+                  value: 38,
+                  description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+                },
+                CloudWaterMixingRatio: {
+                  value: 39,
+                  description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+                },
+                CloudIceMixingRatio: {
+                  value: 40,
+                  description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+                },
+                RainMixingRatio: {
+                  value: 41,
+                  description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+                },
+                SnowMixingRatio: {
+                  value: 42,
+                  description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+                },
+                GraupelMixingRatio: {
+                  value: 43,
+                  description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+                },
+                RadarReflectivity: {
+                  value: 44,
+                  description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+                },
+                LightningFlashDensity: {
+                  value: 45,
+                  description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+                },
+                UpdraftHelicity: {
+                  value: 46,
+                  description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+                },
+                MaximumHailDiameter: {
+                  value: 47,
+                  description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+                },
+                StormRelativeHelicity: {
+                  value: 48,
+                  description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+                },
+                DRegionAbsorptionMHz: {
+                  value: 49,
+                  description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+                },
+                RadialVelocity: {
+                  value: 50,
+                  description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+                },
+                AzimuthalShear: {
+                  value: 51,
+                  description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+                },
+                SpectrumWidth: {
+                  value: 52,
+                  description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+                },
+                CloudBaseHeight: {
+                  value: 53,
+                  description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+                },
+                CloudCeilingHeight: {
+                  value: 54,
+                  description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+                },
+                FloodDepth: {
+                  value: 55,
+                  description: 'Inundation water depth above local terrain, metres (units "m").'
+                },
+                WaterSurfaceElevation: {
+                  value: 56,
+                  description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            VARIABLE_NAME: {
+              type: "string",
+              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified).",
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").',
+              "x-flatbuffer-type": "string"
+            },
+            LEVEL_KIND: {
+              $ref: "#/definitions/wxfLevelKind",
+              description: "Vertical coordinate kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Surface: {
+                  value: 0,
+                  description: "Earth's surface; LEVEL_VALUE is unused."
+                },
+                HeightAboveGround: {
+                  value: 1,
+                  description: "Fixed height above ground; LEVEL_VALUE in metres."
+                },
+                PressureLevel: {
+                  value: 2,
+                  description: "Isobaric level; LEVEL_VALUE in pascal."
+                },
+                MeanSeaLevel: {
+                  value: 3,
+                  description: "Mean sea level; LEVEL_VALUE is unused."
+                },
+                EntireAtmosphere: {
+                  value: 4,
+                  description: "Whole atmospheric column; LEVEL_VALUE is unused."
+                },
+                TopOfAtmosphere: {
+                  value: 5,
+                  description: "Top of atmosphere; LEVEL_VALUE is unused."
+                },
+                Tropopause: {
+                  value: 6,
+                  description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
+                },
+                HeightAboveEllipsoid: {
+                  value: 7,
+                  description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
+                },
+                CloudTop: {
+                  value: 8,
+                  description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+                },
+                HeightAboveMeanSeaLevel: {
+                  value: 9,
+                  description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+                },
+                RadarElevationAngle: {
+                  value: 10,
+                  description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
+                }
+              },
+              "x-flatbuffer-default": "Surface"
+            },
+            LEVEL_VALUE: {
+              type: "number",
+              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND.",
+              "x-flatbuffer-type": "float"
+            },
+            TEMPORAL_KIND: {
+              $ref: "#/definitions/wxfTemporalKind",
+              description: "Temporal character of each cell value.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Instantaneous: {
+                  value: 0,
+                  description: "Value at VALID_TIME_MS."
+                },
+                Accumulated: {
+                  value: 1,
+                  description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Averaged: {
+                  value: 2,
+                  description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Maximum: {
+                  value: 3,
+                  description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                },
+                Minimum: {
+                  value: 4,
+                  description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
+                }
+              },
+              "x-flatbuffer-default": "Instantaneous"
+            },
+            ACCUMULATION_HOURS: {
+              type: "number",
+              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous.",
+              "x-flatbuffer-type": "float"
+            },
+            GRID: {
+              $ref: "#/definitions/WXFGrid",
+              description: "Grid geometry of this record's samples (of this tile when tiled).",
+              "x-flatbuffer-type": "WXFGrid",
+              "x-flatbuffer-required": true
+            },
+            TILE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field.",
+              "x-flatbuffer-type": "uint32"
+            },
+            TILE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            VALUES_ENCODING: {
+              $ref: "#/definitions/wxfValuesEncoding",
+              description: "Where the samples live.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                InlineFloat32: {
+                  value: 0,
+                  description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
+                },
+                ContentAddressedChunk: {
+                  value: 1,
+                  description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
+                },
+                InlineQuantizedUint16: {
+                  value: 2,
+                  description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
+                },
+                InlineQuantizedUint8: {
+                  value: 3,
+                  description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
+                },
+                InlineEncodedChunk: {
+                  value: 4,
+                  description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
+                }
+              },
+              "x-flatbuffer-default": "InlineFloat32"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576.",
+              "x-flatbuffer-type": "[float]"
+            },
+            CHUNK_CID: {
+              type: "string",
+              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk.",
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_DTYPE: {
+              type: "string",
+              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).',
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_CODECS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
+"zstd"). For InlineEncodedChunk, applied in order to the codes in the
+order of VALUES (little-endian elements):
+"delta"   each element less the one before it, the first kept,
+wrapping in the element type;
+"zigzag"  each element read as signed in its type and mapped to
+unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
+"shuffle" the elements' bytes grouped by significance, every
+element's least significant byte first.
+Decoding applies the inverses from the last back.`,
+              "x-flatbuffer-type": "[string]"
+            },
+            CHUNK_BYTE_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Encoded chunk length in bytes.",
+              "x-flatbuffer-type": "uint64"
+            },
+            VALUE_MIN: {
+              type: "number",
+              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk.",
+              "x-flatbuffer-type": "float"
+            },
+            VALUE_MAX: {
+              type: "number",
+              description: "Maximum sample over the field (after decoding).",
+              "x-flatbuffer-type": "float"
+            },
+            MISSING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of cells with a missing value.",
+              "x-flatbuffer-type": "uint32"
+            },
+            ORIGIN_ID: {
+              type: "string",
+              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            DATASET_ID: {
+              type: "string",
+              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Upstream URL or object path the field was retrieved from.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Unix milliseconds UTC when the field was retrieved from the origin.",
+              "x-flatbuffer-type": "uint64"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/wxfLicenseClass",
+              description: "Licence class applicable at RETRIEVED_AT.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                RealTimeExperimental: {
+                  value: 0,
+                  description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
+                },
+                Historical: {
+                  value: 1,
+                  description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
+                },
+                OpenAttribution: {
+                  value: 2,
+                  description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
+                }
+              },
+              "x-flatbuffer-default": "RealTimeExperimental"
+            },
+            LICENSE_URL: {
+              type: "string",
+              description: "URL of the licence or terms the field is offered under.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              type: "string",
+              description: "Citation the upstream publisher asks for.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER_PEER_ID: {
+              type: "string",
+              description: "Peer identifier of the node that ingested and published this record.",
+              "x-flatbuffer-type": "string"
+            },
+            TIME_BASIS: {
+              $ref: "#/definitions/wxfTimeBasis",
+              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Initialization: {
+                  value: 0,
+                  description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
+                },
+                ValidTimeOnly: {
+                  value: 1,
+                  description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
+                }
+              },
+              "x-flatbuffer-default": "Initialization"
+            },
+            QUANTIZED_U16: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES.",
+              "x-flatbuffer-type": "[ushort]"
+            },
+            QUANTIZED_U8: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Scale applied to a quantized code, in UNITS per code step.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            ADD_OFFSET: {
+              type: "number",
+              description: "Offset added after scaling a quantized code, in UNITS.",
+              "x-flatbuffer-type": "double"
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output.",
+              "x-flatbuffer-type": "string"
+            },
+            CHANNEL_WAVELENGTH_UM: {
+              type: "number",
+              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel.",
+              "x-flatbuffer-type": "float"
+            },
+            PLATFORM_LONGITUDE_DEG: {
+              type: "number",
+              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PLATFORM_LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PLATFORM_HEIGHT_M: {
+              type: "number",
+              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SCAN_END_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
+              "x-flatbuffer-type": "uint64"
+            }
+          },
+          required: [
+            "FIELD_ID",
+            "GRID"
+          ],
+          additionalProperties: false
+        },
         ACWStateSample: {
           type: "object",
           description: "Target Cartesian state sample in an Earth-fixed frame.",
@@ -894488,6 +902298,417 @@ empty = the provider's native frame.`,
               maximum: 2147483647,
               description: "Same, for the closing edge.",
               "x-flatbuffer-type": "int"
+            },
+            CLOUD_FRACTION: {
+              type: "number",
+              description: "Cloud fraction, 0 to 1, over the line-of-sight footprint of the window, from the weather\nproduct named in ACWResult.WEATHER. NaN: not evaluated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            USABLE: {
+              $ref: "#/definitions/acwUsability",
+              description: "The verdict for an optical sensor. UNKNOWN unless the request asked for it.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not evaluated, or the weather product needed was not available. Never read as usable."
+                },
+                USABLE: {
+                  value: 1
+                },
+                NOT_USABLE: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            UNUSABLE_REASONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/acwUnusableReason"
+              },
+              description: "Each reason the window is NOT_USABLE. Empty when USABLE or UNKNOWN.",
+              "x-flatbuffer-type": "[acwUnusableReason]"
+            }
+          },
+          additionalProperties: false
+        },
+        ACWWeatherSource: {
+          type: "object",
+          description: "The weather product a verdict used, stated from its $WXF record.",
+          properties: {
+            WXF_CID: {
+              type: "string",
+              description: "CIDv1 of the $WXF record bytes the verdict read.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "$WXF.MODEL_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            VARIABLE: {
+              $ref: "#/definitions/wxfVariable",
+              description: "$WXF.VARIABLE (TotalCloudCover, HighCloudCover, MediumCloudCover or LowCloudCover).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "VARIABLE_NAME carries the producer's own variable name."
+                },
+                Temperature2m: {
+                  value: 1,
+                  description: "Air temperature at 2 m above ground, kelvin."
+                },
+                DewpointTemperature2m: {
+                  value: 2,
+                  description: "Dew-point temperature at 2 m above ground, kelvin."
+                },
+                WindU10m: {
+                  value: 3,
+                  description: "Eastward wind component at 10 m above ground, m/s."
+                },
+                WindV10m: {
+                  value: 4,
+                  description: "Northward wind component at 10 m above ground, m/s."
+                },
+                WindSpeed10m: {
+                  value: 5,
+                  description: "Wind speed at 10 m above ground, m/s."
+                },
+                WindU100m: {
+                  value: 6,
+                  description: "Eastward wind component at 100 m above ground, m/s."
+                },
+                WindV100m: {
+                  value: 7,
+                  description: "Northward wind component at 100 m above ground, m/s."
+                },
+                WindSpeed100m: {
+                  value: 8,
+                  description: "Wind speed at 100 m above ground, m/s."
+                },
+                MeanSeaLevelPressure: {
+                  value: 9,
+                  description: "Mean sea-level pressure, pascal."
+                },
+                SeaSurfaceTemperature: {
+                  value: 10,
+                  description: "Sea-surface temperature, kelvin."
+                },
+                TotalCloudCover: {
+                  value: 11,
+                  description: "Total cloud cover fraction, [0, 1]."
+                },
+                HighCloudCover: {
+                  value: 12,
+                  description: "High-cloud cover fraction, [0, 1]."
+                },
+                MediumCloudCover: {
+                  value: 13,
+                  description: "Medium-cloud cover fraction, [0, 1]."
+                },
+                LowCloudCover: {
+                  value: 14,
+                  description: "Low-cloud cover fraction, [0, 1]."
+                },
+                SurfaceSolarRadiationDownwards: {
+                  value: 15,
+                  description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalSkyDirectSolarRadiationAtSurface: {
+                  value: 16,
+                  description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
+                },
+                TotalPrecipitation: {
+                  value: 17,
+                  description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationSatelliteBlended: {
+                  value: 18,
+                  description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                TotalPrecipitationExperimental: {
+                  value: 19,
+                  description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
+                },
+                Geopotential: {
+                  value: 20,
+                  description: "Geopotential on a pressure level, m^2/s^2."
+                },
+                Temperature: {
+                  value: 21,
+                  description: "Air temperature on a pressure level, kelvin."
+                },
+                SpecificHumidity: {
+                  value: 22,
+                  description: "Specific humidity on a pressure level, kg/kg."
+                },
+                WindU: {
+                  value: 23,
+                  description: "Eastward wind component on a pressure level, m/s."
+                },
+                WindV: {
+                  value: 24,
+                  description: "Northward wind component on a pressure level, m/s."
+                },
+                VerticalVelocity: {
+                  value: 25,
+                  description: "Vertical velocity on a pressure level, Pa/s."
+                },
+                PrecipitationRate: {
+                  value: 26,
+                  description: "Precipitation rate, kg/(m^2 s)."
+                },
+                RelativeHumidity: {
+                  value: 27,
+                  description: "Relative humidity, [0, 1]."
+                },
+                TotalColumnWaterVapour: {
+                  value: 28,
+                  description: "Total column water vapour, kg/m^2."
+                },
+                SurfacePressure: {
+                  value: 29,
+                  description: "Surface pressure, pascal."
+                },
+                GeopotentialHeight: {
+                  value: 30,
+                  description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
+                },
+                BrightnessTemperature: {
+                  value: 31,
+                  description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
+                },
+                Reflectance: {
+                  value: 32,
+                  description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
+                },
+                CloudMask: {
+                  value: 33,
+                  description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
+                },
+                CloudPhase: {
+                  value: 34,
+                  description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
+                },
+                CloudOpticalDepth: {
+                  value: 35,
+                  description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
+                },
+                CloudEffectiveRadius: {
+                  value: 36,
+                  description: 'Cloud-top effective particle radius, micrometres (units "um").'
+                },
+                CloudEmissivity: {
+                  value: 37,
+                  description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
+                },
+                AuroraProbability: {
+                  value: 38,
+                  description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
+                },
+                CloudWaterMixingRatio: {
+                  value: 39,
+                  description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
+                },
+                CloudIceMixingRatio: {
+                  value: 40,
+                  description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
+                },
+                RainMixingRatio: {
+                  value: 41,
+                  description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
+                },
+                SnowMixingRatio: {
+                  value: 42,
+                  description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
+                },
+                GraupelMixingRatio: {
+                  value: 43,
+                  description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
+                },
+                RadarReflectivity: {
+                  value: 44,
+                  description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
+                },
+                LightningFlashDensity: {
+                  value: 45,
+                  description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
+                },
+                UpdraftHelicity: {
+                  value: 46,
+                  description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
+                },
+                MaximumHailDiameter: {
+                  value: 47,
+                  description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
+                },
+                StormRelativeHelicity: {
+                  value: 48,
+                  description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
+                },
+                DRegionAbsorptionMHz: {
+                  value: 49,
+                  description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
+                },
+                RadialVelocity: {
+                  value: 50,
+                  description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
+                },
+                AzimuthalShear: {
+                  value: 51,
+                  description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
+                },
+                SpectrumWidth: {
+                  value: 52,
+                  description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
+                },
+                CloudBaseHeight: {
+                  value: 53,
+                  description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
+                },
+                CloudCeilingHeight: {
+                  value: 54,
+                  description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
+                },
+                FloodDepth: {
+                  value: 55,
+                  description: 'Inundation water depth above local terrain, metres (units "m").'
+                },
+                WaterSurfaceElevation: {
+                  value: 56,
+                  description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
+                },
+                WindGust10m: {
+                  value: 57,
+                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
+                },
+                ConvectiveAvailablePotentialEnergy: {
+                  value: 58,
+                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
+                },
+                SignificantWaveHeight: {
+                  value: 59,
+                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWaveDirection: {
+                  value: 60,
+                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
+                },
+                MeanWavePeriod: {
+                  value: 61,
+                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
+                },
+                SnowDepth: {
+                  value: 62,
+                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
+                },
+                SnowCoverFraction: {
+                  value: 63,
+                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
+                },
+                SnowWaterEquivalent: {
+                  value: 64,
+                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
+                },
+                PM2p5MassConcentration: {
+                  value: 65,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                PM10MassConcentration: {
+                  value: 66,
+                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
+                },
+                OzoneSurfaceConcentration: {
+                  value: 67,
+                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                NitrogenDioxideSurfaceConcentration: {
+                  value: 68,
+                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
+                },
+                AirQualityIndex: {
+                  value: 69,
+                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
+                },
+                ApparentTemperature2m: {
+                  value: 70,
+                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            VALID_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "$WXF.VALID_TIME_MS, $WXF.INIT_TIME_MS and $WXF.LEAD_HOURS (NaN for an analysis).",
+              "x-flatbuffer-type": "uint64"
+            },
+            INIT_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              "x-flatbuffer-type": "uint64"
+            },
+            LEAD_HOURS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_CLASS: {
+              $ref: "#/definitions/wxfModelClass",
+              description: "$WXF.MODEL_CLASS: Analysis or a forecast model class. A reader states a figure as a forecast\nor a nowcast from this and the window's time.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0
+                },
+                MachineLearnedGlobalEnsemble: {
+                  value: 1,
+                  description: "Machine-learned global ensemble forecast model."
+                },
+                NumericalGlobalEnsemble: {
+                  value: 2,
+                  description: "Physics-based numerical global ensemble forecast model."
+                },
+                NumericalGlobalDeterministic: {
+                  value: 3,
+                  description: "Physics-based numerical global deterministic forecast model."
+                },
+                NumericalRegional: {
+                  value: 4,
+                  description: "Limited-area numerical forecast model."
+                },
+                Reanalysis: {
+                  value: 5,
+                  description: "Retrospective analysis produced by assimilating observations."
+                },
+                Analysis: {
+                  value: 6,
+                  description: "Objective analysis at the initialisation time (lead 0)."
+                },
+                Other: {
+                  value: 7,
+                  description: "A class not covered above; MODEL_ID identifies the producer's model."
+                },
+                EmpiricalClimatology: {
+                  value: 8,
+                  description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            CLOUD_THRESHOLD: {
+              type: "number",
+              description: "Maximum cloud fraction, 0 to 1, a window may have and still be usable. NaN: not applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -894569,6 +902790,14 @@ empty = the provider's native frame.`,
               maximum: 4294967295,
               description: "Observations emitted, including false alarms.",
               "x-flatbuffer-type": "uint32"
+            },
+            WEATHER: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ACWWeatherSource"
+              },
+              description: "The weather products the windows' CLOUD_FRACTION and USABLE used, one per product. Empty: no\nweather was applied.",
+              "x-flatbuffer-type": "[ACWWeatherSource]"
             }
           },
           additionalProperties: false
@@ -952848,888 +961077,6 @@ header, e.g. "1.324.2".`,
           ],
           additionalProperties: false
         },
-        WXFGrid: {
-          type: "object",
-          description: "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
-          properties: {
-            KIND: {
-              $ref: "#/definitions/wxfGridKind",
-              description: "Grid geometry.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                RegularLatLon: {
-                  value: 0,
-                  description: "Regular latitude-longitude grid with constant DLAT / DLON."
-                }
-              },
-              "x-flatbuffer-default": "RegularLatLon"
-            },
-            LAT0: {
-              type: "number",
-              description: "Latitude of the first row's cell centre, degrees north.",
-              "x-flatbuffer-type": "double"
-            },
-            LON0: {
-              type: "number",
-              description: "Longitude of the first column's cell centre, degrees east.",
-              "x-flatbuffer-type": "double"
-            },
-            DLAT: {
-              type: "number",
-              description: "Latitude step between rows, degrees (signed).",
-              "x-flatbuffer-type": "double"
-            },
-            DLON: {
-              type: "number",
-              description: "Longitude step between columns, degrees (signed).",
-              "x-flatbuffer-type": "double"
-            },
-            NLAT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of rows (latitudes).",
-              "x-flatbuffer-type": "uint32"
-            },
-            NLON: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of columns (longitudes).",
-              "x-flatbuffer-type": "uint32"
-            },
-            PERIODIC_LON: {
-              type: "boolean",
-              description: "Whether the last column wraps to the first (global grid).",
-              "x-flatbuffer-type": "bool"
-            }
-          },
-          additionalProperties: false
-        },
-        WXF: {
-          type: "object",
-          description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
-          properties: {
-            FIELD_ID: {
-              type: "string",
-              description: "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead).",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            MODEL_CLASS: {
-              $ref: "#/definitions/wxfModelClass",
-              description: "Class of the producing model.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Unspecified: {
-                  value: 0
-                },
-                MachineLearnedGlobalEnsemble: {
-                  value: 1,
-                  description: "Machine-learned global ensemble forecast model."
-                },
-                NumericalGlobalEnsemble: {
-                  value: 2,
-                  description: "Physics-based numerical global ensemble forecast model."
-                },
-                NumericalGlobalDeterministic: {
-                  value: 3,
-                  description: "Physics-based numerical global deterministic forecast model."
-                },
-                NumericalRegional: {
-                  value: 4,
-                  description: "Limited-area numerical forecast model."
-                },
-                Reanalysis: {
-                  value: 5,
-                  description: "Retrospective analysis produced by assimilating observations."
-                },
-                Analysis: {
-                  value: 6,
-                  description: "Objective analysis at the initialisation time (lead 0)."
-                },
-                Other: {
-                  value: 7,
-                  description: "A class not covered above; MODEL_ID identifies the producer's model."
-                },
-                EmpiricalClimatology: {
-                  value: 8,
-                  description: "Empirical climatological model evaluated at VALID_TIME_MS from geophysical indices, with no forecast run (pair with TIME_BASIS ValidTimeOnly)."
-                }
-              },
-              "x-flatbuffer-default": "Unspecified"
-            },
-            MODEL_ID: {
-              type: "string",
-              description: "Producer-defined model identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            MODEL_VERSION: {
-              type: "string",
-              description: "Producer-defined model version.",
-              "x-flatbuffer-type": "string"
-            },
-            INIT_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization.",
-              "x-flatbuffer-type": "uint64"
-            },
-            LEAD_HOURS: {
-              type: "number",
-              description: "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization.",
-              "x-flatbuffer-type": "float"
-            },
-            VALID_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization).",
-              "x-flatbuffer-type": "uint64"
-            },
-            HORIZON_HOURS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly.",
-              "x-flatbuffer-type": "uint16"
-            },
-            MEMBER_KIND: {
-              $ref: "#/definitions/wxfMemberKind",
-              description: "Ensemble realisation or statistic the field represents.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Member: {
-                  value: 0,
-                  description: "One perturbed ensemble member; MEMBER_INDEX selects it."
-                },
-                Control: {
-                  value: 1,
-                  description: "The unperturbed control member."
-                },
-                Deterministic: {
-                  value: 2,
-                  description: "A single deterministic run (no ensemble)."
-                },
-                Mean: {
-                  value: 3,
-                  description: "Ensemble arithmetic mean."
-                },
-                Median: {
-                  value: 4,
-                  description: "Ensemble median."
-                },
-                StandardDeviation: {
-                  value: 5,
-                  description: "Ensemble standard deviation."
-                },
-                Minimum: {
-                  value: 6,
-                  description: "Ensemble minimum."
-                },
-                Maximum: {
-                  value: 7,
-                  description: "Ensemble maximum."
-                },
-                Percentile: {
-                  value: 8,
-                  description: "Ensemble percentile; PERCENTILE holds the rank in [0, 100]."
-                },
-                ProbabilityAboveThreshold: {
-                  value: 9,
-                  description: "Probability that the variable exceeds THRESHOLD_VALUE, in [0, 1]."
-                },
-                ProbabilityBelowThreshold: {
-                  value: 10,
-                  description: "Probability that the variable falls below THRESHOLD_VALUE, in [0, 1]."
-                },
-                Unspecified: {
-                  value: 11,
-                  description: "The source does not identify a member or ensemble statistic. A blended point-forecast product must not be labelled as one deterministic run."
-                }
-              },
-              "x-flatbuffer-default": "Member"
-            },
-            MEMBER_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Zero-based member index when MEMBER_KIND is Member.",
-              "x-flatbuffer-type": "uint16"
-            },
-            ENSEMBLE_SIZE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Number of members in the ensemble the run produced.",
-              "x-flatbuffer-type": "uint16"
-            },
-            PERCENTILE: {
-              type: "number",
-              description: "Percentile rank in [0, 100] when MEMBER_KIND is Percentile.",
-              "x-flatbuffer-type": "float"
-            },
-            THRESHOLD_VALUE: {
-              type: "number",
-              description: "Threshold in UNITS when MEMBER_KIND is a probability kind.",
-              "x-flatbuffer-type": "float"
-            },
-            VARIABLE: {
-              $ref: "#/definitions/wxfVariable",
-              description: "Variable carried by the field.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Unspecified: {
-                  value: 0,
-                  description: "VARIABLE_NAME carries the producer's own variable name."
-                },
-                Temperature2m: {
-                  value: 1,
-                  description: "Air temperature at 2 m above ground, kelvin."
-                },
-                DewpointTemperature2m: {
-                  value: 2,
-                  description: "Dew-point temperature at 2 m above ground, kelvin."
-                },
-                WindU10m: {
-                  value: 3,
-                  description: "Eastward wind component at 10 m above ground, m/s."
-                },
-                WindV10m: {
-                  value: 4,
-                  description: "Northward wind component at 10 m above ground, m/s."
-                },
-                WindSpeed10m: {
-                  value: 5,
-                  description: "Wind speed at 10 m above ground, m/s."
-                },
-                WindU100m: {
-                  value: 6,
-                  description: "Eastward wind component at 100 m above ground, m/s."
-                },
-                WindV100m: {
-                  value: 7,
-                  description: "Northward wind component at 100 m above ground, m/s."
-                },
-                WindSpeed100m: {
-                  value: 8,
-                  description: "Wind speed at 100 m above ground, m/s."
-                },
-                MeanSeaLevelPressure: {
-                  value: 9,
-                  description: "Mean sea-level pressure, pascal."
-                },
-                SeaSurfaceTemperature: {
-                  value: 10,
-                  description: "Sea-surface temperature, kelvin."
-                },
-                TotalCloudCover: {
-                  value: 11,
-                  description: "Total cloud cover fraction, [0, 1]."
-                },
-                HighCloudCover: {
-                  value: 12,
-                  description: "High-cloud cover fraction, [0, 1]."
-                },
-                MediumCloudCover: {
-                  value: 13,
-                  description: "Medium-cloud cover fraction, [0, 1]."
-                },
-                LowCloudCover: {
-                  value: 14,
-                  description: "Low-cloud cover fraction, [0, 1]."
-                },
-                SurfaceSolarRadiationDownwards: {
-                  value: 15,
-                  description: "Surface downward shortwave radiation accumulated over ACCUMULATION_HOURS, J/m^2."
-                },
-                TotalSkyDirectSolarRadiationAtSurface: {
-                  value: 16,
-                  description: "Total-sky direct shortwave radiation at the surface accumulated over ACCUMULATION_HOURS, J/m^2."
-                },
-                TotalPrecipitation: {
-                  value: 17,
-                  description: "Total precipitation accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-                },
-                TotalPrecipitationSatelliteBlended: {
-                  value: 18,
-                  description: "Total precipitation trained against a satellite-blended precipitation analysis, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-                },
-                TotalPrecipitationExperimental: {
-                  value: 19,
-                  description: "Experimental total precipitation product, accumulated over ACCUMULATION_HOURS, metres of water equivalent."
-                },
-                Geopotential: {
-                  value: 20,
-                  description: "Geopotential on a pressure level, m^2/s^2."
-                },
-                Temperature: {
-                  value: 21,
-                  description: "Air temperature on a pressure level, kelvin."
-                },
-                SpecificHumidity: {
-                  value: 22,
-                  description: "Specific humidity on a pressure level, kg/kg."
-                },
-                WindU: {
-                  value: 23,
-                  description: "Eastward wind component on a pressure level, m/s."
-                },
-                WindV: {
-                  value: 24,
-                  description: "Northward wind component on a pressure level, m/s."
-                },
-                VerticalVelocity: {
-                  value: 25,
-                  description: "Vertical velocity on a pressure level, Pa/s."
-                },
-                PrecipitationRate: {
-                  value: 26,
-                  description: "Precipitation rate, kg/(m^2 s)."
-                },
-                RelativeHumidity: {
-                  value: 27,
-                  description: "Relative humidity, [0, 1]."
-                },
-                TotalColumnWaterVapour: {
-                  value: 28,
-                  description: "Total column water vapour, kg/m^2."
-                },
-                SurfacePressure: {
-                  value: 29,
-                  description: "Surface pressure, pascal."
-                },
-                GeopotentialHeight: {
-                  value: 30,
-                  description: "Geopotential height, geopotential metres (gpm): the height a producer such as GFS publishes on pressure levels and at the tropopause. Distinct from Geopotential (m^2/s^2); a consumer never relabels one as the other."
-                },
-                BrightnessTemperature: {
-                  value: 31,
-                  description: "Brightness temperature a radiometer channel measured, kelvin: the temperature of a black body emitting the observed radiance at CHANNEL_WAVELENGTH_UM. At LEVEL_KIND TopOfAtmosphere."
-                },
-                Reflectance: {
-                  value: 32,
-                  description: "Top-of-atmosphere bidirectional reflectance factor of a solar channel at CHANNEL_WAVELENGTH_UM, dimensionless (1 = a white Lambertian surface under the same illumination), not corrected for the solar zenith angle unless VARIABLE_NAME says so. Missing at night."
-                },
-                CloudMask: {
-                  value: 33,
-                  description: 'Categorical cloud mask of a satellite retrieval: 0 clear, 1 probably clear, 2 probably cloudy, 3 cloudy. Units "1". A cell resampled from several source pixels carries their mean, so fractional values are the average category, not a new class.'
-                },
-                CloudPhase: {
-                  value: 34,
-                  description: 'Categorical thermodynamic phase at the cloud top: 0 clear, 1 liquid water, 2 supercooled liquid water, 3 mixed, 4 ice, 5 unknown. Units "1". Resampled cells carry the category of the source pixel nearest the cell centre.'
-                },
-                CloudOpticalDepth: {
-                  value: 35,
-                  description: "Cloud optical depth at CHANNEL_WAVELENGTH_UM, dimensionless."
-                },
-                CloudEffectiveRadius: {
-                  value: 36,
-                  description: 'Cloud-top effective particle radius, micrometres (units "um").'
-                },
-                CloudEmissivity: {
-                  value: 37,
-                  description: "Cloud-top emissivity at CHANNEL_WAVELENGTH_UM, [0, 1]."
-                },
-                AuroraProbability: {
-                  value: 38,
-                  description: "Probability of visible aurora, percent 0 to 100 (e.g. OVATION Prime)."
-                },
-                CloudWaterMixingRatio: {
-                  value: 39,
-                  description: 'Cloud liquid water mixing ratio: mass of cloud liquid water per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 CLMR (discipline 0, category 1, number 22), as GFS and HRRR publish on pressure levels.'
-                },
-                CloudIceMixingRatio: {
-                  value: 40,
-                  description: 'Cloud ice mixing ratio: mass of cloud ice per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 ICMR (discipline 0, category 1, number 23), as GFS and HRRR publish on pressure levels.'
-                },
-                RainMixingRatio: {
-                  value: 41,
-                  description: 'Rain mixing ratio: mass of rain per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 RWMR (discipline 0, category 1, number 24).'
-                },
-                SnowMixingRatio: {
-                  value: 42,
-                  description: 'Snow mixing ratio: mass of snow per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 SNMR (discipline 0, category 1, number 25).'
-                },
-                GraupelMixingRatio: {
-                  value: 43,
-                  description: 'Graupel mixing ratio: mass of graupel per mass of moist air, kg/kg (units "kg kg-1"). GRIB2 GRLE (discipline 0, category 1, number 32).'
-                },
-                RadarReflectivity: {
-                  value: 44,
-                  description: 'Equivalent radar reflectivity factor, dBZ (units "dBZ"), observed by a radar or simulated by a model from its hydrometeors (NCEP GRIB2 REFD 0/16/195 on a level; REFC 0/16/196 is the column maximum, at LEVEL_KIND EntireAtmosphere). VARIABLE_NAME says which.'
-                },
-                LightningFlashDensity: {
-                  value: 45,
-                  description: `Lightning flashes per unit area per unit time, counted at each flash's centroid over ACCUMULATION_HOURS ending at VALID_TIME_MS (units "km-2 min-1"; e.g. GOES GLM L2 LCFA flashes gridded), at LEVEL_KIND EntireAtmosphere.`
-                },
-                UpdraftHelicity: {
-                  value: 46,
-                  description: 'Updraft helicity: vertical velocity times vertical vorticity integrated over a layer above ground, m2/s2 (units "m2 s-2"); the layer is 2-5 km unless VARIABLE_NAME says otherwise. HRRR MXUPHL (NCEP local 0/7/199) is its maximum over ACCUMULATION_HOURS.'
-                },
-                MaximumHailDiameter: {
-                  value: 47,
-                  description: `Largest hail diameter in the column, metres (units "m"): a model's diagnosis (HRRR HAIL, GRIB2 0/1/31) or a radar estimate (MESH), at LEVEL_KIND EntireAtmosphere unless the producer says otherwise.`
-                },
-                StormRelativeHelicity: {
-                  value: 48,
-                  description: 'Storm-relative helicity over a layer above ground, m2/s2 (units "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. "HLCY 0-3000 m").'
-                },
-                DRegionAbsorptionMHz: {
-                  value: 49,
-                  description: 'NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units "MHz").'
-                },
-                RadialVelocity: {
-                  value: 50,
-                  description: 'Doppler radial velocity, m/s (units "m s-1"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps).'
-                },
-                AzimuthalShear: {
-                  value: 51,
-                  description: 'Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS or NEXRAD mesocyclone rotation shear).'
-                },
-                SpectrumWidth: {
-                  value: 52,
-                  description: 'Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps).'
-                },
-                CloudBaseHeight: {
-                  value: 53,
-                  description: 'Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model cloud-base height).'
-                },
-                CloudCeilingHeight: {
-                  value: 54,
-                  description: 'Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units "m"; e.g. METAR/ASOS ceiling height).'
-                },
-                FloodDepth: {
-                  value: 55,
-                  description: 'Inundation water depth above local terrain, metres (units "m").'
-                },
-                WaterSurfaceElevation: {
-                  value: 56,
-                  description: 'Flood water surface elevation above datum / mean sea level, metres (units "m").'
-                },
-                WindGust10m: {
-                  value: 57,
-                  description: 'Wind gust speed at 10 m above ground, m/s (units "m s-1"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 10. NCEP files GRIB2 GUST (discipline 0, category 2, number 22) at the surface; a producer carrying it keeps LEVEL_KIND Surface. A maximum over a window is TEMPORAL_KIND Maximum.'
-                },
-                ConvectiveAvailablePotentialEnergy: {
-                  value: 58,
-                  description: 'Convective available potential energy, J/kg (units "J kg-1"; GRIB2 CAPE, discipline 0, category 7, number 6). LEVEL_KIND Surface for a surface-based parcel; any other parcel (mixed layer, most unstable, a layer such as "180-0 mb above ground") is named in VARIABLE_NAME.'
-                },
-                SignificantWaveHeight: {
-                  value: 59,
-                  description: 'Significant height of combined wind waves and swell, metres (units "m"; GRIB2 HTSGW, discipline 10, category 0, number 3), at LEVEL_KIND Surface. Missing over land.'
-                },
-                MeanWaveDirection: {
-                  value: 60,
-                  description: 'Mean direction of combined wind waves and swell, the direction the waves come from, degrees clockwise from true north (units "degree"; GRIB2 WWSDIR, discipline 10, category 0, number 14), at LEVEL_KIND Surface. Missing over land.'
-                },
-                MeanWavePeriod: {
-                  value: 61,
-                  description: 'Mean period of combined wind waves and swell, seconds (units "s"; GRIB2 MWSPER, discipline 10, category 0, number 15), at LEVEL_KIND Surface. VARIABLE_NAME names the spectral definition when the producer states one. Missing over land.'
-                },
-                SnowDepth: {
-                  value: 62,
-                  description: `Depth of the snow on the ground, metres of snow (units "m"; GRIB2 SNOD, discipline 0, category 1, number 11), at LEVEL_KIND Surface. Never derived from SnowWaterEquivalent without the producer's density.`
-                },
-                SnowCoverFraction: {
-                  value: 63,
-                  description: 'Fraction of the cell covered by snow, [0, 1] (units "1"), at LEVEL_KIND Surface. GRIB2 SNOWC (discipline 0, category 1, number 42) is in percent; the producer divides by 100.'
-                },
-                SnowWaterEquivalent: {
-                  value: 64,
-                  description: 'Water equivalent of the snow on the ground, kg/m^2 (units "kg m-2", numerically millimetres of water), at LEVEL_KIND Surface. GRIB2 WEASD (discipline 0, category 1, number 13) or SDWE (discipline 0, category 1, number 60).'
-                },
-                PM2p5MassConcentration: {
-                  value: 65,
-                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 2.5 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
-                },
-                PM10MassConcentration: {
-                  value: 66,
-                  description: 'Mass concentration of particulate matter of aerodynamic diameter up to 10 um in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface.'
-                },
-                OzoneSurfaceConcentration: {
-                  value: 67,
-                  description: 'Mass concentration of ozone in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
-                },
-                NitrogenDioxideSurfaceConcentration: {
-                  value: 68,
-                  description: 'Mass concentration of nitrogen dioxide in air, micrograms per cubic metre (units "ug m-3"), at LEVEL_KIND Surface. A mixing ratio (ppb) is not this value and is never converted to it without temperature and pressure.'
-                },
-                AirQualityIndex: {
-                  value: 69,
-                  description: 'Air quality index, dimensionless (units "1"), at LEVEL_KIND Surface. VARIABLE_NAME names the scheme (e.g. "US AQI", "EAQI"); indices of different schemes are never compared or converted.'
-                },
-                ApparentTemperature2m: {
-                  value: 70,
-                  description: `Apparent ("feels like") temperature at 2 m above ground, kelvin (units "K"): LEVEL_KIND HeightAboveGround, LEVEL_VALUE 2. The producer's own published field, carried as published; never derived from Temperature2m, humidity or wind. GFS files GRIB2 APTMP (discipline 0, category 0, number 21); NCEP's Unified Post Processor computes it as the NWS wind chill (2 m temperature, 10 m wind) at or below 50 F, the NWS heat index (Rothfusz regression; 2 m temperature and relative humidity) above 80 F, and the 2 m air temperature between. VARIABLE_NAME names any other producer's formula; values of different formulas are never compared.`
-                }
-              },
-              "x-flatbuffer-default": "Unspecified"
-            },
-            VARIABLE_NAME: {
-              type: "string",
-              description: "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified).",
-              "x-flatbuffer-type": "string"
-            },
-            UNITS: {
-              type: "string",
-              description: 'Units of every cell value, UCUM or CF style (e.g. "K", "m s-1", "Pa",\n"1").',
-              "x-flatbuffer-type": "string"
-            },
-            LEVEL_KIND: {
-              $ref: "#/definitions/wxfLevelKind",
-              description: "Vertical coordinate kind.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Surface: {
-                  value: 0,
-                  description: "Earth's surface; LEVEL_VALUE is unused."
-                },
-                HeightAboveGround: {
-                  value: 1,
-                  description: "Fixed height above ground; LEVEL_VALUE in metres."
-                },
-                PressureLevel: {
-                  value: 2,
-                  description: "Isobaric level; LEVEL_VALUE in pascal."
-                },
-                MeanSeaLevel: {
-                  value: 3,
-                  description: "Mean sea level; LEVEL_VALUE is unused."
-                },
-                EntireAtmosphere: {
-                  value: 4,
-                  description: "Whole atmospheric column; LEVEL_VALUE is unused."
-                },
-                TopOfAtmosphere: {
-                  value: 5,
-                  description: "Top of atmosphere; LEVEL_VALUE is unused."
-                },
-                Tropopause: {
-                  value: 6,
-                  description: "The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is a GeopotentialHeight field at this level, never implied by a pressure."
-                },
-                HeightAboveEllipsoid: {
-                  value: 7,
-                  description: "Geometric height above the reference ellipsoid; LEVEL_VALUE in metres. For fields defined at altitude rather than on pressure levels (for example the upper atmosphere)."
-                },
-                CloudTop: {
-                  value: 8,
-                  description: "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
-                },
-                HeightAboveMeanSeaLevel: {
-                  value: 9,
-                  description: "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
-                },
-                RadarElevationAngle: {
-                  value: 10,
-                  description: "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
-                }
-              },
-              "x-flatbuffer-default": "Surface"
-            },
-            LEVEL_VALUE: {
-              type: "number",
-              description: "Vertical coordinate value in the unit fixed by LEVEL_KIND.",
-              "x-flatbuffer-type": "float"
-            },
-            TEMPORAL_KIND: {
-              $ref: "#/definitions/wxfTemporalKind",
-              description: "Temporal character of each cell value.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Instantaneous: {
-                  value: 0,
-                  description: "Value at VALID_TIME_MS."
-                },
-                Accumulated: {
-                  value: 1,
-                  description: "Sum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-                },
-                Averaged: {
-                  value: 2,
-                  description: "Mean over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-                },
-                Maximum: {
-                  value: 3,
-                  description: "Maximum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-                },
-                Minimum: {
-                  value: 4,
-                  description: "Minimum over the ACCUMULATION_HOURS ending at VALID_TIME_MS."
-                }
-              },
-              "x-flatbuffer-default": "Instantaneous"
-            },
-            ACCUMULATION_HOURS: {
-              type: "number",
-              description: "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous.",
-              "x-flatbuffer-type": "float"
-            },
-            GRID: {
-              $ref: "#/definitions/WXFGrid",
-              description: "Grid geometry of this record's samples (of this tile when tiled).",
-              "x-flatbuffer-type": "WXFGrid",
-              "x-flatbuffer-required": true
-            },
-            TILE_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Zero-based tile index within FIELD_ID; 0 for an untiled field.",
-              "x-flatbuffer-type": "uint32"
-            },
-            TILE_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of tiles FIELD_ID was split into; 1 for an untiled field.",
-              "x-flatbuffer-type": "uint32",
-              "x-flatbuffer-default": "1"
-            },
-            VALUES_ENCODING: {
-              $ref: "#/definitions/wxfValuesEncoding",
-              description: "Where the samples live.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                InlineFloat32: {
-                  value: 0,
-                  description: "Samples are inline in VALUES (NLAT * NLON <= 1,048,576 cells)."
-                },
-                ContentAddressedChunk: {
-                  value: 1,
-                  description: "Samples are a content-addressed chunk named by CHUNK_CID; CHUNK_DTYPE / CHUNK_CODECS describe its layout. Used above 1,048,576 cells."
-                },
-                InlineQuantizedUint16: {
-                  value: 2,
-                  description: "Samples are inline in QUANTIZED_U16 as unsigned 16-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 65535 marks a missing cell. Same cell limit and order as InlineFloat32. VALUE_MIN / VALUE_MAX are decoded values."
-                },
-                InlineQuantizedUint8: {
-                  value: 3,
-                  description: "Samples are inline in QUANTIZED_U8 as unsigned 8-bit codes: value = ADD_OFFSET + SCALE_FACTOR * code; code 255 marks a missing cell. Same cell limit and order as InlineFloat32."
-                },
-                InlineEncodedChunk: {
-                  value: 4,
-                  description: `Samples are quantized codes as InlineQuantizedUint16 / InlineQuantizedUint8 (CHUNK_DTYPE "uint16" or "uint8"; value = ADD_OFFSET + SCALE_FACTOR * code; the all-ones code marks a missing cell), inline in QUANTIZED_U8 as a chunk encoded by CHUNK_CODECS. Same cell limit and order as InlineFloat32; CHUNK_BYTE_LENGTH is the chunk's length.`
-                }
-              },
-              "x-flatbuffer-default": "InlineFloat32"
-            },
-            VALUES: {
-              type: "array",
-              items: {
-                type: "number"
-              },
-              description: "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576.",
-              "x-flatbuffer-type": "[float]"
-            },
-            CHUNK_CID: {
-              type: "string",
-              description: "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk.",
-              "x-flatbuffer-type": "string"
-            },
-            CHUNK_DTYPE: {
-              type: "string",
-              description: 'Element type of the chunk (e.g. "float32", "float16"; "uint16" or "uint8"\nfor InlineEncodedChunk).',
-              "x-flatbuffer-type": "string"
-            },
-            CHUNK_CODECS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: `Codec chain applied to the chunk, outermost last (e.g. "bytes",
-"zstd"). For InlineEncodedChunk, applied in order to the codes in the
-order of VALUES (little-endian elements):
-"delta"   each element less the one before it, the first kept,
-wrapping in the element type;
-"zigzag"  each element read as signed in its type and mapped to
-unsigned, n >= 0 to 2n and n < 0 to -2n - 1;
-"shuffle" the elements' bytes grouped by significance, every
-element's least significant byte first.
-Decoding applies the inverses from the last back.`,
-              "x-flatbuffer-type": "[string]"
-            },
-            CHUNK_BYTE_LENGTH: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Encoded chunk length in bytes.",
-              "x-flatbuffer-type": "uint64"
-            },
-            VALUE_MIN: {
-              type: "number",
-              description: "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk.",
-              "x-flatbuffer-type": "float"
-            },
-            VALUE_MAX: {
-              type: "number",
-              description: "Maximum sample over the field (after decoding).",
-              "x-flatbuffer-type": "float"
-            },
-            MISSING_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of cells with a missing value.",
-              "x-flatbuffer-type": "uint32"
-            },
-            ORIGIN_ID: {
-              type: "string",
-              description: "Upstream publisher the field was retrieved from, as a host name or\nstable identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            DATASET_ID: {
-              type: "string",
-              description: "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name).",
-              "x-flatbuffer-type": "string"
-            },
-            SOURCE_URL: {
-              type: "string",
-              description: "Upstream URL or object path the field was retrieved from.",
-              "x-flatbuffer-type": "string"
-            },
-            RETRIEVED_AT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "Unix milliseconds UTC when the field was retrieved from the origin.",
-              "x-flatbuffer-type": "uint64"
-            },
-            LICENSE_CLASS: {
-              $ref: "#/definitions/wxfLicenseClass",
-              description: "Licence class applicable at RETRIEVED_AT.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                RealTimeExperimental: {
-                  value: 0,
-                  description: "Real-time or future-valid data offered under an experimental real-time terms-of-use; not an official warning; redistribution limited per LICENSE_URL."
-                },
-                Historical: {
-                  value: 1,
-                  description: "Data older than the producer's real-time window, offered under an open attribution licence named by LICENSE_URL."
-                },
-                OpenAttribution: {
-                  value: 2,
-                  description: "Data of any valid time offered under an open attribution licence named by LICENSE_URL. Unlike Historical, this makes no claim about age or a producer's real-time window. API access terms can be more restrictive than the licence on the resulting data and must be checked separately."
-                }
-              },
-              "x-flatbuffer-default": "RealTimeExperimental"
-            },
-            LICENSE_URL: {
-              type: "string",
-              description: "URL of the licence or terms the field is offered under.",
-              "x-flatbuffer-type": "string"
-            },
-            CITATION: {
-              type: "string",
-              description: "Citation the upstream publisher asks for.",
-              "x-flatbuffer-type": "string"
-            },
-            PRODUCER_PEER_ID: {
-              type: "string",
-              description: "Peer identifier of the node that ingested and published this record.",
-              "x-flatbuffer-type": "string"
-            },
-            TIME_BASIS: {
-              $ref: "#/definitions/wxfTimeBasis",
-              description: "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                Initialization: {
-                  value: 0,
-                  description: "INIT_TIME_MS names a run; VALID_TIME_MS = INIT_TIME_MS + LEAD_HOURS * 3,600,000. This is the existing WXF convention."
-                },
-                ValidTimeOnly: {
-                  value: 1,
-                  description: "Only VALID_TIME_MS is known. The source may blend runs or omit their initialization times. INIT_TIME_MS, LEAD_HOURS and HORIZON_HOURS MUST be omitted; their zero defaults do not mean a run in 1970, zero lead, or zero horizon. RETRIEVED_AT is not a substitute for initialization."
-                }
-              },
-              "x-flatbuffer-default": "Initialization"
-            },
-            QUANTIZED_U16: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 65535
-              },
-              description: "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES.",
-              "x-flatbuffer-type": "[ushort]"
-            },
-            QUANTIZED_U8: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 255
-              },
-              description: "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk.",
-              "x-flatbuffer-type": "[ubyte]"
-            },
-            SCALE_FACTOR: {
-              type: "number",
-              description: "Scale applied to a quantized code, in UNITS per code step.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "1"
-            },
-            ADD_OFFSET: {
-              type: "number",
-              description: "Offset added after scaling a quantized code, in UNITS.",
-              "x-flatbuffer-type": "double"
-            },
-            SENSOR_ID: {
-              type: "string",
-              description: "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output.",
-              "x-flatbuffer-type": "string"
-            },
-            CHANNEL_WAVELENGTH_UM: {
-              type: "number",
-              description: "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel.",
-              "x-flatbuffer-type": "float"
-            },
-            PLATFORM_LONGITUDE_DEG: {
-              type: "number",
-              description: "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            PLATFORM_LATITUDE_DEG: {
-              type: "number",
-              description: "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            PLATFORM_HEIGHT_M: {
-              type: "number",
-              description: "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            SCAN_END_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 18446744073709552e3,
-              description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
-              "x-flatbuffer-type": "uint64"
-            }
-          },
-          required: [
-            "FIELD_ID",
-            "GRID"
-          ],
-          additionalProperties: false
-        },
         GCTLevel: {
           type: "object",
           description: "One level of detail of one variant: a Gaussian mixture in the variant's\nown frame (metres, origin at the variant's reference point, Z up, base of\nthe cloud near Z = 0). Levels are ordered finest first. Every per-Gaussian\nvector holds exactly 4 * GAUSSIAN_COUNT float32 values \u2014 one RGBA texel\nper Gaussian \u2014 in the same Gaussian order.",
@@ -971595,6 +978942,1859 @@ provider's reviewed register). Never free text.`,
           },
           additionalProperties: false
         },
+        TMXRequest: {
+          type: "object",
+          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
+          properties: {
+            REQUEST_ID: {
+              type: "string",
+              description: "Unique identifier of this matrix evaluation request.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TARGET_SCOPE: {
+              type: "string",
+              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TARGET_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Explicit NORAD catalog numbers requested for screening.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            GROUP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Entity group ($EGP) identifiers requested for screening.",
+              "x-flatbuffer-type": "[string]"
+            },
+            CATALOG_REVISION: {
+              type: "string",
+              description: "Catalog revision or snapshot identifier pinned for parity.",
+              "x-flatbuffer-type": "string"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Selected propagator theory.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "SDN_AP"
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").',
+              "x-flatbuffer-type": "string"
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Target execution host kind.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                BROWSER_LOCAL: {
+                  value: 1,
+                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+                },
+                SDN_COMPUTE_NODE: {
+                  value: 2,
+                  description: "Executed remotely on an SDN WasmEdge compute node."
+                }
+              },
+              "x-flatbuffer-default": "BROWSER_LOCAL"
+            },
+            PHENOMENOLOGIES_REQUESTED: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Subset of phenomenologies to evaluate; empty requests all 7.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            THP_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Threat profile identifiers ($THP.THP_ID) to include.",
+              "x-flatbuffer-type": "[string]"
+            },
+            THP_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Content identifiers pinning exact $THP payloads.",
+              "x-flatbuffer-type": "[string]"
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Named deterministic scoring profile identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            INCLUDE_COAS: {
+              type: "boolean",
+              description: "True to synthesize and attach defensive COAs alongside matrix output.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            WHAT_IF_OVERRIDES_JSON: {
+              type: "string",
+              description: "Optional serialized parameter overrides for analyst what-if runs.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "REQUEST_ID",
+            "TARGET_SCOPE",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        TMXBucket: {
+          type: "object",
+          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Stable identifier of this bucket within the matrix run.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_BUCKET_ID: {
+              type: "string",
+              description: "Optional parent bucket identifier in the hierarchy.",
+              "x-flatbuffer-type": "string"
+            },
+            BUCKET_KIND: {
+              $ref: "#/definitions/tmxBucketKind",
+              description: "Granularity kind of this bucket.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                CONSTELLATION: {
+                  value: 1,
+                  description: "Whole constellation bucket."
+                },
+                SHELL: {
+                  value: 2,
+                  description: "Orbital shell bucket."
+                },
+                PLANE: {
+                  value: 3,
+                  description: "Orbital plane bucket."
+                },
+                ASSET: {
+                  value: 4,
+                  description: "Individual space object / asset bucket."
+                },
+                GATEWAY: {
+                  value: 5,
+                  description: "Ground gateway or site bucket."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: "Human-readable bucket label.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of assets represented by this bucket.",
+              "x-flatbuffer-type": "uint"
+            },
+            NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Member NORAD catalog numbers when enumerated.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            ALTITUDE_MIN_KM: {
+              type: "number",
+              description: "Minimum shell altitude in km.",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE_MAX_KM: {
+              type: "number",
+              description: "Maximum shell altitude in km.",
+              "x-flatbuffer-type": "double"
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Representative orbital inclination in degrees.",
+              "x-flatbuffer-type": "double"
+            }
+          },
+          required: [
+            "BUCKET_ID",
+            "LABEL"
+          ],
+          additionalProperties: false
+        },
+        TMXPhenomenologyWeight: {
+          type: "object",
+          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology configured by this entry.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WEIGHT_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            CRITICAL_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for CRITICAL tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "8000"
+            },
+            HIGH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for HIGH tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "5000"
+            },
+            WATCH_THRESHOLD_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Score threshold in basis points for WATCH tier.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "2000"
+            }
+          },
+          additionalProperties: false
+        },
+        TMXCompoundRule: {
+          type: "object",
+          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
+          properties: {
+            RULE_ID: {
+              type: "string",
+              description: "Stable rule identifier.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Additive bonus in basis points (0..2500).",
+              "x-flatbuffer-type": "uint16"
+            },
+            MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x).",
+              "x-flatbuffer-type": "uint16"
+            }
+          },
+          required: [
+            "RULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXModuleRun: {
+          type: "object",
+          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
+          properties: {
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis produced by this module.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MODULE_ID: {
+              type: "string",
+              description: 'Canonical module identifier (e.g. "analysis/asat-reach").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            MODULE_VERSION: {
+              type: "string",
+              description: "Module semantic version string.",
+              "x-flatbuffer-type": "string"
+            },
+            WASM_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the executed portable WASM artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            STATUS: {
+              $ref: "#/definitions/tmxModuleRunStatus",
+              description: "Outcome status of this module invocation.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                OK: {
+                  value: 1,
+                  description: "Module completed all targets cleanly."
+                },
+                PARTIAL: {
+                  value: 2,
+                  description: "Module completed a subset of targets or inputs."
+                },
+                UNAVAILABLE: {
+                  value: 3,
+                  description: "Module unavailable or missing required inputs."
+                },
+                NOT_PUBLIC: {
+                  value: 4,
+                  description: "Module or lane restricted by access tier / policy."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WALL_TIME_MS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Measured execution wall time in milliseconds.",
+              "x-flatbuffer-type": "uint32"
+            },
+            REFUSAL_REASON: {
+              type: "string",
+              description: "Explicit refusal or degradation reason when STATUS is not OK.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "MODULE_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXRecordRef: {
+          type: "object",
+          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
+          properties: {
+            SCHEMA_FILE_ID: {
+              type: "string",
+              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RECORD_ID: {
+              type: "string",
+              description: "Record identifier within the referenced SDS standard.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number associated with the event.",
+              "x-flatbuffer-type": "uint"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Event epoch or peak timestamp, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            METRIC_LABEL: {
+              type: "string",
+              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").',
+              "x-flatbuffer-type": "string"
+            },
+            METRIC_VALUE: {
+              type: "number",
+              description: "Primary metric numeric value.",
+              "x-flatbuffer-type": "double"
+            },
+            METRIC_UNITS: {
+              type: "string",
+              description: "Physical units string for METRIC_VALUE.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "SCHEMA_FILE_ID",
+            "RECORD_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCell: {
+          type: "object",
+          description: "Single (bucket x phenomenology) cell in the threat matrix.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PHENOMENOLOGY: {
+              $ref: "#/definitions/tmxPhenomenologyKind",
+              description: "Phenomenology axis for this cell.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                ORBITAL_KINETIC: {
+                  value: 1,
+                  description: "Orbital kinetic conjunctions."
+                },
+                CO_ORBITAL_RPO: {
+                  value: 2,
+                  description: "Co-orbital / rendezvous & proximity operations."
+                },
+                DIRECT_ASCENT_ASAT: {
+                  value: 3,
+                  description: "Direct-ascent anti-satellite reach."
+                },
+                RF_EW_GNSS: {
+                  value: 4,
+                  description: "RF jamming, electronic warfare, and GNSS denial."
+                },
+                OPTICAL_DIRECTED_ENERGY: {
+                  value: 5,
+                  description: "Optical / laser directed energy."
+                },
+                SPACE_ENV_RADIATION: {
+                  value: 6,
+                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
+                },
+                GROUND_CUSTODY_CYBER: {
+                  value: 7,
+                  description: "Ground custody tracking and cyber/gateway exposure."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Categorical severity tier for this cell.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "UNAVAILABLE"
+            },
+            PHENOMENOLOGY_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Deterministic fixed-point severity score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            EXPOSED_ASSET_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Count of unique assets exposed in this cell.",
+              "x-flatbuffer-type": "uint"
+            },
+            PEAK_SIMULTANEOUS_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Peak simultaneous exposed asset count over the window.",
+              "x-flatbuffer-type": "uint"
+            },
+            EARLIEST_ONSET_UTC: {
+              type: "string",
+              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            TOTAL_EXPOSURE_MIN: {
+              type: "number",
+              description: "Total accumulated exposure duration in minutes.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_METRIC_SUMMARY: {
+              type: "string",
+              description: "Compact human-readable worst-case metric summary.",
+              "x-flatbuffer-type": "string"
+            },
+            CERTAINTY_FLOOR: {
+              $ref: "#/definitions/tmxCertaintyLevel",
+              description: "Minimum epistemic certainty across contributing threat inputs.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                MEASURED: {
+                  value: 1,
+                  description: "Directly measured."
+                },
+                PUBLISHED: {
+                  value: 2,
+                  description: "Authoritative published data."
+                },
+                KINEMATIC_BOUND: {
+                  value: 3,
+                  description: "Derived from kinematic bounds."
+                },
+                STATED_WHATIF: {
+                  value: 4,
+                  description: "Analyst-stated what-if override."
+                },
+                NOT_PUBLIC: {
+                  value: 5,
+                  description: "Redacted or restricted; not public."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Underlying SDS event references supporting this cell.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMXCompoundEvent: {
+          type: "object",
+          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
+          properties: {
+            COMPOUND_ID: {
+              type: "string",
+              description: "Stable identifier of this compound overlap event.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            BUCKET_ID: {
+              type: "string",
+              description: "Bucket identifier where the overlap occurs.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Optional NORAD catalog number of the affected asset.",
+              "x-flatbuffer-type": "uint"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Optional ground site or gateway identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PHENOMENOLOGIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/tmxPhenomenologyKind"
+              },
+              description: "Co-occurring phenomenologies participating in the overlap.",
+              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
+            },
+            MEMBER_EVENT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Member SDS event references forming this compound event.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            },
+            OVERLAP_START_UTC: {
+              type: "string",
+              description: "Inclusive overlap window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OVERLAP_END_UTC: {
+              type: "string",
+              description: "Exclusive overlap window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            COMPOUND_MULTIPLIER_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound multiplier in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMPOUND_BONUS_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Applied compound bonus in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMBINED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final deterministic combined score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            SEVERITY_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Resulting categorical severity tier.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "WATCH"
+            }
+          },
+          required: [
+            "COMPOUND_ID",
+            "BUCKET_ID",
+            "OVERLAP_START_UTC",
+            "OVERLAP_END_UTC"
+          ],
+          additionalProperties: false
+        },
+        TMXRollup: {
+          type: "object",
+          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
+          properties: {
+            BUCKET_ID: {
+              type: "string",
+              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WORST_TIER: {
+              $ref: "#/definitions/tmxSeverityLevel",
+              description: "Worst severity tier observed across evaluated phenomenologies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNAVAILABLE: {
+                  value: 0,
+                  description: "Phenomenology could not be evaluated."
+                },
+                NOMINAL: {
+                  value: 1,
+                  description: "Evaluated within nominal thresholds."
+                },
+                WATCH: {
+                  value: 2,
+                  description: "Elevated threat warranting monitoring."
+                },
+                HIGH: {
+                  value: 3,
+                  description: "High threat warranting defensive COA preparation."
+                },
+                CRITICAL: {
+                  value: 4,
+                  description: "Critical threat requiring immediate mitigation."
+                }
+              },
+              "x-flatbuffer-default": "UNAVAILABLE"
+            },
+            COMPOSITE_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Final composite score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            BASE_WEIGHTED_SCORE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Pre-bonus weighted average score in basis points (0..10000).",
+              "x-flatbuffer-type": "uint16"
+            },
+            COMPOUND_BONUS_APPLIED_BPS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Compound overlap bonus applied in basis points.",
+              "x-flatbuffer-type": "uint16"
+            },
+            EVALUATED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of phenomenologies successfully evaluated for this bucket.",
+              "x-flatbuffer-type": "ubyte"
+            },
+            TOTAL_PHENOMENOLOGIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Total phenomenology axes configured in the matrix.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "7"
+            },
+            COVERAGE_RATIO: {
+              type: "string",
+              description: 'Coverage string such as "7/7".',
+              "x-flatbuffer-type": "string"
+            },
+            TOP_THREAT_REFS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRecordRef"
+              },
+              description: "Highest-severity underlying SDS event references for quick drill-down.",
+              "x-flatbuffer-type": "[TMXRecordRef]"
+            }
+          },
+          required: [
+            "BUCKET_ID"
+          ],
+          additionalProperties: false
+        },
+        TMX: {
+          type: "object",
+          description: "Multi-Phenomenology Threat Matrix",
+          properties: {
+            RUN_ID: {
+              type: "string",
+              description: "Unique run identifier for this threat matrix assessment.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CREATED_UTC: {
+              type: "string",
+              description: "Creation timestamp of this chunk/run, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "Inclusive analysis window start, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            WINDOW_END: {
+              type: "string",
+              description: "Exclusive analysis window end, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Ephemeris propagator theory used for this run.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "SDN_AP"
+            },
+            PROPAGATOR_ID: {
+              type: "string",
+              description: "Canonical propagator module identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            EXECUTION_HOST: {
+              $ref: "#/definitions/tmxExecutionHostKind",
+              description: "Execution host that computed this matrix.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                BROWSER_LOCAL: {
+                  value: 1,
+                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
+                },
+                SDN_COMPUTE_NODE: {
+                  value: 2,
+                  description: "Executed remotely on an SDN WasmEdge compute node."
+                }
+              },
+              "x-flatbuffer-default": "BROWSER_LOCAL"
+            },
+            SCORING_PROFILE_ID: {
+              type: "string",
+              description: "Deterministic scoring profile identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            CHUNK_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Zero-based streaming chunk index for progressive delivery.",
+              "x-flatbuffer-type": "uint32"
+            },
+            IS_FINAL_CHUNK: {
+              type: "boolean",
+              description: "True on the final chunk of a streamed matrix run.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            REQUEST: {
+              $ref: "#/definitions/TMXRequest",
+              description: "Originating TMXRequest configuration for reproducibility.",
+              "x-flatbuffer-type": "TMXRequest"
+            },
+            PHENOMENOLOGY_WEIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXPhenomenologyWeight"
+              },
+              description: "Configured phenomenology weights and severity thresholds.",
+              "x-flatbuffer-type": "[TMXPhenomenologyWeight]"
+            },
+            COMPOUND_MULTIPLIERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundRule"
+              },
+              description: "Configured compound overlap multiplier/bonus rules.",
+              "x-flatbuffer-type": "[TMXCompoundRule]"
+            },
+            TARGET_BUCKETS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXBucket"
+              },
+              description: "Target aggregation buckets included in this run.",
+              "x-flatbuffer-type": "[TMXBucket]"
+            },
+            PHENOMENOLOGIES_RUN: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXModuleRun"
+              },
+              description: "Per-phenomenology module execution records.",
+              "x-flatbuffer-type": "[TMXModuleRun]"
+            },
+            CELLS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCell"
+              },
+              description: "Evaluated matrix cells (bucket x phenomenology).",
+              "x-flatbuffer-type": "[TMXCell]"
+            },
+            COMPOUND_EVENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXCompoundEvent"
+              },
+              description: "Detected multi-phenomenology compound overlap events.",
+              "x-flatbuffer-type": "[TMXCompoundEvent]"
+            },
+            ROLLUPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/TMXRollup"
+              },
+              description: "Deterministic composite rollups per bucket.",
+              "x-flatbuffer-type": "[TMXRollup]"
+            }
+          },
+          required: [
+            "RUN_ID",
+            "CREATED_UTC",
+            "WINDOW_START",
+            "WINDOW_END"
+          ],
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign.",
+              "x-flatbuffer-type": "string"
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs.",
+              "x-flatbuffer-type": "string"
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action.",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces.",
+              "x-flatbuffer-type": "string"
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                API: {
+                  value: 1
+                },
+                TOOL: {
+                  value: 2
+                },
+                MODULE: {
+                  value: 3
+                },
+                MODEL: {
+                  value: 4
+                },
+                SOLVER: {
+                  value: 5
+                },
+                DECISION: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
+              "x-flatbuffer-type": "string"
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                SUCCEEDED: {
+                  value: 1
+                },
+                FAILED: {
+                  value: 2
+                },
+                REFUSED: {
+                  value: 3
+                },
+                CANCELED: {
+                  value: 4
+                },
+                SUPERSEDED: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero.",
+              "x-flatbuffer-type": "bool"
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
+              "x-flatbuffer-type": "int"
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics.",
+              "x-flatbuffer-type": "string"
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record.",
+              "x-flatbuffer-type": "XRCArtifact"
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision.",
+              "x-flatbuffer-type": "string"
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap.",
+              "x-flatbuffer-type": "[XRCStep]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        MSRProvider: {
+          type: "object",
+          description: "One member of the task's set that counted toward the condition in the block.",
+          properties: {
+            ID: {
+              type: "string",
+              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number. 0: the member has none.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHARE: {
+              type: "number",
+              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        },
+        MSR: {
+          type: "object",
+          description: "Measure Result",
+          properties: {
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID of the plan.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            TASK_ID: {
+              type: "string",
+              description: "PLNTask.ID of the task whose measure this is.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            VARIANT_ID: {
+              type: "string",
+              description: "PLNVariant.ID. Empty: the plan itself.",
+              "x-flatbuffer-type": "string"
+            },
+            DEGRADATION_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded.",
+              "x-flatbuffer-type": "[string]"
+            },
+            START_TIME: {
+              type: "string",
+              description: "The block of time the value covers.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            VALUE: {
+              type: "number",
+              description: "The value of the measure in the block.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGEST_GAP_S: {
+              type: "number",
+              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROVIDER_NORAD_CAT_IDS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              deprecated: true,
+              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.",
+              "x-flatbuffer-type": "[uint]"
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+                },
+                COMPUTED: {
+                  value: 1,
+                  description: "Computed by a module from the records in INPUTS with the stated method and settings."
+                },
+                REASONED: {
+                  value: 2,
+                  description: "Argued from stated facts without a computation."
+                },
+                ASSUMED: {
+                  value: 3,
+                  description: "Assumed by the planner."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PROPAGATOR: {
+              $ref: "#/definitions/tmxPropagatorKind",
+              description: "Propagator family the run used for the set.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                SDN_AP: {
+                  value: 1,
+                  description: "SDN advanced propagator (propagator/sdn-ap)."
+                },
+                SGP4_XP: {
+                  value: 2,
+                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
+                },
+                SGP4: {
+                  value: 3,
+                  description: "Classic SGP4 propagator (propagator/sgp4)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            STEP_S: {
+              type: "number",
+              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GRID_SPACING_KM: {
+              type: "number",
+              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the value was computed.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSRProvider"
+              },
+              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
+              "x-flatbuffer-type": "[MSRProvider]"
+            },
+            WEATHER_SOURCE: {
+              $ref: "#/definitions/msrWeatherSource",
+              description: "Which weather the value used. Forecast or nowcast stays derived from INPUTS.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present the figure of a weather task with UNSPECIFIED."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No weather applied: the measure does not depend on it."
+                },
+                WXF_FIELD: {
+                  value: 2,
+                  description: "Published $WXF fields (a cloud or rain field of a model run or analysis), among INPUTS."
+                },
+                ITU_STATISTICAL: {
+                  value: 3,
+                  description: "The ITU-R statistical model of the site and the percentage of time, not an observed or forecast field."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASELINE_VARIANT_ID: {
+              type: "string",
+              description: 'Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row\nis compared against ("" is the plan itself; absent: not a comparison row).',
+              "x-flatbuffer-type": "string"
+            },
+            VALUE_DELTA: {
+              type: "number",
+              description: "This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGEST_GAP_DELTA_S: {
+              type: "number",
+              description: "The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RANK: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "1 is best among the variants compared for this task and block: higher VALUE, then shorter\nLONGEST_GAP_S, then VARIANT_ID. 0: not ranked.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          required: [
+            "PLAN_ID",
+            "TASK_ID"
+          ],
+          additionalProperties: false
+        },
+        MLCFigure: {
+          type: "object",
+          description: "One figure.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/mlcFigureKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                DELTA_V_M_S: {
+                  value: 1,
+                  description: "Total delta-V of the plan, m/s."
+                },
+                PROPELLANT_KG: {
+                  value: 2,
+                  description: "Propellant the plan uses, kg."
+                },
+                PROPELLANT_REMAINING_AFTER_KG: {
+                  value: 3,
+                  description: "Propellant remaining after the plan, kg."
+                },
+                PERCENT_OF_REMAINING_PROPELLANT: {
+                  value: 4,
+                  description: "Propellant the plan uses as a percent (0 to 100) of the propellant remaining before it."
+                },
+                LIFETIME_BEFORE_S: {
+                  value: 5,
+                  description: "Lifetime before the plan, s: the shorter of the decay lifetime and the propellant-limited life."
+                },
+                LIFETIME_AFTER_S: {
+                  value: 6,
+                  description: "Lifetime after the plan, s."
+                },
+                LIFETIME_CHANGE_S: {
+                  value: 7,
+                  description: "LIFETIME_AFTER_S minus LIFETIME_BEFORE_S, s (negative: shortened)."
+                },
+                PERCENT_OF_DESIGN_LIFE: {
+                  value: 8,
+                  description: "The change in lifetime as a percent of the design life."
+                },
+                MIN_BATTERY_WH: {
+                  value: 9,
+                  description: "Lowest battery energy over the plan's period, Wh."
+                },
+                MIN_STATE_OF_CHARGE_PERCENT: {
+                  value: 10,
+                  description: "Lowest battery state of charge over the plan's period, percent (0 to 100)."
+                },
+                UNMET_LOAD_WH: {
+                  value: 11,
+                  description: "Load that could not be served over the plan's period, Wh."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            VALUE: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UNIT: {
+              type: "string",
+              description: 'The unit of VALUE as written, such as "m/s", "kg", "%", "s", "Wh".',
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/msrBasis",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. A reader refuses to present an UNSPECIFIED value."
+                },
+                COMPUTED: {
+                  value: 1,
+                  description: "Computed by a module from the records in INPUTS with the stated method and settings."
+                },
+                REASONED: {
+                  value: 2,
+                  description: "Argued from stated facts without a computation."
+                },
+                ASSUMED: {
+                  value: 3,
+                  description: "Assumed by the planner."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Every record the figure was computed from, each with the time it became available to the run.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          additionalProperties: false
+        },
+        MLC: {
+          type: "object",
+          description: "Maneuver Life Cost",
+          properties: {
+            MPL_ID: {
+              type: "string",
+              description: "$MPL.ID of the maneuver plan.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Entity ID the run used for the spacecraft, and its NORAD catalog number (0: none).",
+              "x-flatbuffer-type": "string"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            PLAN_ID: {
+              type: "string",
+              description: "$PLN.ID and PLNTask.ID the figures serve, when they serve a plan. Empty otherwise.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_TIME: {
+              type: "string",
+              description: "Period the power line covers.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP_TIME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_REMAINING_BEFORE_KG: {
+              type: "number",
+              description: "Request: propellant remaining before the plan, kg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DESIGN_LIFE_S: {
+              type: "number",
+              description: "Request: design life and what remains of it, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REMAINING_DESIGN_LIFE_S: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATION_KEEPING_DELTA_V_M_S_PER_YEAR: {
+              type: "number",
+              description: "Request: station-keeping delta-V rate, m/s per year.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_AREA_M2: {
+              type: "number",
+              description: "Request: drag area, m^2, and drag coefficient, for the decay lifetime.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PPS_ID: {
+              type: "string",
+              description: "Request: $PPS.ID of the power schedule behind the power line. Empty: no power line.",
+              "x-flatbuffer-type": "string"
+            },
+            FIGURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MLCFigure"
+              },
+              "x-flatbuffer-type": "[MLCFigure]"
+            },
+            COMPUTED_AT: {
+              type: "string",
+              description: "When the figures were computed.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "MPL_ID"
+          ],
+          additionalProperties: false
+        },
         MLSMilestone: {
           type: "object",
           description: "One timed milestone of a flight: an instant, or a span when END_EPOCH is\nset.",
@@ -976372,1597 +985572,6 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               "x-flatbuffer-type": "[uint8]"
             }
           },
-          additionalProperties: false
-        },
-        TMXRequest: {
-          type: "object",
-          description: "Invocation request payload carried inside $PIV (PIVRequest.INPUTS) or local execution.",
-          properties: {
-            REQUEST_ID: {
-              type: "string",
-              description: "Unique identifier of this matrix evaluation request.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            TARGET_SCOPE: {
-              type: "string",
-              description: 'Target scope selector (e.g. constellation name, group, or "CUSTOM").',
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            TARGET_NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              description: "Explicit NORAD catalog numbers requested for screening.",
-              "x-flatbuffer-type": "[uint]"
-            },
-            GROUP_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Entity group ($EGP) identifiers requested for screening.",
-              "x-flatbuffer-type": "[string]"
-            },
-            CATALOG_REVISION: {
-              type: "string",
-              description: "Catalog revision or snapshot identifier pinned for parity.",
-              "x-flatbuffer-type": "string"
-            },
-            WINDOW_START: {
-              type: "string",
-              description: "Inclusive analysis window start, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            WINDOW_END: {
-              type: "string",
-              description: "Exclusive analysis window end, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Selected propagator theory.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                SDN_AP: {
-                  value: 1,
-                  description: "SDN advanced propagator (propagator/sdn-ap)."
-                },
-                SGP4_XP: {
-                  value: 2,
-                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
-                },
-                SGP4: {
-                  value: 3,
-                  description: "Classic SGP4 propagator (propagator/sgp4)."
-                }
-              },
-              "x-flatbuffer-default": "SDN_AP"
-            },
-            PROPAGATOR_ID: {
-              type: "string",
-              description: 'Canonical propagator module identifier (e.g. "propagator/sdn-ap").',
-              "x-flatbuffer-type": "string"
-            },
-            EXECUTION_HOST: {
-              $ref: "#/definitions/tmxExecutionHostKind",
-              description: "Target execution host kind.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                BROWSER_LOCAL: {
-                  value: 1,
-                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
-                },
-                SDN_COMPUTE_NODE: {
-                  value: 2,
-                  description: "Executed remotely on an SDN WasmEdge compute node."
-                }
-              },
-              "x-flatbuffer-default": "BROWSER_LOCAL"
-            },
-            PHENOMENOLOGIES_REQUESTED: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Subset of phenomenologies to evaluate; empty requests all 7.",
-              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
-            },
-            THP_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Threat profile identifiers ($THP.THP_ID) to include.",
-              "x-flatbuffer-type": "[string]"
-            },
-            THP_CIDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "Content identifiers pinning exact $THP payloads.",
-              "x-flatbuffer-type": "[string]"
-            },
-            SCORING_PROFILE_ID: {
-              type: "string",
-              description: "Named deterministic scoring profile identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            INCLUDE_COAS: {
-              type: "boolean",
-              description: "True to synthesize and attach defensive COAs alongside matrix output.",
-              "x-flatbuffer-type": "bool",
-              "x-flatbuffer-default": "true"
-            },
-            WHAT_IF_OVERRIDES_JSON: {
-              type: "string",
-              description: "Optional serialized parameter overrides for analyst what-if runs.",
-              "x-flatbuffer-type": "string"
-            }
-          },
-          required: [
-            "REQUEST_ID",
-            "TARGET_SCOPE",
-            "WINDOW_START",
-            "WINDOW_END"
-          ],
-          additionalProperties: false
-        },
-        TMXBucket: {
-          type: "object",
-          description: "Target aggregation bucket (constellation, shell, plane, asset, or gateway).",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Stable identifier of this bucket within the matrix run.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PARENT_BUCKET_ID: {
-              type: "string",
-              description: "Optional parent bucket identifier in the hierarchy.",
-              "x-flatbuffer-type": "string"
-            },
-            BUCKET_KIND: {
-              $ref: "#/definitions/tmxBucketKind",
-              description: "Granularity kind of this bucket.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                CONSTELLATION: {
-                  value: 1,
-                  description: "Whole constellation bucket."
-                },
-                SHELL: {
-                  value: 2,
-                  description: "Orbital shell bucket."
-                },
-                PLANE: {
-                  value: 3,
-                  description: "Orbital plane bucket."
-                },
-                ASSET: {
-                  value: 4,
-                  description: "Individual space object / asset bucket."
-                },
-                GATEWAY: {
-                  value: 5,
-                  description: "Ground gateway or site bucket."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            LABEL: {
-              type: "string",
-              description: "Human-readable bucket label.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            ASSET_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Number of assets represented by this bucket.",
-              "x-flatbuffer-type": "uint"
-            },
-            NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              description: "Member NORAD catalog numbers when enumerated.",
-              "x-flatbuffer-type": "[uint]"
-            },
-            ALTITUDE_MIN_KM: {
-              type: "number",
-              description: "Minimum shell altitude in km.",
-              "x-flatbuffer-type": "double"
-            },
-            ALTITUDE_MAX_KM: {
-              type: "number",
-              description: "Maximum shell altitude in km.",
-              "x-flatbuffer-type": "double"
-            },
-            INCLINATION_DEG: {
-              type: "number",
-              description: "Representative orbital inclination in degrees.",
-              "x-flatbuffer-type": "double"
-            }
-          },
-          required: [
-            "BUCKET_ID",
-            "LABEL"
-          ],
-          additionalProperties: false
-        },
-        TMXPhenomenologyWeight: {
-          type: "object",
-          description: "Deterministic weight and severity thresholds for one phenomenology (in basis points 0..10000).",
-          properties: {
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology configured by this entry.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                ORBITAL_KINETIC: {
-                  value: 1,
-                  description: "Orbital kinetic conjunctions."
-                },
-                CO_ORBITAL_RPO: {
-                  value: 2,
-                  description: "Co-orbital / rendezvous & proximity operations."
-                },
-                DIRECT_ASCENT_ASAT: {
-                  value: 3,
-                  description: "Direct-ascent anti-satellite reach."
-                },
-                RF_EW_GNSS: {
-                  value: 4,
-                  description: "RF jamming, electronic warfare, and GNSS denial."
-                },
-                OPTICAL_DIRECTED_ENERGY: {
-                  value: 5,
-                  description: "Optical / laser directed energy."
-                },
-                SPACE_ENV_RADIATION: {
-                  value: 6,
-                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
-                },
-                GROUND_CUSTODY_CYBER: {
-                  value: 7,
-                  description: "Ground custody tracking and cyber/gateway exposure."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            WEIGHT_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Composite rollup weight in basis points (nominal sum across evaluated phenomenologies = 10000).",
-              "x-flatbuffer-type": "uint16"
-            },
-            CRITICAL_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for CRITICAL tier.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "8000"
-            },
-            HIGH_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for HIGH tier.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "5000"
-            },
-            WATCH_THRESHOLD_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Score threshold in basis points for WATCH tier.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "2000"
-            }
-          },
-          additionalProperties: false
-        },
-        TMXCompoundRule: {
-          type: "object",
-          description: "Deterministic compound-overlap scoring rule across co-occurring phenomenologies.",
-          properties: {
-            RULE_ID: {
-              type: "string",
-              description: "Stable rule identifier.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PHENOMENOLOGIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Set of phenomenologies whose temporal/spatial overlap triggers this rule.",
-              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
-            },
-            BONUS_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Additive bonus in basis points (0..2500).",
-              "x-flatbuffer-type": "uint16"
-            },
-            MULTIPLIER_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Multiplicative factor in basis points (e.g. 10000 = 1.00x, 12500 = 1.25x).",
-              "x-flatbuffer-type": "uint16"
-            }
-          },
-          required: [
-            "RULE_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXModuleRun: {
-          type: "object",
-          description: "Execution telemetry and attribution for one phenomenology analyzer in this run.",
-          properties: {
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology axis produced by this module.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                ORBITAL_KINETIC: {
-                  value: 1,
-                  description: "Orbital kinetic conjunctions."
-                },
-                CO_ORBITAL_RPO: {
-                  value: 2,
-                  description: "Co-orbital / rendezvous & proximity operations."
-                },
-                DIRECT_ASCENT_ASAT: {
-                  value: 3,
-                  description: "Direct-ascent anti-satellite reach."
-                },
-                RF_EW_GNSS: {
-                  value: 4,
-                  description: "RF jamming, electronic warfare, and GNSS denial."
-                },
-                OPTICAL_DIRECTED_ENERGY: {
-                  value: 5,
-                  description: "Optical / laser directed energy."
-                },
-                SPACE_ENV_RADIATION: {
-                  value: 6,
-                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
-                },
-                GROUND_CUSTODY_CYBER: {
-                  value: 7,
-                  description: "Ground custody tracking and cyber/gateway exposure."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            MODULE_ID: {
-              type: "string",
-              description: 'Canonical module identifier (e.g. "analysis/asat-reach").',
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            MODULE_VERSION: {
-              type: "string",
-              description: "Module semantic version string.",
-              "x-flatbuffer-type": "string"
-            },
-            WASM_SHA256: {
-              type: "string",
-              description: "Lowercase hex SHA-256 of the executed portable WASM artifact.",
-              "x-flatbuffer-type": "string"
-            },
-            STATUS: {
-              $ref: "#/definitions/tmxModuleRunStatus",
-              description: "Outcome status of this module invocation.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                OK: {
-                  value: 1,
-                  description: "Module completed all targets cleanly."
-                },
-                PARTIAL: {
-                  value: 2,
-                  description: "Module completed a subset of targets or inputs."
-                },
-                UNAVAILABLE: {
-                  value: 3,
-                  description: "Module unavailable or missing required inputs."
-                },
-                NOT_PUBLIC: {
-                  value: 4,
-                  description: "Module or lane restricted by access tier / policy."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            WALL_TIME_MS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Measured execution wall time in milliseconds.",
-              "x-flatbuffer-type": "uint32"
-            },
-            REFUSAL_REASON: {
-              type: "string",
-              description: "Explicit refusal or degradation reason when STATUS is not OK.",
-              "x-flatbuffer-type": "string"
-            }
-          },
-          required: [
-            "MODULE_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXRecordRef: {
-          type: "object",
-          description: "Reference to a supporting underlying SDS record without duplicating its payload.",
-          properties: {
-            SCHEMA_FILE_ID: {
-              type: "string",
-              description: 'Four-character SDS file identifier including "$", e.g. "$CDM", "$ACW", "$RFL", "$RDE", "$THP".',
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            RECORD_ID: {
-              type: "string",
-              description: "Record identifier within the referenced SDS standard.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Optional NORAD catalog number associated with the event.",
-              "x-flatbuffer-type": "uint"
-            },
-            EPOCH: {
-              type: "string",
-              description: "Event epoch or peak timestamp, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string"
-            },
-            METRIC_LABEL: {
-              type: "string",
-              description: 'Primary metric label (e.g. "MISS_DISTANCE_KM", "DOSE_MSV_H", "J_S_DB").',
-              "x-flatbuffer-type": "string"
-            },
-            METRIC_VALUE: {
-              type: "number",
-              description: "Primary metric numeric value.",
-              "x-flatbuffer-type": "double"
-            },
-            METRIC_UNITS: {
-              type: "string",
-              description: "Physical units string for METRIC_VALUE.",
-              "x-flatbuffer-type": "string"
-            }
-          },
-          required: [
-            "SCHEMA_FILE_ID",
-            "RECORD_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXCell: {
-          type: "object",
-          description: "Single (bucket x phenomenology) cell in the threat matrix.",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PHENOMENOLOGY: {
-              $ref: "#/definitions/tmxPhenomenologyKind",
-              description: "Phenomenology axis for this cell.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                ORBITAL_KINETIC: {
-                  value: 1,
-                  description: "Orbital kinetic conjunctions."
-                },
-                CO_ORBITAL_RPO: {
-                  value: 2,
-                  description: "Co-orbital / rendezvous & proximity operations."
-                },
-                DIRECT_ASCENT_ASAT: {
-                  value: 3,
-                  description: "Direct-ascent anti-satellite reach."
-                },
-                RF_EW_GNSS: {
-                  value: 4,
-                  description: "RF jamming, electronic warfare, and GNSS denial."
-                },
-                OPTICAL_DIRECTED_ENERGY: {
-                  value: 5,
-                  description: "Optical / laser directed energy."
-                },
-                SPACE_ENV_RADIATION: {
-                  value: 6,
-                  description: "Space weather, drag storm, solar flare/SEP, and planetary radiation."
-                },
-                GROUND_CUSTODY_CYBER: {
-                  value: 7,
-                  description: "Ground custody tracking and cyber/gateway exposure."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            SEVERITY_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Categorical severity tier for this cell.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNAVAILABLE: {
-                  value: 0,
-                  description: "Phenomenology could not be evaluated."
-                },
-                NOMINAL: {
-                  value: 1,
-                  description: "Evaluated within nominal thresholds."
-                },
-                WATCH: {
-                  value: 2,
-                  description: "Elevated threat warranting monitoring."
-                },
-                HIGH: {
-                  value: 3,
-                  description: "High threat warranting defensive COA preparation."
-                },
-                CRITICAL: {
-                  value: 4,
-                  description: "Critical threat requiring immediate mitigation."
-                }
-              },
-              "x-flatbuffer-default": "UNAVAILABLE"
-            },
-            PHENOMENOLOGY_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Deterministic fixed-point severity score in basis points (0..10000).",
-              "x-flatbuffer-type": "uint16"
-            },
-            EXPOSED_ASSET_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Count of unique assets exposed in this cell.",
-              "x-flatbuffer-type": "uint"
-            },
-            PEAK_SIMULTANEOUS_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Peak simultaneous exposed asset count over the window.",
-              "x-flatbuffer-type": "uint"
-            },
-            EARLIEST_ONSET_UTC: {
-              type: "string",
-              description: "Earliest threat onset timestamp in the window, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string"
-            },
-            TOTAL_EXPOSURE_MIN: {
-              type: "number",
-              description: "Total accumulated exposure duration in minutes.",
-              "x-flatbuffer-type": "double"
-            },
-            WORST_METRIC_SUMMARY: {
-              type: "string",
-              description: "Compact human-readable worst-case metric summary.",
-              "x-flatbuffer-type": "string"
-            },
-            CERTAINTY_FLOOR: {
-              $ref: "#/definitions/tmxCertaintyLevel",
-              description: "Minimum epistemic certainty across contributing threat inputs.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                MEASURED: {
-                  value: 1,
-                  description: "Directly measured."
-                },
-                PUBLISHED: {
-                  value: 2,
-                  description: "Authoritative published data."
-                },
-                KINEMATIC_BOUND: {
-                  value: 3,
-                  description: "Derived from kinematic bounds."
-                },
-                STATED_WHATIF: {
-                  value: 4,
-                  description: "Analyst-stated what-if override."
-                },
-                NOT_PUBLIC: {
-                  value: 5,
-                  description: "Redacted or restricted; not public."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            EVENT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Underlying SDS event references supporting this cell.",
-              "x-flatbuffer-type": "[TMXRecordRef]"
-            }
-          },
-          required: [
-            "BUCKET_ID"
-          ],
-          additionalProperties: false
-        },
-        TMXCompoundEvent: {
-          type: "object",
-          description: "Overlapping multi-phenomenology compound threat event on an asset, site, or bucket.",
-          properties: {
-            COMPOUND_ID: {
-              type: "string",
-              description: "Stable identifier of this compound overlap event.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            BUCKET_ID: {
-              type: "string",
-              description: "Bucket identifier where the overlap occurs.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Optional NORAD catalog number of the affected asset.",
-              "x-flatbuffer-type": "uint"
-            },
-            SITE_ID: {
-              type: "string",
-              description: "Optional ground site or gateway identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            PHENOMENOLOGIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/tmxPhenomenologyKind"
-              },
-              description: "Co-occurring phenomenologies participating in the overlap.",
-              "x-flatbuffer-type": "[tmxPhenomenologyKind]"
-            },
-            MEMBER_EVENT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Member SDS event references forming this compound event.",
-              "x-flatbuffer-type": "[TMXRecordRef]"
-            },
-            OVERLAP_START_UTC: {
-              type: "string",
-              description: "Inclusive overlap window start, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            OVERLAP_END_UTC: {
-              type: "string",
-              description: "Exclusive overlap window end, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            COMPOUND_MULTIPLIER_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Applied compound multiplier in basis points.",
-              "x-flatbuffer-type": "uint16"
-            },
-            COMPOUND_BONUS_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Applied compound bonus in basis points.",
-              "x-flatbuffer-type": "uint16"
-            },
-            COMBINED_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Final deterministic combined score in basis points (0..10000).",
-              "x-flatbuffer-type": "uint16"
-            },
-            SEVERITY_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Resulting categorical severity tier.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNAVAILABLE: {
-                  value: 0,
-                  description: "Phenomenology could not be evaluated."
-                },
-                NOMINAL: {
-                  value: 1,
-                  description: "Evaluated within nominal thresholds."
-                },
-                WATCH: {
-                  value: 2,
-                  description: "Elevated threat warranting monitoring."
-                },
-                HIGH: {
-                  value: 3,
-                  description: "High threat warranting defensive COA preparation."
-                },
-                CRITICAL: {
-                  value: 4,
-                  description: "Critical threat requiring immediate mitigation."
-                }
-              },
-              "x-flatbuffer-default": "WATCH"
-            }
-          },
-          required: [
-            "COMPOUND_ID",
-            "BUCKET_ID",
-            "OVERLAP_START_UTC",
-            "OVERLAP_END_UTC"
-          ],
-          additionalProperties: false
-        },
-        TMXRollup: {
-          type: "object",
-          description: "Deterministic composite rollup across all evaluated phenomenologies for a bucket.",
-          properties: {
-            BUCKET_ID: {
-              type: "string",
-              description: "Target bucket identifier referencing TMXBucket.BUCKET_ID.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            WORST_TIER: {
-              $ref: "#/definitions/tmxSeverityLevel",
-              description: "Worst severity tier observed across evaluated phenomenologies.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNAVAILABLE: {
-                  value: 0,
-                  description: "Phenomenology could not be evaluated."
-                },
-                NOMINAL: {
-                  value: 1,
-                  description: "Evaluated within nominal thresholds."
-                },
-                WATCH: {
-                  value: 2,
-                  description: "Elevated threat warranting monitoring."
-                },
-                HIGH: {
-                  value: 3,
-                  description: "High threat warranting defensive COA preparation."
-                },
-                CRITICAL: {
-                  value: 4,
-                  description: "Critical threat requiring immediate mitigation."
-                }
-              },
-              "x-flatbuffer-default": "UNAVAILABLE"
-            },
-            COMPOSITE_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Final composite score in basis points (0..10000).",
-              "x-flatbuffer-type": "uint16"
-            },
-            BASE_WEIGHTED_SCORE: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Pre-bonus weighted average score in basis points (0..10000).",
-              "x-flatbuffer-type": "uint16"
-            },
-            COMPOUND_BONUS_APPLIED_BPS: {
-              type: "integer",
-              minimum: 0,
-              maximum: 65535,
-              description: "Compound overlap bonus applied in basis points.",
-              "x-flatbuffer-type": "uint16"
-            },
-            EVALUATED_COUNT: {
-              type: "integer",
-              minimum: 0,
-              maximum: 255,
-              description: "Number of phenomenologies successfully evaluated for this bucket.",
-              "x-flatbuffer-type": "ubyte"
-            },
-            TOTAL_PHENOMENOLOGIES: {
-              type: "integer",
-              minimum: 0,
-              maximum: 255,
-              description: "Total phenomenology axes configured in the matrix.",
-              "x-flatbuffer-type": "ubyte",
-              "x-flatbuffer-default": "7"
-            },
-            COVERAGE_RATIO: {
-              type: "string",
-              description: 'Coverage string such as "7/7".',
-              "x-flatbuffer-type": "string"
-            },
-            TOP_THREAT_REFS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRecordRef"
-              },
-              description: "Highest-severity underlying SDS event references for quick drill-down.",
-              "x-flatbuffer-type": "[TMXRecordRef]"
-            }
-          },
-          required: [
-            "BUCKET_ID"
-          ],
-          additionalProperties: false
-        },
-        TMX: {
-          type: "object",
-          description: "Multi-Phenomenology Threat Matrix",
-          properties: {
-            RUN_ID: {
-              type: "string",
-              description: "Unique run identifier for this threat matrix assessment.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            CREATED_UTC: {
-              type: "string",
-              description: "Creation timestamp of this chunk/run, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            WINDOW_START: {
-              type: "string",
-              description: "Inclusive analysis window start, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            WINDOW_END: {
-              type: "string",
-              description: "Exclusive analysis window end, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Ephemeris propagator theory used for this run.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                SDN_AP: {
-                  value: 1,
-                  description: "SDN advanced propagator (propagator/sdn-ap)."
-                },
-                SGP4_XP: {
-                  value: 2,
-                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
-                },
-                SGP4: {
-                  value: 3,
-                  description: "Classic SGP4 propagator (propagator/sgp4)."
-                }
-              },
-              "x-flatbuffer-default": "SDN_AP"
-            },
-            PROPAGATOR_ID: {
-              type: "string",
-              description: "Canonical propagator module identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            EXECUTION_HOST: {
-              $ref: "#/definitions/tmxExecutionHostKind",
-              description: "Execution host that computed this matrix.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                BROWSER_LOCAL: {
-                  value: 1,
-                  description: "Executed locally in browser WebAssembly / SharedArrayBuffer workers."
-                },
-                SDN_COMPUTE_NODE: {
-                  value: 2,
-                  description: "Executed remotely on an SDN WasmEdge compute node."
-                }
-              },
-              "x-flatbuffer-default": "BROWSER_LOCAL"
-            },
-            SCORING_PROFILE_ID: {
-              type: "string",
-              description: "Deterministic scoring profile identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            CHUNK_INDEX: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "Zero-based streaming chunk index for progressive delivery.",
-              "x-flatbuffer-type": "uint32"
-            },
-            IS_FINAL_CHUNK: {
-              type: "boolean",
-              description: "True on the final chunk of a streamed matrix run.",
-              "x-flatbuffer-type": "bool",
-              "x-flatbuffer-default": "true"
-            },
-            REQUEST: {
-              $ref: "#/definitions/TMXRequest",
-              description: "Originating TMXRequest configuration for reproducibility.",
-              "x-flatbuffer-type": "TMXRequest"
-            },
-            PHENOMENOLOGY_WEIGHTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXPhenomenologyWeight"
-              },
-              description: "Configured phenomenology weights and severity thresholds.",
-              "x-flatbuffer-type": "[TMXPhenomenologyWeight]"
-            },
-            COMPOUND_MULTIPLIERS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCompoundRule"
-              },
-              description: "Configured compound overlap multiplier/bonus rules.",
-              "x-flatbuffer-type": "[TMXCompoundRule]"
-            },
-            TARGET_BUCKETS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXBucket"
-              },
-              description: "Target aggregation buckets included in this run.",
-              "x-flatbuffer-type": "[TMXBucket]"
-            },
-            PHENOMENOLOGIES_RUN: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXModuleRun"
-              },
-              description: "Per-phenomenology module execution records.",
-              "x-flatbuffer-type": "[TMXModuleRun]"
-            },
-            CELLS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCell"
-              },
-              description: "Evaluated matrix cells (bucket x phenomenology).",
-              "x-flatbuffer-type": "[TMXCell]"
-            },
-            COMPOUND_EVENTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXCompoundEvent"
-              },
-              description: "Detected multi-phenomenology compound overlap events.",
-              "x-flatbuffer-type": "[TMXCompoundEvent]"
-            },
-            ROLLUPS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/TMXRollup"
-              },
-              description: "Deterministic composite rollups per bucket.",
-              "x-flatbuffer-type": "[TMXRollup]"
-            }
-          },
-          required: [
-            "RUN_ID",
-            "CREATED_UTC",
-            "WINDOW_START",
-            "WINDOW_END"
-          ],
-          additionalProperties: false
-        },
-        XRCArtifact: {
-          type: "object",
-          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
-          properties: {
-            PORT_ID: {
-              type: "string",
-              description: "Port or role on this step, such as the $PIV frame's port identifier.",
-              "x-flatbuffer-type": "string"
-            },
-            STANDARD: {
-              type: "string",
-              description: "Three-letter SDS code without the dollar sign.",
-              "x-flatbuffer-type": "string"
-            },
-            CID: {
-              type: "string",
-              description: "CIDv1 raw SHA-256 of the referenced bytes.",
-              "x-flatbuffer-type": "string"
-            },
-            MEDIA_TYPE: {
-              type: "string",
-              description: "Media type of the referenced bytes, when known.",
-              "x-flatbuffer-type": "string"
-            },
-            SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
-              "x-flatbuffer-type": "string"
-            },
-            SOURCE_URL: {
-              type: "string",
-              description: "Public source location actually used. Omit private or signed URLs.",
-              "x-flatbuffer-type": "string"
-            },
-            AVAILABLE_AT: {
-              type: "string",
-              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
-              "x-flatbuffer-type": "string"
-            },
-            BASIS: {
-              $ref: "#/definitions/xrcBasis",
-              description: "How the referenced information was obtained.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNKNOWN: {
-                  value: 0
-                },
-                OBSERVED: {
-                  value: 1,
-                  description: "Directly recorded from the call or the source."
-                },
-                PLANNED: {
-                  value: 2,
-                  description: "Scheduled or proposed, with no assertion of execution."
-                },
-                DERIVED: {
-                  value: 3,
-                  description: "Computed or inferred from other evidence."
-                },
-                HYPOTHETICAL: {
-                  value: 4,
-                  description: "Describes a counterfactual case."
-                }
-              },
-              "x-flatbuffer-default": "UNKNOWN"
-            },
-            PUBLICATION_CID: {
-              type: "string",
-              description: "CID of the signed $DPM covering the publication, when known.",
-              "x-flatbuffer-type": "string"
-            },
-            PROVENANCE_CID: {
-              type: "string",
-              description: "CID of the $PVN describing the source lineage, when known.",
-              "x-flatbuffer-type": "string"
-            },
-            SOURCE_STEP_ID: {
-              type: "string",
-              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
-              "x-flatbuffer-type": "string"
-            }
-          },
-          additionalProperties: false
-        },
-        XRCStep: {
-          type: "object",
-          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
-          properties: {
-            STEP_ID: {
-              type: "string",
-              description: "Unique within the enclosing RUN_ID.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            PARENT_STEP_ID: {
-              type: "string",
-              description: "Calling step in this run. Empty for a top-level action.",
-              "x-flatbuffer-type": "string"
-            },
-            SUPERSEDES_STEP_ID: {
-              type: "string",
-              description: "Earlier step in this run which this attempt replaces.",
-              "x-flatbuffer-type": "string"
-            },
-            ACTOR_ID: {
-              type: "string",
-              description: "Public identifier of the actor making the call, when known.",
-              "x-flatbuffer-type": "string"
-            },
-            KIND: {
-              $ref: "#/definitions/xrcStepKind",
-              description: "Which kind of operation was attempted.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNKNOWN: {
-                  value: 0
-                },
-                API: {
-                  value: 1
-                },
-                TOOL: {
-                  value: 2
-                },
-                MODULE: {
-                  value: 3
-                },
-                MODEL: {
-                  value: 4
-                },
-                SOLVER: {
-                  value: 5
-                },
-                DECISION: {
-                  value: 6
-                }
-              },
-              "x-flatbuffer-default": "UNKNOWN"
-            },
-            METHOD_ID: {
-              type: "string",
-              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_ID: {
-              type: "string",
-              description: "Module, model, solver or service identifier as resolved at execution.",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_VERSION: {
-              type: "string",
-              description: "Version or revision of the implementation that handled the call.",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_CID: {
-              type: "string",
-              description: "Published artifact CID using the publisher's codec, when available.",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
-              "x-flatbuffer-type": "string"
-            },
-            CODE_SHA256: {
-              type: "string",
-              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
-              "x-flatbuffer-type": "string"
-            },
-            TRACE_ID: {
-              type: "string",
-              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
-              "x-flatbuffer-type": "string"
-            },
-            BASIS: {
-              $ref: "#/definitions/xrcBasis",
-              description: "Evidence for the occurrence of the step.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNKNOWN: {
-                  value: 0
-                },
-                OBSERVED: {
-                  value: 1,
-                  description: "Directly recorded from the call or the source."
-                },
-                PLANNED: {
-                  value: 2,
-                  description: "Scheduled or proposed, with no assertion of execution."
-                },
-                DERIVED: {
-                  value: 3,
-                  description: "Computed or inferred from other evidence."
-                },
-                HYPOTHETICAL: {
-                  value: 4,
-                  description: "Describes a counterfactual case."
-                }
-              },
-              "x-flatbuffer-default": "UNKNOWN"
-            },
-            STATUS: {
-              $ref: "#/definitions/xrcStatus",
-              description: "Reported disposition of this attempt.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNKNOWN: {
-                  value: 0
-                },
-                SUCCEEDED: {
-                  value: 1
-                },
-                FAILED: {
-                  value: 2
-                },
-                REFUSED: {
-                  value: 3
-                },
-                CANCELED: {
-                  value: 4
-                },
-                SUPERSEDED: {
-                  value: 5
-                }
-              },
-              "x-flatbuffer-default": "UNKNOWN"
-            },
-            HAS_STATUS_CODE: {
-              type: "boolean",
-              description: "True when an integer status code was reported, including zero.",
-              "x-flatbuffer-type": "bool"
-            },
-            STATUS_CODE: {
-              type: "integer",
-              minimum: -2147483648,
-              maximum: 2147483647,
-              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
-              "x-flatbuffer-type": "int"
-            },
-            FAILURE_CODE: {
-              type: "string",
-              description: "Stable public failure or refusal code. Omit private diagnostics.",
-              "x-flatbuffer-type": "string"
-            },
-            STARTED_AT: {
-              type: "string",
-              description: "Start of this attempt, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string"
-            },
-            ENDED_AT: {
-              type: "string",
-              description: "End of this attempt, RFC 3339 UTC.",
-              "x-flatbuffer-type": "string"
-            },
-            DURATION_MS: {
-              type: "number",
-              description: "Measured elapsed milliseconds. -1 means unavailable.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "-1"
-            },
-            INPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Inputs actually supplied, or intended inputs on a planned step.",
-              "x-flatbuffer-type": "[XRCArtifact]"
-            },
-            OUTPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Results of this attempt, including any partial outputs.",
-              "x-flatbuffer-type": "[XRCArtifact]"
-            },
-            CONFIGURATION: {
-              $ref: "#/definitions/XRCArtifact",
-              description: "Configuration in effect for this step, such as a $PCF record.",
-              "x-flatbuffer-type": "XRCArtifact"
-            },
-            SELECTION_BASIS: {
-              type: "string",
-              description: "Concise public selection criterion or stated reason for the decision.",
-              "x-flatbuffer-type": "string"
-            },
-            EVIDENCE: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Evidence available when that selection was made.",
-              "x-flatbuffer-type": "[XRCArtifact]"
-            }
-          },
-          required: [
-            "STEP_ID"
-          ],
-          additionalProperties: false
-        },
-        XRC: {
-          type: "object",
-          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
-          properties: {
-            SCENARIO_ID: {
-              type: "string",
-              description: "SCENARIO_ID of the referring $SCN, if there is one.",
-              "x-flatbuffer-type": "string"
-            },
-            TASK_ID: {
-              type: "string",
-              description: "Stable across separate attempts to perform the same task.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            RUN_ID: {
-              type: "string",
-              description: "Unique identifier for this run of TASK_ID.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            STEPS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCStep"
-              },
-              description: "Steps in recording order. Concurrent calls may overlap.",
-              "x-flatbuffer-type": "[XRCStep]",
-              "x-flatbuffer-required": true
-            }
-          },
-          required: [
-            "TASK_ID",
-            "RUN_ID",
-            "STEPS"
-          ],
-          additionalProperties: false
-        },
-        MSRProvider: {
-          type: "object",
-          description: "One member of the task's set that counted toward the condition in the block.",
-          properties: {
-            ID: {
-              type: "string",
-              description: "The entity or target ID the run used for the member: the ID of an owned satellite, which has no\nNORAD number, or of a cataloged one.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            NORAD_CAT_ID: {
-              type: "integer",
-              minimum: 0,
-              maximum: 4294967295,
-              description: "NORAD catalog number. 0: the member has none.",
-              "x-flatbuffer-type": "uint"
-            },
-            SHARE: {
-              type: "number",
-              description: "Fraction, 0 to 1, of the block's met time (the time the condition held at a point of the\ntask's AREA) during which this member counted toward it. NaN: not stated, never zero.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            }
-          },
-          required: [
-            "ID"
-          ],
-          additionalProperties: false
-        },
-        MSR: {
-          type: "object",
-          description: "Measure Result",
-          properties: {
-            PLAN_ID: {
-              type: "string",
-              description: "$PLN.ID of the plan.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            TASK_ID: {
-              type: "string",
-              description: "PLNTask.ID of the task whose measure this is.",
-              "x-flatbuffer-type": "string",
-              "x-flatbuffer-required": true
-            },
-            VARIANT_ID: {
-              type: "string",
-              description: "PLNVariant.ID. Empty: the plan itself.",
-              "x-flatbuffer-type": "string"
-            },
-            DEGRADATION_IDS: {
-              type: "array",
-              items: {
-                type: "string"
-              },
-              description: "PLNDegradation.ID of each degradation applied together. Empty: undegraded.",
-              "x-flatbuffer-type": "[string]"
-            },
-            START_TIME: {
-              type: "string",
-              description: "The block of time the value covers.",
-              "x-flatbuffer-type": "string"
-            },
-            STOP_TIME: {
-              type: "string",
-              "x-flatbuffer-type": "string"
-            },
-            VALUE: {
-              type: "number",
-              description: "The value of the measure in the block.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            LONGEST_GAP_S: {
-              type: "number",
-              description: "Longest interval in the block when the measure's condition did not hold, in seconds, cut at\nthe block's edges.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            PROVIDER_NORAD_CAT_IDS: {
-              type: "array",
-              items: {
-                type: "integer",
-                minimum: 0,
-                maximum: 4294967295
-              },
-              deprecated: true,
-              description: "Retired in 1.350.1 for PROVIDERS; the slot stays and no reader or writer uses it.",
-              "x-flatbuffer-type": "[uint]"
-            },
-            BASIS: {
-              $ref: "#/definitions/msrBasis",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated. A reader refuses to present an UNSPECIFIED value."
-                },
-                COMPUTED: {
-                  value: 1,
-                  description: "Computed by a module from the records in INPUTS with the stated method and settings."
-                },
-                REASONED: {
-                  value: 2,
-                  description: "Argued from stated facts without a computation."
-                },
-                ASSUMED: {
-                  value: 3,
-                  description: "Assumed by the planner."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            METHOD_ID: {
-              type: "string",
-              description: "What computed the value: the method, and the module (reverse-DNS ID) and version that\nimplement it.",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_ID: {
-              type: "string",
-              "x-flatbuffer-type": "string"
-            },
-            IMPLEMENTATION_VERSION: {
-              type: "string",
-              "x-flatbuffer-type": "string"
-            },
-            PROPAGATOR: {
-              $ref: "#/definitions/tmxPropagatorKind",
-              description: "Propagator family the run used for the set.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated."
-                },
-                SDN_AP: {
-                  value: 1,
-                  description: "SDN advanced propagator (propagator/sdn-ap)."
-                },
-                SGP4_XP: {
-                  value: 2,
-                  description: "SGP4-XP propagator (propagator/sgp4-xp)."
-                },
-                SGP4: {
-                  value: 3,
-                  description: "Classic SGP4 propagator (propagator/sgp4)."
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
-            },
-            STEP_S: {
-              type: "number",
-              description: "Time step, in seconds. NaN: the method locates the times exactly instead of sampling.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            GRID_SPACING_KM: {
-              type: "number",
-              description: "Spacing of the points at which a Polygon or MultiPolygon AREA was sampled, in kilometers.\nNaN for a Point.",
-              "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "nan"
-            },
-            INPUTS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/XRCArtifact"
-              },
-              description: "Every record the value was computed from, the $PLN revision among them, each with the time it\nfirst became available to the run. The epoch the data models belongs to the referenced\nrecord.",
-              "x-flatbuffer-type": "[XRCArtifact]"
-            },
-            COMPUTED_AT: {
-              type: "string",
-              description: "When the value was computed.",
-              "x-flatbuffer-type": "string"
-            },
-            PROVIDERS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/MSRProvider"
-              },
-              description: "Members of the task's set that counted toward the condition at some time in the block, listed by\nSHARE, highest first (a tie by ID). A task whose condition needs several members at once gives\neach its share of the met time.",
-              "x-flatbuffer-type": "[MSRProvider]"
-            }
-          },
-          required: [
-            "PLAN_ID",
-            "TASK_ID"
-          ],
           additionalProperties: false
         },
         MTI: {
@@ -985461,6 +993070,14 @@ turned into a number.`,
                 PERCENT_TIME_IN_VIEW: {
                   value: 1,
                   description: "Percent (0 to 100) of each block of MOP_BLOCK_S seconds during which at least MOP_MIN_COUNT members of the task's set are above MOP_MASK_DEG elevation as seen from AREA: from the point when AREA is a Point, from every point of it at once when it is a Polygon or MultiPolygon. The result's LONGEST_GAP_S is the longest interval in the block when that did not hold."
+                },
+                PERCENT_USABLE_ACCESS_TIME: {
+                  value: 2,
+                  description: "Percent (0 to 100) of each block during which at least MOP_MIN_COUNT members of the set have an access to AREA that is USABLE ($ACW acwUsability): above MOP_MASK_DEG elevation, the cloud fraction over the footprint at most MOP_MAX_CLOUD_FRACTION, the sun at least MOP_MIN_SUN_ELEVATION_DEG above the horizon at AREA and the off-nadir angle at most MOP_MAX_OFF_NADIR_DEG; a threshold that is NaN is not applied. LONGEST_GAP_S is the longest interval in the block with no usable access."
+                },
+                PERCENT_PATH_AVAILABILITY: {
+                  value: 3,
+                  description: "Percent (0 to 100) of each block during which the communication path from AREA through at least MOP_MIN_COUNT members of the set closes: in view above MOP_MASK_DEG elevation with a link margin of at least MOP_MIN_LINK_MARGIN_DB. The $MSR states its WEATHER_SOURCE."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -985495,6 +993112,30 @@ turned into a number.`,
               type: "string",
               description: "The measure of effectiveness as the planner words it.",
               "x-flatbuffer-type": "string"
+            },
+            MOP_MAX_CLOUD_FRACTION: {
+              type: "number",
+              description: "Thresholds of PERCENT_USABLE_ACCESS_TIME and PERCENT_PATH_AVAILABILITY. NaN: not stated, not\napplied. Never zero for unknown; MOP_REQUIRED stays the required value of the measure itself.\nLargest cloud fraction, 0 to 1, over the footprint for an access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MIN_LINK_MARGIN_DB: {
+              type: "number",
+              description: "Smallest link margin, in dB, for the path to close.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MIN_SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Smallest sun elevation at AREA, in degrees, for an optical access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOP_MAX_OFF_NADIR_DEG: {
+              type: "number",
+              description: "Largest off-nadir angle, in degrees, for an optical access to be usable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -1033164,6 +1040805,9 @@ balance service's own rate.`,
                 },
                 PLN: {
                   value: 339
+                },
+                MLC: {
+                  value: 340
                 }
               },
               "x-flatbuffer-default": "NONE"

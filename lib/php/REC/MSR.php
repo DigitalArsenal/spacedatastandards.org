@@ -227,22 +227,71 @@ class MSR extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+    /**
+     * @return sbyte
+     */
+    public function getWEATHER_SOURCE()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \msrWeatherSource::UNSPECIFIED;
+    }
+
+    /// Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+    /// is compared against ("" is the plan itself; absent: not a comparison row).
+    public function getBASELINE_VARIANT_ID()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+    /**
+     * @return double
+     */
+    public function getVALUE_DELTA()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+    /**
+     * @return double
+     */
+    public function getLONGEST_GAP_DELTA_S()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+    /// LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+    /**
+     * @return uint
+     */
+    public function getRANK()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(19);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSR
      */
-    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS)
+    public static function createMSR(FlatBufferBuilder $builder, $PLAN_ID, $TASK_ID, $VARIANT_ID, $DEGRADATION_IDS, $START_TIME, $STOP_TIME, $VALUE, $LONGEST_GAP_S, $BASIS, $METHOD_ID, $IMPLEMENTATION_ID, $IMPLEMENTATION_VERSION, $PROPAGATOR, $STEP_S, $GRID_SPACING_KM, $INPUTS, $COMPUTED_AT, $PROVIDERS, $WEATHER_SOURCE, $BASELINE_VARIANT_ID, $VALUE_DELTA, $LONGEST_GAP_DELTA_S, $RANK)
     {
-        $builder->startObject(19);
+        $builder->startObject(24);
         self::addPLAN_ID($builder, $PLAN_ID);
         self::addTASK_ID($builder, $TASK_ID);
         self::addVARIANT_ID($builder, $VARIANT_ID);
@@ -261,6 +310,11 @@ class MSR extends Table
         self::addINPUTS($builder, $INPUTS);
         self::addCOMPUTED_AT($builder, $COMPUTED_AT);
         self::addPROVIDERS($builder, $PROVIDERS);
+        self::addWEATHER_SOURCE($builder, $WEATHER_SOURCE);
+        self::addBASELINE_VARIANT_ID($builder, $BASELINE_VARIANT_ID);
+        self::addVALUE_DELTA($builder, $VALUE_DELTA);
+        self::addLONGEST_GAP_DELTA_S($builder, $LONGEST_GAP_DELTA_S);
+        self::addRANK($builder, $RANK);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PLAN_ID
         $builder->required($o, 6);  // TASK_ID
@@ -517,6 +571,56 @@ class MSR extends Table
     public static function startPROVIDERSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addWEATHER_SOURCE(FlatBufferBuilder $builder, $WEATHER_SOURCE)
+    {
+        $builder->addSbyteX(19, $WEATHER_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBASELINE_VARIANT_ID(FlatBufferBuilder $builder, $BASELINE_VARIANT_ID)
+    {
+        $builder->addOffsetX(20, $BASELINE_VARIANT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addVALUE_DELTA(FlatBufferBuilder $builder, $VALUE_DELTA)
+    {
+        $builder->addDoubleX(21, $VALUE_DELTA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLONGEST_GAP_DELTA_S(FlatBufferBuilder $builder, $LONGEST_GAP_DELTA_S)
+    {
+        $builder->addDoubleX(22, $LONGEST_GAP_DELTA_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addRANK(FlatBufferBuilder $builder, $RANK)
+    {
+        $builder->addUintX(23, $RANK, 0);
     }
 
     /**

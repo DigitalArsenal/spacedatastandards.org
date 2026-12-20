@@ -245,6 +245,54 @@ class MSR : Table() {
         get() {
             val o = __offset(40); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Which weather the value used. Forecast or nowcast stays derived from INPUTS.
+     */
+    val weatherSource : Byte
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Comparison of course of action (variants), set only on a comparison row: the VARIANT_ID this row
+     * is compared against ("" is the plan itself; absent: not a comparison row).
+     */
+    val baselineVariantId : String?
+        get() {
+            val o = __offset(44)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val baselineVariantIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
+    fun baselineVariantIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * This row's VALUE minus the baseline's VALUE for the same task and block. NaN: not a comparison.
+     */
+    val valueDelta : Double
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The same for LONGEST_GAP_S, in seconds. NaN: not a comparison.
+     */
+    val longestGapDeltaS : Double
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * 1 is best among the variants compared for this task and block: higher VALUE, then shorter
+     * LONGEST_GAP_S, then VARIANT_ID. 0: not ranked.
+     */
+    val rank : UInt
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSR(_bb: ByteBuffer): MSR = getRootAsMSR(_bb, MSR())
@@ -253,12 +301,16 @@ class MSR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSR")
-        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int) : Int {
-            builder.startTable(19)
+        fun createMSR(builder: FlatBufferBuilder, planIdOffset: Int, taskIdOffset: Int, variantIdOffset: Int, degradationIdsOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, value: Double, longestGapS: Double, basis: Byte, methodIdOffset: Int, implementationIdOffset: Int, implementationVersionOffset: Int, propagator: Byte, stepS: Double, gridSpacingKm: Double, inputsOffset: Int, computedAtOffset: Int, providersOffset: Int, weatherSource: Byte, baselineVariantIdOffset: Int, valueDelta: Double, longestGapDeltaS: Double, rank: UInt) : Int {
+            builder.startTable(24)
+            addLONGESTGAPDELTAS(builder, longestGapDeltaS)
+            addVALUEDELTA(builder, valueDelta)
             addGRIDSPACINGKM(builder, gridSpacingKm)
             addSTEPS(builder, stepS)
             addLONGESTGAPS(builder, longestGapS)
             addVALUE(builder, value)
+            addRANK(builder, rank)
+            addBASELINEVARIANTID(builder, baselineVariantIdOffset)
             addPROVIDERS(builder, providersOffset)
             addCOMPUTEDAT(builder, computedAtOffset)
             addINPUTS(builder, inputsOffset)
@@ -271,11 +323,12 @@ class MSR : Table() {
             addVARIANTID(builder, variantIdOffset)
             addTASKID(builder, taskIdOffset)
             addPLANID(builder, planIdOffset)
+            addWEATHERSOURCE(builder, weatherSource)
             addPROPAGATOR(builder, propagator)
             addBASIS(builder, basis)
             return endMSR(builder)
         }
-        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(19)
+        fun startMSR(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addPLANID(builder: FlatBufferBuilder, planId: Int) = builder.addOffset(0, planId, 0)
         fun addTASKID(builder: FlatBufferBuilder, taskId: Int) = builder.addOffset(1, taskId, 0)
         fun addVARIANTID(builder: FlatBufferBuilder, variantId: Int) = builder.addOffset(2, variantId, 0)
@@ -318,6 +371,11 @@ class MSR : Table() {
             return builder.endVector()
         }
         fun startProvidersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addWEATHERSOURCE(builder: FlatBufferBuilder, weatherSource: Byte) = builder.addByte(19, weatherSource, 0)
+        fun addBASELINEVARIANTID(builder: FlatBufferBuilder, baselineVariantId: Int) = builder.addOffset(20, baselineVariantId, 0)
+        fun addVALUEDELTA(builder: FlatBufferBuilder, valueDelta: Double) = builder.addDouble(21, valueDelta, Double.NaN)
+        fun addLONGESTGAPDELTAS(builder: FlatBufferBuilder, longestGapDeltaS: Double) = builder.addDouble(22, longestGapDeltaS, Double.NaN)
+        fun addRANK(builder: FlatBufferBuilder, rank: UInt) = builder.addInt(23, rank.toInt(), 0)
         fun endMSR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)
