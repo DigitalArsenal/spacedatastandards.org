@@ -532,3 +532,11 @@ PERCENT_PATH_AVAILABILITY; `PLNTask` the thresholds `MOP_MAX_CLOUD_FRACTION`, `M
 `BASELINE_VARIANT_ID` (absent: not a comparison row; "" is the plan itself), `VALUE_DELTA`, `LONGEST_GAP_DELTA_S`, `RANK`
 (1 best, 0 unranked). `$MLC` (wide ordinal 340) is the maneuver life cost: the request values and a list of `MLCFigure`, each with
 KIND, VALUE (NaN unknown), UNIT, BASIS, METHOD_ID, IMPLEMENTATION_ID, IMPLEMENTATION_VERSION and INPUTS.
+
+Planning requests and products (package 1.357.0, `DigitalArsenal/spacedatanetwork-stack#3196`, `#3197`), new records, all `NOTIONAL = true` by default and
+worded from the public JP 3-14 (10 April 2018, Change 1 of 26 October 2020): `$CTE` 341, `$SPE` 342, `$SSR` 343, `$TLN` 344 (wide ordinals).
+`$SSR` has the seven named parts (requester, supported operation, capability requested, area, period, priority, justification); the justification
+cites `$MSR` rows by `MEASURE_REFS`, never copies figures; a part the requester did not give is listed in `ASSUMED` (`ssrPart`). `$SPE` is a titled list of
+`SPESection` (HEADING, TEXT, TASK_IDS, RESULT_REFS). `$CTE` is a planning record that informs the supported commander's nomination process and is NOT a
+nomination: it holds no weapon, munition or means of engagement; windows are `$ACW`/`$MSR` references, `LEGAL_REVIEW` defaults to NOT_REVIEWED.
+`$TLN` is a list of `TLNLine` (TASK_ID, UNIT_OR_ASSET_ID, NORAD_CAT_ID, START_TIME, STOP_TIME, RESULT_REFS). E2E: `scripts/e2e/plan-requests-records.mjs`.

@@ -1,0 +1,77 @@
+// Hash: 904c2755854a9dbbca4c6b20bf25703fa04fcf96af3dad30b1a1a23fce2d4699
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Candidate Target Entry (CTE)
+// Description
+// A planning record in the sense of JP 3-14, Space Operations (10 April 2018, Change 1 of
+// 26 October 2020): a candidate target entry prepared in the space plan ($PLN) to inform the
+// supported commander's nomination process. It is NOT a nomination and carries no authority to
+// nominate, approve or engage. It names no weapon, munition or means of engagement, and no field
+// holds one; a writer states the objective and the effect wanted, never how.
+//
+// The measured windows are references to $ACW and $MSR records, so each figure is read with its
+// basis. The consequences state their basis. Legal review is NOT_REVIEWED until a record says
+// otherwise; absent the field, a reader reads NOT_REVIEWED.
+//
+// NOTIONAL defaults to true: a writer states false only for an entry that is not an exercise.
+// Times are RFC 3339 UTC. Identity: ID is stable across revisions; a revision is identified by its
+// CID.
+include "../XRC/main.fbs";
+include "../MSR/main.fbs";
+
+/// Legal review status. Append new values only; never reorder or reuse a value.
+enum cteLegalReview : byte {
+  /// Not reviewed. The default.
+  NOT_REVIEWED = 0,
+  IN_REVIEW = 1,
+  /// Review completed with no legal objection stated.
+  COMPLETED_NO_OBJECTION = 2,
+  /// Review completed with a legal objection stated (LEGAL_NOTE).
+  COMPLETED_OBJECTION = 3
+}
+
+/// What the entry may cost others.
+table CTEConsequences {
+  /// Debris expected, in words, and the records it rests on (a debris estimate, STANDARD set by
+  /// the record). The words carry no computed figure.
+  DEBRIS_TEXT:string;
+  DEBRIS_REFS:[XRCArtifact];
+  /// Third parties affected: catalog objects and entity or organization IDs the run used.
+  THIRD_PARTY_NORAD_CAT_IDS:[uint];
+  THIRD_PARTY_IDS:[string];
+  /// How the consequences were arrived at: COMPUTED from records, REASONED by the planner or
+  /// ASSUMED.
+  BASIS:msrBasis = UNSPECIFIED;
+}
+
+/// Candidate Target Entry
+table CTE {
+  /// Stable across revisions.
+  ID:string (required);
+  /// $PLN.ID the entry is part of, the CID of the revision, and PLNTask.ID it supports.
+  PLAN_ID:string (required);
+  PLAN_CID:string;
+  TASK_ID:string;
+  /// An exercise or planning case unless stated false.
+  NOTIONAL:bool = true;
+  /// Objective the entry supports, in the plan's words.
+  OBJECTIVE:string;
+  /// Desired effect, stated as an effect on a capability or a function, never as a means.
+  DESIRED_EFFECT_TEXT:string;
+  /// Measured windows: $ACW (STANDARD "ACW") and $MSR (STANDARD "MSR") records, by CID. A reader
+  /// refuses any other STANDARD.
+  WINDOW_REFS:[XRCArtifact];
+  /// Measure of effectiveness: how the effect would be judged.
+  MOE_TEXT:string;
+  CONSEQUENCES:CTEConsequences;
+  LEGAL_REVIEW:cteLegalReview = NOT_REVIEWED;
+  /// Who reviewed, when, and the review's note.
+  LEGAL_REVIEWER:string;
+  LEGAL_REVIEWED_AT:string;
+  LEGAL_NOTE:string;
+  /// When the entry was prepared.
+  PREPARED_AT:string;
+}
+
+root_type CTE;
+file_identifier "$CTE";

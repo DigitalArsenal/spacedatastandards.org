@@ -340,6 +340,10 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8844,11 +8848,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 340;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 344;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 86] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 90] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8935,6 +8939,10 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 86] = [
     RecordTypeExtended::MSR,
     RecordTypeExtended::PLN,
     RecordTypeExtended::MLC,
+    RecordTypeExtended::CTE,
+    RecordTypeExtended::SPE,
+    RecordTypeExtended::SSR,
+    RecordTypeExtended::TLN,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9036,9 +9044,13 @@ impl RecordTypeExtended {
     pub const MSR: Self = Self(338);
     pub const PLN: Self = Self(339);
     pub const MLC: Self = Self(340);
+    pub const CTE: Self = Self(341);
+    pub const SPE: Self = Self(342);
+    pub const SSR: Self = Self(343);
+    pub const TLN: Self = Self(344);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 340;
+    pub const ENUM_MAX: u16 = 344;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9126,6 +9138,10 @@ impl RecordTypeExtended {
         Self::MSR,
         Self::PLN,
         Self::MLC,
+        Self::CTE,
+        Self::SPE,
+        Self::SSR,
+        Self::TLN,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9217,6 +9233,10 @@ impl RecordTypeExtended {
             Self::MSR => Some("MSR"),
             Self::PLN => Some("PLN"),
             Self::MLC => Some("MLC"),
+            Self::CTE => Some("CTE"),
+            Self::SPE => Some("SPE"),
+            Self::SSR => Some("SSR"),
+            Self::TLN => Some("TLN"),
             _ => None,
         }
     }

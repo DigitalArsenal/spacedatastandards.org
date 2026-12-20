@@ -1,0 +1,78 @@
+// Hash: 96201012b29fc5d509c5ff1b44acbd2b6b0c0ef13e2cb1bd4d57a54d40017df5
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Space Support Request (SSR)
+// Description
+// A request for space support in the sense of JP 3-14, Space Operations (10 April 2018, Change 1 of
+// 26 October 2020): who asks, for which operation, for what capability, over which area and period,
+// at what priority, and why. It supports a plan ($PLN); it does not replace the plan, and it asks:
+// it commits no unit and grants nothing.
+//
+// The justification cites measured figures by reference to the $MSR rows that hold them
+// (MEASURE_REFS); the figures are never copied into the request, so each is read with its basis.
+//
+// A part the requester did not give is filled by the planner and listed in ASSUMED, so a reader
+// never mistakes a planner's assumption for what was asked. A part absent from ASSUMED is as the
+// requester gave it.
+//
+// NOTIONAL defaults to true: a writer states false only for a request that is not an exercise.
+// Times are RFC 3339 UTC. Identity: ID is stable across revisions; a revision is identified by its
+// CID.
+include "../GJN/main.fbs";
+include "../PLN/main.fbs";
+include "../XRC/main.fbs";
+
+/// The seven named parts of a space support request. Append new values only; never reorder or
+/// reuse a value.
+enum ssrPart : byte {
+  /// Not stated. A reader ignores it.
+  UNSPECIFIED = 0,
+  REQUESTER = 1,
+  SUPPORTED_OPERATION = 2,
+  CAPABILITY_REQUESTED = 3,
+  AREA = 4,
+  /// START_TIME and STOP_TIME together.
+  PERIOD = 5,
+  PRIORITY = 6,
+  JUSTIFICATION = 7
+}
+
+/// Space Support Request
+table SSR {
+  /// Stable across revisions.
+  ID:string (required);
+  /// $PLN.ID the request supports, and the CID of the plan revision it was written against.
+  PLAN_ID:string;
+  PLAN_CID:string;
+  /// An exercise or planning case, not a real request, unless stated false.
+  NOTIONAL:bool = true;
+  /// When the request was made.
+  SUBMITTED_AT:string;
+  /// Part 1, requester: who asks, such as a command or a unit, as the requester names itself.
+  REQUESTER:string;
+  /// Part 2, supported operation: the operation or plan the support is for.
+  SUPPORTED_OPERATION:string;
+  /// Part 3, capability requested: the area of space capability, and the request in the
+  /// requester's words.
+  CAPABILITY:plnCapability = UNSPECIFIED;
+  CAPABILITY_TEXT:string;
+  /// Part 4, area the support is needed over.
+  AREA:GJNGeometry;
+  /// Part 5, period (UTC).
+  START_TIME:string;
+  STOP_TIME:string;
+  /// Part 6, priority: 1 is highest; 0 is not stated. PRIORITY_TEXT is the requester's wording.
+  PRIORITY:uint;
+  PRIORITY_TEXT:string;
+  /// Part 7, justification: the requester's words, and the measured figures it cites as $MSR
+  /// records (STANDARD "MSR", the CID of the record). The words carry no computed figure; a reader
+  /// takes the figure and its basis from the referenced record. A reader refuses a reference whose
+  /// STANDARD is not MSR.
+  JUSTIFICATION_TEXT:string;
+  MEASURE_REFS:[XRCArtifact];
+  /// The parts the requester did not give, which the planner filled by assumption.
+  ASSUMED:[ssrPart];
+}
+
+root_type SSR;
+file_identifier "$SSR";

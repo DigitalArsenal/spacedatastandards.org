@@ -1,0 +1,45 @@
+// Hash: 06ce3340261caf85c1831f824befd7914a2e579b7b36c48314207f65350d15dd
+// Version: 0.0.1
+// -----------------------------------END_HEADER
+// Space Estimate (SPE)
+// Description
+// A planner's space estimate for a plan ($PLN), in the sense of JP 3-14, Space Operations
+// (10 April 2018, Change 1 of 26 October 2020): a titled document in sections. It references the
+// plan, its tasks and the measured results by id; it never copies a computed figure. A section's
+// text states no computed figure: the figure and its basis are read from the $MSR records the
+// section references (RESULT_REFS).
+//
+// NOTIONAL defaults to true: a writer states false only for an estimate that is not an exercise.
+// Times are RFC 3339 UTC. Identity: ID is stable across revisions; a revision is identified by its
+// CID. A $RPT record can wrap the document for hashes and a generator; it has no sections.
+include "../XRC/main.fbs";
+
+/// One section of an estimate.
+table SPESection {
+  HEADING:string;
+  /// The planner's words. It carries no computed figure.
+  TEXT:string;
+  /// PLNTask.ID of each task of the plan the section speaks to.
+  TASK_IDS:[string];
+  /// The $MSR records the section rests on (STANDARD "MSR", the CID of the record). A reader
+  /// refuses a reference whose STANDARD is not MSR.
+  RESULT_REFS:[XRCArtifact];
+}
+
+/// Space Estimate
+table SPE {
+  /// Stable across revisions.
+  ID:string (required);
+  TITLE:string;
+  /// $PLN.ID the estimate is for, and the CID of the plan revision it was written against.
+  PLAN_ID:string (required);
+  PLAN_CID:string;
+  /// An exercise or planning case unless stated false.
+  NOTIONAL:bool = true;
+  /// When the estimate was prepared.
+  PREPARED_AT:string;
+  SECTIONS:[SPESection];
+}
+
+root_type SPE;
+file_identifier "$SPE";

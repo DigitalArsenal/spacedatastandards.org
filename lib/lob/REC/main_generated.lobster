@@ -61,6 +61,7 @@ import CRD.main_generated
 import CRM.main_generated
 import CSM.main_generated
 import CSO.main_generated
+import CTE.main_generated
 import CTR.main_generated
 import CVG.main_generated
 import CVP.main_generated
@@ -278,6 +279,7 @@ import SNW.main_generated
 import SOI.main_generated
 import SON.main_generated
 import SPC.main_generated
+import SPE.main_generated
 import SPP.main_generated
 import SPW.main_generated
 import SRG.main_generated
@@ -287,6 +289,7 @@ import SRO.main_generated
 import SRT.main_generated
 import SSF.main_generated
 import SSG.main_generated
+import SSR.main_generated
 import SSY.main_generated
 import STD.main_generated
 import STF.main_generated
@@ -310,6 +313,7 @@ import THM.main_generated
 import THP.main_generated
 import TIM.main_generated
 import TKG.main_generated
+import TLN.main_generated
 import TME.main_generated
 import TMF.main_generated
 import TMS.main_generated
@@ -1086,6 +1090,10 @@ enum RecordTypeExtended:
     RecordTypeExtended_MSR = 338
     RecordTypeExtended_PLN = 339
     RecordTypeExtended_MLC = 340
+    RecordTypeExtended_CTE = 341
+    RecordTypeExtended_SPE = 342
+    RecordTypeExtended_SSR = 343
+    RecordTypeExtended_TLN = 344
 
 class Record
 

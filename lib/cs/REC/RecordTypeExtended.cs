@@ -97,4 +97,8 @@ public enum RecordTypeExtended : ushort
   MSR = 338,
   PLN = 339,
   MLC = 340,
+  CTE = 341,
+  SPE = 342,
+  SSR = 343,
+  TLN = 344,
 };

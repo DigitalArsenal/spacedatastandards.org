@@ -98,5 +98,9 @@ class RecordTypeExtended private constructor() {
         const val MSR: UShort = 338u
         const val PLN: UShort = 339u
         const val MLC: UShort = 340u
+        const val CTE: UShort = 341u
+        const val SPE: UShort = 342u
+        const val SSR: UShort = 343u
+        const val TLN: UShort = 344u
     }
 }

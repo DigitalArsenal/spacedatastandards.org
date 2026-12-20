@@ -36,6 +36,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const schemaRoot = path.join(root, 'schema');
 const RELEASE = '40ce5bb62c3'; // 1.350.0, the last release before these standards
 const PRIOR = '09ec2f0a4'; // 1.355.0, the last release before the weather, comparison and $MLC additions (DigitalArsenal/spacedatanetwork-stack#3258, #3259, #3260)
+const REQUEST_RECORDS = ['CTE', 'SPE', 'SSR', 'TLN']; // added later, in 1.357.0 (DigitalArsenal/spacedatanetwork-stack#3196, #3197); scripts/e2e/plan-requests-records.mjs checks them
 const WIDE = { MSR: 338, PLN: 339, MLC: 340 };
 const INCLUDES = { PLN: ['GJN'], MSR: ['TMX', 'XRC'], MLC: ['MSR', 'XRC'] };
 const NEEDS = { MLC: ['MSR', 'TMX', 'XRC'] }; // includes flatc needs to read a record, transitively
@@ -67,7 +68,7 @@ try {
   run('sh', ['-c', `git -C "${root}" archive ${PRIOR} schema lib/js/MSR | tar -x -C "${prior}"`]);
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const added = ['MLC', 'MSR', 'PLN'];
-  const dirs = fs.readdirSync(schemaRoot).sort();
+  const dirs = fs.readdirSync(schemaRoot).filter((d) => !REQUEST_RECORDS.includes(d)).sort();
   assert.deepEqual(dirs, [...fs.readdirSync(path.join(prior, 'schema')), 'MLC'].sort(), 'only $MLC is added since 1.355.0');
   let unchanged = 0;
   for (const dir of dirs.filter((d) => !['MLC', 'MSR', 'PLN', 'ACW', 'REC'].includes(d))) {
@@ -75,7 +76,7 @@ try {
     unchanged += 1;
   }
   const recNow = parseIdl(schemaRoot, 'REC');
-  const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`);
+  const wide = (m) => m.enums.get('RecordTypeExtended').members.map((x) => `${x.name}=${x.value}`).filter((x) => !REQUEST_RECORDS.includes(x.split('=')[0]));
   assert.ok(['MSR=338', 'PLN=339', 'MLC=340'].every((x) => wide(recNow).includes(x)), 'wide ordinals: MSR 338, PLN 339, MLC 340');
   const recWas = parseIdl(path.join(prior, 'schema'), 'REC');
   assert.deepEqual(recNow.unions.get('RecordType').arms, recWas.unions.get('RecordType').arms, 'union RecordType is untouched');
