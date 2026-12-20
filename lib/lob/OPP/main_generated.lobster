@@ -883,13 +883,19 @@ class OPP : flatbuffers.handle
         return flatbuffers.field_string(buf_, pos_, 46)
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 48)
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+    /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+    /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+    /// guess.
+    def MANUFACTURER_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
 
 def GetRootAsOPP(buf:string): return OPP { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPPBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(23)
+        b_.StartObject(24)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -959,6 +965,9 @@ struct OPPBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(22, NOTES)
+        return this
+    def add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, MANUFACTURER_ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

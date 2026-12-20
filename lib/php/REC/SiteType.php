@@ -30,6 +30,22 @@ class SiteType
     const CANDIDATE_REGION = 20;
     /// A named natural feature of a body surface (crater, mare, rille, mons)
     const SURFACE_FEATURE = 21;
+    /// An organization's head office
+    const HEADQUARTERS = 22;
+    /// Any other office of an organization (sales, engineering, regional)
+    const OFFICE = 23;
+    /// A factory: where spacecraft, vehicles, engines or components are built
+    const MANUFACTURING_FACILITY = 24;
+    /// Where spacecraft or vehicles are assembled, integrated and readied
+    const INTEGRATION_FACILITY = 25;
+    /// A facility for testing hardware that no narrower type below describes
+    const TEST_FACILITY = 26;
+    /// A stand where rocket engines are fired in place
+    const ENGINE_TEST_STAND = 27;
+    /// A platform where a stage or a whole vehicle is fired in place
+    const STATIC_FIRE_PLATFORM = 28;
+    /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+    const ENVIRONMENTAL_TEST_FACILITY = 29;
 
     private static $names = array(
         SiteType::LAUNCH_SITE=>"LAUNCH_SITE",
@@ -54,6 +70,14 @@ class SiteType
         SiteType::IMPACT_SITE=>"IMPACT_SITE",
         SiteType::CANDIDATE_REGION=>"CANDIDATE_REGION",
         SiteType::SURFACE_FEATURE=>"SURFACE_FEATURE",
+        SiteType::HEADQUARTERS=>"HEADQUARTERS",
+        SiteType::OFFICE=>"OFFICE",
+        SiteType::MANUFACTURING_FACILITY=>"MANUFACTURING_FACILITY",
+        SiteType::INTEGRATION_FACILITY=>"INTEGRATION_FACILITY",
+        SiteType::TEST_FACILITY=>"TEST_FACILITY",
+        SiteType::ENGINE_TEST_STAND=>"ENGINE_TEST_STAND",
+        SiteType::STATIC_FIRE_PLATFORM=>"STATIC_FIRE_PLATFORM",
+        SiteType::ENVIRONMENTAL_TEST_FACILITY=>"ENVIRONMENTAL_TEST_FACILITY",
     );
 
     public static function Name($e)

@@ -1068,6 +1068,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let UPDATED_AT: VOffset = 44
     static let SUPERSEDES_OPP_CID: VOffset = 46
     static let NOTES: VOffset = 48
+    static let MANUFACTURER_ORGANIZATION_ID: VOffset = 50
   }
 
   ///  Stable identifier for this record.
@@ -1135,7 +1136,13 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SUPERSEDES_OPP_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUPERSEDES_OPP_CID) }
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startOPP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
+  ///  $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+  ///  this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+  ///  was read. Absent means unresolved (show MANUFACTURER), never filled by a
+  ///  guess.
+  public var MANUFACTURER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANUFACTURER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_ORGANIZATION_ID) }
+  public static func startOPP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -1159,6 +1166,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(UPDATED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UPDATED_AT, at: VT.UPDATED_AT) }
   public static func add(SUPERSEDES_OPP_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_OPP_CID, at: VT.SUPERSEDES_OPP_CID) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(MANUFACTURER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_ORGANIZATION_ID, at: VT.MANUFACTURER_ORGANIZATION_ID) }
   public static func endOPP(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createOPP(
     _ fbb: inout FlatBufferBuilder,
@@ -1184,7 +1192,8 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CREATED_ATOffset CREATED_AT: Offset = Offset(),
     UPDATED_ATOffset UPDATED_AT: Offset = Offset(),
     SUPERSEDES_OPP_CIDOffset SUPERSEDES_OPP_CID: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = OPP.startOPP(&fbb)
     OPP.add(ID: ID, &fbb)
@@ -1210,6 +1219,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OPP.add(UPDATED_AT: UPDATED_AT, &fbb)
     OPP.add(SUPERSEDES_OPP_CID: SUPERSEDES_OPP_CID, &fbb)
     OPP.add(NOTES: NOTES, &fbb)
+    OPP.add(MANUFACTURER_ORGANIZATION_ID: MANUFACTURER_ORGANIZATION_ID, &fbb)
     return OPP.endOPP(&fbb, start: __start)
   }
 
@@ -1238,6 +1248,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.UPDATED_AT, fieldName: "UPDATED_AT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SUPERSEDES_OPP_CID, fieldName: "SUPERSEDES_OPP_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MANUFACTURER_ORGANIZATION_ID, fieldName: "MANUFACTURER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

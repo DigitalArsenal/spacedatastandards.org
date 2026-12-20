@@ -99,13 +99,17 @@ class BUS : flatbuffers.handle
     /// Additional notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 52)
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+    /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+    def MANUFACTURER_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
 
 def GetRootAsBUS(buf:string): return BUS { buf, flatbuffers.indirect(buf, 0) }
 
 struct BUSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(26)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -181,6 +185,9 @@ struct BUSBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(24, NOTES)
+        return this
+    def add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, MANUFACTURER_ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

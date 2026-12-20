@@ -186,6 +186,15 @@ public final class OPP extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+   * this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+   * was read. Absent means unresolved (show MANUFACTURER), never filled by a
+   * guess.
+   */
+  public String MANUFACTURER_ORGANIZATION_ID() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANUFACTURER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer MANUFACTURER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
 
   public static int createOPP(FlatBufferBuilder builder,
       int IDOffset,
@@ -210,8 +219,10 @@ public final class OPP extends com.google.flatbuffers.Table {
       int CREATED_ATOffset,
       int UPDATED_ATOffset,
       int SUPERSEDES_OPP_CIDOffset,
-      int NOTESOffset) {
-    builder.startTable(23);
+      int NOTESOffset,
+      int MANUFACTURER_ORGANIZATION_IDOffset) {
+    builder.startTable(24);
+    OPP.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     OPP.addNotes(builder, NOTESOffset);
     OPP.addSupersedesOppCid(builder, SUPERSEDES_OPP_CIDOffset);
     OPP.addUpdatedAt(builder, UPDATED_ATOffset);
@@ -238,7 +249,7 @@ public final class OPP extends com.google.flatbuffers.Table {
     return OPP.endOPP(builder);
   }
 
-  public static void startOPP(FlatBufferBuilder builder) { builder.startTable(23); }
+  public static void startOPP(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(1, VERSIONOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -268,6 +279,7 @@ public final class OPP extends com.google.flatbuffers.Table {
   public static void addUpdatedAt(FlatBufferBuilder builder, int UPDATED_ATOffset) { builder.addOffset(20, UPDATED_ATOffset, 0); }
   public static void addSupersedesOppCid(FlatBufferBuilder builder, int SUPERSEDES_OPP_CIDOffset) { builder.addOffset(21, SUPERSEDES_OPP_CIDOffset, 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(22, NOTESOffset, 0); }
+  public static void addManufacturerOrganizationId(FlatBufferBuilder builder, int MANUFACTURER_ORGANIZATION_IDOffset) { builder.addOffset(23, MANUFACTURER_ORGANIZATION_IDOffset, 0); }
   public static int endOPP(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

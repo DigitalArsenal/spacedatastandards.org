@@ -282,22 +282,32 @@ class OPP extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+    /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+    /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+    /// guess.
+    public function getMANUFACTURER_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPP(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(23);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPP
      */
-    public static function createOPP(FlatBufferBuilder $builder, $ID, $VERSION, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $ENTITY_ID, $BUS_ID, $BUS_FAMILY, $BUS_FAMILY_PROVENANCE, $MANUFACTURER, $MANUFACTURER_PROVENANCE, $MASS, $DIMENSIONS, $AREAS, $RADAR_CROSS_SECTIONS, $VISUAL_MAGNITUDE, $SURFACES, $ASSET, $SOURCES, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_OPP_CID, $NOTES)
+    public static function createOPP(FlatBufferBuilder $builder, $ID, $VERSION, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $ENTITY_ID, $BUS_ID, $BUS_FAMILY, $BUS_FAMILY_PROVENANCE, $MANUFACTURER, $MANUFACTURER_PROVENANCE, $MASS, $DIMENSIONS, $AREAS, $RADAR_CROSS_SECTIONS, $VISUAL_MAGNITUDE, $SURFACES, $ASSET, $SOURCES, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_OPP_CID, $NOTES, $MANUFACTURER_ORGANIZATION_ID)
     {
-        $builder->startObject(23);
+        $builder->startObject(24);
         self::addID($builder, $ID);
         self::addVERSION($builder, $VERSION);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -321,6 +331,7 @@ class OPP extends Table
         self::addUPDATED_AT($builder, $UPDATED_AT);
         self::addSUPERSEDES_OPP_CID($builder, $SUPERSEDES_OPP_CID);
         self::addNOTES($builder, $NOTES);
+        self::addMANUFACTURER_ORGANIZATION_ID($builder, $MANUFACTURER_ORGANIZATION_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -626,6 +637,16 @@ class OPP extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(22, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MANUFACTURER_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(23, $MANUFACTURER_ORGANIZATION_ID, 0);
     }
 
     /**

@@ -8,7 +8,12 @@ import { Address, AddressT } from './Address.js';
 import { ChainProof, ChainProofT } from './ChainProof.js';
 import { CryptoKey, CryptoKeyT } from './CryptoKey.js';
 import { DomainProof, DomainProofT } from './DomainProof.js';
+import { EPMContactPoint, EPMContactPointT } from './EPMContactPoint.js';
+import { EPMExternalIdentifier, EPMExternalIdentifierT } from './EPMExternalIdentifier.js';
+import { EPMLogoProvenance, EPMLogoProvenanceT } from './EPMLogoProvenance.js';
 import { EntityType } from './EntityType.js';
+import { epmOrganizationRole } from './epmOrganizationRole.js';
+import { epmOrganizationStatus } from './epmOrganizationStatus.js';
 
 
 /**
@@ -282,8 +287,112 @@ PHOTO(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+ * lowercase ASCII letters, digits and hyphens. The publisher that first
+ * issues the organization's record assigns it, keeps it unique among the
+ * organization records it publishes, and never reuses it. It is never a
+ * public key and never derived from a name: it stays the same when the
+ * signing key rotates and when the organization claims a placeholder
+ * record and republishes it under its own keys. $SIT parties and product
+ * records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+ */
+ORGANIZATION_ID():string|null
+ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The organization's official website, an absolute https URL
+ */
+WEBSITE():string|null
+WEBSITE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+WEBSITE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The organization's records in external registers
+ */
+EXTERNAL_IDENTIFIERS(index: number, obj?:EPMExternalIdentifier):EPMExternalIdentifier|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new EPMExternalIdentifier()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+externalIdentifiersLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * What the organization does, each role once (UNSPECIFIED never listed)
+ */
+ORGANIZATION_ROLES(index: number):epmOrganizationRole|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+organizationRolesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+organizationRolesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * ORGANIZATION_ID of the organization that owns or controls this one.
+ * Absent for a top-level organization or when not known. Subsidiaries are
+ * not stored here: they are the records whose PARENT_ORGANIZATION_ID
+ * equals this record's ORGANIZATION_ID
+ */
+PARENT_ORGANIZATION_ID():string|null
+PARENT_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where the organization stands
+ */
+ORGANIZATION_STATUS():epmOrganizationStatus {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : epmOrganizationStatus.UNSPECIFIED;
+}
+
+/**
+ * Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+ * from a third-party source
+ */
+LOGO_PROVENANCE(obj?:EPMLogoProvenance):EPMLogoProvenance|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? (obj || new EPMLogoProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Further ways to reach the entity (sales, press, support, security, per
+ * region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+ * and factories with their own location are $SIT records whose
+ * PARTIES[].ORGANIZATION_ID names this record, not contact points
+ */
+CONTACT_POINTS(index: number, obj?:EPMContactPoint):EPMContactPoint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new EPMContactPoint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+contactPointsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startEPM(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(30);
 }
 
 static addDn(builder:flatbuffers.Builder, DNOffset:flatbuffers.Offset) {
@@ -434,6 +543,74 @@ static addPhoto(builder:flatbuffers.Builder, PHOTOOffset:flatbuffers.Offset) {
   builder.addFieldOffset(21, PHOTOOffset, 0);
 }
 
+static addOrganizationId(builder:flatbuffers.Builder, ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, ORGANIZATION_IDOffset, 0);
+}
+
+static addWebsite(builder:flatbuffers.Builder, WEBSITEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, WEBSITEOffset, 0);
+}
+
+static addExternalIdentifiers(builder:flatbuffers.Builder, EXTERNAL_IDENTIFIERSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, EXTERNAL_IDENTIFIERSOffset, 0);
+}
+
+static createExternalIdentifiersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startExternalIdentifiersVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addOrganizationRoles(builder:flatbuffers.Builder, ORGANIZATION_ROLESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, ORGANIZATION_ROLESOffset, 0);
+}
+
+static createOrganizationRolesVector(builder:flatbuffers.Builder, data:epmOrganizationRole[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startOrganizationRolesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addParentOrganizationId(builder:flatbuffers.Builder, PARENT_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, PARENT_ORGANIZATION_IDOffset, 0);
+}
+
+static addOrganizationStatus(builder:flatbuffers.Builder, ORGANIZATION_STATUS:epmOrganizationStatus) {
+  builder.addFieldInt8(27, ORGANIZATION_STATUS, epmOrganizationStatus.UNSPECIFIED);
+}
+
+static addLogoProvenance(builder:flatbuffers.Builder, LOGO_PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, LOGO_PROVENANCEOffset, 0);
+}
+
+static addContactPoints(builder:flatbuffers.Builder, CONTACT_POINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, CONTACT_POINTSOffset, 0);
+}
+
+static createContactPointsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startContactPointsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endEPM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -471,7 +648,15 @@ unpack(): EPMT {
     this.ENTITY_TYPE(),
     this.SIGNATURE_ALGORITHM(),
     this.bb!.createObjList<DomainProof, DomainProofT>(this.DOMAIN_PROOFS.bind(this), this.domainProofsLength()),
-    this.PHOTO()
+    this.PHOTO(),
+    this.ORGANIZATION_ID(),
+    this.WEBSITE(),
+    this.bb!.createObjList<EPMExternalIdentifier, EPMExternalIdentifierT>(this.EXTERNAL_IDENTIFIERS.bind(this), this.externalIdentifiersLength()),
+    this.bb!.createScalarList<epmOrganizationRole>(this.ORGANIZATION_ROLES.bind(this), this.organizationRolesLength()),
+    this.PARENT_ORGANIZATION_ID(),
+    this.ORGANIZATION_STATUS(),
+    (this.LOGO_PROVENANCE() !== null ? this.LOGO_PROVENANCE()!.unpack() : null),
+    this.bb!.createObjList<EPMContactPoint, EPMContactPointT>(this.CONTACT_POINTS.bind(this), this.contactPointsLength())
   );
 }
 
@@ -499,6 +684,14 @@ unpackTo(_o: EPMT): void {
   _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
   _o.DOMAIN_PROOFS = this.bb!.createObjList<DomainProof, DomainProofT>(this.DOMAIN_PROOFS.bind(this), this.domainProofsLength());
   _o.PHOTO = this.PHOTO();
+  _o.ORGANIZATION_ID = this.ORGANIZATION_ID();
+  _o.WEBSITE = this.WEBSITE();
+  _o.EXTERNAL_IDENTIFIERS = this.bb!.createObjList<EPMExternalIdentifier, EPMExternalIdentifierT>(this.EXTERNAL_IDENTIFIERS.bind(this), this.externalIdentifiersLength());
+  _o.ORGANIZATION_ROLES = this.bb!.createScalarList<epmOrganizationRole>(this.ORGANIZATION_ROLES.bind(this), this.organizationRolesLength());
+  _o.PARENT_ORGANIZATION_ID = this.PARENT_ORGANIZATION_ID();
+  _o.ORGANIZATION_STATUS = this.ORGANIZATION_STATUS();
+  _o.LOGO_PROVENANCE = (this.LOGO_PROVENANCE() !== null ? this.LOGO_PROVENANCE()!.unpack() : null);
+  _o.CONTACT_POINTS = this.bb!.createObjList<EPMContactPoint, EPMContactPointT>(this.CONTACT_POINTS.bind(this), this.contactPointsLength());
 }
 }
 
@@ -525,7 +718,15 @@ constructor(
   public ENTITY_TYPE: EntityType = EntityType.User,
   public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
   public DOMAIN_PROOFS: (DomainProofT)[] = [],
-  public PHOTO: string|Uint8Array|null = null
+  public PHOTO: string|Uint8Array|null = null,
+  public ORGANIZATION_ID: string|Uint8Array|null = null,
+  public WEBSITE: string|Uint8Array|null = null,
+  public EXTERNAL_IDENTIFIERS: (EPMExternalIdentifierT)[] = [],
+  public ORGANIZATION_ROLES: (epmOrganizationRole)[] = [],
+  public PARENT_ORGANIZATION_ID: string|Uint8Array|null = null,
+  public ORGANIZATION_STATUS: epmOrganizationStatus = epmOrganizationStatus.UNSPECIFIED,
+  public LOGO_PROVENANCE: EPMLogoProvenanceT|null = null,
+  public CONTACT_POINTS: (EPMContactPointT)[] = []
 ){}
 
 
@@ -550,6 +751,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
   const DOMAIN_PROOFS = EPM.createDomainProofsVector(builder, builder.createObjectOffsetList(this.DOMAIN_PROOFS));
   const PHOTO = (this.PHOTO !== null ? builder.createString(this.PHOTO!) : 0);
+  const ORGANIZATION_ID = (this.ORGANIZATION_ID !== null ? builder.createString(this.ORGANIZATION_ID!) : 0);
+  const WEBSITE = (this.WEBSITE !== null ? builder.createString(this.WEBSITE!) : 0);
+  const EXTERNAL_IDENTIFIERS = EPM.createExternalIdentifiersVector(builder, builder.createObjectOffsetList(this.EXTERNAL_IDENTIFIERS));
+  const ORGANIZATION_ROLES = EPM.createOrganizationRolesVector(builder, this.ORGANIZATION_ROLES);
+  const PARENT_ORGANIZATION_ID = (this.PARENT_ORGANIZATION_ID !== null ? builder.createString(this.PARENT_ORGANIZATION_ID!) : 0);
+  const LOGO_PROVENANCE = (this.LOGO_PROVENANCE !== null ? this.LOGO_PROVENANCE!.pack(builder) : 0);
+  const CONTACT_POINTS = EPM.createContactPointsVector(builder, builder.createObjectOffsetList(this.CONTACT_POINTS));
 
   EPM.startEPM(builder);
   EPM.addDn(builder, DN);
@@ -574,6 +782,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EPM.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
   EPM.addDomainProofs(builder, DOMAIN_PROOFS);
   EPM.addPhoto(builder, PHOTO);
+  EPM.addOrganizationId(builder, ORGANIZATION_ID);
+  EPM.addWebsite(builder, WEBSITE);
+  EPM.addExternalIdentifiers(builder, EXTERNAL_IDENTIFIERS);
+  EPM.addOrganizationRoles(builder, ORGANIZATION_ROLES);
+  EPM.addParentOrganizationId(builder, PARENT_ORGANIZATION_ID);
+  EPM.addOrganizationStatus(builder, this.ORGANIZATION_STATUS);
+  EPM.addLogoProvenance(builder, LOGO_PROVENANCE);
+  EPM.addContactPoints(builder, CONTACT_POINTS);
 
   return EPM.endEPM(builder);
 }

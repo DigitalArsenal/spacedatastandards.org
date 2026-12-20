@@ -50,13 +50,24 @@ public final class SITParty extends com.google.flatbuffers.Table {
    */
   public SITCitation CITATION() { return CITATION(new SITCitation()); }
   public SITCitation CITATION(SITCitation obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+   * source's wording. Absent means unresolved, never filled by a guess. An
+   * organization's facilities and offices are the sites whose PARTIES name
+   * its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+   */
+  public String ORGANIZATION_ID() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createSITParty(FlatBufferBuilder builder,
       byte ROLE,
       int NAMEOffset,
       int EXTERNAL_REFERENCESOffset,
-      int CITATIONOffset) {
-    builder.startTable(4);
+      int CITATIONOffset,
+      int ORGANIZATION_IDOffset) {
+    builder.startTable(5);
+    SITParty.addOrganizationId(builder, ORGANIZATION_IDOffset);
     SITParty.addCitation(builder, CITATIONOffset);
     SITParty.addExternalReferences(builder, EXTERNAL_REFERENCESOffset);
     SITParty.addName(builder, NAMEOffset);
@@ -64,13 +75,14 @@ public final class SITParty extends com.google.flatbuffers.Table {
     return SITParty.endSITParty(builder);
   }
 
-  public static void startSITParty(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startSITParty(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addRole(FlatBufferBuilder builder, byte ROLE) { builder.addByte(0, ROLE, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addExternalReferences(FlatBufferBuilder builder, int EXTERNAL_REFERENCESOffset) { builder.addOffset(2, EXTERNAL_REFERENCESOffset, 0); }
   public static int createExternalReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startExternalReferencesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addCitation(FlatBufferBuilder builder, int CITATIONOffset) { builder.addOffset(3, CITATIONOffset, 0); }
+  public static void addOrganizationId(FlatBufferBuilder builder, int ORGANIZATION_IDOffset) { builder.addOffset(4, ORGANIZATION_IDOffset, 0); }
   public static int endSITParty(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

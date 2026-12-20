@@ -7,18 +7,23 @@ import "strconv"
 type EntityType int8
 
 const (
-	EntityTypeUser EntityType = 0
-	EntityTypeNode EntityType = 1
+	EntityTypeUser         EntityType = 0
+	EntityTypeNode         EntityType = 1
+	/// A company, agency, university or other organization. Its record carries
+	/// ORGANIZATION_ID; the organization fields below apply to it only
+	EntityTypeOrganization EntityType = 2
 )
 
 var EnumNamesEntityType = map[EntityType]string{
-	EntityTypeUser: "User",
-	EntityTypeNode: "Node",
+	EntityTypeUser:         "User",
+	EntityTypeNode:         "Node",
+	EntityTypeOrganization: "Organization",
 }
 
 var EnumValuesEntityType = map[string]EntityType{
-	"User": EntityTypeUser,
-	"Node": EntityTypeNode,
+	"User":         EntityTypeUser,
+	"Node":         EntityTypeNode,
+	"Organization": EntityTypeOrganization,
 }
 
 func (v EntityType) String() string {

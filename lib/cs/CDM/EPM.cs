@@ -165,6 +165,63 @@ public struct EPM : IFlatbufferObject
   public ArraySegment<byte>? GetPHOTOBytes() { return __p.__vector_as_arraysegment(46); }
 #endif
   public byte[] GetPHOTOArray() { return __p.__vector_as_array<byte>(46); }
+  /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+  /// lowercase ASCII letters, digits and hyphens. The publisher that first
+  /// issues the organization's record assigns it, keeps it unique among the
+  /// organization records it publishes, and never reuses it. It is never a
+  /// public key and never derived from a name: it stays the same when the
+  /// signing key rotates and when the organization claims a placeholder
+  /// record and republishes it under its own keys. $SIT parties and product
+  /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+  public string ORGANIZATION_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// The organization's official website, an absolute https URL
+  public string WEBSITE { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetWEBSITEBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetWEBSITEBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetWEBSITEArray() { return __p.__vector_as_array<byte>(50); }
+  /// The organization's records in external registers
+  public EPMExternalIdentifier? EXTERNAL_IDENTIFIERS(int j) { int o = __p.__offset(52); return o != 0 ? (EPMExternalIdentifier?)(new EPMExternalIdentifier()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int EXTERNAL_IDENTIFIERSLength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What the organization does, each role once (UNSPECIFIED never listed)
+  public epmOrganizationRole ORGANIZATION_ROLES(int j) { int o = __p.__offset(54); return o != 0 ? (epmOrganizationRole)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (epmOrganizationRole)0; }
+  public int ORGANIZATION_ROLESLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<epmOrganizationRole> GetORGANIZATION_ROLESBytes() { return __p.__vector_as_span<epmOrganizationRole>(54, 1); }
+#else
+  public ArraySegment<byte>? GetORGANIZATION_ROLESBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public epmOrganizationRole[] GetORGANIZATION_ROLESArray() { int o = __p.__offset(54); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); epmOrganizationRole[] a = new epmOrganizationRole[l]; for (int i = 0; i < l; i++) { a[i] = (epmOrganizationRole)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// ORGANIZATION_ID of the organization that owns or controls this one.
+  /// Absent for a top-level organization or when not known. Subsidiaries are
+  /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+  /// equals this record's ORGANIZATION_ID
+  public string PARENT_ORGANIZATION_ID { get { int o = __p.__offset(56); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARENT_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(56, 1); }
+#else
+  public ArraySegment<byte>? GetPARENT_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public byte[] GetPARENT_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(56); }
+  /// Where the organization stands
+  public epmOrganizationStatus ORGANIZATION_STATUS { get { int o = __p.__offset(58); return o != 0 ? (epmOrganizationStatus)__p.bb.GetSbyte(o + __p.bb_pos) : epmOrganizationStatus.UNSPECIFIED; } }
+  /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+  /// from a third-party source
+  public EPMLogoProvenance? LOGO_PROVENANCE { get { int o = __p.__offset(60); return o != 0 ? (EPMLogoProvenance?)(new EPMLogoProvenance()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Further ways to reach the entity (sales, press, support, security, per
+  /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+  /// and factories with their own location are $SIT records whose
+  /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+  public EPMContactPoint? CONTACT_POINTS(int j) { int o = __p.__offset(62); return o != 0 ? (EPMContactPoint?)(new EPMContactPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CONTACT_POINTSLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<EPM> CreateEPM(FlatBufferBuilder builder,
       StringOffset DNOffset = default(StringOffset),
@@ -188,9 +245,24 @@ public struct EPM : IFlatbufferObject
       EntityType ENTITY_TYPE = EntityType.User,
       StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
       VectorOffset DOMAIN_PROOFSOffset = default(VectorOffset),
-      StringOffset PHOTOOffset = default(StringOffset)) {
-    builder.StartTable(22);
+      StringOffset PHOTOOffset = default(StringOffset),
+      StringOffset ORGANIZATION_IDOffset = default(StringOffset),
+      StringOffset WEBSITEOffset = default(StringOffset),
+      VectorOffset EXTERNAL_IDENTIFIERSOffset = default(VectorOffset),
+      VectorOffset ORGANIZATION_ROLESOffset = default(VectorOffset),
+      StringOffset PARENT_ORGANIZATION_IDOffset = default(StringOffset),
+      epmOrganizationStatus ORGANIZATION_STATUS = epmOrganizationStatus.UNSPECIFIED,
+      Offset<EPMLogoProvenance> LOGO_PROVENANCEOffset = default(Offset<EPMLogoProvenance>),
+      VectorOffset CONTACT_POINTSOffset = default(VectorOffset)) {
+    builder.StartTable(30);
     EPM.AddSIGNATURE_TIMESTAMP(builder, SIGNATURE_TIMESTAMP);
+    EPM.AddCONTACT_POINTS(builder, CONTACT_POINTSOffset);
+    EPM.AddLOGO_PROVENANCE(builder, LOGO_PROVENANCEOffset);
+    EPM.AddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_IDOffset);
+    EPM.AddORGANIZATION_ROLES(builder, ORGANIZATION_ROLESOffset);
+    EPM.AddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERSOffset);
+    EPM.AddWEBSITE(builder, WEBSITEOffset);
+    EPM.AddORGANIZATION_ID(builder, ORGANIZATION_IDOffset);
     EPM.AddPHOTO(builder, PHOTOOffset);
     EPM.AddDOMAIN_PROOFS(builder, DOMAIN_PROOFSOffset);
     EPM.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
@@ -211,11 +283,12 @@ public struct EPM : IFlatbufferObject
     EPM.AddFAMILY_NAME(builder, FAMILY_NAMEOffset);
     EPM.AddLEGAL_NAME(builder, LEGAL_NAMEOffset);
     EPM.AddDN(builder, DNOffset);
+    EPM.AddORGANIZATION_STATUS(builder, ORGANIZATION_STATUS);
     EPM.AddENTITY_TYPE(builder, ENTITY_TYPE);
     return EPM.EndEPM(builder);
   }
 
-  public static void StartEPM(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartEPM(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddDN(FlatBufferBuilder builder, StringOffset DNOffset) { builder.AddOffset(0, DNOffset.Value, 0); }
   public static void AddLEGAL_NAME(FlatBufferBuilder builder, StringOffset LEGAL_NAMEOffset) { builder.AddOffset(1, LEGAL_NAMEOffset.Value, 0); }
   public static void AddFAMILY_NAME(FlatBufferBuilder builder, StringOffset FAMILY_NAMEOffset) { builder.AddOffset(2, FAMILY_NAMEOffset.Value, 0); }
@@ -263,6 +336,29 @@ public struct EPM : IFlatbufferObject
   public static VectorOffset CreateDOMAIN_PROOFSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DomainProof>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDOMAIN_PROOFSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddPHOTO(FlatBufferBuilder builder, StringOffset PHOTOOffset) { builder.AddOffset(21, PHOTOOffset.Value, 0); }
+  public static void AddORGANIZATION_ID(FlatBufferBuilder builder, StringOffset ORGANIZATION_IDOffset) { builder.AddOffset(22, ORGANIZATION_IDOffset.Value, 0); }
+  public static void AddWEBSITE(FlatBufferBuilder builder, StringOffset WEBSITEOffset) { builder.AddOffset(23, WEBSITEOffset.Value, 0); }
+  public static void AddEXTERNAL_IDENTIFIERS(FlatBufferBuilder builder, VectorOffset EXTERNAL_IDENTIFIERSOffset) { builder.AddOffset(24, EXTERNAL_IDENTIFIERSOffset.Value, 0); }
+  public static VectorOffset CreateEXTERNAL_IDENTIFIERSVector(FlatBufferBuilder builder, Offset<EPMExternalIdentifier>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateEXTERNAL_IDENTIFIERSVectorBlock(FlatBufferBuilder builder, Offset<EPMExternalIdentifier>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTERNAL_IDENTIFIERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EPMExternalIdentifier>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTERNAL_IDENTIFIERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EPMExternalIdentifier>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartEXTERNAL_IDENTIFIERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddORGANIZATION_ROLES(FlatBufferBuilder builder, VectorOffset ORGANIZATION_ROLESOffset) { builder.AddOffset(25, ORGANIZATION_ROLESOffset.Value, 0); }
+  public static VectorOffset CreateORGANIZATION_ROLESVector(FlatBufferBuilder builder, epmOrganizationRole[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateORGANIZATION_ROLESVectorBlock(FlatBufferBuilder builder, epmOrganizationRole[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORGANIZATION_ROLESVectorBlock(FlatBufferBuilder builder, ArraySegment<epmOrganizationRole> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORGANIZATION_ROLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<epmOrganizationRole>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartORGANIZATION_ROLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddPARENT_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset PARENT_ORGANIZATION_IDOffset) { builder.AddOffset(26, PARENT_ORGANIZATION_IDOffset.Value, 0); }
+  public static void AddORGANIZATION_STATUS(FlatBufferBuilder builder, epmOrganizationStatus ORGANIZATION_STATUS) { builder.AddSbyte(27, (sbyte)ORGANIZATION_STATUS, 0); }
+  public static void AddLOGO_PROVENANCE(FlatBufferBuilder builder, Offset<EPMLogoProvenance> LOGO_PROVENANCEOffset) { builder.AddOffset(28, LOGO_PROVENANCEOffset.Value, 0); }
+  public static void AddCONTACT_POINTS(FlatBufferBuilder builder, VectorOffset CONTACT_POINTSOffset) { builder.AddOffset(29, CONTACT_POINTSOffset.Value, 0); }
+  public static VectorOffset CreateCONTACT_POINTSVector(FlatBufferBuilder builder, Offset<EPMContactPoint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCONTACT_POINTSVectorBlock(FlatBufferBuilder builder, Offset<EPMContactPoint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCONTACT_POINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EPMContactPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCONTACT_POINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EPMContactPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCONTACT_POINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<EPM> EndEPM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EPM>(o);
@@ -302,6 +398,17 @@ public struct EPM : IFlatbufferObject
     _o.DOMAIN_PROOFS = new List<DomainProofT>();
     for (var _j = 0; _j < this.DOMAIN_PROOFSLength; ++_j) {_o.DOMAIN_PROOFS.Add(this.DOMAIN_PROOFS(_j).HasValue ? this.DOMAIN_PROOFS(_j).Value.UnPack() : null);}
     _o.PHOTO = this.PHOTO;
+    _o.ORGANIZATION_ID = this.ORGANIZATION_ID;
+    _o.WEBSITE = this.WEBSITE;
+    _o.EXTERNAL_IDENTIFIERS = new List<EPMExternalIdentifierT>();
+    for (var _j = 0; _j < this.EXTERNAL_IDENTIFIERSLength; ++_j) {_o.EXTERNAL_IDENTIFIERS.Add(this.EXTERNAL_IDENTIFIERS(_j).HasValue ? this.EXTERNAL_IDENTIFIERS(_j).Value.UnPack() : null);}
+    _o.ORGANIZATION_ROLES = new List<epmOrganizationRole>();
+    for (var _j = 0; _j < this.ORGANIZATION_ROLESLength; ++_j) {_o.ORGANIZATION_ROLES.Add(this.ORGANIZATION_ROLES(_j));}
+    _o.PARENT_ORGANIZATION_ID = this.PARENT_ORGANIZATION_ID;
+    _o.ORGANIZATION_STATUS = this.ORGANIZATION_STATUS;
+    _o.LOGO_PROVENANCE = this.LOGO_PROVENANCE.HasValue ? this.LOGO_PROVENANCE.Value.UnPack() : null;
+    _o.CONTACT_POINTS = new List<EPMContactPointT>();
+    for (var _j = 0; _j < this.CONTACT_POINTSLength; ++_j) {_o.CONTACT_POINTS.Add(this.CONTACT_POINTS(_j).HasValue ? this.CONTACT_POINTS(_j).Value.UnPack() : null);}
   }
   public static Offset<EPM> Pack(FlatBufferBuilder builder, EPMT _o) {
     if (_o == null) return default(Offset<EPM>);
@@ -350,6 +457,27 @@ public struct EPM : IFlatbufferObject
       _DOMAIN_PROOFS = CreateDOMAIN_PROOFSVector(builder, __DOMAIN_PROOFS);
     }
     var _PHOTO = _o.PHOTO == null ? default(StringOffset) : builder.CreateString(_o.PHOTO);
+    var _ORGANIZATION_ID = _o.ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.ORGANIZATION_ID);
+    var _WEBSITE = _o.WEBSITE == null ? default(StringOffset) : builder.CreateString(_o.WEBSITE);
+    var _EXTERNAL_IDENTIFIERS = default(VectorOffset);
+    if (_o.EXTERNAL_IDENTIFIERS != null) {
+      var __EXTERNAL_IDENTIFIERS = new Offset<EPMExternalIdentifier>[_o.EXTERNAL_IDENTIFIERS.Count];
+      for (var _j = 0; _j < __EXTERNAL_IDENTIFIERS.Length; ++_j) { __EXTERNAL_IDENTIFIERS[_j] = EPMExternalIdentifier.Pack(builder, _o.EXTERNAL_IDENTIFIERS[_j]); }
+      _EXTERNAL_IDENTIFIERS = CreateEXTERNAL_IDENTIFIERSVector(builder, __EXTERNAL_IDENTIFIERS);
+    }
+    var _ORGANIZATION_ROLES = default(VectorOffset);
+    if (_o.ORGANIZATION_ROLES != null) {
+      var __ORGANIZATION_ROLES = _o.ORGANIZATION_ROLES.ToArray();
+      _ORGANIZATION_ROLES = CreateORGANIZATION_ROLESVector(builder, __ORGANIZATION_ROLES);
+    }
+    var _PARENT_ORGANIZATION_ID = _o.PARENT_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_ORGANIZATION_ID);
+    var _LOGO_PROVENANCE = _o.LOGO_PROVENANCE == null ? default(Offset<EPMLogoProvenance>) : EPMLogoProvenance.Pack(builder, _o.LOGO_PROVENANCE);
+    var _CONTACT_POINTS = default(VectorOffset);
+    if (_o.CONTACT_POINTS != null) {
+      var __CONTACT_POINTS = new Offset<EPMContactPoint>[_o.CONTACT_POINTS.Count];
+      for (var _j = 0; _j < __CONTACT_POINTS.Length; ++_j) { __CONTACT_POINTS[_j] = EPMContactPoint.Pack(builder, _o.CONTACT_POINTS[_j]); }
+      _CONTACT_POINTS = CreateCONTACT_POINTSVector(builder, __CONTACT_POINTS);
+    }
     return CreateEPM(
       builder,
       _DN,
@@ -373,7 +501,15 @@ public struct EPM : IFlatbufferObject
       _o.ENTITY_TYPE,
       _SIGNATURE_ALGORITHM,
       _DOMAIN_PROOFS,
-      _PHOTO);
+      _PHOTO,
+      _ORGANIZATION_ID,
+      _WEBSITE,
+      _EXTERNAL_IDENTIFIERS,
+      _ORGANIZATION_ROLES,
+      _PARENT_ORGANIZATION_ID,
+      _o.ORGANIZATION_STATUS,
+      _LOGO_PROVENANCE,
+      _CONTACT_POINTS);
   }
 }
 
@@ -401,6 +537,14 @@ public class EPMT
   public string SIGNATURE_ALGORITHM { get; set; }
   public List<DomainProofT> DOMAIN_PROOFS { get; set; }
   public string PHOTO { get; set; }
+  public string ORGANIZATION_ID { get; set; }
+  public string WEBSITE { get; set; }
+  public List<EPMExternalIdentifierT> EXTERNAL_IDENTIFIERS { get; set; }
+  public List<epmOrganizationRole> ORGANIZATION_ROLES { get; set; }
+  public string PARENT_ORGANIZATION_ID { get; set; }
+  public epmOrganizationStatus ORGANIZATION_STATUS { get; set; }
+  public EPMLogoProvenanceT LOGO_PROVENANCE { get; set; }
+  public List<EPMContactPointT> CONTACT_POINTS { get; set; }
 
   public EPMT() {
     this.DN = null;
@@ -425,6 +569,14 @@ public class EPMT
     this.SIGNATURE_ALGORITHM = null;
     this.DOMAIN_PROOFS = null;
     this.PHOTO = null;
+    this.ORGANIZATION_ID = null;
+    this.WEBSITE = null;
+    this.EXTERNAL_IDENTIFIERS = null;
+    this.ORGANIZATION_ROLES = null;
+    this.PARENT_ORGANIZATION_ID = null;
+    this.ORGANIZATION_STATUS = epmOrganizationStatus.UNSPECIFIED;
+    this.LOGO_PROVENANCE = null;
+    this.CONTACT_POINTS = null;
   }
   public static EPMT DeserializeFromBinary(byte[] fbBuffer) {
     return EPM.GetRootAsEPM(new ByteBuffer(fbBuffer)).UnPack();
@@ -464,6 +616,14 @@ static public class EPMVerify
       && verifier.VerifyString(tablePos, 42 /*SIGNATURE_ALGORITHM*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 44 /*DOMAIN_PROOFS*/, DomainProofVerify.Verify, false)
       && verifier.VerifyString(tablePos, 46 /*PHOTO*/, false)
+      && verifier.VerifyString(tablePos, 48 /*ORGANIZATION_ID*/, false)
+      && verifier.VerifyString(tablePos, 50 /*WEBSITE*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 52 /*EXTERNAL_IDENTIFIERS*/, EPMExternalIdentifierVerify.Verify, false)
+      && verifier.VerifyVectorOfData(tablePos, 54 /*ORGANIZATION_ROLES*/, 1 /*epmOrganizationRole*/, false)
+      && verifier.VerifyString(tablePos, 56 /*PARENT_ORGANIZATION_ID*/, false)
+      && verifier.VerifyField(tablePos, 58 /*ORGANIZATION_STATUS*/, 1 /*epmOrganizationStatus*/, 1, false)
+      && verifier.VerifyTable(tablePos, 60 /*LOGO_PROVENANCE*/, EPMLogoProvenanceVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*CONTACT_POINTS*/, EPMContactPointVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

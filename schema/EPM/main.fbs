@@ -1,5 +1,5 @@
-// Hash: 1f3db7e35babcbf53db7d88e8530440c79c3a273fbc0cd1ba69f1b307ec0a159
-// Version: 1.0.12
+// Hash: 09a11c89cd98a5afcf520a3d698a61462a4c74a18db7ab31e0c9791f39f1ccf5
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 enum KeyType : byte {
   Signing,
@@ -8,7 +8,74 @@ enum KeyType : byte {
 
 enum EntityType : byte {
   User,
-  Node
+  Node,
+  /// A company, agency, university or other organization. Its record carries
+  /// ORGANIZATION_ID; the organization fields below apply to it only
+  Organization
+}
+
+/// What an organization does, as its sources state it. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused.
+enum epmOrganizationRole : byte {
+  /// Not stated; never written into ORGANIZATION_ROLES
+  UNSPECIFIED,
+  /// Operates spacecraft or a constellation
+  OPERATOR,
+  /// Sells launch services
+  LAUNCH_PROVIDER,
+  /// Builds spacecraft or spacecraft buses
+  SATELLITE_MANUFACTURER,
+  /// Builds launch vehicles, their stages or their engines
+  LAUNCH_VEHICLE_MANUFACTURER,
+  /// Supplies spacecraft components, subsystems or instruments
+  COMPONENT_SUPPLIER,
+  /// Builds or runs ground stations, ground networks or mission operations
+  GROUND_SEGMENT,
+  /// Provides space situational awareness data or services
+  SSA_PROVIDER,
+  /// Prime contractor for defense systems
+  DEFENSE_PRIME,
+  /// Builds or operates uncrewed aircraft systems
+  DRONE_UAS,
+  /// Builds systems that detect or defeat uncrewed aircraft
+  COUNTER_UAS,
+  /// Builds autonomy, flight or mission software
+  SOFTWARE_AUTONOMY,
+  /// A government agency
+  AGENCY
+}
+
+/// Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+enum epmOrganizationStatus : byte {
+  /// Not stated
+  UNSPECIFIED,
+  /// Operating under its own name
+  ACTIVE,
+  /// Bought by another organization; PARENT_ORGANIZATION_ID names the buyer
+  /// when its record is known
+  ACQUIRED,
+  /// Ceased operating
+  DEFUNCT
+}
+
+/// What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+enum epmContactKind : byte {
+  /// Not stated
+  UNSPECIFIED,
+  /// General enquiries
+  GENERAL,
+  /// Sales and business development
+  SALES,
+  /// Customer or technical support
+  SUPPORT,
+  /// Press and media relations
+  PRESS,
+  /// Security and vulnerability reports
+  SECURITY,
+  /// Procurement and supplier enquiries
+  PROCUREMENT,
+  /// Recruiting
+  CAREERS
 }
 
 /// Represents cryptographic key information.
@@ -178,6 +245,55 @@ table DomainProof {
   DOMAINS: [string];
 }
 
+/// An organization's record in an external register.
+table EPMExternalIdentifier {
+  /// Publisher-stable, lowercase identifier of the register (wikidata,
+  /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+  REGISTRY: string;
+  /// The register's identifier of the organization, verbatim
+  RECORD_ID: string;
+  /// Where the register's record can be read
+  URL: string;
+}
+
+/// Where a logo was obtained and on what terms.
+table EPMLogoProvenance {
+  /// The exact URL the logo bytes were retrieved from
+  SOURCE_URL: string;
+  /// RFC 3339 UTC timestamp when the bytes were retrieved
+  RETRIEVED_AT: string;
+  /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+  /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+  SOURCE_SHA256: string;
+  /// Terms under which the source permits redistribution of the logo,
+  /// verbatim. Empty means unknown terms, never public domain
+  LICENSE: string;
+  /// Trademark status or notice the source states for the logo, verbatim
+  TRADEMARK_NOTE: string;
+  /// Attribution the source requires be displayed with the logo
+  ATTRIBUTION: string;
+}
+
+/// One way to reach an entity: a desk, department or regional office.
+table EPMContactPoint {
+  /// What the contact point is for
+  KIND: epmContactKind = UNSPECIFIED;
+  /// The source's own wording for the contact point ("Media relations")
+  LABEL: string;
+  /// Email address
+  EMAIL: string;
+  /// Telephone number, as the source gives it
+  TELEPHONE: string;
+  /// Contact page or form
+  URL: string;
+  /// Language the contact point answers in, BCP 47
+  LANGUAGE: string;
+  /// Postal address of the contact point
+  ADDRESS: Address;
+  /// Where the contact point was read
+  SOURCE_URL: string;
+}
+
 /// Entity Profile Message
 table EPM {
   /// Distinguished Name of the entity
@@ -237,6 +353,36 @@ table EPM {
   /// kilobytes at most). Signed like every other content field: it
   /// participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
   PHOTO: string;
+  /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+  /// lowercase ASCII letters, digits and hyphens. The publisher that first
+  /// issues the organization's record assigns it, keeps it unique among the
+  /// organization records it publishes, and never reuses it. It is never a
+  /// public key and never derived from a name: it stays the same when the
+  /// signing key rotates and when the organization claims a placeholder
+  /// record and republishes it under its own keys. $SIT parties and product
+  /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+  ORGANIZATION_ID: string;
+  /// The organization's official website, an absolute https URL
+  WEBSITE: string;
+  /// The organization's records in external registers
+  EXTERNAL_IDENTIFIERS: [EPMExternalIdentifier];
+  /// What the organization does, each role once (UNSPECIFIED never listed)
+  ORGANIZATION_ROLES: [epmOrganizationRole];
+  /// ORGANIZATION_ID of the organization that owns or controls this one.
+  /// Absent for a top-level organization or when not known. Subsidiaries are
+  /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+  /// equals this record's ORGANIZATION_ID
+  PARENT_ORGANIZATION_ID: string;
+  /// Where the organization stands
+  ORGANIZATION_STATUS: epmOrganizationStatus = UNSPECIFIED;
+  /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+  /// from a third-party source
+  LOGO_PROVENANCE: EPMLogoProvenance;
+  /// Further ways to reach the entity (sales, press, support, security, per
+  /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+  /// and factories with their own location are $SIT records whose
+  /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+  CONTACT_POINTS: [EPMContactPoint];
 }
 
 root_type EPM;

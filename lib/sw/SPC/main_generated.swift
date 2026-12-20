@@ -1248,6 +1248,7 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOLAR: VOffset = 40
     static let SENSING: VOffset = 42
     static let ACTUATION: VOffset = 44
+    static let MAKER_ORGANIZATION_ID: VOffset = 46
   }
 
   ///  Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
@@ -1285,7 +1286,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SOLAR: SPCSolar? { let o = _accessor.offset(VT.SOLAR); return o == 0 ? nil : SPCSolar(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var SENSING: SPCSensing? { let o = _accessor.offset(VT.SENSING); return o == 0 ? nil : SPCSensing(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var ACTUATION: SPCActuation? { let o = _accessor.offset(VT.ACTUATION); return o == 0 ? nil : SPCActuation(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+  ///  unresolved (show MAKER), never filled by a guess.
+  public var MAKER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MAKER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MAKER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MAKER_ORGANIZATION_ID) }
+  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(KIND: spcProductKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(ROLE: spcProductRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
@@ -1307,6 +1312,7 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOLAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR, at: VT.SOLAR) }
   public static func add(SENSING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSING, at: VT.SENSING) }
   public static func add(ACTUATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTUATION, at: VT.ACTUATION) }
+  public static func add(MAKER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MAKER_ORGANIZATION_ID, at: VT.MAKER_ORGANIZATION_ID) }
   public static func endSPC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createSPC(
     _ fbb: inout FlatBufferBuilder,
@@ -1330,7 +1336,8 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RADIOOffset RADIO: Offset = Offset(),
     SOLAROffset SOLAR: Offset = Offset(),
     SENSINGOffset SENSING: Offset = Offset(),
-    ACTUATIONOffset ACTUATION: Offset = Offset()
+    ACTUATIONOffset ACTUATION: Offset = Offset(),
+    MAKER_ORGANIZATION_IDOffset MAKER_ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = SPC.startSPC(&fbb)
     SPC.add(ID: ID, &fbb)
@@ -1354,6 +1361,7 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SPC.add(SOLAR: SOLAR, &fbb)
     SPC.add(SENSING: SENSING, &fbb)
     SPC.add(ACTUATION: ACTUATION, &fbb)
+    SPC.add(MAKER_ORGANIZATION_ID: MAKER_ORGANIZATION_ID, &fbb)
     return SPC.endSPC(&fbb, start: __start)
   }
 
@@ -1380,6 +1388,7 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOLAR, fieldName: "SOLAR", required: false, type: ForwardOffset<SPCSolar>.self)
     try _v.visit(field: VT.SENSING, fieldName: "SENSING", required: false, type: ForwardOffset<SPCSensing>.self)
     try _v.visit(field: VT.ACTUATION, fieldName: "ACTUATION", required: false, type: ForwardOffset<SPCActuation>.self)
+    try _v.visit(field: VT.MAKER_ORGANIZATION_ID, fieldName: "MAKER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -115,6 +115,12 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+     * name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+     */
+    MANUFACTURER_ORGANIZATION_ID(): string | null;
+    MANUFACTURER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startBUS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -141,10 +147,11 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
     static addPayloadSlots(builder: flatbuffers.Builder, PAYLOAD_SLOTS: number): void;
     static addHeritageCount(builder: flatbuffers.Builder, HERITAGE_COUNT: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addManufacturerOrganizationId(builder: flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static endBUS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createBUS(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, MANUFACTUREROffset: flatbuffers.Offset, SIZE: busSize, DRY_MASS: number, WET_MASS: number, PAYLOAD_MASS: number, DIM_X: number, DIM_Y: number, DIM_Z: number, STOWED_X: number, STOWED_Y: number, STOWED_Z: number, POWER_GENERATION: number, PAYLOAD_POWER: number, BATTERY_CAPACITY: number, STABILIZATION: BusStabilizationType, POINTING_ACCURACY: number, POINTING_KNOWLEDGE: number, DESIGN_LIFE: number, DATA_STORAGE: number, DOWNLINK_RATE: number, PAYLOAD_SLOTS: number, HERITAGE_COUNT: number, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createBUS(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, MANUFACTUREROffset: flatbuffers.Offset, SIZE: busSize, DRY_MASS: number, WET_MASS: number, PAYLOAD_MASS: number, DIM_X: number, DIM_Y: number, DIM_Z: number, STOWED_X: number, STOWED_Y: number, STOWED_Z: number, POWER_GENERATION: number, PAYLOAD_POWER: number, BATTERY_CAPACITY: number, STABILIZATION: BusStabilizationType, POINTING_ACCURACY: number, POINTING_KNOWLEDGE: number, DESIGN_LIFE: number, DATA_STORAGE: number, DOWNLINK_RATE: number, PAYLOAD_SLOTS: number, HERITAGE_COUNT: number, NOTESOffset: flatbuffers.Offset, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): BUST;
     unpackTo(_o: BUST): void;
 }
@@ -174,7 +181,8 @@ export declare class BUST implements flatbuffers.IGeneratedObject {
     PAYLOAD_SLOTS: number;
     HERITAGE_COUNT: number;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null);
+    MANUFACTURER_ORGANIZATION_ID: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=BUS.d.ts.map

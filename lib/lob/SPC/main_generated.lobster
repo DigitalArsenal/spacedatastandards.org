@@ -989,13 +989,17 @@ class SPC : flatbuffers.handle
     def ACTUATION() -> SPCActuation?:
         let o = flatbuffers.field_table(buf_, pos_, 44)
         return if o: SPCActuation { buf_, o } else: nil
+    /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+    /// unresolved (show MAKER), never filled by a guess.
+    def MAKER_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
 
 def GetRootAsSPC(buf:string): return SPC { buf, flatbuffers.indirect(buf, 0) }
 
 struct SPCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1059,6 +1063,9 @@ struct SPCBuilder:
         return this
     def add_ACTUATION(ACTUATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, ACTUATION)
+        return this
+    def add_MAKER_ORGANIZATION_ID(MAKER_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, MAKER_ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

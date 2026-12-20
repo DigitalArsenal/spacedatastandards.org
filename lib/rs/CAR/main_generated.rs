@@ -403,6 +403,7 @@ impl<'a> CAR<'a> {
     pub const VT_CONDITIONS: ::flatbuffers::VOffsetT = 60;
     pub const VT_PUBLISHED_UTC: ::flatbuffers::VOffsetT = 62;
     pub const VT_EVIDENCE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_PROVIDER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 66;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -423,6 +424,7 @@ impl<'a> CAR<'a> {
         builder.add_HEIGHT_M(args.HEIGHT_M);
         builder.add_WINGSPAN_M(args.WINGSPAN_M);
         builder.add_LENGTH_M(args.LENGTH_M);
+        if let Some(x) = args.PROVIDER_ORGANIZATION_ID { builder.add_PROVIDER_ORGANIZATION_ID(x); }
         if let Some(x) = args.EVIDENCE { builder.add_EVIDENCE(x); }
         if let Some(x) = args.PUBLISHED_UTC { builder.add_PUBLISHED_UTC(x); }
         if let Some(x) = args.CONDITIONS { builder.add_CONDITIONS(x); }
@@ -526,6 +528,9 @@ impl<'a> CAR<'a> {
         let EVIDENCE = self.EVIDENCE().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let PROVIDER_ORGANIZATION_ID = self.PROVIDER_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         CART {
             ID,
             KIND,
@@ -558,6 +563,7 @@ impl<'a> CAR<'a> {
             CONDITIONS,
             PUBLISHED_UTC,
             EVIDENCE,
+            PROVIDER_ORGANIZATION_ID,
         }
     }
 
@@ -828,6 +834,16 @@ impl<'a> CAR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CAREvidence>>>>(CAR::VT_EVIDENCE, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+    /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+    #[inline]
+    pub fn PROVIDER_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAR::VT_PROVIDER_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CAR<'_> {
@@ -867,6 +883,7 @@ impl ::flatbuffers::Verifiable for CAR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONDITIONS", Self::VT_CONDITIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PUBLISHED_UTC", Self::VT_PUBLISHED_UTC, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CAREvidence>>>>("EVIDENCE", Self::VT_EVIDENCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_ORGANIZATION_ID", Self::VT_PROVIDER_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -904,6 +921,7 @@ pub struct CARArgs<'a> {
     pub CONDITIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PUBLISHED_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub EVIDENCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CAREvidence<'a>>>>>,
+    pub PROVIDER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for CARArgs<'a> {
@@ -941,6 +959,7 @@ impl<'a> Default for CARArgs<'a> {
             CONDITIONS: None,
             PUBLISHED_UTC: None,
             EVIDENCE: None,
+            PROVIDER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -1107,6 +1126,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CARBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PROVIDER_ORGANIZATION_ID(&mut self, PROVIDER_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAR::VT_PROVIDER_ORGANIZATION_ID, PROVIDER_ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CARBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CARBuilder {
@@ -1157,6 +1181,7 @@ impl ::core::fmt::Debug for CAR<'_> {
         ds.field("CONDITIONS", &self.CONDITIONS());
         ds.field("PUBLISHED_UTC", &self.PUBLISHED_UTC());
         ds.field("EVIDENCE", &self.EVIDENCE());
+        ds.field("PROVIDER_ORGANIZATION_ID", &self.PROVIDER_ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -1195,6 +1220,7 @@ pub struct CART {
     pub CONDITIONS: Option<alloc::string::String>,
     pub PUBLISHED_UTC: Option<alloc::string::String>,
     pub EVIDENCE: Option<alloc::vec::Vec<CAREvidenceT>>,
+    pub PROVIDER_ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for CART {
@@ -1231,6 +1257,7 @@ impl Default for CART {
             CONDITIONS: None,
             PUBLISHED_UTC: None,
             EVIDENCE: None,
+            PROVIDER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -1316,6 +1343,9 @@ impl CART {
         let EVIDENCE = self.EVIDENCE.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let PROVIDER_ORGANIZATION_ID = self.PROVIDER_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         CAR::create(_fbb, &CARArgs{
             ID,
             KIND,
@@ -1348,6 +1378,7 @@ impl CART {
             CONDITIONS,
             PUBLISHED_UTC,
             EVIDENCE,
+            PROVIDER_ORGANIZATION_ID,
         })
     }
 }

@@ -83,6 +83,15 @@ public struct SUE : IFlatbufferObject
   public ArraySegment<byte>? GetLOCATORBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetLOCATORArray() { return __p.__vector_as_array<byte>(20); }
+  /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+  /// means unresolved (show SUPPLIER), never filled by a guess.
+  public string SUPPLIER_ORGANIZATION_ID { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSUPPLIER_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetSUPPLIER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetSUPPLIER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(22); }
 
   public static Offset<SUE> CreateSUE(FlatBufferBuilder builder,
       StringOffset SUPPLIEROffset = default(StringOffset),
@@ -93,8 +102,10 @@ public struct SUE : IFlatbufferObject
       StringOffset URLOffset = default(StringOffset),
       StringOffset RETRIEVED_UTCOffset = default(StringOffset),
       VectorOffset PRODUCT_IDSOffset = default(VectorOffset),
-      StringOffset LOCATOROffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset LOCATOROffset = default(StringOffset),
+      StringOffset SUPPLIER_ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(10);
+    SUE.AddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_IDOffset);
     SUE.AddLOCATOR(builder, LOCATOROffset);
     SUE.AddPRODUCT_IDS(builder, PRODUCT_IDSOffset);
     SUE.AddRETRIEVED_UTC(builder, RETRIEVED_UTCOffset);
@@ -107,7 +118,7 @@ public struct SUE : IFlatbufferObject
     return SUE.EndSUE(builder);
   }
 
-  public static void StartSUE(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartSUE(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddSUPPLIER(FlatBufferBuilder builder, StringOffset SUPPLIEROffset) { builder.AddOffset(0, SUPPLIEROffset.Value, 0); }
   public static void AddCOUNTRY(FlatBufferBuilder builder, StringOffset COUNTRYOffset) { builder.AddOffset(1, COUNTRYOffset.Value, 0); }
   public static void AddCATEGORY(FlatBufferBuilder builder, StringOffset CATEGORYOffset) { builder.AddOffset(2, CATEGORYOffset.Value, 0); }
@@ -122,6 +133,7 @@ public struct SUE : IFlatbufferObject
   public static VectorOffset CreatePRODUCT_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPRODUCT_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddLOCATOR(FlatBufferBuilder builder, StringOffset LOCATOROffset) { builder.AddOffset(8, LOCATOROffset.Value, 0); }
+  public static void AddSUPPLIER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset SUPPLIER_ORGANIZATION_IDOffset) { builder.AddOffset(9, SUPPLIER_ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<SUE> EndSUE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // SUPPLIER
@@ -148,6 +160,7 @@ public struct SUE : IFlatbufferObject
     _o.PRODUCT_IDS = new List<string>();
     for (var _j = 0; _j < this.PRODUCT_IDSLength; ++_j) {_o.PRODUCT_IDS.Add(this.PRODUCT_IDS(_j));}
     _o.LOCATOR = this.LOCATOR;
+    _o.SUPPLIER_ORGANIZATION_ID = this.SUPPLIER_ORGANIZATION_ID;
   }
   public static Offset<SUE> Pack(FlatBufferBuilder builder, SUET _o) {
     if (_o == null) return default(Offset<SUE>);
@@ -165,6 +178,7 @@ public struct SUE : IFlatbufferObject
       _PRODUCT_IDS = CreatePRODUCT_IDSVector(builder, __PRODUCT_IDS);
     }
     var _LOCATOR = _o.LOCATOR == null ? default(StringOffset) : builder.CreateString(_o.LOCATOR);
+    var _SUPPLIER_ORGANIZATION_ID = _o.SUPPLIER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.SUPPLIER_ORGANIZATION_ID);
     return CreateSUE(
       builder,
       _SUPPLIER,
@@ -175,7 +189,8 @@ public struct SUE : IFlatbufferObject
       _URL,
       _RETRIEVED_UTC,
       _PRODUCT_IDS,
-      _LOCATOR);
+      _LOCATOR,
+      _SUPPLIER_ORGANIZATION_ID);
   }
 }
 
@@ -190,6 +205,7 @@ public class SUET
   public string RETRIEVED_UTC { get; set; }
   public List<string> PRODUCT_IDS { get; set; }
   public string LOCATOR { get; set; }
+  public string SUPPLIER_ORGANIZATION_ID { get; set; }
 
   public SUET() {
     this.SUPPLIER = null;
@@ -201,6 +217,7 @@ public class SUET
     this.RETRIEVED_UTC = null;
     this.PRODUCT_IDS = null;
     this.LOCATOR = null;
+    this.SUPPLIER_ORGANIZATION_ID = null;
   }
   public static SUET DeserializeFromBinary(byte[] fbBuffer) {
     return SUE.GetRootAsSUE(new ByteBuffer(fbBuffer)).UnPack();
@@ -227,6 +244,7 @@ static public class SUEVerify
       && verifier.VerifyString(tablePos, 16 /*RETRIEVED_UTC*/, true)
       && verifier.VerifyVectorOfStrings(tablePos, 18 /*PRODUCT_IDS*/, false)
       && verifier.VerifyString(tablePos, 20 /*LOCATOR*/, false)
+      && verifier.VerifyString(tablePos, 22 /*SUPPLIER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -557,8 +557,24 @@ func (rcv *CAR) EvidenceLength() int {
 }
 
 /// Sources, the primary first.
+/// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+/// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+func (rcv *CAR) PROVIDER_ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAR) ProviderOrganizationId() []byte {
+	return rcv.PROVIDER_ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+/// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
 func CARStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(32)
 }
 func CARAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -751,6 +767,12 @@ func CARStartEVIDENCEVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func CARStartEvidenceVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return CARStartEVIDENCEVector(builder, numElems)
+}
+func CARAddPROVIDER_ORGANIZATION_ID(builder *flatbuffers.Builder, PROVIDER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(PROVIDER_ORGANIZATION_ID), 0)
+}
+func CARAddProviderOrganizationId(builder *flatbuffers.Builder, PROVIDER_ORGANIZATION_ID flatbuffers.UOffsetT) {
+	CARAddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_ID)
 }
 func CAREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

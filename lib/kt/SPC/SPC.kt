@@ -244,6 +244,21 @@ class SPC : Table() {
             null
         }
     }
+    /**
+     * $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+     * unresolved (show MAKER), never filled by a guess.
+     */
+    val makerOrganizationId : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val makerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun makerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSPC(_bb: ByteBuffer): SPC = getRootAsSPC(_bb, SPC())
@@ -252,8 +267,9 @@ class SPC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SPCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SPC")
-        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int) : Int {
-            builder.startTable(21)
+        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int, makerOrganizationIdOffset: Int) : Int {
+            builder.startTable(22)
+            addMAKERORGANIZATIONID(builder, makerOrganizationIdOffset)
             addACTUATION(builder, actuationOffset)
             addSENSING(builder, sensingOffset)
             addSOLAR(builder, solarOffset)
@@ -277,7 +293,7 @@ class SPC : Table() {
             addKIND(builder, kind)
             return endSPC(builder)
         }
-        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addROLE(builder: FlatBufferBuilder, role: Byte) = builder.addByte(2, role, 0)
@@ -307,6 +323,7 @@ class SPC : Table() {
         fun addSOLAR(builder: FlatBufferBuilder, solar: Int) = builder.addOffset(18, solar, 0)
         fun addSENSING(builder: FlatBufferBuilder, sensing: Int) = builder.addOffset(19, sensing, 0)
         fun addACTUATION(builder: FlatBufferBuilder, actuation: Int) = builder.addOffset(20, actuation, 0)
+        fun addMAKERORGANIZATIONID(builder: FlatBufferBuilder, makerOrganizationId: Int) = builder.addOffset(21, makerOrganizationId, 0)
         fun endSPC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

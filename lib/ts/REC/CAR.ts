@@ -290,8 +290,19 @@ evidenceLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+ * PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+ */
+PROVIDER_ORGANIZATION_ID():string|null
+PROVIDER_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PROVIDER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startCAR(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(32);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -430,6 +441,10 @@ static startEvidenceVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addProviderOrganizationId(builder:flatbuffers.Builder, PROVIDER_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, PROVIDER_ORGANIZATION_IDOffset, 0);
+}
+
 static endCAR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -444,7 +459,7 @@ static finishSizePrefixedCARBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$CAR', true);
 }
 
-static createCAR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, KIND:carKind, CATEGORYOffset:flatbuffers.Offset, PROVIDEROffset:flatbuffers.Offset, OPERATOROffset:flatbuffers.Offset, COUNTRYOffset:flatbuffers.Offset, MODELOffset:flatbuffers.Offset, VARIANTOffset:flatbuffers.Offset, STATUSOffset:flatbuffers.Offset, APPLICATIONOffset:flatbuffers.Offset, MEASUREMENTOffset:flatbuffers.Offset, DIMENSIONSOffset:flatbuffers.Offset, DIMENSION_BASISOffset:flatbuffers.Offset, LENGTH_M:number, WINGSPAN_M:number, HEIGHT_M:number, DIAMETER_M:number, DIAMETER_MIN_M:number, DIAMETER_MAX_M:number, MASSOffset:flatbuffers.Offset, PAYLOADOffset:flatbuffers.Offset, PAYLOAD_LIMIT_KG:number, PAYLOAD_REFERENCE_KG:number, PAYLOAD_BASISOffset:flatbuffers.Offset, CREWOffset:flatbuffers.Offset, ELECTRICALOffset:flatbuffers.Offset, ENVIRONMENTOffset:flatbuffers.Offset, MOUNTINGOffset:flatbuffers.Offset, CONDITIONSOffset:flatbuffers.Offset, PUBLISHED_UTCOffset:flatbuffers.Offset, EVIDENCEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createCAR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, KIND:carKind, CATEGORYOffset:flatbuffers.Offset, PROVIDEROffset:flatbuffers.Offset, OPERATOROffset:flatbuffers.Offset, COUNTRYOffset:flatbuffers.Offset, MODELOffset:flatbuffers.Offset, VARIANTOffset:flatbuffers.Offset, STATUSOffset:flatbuffers.Offset, APPLICATIONOffset:flatbuffers.Offset, MEASUREMENTOffset:flatbuffers.Offset, DIMENSIONSOffset:flatbuffers.Offset, DIMENSION_BASISOffset:flatbuffers.Offset, LENGTH_M:number, WINGSPAN_M:number, HEIGHT_M:number, DIAMETER_M:number, DIAMETER_MIN_M:number, DIAMETER_MAX_M:number, MASSOffset:flatbuffers.Offset, PAYLOADOffset:flatbuffers.Offset, PAYLOAD_LIMIT_KG:number, PAYLOAD_REFERENCE_KG:number, PAYLOAD_BASISOffset:flatbuffers.Offset, CREWOffset:flatbuffers.Offset, ELECTRICALOffset:flatbuffers.Offset, ENVIRONMENTOffset:flatbuffers.Offset, MOUNTINGOffset:flatbuffers.Offset, CONDITIONSOffset:flatbuffers.Offset, PUBLISHED_UTCOffset:flatbuffers.Offset, EVIDENCEOffset:flatbuffers.Offset, PROVIDER_ORGANIZATION_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   CAR.startCAR(builder);
   CAR.addId(builder, IDOffset);
   CAR.addKind(builder, KIND);
@@ -477,6 +492,7 @@ static createCAR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, KIND:
   CAR.addConditions(builder, CONDITIONSOffset);
   CAR.addPublishedUtc(builder, PUBLISHED_UTCOffset);
   CAR.addEvidence(builder, EVIDENCEOffset);
+  CAR.addProviderOrganizationId(builder, PROVIDER_ORGANIZATION_IDOffset);
   return CAR.endCAR(builder);
 }
 
@@ -512,7 +528,8 @@ unpack(): CART {
     this.MOUNTING(),
     this.CONDITIONS(),
     this.PUBLISHED_UTC(),
-    this.bb!.createObjList<CAREvidence, CAREvidenceT>(this.EVIDENCE.bind(this), this.evidenceLength())
+    this.bb!.createObjList<CAREvidence, CAREvidenceT>(this.EVIDENCE.bind(this), this.evidenceLength()),
+    this.PROVIDER_ORGANIZATION_ID()
   );
 }
 
@@ -549,6 +566,7 @@ unpackTo(_o: CART): void {
   _o.CONDITIONS = this.CONDITIONS();
   _o.PUBLISHED_UTC = this.PUBLISHED_UTC();
   _o.EVIDENCE = this.bb!.createObjList<CAREvidence, CAREvidenceT>(this.EVIDENCE.bind(this), this.evidenceLength());
+  _o.PROVIDER_ORGANIZATION_ID = this.PROVIDER_ORGANIZATION_ID();
 }
 }
 
@@ -584,7 +602,8 @@ constructor(
   public MOUNTING: string|Uint8Array|null = null,
   public CONDITIONS: string|Uint8Array|null = null,
   public PUBLISHED_UTC: string|Uint8Array|null = null,
-  public EVIDENCE: (CAREvidenceT)[] = []
+  public EVIDENCE: (CAREvidenceT)[] = [],
+  public PROVIDER_ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -611,6 +630,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONDITIONS = (this.CONDITIONS !== null ? builder.createString(this.CONDITIONS!) : 0);
   const PUBLISHED_UTC = (this.PUBLISHED_UTC !== null ? builder.createString(this.PUBLISHED_UTC!) : 0);
   const EVIDENCE = CAR.createEvidenceVector(builder, builder.createObjectOffsetList(this.EVIDENCE));
+  const PROVIDER_ORGANIZATION_ID = (this.PROVIDER_ORGANIZATION_ID !== null ? builder.createString(this.PROVIDER_ORGANIZATION_ID!) : 0);
 
   return CAR.createCAR(builder,
     ID,
@@ -643,7 +663,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     MOUNTING,
     CONDITIONS,
     PUBLISHED_UTC,
-    EVIDENCE
+    EVIDENCE,
+    PROVIDER_ORGANIZATION_ID
   );
 }
 }

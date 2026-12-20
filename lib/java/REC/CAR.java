@@ -160,6 +160,13 @@ public final class CAR extends com.google.flatbuffers.Table {
   public int EVIDENCELength() { int o = __offset(64); return o != 0 ? __vector_len(o) : 0; }
   public CAREvidence.Vector evidenceVector() { return evidenceVector(new CAREvidence.Vector()); }
   public CAREvidence.Vector evidenceVector(CAREvidence.Vector obj) { int o = __offset(64); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+   * PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+   */
+  public String PROVIDER_ORGANIZATION_ID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PROVIDER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer PROVIDER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
 
   public static int createCAR(FlatBufferBuilder builder,
       int IDOffset,
@@ -192,8 +199,9 @@ public final class CAR extends com.google.flatbuffers.Table {
       int MOUNTINGOffset,
       int CONDITIONSOffset,
       int PUBLISHED_UTCOffset,
-      int EVIDENCEOffset) {
-    builder.startTable(31);
+      int EVIDENCEOffset,
+      int PROVIDER_ORGANIZATION_IDOffset) {
+    builder.startTable(32);
     CAR.addPayloadReferenceKg(builder, PAYLOAD_REFERENCE_KG);
     CAR.addPayloadLimitKg(builder, PAYLOAD_LIMIT_KG);
     CAR.addDiameterMaxM(builder, DIAMETER_MAX_M);
@@ -202,6 +210,7 @@ public final class CAR extends com.google.flatbuffers.Table {
     CAR.addHeightM(builder, HEIGHT_M);
     CAR.addWingspanM(builder, WINGSPAN_M);
     CAR.addLengthM(builder, LENGTH_M);
+    CAR.addProviderOrganizationId(builder, PROVIDER_ORGANIZATION_IDOffset);
     CAR.addEvidence(builder, EVIDENCEOffset);
     CAR.addPublishedUtc(builder, PUBLISHED_UTCOffset);
     CAR.addConditions(builder, CONDITIONSOffset);
@@ -228,7 +237,7 @@ public final class CAR extends com.google.flatbuffers.Table {
     return CAR.endCAR(builder);
   }
 
-  public static void startCAR(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startCAR(FlatBufferBuilder builder) { builder.startTable(32); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addCategory(FlatBufferBuilder builder, int CATEGORYOffset) { builder.addOffset(2, CATEGORYOffset, 0); }
@@ -262,6 +271,7 @@ public final class CAR extends com.google.flatbuffers.Table {
   public static void addEvidence(FlatBufferBuilder builder, int EVIDENCEOffset) { builder.addOffset(30, EVIDENCEOffset, 0); }
   public static int createEvidenceVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startEvidenceVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addProviderOrganizationId(FlatBufferBuilder builder, int PROVIDER_ORGANIZATION_IDOffset) { builder.addOffset(31, PROVIDER_ORGANIZATION_IDOffset, 0); }
   public static int endCAR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

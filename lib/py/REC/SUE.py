@@ -111,8 +111,17 @@ class SUE(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+    # means unresolved (show SUPPLIER), never filled by a guess.
+    # SUE
+    def SUPPLIER_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SUEStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(10)
 
 def Start(builder):
     SUEStart(builder)
@@ -183,6 +192,12 @@ def SUEAddLOCATOR(builder, LOCATOR):
 def AddLOCATOR(builder, LOCATOR):
     SUEAddLOCATOR(builder, LOCATOR)
 
+def SUEAddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(SUPPLIER_ORGANIZATION_ID), 0)
+
+def AddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_ID):
+    SUEAddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_ID)
+
 def SUEEnd(builder):
     return builder.EndObject()
 
@@ -208,6 +223,7 @@ class SUET(object):
         RETRIEVED_UTC = None,
         PRODUCT_IDS = None,
         LOCATOR = None,
+        SUPPLIER_ORGANIZATION_ID = None,
     ):
         self.SUPPLIER = SUPPLIER  # type: Optional[str]
         self.COUNTRY = COUNTRY  # type: Optional[str]
@@ -218,6 +234,7 @@ class SUET(object):
         self.RETRIEVED_UTC = RETRIEVED_UTC  # type: Optional[str]
         self.PRODUCT_IDS = PRODUCT_IDS  # type: Optional[List[Optional[str]]]
         self.LOCATOR = LOCATOR  # type: Optional[str]
+        self.SUPPLIER_ORGANIZATION_ID = SUPPLIER_ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -252,6 +269,7 @@ class SUET(object):
             for i in range(SUE.PRODUCT_IDSLength()):
                 self.PRODUCT_IDS.append(SUE.PRODUCT_IDS(i))
         self.LOCATOR = SUE.LOCATOR()
+        self.SUPPLIER_ORGANIZATION_ID = SUE.SUPPLIER_ORGANIZATION_ID()
 
     # SUET
     def Pack(self, builder):
@@ -279,6 +297,8 @@ class SUET(object):
             PRODUCT_IDS = builder.EndVector()
         if self.LOCATOR is not None:
             LOCATOR = builder.CreateString(self.LOCATOR)
+        if self.SUPPLIER_ORGANIZATION_ID is not None:
+            SUPPLIER_ORGANIZATION_ID = builder.CreateString(self.SUPPLIER_ORGANIZATION_ID)
         SUEStart(builder)
         if self.SUPPLIER is not None:
             SUEAddSUPPLIER(builder, SUPPLIER)
@@ -298,5 +318,7 @@ class SUET(object):
             SUEAddPRODUCT_IDS(builder, PRODUCT_IDS)
         if self.LOCATOR is not None:
             SUEAddLOCATOR(builder, LOCATOR)
+        if self.SUPPLIER_ORGANIZATION_ID is not None:
+            SUEAddSUPPLIER_ORGANIZATION_ID(builder, SUPPLIER_ORGANIZATION_ID)
         SUE = SUEEnd(builder)
         return SUE

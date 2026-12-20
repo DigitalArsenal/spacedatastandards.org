@@ -344,6 +344,131 @@ class EPM : Table() {
         }
     val photoAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
     fun photoInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+     * lowercase ASCII letters, digits and hyphens. The publisher that first
+     * issues the organization's record assigns it, keeps it unique among the
+     * organization records it publishes, and never reuses it. It is never a
+     * public key and never derived from a name: it stays the same when the
+     * signing key rotates and when the organization claims a placeholder
+     * record and republishes it under its own keys. $SIT parties and product
+     * records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+     */
+    val organizationId : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val organizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun organizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * The organization's official website, an absolute https URL
+     */
+    val website : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val websiteAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun websiteInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * The organization's records in external registers
+     */
+    fun externalIdentifiers(j: Int) : EPMExternalIdentifier? = externalIdentifiers(EPMExternalIdentifier(), j)
+    fun externalIdentifiers(obj: EPMExternalIdentifier, j: Int) : EPMExternalIdentifier? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val externalIdentifiersLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * What the organization does, each role once (UNSPECIFIED never listed)
+     */
+    fun organizationRoles(j: Int) : Byte {
+        val o = __offset(54)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val organizationRolesLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
+    val organizationRolesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun organizationRolesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * ORGANIZATION_ID of the organization that owns or controls this one.
+     * Absent for a top-level organization or when not known. Subsidiaries are
+     * not stored here: they are the records whose PARENT_ORGANIZATION_ID
+     * equals this record's ORGANIZATION_ID
+     */
+    val parentOrganizationId : String?
+        get() {
+            val o = __offset(56)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 1)
+    fun parentOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 1)
+    /**
+     * Where the organization stands
+     */
+    val organizationStatus : Byte
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+     * from a third-party source
+     */
+    val logoProvenance : EPMLogoProvenance? get() = logoProvenance(EPMLogoProvenance())
+    fun logoProvenance(obj: EPMLogoProvenance) : EPMLogoProvenance? {
+        val o = __offset(60)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Further ways to reach the entity (sales, press, support, security, per
+     * region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+     * and factories with their own location are $SIT records whose
+     * PARTIES[].ORGANIZATION_ID names this record, not contact points
+     */
+    fun contactPoints(j: Int) : EPMContactPoint? = contactPoints(EPMContactPoint(), j)
+    fun contactPoints(obj: EPMContactPoint, j: Int) : EPMContactPoint? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val contactPointsLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEPM(_bb: ByteBuffer): EPM = getRootAsEPM(_bb, EPM())
@@ -352,9 +477,16 @@ class EPM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EPMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EPM")
-        fun createEPM(builder: FlatBufferBuilder, dnOffset: Int, legalNameOffset: Int, familyNameOffset: Int, givenNameOffset: Int, additionalNameOffset: Int, honorificPrefixOffset: Int, honorificSuffixOffset: Int, jobTitleOffset: Int, occupationOffset: Int, addressOffset: Int, alternateNamesOffset: Int, emailOffset: Int, telephoneOffset: Int, keysOffset: Int, multiformatAddressOffset: Int, signatureOffset: Int, signatureTimestamp: Long, chainProofsOffset: Int, entityType: Byte, signatureAlgorithmOffset: Int, domainProofsOffset: Int, photoOffset: Int) : Int {
-            builder.startTable(22)
+        fun createEPM(builder: FlatBufferBuilder, dnOffset: Int, legalNameOffset: Int, familyNameOffset: Int, givenNameOffset: Int, additionalNameOffset: Int, honorificPrefixOffset: Int, honorificSuffixOffset: Int, jobTitleOffset: Int, occupationOffset: Int, addressOffset: Int, alternateNamesOffset: Int, emailOffset: Int, telephoneOffset: Int, keysOffset: Int, multiformatAddressOffset: Int, signatureOffset: Int, signatureTimestamp: Long, chainProofsOffset: Int, entityType: Byte, signatureAlgorithmOffset: Int, domainProofsOffset: Int, photoOffset: Int, organizationIdOffset: Int, websiteOffset: Int, externalIdentifiersOffset: Int, organizationRolesOffset: Int, parentOrganizationIdOffset: Int, organizationStatus: Byte, logoProvenanceOffset: Int, contactPointsOffset: Int) : Int {
+            builder.startTable(30)
             addSIGNATURETIMESTAMP(builder, signatureTimestamp)
+            addCONTACTPOINTS(builder, contactPointsOffset)
+            addLOGOPROVENANCE(builder, logoProvenanceOffset)
+            addPARENTORGANIZATIONID(builder, parentOrganizationIdOffset)
+            addORGANIZATIONROLES(builder, organizationRolesOffset)
+            addEXTERNALIDENTIFIERS(builder, externalIdentifiersOffset)
+            addWEBSITE(builder, websiteOffset)
+            addORGANIZATIONID(builder, organizationIdOffset)
             addPHOTO(builder, photoOffset)
             addDOMAINPROOFS(builder, domainProofsOffset)
             addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
@@ -375,10 +507,11 @@ class EPM : Table() {
             addFAMILYNAME(builder, familyNameOffset)
             addLEGALNAME(builder, legalNameOffset)
             addDN(builder, dnOffset)
+            addORGANIZATIONSTATUS(builder, organizationStatus)
             addENTITYTYPE(builder, entityType)
             return endEPM(builder)
         }
-        fun startEPM(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startEPM(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addDN(builder: FlatBufferBuilder, dn: Int) = builder.addOffset(0, dn, 0)
         fun addLEGALNAME(builder: FlatBufferBuilder, legalName: Int) = builder.addOffset(1, legalName, 0)
         fun addFAMILYNAME(builder: FlatBufferBuilder, familyName: Int) = builder.addOffset(2, familyName, 0)
@@ -441,6 +574,38 @@ class EPM : Table() {
         }
         fun startDomainProofsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addPHOTO(builder: FlatBufferBuilder, photo: Int) = builder.addOffset(21, photo, 0)
+        fun addORGANIZATIONID(builder: FlatBufferBuilder, organizationId: Int) = builder.addOffset(22, organizationId, 0)
+        fun addWEBSITE(builder: FlatBufferBuilder, website: Int) = builder.addOffset(23, website, 0)
+        fun addEXTERNALIDENTIFIERS(builder: FlatBufferBuilder, externalIdentifiers: Int) = builder.addOffset(24, externalIdentifiers, 0)
+        fun createExternalIdentifiersVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startExternalIdentifiersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addORGANIZATIONROLES(builder: FlatBufferBuilder, organizationRoles: Int) = builder.addOffset(25, organizationRoles, 0)
+        fun createOrganizationRolesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startOrganizationRolesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addPARENTORGANIZATIONID(builder: FlatBufferBuilder, parentOrganizationId: Int) = builder.addOffset(26, parentOrganizationId, 0)
+        fun addORGANIZATIONSTATUS(builder: FlatBufferBuilder, organizationStatus: Byte) = builder.addByte(27, organizationStatus, 0)
+        fun addLOGOPROVENANCE(builder: FlatBufferBuilder, logoProvenance: Int) = builder.addOffset(28, logoProvenance, 0)
+        fun addCONTACTPOINTS(builder: FlatBufferBuilder, contactPoints: Int) = builder.addOffset(29, contactPoints, 0)
+        fun createContactPointsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startContactPointsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endEPM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

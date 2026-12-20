@@ -1,5 +1,5 @@
-// Hash: fb45ef60522ba1e1454c080b9236009f76ab252e3590276dd911bb4afd4f896d
-// Version: 1.347.0
+// Hash: 1a33283d9a55876ea36b163c03b3292305008857027969b6bf58d291cec79f4e
+// Version: 1.347.1
 // -----------------------------------END_HEADER
 // Spacecraft Product (SPC)
 // Description
@@ -341,6 +341,9 @@ table SPC {
   SOLAR:SPCSolar;
   SENSING:SPCSensing;
   ACTUATION:SPCActuation;
+  /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+  /// unresolved (show MAKER), never filled by a guess.
+  MAKER_ORGANIZATION_ID:string;
 }
 
 root_type SPC;

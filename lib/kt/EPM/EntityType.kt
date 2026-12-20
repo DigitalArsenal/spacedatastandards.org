@@ -5,5 +5,10 @@ class EntityType private constructor() {
     companion object {
         const val User: Byte = 0
         const val Node: Byte = 1
+        /**
+         * A company, agency, university or other organization. Its record carries
+         * ORGANIZATION_ID; the organization fields below apply to it only
+         */
+        const val Organization: Byte = 2
     }
 }

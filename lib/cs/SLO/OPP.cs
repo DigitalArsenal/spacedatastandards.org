@@ -171,6 +171,17 @@ public struct OPP : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(48); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(48); }
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+  /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+  /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+  /// guess.
+  public string MANUFACTURER_ORGANIZATION_ID { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMANUFACTURER_ORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetMANUFACTURER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetMANUFACTURER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(50); }
 
   public static Offset<OPP> CreateOPP(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -195,8 +206,10 @@ public struct OPP : IFlatbufferObject
       StringOffset CREATED_ATOffset = default(StringOffset),
       StringOffset UPDATED_ATOffset = default(StringOffset),
       StringOffset SUPERSEDES_OPP_CIDOffset = default(StringOffset),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(23);
+      StringOffset NOTESOffset = default(StringOffset),
+      StringOffset MANUFACTURER_ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(24);
+    OPP.AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     OPP.AddNOTES(builder, NOTESOffset);
     OPP.AddSUPERSEDES_OPP_CID(builder, SUPERSEDES_OPP_CIDOffset);
     OPP.AddUPDATED_AT(builder, UPDATED_ATOffset);
@@ -223,7 +236,7 @@ public struct OPP : IFlatbufferObject
     return OPP.EndOPP(builder);
   }
 
-  public static void StartOPP(FlatBufferBuilder builder) { builder.StartTable(23); }
+  public static void StartOPP(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(1, VERSIONOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -262,6 +275,7 @@ public struct OPP : IFlatbufferObject
   public static void AddUPDATED_AT(FlatBufferBuilder builder, StringOffset UPDATED_ATOffset) { builder.AddOffset(20, UPDATED_ATOffset.Value, 0); }
   public static void AddSUPERSEDES_OPP_CID(FlatBufferBuilder builder, StringOffset SUPERSEDES_OPP_CIDOffset) { builder.AddOffset(21, SUPERSEDES_OPP_CIDOffset.Value, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(22, NOTESOffset.Value, 0); }
+  public static void AddMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_ORGANIZATION_IDOffset) { builder.AddOffset(23, MANUFACTURER_ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<OPP> EndOPP(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -301,6 +315,7 @@ public struct OPP : IFlatbufferObject
     _o.UPDATED_AT = this.UPDATED_AT;
     _o.SUPERSEDES_OPP_CID = this.SUPERSEDES_OPP_CID;
     _o.NOTES = this.NOTES;
+    _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID;
   }
   public static Offset<OPP> Pack(FlatBufferBuilder builder, OPPT _o) {
     if (_o == null) return default(Offset<OPP>);
@@ -341,6 +356,7 @@ public struct OPP : IFlatbufferObject
     var _UPDATED_AT = _o.UPDATED_AT == null ? default(StringOffset) : builder.CreateString(_o.UPDATED_AT);
     var _SUPERSEDES_OPP_CID = _o.SUPERSEDES_OPP_CID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_OPP_CID);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _MANUFACTURER_ORGANIZATION_ID = _o.MANUFACTURER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_ORGANIZATION_ID);
     return CreateOPP(
       builder,
       _ID,
@@ -365,7 +381,8 @@ public struct OPP : IFlatbufferObject
       _CREATED_AT,
       _UPDATED_AT,
       _SUPERSEDES_OPP_CID,
-      _NOTES);
+      _NOTES,
+      _MANUFACTURER_ORGANIZATION_ID);
   }
 }
 
@@ -394,6 +411,7 @@ public class OPPT
   public string UPDATED_AT { get; set; }
   public string SUPERSEDES_OPP_CID { get; set; }
   public string NOTES { get; set; }
+  public string MANUFACTURER_ORGANIZATION_ID { get; set; }
 
   public OPPT() {
     this.ID = null;
@@ -419,6 +437,7 @@ public class OPPT
     this.UPDATED_AT = null;
     this.SUPERSEDES_OPP_CID = null;
     this.NOTES = null;
+    this.MANUFACTURER_ORGANIZATION_ID = null;
   }
   public static OPPT DeserializeFromBinary(byte[] fbBuffer) {
     return OPP.GetRootAsOPP(new ByteBuffer(fbBuffer)).UnPack();
@@ -459,6 +478,7 @@ static public class OPPVerify
       && verifier.VerifyString(tablePos, 44 /*UPDATED_AT*/, false)
       && verifier.VerifyString(tablePos, 46 /*SUPERSEDES_OPP_CID*/, false)
       && verifier.VerifyString(tablePos, 48 /*NOTES*/, false)
+      && verifier.VerifyString(tablePos, 50 /*MANUFACTURER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

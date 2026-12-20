@@ -130,6 +130,7 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CONDITIONS: VOffset = 60
     static let PUBLISHED_UTC: VOffset = 62
     static let EVIDENCE: VOffset = 64
+    static let PROVIDER_ORGANIZATION_ID: VOffset = 66
   }
 
   ///  Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never
@@ -204,7 +205,11 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PUBLISHED_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PUBLISHED_UTC) }
   ///  Sources, the primary first.
   public var EVIDENCE: FlatbufferVector<CAREvidence> { return _accessor.vector(at: VT.EVIDENCE, byteSize: 4) }
-  public static func startCAR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+  ///  PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+  public var PROVIDER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.PROVIDER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER_ORGANIZATION_ID) }
+  public static func startCAR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(KIND: carKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(CATEGORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATEGORY, at: VT.CATEGORY) }
@@ -236,6 +241,7 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CONDITIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONDITIONS, at: VT.CONDITIONS) }
   public static func add(PUBLISHED_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PUBLISHED_UTC, at: VT.PUBLISHED_UTC) }
   public static func addVectorOf(EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVIDENCE, at: VT.EVIDENCE) }
+  public static func add(PROVIDER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_ORGANIZATION_ID, at: VT.PROVIDER_ORGANIZATION_ID) }
   public static func endCAR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createCAR(
     _ fbb: inout FlatBufferBuilder,
@@ -269,7 +275,8 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MOUNTINGOffset MOUNTING: Offset = Offset(),
     CONDITIONSOffset CONDITIONS: Offset = Offset(),
     PUBLISHED_UTCOffset PUBLISHED_UTC: Offset = Offset(),
-    EVIDENCEVectorOffset EVIDENCE: Offset = Offset()
+    EVIDENCEVectorOffset EVIDENCE: Offset = Offset(),
+    PROVIDER_ORGANIZATION_IDOffset PROVIDER_ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = CAR.startCAR(&fbb)
     CAR.add(ID: ID, &fbb)
@@ -303,6 +310,7 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CAR.add(CONDITIONS: CONDITIONS, &fbb)
     CAR.add(PUBLISHED_UTC: PUBLISHED_UTC, &fbb)
     CAR.addVectorOf(EVIDENCE: EVIDENCE, &fbb)
+    CAR.add(PROVIDER_ORGANIZATION_ID: PROVIDER_ORGANIZATION_ID, &fbb)
     return CAR.endCAR(&fbb, start: __start)
   }
 
@@ -339,6 +347,7 @@ public struct CAR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CONDITIONS, fieldName: "CONDITIONS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PUBLISHED_UTC, fieldName: "PUBLISHED_UTC", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.EVIDENCE, fieldName: "EVIDENCE", required: false, type: ForwardOffset<Vector<ForwardOffset<CAREvidence>, CAREvidence>>.self)
+    try _v.visit(field: VT.PROVIDER_ORGANIZATION_ID, fieldName: "PROVIDER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -241,8 +241,19 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+ * name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+ */
+MANUFACTURER_ORGANIZATION_ID():string|null
+MANUFACTURER_ORGANIZATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANUFACTURER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startBUS(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(26);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -345,6 +356,10 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(24, NOTESOffset, 0);
 }
 
+static addManufacturerOrganizationId(builder:flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, MANUFACTURER_ORGANIZATION_IDOffset, 0);
+}
+
 static endBUS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -358,7 +373,7 @@ static finishSizePrefixedBUSBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$BUS', true);
 }
 
-static createBUS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, MANUFACTUREROffset:flatbuffers.Offset, SIZE:busSize, DRY_MASS:number, WET_MASS:number, PAYLOAD_MASS:number, DIM_X:number, DIM_Y:number, DIM_Z:number, STOWED_X:number, STOWED_Y:number, STOWED_Z:number, POWER_GENERATION:number, PAYLOAD_POWER:number, BATTERY_CAPACITY:number, STABILIZATION:BusStabilizationType, POINTING_ACCURACY:number, POINTING_KNOWLEDGE:number, DESIGN_LIFE:number, DATA_STORAGE:number, DOWNLINK_RATE:number, PAYLOAD_SLOTS:number, HERITAGE_COUNT:number, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createBUS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, MANUFACTUREROffset:flatbuffers.Offset, SIZE:busSize, DRY_MASS:number, WET_MASS:number, PAYLOAD_MASS:number, DIM_X:number, DIM_Y:number, DIM_Z:number, STOWED_X:number, STOWED_Y:number, STOWED_Z:number, POWER_GENERATION:number, PAYLOAD_POWER:number, BATTERY_CAPACITY:number, STABILIZATION:BusStabilizationType, POINTING_ACCURACY:number, POINTING_KNOWLEDGE:number, DESIGN_LIFE:number, DATA_STORAGE:number, DOWNLINK_RATE:number, PAYLOAD_SLOTS:number, HERITAGE_COUNT:number, NOTESOffset:flatbuffers.Offset, MANUFACTURER_ORGANIZATION_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   BUS.startBUS(builder);
   BUS.addId(builder, IDOffset);
   BUS.addName(builder, NAMEOffset);
@@ -385,6 +400,7 @@ static createBUS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEO
   BUS.addPayloadSlots(builder, PAYLOAD_SLOTS);
   BUS.addHeritageCount(builder, HERITAGE_COUNT);
   BUS.addNotes(builder, NOTESOffset);
+  BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
   return BUS.endBUS(builder);
 }
 
@@ -414,7 +430,8 @@ unpack(): BUST {
     this.DOWNLINK_RATE(),
     this.PAYLOAD_SLOTS(),
     this.HERITAGE_COUNT(),
-    this.NOTES()
+    this.NOTES(),
+    this.MANUFACTURER_ORGANIZATION_ID()
   );
 }
 
@@ -445,6 +462,7 @@ unpackTo(_o: BUST): void {
   _o.PAYLOAD_SLOTS = this.PAYLOAD_SLOTS();
   _o.HERITAGE_COUNT = this.HERITAGE_COUNT();
   _o.NOTES = this.NOTES();
+  _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID();
 }
 }
 
@@ -474,7 +492,8 @@ constructor(
   public DOWNLINK_RATE: number = 0.0,
   public PAYLOAD_SLOTS: number = 0,
   public HERITAGE_COUNT: number = 0,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -483,6 +502,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NAME = (this.NAME !== null ? builder.createString(this.NAME!) : 0);
   const MANUFACTURER = (this.MANUFACTURER !== null ? builder.createString(this.MANUFACTURER!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
 
   return BUS.createBUS(builder,
     ID,
@@ -509,7 +529,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.DOWNLINK_RATE,
     this.PAYLOAD_SLOTS,
     this.HERITAGE_COUNT,
-    NOTES
+    NOTES,
+    MANUFACTURER_ORGANIZATION_ID
   );
 }
 }

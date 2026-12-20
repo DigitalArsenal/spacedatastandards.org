@@ -234,8 +234,17 @@ class SPC(object):
             return obj
         return None
 
+    # $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+    # unresolved (show MAKER), never filled by a guess.
+    # SPC
+    def MAKER_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SPCStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     SPCStart(builder)
@@ -378,6 +387,12 @@ def SPCAddACTUATION(builder, ACTUATION):
 def AddACTUATION(builder, ACTUATION):
     SPCAddACTUATION(builder, ACTUATION)
 
+def SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(MAKER_ORGANIZATION_ID), 0)
+
+def AddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID):
+    SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID)
+
 def SPCEnd(builder):
     return builder.EndObject()
 
@@ -425,6 +440,7 @@ class SPCT(object):
         SOLAR = None,
         SENSING = None,
         ACTUATION = None,
+        MAKER_ORGANIZATION_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -447,6 +463,7 @@ class SPCT(object):
         self.SOLAR = SOLAR  # type: Optional[SPCSolar.SPCSolarT]
         self.SENSING = SENSING  # type: Optional[SPCSensing.SPCSensingT]
         self.ACTUATION = ACTUATION  # type: Optional[SPCActuation.SPCActuationT]
+        self.MAKER_ORGANIZATION_ID = MAKER_ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -506,6 +523,7 @@ class SPCT(object):
             self.SENSING = SPCSensing.SPCSensingT.InitFromObj(SPC.SENSING())
         if SPC.ACTUATION() is not None:
             self.ACTUATION = SPCActuation.SPCActuationT.InitFromObj(SPC.ACTUATION())
+        self.MAKER_ORGANIZATION_ID = SPC.MAKER_ORGANIZATION_ID()
 
     # SPCT
     def Pack(self, builder):
@@ -553,6 +571,8 @@ class SPCT(object):
             SENSING = self.SENSING.Pack(builder)
         if self.ACTUATION is not None:
             ACTUATION = self.ACTUATION.Pack(builder)
+        if self.MAKER_ORGANIZATION_ID is not None:
+            MAKER_ORGANIZATION_ID = builder.CreateString(self.MAKER_ORGANIZATION_ID)
         SPCStart(builder)
         if self.ID is not None:
             SPCAddID(builder, ID)
@@ -594,5 +614,7 @@ class SPCT(object):
             SPCAddSENSING(builder, SENSING)
         if self.ACTUATION is not None:
             SPCAddACTUATION(builder, ACTUATION)
+        if self.MAKER_ORGANIZATION_ID is not None:
+            SPCAddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_ID)
         SPC = SPCEnd(builder)
         return SPC

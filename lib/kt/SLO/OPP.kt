@@ -360,6 +360,23 @@ class OPP : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+     * this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+     * was read. Absent means unresolved (show MANUFACTURER), never filled by a
+     * guess.
+     */
+    val manufacturerOrganizationId : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val manufacturerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun manufacturerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPP(_bb: ByteBuffer): OPP = getRootAsOPP(_bb, OPP())
@@ -368,8 +385,9 @@ class OPP : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OPPBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OPP")
-        fun createOPP(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, entityIdOffset: Int, busIdOffset: Int, busFamilyOffset: Int, busFamilyProvenanceOffset: Int, manufacturerOffset: Int, manufacturerProvenanceOffset: Int, massOffset: Int, dimensionsOffset: Int, areasOffset: Int, radarCrossSectionsOffset: Int, visualMagnitudeOffset: Int, surfacesOffset: Int, assetOffset: Int, sourcesOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, supersedesOppCidOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(23)
+        fun createOPP(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, entityIdOffset: Int, busIdOffset: Int, busFamilyOffset: Int, busFamilyProvenanceOffset: Int, manufacturerOffset: Int, manufacturerProvenanceOffset: Int, massOffset: Int, dimensionsOffset: Int, areasOffset: Int, radarCrossSectionsOffset: Int, visualMagnitudeOffset: Int, surfacesOffset: Int, assetOffset: Int, sourcesOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, supersedesOppCidOffset: Int, notesOffset: Int, manufacturerOrganizationIdOffset: Int) : Int {
+            builder.startTable(24)
+            addMANUFACTURERORGANIZATIONID(builder, manufacturerOrganizationIdOffset)
             addNOTES(builder, notesOffset)
             addSUPERSEDESOPPCID(builder, supersedesOppCidOffset)
             addUPDATEDAT(builder, updatedAtOffset)
@@ -395,7 +413,7 @@ class OPP : Table() {
             addID(builder, idOffset)
             return endOPP(builder)
         }
-        fun startOPP(builder: FlatBufferBuilder) = builder.startTable(23)
+        fun startOPP(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(1, version, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(2, noradCatId.toInt(), 0)
@@ -443,6 +461,7 @@ class OPP : Table() {
         fun addUPDATEDAT(builder: FlatBufferBuilder, updatedAt: Int) = builder.addOffset(20, updatedAt, 0)
         fun addSUPERSEDESOPPCID(builder: FlatBufferBuilder, supersedesOppCid: Int) = builder.addOffset(21, supersedesOppCid, 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(22, notes, 0)
+        fun addMANUFACTURERORGANIZATIONID(builder: FlatBufferBuilder, manufacturerOrganizationId: Int) = builder.addOffset(23, manufacturerOrganizationId, 0)
         fun endOPP(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

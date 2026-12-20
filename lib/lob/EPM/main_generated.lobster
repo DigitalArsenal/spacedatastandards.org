@@ -8,6 +8,70 @@ enum KeyType:
 enum EntityType:
     EntityType_User = 0
     EntityType_Node = 1
+    /// A company, agency, university or other organization. Its record carries
+    /// ORGANIZATION_ID; the organization fields below apply to it only
+    EntityType_Organization = 2
+
+/// What an organization does, as its sources state it. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused.
+enum epmOrganizationRole:
+    /// Not stated; never written into ORGANIZATION_ROLES
+    epmOrganizationRole_UNSPECIFIED = 0
+    /// Operates spacecraft or a constellation
+    epmOrganizationRole_OPERATOR = 1
+    /// Sells launch services
+    epmOrganizationRole_LAUNCH_PROVIDER = 2
+    /// Builds spacecraft or spacecraft buses
+    epmOrganizationRole_SATELLITE_MANUFACTURER = 3
+    /// Builds launch vehicles, their stages or their engines
+    epmOrganizationRole_LAUNCH_VEHICLE_MANUFACTURER = 4
+    /// Supplies spacecraft components, subsystems or instruments
+    epmOrganizationRole_COMPONENT_SUPPLIER = 5
+    /// Builds or runs ground stations, ground networks or mission operations
+    epmOrganizationRole_GROUND_SEGMENT = 6
+    /// Provides space situational awareness data or services
+    epmOrganizationRole_SSA_PROVIDER = 7
+    /// Prime contractor for defense systems
+    epmOrganizationRole_DEFENSE_PRIME = 8
+    /// Builds or operates uncrewed aircraft systems
+    epmOrganizationRole_DRONE_UAS = 9
+    /// Builds systems that detect or defeat uncrewed aircraft
+    epmOrganizationRole_COUNTER_UAS = 10
+    /// Builds autonomy, flight or mission software
+    epmOrganizationRole_SOFTWARE_AUTONOMY = 11
+    /// A government agency
+    epmOrganizationRole_AGENCY = 12
+
+/// Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+enum epmOrganizationStatus:
+    /// Not stated
+    epmOrganizationStatus_UNSPECIFIED = 0
+    /// Operating under its own name
+    epmOrganizationStatus_ACTIVE = 1
+    /// Bought by another organization; PARENT_ORGANIZATION_ID names the buyer
+    /// when its record is known
+    epmOrganizationStatus_ACQUIRED = 2
+    /// Ceased operating
+    epmOrganizationStatus_DEFUNCT = 3
+
+/// What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+enum epmContactKind:
+    /// Not stated
+    epmContactKind_UNSPECIFIED = 0
+    /// General enquiries
+    epmContactKind_GENERAL = 1
+    /// Sales and business development
+    epmContactKind_SALES = 2
+    /// Customer or technical support
+    epmContactKind_SUPPORT = 3
+    /// Press and media relations
+    epmContactKind_PRESS = 4
+    /// Security and vulnerability reports
+    epmContactKind_SECURITY = 5
+    /// Procurement and supplier enquiries
+    epmContactKind_PROCUREMENT = 6
+    /// Recruiting
+    epmContactKind_CAREERS = 7
 
 class CryptoKey
 
@@ -16,6 +80,12 @@ class Address
 class ChainProof
 
 class DomainProof
+
+class EPMExternalIdentifier
+
+class EPMLogoProvenance
+
+class EPMContactPoint
 
 class EPM
 
@@ -350,6 +420,151 @@ def DomainProofCreateDOMAINSVector(b_:flatbuffers.builder, v_:[flatbuffers.offse
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// An organization's record in an external register.
+class EPMExternalIdentifier : flatbuffers.handle
+    /// Publisher-stable, lowercase identifier of the register (wikidata,
+    /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+    def REGISTRY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// The register's identifier of the organization, verbatim
+    def RECORD_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Where the register's record can be read
+    def URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+
+def GetRootAsEPMExternalIdentifier(buf:string): return EPMExternalIdentifier { buf, flatbuffers.indirect(buf, 0) }
+
+struct EPMExternalIdentifierBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_REGISTRY(REGISTRY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, REGISTRY)
+        return this
+    def add_RECORD_ID(RECORD_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, RECORD_ID)
+        return this
+    def add_URL(URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, URL)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Where a logo was obtained and on what terms.
+class EPMLogoProvenance : flatbuffers.handle
+    /// The exact URL the logo bytes were retrieved from
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// RFC 3339 UTC timestamp when the bytes were retrieved
+    def RETRIEVED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+    /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+    def SOURCE_SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Terms under which the source permits redistribution of the logo,
+    /// verbatim. Empty means unknown terms, never public domain
+    def LICENSE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Trademark status or notice the source states for the logo, verbatim
+    def TRADEMARK_NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Attribution the source requires be displayed with the logo
+    def ATTRIBUTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsEPMLogoProvenance(buf:string): return EPMLogoProvenance { buf, flatbuffers.indirect(buf, 0) }
+
+struct EPMLogoProvenanceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SOURCE_URL)
+        return this
+    def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, RETRIEVED_AT)
+        return this
+    def add_SOURCE_SHA256(SOURCE_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SOURCE_SHA256)
+        return this
+    def add_LICENSE(LICENSE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, LICENSE)
+        return this
+    def add_TRADEMARK_NOTE(TRADEMARK_NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, TRADEMARK_NOTE)
+        return this
+    def add_ATTRIBUTION(ATTRIBUTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, ATTRIBUTION)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One way to reach an entity: a desk, department or regional office.
+class EPMContactPoint : flatbuffers.handle
+    /// What the contact point is for
+    def KIND() -> epmContactKind:
+        return epmContactKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// The source's own wording for the contact point ("Media relations")
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Email address
+    def EMAIL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Telephone number, as the source gives it
+    def TELEPHONE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Contact page or form
+    def URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Language the contact point answers in, BCP 47
+    def LANGUAGE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Postal address of the contact point
+    def ADDRESS() -> Address?:
+        let o = flatbuffers.field_table(buf_, pos_, 16)
+        return if o: Address { buf_, o } else: nil
+    /// Where the contact point was read
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+
+def GetRootAsEPMContactPoint(buf:string): return EPMContactPoint { buf, flatbuffers.indirect(buf, 0) }
+
+struct EPMContactPointBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_KIND(KIND:epmContactKind):
+        b_.PrependInt8Slot(0, KIND, 0)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, LABEL)
+        return this
+    def add_EMAIL(EMAIL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, EMAIL)
+        return this
+    def add_TELEPHONE(TELEPHONE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, TELEPHONE)
+        return this
+    def add_URL(URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, URL)
+        return this
+    def add_LANGUAGE(LANGUAGE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, LANGUAGE)
+        return this
+    def add_ADDRESS(ADDRESS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, ADDRESS)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, SOURCE_URL)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Entity Profile Message
 class EPM : flatbuffers.handle
     /// Distinguished Name of the entity
@@ -442,13 +657,58 @@ class EPM : flatbuffers.handle
     /// participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
     def PHOTO() -> string:
         return flatbuffers.field_string(buf_, pos_, 46)
+    /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+    /// lowercase ASCII letters, digits and hyphens. The publisher that first
+    /// issues the organization's record assigns it, keeps it unique among the
+    /// organization records it publishes, and never reuses it. It is never a
+    /// public key and never derived from a name: it stays the same when the
+    /// signing key rotates and when the organization claims a placeholder
+    /// record and republishes it under its own keys. $SIT parties and product
+    /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+    def ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// The organization's official website, an absolute https URL
+    def WEBSITE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// The organization's records in external registers
+    def EXTERNAL_IDENTIFIERS(i:int) -> EPMExternalIdentifier:
+        return EPMExternalIdentifier { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def EXTERNAL_IDENTIFIERS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
+    /// What the organization does, each role once (UNSPECIFIED never listed)
+    def ORGANIZATION_ROLES(i:int) -> epmOrganizationRole:
+        return epmOrganizationRole(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 54) + i * 1))
+    def ORGANIZATION_ROLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// ORGANIZATION_ID of the organization that owns or controls this one.
+    /// Absent for a top-level organization or when not known. Subsidiaries are
+    /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+    /// equals this record's ORGANIZATION_ID
+    def PARENT_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 56)
+    /// Where the organization stands
+    def ORGANIZATION_STATUS() -> epmOrganizationStatus:
+        return epmOrganizationStatus(flatbuffers.field_int8(buf_, pos_, 58, 0))
+    /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+    /// from a third-party source
+    def LOGO_PROVENANCE() -> EPMLogoProvenance?:
+        let o = flatbuffers.field_table(buf_, pos_, 60)
+        return if o: EPMLogoProvenance { buf_, o } else: nil
+    /// Further ways to reach the entity (sales, press, support, security, per
+    /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+    /// and factories with their own location are $SIT records whose
+    /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+    def CONTACT_POINTS(i:int) -> EPMContactPoint:
+        return EPMContactPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def CONTACT_POINTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsEPM(buf:string): return EPM { buf, flatbuffers.indirect(buf, 0) }
 
 struct EPMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(30)
         return this
     def add_DN(DN:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DN)
@@ -516,6 +776,30 @@ struct EPMBuilder:
     def add_PHOTO(PHOTO:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, PHOTO)
         return this
+    def add_ORGANIZATION_ID(ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, ORGANIZATION_ID)
+        return this
+    def add_WEBSITE(WEBSITE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, WEBSITE)
+        return this
+    def add_EXTERNAL_IDENTIFIERS(EXTERNAL_IDENTIFIERS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, EXTERNAL_IDENTIFIERS)
+        return this
+    def add_ORGANIZATION_ROLES(ORGANIZATION_ROLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, ORGANIZATION_ROLES)
+        return this
+    def add_PARENT_ORGANIZATION_ID(PARENT_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, PARENT_ORGANIZATION_ID)
+        return this
+    def add_ORGANIZATION_STATUS(ORGANIZATION_STATUS:epmOrganizationStatus):
+        b_.PrependInt8Slot(27, ORGANIZATION_STATUS, 0)
+        return this
+    def add_LOGO_PROVENANCE(LOGO_PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, LOGO_PROVENANCE)
+        return this
+    def add_CONTACT_POINTS(CONTACT_POINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, CONTACT_POINTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -550,6 +834,27 @@ def EPMCreateCHAINPROOFSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def EPMStartDOMAINPROOFSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def EPMCreateDOMAINPROOFSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EPMStartEXTERNALIDENTIFIERSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EPMCreateEXTERNALIDENTIFIERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EPMStartORGANIZATIONROLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def EPMCreateORGANIZATIONROLESVector(b_:flatbuffers.builder, v_:[epmOrganizationRole]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+def EPMStartCONTACTPOINTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EPMCreateCONTACTPOINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

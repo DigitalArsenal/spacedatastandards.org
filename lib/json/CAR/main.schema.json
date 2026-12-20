@@ -142,6 +142,10 @@
         "EVIDENCE" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/CAREvidence"},
                 "description" : "Sources, the primary first."
+              },
+        "PROVIDER_ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.\nPROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess."
               }
       },
       "required" : ["ID"],

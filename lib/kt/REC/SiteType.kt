@@ -40,5 +40,37 @@ class SiteType private constructor() {
          * A named natural feature of a body surface (crater, mare, rille, mons)
          */
         const val SURFACE_FEATURE: Byte = 21
+        /**
+         * An organization's head office
+         */
+        const val HEADQUARTERS: Byte = 22
+        /**
+         * Any other office of an organization (sales, engineering, regional)
+         */
+        const val OFFICE: Byte = 23
+        /**
+         * A factory: where spacecraft, vehicles, engines or components are built
+         */
+        const val MANUFACTURING_FACILITY: Byte = 24
+        /**
+         * Where spacecraft or vehicles are assembled, integrated and readied
+         */
+        const val INTEGRATION_FACILITY: Byte = 25
+        /**
+         * A facility for testing hardware that no narrower type below describes
+         */
+        const val TEST_FACILITY: Byte = 26
+        /**
+         * A stand where rocket engines are fired in place
+         */
+        const val ENGINE_TEST_STAND: Byte = 27
+        /**
+         * A platform where a stage or a whole vehicle is fired in place
+         */
+        const val STATIC_FIRE_PLATFORM: Byte = 28
+        /**
+         * Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+         */
+        const val ENVIRONMENTAL_TEST_FACILITY: Byte = 29
     }
 }

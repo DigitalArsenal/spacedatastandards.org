@@ -74,6 +74,13 @@ public final class SUE extends com.google.flatbuffers.Table {
   public String LOCATOR() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer LOCATORAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer LOCATORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+   * means unresolved (show SUPPLIER), never filled by a guess.
+   */
+  public String SUPPLIER_ORGANIZATION_ID() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SUPPLIER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer SUPPLIER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
 
   public static int createSUE(FlatBufferBuilder builder,
       int SUPPLIEROffset,
@@ -84,8 +91,10 @@ public final class SUE extends com.google.flatbuffers.Table {
       int URLOffset,
       int RETRIEVED_UTCOffset,
       int PRODUCT_IDSOffset,
-      int LOCATOROffset) {
-    builder.startTable(9);
+      int LOCATOROffset,
+      int SUPPLIER_ORGANIZATION_IDOffset) {
+    builder.startTable(10);
+    SUE.addSupplierOrganizationId(builder, SUPPLIER_ORGANIZATION_IDOffset);
     SUE.addLocator(builder, LOCATOROffset);
     SUE.addProductIds(builder, PRODUCT_IDSOffset);
     SUE.addRetrievedUtc(builder, RETRIEVED_UTCOffset);
@@ -98,7 +107,7 @@ public final class SUE extends com.google.flatbuffers.Table {
     return SUE.endSUE(builder);
   }
 
-  public static void startSUE(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startSUE(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addSupplier(FlatBufferBuilder builder, int SUPPLIEROffset) { builder.addOffset(0, SUPPLIEROffset, 0); }
   public static void addCountry(FlatBufferBuilder builder, int COUNTRYOffset) { builder.addOffset(1, COUNTRYOffset, 0); }
   public static void addCategory(FlatBufferBuilder builder, int CATEGORYOffset) { builder.addOffset(2, CATEGORYOffset, 0); }
@@ -110,6 +119,7 @@ public final class SUE extends com.google.flatbuffers.Table {
   public static int createProductIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startProductIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addLocator(FlatBufferBuilder builder, int LOCATOROffset) { builder.addOffset(8, LOCATOROffset, 0); }
+  public static void addSupplierOrganizationId(FlatBufferBuilder builder, int SUPPLIER_ORGANIZATION_IDOffset) { builder.addOffset(9, SUPPLIER_ORGANIZATION_IDOffset, 0); }
   public static int endSUE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // SUPPLIER

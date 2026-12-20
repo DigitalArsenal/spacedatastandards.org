@@ -29,6 +29,7 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let RETRIEVED_UTC: VOffset = 16
     static let PRODUCT_IDS: VOffset = 18
     static let LOCATOR: VOffset = 20
+    static let SUPPLIER_ORGANIZATION_ID: VOffset = 22
   }
 
   ///  Organization name as the source gives it.
@@ -55,7 +56,11 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Page or section inside the document.
   public var LOCATOR: String? { let o = _accessor.offset(VT.LOCATOR); return o == 0 ? nil : _accessor.string(at: o) }
   public var LOCATORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LOCATOR) }
-  public static func startSUE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+  ///  means unresolved (show SUPPLIER), never filled by a guess.
+  public var SUPPLIER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.SUPPLIER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUPPLIER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUPPLIER_ORGANIZATION_ID) }
+  public static func startSUE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(SUPPLIER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPPLIER, at: VT.SUPPLIER) }
   public static func add(COUNTRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COUNTRY, at: VT.COUNTRY) }
   public static func add(CATEGORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATEGORY, at: VT.CATEGORY) }
@@ -65,6 +70,7 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(RETRIEVED_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_UTC, at: VT.RETRIEVED_UTC) }
   public static func addVectorOf(PRODUCT_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT_IDS, at: VT.PRODUCT_IDS) }
   public static func add(LOCATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOCATOR, at: VT.LOCATOR) }
+  public static func add(SUPPLIER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPPLIER_ORGANIZATION_ID, at: VT.SUPPLIER_ORGANIZATION_ID) }
   public static func endSUE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10, 14, 16]); return end }
   public static func createSUE(
     _ fbb: inout FlatBufferBuilder,
@@ -76,7 +82,8 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     URLOffset URL: Offset,
     RETRIEVED_UTCOffset RETRIEVED_UTC: Offset,
     PRODUCT_IDSVectorOffset PRODUCT_IDS: Offset = Offset(),
-    LOCATOROffset LOCATOR: Offset = Offset()
+    LOCATOROffset LOCATOR: Offset = Offset(),
+    SUPPLIER_ORGANIZATION_IDOffset SUPPLIER_ORGANIZATION_ID: Offset = Offset()
   ) -> Offset {
     let __start = SUE.startSUE(&fbb)
     SUE.add(SUPPLIER: SUPPLIER, &fbb)
@@ -88,6 +95,7 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SUE.add(RETRIEVED_UTC: RETRIEVED_UTC, &fbb)
     SUE.addVectorOf(PRODUCT_IDS: PRODUCT_IDS, &fbb)
     SUE.add(LOCATOR: LOCATOR, &fbb)
+    SUE.add(SUPPLIER_ORGANIZATION_ID: SUPPLIER_ORGANIZATION_ID, &fbb)
     return SUE.endSUE(&fbb, start: __start)
   }
 
@@ -102,6 +110,7 @@ public struct SUE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.RETRIEVED_UTC, fieldName: "RETRIEVED_UTC", required: true, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PRODUCT_IDS, fieldName: "PRODUCT_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.LOCATOR, fieldName: "LOCATOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUPPLIER_ORGANIZATION_ID, fieldName: "SUPPLIER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

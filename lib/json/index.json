@@ -17288,6 +17288,10 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
                         }
                     },
                     "additionalProperties": false
@@ -17736,6 +17740,10 @@
                                 "$ref": "#/definitions/CAREvidence"
                             },
                             "description": "Sources, the primary first."
+                        },
+                        "PROVIDER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.\nPROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -18968,7 +18976,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "CelestialFrame": {
@@ -19846,6 +19895,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -19954,6 +20092,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -27411,7 +27590,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "screeningVolumeShape": {
@@ -36123,6 +36343,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -36231,6 +36540,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -62195,7 +62545,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "CryptoKey": {
@@ -62358,6 +62749,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -62466,6 +62946,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -96209,7 +96730,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -96269,7 +96798,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "ENGINE_TYPE": {
@@ -105219,6 +105789,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -105613,6 +106187,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -105721,6 +106384,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -107957,7 +108661,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -108017,7 +108729,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "legacyCountryCode": {
@@ -108909,6 +109662,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -109303,6 +110060,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -109411,6 +110257,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -118995,7 +119882,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "screeningVolumeShape": {
@@ -121636,6 +122564,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -121744,6 +122761,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -146348,6 +147406,10 @@
                         },
                         "NOTES": {
                             "type": "string"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
                         }
                     },
                     "required": [
@@ -156360,7 +157422,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "payloadWireFormat": {
@@ -156713,6 +157816,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -156821,6 +158013,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -161993,6 +163226,10 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
                         }
                     },
                     "additionalProperties": false
@@ -177800,7 +179037,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "CelestialFrame": {
@@ -182170,7 +183448,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -199019,6 +200305,10 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
                         }
                     },
                     "additionalProperties": false
@@ -199420,6 +200710,10 @@
                                 "$ref": "#/definitions/CAREvidence"
                             },
                             "description": "Sources, the primary first."
+                        },
+                        "PROVIDER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.\nPROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -200096,6 +201390,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -200204,6 +201587,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false
@@ -234236,6 +235660,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -247246,6 +248674,10 @@
                         },
                         "NOTES": {
                             "type": "string"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
                         }
                     },
                     "required": [
@@ -262127,6 +263559,10 @@
                         },
                         "ACTUATION": {
                             "$ref": "#/definitions/SPCActuation"
+                        },
+                        "MAKER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means\nunresolved (show MAKER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -265248,6 +266684,10 @@
                         "LOCATOR": {
                             "type": "string",
                             "description": "Page or section inside the document."
+                        },
+                        "SUPPLIER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent\nmeans unresolved (show SUPPLIER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -306419,7 +307859,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -309009,6 +310457,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -311641,7 +313093,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -314202,6 +315662,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -320711,7 +322175,15 @@
                         "LANDING_SITE",
                         "IMPACT_SITE",
                         "CANDIDATE_REGION",
-                        "SURFACE_FEATURE"
+                        "SURFACE_FEATURE",
+                        "HEADQUARTERS",
+                        "OFFICE",
+                        "MANUFACTURING_FACILITY",
+                        "INTEGRATION_FACILITY",
+                        "TEST_FACILITY",
+                        "ENGINE_TEST_STAND",
+                        "STATIC_FIRE_PLATFORM",
+                        "ENVIRONMENTAL_TEST_FACILITY"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -321434,6 +322906,10 @@
                         "CITATION": {
                             "$ref": "#/definitions/SITCitation",
                             "description": "Where the statement that it plays this part was read"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER"
                         }
                     },
                     "additionalProperties": false
@@ -325572,6 +327048,10 @@
                         },
                         "NOTES": {
                             "type": "string"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
                         }
                     },
                     "required": [
@@ -330227,6 +331707,10 @@
                         },
                         "NOTES": {
                             "type": "string"
+                        },
+                        "MANUFACTURER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
                         }
                     },
                     "required": [
@@ -333157,6 +334641,10 @@
                         },
                         "ACTUATION": {
                             "$ref": "#/definitions/SPCActuation"
+                        },
+                        "MAKER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means\nunresolved (show MAKER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -340267,6 +341755,10 @@
                         "LOCATOR": {
                             "type": "string",
                             "description": "Page or section inside the document."
+                        },
+                        "SUPPLIER_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "$EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent\nmeans unresolved (show SUPPLIER), never filled by a guess."
                         }
                     },
                     "required": [
@@ -342294,7 +343786,48 @@
                     "type": "string",
                     "enum": [
                         "User",
-                        "Node"
+                        "Node",
+                        "Organization"
+                    ]
+                },
+                "epmOrganizationRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPERATOR",
+                        "LAUNCH_PROVIDER",
+                        "SATELLITE_MANUFACTURER",
+                        "LAUNCH_VEHICLE_MANUFACTURER",
+                        "COMPONENT_SUPPLIER",
+                        "GROUND_SEGMENT",
+                        "SSA_PROVIDER",
+                        "DEFENSE_PRIME",
+                        "DRONE_UAS",
+                        "COUNTER_UAS",
+                        "SOFTWARE_AUTONOMY",
+                        "AGENCY"
+                    ]
+                },
+                "epmOrganizationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE",
+                        "ACQUIRED",
+                        "DEFUNCT"
+                    ]
+                },
+                "epmContactKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GENERAL",
+                        "SALES",
+                        "SUPPORT",
+                        "PRESS",
+                        "SECURITY",
+                        "PROCUREMENT",
+                        "CAREERS"
                     ]
                 },
                 "screeningVolumeShape": {
@@ -345034,6 +346567,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EPMExternalIdentifier": {
+                    "type": "object",
+                    "description": "An organization's record in an external register.",
+                    "properties": {
+                        "REGISTRY": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)"
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "The register's identifier of the organization, verbatim"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Where the register's record can be read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMLogoProvenance": {
+                    "type": "object",
+                    "description": "Where a logo was obtained and on what terms.",
+                    "properties": {
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "The exact URL the logo bytes were retrieved from"
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp when the bytes were retrieved"
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain"
+                        },
+                        "TRADEMARK_NOTE": {
+                            "type": "string",
+                            "description": "Trademark status or notice the source states for the logo, verbatim"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution the source requires be displayed with the logo"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EPMContactPoint": {
+                    "type": "object",
+                    "description": "One way to reach an entity: a desk, department or regional office.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/epmContactKind",
+                            "description": "What the contact point is for"
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "The source's own wording for the contact point (\"Media relations\")"
+                        },
+                        "EMAIL": {
+                            "type": "string",
+                            "description": "Email address"
+                        },
+                        "TELEPHONE": {
+                            "type": "string",
+                            "description": "Telephone number, as the source gives it"
+                        },
+                        "URL": {
+                            "type": "string",
+                            "description": "Contact page or form"
+                        },
+                        "LANGUAGE": {
+                            "type": "string",
+                            "description": "Language the contact point answers in, BCP 47"
+                        },
+                        "ADDRESS": {
+                            "$ref": "#/definitions/Address",
+                            "description": "Postal address of the contact point"
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where the contact point was read"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EPM": {
                     "type": "object",
                     "description": "Entity Profile Message",
@@ -345142,6 +346764,47 @@
                         "PHOTO": {
                             "type": "string",
                             "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)"
+                        },
+                        "ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it"
+                        },
+                        "WEBSITE": {
+                            "type": "string",
+                            "description": "The organization's official website, an absolute https URL"
+                        },
+                        "EXTERNAL_IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMExternalIdentifier"
+                            },
+                            "description": "The organization's records in external registers"
+                        },
+                        "ORGANIZATION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/epmOrganizationRole"
+                            },
+                            "description": "What the organization does, each role once (UNSPECIFIED never listed)"
+                        },
+                        "PARENT_ORGANIZATION_ID": {
+                            "type": "string",
+                            "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID"
+                        },
+                        "ORGANIZATION_STATUS": {
+                            "$ref": "#/definitions/epmOrganizationStatus",
+                            "description": "Where the organization stands"
+                        },
+                        "LOGO_PROVENANCE": {
+                            "$ref": "#/definitions/EPMLogoProvenance",
+                            "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source"
+                        },
+                        "CONTACT_POINTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EPMContactPoint"
+                            },
+                            "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
                         }
                     },
                     "additionalProperties": false

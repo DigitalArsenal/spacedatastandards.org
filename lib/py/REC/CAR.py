@@ -283,8 +283,17 @@ class CAR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
         return o == 0
 
+    # $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+    # PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+    # CAR
+    def PROVIDER_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def CARStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(32)
 
 def Start(builder):
     CARStart(builder)
@@ -487,6 +496,12 @@ def CARCreateEVIDENCEVector(builder, data):
 def CreateEVIDENCEVector(builder, data):
     return CARCreateEVIDENCEVector(builder, data)
 
+def CARAddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDER_ORGANIZATION_ID), 0)
+
+def AddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_ID):
+    CARAddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_ID)
+
 def CAREnd(builder):
     return builder.EndObject()
 
@@ -535,6 +550,7 @@ class CART(object):
         CONDITIONS = None,
         PUBLISHED_UTC = None,
         EVIDENCE = None,
+        PROVIDER_ORGANIZATION_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -567,6 +583,7 @@ class CART(object):
         self.CONDITIONS = CONDITIONS  # type: Optional[str]
         self.PUBLISHED_UTC = PUBLISHED_UTC  # type: Optional[str]
         self.EVIDENCE = EVIDENCE  # type: Optional[List[CAREvidence.CAREvidenceT]]
+        self.PROVIDER_ORGANIZATION_ID = PROVIDER_ORGANIZATION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -627,6 +644,7 @@ class CART(object):
                 else:
                     cAREvidence_ = CAREvidence.CAREvidenceT.InitFromObj(CAR.EVIDENCE(i))
                     self.EVIDENCE.append(cAREvidence_)
+        self.PROVIDER_ORGANIZATION_ID = CAR.PROVIDER_ORGANIZATION_ID()
 
     # CART
     def Pack(self, builder):
@@ -680,6 +698,8 @@ class CART(object):
             for i in reversed(range(len(self.EVIDENCE))):
                 builder.PrependUOffsetTRelative(EVIDENCElist[i])
             EVIDENCE = builder.EndVector()
+        if self.PROVIDER_ORGANIZATION_ID is not None:
+            PROVIDER_ORGANIZATION_ID = builder.CreateString(self.PROVIDER_ORGANIZATION_ID)
         CARStart(builder)
         if self.ID is not None:
             CARAddID(builder, ID)
@@ -734,5 +754,7 @@ class CART(object):
             CARAddPUBLISHED_UTC(builder, PUBLISHED_UTC)
         if self.EVIDENCE is not None:
             CARAddEVIDENCE(builder, EVIDENCE)
+        if self.PROVIDER_ORGANIZATION_ID is not None:
+            CARAddPROVIDER_ORGANIZATION_ID(builder, PROVIDER_ORGANIZATION_ID)
         CAR = CAREnd(builder)
         return CAR

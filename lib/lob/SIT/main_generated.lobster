@@ -32,6 +32,22 @@ enum SiteType:
     SiteType_CANDIDATE_REGION = 20
     /// A named natural feature of a body surface (crater, mare, rille, mons)
     SiteType_SURFACE_FEATURE = 21
+    /// An organization's head office
+    SiteType_HEADQUARTERS = 22
+    /// Any other office of an organization (sales, engineering, regional)
+    SiteType_OFFICE = 23
+    /// A factory: where spacecraft, vehicles, engines or components are built
+    SiteType_MANUFACTURING_FACILITY = 24
+    /// Where spacecraft or vehicles are assembled, integrated and readied
+    SiteType_INTEGRATION_FACILITY = 25
+    /// A facility for testing hardware that no narrower type below describes
+    SiteType_TEST_FACILITY = 26
+    /// A stand where rocket engines are fired in place
+    SiteType_ENGINE_TEST_STAND = 27
+    /// A platform where a stage or a whole vehicle is fired in place
+    SiteType_STATIC_FIRE_PLATFORM = 28
+    /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+    SiteType_ENVIRONMENTAL_TEST_FACILITY = 29
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
 /// EU INSPIRE ConditionOfFacilityValue list. Ordinals are wire values: append only.
@@ -268,13 +284,19 @@ class SITParty : flatbuffers.handle
     def CITATION() -> SITCitation?:
         let o = flatbuffers.field_table(buf_, pos_, 10)
         return if o: SITCitation { buf_, o } else: nil
+    /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+    /// source's wording. Absent means unresolved, never filled by a guess. An
+    /// organization's facilities and offices are the sites whose PARTIES name
+    /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+    def ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
 
 def GetRootAsSITParty(buf:string): return SITParty { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITPartyBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(4)
+        b_.StartObject(5)
         return this
     def add_ROLE(ROLE:sitPartyRole):
         b_.PrependInt8Slot(0, ROLE, 0)
@@ -287,6 +309,9 @@ struct SITPartyBuilder:
         return this
     def add_CITATION(CITATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(3, CITATION)
+        return this
+    def add_ORGANIZATION_ID(ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

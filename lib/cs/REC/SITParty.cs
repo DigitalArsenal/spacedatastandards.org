@@ -32,13 +32,26 @@ public struct SITParty : IFlatbufferObject
   public int EXTERNAL_REFERENCESLength { get { int o = __p.__offset(8); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Where the statement that it plays this part was read
   public SITCitation? CITATION { get { int o = __p.__offset(10); return o != 0 ? (SITCitation?)(new SITCitation()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+  /// source's wording. Absent means unresolved, never filled by a guess. An
+  /// organization's facilities and offices are the sites whose PARTIES name
+  /// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+  public string ORGANIZATION_ID { get { int o = __p.__offset(12); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORGANIZATION_IDBytes() { return __p.__vector_as_span<byte>(12, 1); }
+#else
+  public ArraySegment<byte>? GetORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(12); }
+#endif
+  public byte[] GetORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(12); }
 
   public static Offset<SITParty> CreateSITParty(FlatBufferBuilder builder,
       sitPartyRole ROLE = sitPartyRole.UNSPECIFIED,
       StringOffset NAMEOffset = default(StringOffset),
       VectorOffset EXTERNAL_REFERENCESOffset = default(VectorOffset),
-      Offset<SITCitation> CITATIONOffset = default(Offset<SITCitation>)) {
-    builder.StartTable(4);
+      Offset<SITCitation> CITATIONOffset = default(Offset<SITCitation>),
+      StringOffset ORGANIZATION_IDOffset = default(StringOffset)) {
+    builder.StartTable(5);
+    SITParty.AddORGANIZATION_ID(builder, ORGANIZATION_IDOffset);
     SITParty.AddCITATION(builder, CITATIONOffset);
     SITParty.AddEXTERNAL_REFERENCES(builder, EXTERNAL_REFERENCESOffset);
     SITParty.AddNAME(builder, NAMEOffset);
@@ -46,7 +59,7 @@ public struct SITParty : IFlatbufferObject
     return SITParty.EndSITParty(builder);
   }
 
-  public static void StartSITParty(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartSITParty(FlatBufferBuilder builder) { builder.StartTable(5); }
   public static void AddROLE(FlatBufferBuilder builder, sitPartyRole ROLE) { builder.AddSbyte(0, (sbyte)ROLE, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddEXTERNAL_REFERENCES(FlatBufferBuilder builder, VectorOffset EXTERNAL_REFERENCESOffset) { builder.AddOffset(2, EXTERNAL_REFERENCESOffset.Value, 0); }
@@ -56,6 +69,7 @@ public struct SITParty : IFlatbufferObject
   public static VectorOffset CreateEXTERNAL_REFERENCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITReference>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartEXTERNAL_REFERENCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddCITATION(FlatBufferBuilder builder, Offset<SITCitation> CITATIONOffset) { builder.AddOffset(3, CITATIONOffset.Value, 0); }
+  public static void AddORGANIZATION_ID(FlatBufferBuilder builder, StringOffset ORGANIZATION_IDOffset) { builder.AddOffset(4, ORGANIZATION_IDOffset.Value, 0); }
   public static Offset<SITParty> EndSITParty(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SITParty>(o);
@@ -71,6 +85,7 @@ public struct SITParty : IFlatbufferObject
     _o.EXTERNAL_REFERENCES = new List<SITReferenceT>();
     for (var _j = 0; _j < this.EXTERNAL_REFERENCESLength; ++_j) {_o.EXTERNAL_REFERENCES.Add(this.EXTERNAL_REFERENCES(_j).HasValue ? this.EXTERNAL_REFERENCES(_j).Value.UnPack() : null);}
     _o.CITATION = this.CITATION.HasValue ? this.CITATION.Value.UnPack() : null;
+    _o.ORGANIZATION_ID = this.ORGANIZATION_ID;
   }
   public static Offset<SITParty> Pack(FlatBufferBuilder builder, SITPartyT _o) {
     if (_o == null) return default(Offset<SITParty>);
@@ -82,12 +97,14 @@ public struct SITParty : IFlatbufferObject
       _EXTERNAL_REFERENCES = CreateEXTERNAL_REFERENCESVector(builder, __EXTERNAL_REFERENCES);
     }
     var _CITATION = _o.CITATION == null ? default(Offset<SITCitation>) : SITCitation.Pack(builder, _o.CITATION);
+    var _ORGANIZATION_ID = _o.ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.ORGANIZATION_ID);
     return CreateSITParty(
       builder,
       _o.ROLE,
       _NAME,
       _EXTERNAL_REFERENCES,
-      _CITATION);
+      _CITATION,
+      _ORGANIZATION_ID);
   }
 }
 
@@ -97,12 +114,14 @@ public class SITPartyT
   public string NAME { get; set; }
   public List<SITReferenceT> EXTERNAL_REFERENCES { get; set; }
   public SITCitationT CITATION { get; set; }
+  public string ORGANIZATION_ID { get; set; }
 
   public SITPartyT() {
     this.ROLE = sitPartyRole.UNSPECIFIED;
     this.NAME = null;
     this.EXTERNAL_REFERENCES = null;
     this.CITATION = null;
+    this.ORGANIZATION_ID = null;
   }
 }
 
@@ -116,6 +135,7 @@ static public class SITPartyVerify
       && verifier.VerifyString(tablePos, 6 /*NAME*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 8 /*EXTERNAL_REFERENCES*/, SITReferenceVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 10 /*CITATION*/, SITCitationVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 12 /*ORGANIZATION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

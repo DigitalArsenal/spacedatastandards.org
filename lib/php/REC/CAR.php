@@ -286,22 +286,30 @@ class CAR extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+    /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+    public function getPROVIDER_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCAR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(32);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CAR
      */
-    public static function createCAR(FlatBufferBuilder $builder, $ID, $KIND, $CATEGORY, $PROVIDER, $OPERATOR, $COUNTRY, $MODEL, $VARIANT, $STATUS, $APPLICATION, $MEASUREMENT, $DIMENSIONS, $DIMENSION_BASIS, $LENGTH_M, $WINGSPAN_M, $HEIGHT_M, $DIAMETER_M, $DIAMETER_MIN_M, $DIAMETER_MAX_M, $MASS, $PAYLOAD, $PAYLOAD_LIMIT_KG, $PAYLOAD_REFERENCE_KG, $PAYLOAD_BASIS, $CREW, $ELECTRICAL, $ENVIRONMENT, $MOUNTING, $CONDITIONS, $PUBLISHED_UTC, $EVIDENCE)
+    public static function createCAR(FlatBufferBuilder $builder, $ID, $KIND, $CATEGORY, $PROVIDER, $OPERATOR, $COUNTRY, $MODEL, $VARIANT, $STATUS, $APPLICATION, $MEASUREMENT, $DIMENSIONS, $DIMENSION_BASIS, $LENGTH_M, $WINGSPAN_M, $HEIGHT_M, $DIAMETER_M, $DIAMETER_MIN_M, $DIAMETER_MAX_M, $MASS, $PAYLOAD, $PAYLOAD_LIMIT_KG, $PAYLOAD_REFERENCE_KG, $PAYLOAD_BASIS, $CREW, $ELECTRICAL, $ENVIRONMENT, $MOUNTING, $CONDITIONS, $PUBLISHED_UTC, $EVIDENCE, $PROVIDER_ORGANIZATION_ID)
     {
-        $builder->startObject(31);
+        $builder->startObject(32);
         self::addID($builder, $ID);
         self::addKIND($builder, $KIND);
         self::addCATEGORY($builder, $CATEGORY);
@@ -333,6 +341,7 @@ class CAR extends Table
         self::addCONDITIONS($builder, $CONDITIONS);
         self::addPUBLISHED_UTC($builder, $PUBLISHED_UTC);
         self::addEVIDENCE($builder, $EVIDENCE);
+        self::addPROVIDER_ORGANIZATION_ID($builder, $PROVIDER_ORGANIZATION_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -670,6 +679,16 @@ class CAR extends Table
     public static function startEVIDENCEVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPROVIDER_ORGANIZATION_ID(FlatBufferBuilder $builder, $PROVIDER_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(31, $PROVIDER_ORGANIZATION_ID, 0);
     }
 
     /**

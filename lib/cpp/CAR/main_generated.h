@@ -198,7 +198,8 @@ struct CAR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MOUNTING = 58,
     VT_CONDITIONS = 60,
     VT_PUBLISHED_UTC = 62,
-    VT_EVIDENCE = 64
+    VT_EVIDENCE = 64,
+    VT_PROVIDER_ORGANIZATION_ID = 66
   };
   /// Identifier, lowercase letters, digits and hyphens. It belongs to this standard only and never
   /// equals a $SPC.ID.
@@ -313,6 +314,11 @@ struct CAR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<CAREvidence>> *EVIDENCE() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CAREvidence>> *>(VT_EVIDENCE);
   }
+  /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+  /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+  const ::flatbuffers::String *PROVIDER_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -370,6 +376,8 @@ struct CAR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_EVIDENCE) &&
            verifier.VerifyVector(EVIDENCE()) &&
            verifier.VerifyVectorOfTables(EVIDENCE()) &&
+           VerifyOffset(verifier, VT_PROVIDER_ORGANIZATION_ID) &&
+           verifier.VerifyString(PROVIDER_ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -471,6 +479,9 @@ struct CARBuilder {
   void add_EVIDENCE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CAREvidence>>> EVIDENCE) {
     fbb_.AddOffset(CAR::VT_EVIDENCE, EVIDENCE);
   }
+  void add_PROVIDER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> PROVIDER_ORGANIZATION_ID) {
+    fbb_.AddOffset(CAR::VT_PROVIDER_ORGANIZATION_ID, PROVIDER_ORGANIZATION_ID);
+  }
   explicit CARBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -515,7 +526,8 @@ inline ::flatbuffers::Offset<CAR> CreateCAR(
     ::flatbuffers::Offset<::flatbuffers::String> MOUNTING = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CONDITIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PUBLISHED_UTC = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CAREvidence>>> EVIDENCE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CAREvidence>>> EVIDENCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_ORGANIZATION_ID = 0) {
   CARBuilder builder_(_fbb);
   builder_.add_PAYLOAD_REFERENCE_KG(PAYLOAD_REFERENCE_KG);
   builder_.add_PAYLOAD_LIMIT_KG(PAYLOAD_LIMIT_KG);
@@ -525,6 +537,7 @@ inline ::flatbuffers::Offset<CAR> CreateCAR(
   builder_.add_HEIGHT_M(HEIGHT_M);
   builder_.add_WINGSPAN_M(WINGSPAN_M);
   builder_.add_LENGTH_M(LENGTH_M);
+  builder_.add_PROVIDER_ORGANIZATION_ID(PROVIDER_ORGANIZATION_ID);
   builder_.add_EVIDENCE(EVIDENCE);
   builder_.add_PUBLISHED_UTC(PUBLISHED_UTC);
   builder_.add_CONDITIONS(CONDITIONS);
@@ -583,7 +596,8 @@ inline ::flatbuffers::Offset<CAR> CreateCARDirect(
     const char *MOUNTING = nullptr,
     const char *CONDITIONS = nullptr,
     const char *PUBLISHED_UTC = nullptr,
-    const std::vector<::flatbuffers::Offset<CAREvidence>> *EVIDENCE = nullptr) {
+    const std::vector<::flatbuffers::Offset<CAREvidence>> *EVIDENCE = nullptr,
+    const char *PROVIDER_ORGANIZATION_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CATEGORY__ = CATEGORY ? _fbb.CreateString(CATEGORY) : 0;
   auto PROVIDER__ = PROVIDER ? _fbb.CreateString(PROVIDER) : 0;
@@ -606,6 +620,7 @@ inline ::flatbuffers::Offset<CAR> CreateCARDirect(
   auto CONDITIONS__ = CONDITIONS ? _fbb.CreateString(CONDITIONS) : 0;
   auto PUBLISHED_UTC__ = PUBLISHED_UTC ? _fbb.CreateString(PUBLISHED_UTC) : 0;
   auto EVIDENCE__ = EVIDENCE ? _fbb.CreateVector<::flatbuffers::Offset<CAREvidence>>(*EVIDENCE) : 0;
+  auto PROVIDER_ORGANIZATION_ID__ = PROVIDER_ORGANIZATION_ID ? _fbb.CreateString(PROVIDER_ORGANIZATION_ID) : 0;
   return CreateCAR(
       _fbb,
       ID__,
@@ -638,7 +653,8 @@ inline ::flatbuffers::Offset<CAR> CreateCARDirect(
       MOUNTING__,
       CONDITIONS__,
       PUBLISHED_UTC__,
-      EVIDENCE__);
+      EVIDENCE__,
+      PROVIDER_ORGANIZATION_ID__);
 }
 
 inline const CAR *GetCAR(const void *buf) {

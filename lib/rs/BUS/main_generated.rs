@@ -279,6 +279,7 @@ impl<'a> BUS<'a> {
     pub const VT_PAYLOAD_SLOTS: ::flatbuffers::VOffsetT = 48;
     pub const VT_HERITAGE_COUNT: ::flatbuffers::VOffsetT = 50;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 52;
+    pub const VT_MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -308,6 +309,7 @@ impl<'a> BUS<'a> {
         builder.add_PAYLOAD_MASS(args.PAYLOAD_MASS);
         builder.add_WET_MASS(args.WET_MASS);
         builder.add_DRY_MASS(args.DRY_MASS);
+        if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         builder.add_HERITAGE_COUNT(args.HERITAGE_COUNT);
         builder.add_PAYLOAD_SLOTS(args.PAYLOAD_SLOTS);
@@ -353,6 +355,9 @@ impl<'a> BUS<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         BUST {
             ID,
             NAME,
@@ -379,6 +384,7 @@ impl<'a> BUS<'a> {
             PAYLOAD_SLOTS,
             HERITAGE_COUNT,
             NOTES,
+            MANUFACTURER_ORGANIZATION_ID,
         }
     }
 
@@ -606,6 +612,16 @@ impl<'a> BUS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUS::VT_NOTES, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
+    /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+    #[inline]
+    pub fn MANUFACTURER_ORGANIZATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUS::VT_MANUFACTURER_ORGANIZATION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for BUS<'_> {
@@ -639,6 +655,7 @@ impl ::flatbuffers::Verifiable for BUS<'_> {
             .visit_field::<u32>("PAYLOAD_SLOTS", Self::VT_PAYLOAD_SLOTS, false)?
             .visit_field::<u32>("HERITAGE_COUNT", Self::VT_HERITAGE_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_ORGANIZATION_ID", Self::VT_MANUFACTURER_ORGANIZATION_ID, false)?
             .finish();
         Ok(())
     }
@@ -670,6 +687,7 @@ pub struct BUSArgs<'a> {
     pub PAYLOAD_SLOTS: u32,
     pub HERITAGE_COUNT: u32,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MANUFACTURER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for BUSArgs<'a> {
@@ -701,6 +719,7 @@ impl<'a> Default for BUSArgs<'a> {
             PAYLOAD_SLOTS: 0,
             HERITAGE_COUNT: 0,
             NOTES: None,
+            MANUFACTURER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -837,6 +856,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MANUFACTURER_ORGANIZATION_ID(&mut self, MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUS::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         BUSBuilder {
@@ -880,6 +904,7 @@ impl ::core::fmt::Debug for BUS<'_> {
         ds.field("PAYLOAD_SLOTS", &self.PAYLOAD_SLOTS());
         ds.field("HERITAGE_COUNT", &self.HERITAGE_COUNT());
         ds.field("NOTES", &self.NOTES());
+        ds.field("MANUFACTURER_ORGANIZATION_ID", &self.MANUFACTURER_ORGANIZATION_ID());
         ds.finish()
     }
 }
@@ -912,6 +937,7 @@ pub struct BUST {
     pub PAYLOAD_SLOTS: u32,
     pub HERITAGE_COUNT: u32,
     pub NOTES: Option<alloc::string::String>,
+    pub MANUFACTURER_ORGANIZATION_ID: Option<alloc::string::String>,
 }
 
 impl Default for BUST {
@@ -942,6 +968,7 @@ impl Default for BUST {
             PAYLOAD_SLOTS: 0,
             HERITAGE_COUNT: 0,
             NOTES: None,
+            MANUFACTURER_ORGANIZATION_ID: None,
         }
     }
 }
@@ -984,6 +1011,9 @@ impl BUST {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         BUS::create(_fbb, &BUSArgs{
             ID,
             NAME,
@@ -1010,6 +1040,7 @@ impl BUST {
             PAYLOAD_SLOTS,
             HERITAGE_COUNT,
             NOTES,
+            MANUFACTURER_ORGANIZATION_ID,
         })
     }
 }

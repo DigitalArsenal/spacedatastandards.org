@@ -585,6 +585,10 @@
               },
         "ACTUATION" : {
                 "$ref" : "#/definitions/SPCActuation"
+              },
+        "MAKER_ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means\nunresolved (show MAKER), never filled by a guess."
               }
       },
       "required" : ["ID"],

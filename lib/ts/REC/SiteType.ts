@@ -43,5 +43,45 @@ export enum SiteType {
   /**
    * A named natural feature of a body surface (crater, mare, rille, mons)
    */
-  SURFACE_FEATURE = 21
+  SURFACE_FEATURE = 21,
+
+  /**
+   * An organization's head office
+   */
+  HEADQUARTERS = 22,
+
+  /**
+   * Any other office of an organization (sales, engineering, regional)
+   */
+  OFFICE = 23,
+
+  /**
+   * A factory: where spacecraft, vehicles, engines or components are built
+   */
+  MANUFACTURING_FACILITY = 24,
+
+  /**
+   * Where spacecraft or vehicles are assembled, integrated and readied
+   */
+  INTEGRATION_FACILITY = 25,
+
+  /**
+   * A facility for testing hardware that no narrower type below describes
+   */
+  TEST_FACILITY = 26,
+
+  /**
+   * A stand where rocket engines are fired in place
+   */
+  ENGINE_TEST_STAND = 27,
+
+  /**
+   * A platform where a stage or a whole vehicle is fired in place
+   */
+  STATIC_FIRE_PLATFORM = 28,
+
+  /**
+   * Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+   */
+  ENVIRONMENTAL_TEST_FACILITY = 29
 }

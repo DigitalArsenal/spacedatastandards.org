@@ -6388,7 +6388,15 @@
         "LANDING_SITE",
         "IMPACT_SITE",
         "CANDIDATE_REGION",
-        "SURFACE_FEATURE"
+        "SURFACE_FEATURE",
+        "HEADQUARTERS",
+        "OFFICE",
+        "MANUFACTURING_FACILITY",
+        "INTEGRATION_FACILITY",
+        "TEST_FACILITY",
+        "ENGINE_TEST_STAND",
+        "STATIC_FIRE_PLATFORM",
+        "ENVIRONMENTAL_TEST_FACILITY"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -6462,6 +6470,38 @@
         "SURFACE_FEATURE": {
           "value": 21,
           "description": "A named natural feature of a body surface (crater, mare, rille, mons)"
+        },
+        "HEADQUARTERS": {
+          "value": 22,
+          "description": "An organization's head office"
+        },
+        "OFFICE": {
+          "value": 23,
+          "description": "Any other office of an organization (sales, engineering, regional)"
+        },
+        "MANUFACTURING_FACILITY": {
+          "value": 24,
+          "description": "A factory: where spacecraft, vehicles, engines or components are built"
+        },
+        "INTEGRATION_FACILITY": {
+          "value": 25,
+          "description": "Where spacecraft or vehicles are assembled, integrated and readied"
+        },
+        "TEST_FACILITY": {
+          "value": 26,
+          "description": "A facility for testing hardware that no narrower type below describes"
+        },
+        "ENGINE_TEST_STAND": {
+          "value": 27,
+          "description": "A stand where rocket engines are fired in place"
+        },
+        "STATIC_FIRE_PLATFORM": {
+          "value": 28,
+          "description": "A platform where a stage or a whole vehicle is fired in place"
+        },
+        "ENVIRONMENTAL_TEST_FACILITY": {
+          "value": 29,
+          "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
         }
       }
     },
@@ -6652,7 +6692,8 @@
       "type": "string",
       "enum": [
         "User",
-        "Node"
+        "Node",
+        "Organization"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -6662,6 +6703,162 @@
         },
         "Node": {
           "value": 1
+        },
+        "Organization": {
+          "value": 2,
+          "description": "A company, agency, university or other organization. Its record carries ORGANIZATION_ID; the organization fields below apply to it only"
+        }
+      }
+    },
+    "epmOrganizationRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OPERATOR",
+        "LAUNCH_PROVIDER",
+        "SATELLITE_MANUFACTURER",
+        "LAUNCH_VEHICLE_MANUFACTURER",
+        "COMPONENT_SUPPLIER",
+        "GROUND_SEGMENT",
+        "SSA_PROVIDER",
+        "DEFENSE_PRIME",
+        "DRONE_UAS",
+        "COUNTER_UAS",
+        "SOFTWARE_AUTONOMY",
+        "AGENCY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated; never written into ORGANIZATION_ROLES"
+        },
+        "OPERATOR": {
+          "value": 1,
+          "description": "Operates spacecraft or a constellation"
+        },
+        "LAUNCH_PROVIDER": {
+          "value": 2,
+          "description": "Sells launch services"
+        },
+        "SATELLITE_MANUFACTURER": {
+          "value": 3,
+          "description": "Builds spacecraft or spacecraft buses"
+        },
+        "LAUNCH_VEHICLE_MANUFACTURER": {
+          "value": 4,
+          "description": "Builds launch vehicles, their stages or their engines"
+        },
+        "COMPONENT_SUPPLIER": {
+          "value": 5,
+          "description": "Supplies spacecraft components, subsystems or instruments"
+        },
+        "GROUND_SEGMENT": {
+          "value": 6,
+          "description": "Builds or runs ground stations, ground networks or mission operations"
+        },
+        "SSA_PROVIDER": {
+          "value": 7,
+          "description": "Provides space situational awareness data or services"
+        },
+        "DEFENSE_PRIME": {
+          "value": 8,
+          "description": "Prime contractor for defense systems"
+        },
+        "DRONE_UAS": {
+          "value": 9,
+          "description": "Builds or operates uncrewed aircraft systems"
+        },
+        "COUNTER_UAS": {
+          "value": 10,
+          "description": "Builds systems that detect or defeat uncrewed aircraft"
+        },
+        "SOFTWARE_AUTONOMY": {
+          "value": 11,
+          "description": "Builds autonomy, flight or mission software"
+        },
+        "AGENCY": {
+          "value": 12,
+          "description": "A government agency"
+        }
+      }
+    },
+    "epmOrganizationStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ACTIVE",
+        "ACQUIRED",
+        "DEFUNCT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ACTIVE": {
+          "value": 1,
+          "description": "Operating under its own name"
+        },
+        "ACQUIRED": {
+          "value": 2,
+          "description": "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
+        },
+        "DEFUNCT": {
+          "value": 3,
+          "description": "Ceased operating"
+        }
+      }
+    },
+    "epmContactKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GENERAL",
+        "SALES",
+        "SUPPORT",
+        "PRESS",
+        "SECURITY",
+        "PROCUREMENT",
+        "CAREERS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GENERAL": {
+          "value": 1,
+          "description": "General enquiries"
+        },
+        "SALES": {
+          "value": 2,
+          "description": "Sales and business development"
+        },
+        "SUPPORT": {
+          "value": 3,
+          "description": "Customer or technical support"
+        },
+        "PRESS": {
+          "value": 4,
+          "description": "Press and media relations"
+        },
+        "SECURITY": {
+          "value": 5,
+          "description": "Security and vulnerability reports"
+        },
+        "PROCUREMENT": {
+          "value": 6,
+          "description": "Procurement and supplier enquiries"
+        },
+        "CAREERS": {
+          "value": 7,
+          "description": "Recruiting"
         }
       }
     },
@@ -28198,6 +28395,11 @@
           "$ref": "#/definitions/SITCitation",
           "description": "Where the statement that it plays this part was read",
           "x-flatbuffer-type": "SITCitation"
+        },
+        "ORGANIZATION_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -28372,6 +28574,38 @@
             "SURFACE_FEATURE": {
               "value": 21,
               "description": "A named natural feature of a body surface (crater, mare, rille, mons)"
+            },
+            "HEADQUARTERS": {
+              "value": 22,
+              "description": "An organization's head office"
+            },
+            "OFFICE": {
+              "value": 23,
+              "description": "Any other office of an organization (sales, engineering, regional)"
+            },
+            "MANUFACTURING_FACILITY": {
+              "value": 24,
+              "description": "A factory: where spacecraft, vehicles, engines or components are built"
+            },
+            "INTEGRATION_FACILITY": {
+              "value": 25,
+              "description": "Where spacecraft or vehicles are assembled, integrated and readied"
+            },
+            "TEST_FACILITY": {
+              "value": 26,
+              "description": "A facility for testing hardware that no narrower type below describes"
+            },
+            "ENGINE_TEST_STAND": {
+              "value": 27,
+              "description": "A stand where rocket engines are fired in place"
+            },
+            "STATIC_FIRE_PLATFORM": {
+              "value": 28,
+              "description": "A platform where a stage or a whole vehicle is fired in place"
+            },
+            "ENVIRONMENTAL_TEST_FACILITY": {
+              "value": 29,
+              "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
             }
           }
         },
@@ -28825,6 +29059,148 @@
       },
       "additionalProperties": false
     },
+    "EPMExternalIdentifier": {
+      "type": "object",
+      "description": "An organization's record in an external register.",
+      "properties": {
+        "REGISTRY": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the register (wikidata,\ngleif-lei, sec-cik, sam-uei, satcat-owner, ror)",
+          "x-flatbuffer-type": "string"
+        },
+        "RECORD_ID": {
+          "type": "string",
+          "description": "The register's identifier of the organization, verbatim",
+          "x-flatbuffer-type": "string"
+        },
+        "URL": {
+          "type": "string",
+          "description": "Where the register's record can be read",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EPMLogoProvenance": {
+      "type": "object",
+      "description": "Where a logo was obtained and on what terms.",
+      "properties": {
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "The exact URL the logo bytes were retrieved from",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC timestamp when the bytes were retrieved",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "64 lowercase hexadecimal characters: SHA-256 of the exact bytes\nretrieved from SOURCE_URL, before any conversion or resize into PHOTO",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE": {
+          "type": "string",
+          "description": "Terms under which the source permits redistribution of the logo,\nverbatim. Empty means unknown terms, never public domain",
+          "x-flatbuffer-type": "string"
+        },
+        "TRADEMARK_NOTE": {
+          "type": "string",
+          "description": "Trademark status or notice the source states for the logo, verbatim",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Attribution the source requires be displayed with the logo",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EPMContactPoint": {
+      "type": "object",
+      "description": "One way to reach an entity: a desk, department or regional office.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/epmContactKind",
+          "description": "What the contact point is for",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GENERAL": {
+              "value": 1,
+              "description": "General enquiries"
+            },
+            "SALES": {
+              "value": 2,
+              "description": "Sales and business development"
+            },
+            "SUPPORT": {
+              "value": 3,
+              "description": "Customer or technical support"
+            },
+            "PRESS": {
+              "value": 4,
+              "description": "Press and media relations"
+            },
+            "SECURITY": {
+              "value": 5,
+              "description": "Security and vulnerability reports"
+            },
+            "PROCUREMENT": {
+              "value": 6,
+              "description": "Procurement and supplier enquiries"
+            },
+            "CAREERS": {
+              "value": 7,
+              "description": "Recruiting"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "The source's own wording for the contact point (\"Media relations\")",
+          "x-flatbuffer-type": "string"
+        },
+        "EMAIL": {
+          "type": "string",
+          "description": "Email address",
+          "x-flatbuffer-type": "string"
+        },
+        "TELEPHONE": {
+          "type": "string",
+          "description": "Telephone number, as the source gives it",
+          "x-flatbuffer-type": "string"
+        },
+        "URL": {
+          "type": "string",
+          "description": "Contact page or form",
+          "x-flatbuffer-type": "string"
+        },
+        "LANGUAGE": {
+          "type": "string",
+          "description": "Language the contact point answers in, BCP 47",
+          "x-flatbuffer-type": "string"
+        },
+        "ADDRESS": {
+          "$ref": "#/definitions/Address",
+          "description": "Postal address of the contact point",
+          "x-flatbuffer-type": "Address"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Where the contact point was read",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "EPM": {
       "type": "object",
       "description": "Entity Profile Message",
@@ -28944,6 +29320,10 @@
             },
             "Node": {
               "value": 1
+            },
+            "Organization": {
+              "value": 2,
+              "description": "A company, agency, university or other organization. Its record carries ORGANIZATION_ID; the organization fields below apply to it only"
             }
           },
           "x-flatbuffer-default": "User"
@@ -28965,6 +29345,75 @@
           "type": "string",
           "description": "Photo or logo of the entity (the vCard PHOTO property), as an RFC 2397\ndata URI carrying a JPEG or PNG image, e.g.\n\"data:image/jpeg;base64,/9j/4AAQ\u2026\". Every peer that resolves the entity\nfetches the record, so a producer keeps the image small (a few tens of\nkilobytes at most). Signed like every other content field: it\nparticipates in the canonical preimage (CANONICAL_SERIALIZATION.md)",
           "x-flatbuffer-type": "string"
+        },
+        "ORGANIZATION_ID": {
+          "type": "string",
+          "description": "Publisher-stable key of an organization (ENTITY_TYPE Organization only):\nlowercase ASCII letters, digits and hyphens. The publisher that first\nissues the organization's record assigns it, keeps it unique among the\norganization records it publishes, and never reuses it. It is never a\npublic key and never derived from a name: it stays the same when the\nsigning key rotates and when the organization claims a placeholder\nrecord and republishes it under its own keys. $SIT parties and product\nrecords ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it",
+          "x-flatbuffer-type": "string"
+        },
+        "WEBSITE": {
+          "type": "string",
+          "description": "The organization's official website, an absolute https URL",
+          "x-flatbuffer-type": "string"
+        },
+        "EXTERNAL_IDENTIFIERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EPMExternalIdentifier"
+          },
+          "description": "The organization's records in external registers",
+          "x-flatbuffer-type": "[EPMExternalIdentifier]"
+        },
+        "ORGANIZATION_ROLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/epmOrganizationRole"
+          },
+          "description": "What the organization does, each role once (UNSPECIFIED never listed)",
+          "x-flatbuffer-type": "[epmOrganizationRole]"
+        },
+        "PARENT_ORGANIZATION_ID": {
+          "type": "string",
+          "description": "ORGANIZATION_ID of the organization that owns or controls this one.\nAbsent for a top-level organization or when not known. Subsidiaries are\nnot stored here: they are the records whose PARENT_ORGANIZATION_ID\nequals this record's ORGANIZATION_ID",
+          "x-flatbuffer-type": "string"
+        },
+        "ORGANIZATION_STATUS": {
+          "$ref": "#/definitions/epmOrganizationStatus",
+          "description": "Where the organization stands",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ACTIVE": {
+              "value": 1,
+              "description": "Operating under its own name"
+            },
+            "ACQUIRED": {
+              "value": 2,
+              "description": "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
+            },
+            "DEFUNCT": {
+              "value": 3,
+              "description": "Ceased operating"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LOGO_PROVENANCE": {
+          "$ref": "#/definitions/EPMLogoProvenance",
+          "description": "Where PHOTO was obtained and on what terms, when PHOTO is a logo taken\nfrom a third-party source",
+          "x-flatbuffer-type": "EPMLogoProvenance"
+        },
+        "CONTACT_POINTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EPMContactPoint"
+          },
+          "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points",
+          "x-flatbuffer-type": "[EPMContactPoint]"
         }
       },
       "additionalProperties": false

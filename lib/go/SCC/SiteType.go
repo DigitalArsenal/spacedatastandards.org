@@ -8,82 +8,114 @@ import "strconv"
 type SiteType int8
 
 const (
-	SiteTypeLAUNCH_SITE              SiteType = 0
-	SiteTypeOBSERVATION_STATION      SiteType = 1
-	SiteTypeHOBBYIST_OBSERVER        SiteType = 2
-	SiteTypeRESEARCH_FACILITY        SiteType = 3
-	SiteTypeSATELLITE_GROUND_STATION SiteType = 4
-	SiteTypeSPACEPORT                SiteType = 5
-	SiteTypeMILITARY_BASE            SiteType = 6
-	SiteTypeWEATHER_STATION          SiteType = 7
-	SiteTypeASTRONOMICAL_OBSERVATORY SiteType = 8
-	SiteTypeEDUCATIONAL_INSTITUTE    SiteType = 9
-	SiteTypeCOMMUNICATION_HUB        SiteType = 10
-	SiteTypePOWER_PLANT              SiteType = 11
-	SiteTypeINDUSTRIAL_COMPLEX       SiteType = 12
-	SiteTypeTRANSPORTATION_HUB       SiteType = 13
-	SiteTypeURBAN_AREA               SiteType = 14
-	SiteTypeNATIONAL_PARK            SiteType = 15
-	SiteTypeHISTORICAL_SITE          SiteType = 16
-	SiteTypeOTHER                    SiteType = 17
+	SiteTypeLAUNCH_SITE                 SiteType = 0
+	SiteTypeOBSERVATION_STATION         SiteType = 1
+	SiteTypeHOBBYIST_OBSERVER           SiteType = 2
+	SiteTypeRESEARCH_FACILITY           SiteType = 3
+	SiteTypeSATELLITE_GROUND_STATION    SiteType = 4
+	SiteTypeSPACEPORT                   SiteType = 5
+	SiteTypeMILITARY_BASE               SiteType = 6
+	SiteTypeWEATHER_STATION             SiteType = 7
+	SiteTypeASTRONOMICAL_OBSERVATORY    SiteType = 8
+	SiteTypeEDUCATIONAL_INSTITUTE       SiteType = 9
+	SiteTypeCOMMUNICATION_HUB           SiteType = 10
+	SiteTypePOWER_PLANT                 SiteType = 11
+	SiteTypeINDUSTRIAL_COMPLEX          SiteType = 12
+	SiteTypeTRANSPORTATION_HUB          SiteType = 13
+	SiteTypeURBAN_AREA                  SiteType = 14
+	SiteTypeNATIONAL_PARK               SiteType = 15
+	SiteTypeHISTORICAL_SITE             SiteType = 16
+	SiteTypeOTHER                       SiteType = 17
 	/// A place a spacecraft touched down or is to touch down on a body surface
-	SiteTypeLANDING_SITE             SiteType = 18
+	SiteTypeLANDING_SITE                SiteType = 18
 	/// A place a spacecraft or stage struck a body surface
-	SiteTypeIMPACT_SITE              SiteType = 19
+	SiteTypeIMPACT_SITE                 SiteType = 19
 	/// A surface region under study as a landing or exploration target
-	SiteTypeCANDIDATE_REGION         SiteType = 20
+	SiteTypeCANDIDATE_REGION            SiteType = 20
 	/// A named natural feature of a body surface (crater, mare, rille, mons)
-	SiteTypeSURFACE_FEATURE          SiteType = 21
+	SiteTypeSURFACE_FEATURE             SiteType = 21
+	/// An organization's head office
+	SiteTypeHEADQUARTERS                SiteType = 22
+	/// Any other office of an organization (sales, engineering, regional)
+	SiteTypeOFFICE                      SiteType = 23
+	/// A factory: where spacecraft, vehicles, engines or components are built
+	SiteTypeMANUFACTURING_FACILITY      SiteType = 24
+	/// Where spacecraft or vehicles are assembled, integrated and readied
+	SiteTypeINTEGRATION_FACILITY        SiteType = 25
+	/// A facility for testing hardware that no narrower type below describes
+	SiteTypeTEST_FACILITY               SiteType = 26
+	/// A stand where rocket engines are fired in place
+	SiteTypeENGINE_TEST_STAND           SiteType = 27
+	/// A platform where a stage or a whole vehicle is fired in place
+	SiteTypeSTATIC_FIRE_PLATFORM        SiteType = 28
+	/// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
+	SiteTypeENVIRONMENTAL_TEST_FACILITY SiteType = 29
 )
 
 var EnumNamesSiteType = map[SiteType]string{
-	SiteTypeLAUNCH_SITE:              "LAUNCH_SITE",
-	SiteTypeOBSERVATION_STATION:      "OBSERVATION_STATION",
-	SiteTypeHOBBYIST_OBSERVER:        "HOBBYIST_OBSERVER",
-	SiteTypeRESEARCH_FACILITY:        "RESEARCH_FACILITY",
-	SiteTypeSATELLITE_GROUND_STATION: "SATELLITE_GROUND_STATION",
-	SiteTypeSPACEPORT:                "SPACEPORT",
-	SiteTypeMILITARY_BASE:            "MILITARY_BASE",
-	SiteTypeWEATHER_STATION:          "WEATHER_STATION",
-	SiteTypeASTRONOMICAL_OBSERVATORY: "ASTRONOMICAL_OBSERVATORY",
-	SiteTypeEDUCATIONAL_INSTITUTE:    "EDUCATIONAL_INSTITUTE",
-	SiteTypeCOMMUNICATION_HUB:        "COMMUNICATION_HUB",
-	SiteTypePOWER_PLANT:              "POWER_PLANT",
-	SiteTypeINDUSTRIAL_COMPLEX:       "INDUSTRIAL_COMPLEX",
-	SiteTypeTRANSPORTATION_HUB:       "TRANSPORTATION_HUB",
-	SiteTypeURBAN_AREA:               "URBAN_AREA",
-	SiteTypeNATIONAL_PARK:            "NATIONAL_PARK",
-	SiteTypeHISTORICAL_SITE:          "HISTORICAL_SITE",
-	SiteTypeOTHER:                    "OTHER",
-	SiteTypeLANDING_SITE:             "LANDING_SITE",
-	SiteTypeIMPACT_SITE:              "IMPACT_SITE",
-	SiteTypeCANDIDATE_REGION:         "CANDIDATE_REGION",
-	SiteTypeSURFACE_FEATURE:          "SURFACE_FEATURE",
+	SiteTypeLAUNCH_SITE:                 "LAUNCH_SITE",
+	SiteTypeOBSERVATION_STATION:         "OBSERVATION_STATION",
+	SiteTypeHOBBYIST_OBSERVER:           "HOBBYIST_OBSERVER",
+	SiteTypeRESEARCH_FACILITY:           "RESEARCH_FACILITY",
+	SiteTypeSATELLITE_GROUND_STATION:    "SATELLITE_GROUND_STATION",
+	SiteTypeSPACEPORT:                   "SPACEPORT",
+	SiteTypeMILITARY_BASE:               "MILITARY_BASE",
+	SiteTypeWEATHER_STATION:             "WEATHER_STATION",
+	SiteTypeASTRONOMICAL_OBSERVATORY:    "ASTRONOMICAL_OBSERVATORY",
+	SiteTypeEDUCATIONAL_INSTITUTE:       "EDUCATIONAL_INSTITUTE",
+	SiteTypeCOMMUNICATION_HUB:           "COMMUNICATION_HUB",
+	SiteTypePOWER_PLANT:                 "POWER_PLANT",
+	SiteTypeINDUSTRIAL_COMPLEX:          "INDUSTRIAL_COMPLEX",
+	SiteTypeTRANSPORTATION_HUB:          "TRANSPORTATION_HUB",
+	SiteTypeURBAN_AREA:                  "URBAN_AREA",
+	SiteTypeNATIONAL_PARK:               "NATIONAL_PARK",
+	SiteTypeHISTORICAL_SITE:             "HISTORICAL_SITE",
+	SiteTypeOTHER:                       "OTHER",
+	SiteTypeLANDING_SITE:                "LANDING_SITE",
+	SiteTypeIMPACT_SITE:                 "IMPACT_SITE",
+	SiteTypeCANDIDATE_REGION:            "CANDIDATE_REGION",
+	SiteTypeSURFACE_FEATURE:             "SURFACE_FEATURE",
+	SiteTypeHEADQUARTERS:                "HEADQUARTERS",
+	SiteTypeOFFICE:                      "OFFICE",
+	SiteTypeMANUFACTURING_FACILITY:      "MANUFACTURING_FACILITY",
+	SiteTypeINTEGRATION_FACILITY:        "INTEGRATION_FACILITY",
+	SiteTypeTEST_FACILITY:               "TEST_FACILITY",
+	SiteTypeENGINE_TEST_STAND:           "ENGINE_TEST_STAND",
+	SiteTypeSTATIC_FIRE_PLATFORM:        "STATIC_FIRE_PLATFORM",
+	SiteTypeENVIRONMENTAL_TEST_FACILITY: "ENVIRONMENTAL_TEST_FACILITY",
 }
 
 var EnumValuesSiteType = map[string]SiteType{
-	"LAUNCH_SITE":              SiteTypeLAUNCH_SITE,
-	"OBSERVATION_STATION":      SiteTypeOBSERVATION_STATION,
-	"HOBBYIST_OBSERVER":        SiteTypeHOBBYIST_OBSERVER,
-	"RESEARCH_FACILITY":        SiteTypeRESEARCH_FACILITY,
-	"SATELLITE_GROUND_STATION": SiteTypeSATELLITE_GROUND_STATION,
-	"SPACEPORT":                SiteTypeSPACEPORT,
-	"MILITARY_BASE":            SiteTypeMILITARY_BASE,
-	"WEATHER_STATION":          SiteTypeWEATHER_STATION,
-	"ASTRONOMICAL_OBSERVATORY": SiteTypeASTRONOMICAL_OBSERVATORY,
-	"EDUCATIONAL_INSTITUTE":    SiteTypeEDUCATIONAL_INSTITUTE,
-	"COMMUNICATION_HUB":        SiteTypeCOMMUNICATION_HUB,
-	"POWER_PLANT":              SiteTypePOWER_PLANT,
-	"INDUSTRIAL_COMPLEX":       SiteTypeINDUSTRIAL_COMPLEX,
-	"TRANSPORTATION_HUB":       SiteTypeTRANSPORTATION_HUB,
-	"URBAN_AREA":               SiteTypeURBAN_AREA,
-	"NATIONAL_PARK":            SiteTypeNATIONAL_PARK,
-	"HISTORICAL_SITE":          SiteTypeHISTORICAL_SITE,
-	"OTHER":                    SiteTypeOTHER,
-	"LANDING_SITE":             SiteTypeLANDING_SITE,
-	"IMPACT_SITE":              SiteTypeIMPACT_SITE,
-	"CANDIDATE_REGION":         SiteTypeCANDIDATE_REGION,
-	"SURFACE_FEATURE":          SiteTypeSURFACE_FEATURE,
+	"LAUNCH_SITE":                 SiteTypeLAUNCH_SITE,
+	"OBSERVATION_STATION":         SiteTypeOBSERVATION_STATION,
+	"HOBBYIST_OBSERVER":           SiteTypeHOBBYIST_OBSERVER,
+	"RESEARCH_FACILITY":           SiteTypeRESEARCH_FACILITY,
+	"SATELLITE_GROUND_STATION":    SiteTypeSATELLITE_GROUND_STATION,
+	"SPACEPORT":                   SiteTypeSPACEPORT,
+	"MILITARY_BASE":               SiteTypeMILITARY_BASE,
+	"WEATHER_STATION":             SiteTypeWEATHER_STATION,
+	"ASTRONOMICAL_OBSERVATORY":    SiteTypeASTRONOMICAL_OBSERVATORY,
+	"EDUCATIONAL_INSTITUTE":       SiteTypeEDUCATIONAL_INSTITUTE,
+	"COMMUNICATION_HUB":           SiteTypeCOMMUNICATION_HUB,
+	"POWER_PLANT":                 SiteTypePOWER_PLANT,
+	"INDUSTRIAL_COMPLEX":          SiteTypeINDUSTRIAL_COMPLEX,
+	"TRANSPORTATION_HUB":          SiteTypeTRANSPORTATION_HUB,
+	"URBAN_AREA":                  SiteTypeURBAN_AREA,
+	"NATIONAL_PARK":               SiteTypeNATIONAL_PARK,
+	"HISTORICAL_SITE":             SiteTypeHISTORICAL_SITE,
+	"OTHER":                       SiteTypeOTHER,
+	"LANDING_SITE":                SiteTypeLANDING_SITE,
+	"IMPACT_SITE":                 SiteTypeIMPACT_SITE,
+	"CANDIDATE_REGION":            SiteTypeCANDIDATE_REGION,
+	"SURFACE_FEATURE":             SiteTypeSURFACE_FEATURE,
+	"HEADQUARTERS":                SiteTypeHEADQUARTERS,
+	"OFFICE":                      SiteTypeOFFICE,
+	"MANUFACTURING_FACILITY":      SiteTypeMANUFACTURING_FACILITY,
+	"INTEGRATION_FACILITY":        SiteTypeINTEGRATION_FACILITY,
+	"TEST_FACILITY":               SiteTypeTEST_FACILITY,
+	"ENGINE_TEST_STAND":           SiteTypeENGINE_TEST_STAND,
+	"STATIC_FIRE_PLATFORM":        SiteTypeSTATIC_FIRE_PLATFORM,
+	"ENVIRONMENTAL_TEST_FACILITY": SiteTypeENVIRONMENTAL_TEST_FACILITY,
 }
 
 func (v SiteType) String() string {

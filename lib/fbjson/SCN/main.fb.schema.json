@@ -1712,7 +1712,15 @@
         "LANDING_SITE",
         "IMPACT_SITE",
         "CANDIDATE_REGION",
-        "SURFACE_FEATURE"
+        "SURFACE_FEATURE",
+        "HEADQUARTERS",
+        "OFFICE",
+        "MANUFACTURING_FACILITY",
+        "INTEGRATION_FACILITY",
+        "TEST_FACILITY",
+        "ENGINE_TEST_STAND",
+        "STATIC_FIRE_PLATFORM",
+        "ENVIRONMENTAL_TEST_FACILITY"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1786,6 +1794,38 @@
         "SURFACE_FEATURE": {
           "value": 21,
           "description": "A named natural feature of a body surface (crater, mare, rille, mons)"
+        },
+        "HEADQUARTERS": {
+          "value": 22,
+          "description": "An organization's head office"
+        },
+        "OFFICE": {
+          "value": 23,
+          "description": "Any other office of an organization (sales, engineering, regional)"
+        },
+        "MANUFACTURING_FACILITY": {
+          "value": 24,
+          "description": "A factory: where spacecraft, vehicles, engines or components are built"
+        },
+        "INTEGRATION_FACILITY": {
+          "value": 25,
+          "description": "Where spacecraft or vehicles are assembled, integrated and readied"
+        },
+        "TEST_FACILITY": {
+          "value": 26,
+          "description": "A facility for testing hardware that no narrower type below describes"
+        },
+        "ENGINE_TEST_STAND": {
+          "value": 27,
+          "description": "A stand where rocket engines are fired in place"
+        },
+        "STATIC_FIRE_PLATFORM": {
+          "value": 28,
+          "description": "A platform where a stage or a whole vehicle is fired in place"
+        },
+        "ENVIRONMENTAL_TEST_FACILITY": {
+          "value": 29,
+          "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
         }
       }
     },
@@ -7071,6 +7111,11 @@
           "$ref": "#/definitions/SITCitation",
           "description": "Where the statement that it plays this part was read",
           "x-flatbuffer-type": "SITCitation"
+        },
+        "ORGANIZATION_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the party's organization record. NAME stays the\nsource's wording. Absent means unresolved, never filled by a guess. An\norganization's facilities and offices are the sites whose PARTIES name\nits ORGANIZATION_ID with ROLE OPERATOR or OWNER",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -7245,6 +7290,38 @@
             "SURFACE_FEATURE": {
               "value": 21,
               "description": "A named natural feature of a body surface (crater, mare, rille, mons)"
+            },
+            "HEADQUARTERS": {
+              "value": 22,
+              "description": "An organization's head office"
+            },
+            "OFFICE": {
+              "value": 23,
+              "description": "Any other office of an organization (sales, engineering, regional)"
+            },
+            "MANUFACTURING_FACILITY": {
+              "value": 24,
+              "description": "A factory: where spacecraft, vehicles, engines or components are built"
+            },
+            "INTEGRATION_FACILITY": {
+              "value": 25,
+              "description": "Where spacecraft or vehicles are assembled, integrated and readied"
+            },
+            "TEST_FACILITY": {
+              "value": 26,
+              "description": "A facility for testing hardware that no narrower type below describes"
+            },
+            "ENGINE_TEST_STAND": {
+              "value": 27,
+              "description": "A stand where rocket engines are fired in place"
+            },
+            "STATIC_FIRE_PLATFORM": {
+              "value": 28,
+              "description": "A platform where a stage or a whole vehicle is fired in place"
+            },
+            "ENVIRONMENTAL_TEST_FACILITY": {
+              "value": 29,
+              "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
             }
           }
         },

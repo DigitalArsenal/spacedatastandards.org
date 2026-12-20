@@ -114,22 +114,30 @@ class SUE extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+    /// means unresolved (show SUPPLIER), never filled by a guess.
+    public function getSUPPLIER_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSUE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SUE
      */
-    public static function createSUE(FlatBufferBuilder $builder, $SUPPLIER, $COUNTRY, $CATEGORY, $OFFERING, $STATUS, $URL, $RETRIEVED_UTC, $PRODUCT_IDS, $LOCATOR)
+    public static function createSUE(FlatBufferBuilder $builder, $SUPPLIER, $COUNTRY, $CATEGORY, $OFFERING, $STATUS, $URL, $RETRIEVED_UTC, $PRODUCT_IDS, $LOCATOR, $SUPPLIER_ORGANIZATION_ID)
     {
-        $builder->startObject(9);
+        $builder->startObject(10);
         self::addSUPPLIER($builder, $SUPPLIER);
         self::addCOUNTRY($builder, $COUNTRY);
         self::addCATEGORY($builder, $CATEGORY);
@@ -139,6 +147,7 @@ class SUE extends Table
         self::addRETRIEVED_UTC($builder, $RETRIEVED_UTC);
         self::addPRODUCT_IDS($builder, $PRODUCT_IDS);
         self::addLOCATOR($builder, $LOCATOR);
+        self::addSUPPLIER_ORGANIZATION_ID($builder, $SUPPLIER_ORGANIZATION_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // SUPPLIER
         $builder->required($o, 10);  // OFFERING
@@ -259,6 +268,16 @@ class SUE extends Table
     public static function addLOCATOR(FlatBufferBuilder $builder, $LOCATOR)
     {
         $builder->addOffsetX(8, $LOCATOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSUPPLIER_ORGANIZATION_ID(FlatBufferBuilder $builder, $SUPPLIER_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(9, $SUPPLIER_ORGANIZATION_ID, 0);
     }
 
     /**

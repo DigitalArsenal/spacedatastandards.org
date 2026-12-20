@@ -302,8 +302,146 @@ class EPM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+    # lowercase ASCII letters, digits and hyphens. The publisher that first
+    # issues the organization's record assigns it, keeps it unique among the
+    # organization records it publishes, and never reuses it. It is never a
+    # public key and never derived from a name: it stays the same when the
+    # signing key rotates and when the organization claims a placeholder
+    # record and republishes it under its own keys. $SIT parties and product
+    # records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+    # EPM
+    def ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The organization's official website, an absolute https URL
+    # EPM
+    def WEBSITE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The organization's records in external registers
+    # EPM
+    def EXTERNAL_IDENTIFIERS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EPMExternalIdentifier import EPMExternalIdentifier
+            obj = EPMExternalIdentifier()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EPM
+    def EXTERNAL_IDENTIFIERSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EPM
+    def EXTERNAL_IDENTIFIERSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
+    # What the organization does, each role once (UNSPECIFIED never listed)
+    # EPM
+    def ORGANIZATION_ROLES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # EPM
+    def ORGANIZATION_ROLESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # EPM
+    def ORGANIZATION_ROLESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EPM
+    def ORGANIZATION_ROLESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
+    # ORGANIZATION_ID of the organization that owns or controls this one.
+    # Absent for a top-level organization or when not known. Subsidiaries are
+    # not stored here: they are the records whose PARENT_ORGANIZATION_ID
+    # equals this record's ORGANIZATION_ID
+    # EPM
+    def PARENT_ORGANIZATION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where the organization stands
+    # EPM
+    def ORGANIZATION_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+    # from a third-party source
+    # EPM
+    def LOGO_PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EPMLogoProvenance import EPMLogoProvenance
+            obj = EPMLogoProvenance()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Further ways to reach the entity (sales, press, support, security, per
+    # region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+    # and factories with their own location are $SIT records whose
+    # PARTIES[].ORGANIZATION_ID names this record, not contact points
+    # EPM
+    def CONTACT_POINTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EPMContactPoint import EPMContactPoint
+            obj = EPMContactPoint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EPM
+    def CONTACT_POINTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EPM
+    def CONTACT_POINTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def EPMStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(30)
 
 def Start(builder):
     EPMStart(builder)
@@ -500,6 +638,94 @@ def EPMAddPHOTO(builder, PHOTO):
 def AddPHOTO(builder, PHOTO):
     EPMAddPHOTO(builder, PHOTO)
 
+def EPMAddORGANIZATION_ID(builder, ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(ORGANIZATION_ID), 0)
+
+def AddORGANIZATION_ID(builder, ORGANIZATION_ID):
+    EPMAddORGANIZATION_ID(builder, ORGANIZATION_ID)
+
+def EPMAddWEBSITE(builder, WEBSITE):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(WEBSITE), 0)
+
+def AddWEBSITE(builder, WEBSITE):
+    EPMAddWEBSITE(builder, WEBSITE)
+
+def EPMAddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERS):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(EXTERNAL_IDENTIFIERS), 0)
+
+def AddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERS):
+    EPMAddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERS)
+
+def EPMStartEXTERNAL_IDENTIFIERSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartEXTERNAL_IDENTIFIERSVector(builder, numElems):
+    return EPMStartEXTERNAL_IDENTIFIERSVector(builder, numElems)
+
+def EPMCreateEXTERNAL_IDENTIFIERSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEXTERNAL_IDENTIFIERSVector(builder, data):
+    return EPMCreateEXTERNAL_IDENTIFIERSVector(builder, data)
+
+def EPMAddORGANIZATION_ROLES(builder, ORGANIZATION_ROLES):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(ORGANIZATION_ROLES), 0)
+
+def AddORGANIZATION_ROLES(builder, ORGANIZATION_ROLES):
+    EPMAddORGANIZATION_ROLES(builder, ORGANIZATION_ROLES)
+
+def EPMStartORGANIZATION_ROLESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartORGANIZATION_ROLESVector(builder, numElems):
+    return EPMStartORGANIZATION_ROLESVector(builder, numElems)
+
+def EPMCreateORGANIZATION_ROLESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateORGANIZATION_ROLESVector(builder, data):
+    return EPMCreateORGANIZATION_ROLESVector(builder, data)
+
+def EPMAddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_ID):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_ORGANIZATION_ID), 0)
+
+def AddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_ID):
+    EPMAddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_ID)
+
+def EPMAddORGANIZATION_STATUS(builder, ORGANIZATION_STATUS):
+    builder.PrependInt8Slot(27, ORGANIZATION_STATUS, 0)
+
+def AddORGANIZATION_STATUS(builder, ORGANIZATION_STATUS):
+    EPMAddORGANIZATION_STATUS(builder, ORGANIZATION_STATUS)
+
+def EPMAddLOGO_PROVENANCE(builder, LOGO_PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(LOGO_PROVENANCE), 0)
+
+def AddLOGO_PROVENANCE(builder, LOGO_PROVENANCE):
+    EPMAddLOGO_PROVENANCE(builder, LOGO_PROVENANCE)
+
+def EPMAddCONTACT_POINTS(builder, CONTACT_POINTS):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(CONTACT_POINTS), 0)
+
+def AddCONTACT_POINTS(builder, CONTACT_POINTS):
+    EPMAddCONTACT_POINTS(builder, CONTACT_POINTS)
+
+def EPMStartCONTACT_POINTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCONTACT_POINTSVector(builder, numElems):
+    return EPMStartCONTACT_POINTSVector(builder, numElems)
+
+def EPMCreateCONTACT_POINTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCONTACT_POINTSVector(builder, data):
+    return EPMCreateCONTACT_POINTSVector(builder, data)
+
 def EPMEnd(builder):
     return builder.EndObject()
 
@@ -510,6 +736,9 @@ import Address
 import ChainProof
 import CryptoKey
 import DomainProof
+import EPMContactPoint
+import EPMExternalIdentifier
+import EPMLogoProvenance
 try:
     from typing import List, Optional
 except:
@@ -542,6 +771,14 @@ class EPMT(object):
         SIGNATURE_ALGORITHM = None,
         DOMAIN_PROOFS = None,
         PHOTO = None,
+        ORGANIZATION_ID = None,
+        WEBSITE = None,
+        EXTERNAL_IDENTIFIERS = None,
+        ORGANIZATION_ROLES = None,
+        PARENT_ORGANIZATION_ID = None,
+        ORGANIZATION_STATUS = 0,
+        LOGO_PROVENANCE = None,
+        CONTACT_POINTS = None,
     ):
         self.DN = DN  # type: Optional[str]
         self.LEGAL_NAME = LEGAL_NAME  # type: Optional[str]
@@ -565,6 +802,14 @@ class EPMT(object):
         self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
         self.DOMAIN_PROOFS = DOMAIN_PROOFS  # type: Optional[List[DomainProof.DomainProofT]]
         self.PHOTO = PHOTO  # type: Optional[str]
+        self.ORGANIZATION_ID = ORGANIZATION_ID  # type: Optional[str]
+        self.WEBSITE = WEBSITE  # type: Optional[str]
+        self.EXTERNAL_IDENTIFIERS = EXTERNAL_IDENTIFIERS  # type: Optional[List[EPMExternalIdentifier.EPMExternalIdentifierT]]
+        self.ORGANIZATION_ROLES = ORGANIZATION_ROLES  # type: Optional[List[int]]
+        self.PARENT_ORGANIZATION_ID = PARENT_ORGANIZATION_ID  # type: Optional[str]
+        self.ORGANIZATION_STATUS = ORGANIZATION_STATUS  # type: int
+        self.LOGO_PROVENANCE = LOGO_PROVENANCE  # type: Optional[EPMLogoProvenance.EPMLogoProvenanceT]
+        self.CONTACT_POINTS = CONTACT_POINTS  # type: Optional[List[EPMContactPoint.EPMContactPointT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -637,6 +882,35 @@ class EPMT(object):
                     domainProof_ = DomainProof.DomainProofT.InitFromObj(EPM.DOMAIN_PROOFS(i))
                     self.DOMAIN_PROOFS.append(domainProof_)
         self.PHOTO = EPM.PHOTO()
+        self.ORGANIZATION_ID = EPM.ORGANIZATION_ID()
+        self.WEBSITE = EPM.WEBSITE()
+        if not EPM.EXTERNAL_IDENTIFIERSIsNone():
+            self.EXTERNAL_IDENTIFIERS = []
+            for i in range(EPM.EXTERNAL_IDENTIFIERSLength()):
+                if EPM.EXTERNAL_IDENTIFIERS(i) is None:
+                    self.EXTERNAL_IDENTIFIERS.append(None)
+                else:
+                    ePMExternalIdentifier_ = EPMExternalIdentifier.EPMExternalIdentifierT.InitFromObj(EPM.EXTERNAL_IDENTIFIERS(i))
+                    self.EXTERNAL_IDENTIFIERS.append(ePMExternalIdentifier_)
+        if not EPM.ORGANIZATION_ROLESIsNone():
+            if np is None:
+                self.ORGANIZATION_ROLES = []
+                for i in range(EPM.ORGANIZATION_ROLESLength()):
+                    self.ORGANIZATION_ROLES.append(EPM.ORGANIZATION_ROLES(i))
+            else:
+                self.ORGANIZATION_ROLES = EPM.ORGANIZATION_ROLESAsNumpy()
+        self.PARENT_ORGANIZATION_ID = EPM.PARENT_ORGANIZATION_ID()
+        self.ORGANIZATION_STATUS = EPM.ORGANIZATION_STATUS()
+        if EPM.LOGO_PROVENANCE() is not None:
+            self.LOGO_PROVENANCE = EPMLogoProvenance.EPMLogoProvenanceT.InitFromObj(EPM.LOGO_PROVENANCE())
+        if not EPM.CONTACT_POINTSIsNone():
+            self.CONTACT_POINTS = []
+            for i in range(EPM.CONTACT_POINTSLength()):
+                if EPM.CONTACT_POINTS(i) is None:
+                    self.CONTACT_POINTS.append(None)
+                else:
+                    ePMContactPoint_ = EPMContactPoint.EPMContactPointT.InitFromObj(EPM.CONTACT_POINTS(i))
+                    self.CONTACT_POINTS.append(ePMContactPoint_)
 
     # EPMT
     def Pack(self, builder):
@@ -710,6 +984,38 @@ class EPMT(object):
             DOMAIN_PROOFS = builder.EndVector()
         if self.PHOTO is not None:
             PHOTO = builder.CreateString(self.PHOTO)
+        if self.ORGANIZATION_ID is not None:
+            ORGANIZATION_ID = builder.CreateString(self.ORGANIZATION_ID)
+        if self.WEBSITE is not None:
+            WEBSITE = builder.CreateString(self.WEBSITE)
+        if self.EXTERNAL_IDENTIFIERS is not None:
+            EXTERNAL_IDENTIFIERSlist = []
+            for i in range(len(self.EXTERNAL_IDENTIFIERS)):
+                EXTERNAL_IDENTIFIERSlist.append(self.EXTERNAL_IDENTIFIERS[i].Pack(builder))
+            EPMStartEXTERNAL_IDENTIFIERSVector(builder, len(self.EXTERNAL_IDENTIFIERS))
+            for i in reversed(range(len(self.EXTERNAL_IDENTIFIERS))):
+                builder.PrependUOffsetTRelative(EXTERNAL_IDENTIFIERSlist[i])
+            EXTERNAL_IDENTIFIERS = builder.EndVector()
+        if self.ORGANIZATION_ROLES is not None:
+            if np is not None and type(self.ORGANIZATION_ROLES) is np.ndarray:
+                ORGANIZATION_ROLES = builder.CreateNumpyVector(self.ORGANIZATION_ROLES)
+            else:
+                EPMStartORGANIZATION_ROLESVector(builder, len(self.ORGANIZATION_ROLES))
+                for i in reversed(range(len(self.ORGANIZATION_ROLES))):
+                    builder.PrependByte(self.ORGANIZATION_ROLES[i])
+                ORGANIZATION_ROLES = builder.EndVector()
+        if self.PARENT_ORGANIZATION_ID is not None:
+            PARENT_ORGANIZATION_ID = builder.CreateString(self.PARENT_ORGANIZATION_ID)
+        if self.LOGO_PROVENANCE is not None:
+            LOGO_PROVENANCE = self.LOGO_PROVENANCE.Pack(builder)
+        if self.CONTACT_POINTS is not None:
+            CONTACT_POINTSlist = []
+            for i in range(len(self.CONTACT_POINTS)):
+                CONTACT_POINTSlist.append(self.CONTACT_POINTS[i].Pack(builder))
+            EPMStartCONTACT_POINTSVector(builder, len(self.CONTACT_POINTS))
+            for i in reversed(range(len(self.CONTACT_POINTS))):
+                builder.PrependUOffsetTRelative(CONTACT_POINTSlist[i])
+            CONTACT_POINTS = builder.EndVector()
         EPMStart(builder)
         if self.DN is not None:
             EPMAddDN(builder, DN)
@@ -753,5 +1059,20 @@ class EPMT(object):
             EPMAddDOMAIN_PROOFS(builder, DOMAIN_PROOFS)
         if self.PHOTO is not None:
             EPMAddPHOTO(builder, PHOTO)
+        if self.ORGANIZATION_ID is not None:
+            EPMAddORGANIZATION_ID(builder, ORGANIZATION_ID)
+        if self.WEBSITE is not None:
+            EPMAddWEBSITE(builder, WEBSITE)
+        if self.EXTERNAL_IDENTIFIERS is not None:
+            EPMAddEXTERNAL_IDENTIFIERS(builder, EXTERNAL_IDENTIFIERS)
+        if self.ORGANIZATION_ROLES is not None:
+            EPMAddORGANIZATION_ROLES(builder, ORGANIZATION_ROLES)
+        if self.PARENT_ORGANIZATION_ID is not None:
+            EPMAddPARENT_ORGANIZATION_ID(builder, PARENT_ORGANIZATION_ID)
+        EPMAddORGANIZATION_STATUS(builder, self.ORGANIZATION_STATUS)
+        if self.LOGO_PROVENANCE is not None:
+            EPMAddLOGO_PROVENANCE(builder, LOGO_PROVENANCE)
+        if self.CONTACT_POINTS is not None:
+            EPMAddCONTACT_POINTS(builder, CONTACT_POINTS)
         EPM = EPMEnd(builder)
         return EPM

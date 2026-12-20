@@ -28,7 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { closure, cppCopySource, goCopySource, parseIdl, populate } from './lib/idl-wire.mjs';
+import { closure, completeWithDefaults, cppCopySource, goCopySource, parseIdl, populate } from './lib/idl-wire.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const published = process.argv[2] === '--published' ? process.argv[3] : null;
@@ -190,7 +190,7 @@ try {
 
   // ---- 3 and 4. Round trips: the multi-domain value, then the buffers earlier releases wrote.
   const reachable = closure(model, 'EPM');
-  assert.deepEqual([...reachable].sort(), ['Address', 'ChainProof', 'CryptoKey', 'DomainProof', 'EPM'], 'the populated closure of $EPM');
+  assert.deepEqual([...reachable].sort(), ['Address', 'ChainProof', 'CryptoKey', 'DomainProof', 'EPM', 'EPMContactPoint', 'EPMExternalIdentifier', 'EPMLogoProvenance'], 'the populated closure of $EPM (EPM 1.0.13 appended the three organization tables)');
   const visited = new Set();
   const value = populate(model, M, 'EPM', visited);
   assert.deepEqual([...visited].sort(), [...reachable].sort(), 'every reachable table must be populated');
@@ -247,7 +247,8 @@ try {
       const back = Type.getRootAsEPM(bb).unpack();
       if (golden) {
         // An earlier release's buffer: it decodes, the retired string is not read, DOMAINS is empty, everything else is as written.
-        assert.deepStrictEqual(plain(back), golden.expected, `${golden.release} buffer: ${rt} did not decode to what ${golden.release} wrote, minus the retired string`);
+        // Fields appended after that release (EPM 1.0.13's organization fields) read as this release's defaults.
+        assert.deepStrictEqual(plain(back), plain(completeWithDefaults(model, M, 'EPM', golden.expected)), `${golden.release} buffer: ${rt} did not decode to what ${golden.release} wrote, minus the retired string`);
         assert.ok(back.DOMAIN_PROOFS.every((p) => Array.isArray(p.DOMAINS) && p.DOMAINS.length === 0), `${golden.release} buffer: DOMAINS is empty after ${rt}`);
         continue;
       }

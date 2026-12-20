@@ -147,6 +147,14 @@ export declare class OPP implements flatbuffers.IUnpackableObject<OPPT> {
     SUPERSEDES_OPP_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+     * this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+     * was read. Absent means unresolved (show MANUFACTURER), never filled by a
+     * guess.
+     */
+    MANUFACTURER_ORGANIZATION_ID(): string | null;
+    MANUFACTURER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startOPP(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addVersion(builder: flatbuffers.Builder, VERSIONOffset: flatbuffers.Offset): void;
@@ -177,6 +185,7 @@ export declare class OPP implements flatbuffers.IUnpackableObject<OPPT> {
     static addUpdatedAt(builder: flatbuffers.Builder, UPDATED_ATOffset: flatbuffers.Offset): void;
     static addSupersedesOppCid(builder: flatbuffers.Builder, SUPERSEDES_OPP_CIDOffset: flatbuffers.Offset): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addManufacturerOrganizationId(builder: flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static endOPP(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOPPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOPPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -207,7 +216,8 @@ export declare class OPPT implements flatbuffers.IGeneratedObject {
     UPDATED_AT: string | Uint8Array | null;
     SUPERSEDES_OPP_CID: string | Uint8Array | null;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, BUS_ID?: string | Uint8Array | null, BUS_FAMILY?: string | Uint8Array | null, BUS_FAMILY_PROVENANCE?: OPPProvenanceT | null, MANUFACTURER?: string | Uint8Array | null, MANUFACTURER_PROVENANCE?: OPPProvenanceT | null, MASS?: OPPMassT | null, DIMENSIONS?: OPPDimensionsT | null, AREAS?: OPPAreasT | null, RADAR_CROSS_SECTIONS?: (OPPRadarCrossSectionT)[], VISUAL_MAGNITUDE?: OPPQuantityT | null, SURFACES?: (OPPSurfaceT)[], ASSET?: OPPAssetRefT | null, SOURCES?: (OPPProvenanceT)[], CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_OPP_CID?: string | Uint8Array | null, NOTES?: string | Uint8Array | null);
+    MANUFACTURER_ORGANIZATION_ID: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, BUS_ID?: string | Uint8Array | null, BUS_FAMILY?: string | Uint8Array | null, BUS_FAMILY_PROVENANCE?: OPPProvenanceT | null, MANUFACTURER?: string | Uint8Array | null, MANUFACTURER_PROVENANCE?: OPPProvenanceT | null, MASS?: OPPMassT | null, DIMENSIONS?: OPPDimensionsT | null, AREAS?: OPPAreasT | null, RADAR_CROSS_SECTIONS?: (OPPRadarCrossSectionT)[], VISUAL_MAGNITUDE?: OPPQuantityT | null, SURFACES?: (OPPSurfaceT)[], ASSET?: OPPAssetRefT | null, SOURCES?: (OPPProvenanceT)[], CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_OPP_CID?: string | Uint8Array | null, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OPP.d.ts.map

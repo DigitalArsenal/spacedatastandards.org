@@ -1,5 +1,5 @@
-// Hash: cebdeef97201ca8327614f4ac8161394308921b2ca8c93d1fb09b2f725eab83b
-// Version: 1.171.4
+// Hash: fe97eb07e3c5add631091b3f0f07b3a3f80ee868647c97457b8471e93f02eb6c
+// Version: 1.171.5
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -430,6 +430,11 @@ table OPP {
   /// CIDv1 containing a multihash of the exact superseded $OPP bytes.
   SUPERSEDES_OPP_CID:string;
   NOTES:string;
+  /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by
+  /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
+  /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
+  /// guess.
+  MANUFACTURER_ORGANIZATION_ID:string;
 }
 
 root_type OPP;

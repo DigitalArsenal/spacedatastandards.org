@@ -25,6 +25,15 @@ struct ChainProofBuilder;
 struct DomainProof;
 struct DomainProofBuilder;
 
+struct EPMExternalIdentifier;
+struct EPMExternalIdentifierBuilder;
+
+struct EPMLogoProvenance;
+struct EPMLogoProvenanceBuilder;
+
+struct EPMContactPoint;
+struct EPMContactPointBuilder;
+
 struct EPM;
 struct EPMBuilder;
 
@@ -61,31 +70,213 @@ inline const char *EnumNameKeyType(KeyType e) {
 enum EntityType : int8_t {
   EntityType_User = 0,
   EntityType_Node = 1,
+  /// A company, agency, university or other organization. Its record carries
+  /// ORGANIZATION_ID; the organization fields below apply to it only
+  EntityType_Organization = 2,
   EntityType_MIN = EntityType_User,
-  EntityType_MAX = EntityType_Node
+  EntityType_MAX = EntityType_Organization
 };
 
-inline const EntityType (&EnumValuesEntityType())[2] {
+inline const EntityType (&EnumValuesEntityType())[3] {
   static const EntityType values[] = {
     EntityType_User,
-    EntityType_Node
+    EntityType_Node,
+    EntityType_Organization
   };
   return values;
 }
 
 inline const char * const *EnumNamesEntityType() {
-  static const char * const names[3] = {
+  static const char * const names[4] = {
     "User",
     "Node",
+    "Organization",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameEntityType(EntityType e) {
-  if (::flatbuffers::IsOutRange(e, EntityType_User, EntityType_Node)) return "";
+  if (::flatbuffers::IsOutRange(e, EntityType_User, EntityType_Organization)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesEntityType()[index];
+}
+
+/// What an organization does, as its sources state it. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused.
+enum epmOrganizationRole : int8_t {
+  /// Not stated; never written into ORGANIZATION_ROLES
+  epmOrganizationRole_UNSPECIFIED = 0,
+  /// Operates spacecraft or a constellation
+  epmOrganizationRole_OPERATOR = 1,
+  /// Sells launch services
+  epmOrganizationRole_LAUNCH_PROVIDER = 2,
+  /// Builds spacecraft or spacecraft buses
+  epmOrganizationRole_SATELLITE_MANUFACTURER = 3,
+  /// Builds launch vehicles, their stages or their engines
+  epmOrganizationRole_LAUNCH_VEHICLE_MANUFACTURER = 4,
+  /// Supplies spacecraft components, subsystems or instruments
+  epmOrganizationRole_COMPONENT_SUPPLIER = 5,
+  /// Builds or runs ground stations, ground networks or mission operations
+  epmOrganizationRole_GROUND_SEGMENT = 6,
+  /// Provides space situational awareness data or services
+  epmOrganizationRole_SSA_PROVIDER = 7,
+  /// Prime contractor for defense systems
+  epmOrganizationRole_DEFENSE_PRIME = 8,
+  /// Builds or operates uncrewed aircraft systems
+  epmOrganizationRole_DRONE_UAS = 9,
+  /// Builds systems that detect or defeat uncrewed aircraft
+  epmOrganizationRole_COUNTER_UAS = 10,
+  /// Builds autonomy, flight or mission software
+  epmOrganizationRole_SOFTWARE_AUTONOMY = 11,
+  /// A government agency
+  epmOrganizationRole_AGENCY = 12,
+  epmOrganizationRole_MIN = epmOrganizationRole_UNSPECIFIED,
+  epmOrganizationRole_MAX = epmOrganizationRole_AGENCY
+};
+
+inline const epmOrganizationRole (&EnumValuesepmOrganizationRole())[13] {
+  static const epmOrganizationRole values[] = {
+    epmOrganizationRole_UNSPECIFIED,
+    epmOrganizationRole_OPERATOR,
+    epmOrganizationRole_LAUNCH_PROVIDER,
+    epmOrganizationRole_SATELLITE_MANUFACTURER,
+    epmOrganizationRole_LAUNCH_VEHICLE_MANUFACTURER,
+    epmOrganizationRole_COMPONENT_SUPPLIER,
+    epmOrganizationRole_GROUND_SEGMENT,
+    epmOrganizationRole_SSA_PROVIDER,
+    epmOrganizationRole_DEFENSE_PRIME,
+    epmOrganizationRole_DRONE_UAS,
+    epmOrganizationRole_COUNTER_UAS,
+    epmOrganizationRole_SOFTWARE_AUTONOMY,
+    epmOrganizationRole_AGENCY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmOrganizationRole() {
+  static const char * const names[14] = {
+    "UNSPECIFIED",
+    "OPERATOR",
+    "LAUNCH_PROVIDER",
+    "SATELLITE_MANUFACTURER",
+    "LAUNCH_VEHICLE_MANUFACTURER",
+    "COMPONENT_SUPPLIER",
+    "GROUND_SEGMENT",
+    "SSA_PROVIDER",
+    "DEFENSE_PRIME",
+    "DRONE_UAS",
+    "COUNTER_UAS",
+    "SOFTWARE_AUTONOMY",
+    "AGENCY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmOrganizationRole(epmOrganizationRole e) {
+  if (::flatbuffers::IsOutRange(e, epmOrganizationRole_UNSPECIFIED, epmOrganizationRole_AGENCY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmOrganizationRole()[index];
+}
+
+/// Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+enum epmOrganizationStatus : int8_t {
+  /// Not stated
+  epmOrganizationStatus_UNSPECIFIED = 0,
+  /// Operating under its own name
+  epmOrganizationStatus_ACTIVE = 1,
+  /// Bought by another organization; PARENT_ORGANIZATION_ID names the buyer
+  /// when its record is known
+  epmOrganizationStatus_ACQUIRED = 2,
+  /// Ceased operating
+  epmOrganizationStatus_DEFUNCT = 3,
+  epmOrganizationStatus_MIN = epmOrganizationStatus_UNSPECIFIED,
+  epmOrganizationStatus_MAX = epmOrganizationStatus_DEFUNCT
+};
+
+inline const epmOrganizationStatus (&EnumValuesepmOrganizationStatus())[4] {
+  static const epmOrganizationStatus values[] = {
+    epmOrganizationStatus_UNSPECIFIED,
+    epmOrganizationStatus_ACTIVE,
+    epmOrganizationStatus_ACQUIRED,
+    epmOrganizationStatus_DEFUNCT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmOrganizationStatus() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "ACTIVE",
+    "ACQUIRED",
+    "DEFUNCT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmOrganizationStatus(epmOrganizationStatus e) {
+  if (::flatbuffers::IsOutRange(e, epmOrganizationStatus_UNSPECIFIED, epmOrganizationStatus_DEFUNCT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmOrganizationStatus()[index];
+}
+
+/// What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+enum epmContactKind : int8_t {
+  /// Not stated
+  epmContactKind_UNSPECIFIED = 0,
+  /// General enquiries
+  epmContactKind_GENERAL = 1,
+  /// Sales and business development
+  epmContactKind_SALES = 2,
+  /// Customer or technical support
+  epmContactKind_SUPPORT = 3,
+  /// Press and media relations
+  epmContactKind_PRESS = 4,
+  /// Security and vulnerability reports
+  epmContactKind_SECURITY = 5,
+  /// Procurement and supplier enquiries
+  epmContactKind_PROCUREMENT = 6,
+  /// Recruiting
+  epmContactKind_CAREERS = 7,
+  epmContactKind_MIN = epmContactKind_UNSPECIFIED,
+  epmContactKind_MAX = epmContactKind_CAREERS
+};
+
+inline const epmContactKind (&EnumValuesepmContactKind())[8] {
+  static const epmContactKind values[] = {
+    epmContactKind_UNSPECIFIED,
+    epmContactKind_GENERAL,
+    epmContactKind_SALES,
+    epmContactKind_SUPPORT,
+    epmContactKind_PRESS,
+    epmContactKind_SECURITY,
+    epmContactKind_PROCUREMENT,
+    epmContactKind_CAREERS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmContactKind() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "GENERAL",
+    "SALES",
+    "SUPPORT",
+    "PRESS",
+    "SECURITY",
+    "PROCUREMENT",
+    "CAREERS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmContactKind(epmContactKind e) {
+  if (::flatbuffers::IsOutRange(e, epmContactKind_UNSPECIFIED, epmContactKind_CAREERS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmContactKind()[index];
 }
 
 /// Represents cryptographic key information.
@@ -792,6 +983,378 @@ inline ::flatbuffers::Offset<DomainProof> CreateDomainProofDirect(
       DOMAINS__);
 }
 
+/// An organization's record in an external register.
+struct EPMExternalIdentifier FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EPMExternalIdentifierBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_REGISTRY = 4,
+    VT_RECORD_ID = 6,
+    VT_URL = 8
+  };
+  /// Publisher-stable, lowercase identifier of the register (wikidata,
+  /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+  const ::flatbuffers::String *REGISTRY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REGISTRY);
+  }
+  /// The register's identifier of the organization, verbatim
+  const ::flatbuffers::String *RECORD_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECORD_ID);
+  }
+  /// Where the register's record can be read
+  const ::flatbuffers::String *URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_URL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_REGISTRY) &&
+           verifier.VerifyString(REGISTRY()) &&
+           VerifyOffset(verifier, VT_RECORD_ID) &&
+           verifier.VerifyString(RECORD_ID()) &&
+           VerifyOffset(verifier, VT_URL) &&
+           verifier.VerifyString(URL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EPMExternalIdentifierBuilder {
+  typedef EPMExternalIdentifier Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_REGISTRY(::flatbuffers::Offset<::flatbuffers::String> REGISTRY) {
+    fbb_.AddOffset(EPMExternalIdentifier::VT_REGISTRY, REGISTRY);
+  }
+  void add_RECORD_ID(::flatbuffers::Offset<::flatbuffers::String> RECORD_ID) {
+    fbb_.AddOffset(EPMExternalIdentifier::VT_RECORD_ID, RECORD_ID);
+  }
+  void add_URL(::flatbuffers::Offset<::flatbuffers::String> URL) {
+    fbb_.AddOffset(EPMExternalIdentifier::VT_URL, URL);
+  }
+  explicit EPMExternalIdentifierBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EPMExternalIdentifier> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EPMExternalIdentifier>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EPMExternalIdentifier> CreateEPMExternalIdentifier(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> REGISTRY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RECORD_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> URL = 0) {
+  EPMExternalIdentifierBuilder builder_(_fbb);
+  builder_.add_URL(URL);
+  builder_.add_RECORD_ID(RECORD_ID);
+  builder_.add_REGISTRY(REGISTRY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EPMExternalIdentifier> CreateEPMExternalIdentifierDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *REGISTRY = nullptr,
+    const char *RECORD_ID = nullptr,
+    const char *URL = nullptr) {
+  auto REGISTRY__ = REGISTRY ? _fbb.CreateString(REGISTRY) : 0;
+  auto RECORD_ID__ = RECORD_ID ? _fbb.CreateString(RECORD_ID) : 0;
+  auto URL__ = URL ? _fbb.CreateString(URL) : 0;
+  return CreateEPMExternalIdentifier(
+      _fbb,
+      REGISTRY__,
+      RECORD_ID__,
+      URL__);
+}
+
+/// Where a logo was obtained and on what terms.
+struct EPMLogoProvenance FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EPMLogoProvenanceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SOURCE_URL = 4,
+    VT_RETRIEVED_AT = 6,
+    VT_SOURCE_SHA256 = 8,
+    VT_LICENSE = 10,
+    VT_TRADEMARK_NOTE = 12,
+    VT_ATTRIBUTION = 14
+  };
+  /// The exact URL the logo bytes were retrieved from
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// RFC 3339 UTC timestamp when the bytes were retrieved
+  const ::flatbuffers::String *RETRIEVED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
+  }
+  /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+  /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+  const ::flatbuffers::String *SOURCE_SHA256() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_SHA256);
+  }
+  /// Terms under which the source permits redistribution of the logo,
+  /// verbatim. Empty means unknown terms, never public domain
+  const ::flatbuffers::String *LICENSE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE);
+  }
+  /// Trademark status or notice the source states for the logo, verbatim
+  const ::flatbuffers::String *TRADEMARK_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRADEMARK_NOTE);
+  }
+  /// Attribution the source requires be displayed with the logo
+  const ::flatbuffers::String *ATTRIBUTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATTRIBUTION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_RETRIEVED_AT) &&
+           verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyOffset(verifier, VT_SOURCE_SHA256) &&
+           verifier.VerifyString(SOURCE_SHA256()) &&
+           VerifyOffset(verifier, VT_LICENSE) &&
+           verifier.VerifyString(LICENSE()) &&
+           VerifyOffset(verifier, VT_TRADEMARK_NOTE) &&
+           verifier.VerifyString(TRADEMARK_NOTE()) &&
+           VerifyOffset(verifier, VT_ATTRIBUTION) &&
+           verifier.VerifyString(ATTRIBUTION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EPMLogoProvenanceBuilder {
+  typedef EPMLogoProvenance Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_RETRIEVED_AT, RETRIEVED_AT);
+  }
+  void add_SOURCE_SHA256(::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_SOURCE_SHA256, SOURCE_SHA256);
+  }
+  void add_LICENSE(::flatbuffers::Offset<::flatbuffers::String> LICENSE) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_LICENSE, LICENSE);
+  }
+  void add_TRADEMARK_NOTE(::flatbuffers::Offset<::flatbuffers::String> TRADEMARK_NOTE) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_TRADEMARK_NOTE, TRADEMARK_NOTE);
+  }
+  void add_ATTRIBUTION(::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION) {
+    fbb_.AddOffset(EPMLogoProvenance::VT_ATTRIBUTION, ATTRIBUTION);
+  }
+  explicit EPMLogoProvenanceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EPMLogoProvenance> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EPMLogoProvenance>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EPMLogoProvenance> CreateEPMLogoProvenance(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256 = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRADEMARK_NOTE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION = 0) {
+  EPMLogoProvenanceBuilder builder_(_fbb);
+  builder_.add_ATTRIBUTION(ATTRIBUTION);
+  builder_.add_TRADEMARK_NOTE(TRADEMARK_NOTE);
+  builder_.add_LICENSE(LICENSE);
+  builder_.add_SOURCE_SHA256(SOURCE_SHA256);
+  builder_.add_RETRIEVED_AT(RETRIEVED_AT);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EPMLogoProvenance> CreateEPMLogoProvenanceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SOURCE_URL = nullptr,
+    const char *RETRIEVED_AT = nullptr,
+    const char *SOURCE_SHA256 = nullptr,
+    const char *LICENSE = nullptr,
+    const char *TRADEMARK_NOTE = nullptr,
+    const char *ATTRIBUTION = nullptr) {
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto SOURCE_SHA256__ = SOURCE_SHA256 ? _fbb.CreateString(SOURCE_SHA256) : 0;
+  auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
+  auto TRADEMARK_NOTE__ = TRADEMARK_NOTE ? _fbb.CreateString(TRADEMARK_NOTE) : 0;
+  auto ATTRIBUTION__ = ATTRIBUTION ? _fbb.CreateString(ATTRIBUTION) : 0;
+  return CreateEPMLogoProvenance(
+      _fbb,
+      SOURCE_URL__,
+      RETRIEVED_AT__,
+      SOURCE_SHA256__,
+      LICENSE__,
+      TRADEMARK_NOTE__,
+      ATTRIBUTION__);
+}
+
+/// One way to reach an entity: a desk, department or regional office.
+struct EPMContactPoint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EPMContactPointBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_KIND = 4,
+    VT_LABEL = 6,
+    VT_EMAIL = 8,
+    VT_TELEPHONE = 10,
+    VT_URL = 12,
+    VT_LANGUAGE = 14,
+    VT_ADDRESS = 16,
+    VT_SOURCE_URL = 18
+  };
+  /// What the contact point is for
+  epmContactKind KIND() const {
+    return static_cast<epmContactKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// The source's own wording for the contact point ("Media relations")
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// Email address
+  const ::flatbuffers::String *EMAIL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EMAIL);
+  }
+  /// Telephone number, as the source gives it
+  const ::flatbuffers::String *TELEPHONE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TELEPHONE);
+  }
+  /// Contact page or form
+  const ::flatbuffers::String *URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_URL);
+  }
+  /// Language the contact point answers in, BCP 47
+  const ::flatbuffers::String *LANGUAGE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LANGUAGE);
+  }
+  /// Postal address of the contact point
+  const Address *ADDRESS() const {
+    return GetPointer<const Address *>(VT_ADDRESS);
+  }
+  /// Where the contact point was read
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyOffset(verifier, VT_EMAIL) &&
+           verifier.VerifyString(EMAIL()) &&
+           VerifyOffset(verifier, VT_TELEPHONE) &&
+           verifier.VerifyString(TELEPHONE()) &&
+           VerifyOffset(verifier, VT_URL) &&
+           verifier.VerifyString(URL()) &&
+           VerifyOffset(verifier, VT_LANGUAGE) &&
+           verifier.VerifyString(LANGUAGE()) &&
+           VerifyOffset(verifier, VT_ADDRESS) &&
+           verifier.VerifyTable(ADDRESS()) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EPMContactPointBuilder {
+  typedef EPMContactPoint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_KIND(epmContactKind KIND) {
+    fbb_.AddElement<int8_t>(EPMContactPoint::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(EPMContactPoint::VT_LABEL, LABEL);
+  }
+  void add_EMAIL(::flatbuffers::Offset<::flatbuffers::String> EMAIL) {
+    fbb_.AddOffset(EPMContactPoint::VT_EMAIL, EMAIL);
+  }
+  void add_TELEPHONE(::flatbuffers::Offset<::flatbuffers::String> TELEPHONE) {
+    fbb_.AddOffset(EPMContactPoint::VT_TELEPHONE, TELEPHONE);
+  }
+  void add_URL(::flatbuffers::Offset<::flatbuffers::String> URL) {
+    fbb_.AddOffset(EPMContactPoint::VT_URL, URL);
+  }
+  void add_LANGUAGE(::flatbuffers::Offset<::flatbuffers::String> LANGUAGE) {
+    fbb_.AddOffset(EPMContactPoint::VT_LANGUAGE, LANGUAGE);
+  }
+  void add_ADDRESS(::flatbuffers::Offset<Address> ADDRESS) {
+    fbb_.AddOffset(EPMContactPoint::VT_ADDRESS, ADDRESS);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(EPMContactPoint::VT_SOURCE_URL, SOURCE_URL);
+  }
+  explicit EPMContactPointBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EPMContactPoint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EPMContactPoint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EPMContactPoint> CreateEPMContactPoint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    epmContactKind KIND = epmContactKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EMAIL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TELEPHONE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LANGUAGE = 0,
+    ::flatbuffers::Offset<Address> ADDRESS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0) {
+  EPMContactPointBuilder builder_(_fbb);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_ADDRESS(ADDRESS);
+  builder_.add_LANGUAGE(LANGUAGE);
+  builder_.add_URL(URL);
+  builder_.add_TELEPHONE(TELEPHONE);
+  builder_.add_EMAIL(EMAIL);
+  builder_.add_LABEL(LABEL);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EPMContactPoint> CreateEPMContactPointDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    epmContactKind KIND = epmContactKind_UNSPECIFIED,
+    const char *LABEL = nullptr,
+    const char *EMAIL = nullptr,
+    const char *TELEPHONE = nullptr,
+    const char *URL = nullptr,
+    const char *LANGUAGE = nullptr,
+    ::flatbuffers::Offset<Address> ADDRESS = 0,
+    const char *SOURCE_URL = nullptr) {
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto EMAIL__ = EMAIL ? _fbb.CreateString(EMAIL) : 0;
+  auto TELEPHONE__ = TELEPHONE ? _fbb.CreateString(TELEPHONE) : 0;
+  auto URL__ = URL ? _fbb.CreateString(URL) : 0;
+  auto LANGUAGE__ = LANGUAGE ? _fbb.CreateString(LANGUAGE) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  return CreateEPMContactPoint(
+      _fbb,
+      KIND,
+      LABEL__,
+      EMAIL__,
+      TELEPHONE__,
+      URL__,
+      LANGUAGE__,
+      ADDRESS,
+      SOURCE_URL__);
+}
+
 /// Entity Profile Message
 struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EPMBuilder Builder;
@@ -817,7 +1380,15 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ENTITY_TYPE = 40,
     VT_SIGNATURE_ALGORITHM = 42,
     VT_DOMAIN_PROOFS = 44,
-    VT_PHOTO = 46
+    VT_PHOTO = 46,
+    VT_ORGANIZATION_ID = 48,
+    VT_WEBSITE = 50,
+    VT_EXTERNAL_IDENTIFIERS = 52,
+    VT_ORGANIZATION_ROLES = 54,
+    VT_PARENT_ORGANIZATION_ID = 56,
+    VT_ORGANIZATION_STATUS = 58,
+    VT_LOGO_PROVENANCE = 60,
+    VT_CONTACT_POINTS = 62
   };
   /// Distinguished Name of the entity
   const ::flatbuffers::String *DN() const {
@@ -920,6 +1491,52 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *PHOTO() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PHOTO);
   }
+  /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+  /// lowercase ASCII letters, digits and hyphens. The publisher that first
+  /// issues the organization's record assigns it, keeps it unique among the
+  /// organization records it publishes, and never reuses it. It is never a
+  /// public key and never derived from a name: it stays the same when the
+  /// signing key rotates and when the organization claims a placeholder
+  /// record and republishes it under its own keys. $SIT parties and product
+  /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+  const ::flatbuffers::String *ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORGANIZATION_ID);
+  }
+  /// The organization's official website, an absolute https URL
+  const ::flatbuffers::String *WEBSITE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WEBSITE);
+  }
+  /// The organization's records in external registers
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EPMExternalIdentifier>> *EXTERNAL_IDENTIFIERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EPMExternalIdentifier>> *>(VT_EXTERNAL_IDENTIFIERS);
+  }
+  /// What the organization does, each role once (UNSPECIFIED never listed)
+  const ::flatbuffers::Vector<int8_t> *ORGANIZATION_ROLES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_ORGANIZATION_ROLES);
+  }
+  /// ORGANIZATION_ID of the organization that owns or controls this one.
+  /// Absent for a top-level organization or when not known. Subsidiaries are
+  /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+  /// equals this record's ORGANIZATION_ID
+  const ::flatbuffers::String *PARENT_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_ORGANIZATION_ID);
+  }
+  /// Where the organization stands
+  epmOrganizationStatus ORGANIZATION_STATUS() const {
+    return static_cast<epmOrganizationStatus>(GetField<int8_t>(VT_ORGANIZATION_STATUS, 0));
+  }
+  /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+  /// from a third-party source
+  const EPMLogoProvenance *LOGO_PROVENANCE() const {
+    return GetPointer<const EPMLogoProvenance *>(VT_LOGO_PROVENANCE);
+  }
+  /// Further ways to reach the entity (sales, press, support, security, per
+  /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+  /// and factories with their own location are $SIT records whose
+  /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>> *CONTACT_POINTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>> *>(VT_CONTACT_POINTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -970,6 +1587,23 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(DOMAIN_PROOFS()) &&
            VerifyOffset(verifier, VT_PHOTO) &&
            verifier.VerifyString(PHOTO()) &&
+           VerifyOffset(verifier, VT_ORGANIZATION_ID) &&
+           verifier.VerifyString(ORGANIZATION_ID()) &&
+           VerifyOffset(verifier, VT_WEBSITE) &&
+           verifier.VerifyString(WEBSITE()) &&
+           VerifyOffset(verifier, VT_EXTERNAL_IDENTIFIERS) &&
+           verifier.VerifyVector(EXTERNAL_IDENTIFIERS()) &&
+           verifier.VerifyVectorOfTables(EXTERNAL_IDENTIFIERS()) &&
+           VerifyOffset(verifier, VT_ORGANIZATION_ROLES) &&
+           verifier.VerifyVector(ORGANIZATION_ROLES()) &&
+           VerifyOffset(verifier, VT_PARENT_ORGANIZATION_ID) &&
+           verifier.VerifyString(PARENT_ORGANIZATION_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ORGANIZATION_STATUS, 1) &&
+           VerifyOffset(verifier, VT_LOGO_PROVENANCE) &&
+           verifier.VerifyTable(LOGO_PROVENANCE()) &&
+           VerifyOffset(verifier, VT_CONTACT_POINTS) &&
+           verifier.VerifyVector(CONTACT_POINTS()) &&
+           verifier.VerifyVectorOfTables(CONTACT_POINTS()) &&
            verifier.EndTable();
   }
 };
@@ -1044,6 +1678,30 @@ struct EPMBuilder {
   void add_PHOTO(::flatbuffers::Offset<::flatbuffers::String> PHOTO) {
     fbb_.AddOffset(EPM::VT_PHOTO, PHOTO);
   }
+  void add_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> ORGANIZATION_ID) {
+    fbb_.AddOffset(EPM::VT_ORGANIZATION_ID, ORGANIZATION_ID);
+  }
+  void add_WEBSITE(::flatbuffers::Offset<::flatbuffers::String> WEBSITE) {
+    fbb_.AddOffset(EPM::VT_WEBSITE, WEBSITE);
+  }
+  void add_EXTERNAL_IDENTIFIERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMExternalIdentifier>>> EXTERNAL_IDENTIFIERS) {
+    fbb_.AddOffset(EPM::VT_EXTERNAL_IDENTIFIERS, EXTERNAL_IDENTIFIERS);
+  }
+  void add_ORGANIZATION_ROLES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> ORGANIZATION_ROLES) {
+    fbb_.AddOffset(EPM::VT_ORGANIZATION_ROLES, ORGANIZATION_ROLES);
+  }
+  void add_PARENT_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_ORGANIZATION_ID) {
+    fbb_.AddOffset(EPM::VT_PARENT_ORGANIZATION_ID, PARENT_ORGANIZATION_ID);
+  }
+  void add_ORGANIZATION_STATUS(epmOrganizationStatus ORGANIZATION_STATUS) {
+    fbb_.AddElement<int8_t>(EPM::VT_ORGANIZATION_STATUS, static_cast<int8_t>(ORGANIZATION_STATUS), 0);
+  }
+  void add_LOGO_PROVENANCE(::flatbuffers::Offset<EPMLogoProvenance> LOGO_PROVENANCE) {
+    fbb_.AddOffset(EPM::VT_LOGO_PROVENANCE, LOGO_PROVENANCE);
+  }
+  void add_CONTACT_POINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>>> CONTACT_POINTS) {
+    fbb_.AddOffset(EPM::VT_CONTACT_POINTS, CONTACT_POINTS);
+  }
   explicit EPMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1078,9 +1736,24 @@ inline ::flatbuffers::Offset<EPM> CreateEPM(
     EntityType ENTITY_TYPE = EntityType_User,
     ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DomainProof>>> DOMAIN_PROOFS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> PHOTO = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PHOTO = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ORGANIZATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WEBSITE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMExternalIdentifier>>> EXTERNAL_IDENTIFIERS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> ORGANIZATION_ROLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_ORGANIZATION_ID = 0,
+    epmOrganizationStatus ORGANIZATION_STATUS = epmOrganizationStatus_UNSPECIFIED,
+    ::flatbuffers::Offset<EPMLogoProvenance> LOGO_PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>>> CONTACT_POINTS = 0) {
   EPMBuilder builder_(_fbb);
   builder_.add_SIGNATURE_TIMESTAMP(SIGNATURE_TIMESTAMP);
+  builder_.add_CONTACT_POINTS(CONTACT_POINTS);
+  builder_.add_LOGO_PROVENANCE(LOGO_PROVENANCE);
+  builder_.add_PARENT_ORGANIZATION_ID(PARENT_ORGANIZATION_ID);
+  builder_.add_ORGANIZATION_ROLES(ORGANIZATION_ROLES);
+  builder_.add_EXTERNAL_IDENTIFIERS(EXTERNAL_IDENTIFIERS);
+  builder_.add_WEBSITE(WEBSITE);
+  builder_.add_ORGANIZATION_ID(ORGANIZATION_ID);
   builder_.add_PHOTO(PHOTO);
   builder_.add_DOMAIN_PROOFS(DOMAIN_PROOFS);
   builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
@@ -1101,6 +1774,7 @@ inline ::flatbuffers::Offset<EPM> CreateEPM(
   builder_.add_FAMILY_NAME(FAMILY_NAME);
   builder_.add_LEGAL_NAME(LEGAL_NAME);
   builder_.add_DN(DN);
+  builder_.add_ORGANIZATION_STATUS(ORGANIZATION_STATUS);
   builder_.add_ENTITY_TYPE(ENTITY_TYPE);
   return builder_.Finish();
 }
@@ -1128,7 +1802,15 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
     EntityType ENTITY_TYPE = EntityType_User,
     const char *SIGNATURE_ALGORITHM = nullptr,
     const std::vector<::flatbuffers::Offset<DomainProof>> *DOMAIN_PROOFS = nullptr,
-    const char *PHOTO = nullptr) {
+    const char *PHOTO = nullptr,
+    const char *ORGANIZATION_ID = nullptr,
+    const char *WEBSITE = nullptr,
+    const std::vector<::flatbuffers::Offset<EPMExternalIdentifier>> *EXTERNAL_IDENTIFIERS = nullptr,
+    const std::vector<int8_t> *ORGANIZATION_ROLES = nullptr,
+    const char *PARENT_ORGANIZATION_ID = nullptr,
+    epmOrganizationStatus ORGANIZATION_STATUS = epmOrganizationStatus_UNSPECIFIED,
+    ::flatbuffers::Offset<EPMLogoProvenance> LOGO_PROVENANCE = 0,
+    const std::vector<::flatbuffers::Offset<EPMContactPoint>> *CONTACT_POINTS = nullptr) {
   auto DN__ = DN ? _fbb.CreateString(DN) : 0;
   auto LEGAL_NAME__ = LEGAL_NAME ? _fbb.CreateString(LEGAL_NAME) : 0;
   auto FAMILY_NAME__ = FAMILY_NAME ? _fbb.CreateString(FAMILY_NAME) : 0;
@@ -1148,6 +1830,12 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
   auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   auto DOMAIN_PROOFS__ = DOMAIN_PROOFS ? _fbb.CreateVector<::flatbuffers::Offset<DomainProof>>(*DOMAIN_PROOFS) : 0;
   auto PHOTO__ = PHOTO ? _fbb.CreateString(PHOTO) : 0;
+  auto ORGANIZATION_ID__ = ORGANIZATION_ID ? _fbb.CreateString(ORGANIZATION_ID) : 0;
+  auto WEBSITE__ = WEBSITE ? _fbb.CreateString(WEBSITE) : 0;
+  auto EXTERNAL_IDENTIFIERS__ = EXTERNAL_IDENTIFIERS ? _fbb.CreateVector<::flatbuffers::Offset<EPMExternalIdentifier>>(*EXTERNAL_IDENTIFIERS) : 0;
+  auto ORGANIZATION_ROLES__ = ORGANIZATION_ROLES ? _fbb.CreateVector<int8_t>(*ORGANIZATION_ROLES) : 0;
+  auto PARENT_ORGANIZATION_ID__ = PARENT_ORGANIZATION_ID ? _fbb.CreateString(PARENT_ORGANIZATION_ID) : 0;
+  auto CONTACT_POINTS__ = CONTACT_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<EPMContactPoint>>(*CONTACT_POINTS) : 0;
   return CreateEPM(
       _fbb,
       DN__,
@@ -1171,7 +1859,15 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
       ENTITY_TYPE,
       SIGNATURE_ALGORITHM__,
       DOMAIN_PROOFS__,
-      PHOTO__);
+      PHOTO__,
+      ORGANIZATION_ID__,
+      WEBSITE__,
+      EXTERNAL_IDENTIFIERS__,
+      ORGANIZATION_ROLES__,
+      PARENT_ORGANIZATION_ID__,
+      ORGANIZATION_STATUS,
+      LOGO_PROVENANCE,
+      CONTACT_POINTS__);
 }
 
 inline const EPM *GetEPM(const void *buf) {

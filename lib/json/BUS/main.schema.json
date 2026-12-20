@@ -112,6 +112,10 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "MANUFACTURER_ORGANIZATION_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
               }
       },
       "additionalProperties" : false

@@ -1,5 +1,5 @@
-// Hash: d1a0af4dc6cc9f483a90b9c0d8deb1af9377591ebfeebcb9a866b8481cc5d019
-// Version: 1.347.0
+// Hash: 486a6d60b0f9188760936fdbdebf98035244aecc9003d3e4ca1063d1b5527ae8
+// Version: 1.347.1
 // -----------------------------------END_HEADER
 // Supplier Evidence (SUE)
 // Description
@@ -35,6 +35,9 @@ table SUE {
   PRODUCT_IDS:[string];
   /// Page or section inside the document.
   LOCATOR:string;
+  /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+  /// means unresolved (show SUPPLIER), never filled by a guess.
+  SUPPLIER_ORGANIZATION_ID:string;
 }
 
 root_type SUE;

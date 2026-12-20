@@ -64,6 +64,12 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
     SOLAR(obj?: SPCSolar): SPCSolar | null;
     SENSING(obj?: SPCSensing): SPCSensing | null;
     ACTUATION(obj?: SPCActuation): SPCActuation | null;
+    /**
+     * $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+     * unresolved (show MAKER), never filled by a guess.
+     */
+    MAKER_ORGANIZATION_ID(): string | null;
+    MAKER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSPC(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: spcProductKind): void;
@@ -88,6 +94,7 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
     static addSolar(builder: flatbuffers.Builder, SOLAROffset: flatbuffers.Offset): void;
     static addSensing(builder: flatbuffers.Builder, SENSINGOffset: flatbuffers.Offset): void;
     static addActuation(builder: flatbuffers.Builder, ACTUATIONOffset: flatbuffers.Offset): void;
+    static addMakerOrganizationId(builder: flatbuffers.Builder, MAKER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static endSPC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -116,7 +123,8 @@ export declare class SPCT implements flatbuffers.IGeneratedObject {
     SOLAR: SPCSolarT | null;
     SENSING: SPCSensingT | null;
     ACTUATION: SPCActuationT | null;
-    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null);
+    MAKER_ORGANIZATION_ID: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null, MAKER_ORGANIZATION_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SPC.d.ts.map

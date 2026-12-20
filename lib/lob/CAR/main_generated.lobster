@@ -136,13 +136,17 @@ class CAR : flatbuffers.handle
         return CAREvidence { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 64) + i * 4) }
     def EVIDENCE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 64)
+    /// $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+    /// PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+    def PROVIDER_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
 
 def GetRootAsCAR(buf:string): return CAR { buf, flatbuffers.indirect(buf, 0) }
 
 struct CARBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(32)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -236,6 +240,9 @@ struct CARBuilder:
         return this
     def add_EVIDENCE(EVIDENCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, EVIDENCE)
+        return this
+    def add_PROVIDER_ORGANIZATION_ID(PROVIDER_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, PROVIDER_ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

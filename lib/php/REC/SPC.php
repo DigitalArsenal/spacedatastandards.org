@@ -199,22 +199,30 @@ class SPC extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+    /// unresolved (show MAKER), never filled by a guess.
+    public function getMAKER_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSPC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SPC
      */
-    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION)
+    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION, $MAKER_ORGANIZATION_ID)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addID($builder, $ID);
         self::addKIND($builder, $KIND);
         self::addROLE($builder, $ROLE);
@@ -236,6 +244,7 @@ class SPC extends Table
         self::addSOLAR($builder, $SOLAR);
         self::addSENSING($builder, $SENSING);
         self::addACTUATION($builder, $ACTUATION);
+        self::addMAKER_ORGANIZATION_ID($builder, $MAKER_ORGANIZATION_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -473,6 +482,16 @@ class SPC extends Table
     public static function addACTUATION(FlatBufferBuilder $builder, $ACTUATION)
     {
         $builder->addOffsetX(20, $ACTUATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMAKER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MAKER_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(21, $MAKER_ORGANIZATION_ID, 0);
     }
 
     /**

@@ -46,6 +46,12 @@ export declare class SUE implements flatbuffers.IUnpackableObject<SUET> {
      */
     LOCATOR(): string | null;
     LOCATOR(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+     * means unresolved (show SUPPLIER), never filled by a guess.
+     */
+    SUPPLIER_ORGANIZATION_ID(): string | null;
+    SUPPLIER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSUE(builder: flatbuffers.Builder): void;
     static addSupplier(builder: flatbuffers.Builder, SUPPLIEROffset: flatbuffers.Offset): void;
     static addCountry(builder: flatbuffers.Builder, COUNTRYOffset: flatbuffers.Offset): void;
@@ -58,10 +64,11 @@ export declare class SUE implements flatbuffers.IUnpackableObject<SUET> {
     static createProductIdsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startProductIdsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addLocator(builder: flatbuffers.Builder, LOCATOROffset: flatbuffers.Offset): void;
+    static addSupplierOrganizationId(builder: flatbuffers.Builder, SUPPLIER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static endSUE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSUEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSUEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSUE(builder: flatbuffers.Builder, SUPPLIEROffset: flatbuffers.Offset, COUNTRYOffset: flatbuffers.Offset, CATEGORYOffset: flatbuffers.Offset, OFFERINGOffset: flatbuffers.Offset, STATUSOffset: flatbuffers.Offset, URLOffset: flatbuffers.Offset, RETRIEVED_UTCOffset: flatbuffers.Offset, PRODUCT_IDSOffset: flatbuffers.Offset, LOCATOROffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSUE(builder: flatbuffers.Builder, SUPPLIEROffset: flatbuffers.Offset, COUNTRYOffset: flatbuffers.Offset, CATEGORYOffset: flatbuffers.Offset, OFFERINGOffset: flatbuffers.Offset, STATUSOffset: flatbuffers.Offset, URLOffset: flatbuffers.Offset, RETRIEVED_UTCOffset: flatbuffers.Offset, PRODUCT_IDSOffset: flatbuffers.Offset, LOCATOROffset: flatbuffers.Offset, SUPPLIER_ORGANIZATION_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): SUET;
     unpackTo(_o: SUET): void;
 }
@@ -75,7 +82,8 @@ export declare class SUET implements flatbuffers.IGeneratedObject {
     RETRIEVED_UTC: string | Uint8Array | null;
     PRODUCT_IDS: (string)[];
     LOCATOR: string | Uint8Array | null;
-    constructor(SUPPLIER?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, CATEGORY?: string | Uint8Array | null, OFFERING?: string | Uint8Array | null, STATUS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, PRODUCT_IDS?: (string)[], LOCATOR?: string | Uint8Array | null);
+    SUPPLIER_ORGANIZATION_ID: string | Uint8Array | null;
+    constructor(SUPPLIER?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, CATEGORY?: string | Uint8Array | null, OFFERING?: string | Uint8Array | null, STATUS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, PRODUCT_IDS?: (string)[], LOCATOR?: string | Uint8Array | null, SUPPLIER_ORGANIZATION_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SUE.d.ts.map

@@ -28,7 +28,11 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
    chain key, not the outer signature being computed.
 4. **`SIGNATURE_TIMESTAMP` is INCLUDED** (as a JSON number, when nonzero).
 5. **`ENTITY_TYPE` is always present**, projected as its enum **name**
-   (e.g. `"Organization"`), never its ordinal.
+   (`"User"`, `"Node"`, or `"Organization"` from EPM 1.0.13), never its
+   ordinal. A verifier that meets an `ENTITY_TYPE` ordinal it has no name for
+   MUST refuse the record as from a later schema; it never substitutes a
+   name (projecting `"User"` for an unknown value builds a different
+   preimage).
 6. String-vector members are projected as JSON arrays of trimmed non-empty
    strings; table-vector members as arrays of objects, each projected under
    rules 1–2. `CryptoKey.KEY_TYPE` projects as its enum name (`"Signing"`,
@@ -40,6 +44,31 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
    the entity, so a relay must not be able to swap it under a valid
    signature. A record without a photo projects exactly as before, so every
    signature made before this field verifies unchanged.
+8. **Every field EPM 1.0.13 appends is INSIDE the preimage.** An
+   identity record has no unsigned content field: a field a relay could
+   change under a valid signature is a defect. Each projects as follows;
+   anything not named here is projected by rules 1 to 7.
+
+   | Field | Projection | Why it is signed |
+   |---|---|---|
+   | `ORGANIZATION_ID` | string, rule 2 | `$SIT` parties and product records point at it; unsigned, a relay could re-key the organization and take over every facility and product that names it. |
+   | `WEBSITE` | string, rule 2 | Readers follow it; unsigned, it is a phishing link under the publisher's name. |
+   | `EXTERNAL_IDENTIFIERS` | array of objects `REGISTRY`, `RECORD_ID`, `URL`, each under rule 2; an element empty after projection is dropped; the array is omitted when empty | An LEI, CIK or UEI is a legal-identity claim the publisher makes. |
+   | `ORGANIZATION_ROLES` | array of enum **names** (`"OPERATOR"`), every stored element; omitted when empty | Role decides where the organization is listed (supplier, launch provider). |
+   | `PARENT_ORGANIZATION_ID` | string, rule 2 | Corporate control is an identity claim; unsigned, a relay could attach the organization to another parent. |
+   | `ORGANIZATION_STATUS` | its enum **name**; **omitted when `UNSPECIFIED`** | Status (`DEFUNCT`, `ACQUIRED`) changes how readers treat the organization. |
+   | `LOGO_PROVENANCE` | object `SOURCE_URL`, `RETRIEVED_AT`, `SOURCE_SHA256`, `LICENSE`, `TRADEMARK_NOTE`, `ATTRIBUTION`, each under rule 2; omitted when empty | Rule 7 signs the image; the terms under which it may be shown and redistributed are part of the same statement. |
+   | `CONTACT_POINTS` | array of objects: `KIND` as its enum **name**, omitted when `UNSPECIFIED`; `LABEL`, `EMAIL`, `TELEPHONE`, `URL`, `LANGUAGE`, `SOURCE_URL` under rule 2; `ADDRESS` projected exactly as `EPM.ADDRESS`; an element empty after projection is dropped; the array is omitted when empty | Readers act on contact data; an unsigned email or telephone number is an impersonation vector. |
+
+   `ORGANIZATION_STATUS` and `CONTACT_POINTS[].KIND` are omitted at
+   `UNSPECIFIED`, unlike `ENTITY_TYPE` (rule 5): the default ordinal 0 is
+   indistinguishable from absent on the wire, and projecting it would add a
+   key to every record signed before 1.0.13 and break its signature. A
+   verifier that meets an `epmOrganizationRole`, `epmOrganizationStatus` or
+   `epmContactKind` ordinal it has no name for MUST refuse the record, as in
+   rule 5. A record that sets none of these fields projects exactly as
+   before, so every signature made under 1.0.12 verifies unchanged (vector
+   in section 7).
 
 ## 3. Vector order — the total order, and who it binds
 
@@ -62,6 +91,9 @@ of the same content is byte-identical:
 | `CHAIN_PROOFS[]` | (`CHAIN`, `ADDRESS`, `KEY_PATH`) |
 | `ALTERNATE_NAMES[]` | element value; exact duplicates (after trim) removed |
 | `MULTIFORMAT_ADDRESS[]` | element value; exact duplicates (after trim) removed |
+| `EXTERNAL_IDENTIFIERS[]` (1.0.13) | the element's own JCS projection (rule 8), as bytes; exact duplicates removed |
+| `ORGANIZATION_ROLES[]` (1.0.13) | enum name; duplicates removed; `UNSPECIFIED` never written |
+| `CONTACT_POINTS[]` (1.0.13) | the element's own JCS projection (rule 8), as bytes; exact duplicates removed |
 
 Every sort key participates after rule-2 trimming; absent sort-key fields
 compare as the empty string. The tuples above have no equal-tuple collisions
@@ -147,5 +179,27 @@ still means ed25519 (then secp256k1, section 4).
 `EPHEMERAL_PUBLIC_KEY` is an empty vector and `KEM_CIPHERTEXT` carries the
 ciphertext (`KEY_EXCHANGE = MLKEM768` / `MLKEM1024`). With
 `SYMMETRIC = AES_256_GCM` the 16-byte tag is in `AUTH_TAG`.
+
+## 7. EPM 1.0.13: readers before producers, and the conformance vectors
+
+A verifier built before 1.0.13 does not project the fields of rule 8 and
+has no name for `Organization`, so it computes a different preimage and
+rejects every record that uses them, while still accepting every record that
+does not. Every verifier (SDN's Go signer and verifier, the modules' C++
+projection, the wallet's `buildEPMSigningContent`) therefore takes 1.0.13
+before any producer signs an organization record or sets a rule-8 field.
+
+The vectors are in `scripts/e2e/fixtures/epm-organization/`, each with the
+record bytes, the expected preimage, an ed25519 public key and the
+signature; `scripts/e2e/epm-organization.mjs` checks them:
+
+- `epm-1.0.12-signed.json`: written by the 1.0.12 bindings and signed over
+  the preimage of the shipped wallet projection (hd-wallet-wasm 2.1.2). Read
+  by the 1.0.13 bindings and projected under this annex, it is the same
+  preimage and the signature verifies.
+- `epm-1.0.13-organization-signed.json`: an `Organization` record with a
+  logo, `LOGO_PROVENANCE`, two `CONTACT_POINTS`, external identifiers,
+  roles, a status and a parent. It verifies under this annex; under the
+  1.0.12 projection it does not.
 
 [RFC 8785 (JCS)]: https://www.rfc-editor.org/rfc/rfc8785

@@ -373,6 +373,21 @@ class CAR : Table() {
         get() {
             val o = __offset(64); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * $EPM.ORGANIZATION_ID of PROVIDER's (the manufacturer's or developer's) organization record.
+     * PROVIDER stays the display name. Absent means unresolved (show PROVIDER), never filled by a guess.
+     */
+    val providerOrganizationId : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val providerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun providerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCAR(_bb: ByteBuffer): CAR = getRootAsCAR(_bb, CAR())
@@ -381,8 +396,8 @@ class CAR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CARBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CAR")
-        fun createCAR(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, categoryOffset: Int, providerOffset: Int, operatorOffset: Int, countryOffset: Int, modelOffset: Int, variantOffset: Int, statusOffset: Int, applicationOffset: Int, measurementOffset: Int, dimensionsOffset: Int, dimensionBasisOffset: Int, lengthM: Double, wingspanM: Double, heightM: Double, diameterM: Double, diameterMinM: Double, diameterMaxM: Double, massOffset: Int, payloadOffset: Int, payloadLimitKg: Double, payloadReferenceKg: Double, payloadBasisOffset: Int, crewOffset: Int, electricalOffset: Int, environmentOffset: Int, mountingOffset: Int, conditionsOffset: Int, publishedUtcOffset: Int, evidenceOffset: Int) : Int {
-            builder.startTable(31)
+        fun createCAR(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, categoryOffset: Int, providerOffset: Int, operatorOffset: Int, countryOffset: Int, modelOffset: Int, variantOffset: Int, statusOffset: Int, applicationOffset: Int, measurementOffset: Int, dimensionsOffset: Int, dimensionBasisOffset: Int, lengthM: Double, wingspanM: Double, heightM: Double, diameterM: Double, diameterMinM: Double, diameterMaxM: Double, massOffset: Int, payloadOffset: Int, payloadLimitKg: Double, payloadReferenceKg: Double, payloadBasisOffset: Int, crewOffset: Int, electricalOffset: Int, environmentOffset: Int, mountingOffset: Int, conditionsOffset: Int, publishedUtcOffset: Int, evidenceOffset: Int, providerOrganizationIdOffset: Int) : Int {
+            builder.startTable(32)
             addPAYLOADREFERENCEKG(builder, payloadReferenceKg)
             addPAYLOADLIMITKG(builder, payloadLimitKg)
             addDIAMETERMAXM(builder, diameterMaxM)
@@ -391,6 +406,7 @@ class CAR : Table() {
             addHEIGHTM(builder, heightM)
             addWINGSPANM(builder, wingspanM)
             addLENGTHM(builder, lengthM)
+            addPROVIDERORGANIZATIONID(builder, providerOrganizationIdOffset)
             addEVIDENCE(builder, evidenceOffset)
             addPUBLISHEDUTC(builder, publishedUtcOffset)
             addCONDITIONS(builder, conditionsOffset)
@@ -416,7 +432,7 @@ class CAR : Table() {
             addKIND(builder, kind)
             return endCAR(builder)
         }
-        fun startCAR(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startCAR(builder: FlatBufferBuilder) = builder.startTable(32)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addCATEGORY(builder: FlatBufferBuilder, category: Int) = builder.addOffset(2, category, 0)
@@ -456,6 +472,7 @@ class CAR : Table() {
             return builder.endVector()
         }
         fun startEvidenceVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPROVIDERORGANIZATIONID(builder: FlatBufferBuilder, providerOrganizationId: Int) = builder.addOffset(31, providerOrganizationId, 0)
         fun endCAR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

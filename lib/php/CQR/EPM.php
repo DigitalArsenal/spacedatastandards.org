@@ -280,22 +280,135 @@ class EPM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+    /// lowercase ASCII letters, digits and hyphens. The publisher that first
+    /// issues the organization's record assigns it, keeps it unique among the
+    /// organization records it publishes, and never reuses it. It is never a
+    /// public key and never derived from a name: it stays the same when the
+    /// signing key rotates and when the organization claims a placeholder
+    /// record and republishes it under its own keys. $SIT parties and product
+    /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+    public function getORGANIZATION_ID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The organization's official website, an absolute https URL
+    public function getWEBSITE()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The organization's records in external registers
+    /**
+     * @returnVectorOffset
+     */
+    public function getEXTERNAL_IDENTIFIERS($j)
+    {
+        $o = $this->__offset(52);
+        $obj = new EPMExternalIdentifier();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getEXTERNAL_IDENTIFIERSLength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// What the organization does, each role once (UNSPECIFIED never listed)
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getORGANIZATION_ROLES($j)
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \epmOrganizationRole::UNSPECIFIED;
+    }
+
+    /**
+     * @return int
+     */
+    public function getORGANIZATION_ROLESLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// ORGANIZATION_ID of the organization that owns or controls this one.
+    /// Absent for a top-level organization or when not known. Subsidiaries are
+    /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
+    /// equals this record's ORGANIZATION_ID
+    public function getPARENT_ORGANIZATION_ID()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where the organization stands
+    /**
+     * @return sbyte
+     */
+    public function getORGANIZATION_STATUS()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \epmOrganizationStatus::UNSPECIFIED;
+    }
+
+    /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+    /// from a third-party source
+    public function getLOGO_PROVENANCE()
+    {
+        $obj = new EPMLogoProvenance();
+        $o = $this->__offset(60);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Further ways to reach the entity (sales, press, support, security, per
+    /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+    /// and factories with their own location are $SIT records whose
+    /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+    /**
+     * @returnVectorOffset
+     */
+    public function getCONTACT_POINTS($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new EPMContactPoint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCONTACT_POINTSLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEPM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EPM
      */
-    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO)
+    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO, $ORGANIZATION_ID, $WEBSITE, $EXTERNAL_IDENTIFIERS, $ORGANIZATION_ROLES, $PARENT_ORGANIZATION_ID, $ORGANIZATION_STATUS, $LOGO_PROVENANCE, $CONTACT_POINTS)
     {
-        $builder->startObject(22);
+        $builder->startObject(30);
         self::addDN($builder, $DN);
         self::addLEGAL_NAME($builder, $LEGAL_NAME);
         self::addFAMILY_NAME($builder, $FAMILY_NAME);
@@ -318,6 +431,14 @@ class EPM extends Table
         self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
         self::addDOMAIN_PROOFS($builder, $DOMAIN_PROOFS);
         self::addPHOTO($builder, $PHOTO);
+        self::addORGANIZATION_ID($builder, $ORGANIZATION_ID);
+        self::addWEBSITE($builder, $WEBSITE);
+        self::addEXTERNAL_IDENTIFIERS($builder, $EXTERNAL_IDENTIFIERS);
+        self::addORGANIZATION_ROLES($builder, $ORGANIZATION_ROLES);
+        self::addPARENT_ORGANIZATION_ID($builder, $PARENT_ORGANIZATION_ID);
+        self::addORGANIZATION_STATUS($builder, $ORGANIZATION_STATUS);
+        self::addLOGO_PROVENANCE($builder, $LOGO_PROVENANCE);
+        self::addCONTACT_POINTS($builder, $CONTACT_POINTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -660,6 +781,158 @@ class EPM extends Table
     public static function addPHOTO(FlatBufferBuilder $builder, $PHOTO)
     {
         $builder->addOffsetX(21, $PHOTO, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addORGANIZATION_ID(FlatBufferBuilder $builder, $ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(22, $ORGANIZATION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addWEBSITE(FlatBufferBuilder $builder, $WEBSITE)
+    {
+        $builder->addOffsetX(23, $WEBSITE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEXTERNAL_IDENTIFIERS(FlatBufferBuilder $builder, $EXTERNAL_IDENTIFIERS)
+    {
+        $builder->addOffsetX(24, $EXTERNAL_IDENTIFIERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createEXTERNAL_IDENTIFIERSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startEXTERNAL_IDENTIFIERSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addORGANIZATION_ROLES(FlatBufferBuilder $builder, $ORGANIZATION_ROLES)
+    {
+        $builder->addOffsetX(25, $ORGANIZATION_ROLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createORGANIZATION_ROLESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startORGANIZATION_ROLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_ORGANIZATION_ID(FlatBufferBuilder $builder, $PARENT_ORGANIZATION_ID)
+    {
+        $builder->addOffsetX(26, $PARENT_ORGANIZATION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addORGANIZATION_STATUS(FlatBufferBuilder $builder, $ORGANIZATION_STATUS)
+    {
+        $builder->addSbyteX(27, $ORGANIZATION_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addLOGO_PROVENANCE(FlatBufferBuilder $builder, $LOGO_PROVENANCE)
+    {
+        $builder->addOffsetX(28, $LOGO_PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCONTACT_POINTS(FlatBufferBuilder $builder, $CONTACT_POINTS)
+    {
+        $builder->addOffsetX(29, $CONTACT_POINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCONTACT_POINTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCONTACT_POINTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

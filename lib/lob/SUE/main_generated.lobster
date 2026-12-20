@@ -31,13 +31,17 @@ class SUE : flatbuffers.handle
     /// Page or section inside the document.
     def LOCATOR() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// $EPM.ORGANIZATION_ID of SUPPLIER's organization record. SUPPLIER stays the display name. Absent
+    /// means unresolved (show SUPPLIER), never filled by a guess.
+    def SUPPLIER_ORGANIZATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
 
 def GetRootAsSUE(buf:string): return SUE { buf, flatbuffers.indirect(buf, 0) }
 
 struct SUEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(10)
         return this
     def add_SUPPLIER(SUPPLIER:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SUPPLIER)
@@ -65,6 +69,9 @@ struct SUEBuilder:
         return this
     def add_LOCATOR(LOCATOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, LOCATOR)
+        return this
+    def add_SUPPLIER_ORGANIZATION_ID(SUPPLIER_ORGANIZATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SUPPLIER_ORGANIZATION_ID)
         return this
     def end():
         return b_.EndObject()

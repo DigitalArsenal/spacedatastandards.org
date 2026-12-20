@@ -3,7 +3,12 @@ import { Address, AddressT } from './Address.js';
 import { ChainProof, ChainProofT } from './ChainProof.js';
 import { CryptoKey, CryptoKeyT } from './CryptoKey.js';
 import { DomainProof, DomainProofT } from './DomainProof.js';
+import { EPMContactPoint, EPMContactPointT } from './EPMContactPoint.js';
+import { EPMExternalIdentifier, EPMExternalIdentifierT } from './EPMExternalIdentifier.js';
+import { EPMLogoProvenance, EPMLogoProvenanceT } from './EPMLogoProvenance.js';
 import { EntityType } from './EntityType.js';
+import { epmOrganizationRole } from './epmOrganizationRole.js';
+import { epmOrganizationStatus } from './epmOrganizationStatus.js';
 /**
  * Entity Profile Message
  */
@@ -136,6 +141,59 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
      */
     PHOTO(): string | null;
     PHOTO(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+     * lowercase ASCII letters, digits and hyphens. The publisher that first
+     * issues the organization's record assigns it, keeps it unique among the
+     * organization records it publishes, and never reuses it. It is never a
+     * public key and never derived from a name: it stays the same when the
+     * signing key rotates and when the organization claims a placeholder
+     * record and republishes it under its own keys. $SIT parties and product
+     * records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+     */
+    ORGANIZATION_ID(): string | null;
+    ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The organization's official website, an absolute https URL
+     */
+    WEBSITE(): string | null;
+    WEBSITE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The organization's records in external registers
+     */
+    EXTERNAL_IDENTIFIERS(index: number, obj?: EPMExternalIdentifier): EPMExternalIdentifier | null;
+    externalIdentifiersLength(): number;
+    /**
+     * What the organization does, each role once (UNSPECIFIED never listed)
+     */
+    ORGANIZATION_ROLES(index: number): epmOrganizationRole | null;
+    organizationRolesLength(): number;
+    organizationRolesArray(): Int8Array | null;
+    /**
+     * ORGANIZATION_ID of the organization that owns or controls this one.
+     * Absent for a top-level organization or when not known. Subsidiaries are
+     * not stored here: they are the records whose PARENT_ORGANIZATION_ID
+     * equals this record's ORGANIZATION_ID
+     */
+    PARENT_ORGANIZATION_ID(): string | null;
+    PARENT_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where the organization stands
+     */
+    ORGANIZATION_STATUS(): epmOrganizationStatus;
+    /**
+     * Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+     * from a third-party source
+     */
+    LOGO_PROVENANCE(obj?: EPMLogoProvenance): EPMLogoProvenance | null;
+    /**
+     * Further ways to reach the entity (sales, press, support, security, per
+     * region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+     * and factories with their own location are $SIT records whose
+     * PARTIES[].ORGANIZATION_ID names this record, not contact points
+     */
+    CONTACT_POINTS(index: number, obj?: EPMContactPoint): EPMContactPoint | null;
+    contactPointsLength(): number;
     static startEPM(builder: flatbuffers.Builder): void;
     static addDn(builder: flatbuffers.Builder, DNOffset: flatbuffers.Offset): void;
     static addLegalName(builder: flatbuffers.Builder, LEGAL_NAMEOffset: flatbuffers.Offset): void;
@@ -169,6 +227,20 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
     static createDomainProofsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startDomainProofsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addPhoto(builder: flatbuffers.Builder, PHOTOOffset: flatbuffers.Offset): void;
+    static addOrganizationId(builder: flatbuffers.Builder, ORGANIZATION_IDOffset: flatbuffers.Offset): void;
+    static addWebsite(builder: flatbuffers.Builder, WEBSITEOffset: flatbuffers.Offset): void;
+    static addExternalIdentifiers(builder: flatbuffers.Builder, EXTERNAL_IDENTIFIERSOffset: flatbuffers.Offset): void;
+    static createExternalIdentifiersVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startExternalIdentifiersVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addOrganizationRoles(builder: flatbuffers.Builder, ORGANIZATION_ROLESOffset: flatbuffers.Offset): void;
+    static createOrganizationRolesVector(builder: flatbuffers.Builder, data: epmOrganizationRole[]): flatbuffers.Offset;
+    static startOrganizationRolesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addParentOrganizationId(builder: flatbuffers.Builder, PARENT_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
+    static addOrganizationStatus(builder: flatbuffers.Builder, ORGANIZATION_STATUS: epmOrganizationStatus): void;
+    static addLogoProvenance(builder: flatbuffers.Builder, LOGO_PROVENANCEOffset: flatbuffers.Offset): void;
+    static addContactPoints(builder: flatbuffers.Builder, CONTACT_POINTSOffset: flatbuffers.Offset): void;
+    static createContactPointsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startContactPointsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endEPM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -198,7 +270,15 @@ export declare class EPMT implements flatbuffers.IGeneratedObject {
     SIGNATURE_ALGORITHM: string | Uint8Array | null;
     DOMAIN_PROOFS: (DomainProofT)[];
     PHOTO: string | Uint8Array | null;
-    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null);
+    ORGANIZATION_ID: string | Uint8Array | null;
+    WEBSITE: string | Uint8Array | null;
+    EXTERNAL_IDENTIFIERS: (EPMExternalIdentifierT)[];
+    ORGANIZATION_ROLES: (epmOrganizationRole)[];
+    PARENT_ORGANIZATION_ID: string | Uint8Array | null;
+    ORGANIZATION_STATUS: epmOrganizationStatus;
+    LOGO_PROVENANCE: EPMLogoProvenanceT | null;
+    CONTACT_POINTS: (EPMContactPointT)[];
+    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null, ORGANIZATION_ID?: string | Uint8Array | null, WEBSITE?: string | Uint8Array | null, EXTERNAL_IDENTIFIERS?: (EPMExternalIdentifierT)[], ORGANIZATION_ROLES?: (epmOrganizationRole)[], PARENT_ORGANIZATION_ID?: string | Uint8Array | null, ORGANIZATION_STATUS?: epmOrganizationStatus, LOGO_PROVENANCE?: EPMLogoProvenanceT | null, CONTACT_POINTS?: (EPMContactPointT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EPM.d.ts.map

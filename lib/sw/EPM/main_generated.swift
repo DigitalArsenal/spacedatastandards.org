@@ -26,9 +26,97 @@ public enum EntityType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public var value: Int8 { return self.rawValue }
   case user = 0
   case node = 1
+  ///  A company, agency, university or other organization. Its record carries
+  ///  ORGANIZATION_ID; the organization fields below apply to it only
+  case organization = 2
 
-  public static var max: EntityType { return .node }
+  public static var max: EntityType { return .organization }
   public static var min: EntityType { return .user }
+}
+
+
+///  What an organization does, as its sources state it. ORDINALS ARE WIRE
+///  VALUES: members are appended only, never reordered or reused.
+public enum epmOrganizationRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated; never written into ORGANIZATION_ROLES
+  case unspecified = 0
+  ///  Operates spacecraft or a constellation
+  case operator_ = 1
+  ///  Sells launch services
+  case launchProvider = 2
+  ///  Builds spacecraft or spacecraft buses
+  case satelliteManufacturer = 3
+  ///  Builds launch vehicles, their stages or their engines
+  case launchVehicleManufacturer = 4
+  ///  Supplies spacecraft components, subsystems or instruments
+  case componentSupplier = 5
+  ///  Builds or runs ground stations, ground networks or mission operations
+  case groundSegment = 6
+  ///  Provides space situational awareness data or services
+  case ssaProvider = 7
+  ///  Prime contractor for defense systems
+  case defensePrime = 8
+  ///  Builds or operates uncrewed aircraft systems
+  case droneUas = 9
+  ///  Builds systems that detect or defeat uncrewed aircraft
+  case counterUas = 10
+  ///  Builds autonomy, flight or mission software
+  case softwareAutonomy = 11
+  ///  A government agency
+  case agency = 12
+
+  public static var max: epmOrganizationRole { return .agency }
+  public static var min: epmOrganizationRole { return .unspecified }
+}
+
+
+///  Where an organization stands. ORDINALS ARE WIRE VALUES: append only.
+public enum epmOrganizationStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Operating under its own name
+  case active = 1
+  ///  Bought by another organization; PARENT_ORGANIZATION_ID names the buyer
+  ///  when its record is known
+  case acquired = 2
+  ///  Ceased operating
+  case defunct = 3
+
+  public static var max: epmOrganizationStatus { return .defunct }
+  public static var min: epmOrganizationStatus { return .unspecified }
+}
+
+
+///  What a contact point is for. ORDINALS ARE WIRE VALUES: append only.
+public enum epmContactKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  General enquiries
+  case general = 1
+  ///  Sales and business development
+  case sales = 2
+  ///  Customer or technical support
+  case support = 3
+  ///  Press and media relations
+  case press = 4
+  ///  Security and vulnerability reports
+  case security = 5
+  ///  Procurement and supplier enquiries
+  case procurement = 6
+  ///  Recruiting
+  case careers = 7
+
+  public static var max: epmContactKind { return .careers }
+  public static var min: epmContactKind { return .unspecified }
 }
 
 
@@ -482,6 +570,233 @@ public struct DomainProof: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  An organization's record in an external register.
+public struct EPMExternalIdentifier: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EPMExternalIdentifier.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let REGISTRY: VOffset = 4
+    static let RECORD_ID: VOffset = 6
+    static let URL: VOffset = 8
+  }
+
+  ///  Publisher-stable, lowercase identifier of the register (wikidata,
+  ///  gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
+  public var REGISTRY: String? { let o = _accessor.offset(VT.REGISTRY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REGISTRYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REGISTRY) }
+  ///  The register's identifier of the organization, verbatim
+  public var RECORD_ID: String? { let o = _accessor.offset(VT.RECORD_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECORD_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECORD_ID) }
+  ///  Where the register's record can be read
+  public var URL: String? { let o = _accessor.offset(VT.URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.URL) }
+  public static func startEPMExternalIdentifier(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(REGISTRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGISTRY, at: VT.REGISTRY) }
+  public static func add(RECORD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_ID, at: VT.RECORD_ID) }
+  public static func add(URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: URL, at: VT.URL) }
+  public static func endEPMExternalIdentifier(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEPMExternalIdentifier(
+    _ fbb: inout FlatBufferBuilder,
+    REGISTRYOffset REGISTRY: Offset = Offset(),
+    RECORD_IDOffset RECORD_ID: Offset = Offset(),
+    URLOffset URL: Offset = Offset()
+  ) -> Offset {
+    let __start = EPMExternalIdentifier.startEPMExternalIdentifier(&fbb)
+    EPMExternalIdentifier.add(REGISTRY: REGISTRY, &fbb)
+    EPMExternalIdentifier.add(RECORD_ID: RECORD_ID, &fbb)
+    EPMExternalIdentifier.add(URL: URL, &fbb)
+    return EPMExternalIdentifier.endEPMExternalIdentifier(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.REGISTRY, fieldName: "REGISTRY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD_ID, fieldName: "RECORD_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.URL, fieldName: "URL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Where a logo was obtained and on what terms.
+public struct EPMLogoProvenance: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EPMLogoProvenance.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SOURCE_URL: VOffset = 4
+    static let RETRIEVED_AT: VOffset = 6
+    static let SOURCE_SHA256: VOffset = 8
+    static let LICENSE: VOffset = 10
+    static let TRADEMARK_NOTE: VOffset = 12
+    static let ATTRIBUTION: VOffset = 14
+  }
+
+  ///  The exact URL the logo bytes were retrieved from
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  RFC 3339 UTC timestamp when the bytes were retrieved
+  public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
+  ///  64 lowercase hexadecimal characters: SHA-256 of the exact bytes
+  ///  retrieved from SOURCE_URL, before any conversion or resize into PHOTO
+  public var SOURCE_SHA256: String? { let o = _accessor.offset(VT.SOURCE_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_SHA256) }
+  ///  Terms under which the source permits redistribution of the logo,
+  ///  verbatim. Empty means unknown terms, never public domain
+  public var LICENSE: String? { let o = _accessor.offset(VT.LICENSE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE) }
+  ///  Trademark status or notice the source states for the logo, verbatim
+  public var TRADEMARK_NOTE: String? { let o = _accessor.offset(VT.TRADEMARK_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRADEMARK_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRADEMARK_NOTE) }
+  ///  Attribution the source requires be displayed with the logo
+  public var ATTRIBUTION: String? { let o = _accessor.offset(VT.ATTRIBUTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTRIBUTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTRIBUTION) }
+  public static func startEPMLogoProvenance(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(SOURCE_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SHA256, at: VT.SOURCE_SHA256) }
+  public static func add(LICENSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE, at: VT.LICENSE) }
+  public static func add(TRADEMARK_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRADEMARK_NOTE, at: VT.TRADEMARK_NOTE) }
+  public static func add(ATTRIBUTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTRIBUTION, at: VT.ATTRIBUTION) }
+  public static func endEPMLogoProvenance(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEPMLogoProvenance(
+    _ fbb: inout FlatBufferBuilder,
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    SOURCE_SHA256Offset SOURCE_SHA256: Offset = Offset(),
+    LICENSEOffset LICENSE: Offset = Offset(),
+    TRADEMARK_NOTEOffset TRADEMARK_NOTE: Offset = Offset(),
+    ATTRIBUTIONOffset ATTRIBUTION: Offset = Offset()
+  ) -> Offset {
+    let __start = EPMLogoProvenance.startEPMLogoProvenance(&fbb)
+    EPMLogoProvenance.add(SOURCE_URL: SOURCE_URL, &fbb)
+    EPMLogoProvenance.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    EPMLogoProvenance.add(SOURCE_SHA256: SOURCE_SHA256, &fbb)
+    EPMLogoProvenance.add(LICENSE: LICENSE, &fbb)
+    EPMLogoProvenance.add(TRADEMARK_NOTE: TRADEMARK_NOTE, &fbb)
+    EPMLogoProvenance.add(ATTRIBUTION: ATTRIBUTION, &fbb)
+    return EPMLogoProvenance.endEPMLogoProvenance(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_SHA256, fieldName: "SOURCE_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE, fieldName: "LICENSE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TRADEMARK_NOTE, fieldName: "TRADEMARK_NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTRIBUTION, fieldName: "ATTRIBUTION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  One way to reach an entity: a desk, department or regional office.
+public struct EPMContactPoint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EPMContactPoint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let KIND: VOffset = 4
+    static let LABEL: VOffset = 6
+    static let EMAIL: VOffset = 8
+    static let TELEPHONE: VOffset = 10
+    static let URL: VOffset = 12
+    static let LANGUAGE: VOffset = 14
+    static let ADDRESS: VOffset = 16
+    static let SOURCE_URL: VOffset = 18
+  }
+
+  ///  What the contact point is for
+  public var KIND: epmContactKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : epmContactKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The source's own wording for the contact point ("Media relations")
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  Email address
+  public var EMAIL: String? { let o = _accessor.offset(VT.EMAIL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EMAILSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EMAIL) }
+  ///  Telephone number, as the source gives it
+  public var TELEPHONE: String? { let o = _accessor.offset(VT.TELEPHONE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TELEPHONESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TELEPHONE) }
+  ///  Contact page or form
+  public var URL: String? { let o = _accessor.offset(VT.URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.URL) }
+  ///  Language the contact point answers in, BCP 47
+  public var LANGUAGE: String? { let o = _accessor.offset(VT.LANGUAGE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LANGUAGESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LANGUAGE) }
+  ///  Postal address of the contact point
+  public var ADDRESS: Address? { let o = _accessor.offset(VT.ADDRESS); return o == 0 ? nil : Address(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Where the contact point was read
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  public static func startEPMContactPoint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(KIND: epmContactKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(EMAIL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMAIL, at: VT.EMAIL) }
+  public static func add(TELEPHONE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TELEPHONE, at: VT.TELEPHONE) }
+  public static func add(URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: URL, at: VT.URL) }
+  public static func add(LANGUAGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LANGUAGE, at: VT.LANGUAGE) }
+  public static func add(ADDRESS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ADDRESS, at: VT.ADDRESS) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func endEPMContactPoint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEPMContactPoint(
+    _ fbb: inout FlatBufferBuilder,
+    KIND: epmContactKind = .unspecified,
+    LABELOffset LABEL: Offset = Offset(),
+    EMAILOffset EMAIL: Offset = Offset(),
+    TELEPHONEOffset TELEPHONE: Offset = Offset(),
+    URLOffset URL: Offset = Offset(),
+    LANGUAGEOffset LANGUAGE: Offset = Offset(),
+    ADDRESSOffset ADDRESS: Offset = Offset(),
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset()
+  ) -> Offset {
+    let __start = EPMContactPoint.startEPMContactPoint(&fbb)
+    EPMContactPoint.add(KIND: KIND, &fbb)
+    EPMContactPoint.add(LABEL: LABEL, &fbb)
+    EPMContactPoint.add(EMAIL: EMAIL, &fbb)
+    EPMContactPoint.add(TELEPHONE: TELEPHONE, &fbb)
+    EPMContactPoint.add(URL: URL, &fbb)
+    EPMContactPoint.add(LANGUAGE: LANGUAGE, &fbb)
+    EPMContactPoint.add(ADDRESS: ADDRESS, &fbb)
+    EPMContactPoint.add(SOURCE_URL: SOURCE_URL, &fbb)
+    return EPMContactPoint.endEPMContactPoint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: epmContactKind.self)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EMAIL, fieldName: "EMAIL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TELEPHONE, fieldName: "TELEPHONE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.URL, fieldName: "URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LANGUAGE, fieldName: "LANGUAGE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ADDRESS, fieldName: "ADDRESS", required: false, type: ForwardOffset<Address>.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Entity Profile Message
 public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -517,6 +832,14 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SIGNATURE_ALGORITHM: VOffset = 42
     static let DOMAIN_PROOFS: VOffset = 44
     static let PHOTO: VOffset = 46
+    static let ORGANIZATION_ID: VOffset = 48
+    static let WEBSITE: VOffset = 50
+    static let EXTERNAL_IDENTIFIERS: VOffset = 52
+    static let ORGANIZATION_ROLES: VOffset = 54
+    static let PARENT_ORGANIZATION_ID: VOffset = 56
+    static let ORGANIZATION_STATUS: VOffset = 58
+    static let LOGO_PROVENANCE: VOffset = 60
+    static let CONTACT_POINTS: VOffset = 62
   }
 
   ///  Distinguished Name of the entity
@@ -590,7 +913,40 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
   public var PHOTO: String? { let o = _accessor.offset(VT.PHOTO); return o == 0 ? nil : _accessor.string(at: o) }
   public var PHOTOSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PHOTO) }
-  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Publisher-stable key of an organization (ENTITY_TYPE Organization only):
+  ///  lowercase ASCII letters, digits and hyphens. The publisher that first
+  ///  issues the organization's record assigns it, keeps it unique among the
+  ///  organization records it publishes, and never reuses it. It is never a
+  ///  public key and never derived from a name: it stays the same when the
+  ///  signing key rotates and when the organization claims a placeholder
+  ///  record and republishes it under its own keys. $SIT parties and product
+  ///  records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
+  public var ORGANIZATION_ID: String? { let o = _accessor.offset(VT.ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORGANIZATION_ID) }
+  ///  The organization's official website, an absolute https URL
+  public var WEBSITE: String? { let o = _accessor.offset(VT.WEBSITE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WEBSITESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WEBSITE) }
+  ///  The organization's records in external registers
+  public var EXTERNAL_IDENTIFIERS: FlatbufferVector<EPMExternalIdentifier> { return _accessor.vector(at: VT.EXTERNAL_IDENTIFIERS, byteSize: 4) }
+  ///  What the organization does, each role once (UNSPECIFIED never listed)
+  public var ORGANIZATION_ROLES: FlatbufferVector<epmOrganizationRole> { return _accessor.vector(at: VT.ORGANIZATION_ROLES, byteSize: 1) }
+  ///  ORGANIZATION_ID of the organization that owns or controls this one.
+  ///  Absent for a top-level organization or when not known. Subsidiaries are
+  ///  not stored here: they are the records whose PARENT_ORGANIZATION_ID
+  ///  equals this record's ORGANIZATION_ID
+  public var PARENT_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.PARENT_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_ORGANIZATION_ID) }
+  ///  Where the organization stands
+  public var ORGANIZATION_STATUS: epmOrganizationStatus { let o = _accessor.offset(VT.ORGANIZATION_STATUS); return o == 0 ? .unspecified : epmOrganizationStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
+  ///  from a third-party source
+  public var LOGO_PROVENANCE: EPMLogoProvenance? { let o = _accessor.offset(VT.LOGO_PROVENANCE); return o == 0 ? nil : EPMLogoProvenance(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Further ways to reach the entity (sales, press, support, security, per
+  ///  region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
+  ///  and factories with their own location are $SIT records whose
+  ///  PARTIES[].ORGANIZATION_ID names this record, not contact points
+  public var CONTACT_POINTS: FlatbufferVector<EPMContactPoint> { return _accessor.vector(at: VT.CONTACT_POINTS, byteSize: 4) }
+  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(DN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DN, at: VT.DN) }
   public static func add(LEGAL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGAL_NAME, at: VT.LEGAL_NAME) }
   public static func add(FAMILY_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAMILY_NAME, at: VT.FAMILY_NAME) }
@@ -613,6 +969,14 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
   public static func addVectorOf(DOMAIN_PROOFS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOMAIN_PROOFS, at: VT.DOMAIN_PROOFS) }
   public static func add(PHOTO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTO, at: VT.PHOTO) }
+  public static func add(ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORGANIZATION_ID, at: VT.ORGANIZATION_ID) }
+  public static func add(WEBSITE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEBSITE, at: VT.WEBSITE) }
+  public static func addVectorOf(EXTERNAL_IDENTIFIERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXTERNAL_IDENTIFIERS, at: VT.EXTERNAL_IDENTIFIERS) }
+  public static func addVectorOf(ORGANIZATION_ROLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORGANIZATION_ROLES, at: VT.ORGANIZATION_ROLES) }
+  public static func add(PARENT_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_ORGANIZATION_ID, at: VT.PARENT_ORGANIZATION_ID) }
+  public static func add(ORGANIZATION_STATUS: epmOrganizationStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORGANIZATION_STATUS.rawValue, def: 0, at: VT.ORGANIZATION_STATUS) }
+  public static func add(LOGO_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOGO_PROVENANCE, at: VT.LOGO_PROVENANCE) }
+  public static func addVectorOf(CONTACT_POINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTACT_POINTS, at: VT.CONTACT_POINTS) }
   public static func endEPM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEPM(
     _ fbb: inout FlatBufferBuilder,
@@ -637,7 +1001,15 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENTITY_TYPE: EntityType = .user,
     SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
     DOMAIN_PROOFSVectorOffset DOMAIN_PROOFS: Offset = Offset(),
-    PHOTOOffset PHOTO: Offset = Offset()
+    PHOTOOffset PHOTO: Offset = Offset(),
+    ORGANIZATION_IDOffset ORGANIZATION_ID: Offset = Offset(),
+    WEBSITEOffset WEBSITE: Offset = Offset(),
+    EXTERNAL_IDENTIFIERSVectorOffset EXTERNAL_IDENTIFIERS: Offset = Offset(),
+    ORGANIZATION_ROLESVectorOffset ORGANIZATION_ROLES: Offset = Offset(),
+    PARENT_ORGANIZATION_IDOffset PARENT_ORGANIZATION_ID: Offset = Offset(),
+    ORGANIZATION_STATUS: epmOrganizationStatus = .unspecified,
+    LOGO_PROVENANCEOffset LOGO_PROVENANCE: Offset = Offset(),
+    CONTACT_POINTSVectorOffset CONTACT_POINTS: Offset = Offset()
   ) -> Offset {
     let __start = EPM.startEPM(&fbb)
     EPM.add(DN: DN, &fbb)
@@ -662,6 +1034,14 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EPM.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
     EPM.addVectorOf(DOMAIN_PROOFS: DOMAIN_PROOFS, &fbb)
     EPM.add(PHOTO: PHOTO, &fbb)
+    EPM.add(ORGANIZATION_ID: ORGANIZATION_ID, &fbb)
+    EPM.add(WEBSITE: WEBSITE, &fbb)
+    EPM.addVectorOf(EXTERNAL_IDENTIFIERS: EXTERNAL_IDENTIFIERS, &fbb)
+    EPM.addVectorOf(ORGANIZATION_ROLES: ORGANIZATION_ROLES, &fbb)
+    EPM.add(PARENT_ORGANIZATION_ID: PARENT_ORGANIZATION_ID, &fbb)
+    EPM.add(ORGANIZATION_STATUS: ORGANIZATION_STATUS, &fbb)
+    EPM.add(LOGO_PROVENANCE: LOGO_PROVENANCE, &fbb)
+    EPM.addVectorOf(CONTACT_POINTS: CONTACT_POINTS, &fbb)
     return EPM.endEPM(&fbb, start: __start)
   }
 
@@ -689,6 +1069,14 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DOMAIN_PROOFS, fieldName: "DOMAIN_PROOFS", required: false, type: ForwardOffset<Vector<ForwardOffset<DomainProof>, DomainProof>>.self)
     try _v.visit(field: VT.PHOTO, fieldName: "PHOTO", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORGANIZATION_ID, fieldName: "ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WEBSITE, fieldName: "WEBSITE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXTERNAL_IDENTIFIERS, fieldName: "EXTERNAL_IDENTIFIERS", required: false, type: ForwardOffset<Vector<ForwardOffset<EPMExternalIdentifier>, EPMExternalIdentifier>>.self)
+    try _v.visit(field: VT.ORGANIZATION_ROLES, fieldName: "ORGANIZATION_ROLES", required: false, type: ForwardOffset<Vector<epmOrganizationRole, epmOrganizationRole>>.self)
+    try _v.visit(field: VT.PARENT_ORGANIZATION_ID, fieldName: "PARENT_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORGANIZATION_STATUS, fieldName: "ORGANIZATION_STATUS", required: false, type: epmOrganizationStatus.self)
+    try _v.visit(field: VT.LOGO_PROVENANCE, fieldName: "LOGO_PROVENANCE", required: false, type: ForwardOffset<EPMLogoProvenance>.self)
+    try _v.visit(field: VT.CONTACT_POINTS, fieldName: "CONTACT_POINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<EPMContactPoint>, EPMContactPoint>>.self)
     _v.finish()
   }
 }

@@ -130,8 +130,28 @@ func (rcv *SITParty) Citation(obj *SITCitation) *SITCitation {
 }
 
 /// Where the statement that it plays this part was read
+/// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+/// source's wording. Absent means unresolved, never filled by a guess. An
+/// organization's facilities and offices are the sites whose PARTIES name
+/// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
+func (rcv *SITParty) ORGANIZATION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SITParty) OrganizationId() []byte {
+	return rcv.ORGANIZATION_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of the party's organization record. NAME stays the
+/// source's wording. Absent means unresolved, never filled by a guess. An
+/// organization's facilities and offices are the sites whose PARTIES name
+/// its ORGANIZATION_ID with ROLE OPERATOR or OWNER
 func SITPartyStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(5)
 }
 func SITPartyAddROLE(builder *flatbuffers.Builder, ROLE sitPartyRole) {
 	builder.PrependInt8Slot(0, int8(ROLE), 0)
@@ -162,6 +182,12 @@ func SITPartyAddCITATION(builder *flatbuffers.Builder, CITATION flatbuffers.UOff
 }
 func SITPartyAddCitation(builder *flatbuffers.Builder, CITATION flatbuffers.UOffsetT) {
 	SITPartyAddCITATION(builder, CITATION)
+}
+func SITPartyAddORGANIZATION_ID(builder *flatbuffers.Builder, ORGANIZATION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(4, flatbuffers.UOffsetT(ORGANIZATION_ID), 0)
+}
+func SITPartyAddOrganizationId(builder *flatbuffers.Builder, ORGANIZATION_ID flatbuffers.UOffsetT) {
+	SITPartyAddORGANIZATION_ID(builder, ORGANIZATION_ID)
 }
 func SITPartyEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -2173,7 +2173,8 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RADIO = 38,
     VT_SOLAR = 40,
     VT_SENSING = 42,
-    VT_ACTUATION = 44
+    VT_ACTUATION = 44,
+    VT_MAKER_ORGANIZATION_ID = 46
   };
   /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
   const ::flatbuffers::String *ID() const {
@@ -2243,6 +2244,11 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SPCActuation *ACTUATION() const {
     return GetPointer<const SPCActuation *>(VT_ACTUATION);
   }
+  /// $EPM.ORGANIZATION_ID of MAKER's organization record. MAKER stays the display name. Absent means
+  /// unresolved (show MAKER), never filled by a guess.
+  const ::flatbuffers::String *MAKER_ORGANIZATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MAKER_ORGANIZATION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2287,6 +2293,8 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(SENSING()) &&
            VerifyOffset(verifier, VT_ACTUATION) &&
            verifier.VerifyTable(ACTUATION()) &&
+           VerifyOffset(verifier, VT_MAKER_ORGANIZATION_ID) &&
+           verifier.VerifyString(MAKER_ORGANIZATION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -2358,6 +2366,9 @@ struct SPCBuilder {
   void add_ACTUATION(::flatbuffers::Offset<SPCActuation> ACTUATION) {
     fbb_.AddOffset(SPC::VT_ACTUATION, ACTUATION);
   }
+  void add_MAKER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID) {
+    fbb_.AddOffset(SPC::VT_MAKER_ORGANIZATION_ID, MAKER_ORGANIZATION_ID);
+  }
   explicit SPCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2392,8 +2403,10 @@ inline ::flatbuffers::Offset<SPC> CreateSPC(
     ::flatbuffers::Offset<SPCRadio> RADIO = 0,
     ::flatbuffers::Offset<SPCSolar> SOLAR = 0,
     ::flatbuffers::Offset<SPCSensing> SENSING = 0,
-    ::flatbuffers::Offset<SPCActuation> ACTUATION = 0) {
+    ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID = 0) {
   SPCBuilder builder_(_fbb);
+  builder_.add_MAKER_ORGANIZATION_ID(MAKER_ORGANIZATION_ID);
   builder_.add_ACTUATION(ACTUATION);
   builder_.add_SENSING(SENSING);
   builder_.add_SOLAR(SOLAR);
@@ -2440,7 +2453,8 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
     ::flatbuffers::Offset<SPCRadio> RADIO = 0,
     ::flatbuffers::Offset<SPCSolar> SOLAR = 0,
     ::flatbuffers::Offset<SPCSensing> SENSING = 0,
-    ::flatbuffers::Offset<SPCActuation> ACTUATION = 0) {
+    ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
+    const char *MAKER_ORGANIZATION_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CATEGORY__ = CATEGORY ? _fbb.CreateString(CATEGORY) : 0;
   auto MAKER__ = MAKER ? _fbb.CreateString(MAKER) : 0;
@@ -2451,6 +2465,7 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
   auto URL__ = URL ? _fbb.CreateString(URL) : 0;
   auto RETRIEVED_UTC__ = RETRIEVED_UTC ? _fbb.CreateString(RETRIEVED_UTC) : 0;
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<SPCSource>>(*SOURCES) : 0;
+  auto MAKER_ORGANIZATION_ID__ = MAKER_ORGANIZATION_ID ? _fbb.CreateString(MAKER_ORGANIZATION_ID) : 0;
   return CreateSPC(
       _fbb,
       ID__,
@@ -2473,7 +2488,8 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
       RADIO,
       SOLAR,
       SENSING,
-      ACTUATION);
+      ACTUATION,
+      MAKER_ORGANIZATION_ID__);
 }
 
 inline const SPC *GetSPC(const void *buf) {
