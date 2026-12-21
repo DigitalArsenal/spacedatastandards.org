@@ -889,10 +889,16 @@ class ephemerisDataBlock {
   ///  is stated.
   OEMOrbitDetermination? get ORBIT_DETERMINATION => OEMOrbitDetermination.reader.vTableGetNullable(_bc, _bcOffset, 46);
   OEMOrbitDetermination? get orbitDetermination => ORBIT_DETERMINATION;
+  ///  Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  ///  PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  ///  gate (conjunction-assessment screen_catalog). Absent when no covariance
+  ///  producer is stated (for example operator files).
+  PVN? get COVARIANCE_PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 48);
+  PVN? get covarianceProvenance => COVARIANCE_PROVENANCE;
 
   @override
   String toString() {
-    return 'ephemerisDataBlock{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, referenceFrameEpoch: ${referenceFrameEpoch}, covReferenceFrame: ${covReferenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, useableStartTime: ${useableStartTime}, useableStopTime: ${useableStopTime}, stopTime: ${stopTime}, INTERPOLATION: ${INTERPOLATION}, interpolationDegree: ${interpolationDegree}, stepSize: ${stepSize}, stateVectorSize: ${stateVectorSize}, ephemerisData: ${ephemerisData}, ephemerisDataLines: ${ephemerisDataLines}, covarianceMatrixLines: ${covarianceMatrixLines}, polynomialPositionRecords: ${polynomialPositionRecords}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}, orbitDetermination: ${orbitDetermination}}';
+    return 'ephemerisDataBlock{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, referenceFrameEpoch: ${referenceFrameEpoch}, covReferenceFrame: ${covReferenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, useableStartTime: ${useableStartTime}, useableStopTime: ${useableStopTime}, stopTime: ${stopTime}, INTERPOLATION: ${INTERPOLATION}, interpolationDegree: ${interpolationDegree}, stepSize: ${stepSize}, stateVectorSize: ${stateVectorSize}, ephemerisData: ${ephemerisData}, ephemerisDataLines: ${ephemerisDataLines}, covarianceMatrixLines: ${covarianceMatrixLines}, polynomialPositionRecords: ${polynomialPositionRecords}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}, orbitDetermination: ${orbitDetermination}, covarianceProvenance: ${covarianceProvenance}}';
   }
 }
 
@@ -910,7 +916,7 @@ class ephemerisDataBlockBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(23);
   }
 
   int addCommentOffset(int? offset) {
@@ -1001,6 +1007,10 @@ class ephemerisDataBlockBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addCovarianceProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1030,6 +1040,7 @@ class ephemerisDataBlockObjectBuilder extends fb.ObjectBuilder {
   final int? _OBJECT_NAIF_ID;
   final int? _CENTER_NAIF_ID;
   final OEMOrbitDeterminationObjectBuilder? _ORBIT_DETERMINATION;
+  final PVNObjectBuilder? _COVARIANCE_PROVENANCE;
 
   ephemerisDataBlockObjectBuilder({
     String? COMMENT,
@@ -1073,6 +1084,8 @@ class ephemerisDataBlockObjectBuilder extends fb.ObjectBuilder {
     int? centerNaifId,
     OEMOrbitDeterminationObjectBuilder? ORBIT_DETERMINATION,
     OEMOrbitDeterminationObjectBuilder? orbitDetermination,
+    PVNObjectBuilder? COVARIANCE_PROVENANCE,
+    PVNObjectBuilder? covarianceProvenance,
   })
       : _COMMENT = COMMENT,
         _OBJECT = OBJECT,
@@ -1095,7 +1108,8 @@ class ephemerisDataBlockObjectBuilder extends fb.ObjectBuilder {
         _POLYNOMIAL_POSITION_RECORDS = polynomialPositionRecords ?? POLYNOMIAL_POSITION_RECORDS,
         _OBJECT_NAIF_ID = objectNaifId ?? OBJECT_NAIF_ID,
         _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
-        _ORBIT_DETERMINATION = orbitDetermination ?? ORBIT_DETERMINATION;
+        _ORBIT_DETERMINATION = orbitDetermination ?? ORBIT_DETERMINATION,
+        _COVARIANCE_PROVENANCE = covarianceProvenance ?? COVARIANCE_PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1128,7 +1142,8 @@ class ephemerisDataBlockObjectBuilder extends fb.ObjectBuilder {
     final int? POLYNOMIAL_POSITION_RECORDSOffset = _POLYNOMIAL_POSITION_RECORDS == null ? null
         : fbBuilder.writeList(_POLYNOMIAL_POSITION_RECORDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? ORBIT_DETERMINATIONOffset = _ORBIT_DETERMINATION?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(22);
+    final int? COVARIANCE_PROVENANCEOffset = _COVARIANCE_PROVENANCE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(23);
     fbBuilder.addOffset(0, COMMENTOffset);
     fbBuilder.addOffset(1, OBJECTOffset);
     fbBuilder.addOffset(2, CENTER_NAMEOffset);
@@ -1151,6 +1166,7 @@ class ephemerisDataBlockObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt32(19, _OBJECT_NAIF_ID);
     fbBuilder.addInt32(20, _CENTER_NAIF_ID);
     fbBuilder.addOffset(21, ORBIT_DETERMINATIONOffset);
+    fbBuilder.addOffset(22, COVARIANCE_PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 

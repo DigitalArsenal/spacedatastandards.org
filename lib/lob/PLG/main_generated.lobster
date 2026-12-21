@@ -92,6 +92,9 @@ enum pluginCategory:
     /// consumer MUST render an `Unspecified` module as ungrouped, never as a
     /// member of any family.
     pluginCategory_Unspecified = 21
+    /// Pass-through data proxy module that fetches upstream bytes on demand
+    /// without storing records locally (distinct from DataSource ingest).
+    pluginCategory_DataProxy = 22
 
 /// Storefront payment model for the plugin listing
 enum purchaseTier:
@@ -1234,7 +1237,8 @@ class PLG : flatbuffers.handle
     ///   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
     ///   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
     ///   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-    ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+    ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+    ///   DataProxy->DATA_SOURCES_AND_INGEST.
     /// The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
     /// PLUGIN_TYPE.
     def PRIMARY_CATEGORY() -> capabilityClass:

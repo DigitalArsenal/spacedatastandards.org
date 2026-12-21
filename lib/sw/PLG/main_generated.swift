@@ -100,8 +100,11 @@ public enum pluginCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   ///  consumer MUST render an `Unspecified` module as ungrouped, never as a
   ///  member of any family.
   case unspecified = 21
+  ///  Pass-through data proxy module that fetches upstream bytes on demand
+  ///  without storing records locally (distinct from DataSource ingest).
+  case dataproxy = 22
 
-  public static var max: pluginCategory { return .unspecified }
+  public static var max: pluginCategory { return .dataproxy }
   public static var min: pluginCategory { return .sensor }
 }
 
@@ -1588,7 +1591,8 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///    Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
   ///    Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
   ///    Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-  ///    Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+  ///    Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+  ///    DataProxy->DATA_SOURCES_AND_INGEST.
   ///  The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
   ///  PLUGIN_TYPE.
   public var PRIMARY_CATEGORY: capabilityClass { let o = _accessor.offset(VT.PRIMARY_CATEGORY); return o == 0 ? .unspecified : capabilityClass(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }

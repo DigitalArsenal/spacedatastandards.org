@@ -356,8 +356,93 @@ ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Launch customer, as the source names it, when that is not the
+ * launching agency (AGENCY_NAME). Empty when the source names none.
+ */
+CUSTOMER():string|null
+CUSTOMER(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CUSTOMER(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+ */
+PAD():string|null
+PAD(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PAD(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+ */
+STATUS_REASON():string|null
+STATUS_REASON(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+STATUS_REASON(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where this status was read. REFERENCES remains the registry record.
+ */
+SOURCE_URL():string|null
+SOURCE_URL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SOURCE_URL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * When the source stated it, RFC 3339 UTC. Empty when the source has no
+ * statement time; the ingest provenance still carries when we retrieved it.
+ */
+SOURCE_TIMESTAMP():string|null
+SOURCE_TIMESTAMP(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SOURCE_TIMESTAMP(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * NET before this statement. Empty when the source does not name one.
+ */
+PREVIOUS_NET():string|null
+PREVIOUS_NET(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PREVIOUS_NET(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * LAUNCH_STATUS before this statement. Empty when unstated.
+ */
+PREVIOUS_STATUS():string|null
+PREVIOUS_STATUS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PREVIOUS_STATUS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Identity shared by every source of this launch: slug(provider) /
+ * slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+ * unknown. ID stays the publishing registry's own id; this is what joins
+ * a later statement to that record.
+ */
+CANONICAL_ID():string|null
+CANONICAL_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CANONICAL_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startLDM(builder:flatbuffers.Builder) {
-  builder.startObject(28);
+  builder.startObject(36);
 }
 
 static addSite(builder:flatbuffers.Builder, SITEOffset:flatbuffers.Offset) {
@@ -604,6 +689,38 @@ static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
   builder.addFieldOffset(27, IDOffset, 0);
 }
 
+static addCustomer(builder:flatbuffers.Builder, CUSTOMEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, CUSTOMEROffset, 0);
+}
+
+static addPad(builder:flatbuffers.Builder, PADOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, PADOffset, 0);
+}
+
+static addStatusReason(builder:flatbuffers.Builder, STATUS_REASONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, STATUS_REASONOffset, 0);
+}
+
+static addSourceUrl(builder:flatbuffers.Builder, SOURCE_URLOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, SOURCE_URLOffset, 0);
+}
+
+static addSourceTimestamp(builder:flatbuffers.Builder, SOURCE_TIMESTAMPOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, SOURCE_TIMESTAMPOffset, 0);
+}
+
+static addPreviousNet(builder:flatbuffers.Builder, PREVIOUS_NETOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, PREVIOUS_NETOffset, 0);
+}
+
+static addPreviousStatus(builder:flatbuffers.Builder, PREVIOUS_STATUSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, PREVIOUS_STATUSOffset, 0);
+}
+
+static addCanonicalId(builder:flatbuffers.Builder, CANONICAL_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, CANONICAL_IDOffset, 0);
+}
+
 static endLDM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -647,7 +764,15 @@ unpack(): LDMT {
     this.bb!.createObjList<EPM, EPMT>(this.COLA_POINTS_OF_CONTACT.bind(this), this.colaPointsOfContactLength()),
     this.bb!.createScalarList<string>(this.ORBITAL_PARAMETERS.bind(this), this.orbitalParametersLength()),
     this.bb!.createObjList<BOV, BOVT>(this.BURN_OUT_VECTORS.bind(this), this.burnOutVectorsLength()),
-    this.ID()
+    this.ID(),
+    this.CUSTOMER(),
+    this.PAD(),
+    this.STATUS_REASON(),
+    this.SOURCE_URL(),
+    this.SOURCE_TIMESTAMP(),
+    this.PREVIOUS_NET(),
+    this.PREVIOUS_STATUS(),
+    this.CANONICAL_ID()
   );
 }
 
@@ -681,6 +806,14 @@ unpackTo(_o: LDMT): void {
   _o.ORBITAL_PARAMETERS = this.bb!.createScalarList<string>(this.ORBITAL_PARAMETERS.bind(this), this.orbitalParametersLength());
   _o.BURN_OUT_VECTORS = this.bb!.createObjList<BOV, BOVT>(this.BURN_OUT_VECTORS.bind(this), this.burnOutVectorsLength());
   _o.ID = this.ID();
+  _o.CUSTOMER = this.CUSTOMER();
+  _o.PAD = this.PAD();
+  _o.STATUS_REASON = this.STATUS_REASON();
+  _o.SOURCE_URL = this.SOURCE_URL();
+  _o.SOURCE_TIMESTAMP = this.SOURCE_TIMESTAMP();
+  _o.PREVIOUS_NET = this.PREVIOUS_NET();
+  _o.PREVIOUS_STATUS = this.PREVIOUS_STATUS();
+  _o.CANONICAL_ID = this.CANONICAL_ID();
 }
 }
 
@@ -713,7 +846,15 @@ constructor(
   public COLA_POINTS_OF_CONTACT: (EPMT)[] = [],
   public ORBITAL_PARAMETERS: (string)[] = [],
   public BURN_OUT_VECTORS: (BOVT)[] = [],
-  public ID: string|Uint8Array|null = null
+  public ID: string|Uint8Array|null = null,
+  public CUSTOMER: string|Uint8Array|null = null,
+  public PAD: string|Uint8Array|null = null,
+  public STATUS_REASON: string|Uint8Array|null = null,
+  public SOURCE_URL: string|Uint8Array|null = null,
+  public SOURCE_TIMESTAMP: string|Uint8Array|null = null,
+  public PREVIOUS_NET: string|Uint8Array|null = null,
+  public PREVIOUS_STATUS: string|Uint8Array|null = null,
+  public CANONICAL_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -745,6 +886,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ORBITAL_PARAMETERS = LDM.createOrbitalParametersVector(builder, builder.createObjectOffsetList(this.ORBITAL_PARAMETERS));
   const BURN_OUT_VECTORS = LDM.createBurnOutVectorsVector(builder, builder.createObjectOffsetList(this.BURN_OUT_VECTORS));
   const ID = (this.ID !== null ? builder.createString(this.ID!) : 0);
+  const CUSTOMER = (this.CUSTOMER !== null ? builder.createString(this.CUSTOMER!) : 0);
+  const PAD = (this.PAD !== null ? builder.createString(this.PAD!) : 0);
+  const STATUS_REASON = (this.STATUS_REASON !== null ? builder.createString(this.STATUS_REASON!) : 0);
+  const SOURCE_URL = (this.SOURCE_URL !== null ? builder.createString(this.SOURCE_URL!) : 0);
+  const SOURCE_TIMESTAMP = (this.SOURCE_TIMESTAMP !== null ? builder.createString(this.SOURCE_TIMESTAMP!) : 0);
+  const PREVIOUS_NET = (this.PREVIOUS_NET !== null ? builder.createString(this.PREVIOUS_NET!) : 0);
+  const PREVIOUS_STATUS = (this.PREVIOUS_STATUS !== null ? builder.createString(this.PREVIOUS_STATUS!) : 0);
+  const CANONICAL_ID = (this.CANONICAL_ID !== null ? builder.createString(this.CANONICAL_ID!) : 0);
 
   LDM.startLDM(builder);
   LDM.addSite(builder, SITE);
@@ -775,6 +924,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LDM.addOrbitalParameters(builder, ORBITAL_PARAMETERS);
   LDM.addBurnOutVectors(builder, BURN_OUT_VECTORS);
   LDM.addId(builder, ID);
+  LDM.addCustomer(builder, CUSTOMER);
+  LDM.addPad(builder, PAD);
+  LDM.addStatusReason(builder, STATUS_REASON);
+  LDM.addSourceUrl(builder, SOURCE_URL);
+  LDM.addSourceTimestamp(builder, SOURCE_TIMESTAMP);
+  LDM.addPreviousNet(builder, PREVIOUS_NET);
+  LDM.addPreviousStatus(builder, PREVIOUS_STATUS);
+  LDM.addCanonicalId(builder, CANONICAL_ID);
 
   return LDM.endLDM(builder);
 }

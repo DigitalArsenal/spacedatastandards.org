@@ -16669,7 +16669,8 @@
                         "Basilisk",
                         "Maneuver",
                         "Flow",
-                        "Unspecified"
+                        "Unspecified",
+                        "DataProxy"
                     ]
                 },
                 "purchaseTier": {
@@ -17839,7 +17840,7 @@
                         },
                         "PRIMARY_CATEGORY": {
                             "$ref": "#/definitions/capabilityClass",
-                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
                         },
                         "CATEGORIES": {
                             "type": "array",
@@ -35563,6 +35564,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -38830,6 +38835,10 @@
                                 "type": "number"
                             },
                             "description": "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
                         }
                     },
                     "required": [
@@ -51211,6 +51220,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -54478,6 +54491,10 @@
                                 "type": "number"
                             },
                             "description": "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
                         }
                     },
                     "required": [
@@ -75334,6 +75351,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -78341,7 +78362,8 @@
                         "GEOGRAPHIC_SINGLE_ROOT",
                         "WEB_MERCATOR",
                         "CUSTOM",
-                        "GEOGRAPHIC_TWO_ROOT_BODY"
+                        "GEOGRAPHIC_TWO_ROOT_BODY",
+                        "POLAR_STEREOGRAPHIC_BODY"
                     ]
                 },
                 "dttPayloadFormat": {
@@ -78353,7 +78375,8 @@
                         "HEIGHTMAP_FLOAT32",
                         "RASTER_GEOTIFF",
                         "RASTER_RGB_ENCODED",
-                        "CUSTOM"
+                        "CUSTOM",
+                        "HEIGHTMAP_UINT16_TILE_RANGE"
                     ]
                 },
                 "dttVerticalDatum": {
@@ -78549,7 +78572,7 @@
                         },
                         "WEST_DEG": {
                             "type": "number",
-                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
                         },
                         "SOUTH_DEG": {
                             "type": "number",
@@ -78722,6 +78745,26 @@
                             "minimum": 0,
                             "maximum": 255,
                             "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+                        },
+                        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+                        },
+                        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+                            "type": "number",
+                            "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_X_M": {
+                            "type": "number",
+                            "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_Y_M": {
+                            "type": "number",
+                            "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ROOT_SIZE_M": {
+                            "type": "number",
+                            "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
                         }
                     },
                     "required": [
@@ -107375,6 +107418,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -122831,6 +122878,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -130687,6 +130738,38 @@
                         "ID": {
                             "type": "string",
                             "description": "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+                        },
+                        "CUSTOMER": {
+                            "type": "string",
+                            "description": "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+                        },
+                        "PAD": {
+                            "type": "string",
+                            "description": "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+                        },
+                        "STATUS_REASON": {
+                            "type": "string",
+                            "description": "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where this status was read. REFERENCES remains the registry record."
+                        },
+                        "SOURCE_TIMESTAMP": {
+                            "type": "string",
+                            "description": "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+                        },
+                        "PREVIOUS_NET": {
+                            "type": "string",
+                            "description": "NET before this statement. Empty when the source does not name one."
+                        },
+                        "PREVIOUS_STATUS": {
+                            "type": "string",
+                            "description": "LAUNCH_STATUS before this statement. Empty when unstated."
+                        },
+                        "CANONICAL_ID": {
+                            "type": "string",
+                            "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
                         }
                     },
                     "additionalProperties": false
@@ -135029,6 +135112,38 @@
                         "ID": {
                             "type": "string",
                             "description": "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+                        },
+                        "CUSTOMER": {
+                            "type": "string",
+                            "description": "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+                        },
+                        "PAD": {
+                            "type": "string",
+                            "description": "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+                        },
+                        "STATUS_REASON": {
+                            "type": "string",
+                            "description": "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where this status was read. REFERENCES remains the registry record."
+                        },
+                        "SOURCE_TIMESTAMP": {
+                            "type": "string",
+                            "description": "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+                        },
+                        "PREVIOUS_NET": {
+                            "type": "string",
+                            "description": "NET before this statement. Empty when the source does not name one."
+                        },
+                        "PREVIOUS_STATUS": {
+                            "type": "string",
+                            "description": "LAUNCH_STATUS before this statement. Empty when unstated."
+                        },
+                        "CANONICAL_ID": {
+                            "type": "string",
+                            "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
                         }
                     },
                     "additionalProperties": false
@@ -136792,7 +136907,8 @@
                         "Basilisk",
                         "Maneuver",
                         "Flow",
-                        "Unspecified"
+                        "Unspecified",
+                        "DataProxy"
                     ]
                 },
                 "purchaseTier": {
@@ -137964,7 +138080,7 @@
                         },
                         "PRIMARY_CATEGORY": {
                             "$ref": "#/definitions/capabilityClass",
-                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
                         },
                         "CATEGORIES": {
                             "type": "array",
@@ -149243,6 +149359,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -173632,6 +173752,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -186027,7 +186151,8 @@
                         "Basilisk",
                         "Maneuver",
                         "Flow",
-                        "Unspecified"
+                        "Unspecified",
+                        "DataProxy"
                     ]
                 },
                 "purchaseTier": {
@@ -187165,7 +187290,7 @@
                         },
                         "PRIMARY_CATEGORY": {
                             "$ref": "#/definitions/capabilityClass",
-                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
                         },
                         "CATEGORIES": {
                             "type": "array",
@@ -188124,7 +188249,8 @@
                         "Basilisk",
                         "Maneuver",
                         "Flow",
-                        "Unspecified"
+                        "Unspecified",
+                        "DataProxy"
                     ]
                 },
                 "purchaseTier": {
@@ -189797,7 +189923,7 @@
                         },
                         "PRIMARY_CATEGORY": {
                             "$ref": "#/definitions/capabilityClass",
-                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
                         },
                         "CATEGORIES": {
                             "type": "array",
@@ -195678,6 +195804,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -209738,7 +209868,8 @@
                         "Basilisk",
                         "Maneuver",
                         "Flow",
-                        "Unspecified"
+                        "Unspecified",
+                        "DataProxy"
                     ]
                 },
                 "purchaseTier": {
@@ -213109,7 +213240,8 @@
                         "GEOGRAPHIC_SINGLE_ROOT",
                         "WEB_MERCATOR",
                         "CUSTOM",
-                        "GEOGRAPHIC_TWO_ROOT_BODY"
+                        "GEOGRAPHIC_TWO_ROOT_BODY",
+                        "POLAR_STEREOGRAPHIC_BODY"
                     ]
                 },
                 "dttPayloadFormat": {
@@ -213121,7 +213253,8 @@
                         "HEIGHTMAP_FLOAT32",
                         "RASTER_GEOTIFF",
                         "RASTER_RGB_ENCODED",
-                        "CUSTOM"
+                        "CUSTOM",
+                        "HEIGHTMAP_UINT16_TILE_RANGE"
                     ]
                 },
                 "dttVerticalDatum": {
@@ -232131,7 +232264,7 @@
                         },
                         "PRIMARY_CATEGORY": {
                             "$ref": "#/definitions/capabilityClass",
-                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+                            "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
                         },
                         "CATEGORIES": {
                             "type": "array",
@@ -243009,6 +243142,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -245368,6 +245505,10 @@
                                 "type": "number"
                             },
                             "description": "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
                         }
                     },
                     "required": [
@@ -254109,7 +254250,7 @@
                         },
                         "WEST_DEG": {
                             "type": "number",
-                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
                         },
                         "SOUTH_DEG": {
                             "type": "number",
@@ -254282,6 +254423,26 @@
                             "minimum": 0,
                             "maximum": 255,
                             "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+                        },
+                        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+                        },
+                        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+                            "type": "number",
+                            "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_X_M": {
+                            "type": "number",
+                            "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_Y_M": {
+                            "type": "number",
+                            "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ROOT_SIZE_M": {
+                            "type": "number",
+                            "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
                         }
                     },
                     "required": [
@@ -270384,6 +270545,38 @@
                         "ID": {
                             "type": "string",
                             "description": "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+                        },
+                        "CUSTOMER": {
+                            "type": "string",
+                            "description": "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+                        },
+                        "PAD": {
+                            "type": "string",
+                            "description": "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+                        },
+                        "STATUS_REASON": {
+                            "type": "string",
+                            "description": "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Where this status was read. REFERENCES remains the registry record."
+                        },
+                        "SOURCE_TIMESTAMP": {
+                            "type": "string",
+                            "description": "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+                        },
+                        "PREVIOUS_NET": {
+                            "type": "string",
+                            "description": "NET before this statement. Empty when the source does not name one."
+                        },
+                        "PREVIOUS_STATUS": {
+                            "type": "string",
+                            "description": "LAUNCH_STATUS before this statement. Empty when unstated."
+                        },
+                        "CANONICAL_ID": {
+                            "type": "string",
+                            "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
                         }
                     },
                     "additionalProperties": false
@@ -291459,6 +291652,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false
@@ -317345,6 +317542,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false
@@ -347840,6 +348041,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false
@@ -353261,6 +353466,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false
@@ -373907,7 +374116,8 @@
                         "GEOGRAPHIC_SINGLE_ROOT",
                         "WEB_MERCATOR",
                         "CUSTOM",
-                        "GEOGRAPHIC_TWO_ROOT_BODY"
+                        "GEOGRAPHIC_TWO_ROOT_BODY",
+                        "POLAR_STEREOGRAPHIC_BODY"
                     ]
                 },
                 "dttPayloadFormat": {
@@ -373919,7 +374129,8 @@
                         "HEIGHTMAP_FLOAT32",
                         "RASTER_GEOTIFF",
                         "RASTER_RGB_ENCODED",
-                        "CUSTOM"
+                        "CUSTOM",
+                        "HEIGHTMAP_UINT16_TILE_RANGE"
                     ]
                 },
                 "dttVerticalDatum": {
@@ -374155,7 +374366,7 @@
                         },
                         "WEST_DEG": {
                             "type": "number",
-                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
                         },
                         "SOUTH_DEG": {
                             "type": "number",
@@ -374328,6 +374539,26 @@
                             "minimum": 0,
                             "maximum": 255,
                             "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+                        },
+                        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+                        },
+                        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+                            "type": "number",
+                            "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_X_M": {
+                            "type": "number",
+                            "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_Y_M": {
+                            "type": "number",
+                            "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ROOT_SIZE_M": {
+                            "type": "number",
+                            "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
                         }
                     },
                     "required": [
@@ -383763,6 +383994,10 @@
                         "ORBIT_DETERMINATION": {
                             "$ref": "#/definitions/OEMOrbitDetermination",
                             "description": "Orbit determination this block's states descend from; absent when none\nis stated."
+                        },
+                        "COVARIANCE_PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
                         }
                     },
                     "additionalProperties": false

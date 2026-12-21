@@ -1,10 +1,11 @@
-// Hash: d39568ddd457fbae2e3f38c8e64b30153009d9817640d86a78b5ab276c98b5a0
-// Version: 1.1.7
+// Hash: 4d19f780507e740d450e479e9ddf407091f8e1b77574d1aed903b13c49c21d3d
+// Version: 1.1.8
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../TIM/main.fbs";
 include "../CAT/main.fbs";
 include "../PPE/main.fbs";
+include "../PVN/main.fbs";
 
 // Orbit Ephemeris Message (OEM)
 // Description
@@ -338,6 +339,11 @@ table ephemerisDataBlock {
   /// Orbit determination this block's states descend from; absent when none
   /// is stated.
   ORBIT_DETERMINATION:OEMOrbitDetermination;
+  /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+  /// producer is stated (for example operator files).
+  COVARIANCE_PROVENANCE:PVN;
 }
 
 /// Orbit Ephemeris Message

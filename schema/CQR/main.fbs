@@ -1,5 +1,5 @@
-// Hash: 96539c8a59b644b6288ba9cdaaafdd2980491f1a9cb19dd90b66a547ce9cb062
-// Version: 1.219.5
+// Hash: d02cea02d0b8040a84eda2674b6595906c88cd9d55acbc063858ead6ddb36aa3
+// Version: 1.219.6
 // -----------------------------------END_HEADER
 include "../PRW/main.fbs";
 include "../OMM/main.fbs";
@@ -7,6 +7,7 @@ include "../OEM/main.fbs";
 include "../OCM/main.fbs";
 include "../CDM/main.fbs";
 include "../CSM/main.fbs";
+include "../PVN/main.fbs";
 
 /// Conjunction request/result semantics (normative): use exactly one payload
 /// arm consistent with PIV.METHOD_ID. Errors belong in PIV status/error fields;
@@ -137,6 +138,11 @@ table CQRObjectSource {
   /// Optional position sensitivity to a unit dimensionless log-density shift
   /// (dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.
   DENSITY_SENSITIVITY_KM:[double];
+  /// Provenance of the covariance supplied with this source, carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  /// producer is stated (operator files keep existing behavior).
+  COVARIANCE_PROVENANCE:PVN;
 }
 
 /// On-orbit screening geometry; dimensions are metres.

@@ -137,8 +137,13 @@ public final class pluginCategory {
    * member of any family.
    */
   public static final byte Unspecified = 21;
+  /**
+   * Pass-through data proxy module that fetches upstream bytes on demand
+   * without storing records locally (distinct from DataSource ingest).
+   */
+  public static final byte DataProxy = 22;
 
-  public static final String[] names = { "Sensor", "Propagator", "Renderer", "Analysis", "DataSource", "EW", "Comms", "Physics", "Shader", "Parser", "Validator", "Interpolator", "Exporter", "Foundation", "Infrastructure", "Licensing", "Storefront", "Publisher", "Basilisk", "Maneuver", "Flow", "Unspecified", };
+  public static final String[] names = { "Sensor", "Propagator", "Renderer", "Analysis", "DataSource", "EW", "Comms", "Physics", "Shader", "Parser", "Validator", "Interpolator", "Exporter", "Foundation", "Infrastructure", "Licensing", "Storefront", "Publisher", "Basilisk", "Maneuver", "Flow", "Unspecified", "DataProxy", };
 
   public static String name(int e) { return names[e]; }
 }

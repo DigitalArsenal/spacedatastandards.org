@@ -838,10 +838,16 @@ class CQRObjectSource {
   ///  (dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.
   List<double>? get DENSITY_SENSITIVITY_KM => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 44);
   List<double>? get densitySensitivityKm => DENSITY_SENSITIVITY_KM;
+  ///  Provenance of the covariance supplied with this source, carrying
+  ///  PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  ///  gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  ///  producer is stated (operator files keep existing behavior).
+  PVN? get COVARIANCE_PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 46);
+  PVN? get covarianceProvenance => COVARIANCE_PROVENANCE;
 
   @override
   String toString() {
-    return 'CQRObjectSource{objectId: ${objectId}, objectName: ${objectName}, noradCatalogId: ${noradCatalogId}, INSTANCE: ${INSTANCE}, sourceHandle: ${sourceHandle}, propagatorPortId: ${propagatorPortId}, meanElements: ${meanElements}, EPHEMERIS: ${EPHEMERIS}, comprehensiveOrbit: ${comprehensiveOrbit}, polynomialEphemeris: ${polynomialEphemeris}, tleLines: ${tleLines}, PROVENANCE: ${PROVENANCE}, sourceEpoch: ${sourceEpoch}, perigeeAltitudeM: ${perigeeAltitudeM}, hasPerigeeAltitudeM: ${hasPerigeeAltitudeM}, apogeeAltitudeM: ${apogeeAltitudeM}, hasApogeeAltitudeM: ${hasApogeeAltitudeM}, hardBodyRadiusM: ${hardBodyRadiusM}, hasHardBodyRadiusM: ${hasHardBodyRadiusM}, catalogEntry: ${catalogEntry}, densitySensitivityKm: ${densitySensitivityKm}}';
+    return 'CQRObjectSource{objectId: ${objectId}, objectName: ${objectName}, noradCatalogId: ${noradCatalogId}, INSTANCE: ${INSTANCE}, sourceHandle: ${sourceHandle}, propagatorPortId: ${propagatorPortId}, meanElements: ${meanElements}, EPHEMERIS: ${EPHEMERIS}, comprehensiveOrbit: ${comprehensiveOrbit}, polynomialEphemeris: ${polynomialEphemeris}, tleLines: ${tleLines}, PROVENANCE: ${PROVENANCE}, sourceEpoch: ${sourceEpoch}, perigeeAltitudeM: ${perigeeAltitudeM}, hasPerigeeAltitudeM: ${hasPerigeeAltitudeM}, apogeeAltitudeM: ${apogeeAltitudeM}, hasApogeeAltitudeM: ${hasApogeeAltitudeM}, hardBodyRadiusM: ${hardBodyRadiusM}, hasHardBodyRadiusM: ${hasHardBodyRadiusM}, catalogEntry: ${catalogEntry}, densitySensitivityKm: ${densitySensitivityKm}, covarianceProvenance: ${covarianceProvenance}}';
   }
 }
 
@@ -859,7 +865,7 @@ class CQRObjectSourceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addObjectIdOffset(int? offset) {
@@ -946,6 +952,10 @@ class CQRObjectSourceBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addCovarianceProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -974,6 +984,7 @@ class CQRObjectSourceObjectBuilder extends fb.ObjectBuilder {
   final bool? _HAS_HARD_BODY_RADIUS_M;
   final CATObjectBuilder? _CATALOG_ENTRY;
   final List<double>? _DENSITY_SENSITIVITY_KM;
+  final PVNObjectBuilder? _COVARIANCE_PROVENANCE;
 
   CQRObjectSourceObjectBuilder({
     String? OBJECT_ID,
@@ -1015,6 +1026,8 @@ class CQRObjectSourceObjectBuilder extends fb.ObjectBuilder {
     CATObjectBuilder? catalogEntry,
     List<double>? DENSITY_SENSITIVITY_KM,
     List<double>? densitySensitivityKm,
+    PVNObjectBuilder? COVARIANCE_PROVENANCE,
+    PVNObjectBuilder? covarianceProvenance,
   })
       : _OBJECT_ID = objectId ?? OBJECT_ID,
         _OBJECT_NAME = objectName ?? OBJECT_NAME,
@@ -1036,7 +1049,8 @@ class CQRObjectSourceObjectBuilder extends fb.ObjectBuilder {
         _HARD_BODY_RADIUS_M = hardBodyRadiusM ?? HARD_BODY_RADIUS_M,
         _HAS_HARD_BODY_RADIUS_M = hasHardBodyRadiusM ?? HAS_HARD_BODY_RADIUS_M,
         _CATALOG_ENTRY = catalogEntry ?? CATALOG_ENTRY,
-        _DENSITY_SENSITIVITY_KM = densitySensitivityKm ?? DENSITY_SENSITIVITY_KM;
+        _DENSITY_SENSITIVITY_KM = densitySensitivityKm ?? DENSITY_SENSITIVITY_KM,
+        _COVARIANCE_PROVENANCE = covarianceProvenance ?? COVARIANCE_PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1058,7 +1072,8 @@ class CQRObjectSourceObjectBuilder extends fb.ObjectBuilder {
     final int? CATALOG_ENTRYOffset = _CATALOG_ENTRY?.getOrCreateOffset(fbBuilder);
     final int? DENSITY_SENSITIVITY_KMOffset = _DENSITY_SENSITIVITY_KM == null ? null
         : fbBuilder.writeListFloat64(_DENSITY_SENSITIVITY_KM!);
-    fbBuilder.startTable(21);
+    final int? COVARIANCE_PROVENANCEOffset = _COVARIANCE_PROVENANCE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, OBJECT_IDOffset);
     fbBuilder.addOffset(1, OBJECT_NAMEOffset);
     fbBuilder.addUint32(2, _NORAD_CATALOG_ID);
@@ -1080,6 +1095,7 @@ class CQRObjectSourceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(18, _HAS_HARD_BODY_RADIUS_M);
     fbBuilder.addOffset(19, CATALOG_ENTRYOffset);
     fbBuilder.addOffset(20, DENSITY_SENSITIVITY_KMOffset);
+    fbBuilder.addOffset(21, COVARIANCE_PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 

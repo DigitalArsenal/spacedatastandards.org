@@ -395,6 +395,7 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let HAS_HARD_BODY_RADIUS_M: VOffset = 40
     static let CATALOG_ENTRY: VOffset = 42
     static let DENSITY_SENSITIVITY_KM: VOffset = 44
+    static let COVARIANCE_PROVENANCE: VOffset = 46
   }
 
   public var OBJECT_ID: String! { let o = _accessor.offset(VT.OBJECT_ID); return _accessor.string(at: o) }
@@ -433,7 +434,12 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  (dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.
   public var DENSITY_SENSITIVITY_KM: FlatbufferVector<Double> { return _accessor.vector(at: VT.DENSITY_SENSITIVITY_KM, byteSize: 8) }
   public func withUnsafePointerToDensitySensitivityKm<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.DENSITY_SENSITIVITY_KM, body: body) }
-  public static func startCQRObjectSource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  Provenance of the covariance supplied with this source, carrying
+  ///  PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  ///  gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  ///  producer is stated (operator files keep existing behavior).
+  public var COVARIANCE_PROVENANCE: PVN? { let o = _accessor.offset(VT.COVARIANCE_PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startCQRObjectSource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
   public static func add(NORAD_CATALOG_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CATALOG_ID, def: 0, at: VT.NORAD_CATALOG_ID) }
@@ -458,6 +464,7 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
    at: VT.HAS_HARD_BODY_RADIUS_M) }
   public static func add(CATALOG_ENTRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATALOG_ENTRY, at: VT.CATALOG_ENTRY) }
   public static func addVectorOf(DENSITY_SENSITIVITY_KM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_SENSITIVITY_KM, at: VT.DENSITY_SENSITIVITY_KM) }
+  public static func add(COVARIANCE_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COVARIANCE_PROVENANCE, at: VT.COVARIANCE_PROVENANCE) }
   public static func endCQRObjectSource(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createCQRObjectSource(
     _ fbb: inout FlatBufferBuilder,
@@ -481,7 +488,8 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     HARD_BODY_RADIUS_M: Double = 0.0,
     HAS_HARD_BODY_RADIUS_M: Bool = false,
     CATALOG_ENTRYOffset CATALOG_ENTRY: Offset = Offset(),
-    DENSITY_SENSITIVITY_KMVectorOffset DENSITY_SENSITIVITY_KM: Offset = Offset()
+    DENSITY_SENSITIVITY_KMVectorOffset DENSITY_SENSITIVITY_KM: Offset = Offset(),
+    COVARIANCE_PROVENANCEOffset COVARIANCE_PROVENANCE: Offset = Offset()
   ) -> Offset {
     let __start = CQRObjectSource.startCQRObjectSource(&fbb)
     CQRObjectSource.add(OBJECT_ID: OBJECT_ID, &fbb)
@@ -505,6 +513,7 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     CQRObjectSource.add(HAS_HARD_BODY_RADIUS_M: HAS_HARD_BODY_RADIUS_M, &fbb)
     CQRObjectSource.add(CATALOG_ENTRY: CATALOG_ENTRY, &fbb)
     CQRObjectSource.addVectorOf(DENSITY_SENSITIVITY_KM: DENSITY_SENSITIVITY_KM, &fbb)
+    CQRObjectSource.add(COVARIANCE_PROVENANCE: COVARIANCE_PROVENANCE, &fbb)
     return CQRObjectSource.endCQRObjectSource(&fbb, start: __start)
   }
 
@@ -531,6 +540,7 @@ public struct CQRObjectSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.HAS_HARD_BODY_RADIUS_M, fieldName: "HAS_HARD_BODY_RADIUS_M", required: false, type: Bool.self)
     try _v.visit(field: VT.CATALOG_ENTRY, fieldName: "CATALOG_ENTRY", required: false, type: ForwardOffset<CAT>.self)
     try _v.visit(field: VT.DENSITY_SENSITIVITY_KM, fieldName: "DENSITY_SENSITIVITY_KM", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.COVARIANCE_PROVENANCE, fieldName: "COVARIANCE_PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     _v.finish()
   }
 }

@@ -49,6 +49,14 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ORBITAL_PARAMETERS: VOffset = 54
     static let BURN_OUT_VECTORS: VOffset = 56
     static let ID: VOffset = 58
+    static let CUSTOMER: VOffset = 60
+    static let PAD: VOffset = 62
+    static let STATUS_REASON: VOffset = 64
+    static let SOURCE_URL: VOffset = 66
+    static let SOURCE_TIMESTAMP: VOffset = 68
+    static let PREVIOUS_NET: VOffset = 70
+    static let PREVIOUS_STATUS: VOffset = 72
+    static let CANONICAL_ID: VOffset = 74
   }
 
   ///  Launch Site Information
@@ -122,7 +130,36 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  published it; unchanged when the launch time or status changes.
   public var ID: String? { let o = _accessor.offset(VT.ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ID) }
-  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Launch customer, as the source names it, when that is not the
+  ///  launching agency (AGENCY_NAME). Empty when the source names none.
+  public var CUSTOMER: String? { let o = _accessor.offset(VT.CUSTOMER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CUSTOMERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CUSTOMER) }
+  ///  Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  public var PAD: String? { let o = _accessor.offset(VT.PAD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PADSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PAD) }
+  ///  Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  public var STATUS_REASON: String? { let o = _accessor.offset(VT.STATUS_REASON); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATUS_REASONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATUS_REASON) }
+  ///  Where this status was read. REFERENCES remains the registry record.
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  When the source stated it, RFC 3339 UTC. Empty when the source has no
+  ///  statement time; the ingest provenance still carries when we retrieved it.
+  public var SOURCE_TIMESTAMP: String? { let o = _accessor.offset(VT.SOURCE_TIMESTAMP); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_TIMESTAMPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_TIMESTAMP) }
+  ///  NET before this statement. Empty when the source does not name one.
+  public var PREVIOUS_NET: String? { let o = _accessor.offset(VT.PREVIOUS_NET); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PREVIOUS_NETSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PREVIOUS_NET) }
+  ///  LAUNCH_STATUS before this statement. Empty when unstated.
+  public var PREVIOUS_STATUS: String? { let o = _accessor.offset(VT.PREVIOUS_STATUS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PREVIOUS_STATUSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PREVIOUS_STATUS) }
+  ///  Identity shared by every source of this launch: slug(provider) /
+  ///  slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  ///  unknown. ID stays the publishing registry's own id; this is what joins
+  ///  a later statement to that record.
+  public var CANONICAL_ID: String? { let o = _accessor.offset(VT.CANONICAL_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CANONICAL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CANONICAL_ID) }
+  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(SITE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE, at: VT.SITE) }
   public static func add(AZIMUTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH, def: 0.0, at: VT.AZIMUTH) }
   public static func add(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
@@ -151,6 +188,14 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(ORBITAL_PARAMETERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBITAL_PARAMETERS, at: VT.ORBITAL_PARAMETERS) }
   public static func addVectorOf(BURN_OUT_VECTORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BURN_OUT_VECTORS, at: VT.BURN_OUT_VECTORS) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
+  public static func add(CUSTOMER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CUSTOMER, at: VT.CUSTOMER) }
+  public static func add(PAD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAD, at: VT.PAD) }
+  public static func add(STATUS_REASON: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATUS_REASON, at: VT.STATUS_REASON) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(SOURCE_TIMESTAMP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_TIMESTAMP, at: VT.SOURCE_TIMESTAMP) }
+  public static func add(PREVIOUS_NET: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIOUS_NET, at: VT.PREVIOUS_NET) }
+  public static func add(PREVIOUS_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIOUS_STATUS, at: VT.PREVIOUS_STATUS) }
+  public static func add(CANONICAL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANONICAL_ID, at: VT.CANONICAL_ID) }
   public static func endLDM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLDM(
     _ fbb: inout FlatBufferBuilder,
@@ -181,7 +226,15 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COLA_POINTS_OF_CONTACTVectorOffset COLA_POINTS_OF_CONTACT: Offset = Offset(),
     ORBITAL_PARAMETERSVectorOffset ORBITAL_PARAMETERS: Offset = Offset(),
     BURN_OUT_VECTORSVectorOffset BURN_OUT_VECTORS: Offset = Offset(),
-    IDOffset ID: Offset = Offset()
+    IDOffset ID: Offset = Offset(),
+    CUSTOMEROffset CUSTOMER: Offset = Offset(),
+    PADOffset PAD: Offset = Offset(),
+    STATUS_REASONOffset STATUS_REASON: Offset = Offset(),
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    SOURCE_TIMESTAMPOffset SOURCE_TIMESTAMP: Offset = Offset(),
+    PREVIOUS_NETOffset PREVIOUS_NET: Offset = Offset(),
+    PREVIOUS_STATUSOffset PREVIOUS_STATUS: Offset = Offset(),
+    CANONICAL_IDOffset CANONICAL_ID: Offset = Offset()
   ) -> Offset {
     let __start = LDM.startLDM(&fbb)
     LDM.add(SITE: SITE, &fbb)
@@ -212,6 +265,14 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LDM.addVectorOf(ORBITAL_PARAMETERS: ORBITAL_PARAMETERS, &fbb)
     LDM.addVectorOf(BURN_OUT_VECTORS: BURN_OUT_VECTORS, &fbb)
     LDM.add(ID: ID, &fbb)
+    LDM.add(CUSTOMER: CUSTOMER, &fbb)
+    LDM.add(PAD: PAD, &fbb)
+    LDM.add(STATUS_REASON: STATUS_REASON, &fbb)
+    LDM.add(SOURCE_URL: SOURCE_URL, &fbb)
+    LDM.add(SOURCE_TIMESTAMP: SOURCE_TIMESTAMP, &fbb)
+    LDM.add(PREVIOUS_NET: PREVIOUS_NET, &fbb)
+    LDM.add(PREVIOUS_STATUS: PREVIOUS_STATUS, &fbb)
+    LDM.add(CANONICAL_ID: CANONICAL_ID, &fbb)
     return LDM.endLDM(&fbb, start: __start)
   }
 
@@ -245,6 +306,14 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ORBITAL_PARAMETERS, fieldName: "ORBITAL_PARAMETERS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.BURN_OUT_VECTORS, fieldName: "BURN_OUT_VECTORS", required: false, type: ForwardOffset<Vector<ForwardOffset<BOV>, BOV>>.self)
     try _v.visit(field: VT.ID, fieldName: "ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CUSTOMER, fieldName: "CUSTOMER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PAD, fieldName: "PAD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATUS_REASON, fieldName: "STATUS_REASON", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_TIMESTAMP, fieldName: "SOURCE_TIMESTAMP", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PREVIOUS_NET, fieldName: "PREVIOUS_NET", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PREVIOUS_STATUS, fieldName: "PREVIOUS_STATUS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CANONICAL_ID, fieldName: "CANONICAL_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

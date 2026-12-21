@@ -12,6 +12,7 @@ import { OMM, OMMT } from './OMM.js';
 import { PPE, PPET } from './PPE.js';
 import { PRWInstance, PRWInstanceT } from './PRWInstance.js';
 import { PRWTleLines, PRWTleLinesT } from './PRWTleLines.js';
+import { PVN, PVNT } from './PVN.js';
 import { TIMInstant, TIMInstantT } from './TIMInstant.js';
 
 
@@ -186,8 +187,19 @@ densitySensitivityKmArray():Float64Array|null {
   return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Provenance of the covariance supplied with this source, carrying
+ * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+ * gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+ * producer is stated (operator files keep existing behavior).
+ */
+COVARIANCE_PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startCQRObjectSource(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addObjectId(builder:flatbuffers.Builder, OBJECT_IDOffset:flatbuffers.Offset) {
@@ -291,6 +303,10 @@ static startDensitySensitivityKmVector(builder:flatbuffers.Builder, numElems:num
   builder.startVector(8, numElems, 8);
 }
 
+static addCovarianceProvenance(builder:flatbuffers.Builder, COVARIANCE_PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, COVARIANCE_PROVENANCEOffset, 0);
+}
+
 static endCQRObjectSource(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // OBJECT_ID
@@ -320,7 +336,8 @@ unpack(): CQRObjectSourceT {
     this.HARD_BODY_RADIUS_M(),
     this.HAS_HARD_BODY_RADIUS_M(),
     (this.CATALOG_ENTRY() !== null ? this.CATALOG_ENTRY()!.unpack() : null),
-    this.bb!.createScalarList<number>(this.DENSITY_SENSITIVITY_KM.bind(this), this.densitySensitivityKmLength())
+    this.bb!.createScalarList<number>(this.DENSITY_SENSITIVITY_KM.bind(this), this.densitySensitivityKmLength()),
+    (this.COVARIANCE_PROVENANCE() !== null ? this.COVARIANCE_PROVENANCE()!.unpack() : null)
   );
 }
 
@@ -347,6 +364,7 @@ unpackTo(_o: CQRObjectSourceT): void {
   _o.HAS_HARD_BODY_RADIUS_M = this.HAS_HARD_BODY_RADIUS_M();
   _o.CATALOG_ENTRY = (this.CATALOG_ENTRY() !== null ? this.CATALOG_ENTRY()!.unpack() : null);
   _o.DENSITY_SENSITIVITY_KM = this.bb!.createScalarList<number>(this.DENSITY_SENSITIVITY_KM.bind(this), this.densitySensitivityKmLength());
+  _o.COVARIANCE_PROVENANCE = (this.COVARIANCE_PROVENANCE() !== null ? this.COVARIANCE_PROVENANCE()!.unpack() : null);
 }
 }
 
@@ -372,7 +390,8 @@ constructor(
   public HARD_BODY_RADIUS_M: number = 0.0,
   public HAS_HARD_BODY_RADIUS_M: boolean = false,
   public CATALOG_ENTRY: CATT|null = null,
-  public DENSITY_SENSITIVITY_KM: (number)[] = []
+  public DENSITY_SENSITIVITY_KM: (number)[] = [],
+  public COVARIANCE_PROVENANCE: PVNT|null = null
 ){}
 
 
@@ -390,6 +409,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_EPOCH = (this.SOURCE_EPOCH !== null ? this.SOURCE_EPOCH!.pack(builder) : 0);
   const CATALOG_ENTRY = (this.CATALOG_ENTRY !== null ? this.CATALOG_ENTRY!.pack(builder) : 0);
   const DENSITY_SENSITIVITY_KM = CQRObjectSource.createDensitySensitivityKmVector(builder, this.DENSITY_SENSITIVITY_KM);
+  const COVARIANCE_PROVENANCE = (this.COVARIANCE_PROVENANCE !== null ? this.COVARIANCE_PROVENANCE!.pack(builder) : 0);
 
   CQRObjectSource.startCQRObjectSource(builder);
   CQRObjectSource.addObjectId(builder, OBJECT_ID);
@@ -413,6 +433,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CQRObjectSource.addHasHardBodyRadiusM(builder, this.HAS_HARD_BODY_RADIUS_M);
   CQRObjectSource.addCatalogEntry(builder, CATALOG_ENTRY);
   CQRObjectSource.addDensitySensitivityKm(builder, DENSITY_SENSITIVITY_KM);
+  CQRObjectSource.addCovarianceProvenance(builder, COVARIANCE_PROVENANCE);
 
   return CQRObjectSource.endCQRObjectSource(builder);
 }

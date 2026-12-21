@@ -487,6 +487,7 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let OBJECT_NAIF_ID: VOffset = 42
     static let CENTER_NAIF_ID: VOffset = 44
     static let ORBIT_DETERMINATION: VOffset = 46
+    static let COVARIANCE_PROVENANCE: VOffset = 48
   }
 
   ///  Plain-Text Comment
@@ -563,7 +564,12 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
   ///  Orbit determination this block's states descend from; absent when none
   ///  is stated.
   public var ORBIT_DETERMINATION: OEMOrbitDetermination? { let o = _accessor.offset(VT.ORBIT_DETERMINATION); return o == 0 ? nil : OEMOrbitDetermination(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startephemerisDataBlock(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  ///  PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  ///  gate (conjunction-assessment screen_catalog). Absent when no covariance
+  ///  producer is stated (for example operator files).
+  public var COVARIANCE_PROVENANCE: PVN? { let o = _accessor.offset(VT.COVARIANCE_PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startephemerisDataBlock(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
   public static func add(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
   public static func add(OBJECT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT, at: VT.OBJECT) }
   public static func add(CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTER_NAME, at: VT.CENTER_NAME) }
@@ -586,6 +592,7 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public static func add(OBJECT_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_NAIF_ID, def: 0, at: VT.OBJECT_NAIF_ID) }
   public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
   public static func add(ORBIT_DETERMINATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBIT_DETERMINATION, at: VT.ORBIT_DETERMINATION) }
+  public static func add(COVARIANCE_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COVARIANCE_PROVENANCE, at: VT.COVARIANCE_PROVENANCE) }
   public static func endephemerisDataBlock(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createephemerisDataBlock(
     _ fbb: inout FlatBufferBuilder,
@@ -610,7 +617,8 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
     POLYNOMIAL_POSITION_RECORDSVectorOffset POLYNOMIAL_POSITION_RECORDS: Offset = Offset(),
     OBJECT_NAIF_ID: Int32 = 0,
     CENTER_NAIF_ID: Int32 = 0,
-    ORBIT_DETERMINATIONOffset ORBIT_DETERMINATION: Offset = Offset()
+    ORBIT_DETERMINATIONOffset ORBIT_DETERMINATION: Offset = Offset(),
+    COVARIANCE_PROVENANCEOffset COVARIANCE_PROVENANCE: Offset = Offset()
   ) -> Offset {
     let __start = ephemerisDataBlock.startephemerisDataBlock(&fbb)
     ephemerisDataBlock.add(COMMENT: COMMENT, &fbb)
@@ -635,6 +643,7 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
     ephemerisDataBlock.add(OBJECT_NAIF_ID: OBJECT_NAIF_ID, &fbb)
     ephemerisDataBlock.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
     ephemerisDataBlock.add(ORBIT_DETERMINATION: ORBIT_DETERMINATION, &fbb)
+    ephemerisDataBlock.add(COVARIANCE_PROVENANCE: COVARIANCE_PROVENANCE, &fbb)
     return ephemerisDataBlock.endephemerisDataBlock(&fbb, start: __start)
   }
 
@@ -662,6 +671,7 @@ public struct ephemerisDataBlock: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.OBJECT_NAIF_ID, fieldName: "OBJECT_NAIF_ID", required: false, type: Int32.self)
     try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
     try _v.visit(field: VT.ORBIT_DETERMINATION, fieldName: "ORBIT_DETERMINATION", required: false, type: ForwardOffset<OEMOrbitDetermination>.self)
+    try _v.visit(field: VT.COVARIANCE_PROVENANCE, fieldName: "COVARIANCE_PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     _v.finish()
   }
 }

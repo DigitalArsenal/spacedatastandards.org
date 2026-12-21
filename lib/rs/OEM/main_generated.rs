@@ -1674,6 +1674,7 @@ impl<'a> ephemerisDataBlock<'a> {
     pub const VT_OBJECT_NAIF_ID: ::flatbuffers::VOffsetT = 42;
     pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 44;
     pub const VT_ORBIT_DETERMINATION: ::flatbuffers::VOffsetT = 46;
+    pub const VT_COVARIANCE_PROVENANCE: ::flatbuffers::VOffsetT = 48;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1687,6 +1688,7 @@ impl<'a> ephemerisDataBlock<'a> {
     ) -> ::flatbuffers::WIPOffset<ephemerisDataBlock<'bldr>> {
         let mut builder = ephemerisDataBlockBuilder::new(_fbb);
         builder.add_STEP_SIZE(args.STEP_SIZE);
+        if let Some(x) = args.COVARIANCE_PROVENANCE { builder.add_COVARIANCE_PROVENANCE(x); }
         if let Some(x) = args.ORBIT_DETERMINATION { builder.add_ORBIT_DETERMINATION(x); }
         builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
         builder.add_OBJECT_NAIF_ID(args.OBJECT_NAIF_ID);
@@ -1766,6 +1768,9 @@ impl<'a> ephemerisDataBlock<'a> {
         let ORBIT_DETERMINATION = self.ORBIT_DETERMINATION().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let COVARIANCE_PROVENANCE = self.COVARIANCE_PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         ephemerisDataBlockT {
             COMMENT,
             OBJECT,
@@ -1789,6 +1794,7 @@ impl<'a> ephemerisDataBlock<'a> {
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
             ORBIT_DETERMINATION,
+            COVARIANCE_PROVENANCE,
         }
     }
 
@@ -2010,6 +2016,18 @@ impl<'a> ephemerisDataBlock<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OEMOrbitDetermination>>(ephemerisDataBlock::VT_ORBIT_DETERMINATION, None)}
     }
+
+    /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+    /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+    /// producer is stated (for example operator files).
+    #[inline]
+    pub fn COVARIANCE_PROVENANCE(&self) -> Option<PVN<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(ephemerisDataBlock::VT_COVARIANCE_PROVENANCE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ephemerisDataBlock<'_> {
@@ -2040,6 +2058,7 @@ impl ::flatbuffers::Verifiable for ephemerisDataBlock<'_> {
             .visit_field::<i32>("OBJECT_NAIF_ID", Self::VT_OBJECT_NAIF_ID, false)?
             .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OEMOrbitDetermination>>("ORBIT_DETERMINATION", Self::VT_ORBIT_DETERMINATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("COVARIANCE_PROVENANCE", Self::VT_COVARIANCE_PROVENANCE, false)?
             .finish();
         Ok(())
     }
@@ -2068,6 +2087,7 @@ pub struct ephemerisDataBlockArgs<'a> {
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
     pub ORBIT_DETERMINATION: Option<::flatbuffers::WIPOffset<OEMOrbitDetermination<'a>>>,
+    pub COVARIANCE_PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
 }
 
 impl<'a> Default for ephemerisDataBlockArgs<'a> {
@@ -2096,6 +2116,7 @@ impl<'a> Default for ephemerisDataBlockArgs<'a> {
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
             ORBIT_DETERMINATION: None,
+            COVARIANCE_PROVENANCE: None,
         }
     }
 }
@@ -2217,6 +2238,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ephemerisDataBlockBuilder<'a,
     }
 
     #[inline]
+    pub fn add_COVARIANCE_PROVENANCE(&mut self, COVARIANCE_PROVENANCE: ::flatbuffers::WIPOffset<PVN<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVN>>(ephemerisDataBlock::VT_COVARIANCE_PROVENANCE, COVARIANCE_PROVENANCE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ephemerisDataBlockBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ephemerisDataBlockBuilder {
@@ -2257,6 +2283,7 @@ impl ::core::fmt::Debug for ephemerisDataBlock<'_> {
         ds.field("OBJECT_NAIF_ID", &self.OBJECT_NAIF_ID());
         ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
         ds.field("ORBIT_DETERMINATION", &self.ORBIT_DETERMINATION());
+        ds.field("COVARIANCE_PROVENANCE", &self.COVARIANCE_PROVENANCE());
         ds.finish()
     }
 }
@@ -2286,6 +2313,7 @@ pub struct ephemerisDataBlockT {
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
     pub ORBIT_DETERMINATION: Option<alloc::boxed::Box<OEMOrbitDeterminationT>>,
+    pub COVARIANCE_PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
 }
 
 impl Default for ephemerisDataBlockT {
@@ -2313,6 +2341,7 @@ impl Default for ephemerisDataBlockT {
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
             ORBIT_DETERMINATION: None,
+            COVARIANCE_PROVENANCE: None,
         }
     }
 }
@@ -2376,6 +2405,9 @@ impl ephemerisDataBlockT {
         let ORBIT_DETERMINATION = self.ORBIT_DETERMINATION.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let COVARIANCE_PROVENANCE = self.COVARIANCE_PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         ephemerisDataBlock::create(_fbb, &ephemerisDataBlockArgs{
             COMMENT,
             OBJECT,
@@ -2399,6 +2431,7 @@ impl ephemerisDataBlockT {
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
             ORBIT_DETERMINATION,
+            COVARIANCE_PROVENANCE,
         })
     }
 }

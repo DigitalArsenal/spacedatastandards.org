@@ -316,8 +316,23 @@ class ephemerisDataBlock(object):
             return obj
         return None
 
+    # Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+    # PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    # gate (conjunction-assessment screen_catalog). Absent when no covariance
+    # producer is stated (for example operator files).
+    # ephemerisDataBlock
+    def COVARIANCE_PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def ephemerisDataBlockStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(23)
 
 def Start(builder):
     ephemerisDataBlockStart(builder)
@@ -506,6 +521,12 @@ def ephemerisDataBlockAddORBIT_DETERMINATION(builder, ORBIT_DETERMINATION):
 def AddORBIT_DETERMINATION(builder, ORBIT_DETERMINATION):
     ephemerisDataBlockAddORBIT_DETERMINATION(builder, ORBIT_DETERMINATION)
 
+def ephemerisDataBlockAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(COVARIANCE_PROVENANCE), 0)
+
+def AddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE):
+    ephemerisDataBlockAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
+
 def ephemerisDataBlockEnd(builder):
     return builder.EndObject()
 
@@ -515,6 +536,7 @@ def End(builder):
 import CAT
 import OEMOrbitDetermination
 import PPEPositionRecord
+import PVN
 import RFM
 import covarianceMatrixLine
 import ephemerisDataLine
@@ -550,6 +572,7 @@ class ephemerisDataBlockT(object):
         OBJECT_NAIF_ID = 0,
         CENTER_NAIF_ID = 0,
         ORBIT_DETERMINATION = None,
+        COVARIANCE_PROVENANCE = None,
     ):
         self.COMMENT = COMMENT  # type: Optional[str]
         self.OBJECT = OBJECT  # type: Optional[CAT.CATT]
@@ -573,6 +596,7 @@ class ephemerisDataBlockT(object):
         self.OBJECT_NAIF_ID = OBJECT_NAIF_ID  # type: int
         self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
         self.ORBIT_DETERMINATION = ORBIT_DETERMINATION  # type: Optional[OEMOrbitDetermination.OEMOrbitDeterminationT]
+        self.COVARIANCE_PROVENANCE = COVARIANCE_PROVENANCE  # type: Optional[PVN.PVNT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -648,6 +672,8 @@ class ephemerisDataBlockT(object):
         self.CENTER_NAIF_ID = ephemerisDataBlock.CENTER_NAIF_ID()
         if ephemerisDataBlock.ORBIT_DETERMINATION() is not None:
             self.ORBIT_DETERMINATION = OEMOrbitDetermination.OEMOrbitDeterminationT.InitFromObj(ephemerisDataBlock.ORBIT_DETERMINATION())
+        if ephemerisDataBlock.COVARIANCE_PROVENANCE() is not None:
+            self.COVARIANCE_PROVENANCE = PVN.PVNT.InitFromObj(ephemerisDataBlock.COVARIANCE_PROVENANCE())
 
     # ephemerisDataBlockT
     def Pack(self, builder):
@@ -707,6 +733,8 @@ class ephemerisDataBlockT(object):
             POLYNOMIAL_POSITION_RECORDS = builder.EndVector()
         if self.ORBIT_DETERMINATION is not None:
             ORBIT_DETERMINATION = self.ORBIT_DETERMINATION.Pack(builder)
+        if self.COVARIANCE_PROVENANCE is not None:
+            COVARIANCE_PROVENANCE = self.COVARIANCE_PROVENANCE.Pack(builder)
         ephemerisDataBlockStart(builder)
         if self.COMMENT is not None:
             ephemerisDataBlockAddCOMMENT(builder, COMMENT)
@@ -746,5 +774,7 @@ class ephemerisDataBlockT(object):
         ephemerisDataBlockAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
         if self.ORBIT_DETERMINATION is not None:
             ephemerisDataBlockAddORBIT_DETERMINATION(builder, ORBIT_DETERMINATION)
+        if self.COVARIANCE_PROVENANCE is not None:
+            ephemerisDataBlockAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
         ephemerisDataBlock = ephemerisDataBlockEnd(builder)
         return ephemerisDataBlock

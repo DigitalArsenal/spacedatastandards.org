@@ -226,22 +226,33 @@ class CQRObjectSource extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Provenance of the covariance supplied with this source, carrying
+    /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+    /// producer is stated (operator files keep existing behavior).
+    public function getCOVARIANCE_PROVENANCE()
+    {
+        $obj = new PVN();
+        $o = $this->__offset(46);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCQRObjectSource(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CQRObjectSource
      */
-    public static function createCQRObjectSource(FlatBufferBuilder $builder, $OBJECT_ID, $OBJECT_NAME, $NORAD_CATALOG_ID, $INSTANCE, $SOURCE_HANDLE, $PROPAGATOR_PORT_ID, $MEAN_ELEMENTS, $EPHEMERIS, $COMPREHENSIVE_ORBIT, $POLYNOMIAL_EPHEMERIS, $TLE_LINES, $PROVENANCE, $SOURCE_EPOCH, $PERIGEE_ALTITUDE_M, $HAS_PERIGEE_ALTITUDE_M, $APOGEE_ALTITUDE_M, $HAS_APOGEE_ALTITUDE_M, $HARD_BODY_RADIUS_M, $HAS_HARD_BODY_RADIUS_M, $CATALOG_ENTRY, $DENSITY_SENSITIVITY_KM)
+    public static function createCQRObjectSource(FlatBufferBuilder $builder, $OBJECT_ID, $OBJECT_NAME, $NORAD_CATALOG_ID, $INSTANCE, $SOURCE_HANDLE, $PROPAGATOR_PORT_ID, $MEAN_ELEMENTS, $EPHEMERIS, $COMPREHENSIVE_ORBIT, $POLYNOMIAL_EPHEMERIS, $TLE_LINES, $PROVENANCE, $SOURCE_EPOCH, $PERIGEE_ALTITUDE_M, $HAS_PERIGEE_ALTITUDE_M, $APOGEE_ALTITUDE_M, $HAS_APOGEE_ALTITUDE_M, $HARD_BODY_RADIUS_M, $HAS_HARD_BODY_RADIUS_M, $CATALOG_ENTRY, $DENSITY_SENSITIVITY_KM, $COVARIANCE_PROVENANCE)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addOBJECT_NAME($builder, $OBJECT_NAME);
         self::addNORAD_CATALOG_ID($builder, $NORAD_CATALOG_ID);
@@ -263,6 +274,7 @@ class CQRObjectSource extends Table
         self::addHAS_HARD_BODY_RADIUS_M($builder, $HAS_HARD_BODY_RADIUS_M);
         self::addCATALOG_ENTRY($builder, $CATALOG_ENTRY);
         self::addDENSITY_SENSITIVITY_KM($builder, $DENSITY_SENSITIVITY_KM);
+        self::addCOVARIANCE_PROVENANCE($builder, $COVARIANCE_PROVENANCE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // OBJECT_ID
         return $o;
@@ -500,6 +512,16 @@ class CQRObjectSource extends Table
     public static function startDENSITY_SENSITIVITY_KMVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOVARIANCE_PROVENANCE(FlatBufferBuilder $builder, $COVARIANCE_PROVENANCE)
+    {
+        $builder->addOffsetX(21, $COVARIANCE_PROVENANCE, 0);
     }
 
     /**

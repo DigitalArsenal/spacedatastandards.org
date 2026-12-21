@@ -91,6 +91,9 @@ class pluginCategory
     /// consumer MUST render an `Unspecified` module as ungrouped, never as a
     /// member of any family.
     const Unspecified = 21;
+    /// Pass-through data proxy module that fetches upstream bytes on demand
+    /// without storing records locally (distinct from DataSource ingest).
+    const DataProxy = 22;
 
     private static $names = array(
         pluginCategory::Sensor=>"Sensor",
@@ -115,6 +118,7 @@ class pluginCategory
         pluginCategory::Maneuver=>"Maneuver",
         pluginCategory::Flow=>"Flow",
         pluginCategory::Unspecified=>"Unspecified",
+        pluginCategory::DataProxy=>"DataProxy",
     );
 
     public static function Name($e)

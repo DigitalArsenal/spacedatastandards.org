@@ -340,7 +340,8 @@ export declare class PLG implements flatbuffers.IUnpackableObject<PLGT> {
      *   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
      *   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
      *   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-     *   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+     *   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+     *   DataProxy->DATA_SOURCES_AND_INGEST.
      * The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
      * PLUGIN_TYPE.
      */

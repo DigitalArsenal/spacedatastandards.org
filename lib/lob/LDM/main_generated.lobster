@@ -124,13 +124,42 @@ class LDM : flatbuffers.handle
     /// published it; unchanged when the launch time or status changes.
     def ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 58)
+    /// Launch customer, as the source names it, when that is not the
+    /// launching agency (AGENCY_NAME). Empty when the source names none.
+    def CUSTOMER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 60)
+    /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+    def PAD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 62)
+    /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+    def STATUS_REASON() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
+    /// Where this status was read. REFERENCES remains the registry record.
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+    /// statement time; the ingest provenance still carries when we retrieved it.
+    def SOURCE_TIMESTAMP() -> string:
+        return flatbuffers.field_string(buf_, pos_, 68)
+    /// NET before this statement. Empty when the source does not name one.
+    def PREVIOUS_NET() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
+    /// LAUNCH_STATUS before this statement. Empty when unstated.
+    def PREVIOUS_STATUS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 72)
+    /// Identity shared by every source of this launch: slug(provider) /
+    /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+    /// unknown. ID stays the publishing registry's own id; this is what joins
+    /// a later statement to that record.
+    def CANONICAL_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 74)
 
 def GetRootAsLDM(buf:string): return LDM { buf, flatbuffers.indirect(buf, 0) }
 
 struct LDMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(36)
         return this
     def add_SITE(SITE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SITE)
@@ -215,6 +244,30 @@ struct LDMBuilder:
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(27, ID)
+        return this
+    def add_CUSTOMER(CUSTOMER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, CUSTOMER)
+        return this
+    def add_PAD(PAD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, PAD)
+        return this
+    def add_STATUS_REASON(STATUS_REASON:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, STATUS_REASON)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, SOURCE_URL)
+        return this
+    def add_SOURCE_TIMESTAMP(SOURCE_TIMESTAMP:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, SOURCE_TIMESTAMP)
+        return this
+    def add_PREVIOUS_NET(PREVIOUS_NET:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, PREVIOUS_NET)
+        return this
+    def add_PREVIOUS_STATUS(PREVIOUS_STATUS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(34, PREVIOUS_STATUS)
+        return this
+    def add_CANONICAL_ID(CANONICAL_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, CANONICAL_ID)
         return this
     def end():
         return b_.EndObject()

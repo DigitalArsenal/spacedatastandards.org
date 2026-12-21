@@ -140,6 +140,11 @@ public struct ephemerisDataBlock : IFlatbufferObject
   /// Orbit determination this block's states descend from; absent when none
   /// is stated.
   public OEMOrbitDetermination? ORBIT_DETERMINATION { get { int o = __p.__offset(46); return o != 0 ? (OEMOrbitDetermination?)(new OEMOrbitDetermination()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+  /// producer is stated (for example operator files).
+  public PVN? COVARIANCE_PROVENANCE { get { int o = __p.__offset(48); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<ephemerisDataBlock> CreateephemerisDataBlock(FlatBufferBuilder builder,
       StringOffset COMMENTOffset = default(StringOffset),
@@ -163,9 +168,11 @@ public struct ephemerisDataBlock : IFlatbufferObject
       VectorOffset POLYNOMIAL_POSITION_RECORDSOffset = default(VectorOffset),
       int OBJECT_NAIF_ID = 0,
       int CENTER_NAIF_ID = 0,
-      Offset<OEMOrbitDetermination> ORBIT_DETERMINATIONOffset = default(Offset<OEMOrbitDetermination>)) {
-    builder.StartTable(22);
+      Offset<OEMOrbitDetermination> ORBIT_DETERMINATIONOffset = default(Offset<OEMOrbitDetermination>),
+      Offset<PVN> COVARIANCE_PROVENANCEOffset = default(Offset<PVN>)) {
+    builder.StartTable(23);
     ephemerisDataBlock.AddSTEP_SIZE(builder, STEP_SIZE);
+    ephemerisDataBlock.AddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCEOffset);
     ephemerisDataBlock.AddORBIT_DETERMINATION(builder, ORBIT_DETERMINATIONOffset);
     ephemerisDataBlock.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
     ephemerisDataBlock.AddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID);
@@ -190,7 +197,7 @@ public struct ephemerisDataBlock : IFlatbufferObject
     return ephemerisDataBlock.EndephemerisDataBlock(builder);
   }
 
-  public static void StartephemerisDataBlock(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartephemerisDataBlock(FlatBufferBuilder builder) { builder.StartTable(23); }
   public static void AddCOMMENT(FlatBufferBuilder builder, StringOffset COMMENTOffset) { builder.AddOffset(0, COMMENTOffset.Value, 0); }
   public static void AddOBJECT(FlatBufferBuilder builder, Offset<CAT> OBJECTOffset) { builder.AddOffset(1, OBJECTOffset.Value, 0); }
   public static void AddCENTER_NAME(FlatBufferBuilder builder, StringOffset CENTER_NAMEOffset) { builder.AddOffset(2, CENTER_NAMEOffset.Value, 0); }
@@ -233,6 +240,7 @@ public struct ephemerisDataBlock : IFlatbufferObject
   public static void AddOBJECT_NAIF_ID(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.AddInt(19, OBJECT_NAIF_ID, 0); }
   public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(20, CENTER_NAIF_ID, 0); }
   public static void AddORBIT_DETERMINATION(FlatBufferBuilder builder, Offset<OEMOrbitDetermination> ORBIT_DETERMINATIONOffset) { builder.AddOffset(21, ORBIT_DETERMINATIONOffset.Value, 0); }
+  public static void AddCOVARIANCE_PROVENANCE(FlatBufferBuilder builder, Offset<PVN> COVARIANCE_PROVENANCEOffset) { builder.AddOffset(22, COVARIANCE_PROVENANCEOffset.Value, 0); }
   public static Offset<ephemerisDataBlock> EndephemerisDataBlock(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ephemerisDataBlock>(o);
@@ -269,6 +277,7 @@ public struct ephemerisDataBlock : IFlatbufferObject
     _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID;
     _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID;
     _o.ORBIT_DETERMINATION = this.ORBIT_DETERMINATION.HasValue ? this.ORBIT_DETERMINATION.Value.UnPack() : null;
+    _o.COVARIANCE_PROVENANCE = this.COVARIANCE_PROVENANCE.HasValue ? this.COVARIANCE_PROVENANCE.Value.UnPack() : null;
   }
   public static Offset<ephemerisDataBlock> Pack(FlatBufferBuilder builder, ephemerisDataBlockT _o) {
     if (_o == null) return default(Offset<ephemerisDataBlock>);
@@ -307,6 +316,7 @@ public struct ephemerisDataBlock : IFlatbufferObject
       _POLYNOMIAL_POSITION_RECORDS = CreatePOLYNOMIAL_POSITION_RECORDSVector(builder, __POLYNOMIAL_POSITION_RECORDS);
     }
     var _ORBIT_DETERMINATION = _o.ORBIT_DETERMINATION == null ? default(Offset<OEMOrbitDetermination>) : OEMOrbitDetermination.Pack(builder, _o.ORBIT_DETERMINATION);
+    var _COVARIANCE_PROVENANCE = _o.COVARIANCE_PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.COVARIANCE_PROVENANCE);
     return CreateephemerisDataBlock(
       builder,
       _COMMENT,
@@ -330,7 +340,8 @@ public struct ephemerisDataBlock : IFlatbufferObject
       _POLYNOMIAL_POSITION_RECORDS,
       _o.OBJECT_NAIF_ID,
       _o.CENTER_NAIF_ID,
-      _ORBIT_DETERMINATION);
+      _ORBIT_DETERMINATION,
+      _COVARIANCE_PROVENANCE);
   }
 }
 
@@ -358,6 +369,7 @@ public class ephemerisDataBlockT
   public int OBJECT_NAIF_ID { get; set; }
   public int CENTER_NAIF_ID { get; set; }
   public OEMOrbitDeterminationT ORBIT_DETERMINATION { get; set; }
+  public PVNT COVARIANCE_PROVENANCE { get; set; }
 
   public ephemerisDataBlockT() {
     this.COMMENT = null;
@@ -382,6 +394,7 @@ public class ephemerisDataBlockT
     this.OBJECT_NAIF_ID = 0;
     this.CENTER_NAIF_ID = 0;
     this.ORBIT_DETERMINATION = null;
+    this.COVARIANCE_PROVENANCE = null;
   }
 }
 
@@ -413,6 +426,7 @@ static public class ephemerisDataBlockVerify
       && verifier.VerifyField(tablePos, 42 /*OBJECT_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 44 /*CENTER_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyTable(tablePos, 46 /*ORBIT_DETERMINATION*/, OEMOrbitDeterminationVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 48 /*COVARIANCE_PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

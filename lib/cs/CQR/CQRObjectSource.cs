@@ -76,6 +76,11 @@ public struct CQRObjectSource : IFlatbufferObject
   public ArraySegment<byte>? GetDENSITY_SENSITIVITY_KMBytes() { return __p.__vector_as_arraysegment(44); }
 #endif
   public double[] GetDENSITY_SENSITIVITY_KMArray() { return __p.__vector_as_array<double>(44); }
+  /// Provenance of the covariance supplied with this source, carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  /// producer is stated (operator files keep existing behavior).
+  public PVN? COVARIANCE_PROVENANCE { get { int o = __p.__offset(46); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<CQRObjectSource> CreateCQRObjectSource(FlatBufferBuilder builder,
       StringOffset OBJECT_IDOffset = default(StringOffset),
@@ -98,11 +103,13 @@ public struct CQRObjectSource : IFlatbufferObject
       double HARD_BODY_RADIUS_M = 0.0,
       bool HAS_HARD_BODY_RADIUS_M = false,
       Offset<CAT> CATALOG_ENTRYOffset = default(Offset<CAT>),
-      VectorOffset DENSITY_SENSITIVITY_KMOffset = default(VectorOffset)) {
-    builder.StartTable(21);
+      VectorOffset DENSITY_SENSITIVITY_KMOffset = default(VectorOffset),
+      Offset<PVN> COVARIANCE_PROVENANCEOffset = default(Offset<PVN>)) {
+    builder.StartTable(22);
     CQRObjectSource.AddHARD_BODY_RADIUS_M(builder, HARD_BODY_RADIUS_M);
     CQRObjectSource.AddAPOGEE_ALTITUDE_M(builder, APOGEE_ALTITUDE_M);
     CQRObjectSource.AddPERIGEE_ALTITUDE_M(builder, PERIGEE_ALTITUDE_M);
+    CQRObjectSource.AddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCEOffset);
     CQRObjectSource.AddDENSITY_SENSITIVITY_KM(builder, DENSITY_SENSITIVITY_KMOffset);
     CQRObjectSource.AddCATALOG_ENTRY(builder, CATALOG_ENTRYOffset);
     CQRObjectSource.AddSOURCE_EPOCH(builder, SOURCE_EPOCHOffset);
@@ -124,7 +131,7 @@ public struct CQRObjectSource : IFlatbufferObject
     return CQRObjectSource.EndCQRObjectSource(builder);
   }
 
-  public static void StartCQRObjectSource(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartCQRObjectSource(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(0, OBJECT_IDOffset.Value, 0); }
   public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(1, OBJECT_NAMEOffset.Value, 0); }
   public static void AddNORAD_CATALOG_ID(FlatBufferBuilder builder, uint NORAD_CATALOG_ID) { builder.AddUint(2, NORAD_CATALOG_ID, 0); }
@@ -151,6 +158,7 @@ public struct CQRObjectSource : IFlatbufferObject
   public static VectorOffset CreateDENSITY_SENSITIVITY_KMVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDENSITY_SENSITIVITY_KMVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDENSITY_SENSITIVITY_KMVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddCOVARIANCE_PROVENANCE(FlatBufferBuilder builder, Offset<PVN> COVARIANCE_PROVENANCEOffset) { builder.AddOffset(21, COVARIANCE_PROVENANCEOffset.Value, 0); }
   public static Offset<CQRObjectSource> EndCQRObjectSource(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // OBJECT_ID
@@ -184,6 +192,7 @@ public struct CQRObjectSource : IFlatbufferObject
     _o.CATALOG_ENTRY = this.CATALOG_ENTRY.HasValue ? this.CATALOG_ENTRY.Value.UnPack() : null;
     _o.DENSITY_SENSITIVITY_KM = new List<double>();
     for (var _j = 0; _j < this.DENSITY_SENSITIVITY_KMLength; ++_j) {_o.DENSITY_SENSITIVITY_KM.Add(this.DENSITY_SENSITIVITY_KM(_j));}
+    _o.COVARIANCE_PROVENANCE = this.COVARIANCE_PROVENANCE.HasValue ? this.COVARIANCE_PROVENANCE.Value.UnPack() : null;
   }
   public static Offset<CQRObjectSource> Pack(FlatBufferBuilder builder, CQRObjectSourceT _o) {
     if (_o == null) return default(Offset<CQRObjectSource>);
@@ -204,6 +213,7 @@ public struct CQRObjectSource : IFlatbufferObject
       var __DENSITY_SENSITIVITY_KM = _o.DENSITY_SENSITIVITY_KM.ToArray();
       _DENSITY_SENSITIVITY_KM = CreateDENSITY_SENSITIVITY_KMVector(builder, __DENSITY_SENSITIVITY_KM);
     }
+    var _COVARIANCE_PROVENANCE = _o.COVARIANCE_PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.COVARIANCE_PROVENANCE);
     return CreateCQRObjectSource(
       builder,
       _OBJECT_ID,
@@ -226,7 +236,8 @@ public struct CQRObjectSource : IFlatbufferObject
       _o.HARD_BODY_RADIUS_M,
       _o.HAS_HARD_BODY_RADIUS_M,
       _CATALOG_ENTRY,
-      _DENSITY_SENSITIVITY_KM);
+      _DENSITY_SENSITIVITY_KM,
+      _COVARIANCE_PROVENANCE);
   }
 }
 
@@ -253,6 +264,7 @@ public class CQRObjectSourceT
   public bool HAS_HARD_BODY_RADIUS_M { get; set; }
   public CATT CATALOG_ENTRY { get; set; }
   public List<double> DENSITY_SENSITIVITY_KM { get; set; }
+  public PVNT COVARIANCE_PROVENANCE { get; set; }
 
   public CQRObjectSourceT() {
     this.OBJECT_ID = null;
@@ -276,6 +288,7 @@ public class CQRObjectSourceT
     this.HAS_HARD_BODY_RADIUS_M = false;
     this.CATALOG_ENTRY = null;
     this.DENSITY_SENSITIVITY_KM = null;
+    this.COVARIANCE_PROVENANCE = null;
   }
 }
 
@@ -306,6 +319,7 @@ static public class CQRObjectSourceVerify
       && verifier.VerifyField(tablePos, 40 /*HAS_HARD_BODY_RADIUS_M*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTable(tablePos, 42 /*CATALOG_ENTRY*/, CATVerify.Verify, false)
       && verifier.VerifyVectorOfData(tablePos, 44 /*DENSITY_SENSITIVITY_KM*/, 8 /*double*/, false)
+      && verifier.VerifyTable(tablePos, 46 /*COVARIANCE_PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -82,9 +82,18 @@ describe("DTT and SIT for any body", () => {
     assert.equal(tile.referenceRadiiMLength(), 0);
     assert.equal(tile.HORIZON_ELEVATIONS(), null);
     assert.equal(tile.HORIZON_SECTORS(), 0);
+    assert.equal(tile.PROJECTION_ORIGIN_LATITUDE_DEG(), 0);
+    assert.equal(tile.PROJECTION_CENTRAL_MERIDIAN_DEG(), 0);
+    assert.equal(tile.GRID_ORIGIN_X_M(), 0);
+    assert.equal(tile.GRID_ORIGIN_Y_M(), 0);
+    assert.equal(tile.GRID_ROOT_SIZE_M(), 0);
     const unpacked = asJson(tile.unpack());
     assert.deepEqual(
-      withoutNew(unpacked, ["CENTER_NAME", "REFERENCE_RADII_M", "HORIZON_ELEVATIONS", "HORIZON_SECTORS"]),
+      withoutNew(unpacked, [
+        "CENTER_NAME", "REFERENCE_RADII_M", "HORIZON_ELEVATIONS", "HORIZON_SECTORS",
+        "PROJECTION_ORIGIN_LATITUDE_DEG", "PROJECTION_CENTRAL_MERIDIAN_DEG",
+        "GRID_ORIGIN_X_M", "GRID_ORIGIN_Y_M", "GRID_ROOT_SIZE_M",
+      ]),
       snapshot("dtt-1.190.0-earth-tile.unpacked.json"),
     );
     // Writing the same tile with the new bindings keeps the Earth meaning: no body fields set.
@@ -200,15 +209,17 @@ describe("DTT and SIT for any body", () => {
 
   it("appends only: no ordinal or slot moves", () => {
     const dtt = schema("DTT");
-    assert.deepEqual(members(dtt, "dttTilingScheme"), [
+    // Ordinals 0-5; DTT 1.191.2 appends POLAR_STEREOGRAPHIC_BODY after them.
+    assert.deepEqual(members(dtt, "dttTilingScheme").slice(0, 6), [
       "UNSPECIFIED", "GEOGRAPHIC_WGS84", "GEOGRAPHIC_SINGLE_ROOT", "WEB_MERCATOR", "CUSTOM", "GEOGRAPHIC_TWO_ROOT_BODY",
     ]);
     assert.deepEqual(members(dtt, "dttVerticalDatum"), [
       "UNSPECIFIED", "ELLIPSOIDAL_WGS84", "GEOID", "MEAN_SEA_LEVEL", "REGIONAL_DATUM", "CUSTOM", "REFERENCE_SPHERE",
     ]);
     const dttFields = fields(dtt, "DTT");
-    assert.equal(dttFields[dttFields.length - 5], "REMARKS");
-    assert.deepEqual(dttFields.slice(-4), ["CENTER_NAME", "REFERENCE_RADII_M", "HORIZON_ELEVATIONS", "HORIZON_SECTORS"]);
+    const remarksIdx = dttFields.indexOf("REMARKS");
+    assert.ok(remarksIdx >= 0);
+    assert.deepEqual(dttFields.slice(remarksIdx + 1, remarksIdx + 5), ["CENTER_NAME", "REFERENCE_RADII_M", "HORIZON_ELEVATIONS", "HORIZON_SECTORS"]);
 
     const sit = schema("SIT");
     // Ordinals 17-21; SIT 1.2.1 appends the organization site types after them.

@@ -386,22 +386,83 @@ class LDM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Launch customer, as the source names it, when that is not the
+    /// launching agency (AGENCY_NAME). Empty when the source names none.
+    public function getCUSTOMER()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+    public function getPAD()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+    public function getSTATUS_REASON()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where this status was read. REFERENCES remains the registry record.
+    public function getSOURCE_URL()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+    /// statement time; the ingest provenance still carries when we retrieved it.
+    public function getSOURCE_TIMESTAMP()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// NET before this statement. Empty when the source does not name one.
+    public function getPREVIOUS_NET()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// LAUNCH_STATUS before this statement. Empty when unstated.
+    public function getPREVIOUS_STATUS()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Identity shared by every source of this launch: slug(provider) /
+    /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+    /// unknown. ID stays the publishing registry's own id; this is what joins
+    /// a later statement to that record.
+    public function getCANONICAL_ID()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLDM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LDM
      */
-    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID)
+    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID)
     {
-        $builder->startObject(28);
+        $builder->startObject(36);
         self::addSITE($builder, $SITE);
         self::addAZIMUTH($builder, $AZIMUTH);
         self::addREFERENCES($builder, $REFERENCES);
@@ -430,6 +491,14 @@ class LDM extends Table
         self::addORBITAL_PARAMETERS($builder, $ORBITAL_PARAMETERS);
         self::addBURN_OUT_VECTORS($builder, $BURN_OUT_VECTORS);
         self::addID($builder, $ID);
+        self::addCUSTOMER($builder, $CUSTOMER);
+        self::addPAD($builder, $PAD);
+        self::addSTATUS_REASON($builder, $STATUS_REASON);
+        self::addSOURCE_URL($builder, $SOURCE_URL);
+        self::addSOURCE_TIMESTAMP($builder, $SOURCE_TIMESTAMP);
+        self::addPREVIOUS_NET($builder, $PREVIOUS_NET);
+        self::addPREVIOUS_STATUS($builder, $PREVIOUS_STATUS);
+        self::addCANONICAL_ID($builder, $CANONICAL_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -976,6 +1045,86 @@ class LDM extends Table
     public static function addID(FlatBufferBuilder $builder, $ID)
     {
         $builder->addOffsetX(27, $ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCUSTOMER(FlatBufferBuilder $builder, $CUSTOMER)
+    {
+        $builder->addOffsetX(28, $CUSTOMER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPAD(FlatBufferBuilder $builder, $PAD)
+    {
+        $builder->addOffsetX(29, $PAD, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSTATUS_REASON(FlatBufferBuilder $builder, $STATUS_REASON)
+    {
+        $builder->addOffsetX(30, $STATUS_REASON, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSOURCE_URL(FlatBufferBuilder $builder, $SOURCE_URL)
+    {
+        $builder->addOffsetX(31, $SOURCE_URL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSOURCE_TIMESTAMP(FlatBufferBuilder $builder, $SOURCE_TIMESTAMP)
+    {
+        $builder->addOffsetX(32, $SOURCE_TIMESTAMP, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPREVIOUS_NET(FlatBufferBuilder $builder, $PREVIOUS_NET)
+    {
+        $builder->addOffsetX(33, $PREVIOUS_NET, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPREVIOUS_STATUS(FlatBufferBuilder $builder, $PREVIOUS_STATUS)
+    {
+        $builder->addOffsetX(34, $PREVIOUS_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCANONICAL_ID(FlatBufferBuilder $builder, $CANONICAL_ID)
+    {
+        $builder->addOffsetX(35, $CANONICAL_ID, 0);
     }
 
     /**

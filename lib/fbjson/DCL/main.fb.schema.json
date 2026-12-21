@@ -23873,6 +23873,11 @@
           "$ref": "#/definitions/OEMOrbitDetermination",
           "description": "Orbit determination this block's states descend from; absent when none\nis stated.",
           "x-flatbuffer-type": "OEMOrbitDetermination"
+        },
+        "COVARIANCE_PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+          "x-flatbuffer-type": "PVN"
         }
       },
       "additionalProperties": false

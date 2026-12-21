@@ -8,11 +8,11 @@ extern crate alloc;
 pub const ENUM_MIN_PLUGIN_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PLUGIN_CATEGORY: i8 = 21;
+pub const ENUM_MAX_PLUGIN_CATEGORY: i8 = 22;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PLUGIN_CATEGORY: [pluginCategory; 22] = [
+pub const ENUM_VALUES_PLUGIN_CATEGORY: [pluginCategory; 23] = [
     pluginCategory::Sensor,
     pluginCategory::Propagator,
     pluginCategory::Renderer,
@@ -35,6 +35,7 @@ pub const ENUM_VALUES_PLUGIN_CATEGORY: [pluginCategory; 22] = [
     pluginCategory::Maneuver,
     pluginCategory::Flow,
     pluginCategory::Unspecified,
+    pluginCategory::DataProxy,
 ];
 
 /// Plugin type category.
@@ -131,9 +132,12 @@ impl pluginCategory {
     /// consumer MUST render an `Unspecified` module as ungrouped, never as a
     /// member of any family.
     pub const Unspecified: Self = Self(21);
+    /// Pass-through data proxy module that fetches upstream bytes on demand
+    /// without storing records locally (distinct from DataSource ingest).
+    pub const DataProxy: Self = Self(22);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 21;
+    pub const ENUM_MAX: i8 = 22;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Sensor,
         Self::Propagator,
@@ -157,6 +161,7 @@ impl pluginCategory {
         Self::Maneuver,
         Self::Flow,
         Self::Unspecified,
+        Self::DataProxy,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -184,6 +189,7 @@ impl pluginCategory {
             Self::Maneuver => Some("Maneuver"),
             Self::Flow => Some("Flow"),
             Self::Unspecified => Some("Unspecified"),
+            Self::DataProxy => Some("DataProxy"),
             _ => None,
         }
     }
@@ -6094,7 +6100,8 @@ impl<'a> PLG<'a> {
     ///   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
     ///   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
     ///   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-    ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+    ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+    ///   DataProxy->DATA_SOURCES_AND_INGEST.
     /// The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
     /// PLUGIN_TYPE.
     #[inline]

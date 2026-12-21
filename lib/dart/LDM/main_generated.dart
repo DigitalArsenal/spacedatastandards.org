@@ -108,10 +108,37 @@ class LDM {
   ///  APPENDED. Stable identifier of this launch in the registry that
   ///  published it; unchanged when the launch time or status changes.
   String? get ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 58);
+  ///  Launch customer, as the source names it, when that is not the
+  ///  launching agency (AGENCY_NAME). Empty when the source names none.
+  String? get CUSTOMER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 60);
+  ///  Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  String? get PAD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 62);
+  ///  Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  String? get STATUS_REASON => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  String? get statusReason => STATUS_REASON;
+  ///  Where this status was read. REFERENCES remains the registry record.
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get sourceUrl => SOURCE_URL;
+  ///  When the source stated it, RFC 3339 UTC. Empty when the source has no
+  ///  statement time; the ingest provenance still carries when we retrieved it.
+  String? get SOURCE_TIMESTAMP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get sourceTimestamp => SOURCE_TIMESTAMP;
+  ///  NET before this statement. Empty when the source does not name one.
+  String? get PREVIOUS_NET => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 70);
+  String? get previousNet => PREVIOUS_NET;
+  ///  LAUNCH_STATUS before this statement. Empty when unstated.
+  String? get PREVIOUS_STATUS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 72);
+  String? get previousStatus => PREVIOUS_STATUS;
+  ///  Identity shared by every source of this launch: slug(provider) /
+  ///  slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  ///  unknown. ID stays the publishing registry's own id; this is what joins
+  ///  a later statement to that record.
+  String? get CANONICAL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
+  String? get canonicalId => CANONICAL_ID;
 
   @override
   String toString() {
-    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}}';
+    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}}';
   }
 }
 
@@ -129,7 +156,7 @@ class LDMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(36);
   }
 
   int addSiteOffset(int? offset) {
@@ -244,6 +271,38 @@ class LDMBuilder {
     fbBuilder.addOffset(27, offset);
     return fbBuilder.offset;
   }
+  int addCustomerOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addPadOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addStatusReasonOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceTimestampOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addPreviousNetOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
+  int addPreviousStatusOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
+  int addCanonicalIdOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -279,6 +338,14 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _ORBITAL_PARAMETERS;
   final List<BOVObjectBuilder>? _BURN_OUT_VECTORS;
   final String? _ID;
+  final String? _CUSTOMER;
+  final String? _PAD;
+  final String? _STATUS_REASON;
+  final String? _SOURCE_URL;
+  final String? _SOURCE_TIMESTAMP;
+  final String? _PREVIOUS_NET;
+  final String? _PREVIOUS_STATUS;
+  final String? _CANONICAL_ID;
 
   LDMObjectBuilder({
     SITObjectBuilder? SITE,
@@ -331,6 +398,20 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     List<BOVObjectBuilder>? BURN_OUT_VECTORS,
     List<BOVObjectBuilder>? burnOutVectors,
     String? ID,
+    String? CUSTOMER,
+    String? PAD,
+    String? STATUS_REASON,
+    String? statusReason,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? SOURCE_TIMESTAMP,
+    String? sourceTimestamp,
+    String? PREVIOUS_NET,
+    String? previousNet,
+    String? PREVIOUS_STATUS,
+    String? previousStatus,
+    String? CANONICAL_ID,
+    String? canonicalId,
   })
       : _SITE = SITE,
         _AZIMUTH = AZIMUTH,
@@ -359,7 +440,15 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         _COLA_POINTS_OF_CONTACT = colaPointsOfContact ?? COLA_POINTS_OF_CONTACT,
         _ORBITAL_PARAMETERS = orbitalParameters ?? ORBITAL_PARAMETERS,
         _BURN_OUT_VECTORS = burnOutVectors ?? BURN_OUT_VECTORS,
-        _ID = ID;
+        _ID = ID,
+        _CUSTOMER = CUSTOMER,
+        _PAD = PAD,
+        _STATUS_REASON = statusReason ?? STATUS_REASON,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _SOURCE_TIMESTAMP = sourceTimestamp ?? SOURCE_TIMESTAMP,
+        _PREVIOUS_NET = previousNet ?? PREVIOUS_NET,
+        _PREVIOUS_STATUS = previousStatus ?? PREVIOUS_STATUS,
+        _CANONICAL_ID = canonicalId ?? CANONICAL_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -416,7 +505,23 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_BURN_OUT_VECTORS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? IDOffset = _ID == null ? null
         : fbBuilder.writeString(_ID!);
-    fbBuilder.startTable(28);
+    final int? CUSTOMEROffset = _CUSTOMER == null ? null
+        : fbBuilder.writeString(_CUSTOMER!);
+    final int? PADOffset = _PAD == null ? null
+        : fbBuilder.writeString(_PAD!);
+    final int? STATUS_REASONOffset = _STATUS_REASON == null ? null
+        : fbBuilder.writeString(_STATUS_REASON!);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? SOURCE_TIMESTAMPOffset = _SOURCE_TIMESTAMP == null ? null
+        : fbBuilder.writeString(_SOURCE_TIMESTAMP!);
+    final int? PREVIOUS_NETOffset = _PREVIOUS_NET == null ? null
+        : fbBuilder.writeString(_PREVIOUS_NET!);
+    final int? PREVIOUS_STATUSOffset = _PREVIOUS_STATUS == null ? null
+        : fbBuilder.writeString(_PREVIOUS_STATUS!);
+    final int? CANONICAL_IDOffset = _CANONICAL_ID == null ? null
+        : fbBuilder.writeString(_CANONICAL_ID!);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, SITEOffset);
     fbBuilder.addFloat32(1, _AZIMUTH);
     fbBuilder.addOffset(2, REFERENCESOffset);
@@ -445,6 +550,14 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(25, ORBITAL_PARAMETERSOffset);
     fbBuilder.addOffset(26, BURN_OUT_VECTORSOffset);
     fbBuilder.addOffset(27, IDOffset);
+    fbBuilder.addOffset(28, CUSTOMEROffset);
+    fbBuilder.addOffset(29, PADOffset);
+    fbBuilder.addOffset(30, STATUS_REASONOffset);
+    fbBuilder.addOffset(31, SOURCE_URLOffset);
+    fbBuilder.addOffset(32, SOURCE_TIMESTAMPOffset);
+    fbBuilder.addOffset(33, PREVIOUS_NETOffset);
+    fbBuilder.addOffset(34, PREVIOUS_STATUSOffset);
+    fbBuilder.addOffset(35, CANONICAL_IDOffset);
     return fbBuilder.endTable();
   }
 

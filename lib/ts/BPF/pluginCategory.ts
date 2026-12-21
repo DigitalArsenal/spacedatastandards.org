@@ -157,5 +157,11 @@ export enum pluginCategory {
    * consumer MUST render an `Unspecified` module as ungrouped, never as a
    * member of any family.
    */
-  Unspecified = 21
+  Unspecified = 21,
+
+  /**
+   * Pass-through data proxy module that fetches upstream bytes on demand
+   * without storing records locally (distinct from DataSource ingest).
+   */
+  DataProxy = 22
 }

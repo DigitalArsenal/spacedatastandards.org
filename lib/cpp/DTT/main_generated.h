@@ -44,37 +44,57 @@ enum dttTilingScheme : int8_t {
   /// degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
   /// body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
   dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY = 5,
+  /// Square tiles in a polar stereographic plane on the reference sphere of
+  /// CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+  /// pole: the plane of the polar products a pole's relief is published in,
+  /// where a geographic tile is a sliver. A point at planetocentric latitude
+  /// phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+  /// X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+  /// +1 on a north-pole plane and -1 on a south-pole one
+  /// (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+  /// PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+  /// axis, in the north down the -Y axis, as the polar products draw them).
+  /// The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+  /// GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+  /// GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+  /// toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+  /// GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+  /// whose square holds no published relief is not published. Added in
+  /// 1.191.2.
+  dttTilingScheme_POLAR_STEREOGRAPHIC_BODY = 6,
   dttTilingScheme_MIN = dttTilingScheme_UNSPECIFIED,
-  dttTilingScheme_MAX = dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY
+  dttTilingScheme_MAX = dttTilingScheme_POLAR_STEREOGRAPHIC_BODY
 };
 
-inline const dttTilingScheme (&EnumValuesdttTilingScheme())[6] {
+inline const dttTilingScheme (&EnumValuesdttTilingScheme())[7] {
   static const dttTilingScheme values[] = {
     dttTilingScheme_UNSPECIFIED,
     dttTilingScheme_GEOGRAPHIC_WGS84,
     dttTilingScheme_GEOGRAPHIC_SINGLE_ROOT,
     dttTilingScheme_WEB_MERCATOR,
     dttTilingScheme_CUSTOM,
-    dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY
+    dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY,
+    dttTilingScheme_POLAR_STEREOGRAPHIC_BODY
   };
   return values;
 }
 
 inline const char * const *EnumNamesdttTilingScheme() {
-  static const char * const names[7] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "GEOGRAPHIC_WGS84",
     "GEOGRAPHIC_SINGLE_ROOT",
     "WEB_MERCATOR",
     "CUSTOM",
     "GEOGRAPHIC_TWO_ROOT_BODY",
+    "POLAR_STEREOGRAPHIC_BODY",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamedttTilingScheme(dttTilingScheme e) {
-  if (::flatbuffers::IsOutRange(e, dttTilingScheme_UNSPECIFIED, dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY)) return "";
+  if (::flatbuffers::IsOutRange(e, dttTilingScheme_UNSPECIFIED, dttTilingScheme_POLAR_STEREOGRAPHIC_BODY)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesdttTilingScheme()[index];
 }
@@ -99,11 +119,18 @@ enum dttPayloadFormat : int8_t {
   dttPayloadFormat_RASTER_RGB_ENCODED = 5,
   /// A format this enum does not model; the publisher states it out of band.
   dttPayloadFormat_CUSTOM = 6,
+  /// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+  /// posts, row-major from the north-west post (row 0 on the tile's north
+  /// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+  /// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+  /// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+  /// tile's own height range sets the step. Added in 1.191.2.
+  dttPayloadFormat_HEIGHTMAP_UINT16_TILE_RANGE = 7,
   dttPayloadFormat_MIN = dttPayloadFormat_UNSPECIFIED,
-  dttPayloadFormat_MAX = dttPayloadFormat_CUSTOM
+  dttPayloadFormat_MAX = dttPayloadFormat_HEIGHTMAP_UINT16_TILE_RANGE
 };
 
-inline const dttPayloadFormat (&EnumValuesdttPayloadFormat())[7] {
+inline const dttPayloadFormat (&EnumValuesdttPayloadFormat())[8] {
   static const dttPayloadFormat values[] = {
     dttPayloadFormat_UNSPECIFIED,
     dttPayloadFormat_QUANTIZED_MESH,
@@ -111,13 +138,14 @@ inline const dttPayloadFormat (&EnumValuesdttPayloadFormat())[7] {
     dttPayloadFormat_HEIGHTMAP_FLOAT32,
     dttPayloadFormat_RASTER_GEOTIFF,
     dttPayloadFormat_RASTER_RGB_ENCODED,
-    dttPayloadFormat_CUSTOM
+    dttPayloadFormat_CUSTOM,
+    dttPayloadFormat_HEIGHTMAP_UINT16_TILE_RANGE
   };
   return values;
 }
 
 inline const char * const *EnumNamesdttPayloadFormat() {
-  static const char * const names[8] = {
+  static const char * const names[9] = {
     "UNSPECIFIED",
     "QUANTIZED_MESH",
     "HEIGHTMAP_UINT16",
@@ -125,13 +153,14 @@ inline const char * const *EnumNamesdttPayloadFormat() {
     "RASTER_GEOTIFF",
     "RASTER_RGB_ENCODED",
     "CUSTOM",
+    "HEIGHTMAP_UINT16_TILE_RANGE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamedttPayloadFormat(dttPayloadFormat e) {
-  if (::flatbuffers::IsOutRange(e, dttPayloadFormat_UNSPECIFIED, dttPayloadFormat_CUSTOM)) return "";
+  if (::flatbuffers::IsOutRange(e, dttPayloadFormat_UNSPECIFIED, dttPayloadFormat_HEIGHTMAP_UINT16_TILE_RANGE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesdttPayloadFormat()[index];
 }
@@ -828,7 +857,12 @@ struct DTT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CENTER_NAME = 90,
     VT_REFERENCE_RADII_M = 92,
     VT_HORIZON_ELEVATIONS = 94,
-    VT_HORIZON_SECTORS = 96
+    VT_HORIZON_SECTORS = 96,
+    VT_PROJECTION_ORIGIN_LATITUDE_DEG = 98,
+    VT_PROJECTION_CENTRAL_MERIDIAN_DEG = 100,
+    VT_GRID_ORIGIN_X_M = 102,
+    VT_GRID_ORIGIN_Y_M = 104,
+    VT_GRID_ROOT_SIZE_M = 106
   };
   /// Publisher-stable identifier for the tile pyramid (the tileset) this tile
   /// belongs to. Tiles of one pyramid share a scheme, format, and datum.
@@ -862,7 +896,10 @@ struct DTT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     return GetField<uint8_t>(VT_ROW_ORIGIN_NORTH, 0) != 0;
   }
   /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  /// body (WGS 84 for EARTH; planetocentric for any other body).
+  /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+  /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+  /// 180 degree meridian.
   double WEST_DEG() const {
     return GetField<double>(VT_WEST_DEG, 0.0);
   }
@@ -1059,6 +1096,29 @@ struct DTT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint8_t HORIZON_SECTORS() const {
     return GetField<uint8_t>(VT_HORIZON_SECTORS, 0);
   }
+  /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  /// decimal degrees: 90 or -90. Added in 1.191.2.
+  double PROJECTION_ORIGIN_LATITUDE_DEG() const {
+    return GetField<double>(VT_PROJECTION_ORIGIN_LATITUDE_DEG, 0.0);
+  }
+  /// East longitude, decimal degrees, of the meridian along the plane's Y
+  /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  double PROJECTION_CENTRAL_MERIDIAN_DEG() const {
+    return GetField<double>(VT_PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0);
+  }
+  /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  double GRID_ORIGIN_X_M() const {
+    return GetField<double>(VT_GRID_ORIGIN_X_M, 0.0);
+  }
+  /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  double GRID_ORIGIN_Y_M() const {
+    return GetField<double>(VT_GRID_ORIGIN_Y_M, 0.0);
+  }
+  /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  double GRID_ROOT_SIZE_M() const {
+    return GetField<double>(VT_GRID_ROOT_SIZE_M, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1127,6 +1187,11 @@ struct DTT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_HORIZON_ELEVATIONS) &&
            verifier.VerifyTable(HORIZON_ELEVATIONS()) &&
            VerifyField<uint8_t>(verifier, VT_HORIZON_SECTORS, 1) &&
+           VerifyField<double>(verifier, VT_PROJECTION_ORIGIN_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PROJECTION_CENTRAL_MERIDIAN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_GRID_ORIGIN_X_M, 8) &&
+           VerifyField<double>(verifier, VT_GRID_ORIGIN_Y_M, 8) &&
+           VerifyField<double>(verifier, VT_GRID_ROOT_SIZE_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -1276,6 +1341,21 @@ struct DTTBuilder {
   void add_HORIZON_SECTORS(uint8_t HORIZON_SECTORS) {
     fbb_.AddElement<uint8_t>(DTT::VT_HORIZON_SECTORS, HORIZON_SECTORS, 0);
   }
+  void add_PROJECTION_ORIGIN_LATITUDE_DEG(double PROJECTION_ORIGIN_LATITUDE_DEG) {
+    fbb_.AddElement<double>(DTT::VT_PROJECTION_ORIGIN_LATITUDE_DEG, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0);
+  }
+  void add_PROJECTION_CENTRAL_MERIDIAN_DEG(double PROJECTION_CENTRAL_MERIDIAN_DEG) {
+    fbb_.AddElement<double>(DTT::VT_PROJECTION_CENTRAL_MERIDIAN_DEG, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0);
+  }
+  void add_GRID_ORIGIN_X_M(double GRID_ORIGIN_X_M) {
+    fbb_.AddElement<double>(DTT::VT_GRID_ORIGIN_X_M, GRID_ORIGIN_X_M, 0.0);
+  }
+  void add_GRID_ORIGIN_Y_M(double GRID_ORIGIN_Y_M) {
+    fbb_.AddElement<double>(DTT::VT_GRID_ORIGIN_Y_M, GRID_ORIGIN_Y_M, 0.0);
+  }
+  void add_GRID_ROOT_SIZE_M(double GRID_ROOT_SIZE_M) {
+    fbb_.AddElement<double>(DTT::VT_GRID_ROOT_SIZE_M, GRID_ROOT_SIZE_M, 0.0);
+  }
   explicit DTTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1338,8 +1418,18 @@ inline ::flatbuffers::Offset<DTT> CreateDTT(
     ::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> REFERENCE_RADII_M = 0,
     ::flatbuffers::Offset<DTTPayloadRef> HORIZON_ELEVATIONS = 0,
-    uint8_t HORIZON_SECTORS = 0) {
+    uint8_t HORIZON_SECTORS = 0,
+    double PROJECTION_ORIGIN_LATITUDE_DEG = 0.0,
+    double PROJECTION_CENTRAL_MERIDIAN_DEG = 0.0,
+    double GRID_ORIGIN_X_M = 0.0,
+    double GRID_ORIGIN_Y_M = 0.0,
+    double GRID_ROOT_SIZE_M = 0.0) {
   DTTBuilder builder_(_fbb);
+  builder_.add_GRID_ROOT_SIZE_M(GRID_ROOT_SIZE_M);
+  builder_.add_GRID_ORIGIN_Y_M(GRID_ORIGIN_Y_M);
+  builder_.add_GRID_ORIGIN_X_M(GRID_ORIGIN_X_M);
+  builder_.add_PROJECTION_CENTRAL_MERIDIAN_DEG(PROJECTION_CENTRAL_MERIDIAN_DEG);
+  builder_.add_PROJECTION_ORIGIN_LATITUDE_DEG(PROJECTION_ORIGIN_LATITUDE_DEG);
   builder_.add_NO_DATA_VALUE(NO_DATA_VALUE);
   builder_.add_DATA_COVERAGE_FRACTION(DATA_COVERAGE_FRACTION);
   builder_.add_HORIZONTAL_ACCURACY_M(HORIZONTAL_ACCURACY_M);
@@ -1438,7 +1528,12 @@ inline ::flatbuffers::Offset<DTT> CreateDTTDirect(
     const char *CENTER_NAME = nullptr,
     const std::vector<double> *REFERENCE_RADII_M = nullptr,
     ::flatbuffers::Offset<DTTPayloadRef> HORIZON_ELEVATIONS = 0,
-    uint8_t HORIZON_SECTORS = 0) {
+    uint8_t HORIZON_SECTORS = 0,
+    double PROJECTION_ORIGIN_LATITUDE_DEG = 0.0,
+    double PROJECTION_CENTRAL_MERIDIAN_DEG = 0.0,
+    double GRID_ORIGIN_X_M = 0.0,
+    double GRID_ORIGIN_Y_M = 0.0,
+    double GRID_ROOT_SIZE_M = 0.0) {
   auto TILESET_ID__ = TILESET_ID ? _fbb.CreateString(TILESET_ID) : 0;
   auto TILESET_NAME__ = TILESET_NAME ? _fbb.CreateString(TILESET_NAME) : 0;
   auto PAYLOAD_FORMAT_VERSION__ = PAYLOAD_FORMAT_VERSION ? _fbb.CreateString(PAYLOAD_FORMAT_VERSION) : 0;
@@ -1498,7 +1593,12 @@ inline ::flatbuffers::Offset<DTT> CreateDTTDirect(
       CENTER_NAME__,
       REFERENCE_RADII_M__,
       HORIZON_ELEVATIONS,
-      HORIZON_SECTORS);
+      HORIZON_SECTORS,
+      PROJECTION_ORIGIN_LATITUDE_DEG,
+      PROJECTION_CENTRAL_MERIDIAN_DEG,
+      GRID_ORIGIN_X_M,
+      GRID_ORIGIN_Y_M,
+      GRID_ROOT_SIZE_M);
 }
 
 inline const DTT *GetDTT(const void *buf) {

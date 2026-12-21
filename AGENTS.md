@@ -721,3 +721,13 @@ Strictly append-only additive extensions on `$OCM` (`2.1.12 -> 2.1.13`), no new 
 - **`OCMIntegrator`:** Appends `ALGORITHM: pcfIntegratorAlgorithm = UNSPECIFIED` (reusing `$PCF`'s existing `pcfIntegratorAlgorithm` enum already included by `$OCM`) so STK HPOP / FFM numerical integrators (`RK4`, `RK78`, `DOPRI5`, `DOPRI853`, `GAUSS_JACKSON_8`, `BS`, etc.) travel typed instead of free text.
 - **`Perturbations`:** Adds `enum ocmAtmosphereRotation : ubyte` (`UNSPECIFIED = 0`, `NON_ROTATING = 1`, `COROTATING = 2`) and `enum ocmHorizontalWindModel : ubyte` (`UNSPECIFIED = 0`, `NONE = 1`, `HWM14_QUIET = 2`, `HWM14_TOTAL = 3`), and appends `HARRIS_PRIESTER_EXPONENT: double = nan`, `DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation = UNSPECIFIED`, and `HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel = UNSPECIFIED` for direct consumption by FFM's `plugin_set_force_model_v2` and `plugin_set_drag_options`.
 E2E: `scripts/e2e/ocm-hpop-settings.mjs`.
+
+### Additive Backlog Wave: Polar Terrain Tiles, Launch Status, Artificial Satellite Toggle, DataProxy Category & Covariance Producer Provenance (package 1.367.0, `#1549`, `#2063`, `#2386`, `#106`)
+
+Strictly append-only additive extensions across `$DTT`, `$LDM`, `$SCN`, `$PLG`, `$OEM`, and `$CQR`; zero new standard codes and zero changes to existing ordinals or field slots:
+- **`$DTT` (`1.191.1 -> 1.191.2`, `#1549`):** Appends `dttTilingScheme.POLAR_STEREOGRAPHIC_BODY` (6), `dttPayloadFormat.HEIGHTMAP_UINT16_TILE_RANGE` (7), and `PROJECTION_ORIGIN_LATITUDE_DEG`, `PROJECTION_CENTRAL_MERIDIAN_DEG`, `GRID_ORIGIN_X_M`, `GRID_ORIGIN_Y_M`, `GRID_ROOT_SIZE_M` on `table DTT` for polar stereographic relief tiles.
+- **`$LDM` (`1.0.2 -> 1.0.3`):** Appends `CUSTOMER`, `PAD`, `STATUS_REASON`, `SOURCE_URL`, `SOURCE_TIMESTAMP`, `PREVIOUS_NET`, `PREVIOUS_STATUS`, and `CANONICAL_ID` on `table LDM` for launch stand-downs, reschedules, and cross-publisher identity.
+- **`$SCN` (`1.136.18 -> 1.136.19`, `#2063`):** Appends `SHOW_ARTIFICIAL_SATELLITES: scnToggle = UNSET` on `table SCNBodyDisplay`.
+- **`$PLG` (`1.0.19 -> 1.0.20`, `#2386`):** Appends `pluginCategory.DataProxy` (22) for pass-through proxy modules distinct from ingest `DataSource` (migrates forward to `DATA_SOURCES_AND_INGEST`).
+- **`$OEM` (`1.1.7 -> 1.1.8`) & `$CQR` (`1.219.5 -> 1.219.6`, `#106`):** Includes `$PVN` and appends `COVARIANCE_PROVENANCE: PVN` on `ephemerisDataBlock` (`$OEM`) and `CQRObjectSource` (`$CQR`), carrying `PVN.PRODUCER` and `PVN.PRODUCER_SHA256` for the verified-covariance-producer gate in `conjunction-assessment` (`screen_catalog`). Absent covariance provenance keeps existing operator-file behavior.
+E2E: `scripts/e2e/additive-wave-1367.mjs`.

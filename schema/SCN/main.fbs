@@ -1,5 +1,5 @@
-// Hash: a0ecae52940ada4fde44484c665599aa78cc8995481d2881402a2be094e0ebdd
-// Version: 1.136.18
+// Hash: f2166e9f935f0b3164eb1ebdbbd27c445a542d50b2b61f7e2c8215c87c502f17
+// Version: 1.136.19
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -505,6 +505,10 @@ table SCNBodyDisplay {
   /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
   /// ORBIT_HIDE_KM when both are set.
   ORBIT_HIDE_RADII:double = nan;
+  /// The body's artificial satellites that the scenario does not hold, the
+  /// rest of the application's catalog, are drawn. This switch never hides the
+  /// scenario's own references.
+  SHOW_ARTIFICIAL_SATELLITES:scnToggle = UNSET;
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario

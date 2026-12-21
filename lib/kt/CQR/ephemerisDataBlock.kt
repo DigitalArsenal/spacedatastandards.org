@@ -323,6 +323,21 @@ class ephemerisDataBlock : Table() {
             null
         }
     }
+    /**
+     * Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+     * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+     * gate (conjunction-assessment screen_catalog). Absent when no covariance
+     * producer is stated (for example operator files).
+     */
+    val covarianceProvenance : PVN? get() = covarianceProvenance(PVN())
+    fun covarianceProvenance(obj: PVN) : PVN? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsephemerisDataBlock(_bb: ByteBuffer): ephemerisDataBlock = getRootAsephemerisDataBlock(_bb, ephemerisDataBlock())
@@ -330,9 +345,10 @@ class ephemerisDataBlock : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createephemerisDataBlock(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, referenceFrameEpochOffset: Int, covReferenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, useableStartTimeOffset: Int, useableStopTimeOffset: Int, stopTimeOffset: Int, interpolationOffset: Int, interpolationDegree: UInt, stepSize: Double, stateVectorSize: UByte, ephemerisDataOffset: Int, ephemerisDataLinesOffset: Int, covarianceMatrixLinesOffset: Int, polynomialPositionRecordsOffset: Int, objectNaifId: Int, centerNaifId: Int, orbitDeterminationOffset: Int) : Int {
-            builder.startTable(22)
+        fun createephemerisDataBlock(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, referenceFrameEpochOffset: Int, covReferenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, useableStartTimeOffset: Int, useableStopTimeOffset: Int, stopTimeOffset: Int, interpolationOffset: Int, interpolationDegree: UInt, stepSize: Double, stateVectorSize: UByte, ephemerisDataOffset: Int, ephemerisDataLinesOffset: Int, covarianceMatrixLinesOffset: Int, polynomialPositionRecordsOffset: Int, objectNaifId: Int, centerNaifId: Int, orbitDeterminationOffset: Int, covarianceProvenanceOffset: Int) : Int {
+            builder.startTable(23)
             addSTEPSIZE(builder, stepSize)
+            addCOVARIANCEPROVENANCE(builder, covarianceProvenanceOffset)
             addORBITDETERMINATION(builder, orbitDeterminationOffset)
             addCENTERNAIFID(builder, centerNaifId)
             addOBJECTNAIFID(builder, objectNaifId)
@@ -356,7 +372,7 @@ class ephemerisDataBlock : Table() {
             addTIMESYSTEM(builder, timeSystem)
             return endephemerisDataBlock(builder)
         }
-        fun startephemerisDataBlock(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startephemerisDataBlock(builder: FlatBufferBuilder) = builder.startTable(23)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(0, comment, 0)
         fun addOBJECT(builder: FlatBufferBuilder, `object`: Int) = builder.addOffset(1, `object`, 0)
         fun addCENTERNAME(builder: FlatBufferBuilder, centerName: Int) = builder.addOffset(2, centerName, 0)
@@ -411,6 +427,7 @@ class ephemerisDataBlock : Table() {
         fun addOBJECTNAIFID(builder: FlatBufferBuilder, objectNaifId: Int) = builder.addInt(19, objectNaifId, 0)
         fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(20, centerNaifId, 0)
         fun addORBITDETERMINATION(builder: FlatBufferBuilder, orbitDetermination: Int) = builder.addOffset(21, orbitDetermination, 0)
+        fun addCOVARIANCEPROVENANCE(builder: FlatBufferBuilder, covarianceProvenance: Int) = builder.addOffset(22, covarianceProvenance, 0)
         fun endephemerisDataBlock(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

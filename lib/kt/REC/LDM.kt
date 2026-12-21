@@ -428,6 +428,123 @@ class LDM : Table() {
         }
     val idAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
     fun idInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * Launch customer, as the source names it, when that is not the
+     * launching agency (AGENCY_NAME). Empty when the source names none.
+     */
+    val customer : String?
+        get() {
+            val o = __offset(60)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val customerAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 1)
+    fun customerInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 1)
+    /**
+     * Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+     */
+    val pad : String?
+        get() {
+            val o = __offset(62)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val padAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
+    fun padInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+     */
+    val statusReason : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val statusReasonAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun statusReasonInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Where this status was read. REFERENCES remains the registry record.
+     */
+    val sourceUrl : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sourceUrlAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun sourceUrlInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * When the source stated it, RFC 3339 UTC. Empty when the source has no
+     * statement time; the ingest provenance still carries when we retrieved it.
+     */
+    val sourceTimestamp : String?
+        get() {
+            val o = __offset(68)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sourceTimestampAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(68, 1)
+    fun sourceTimestampInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 68, 1)
+    /**
+     * NET before this statement. Empty when the source does not name one.
+     */
+    val previousNet : String?
+        get() {
+            val o = __offset(70)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val previousNetAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 1)
+    fun previousNetInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 1)
+    /**
+     * LAUNCH_STATUS before this statement. Empty when unstated.
+     */
+    val previousStatus : String?
+        get() {
+            val o = __offset(72)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val previousStatusAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
+    fun previousStatusInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * Identity shared by every source of this launch: slug(provider) /
+     * slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+     * unknown. ID stays the publishing registry's own id; this is what joins
+     * a later statement to that record.
+     */
+    val canonicalId : String?
+        get() {
+            val o = __offset(74)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val canonicalIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
+    fun canonicalIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLDM(_bb: ByteBuffer): LDM = getRootAsLDM(_bb, LDM())
@@ -436,8 +553,16 @@ class LDM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LDM")
-        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int) : Int {
-            builder.startTable(28)
+        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int) : Int {
+            builder.startTable(36)
+            addCANONICALID(builder, canonicalIdOffset)
+            addPREVIOUSSTATUS(builder, previousStatusOffset)
+            addPREVIOUSNET(builder, previousNetOffset)
+            addSOURCETIMESTAMP(builder, sourceTimestampOffset)
+            addSOURCEURL(builder, sourceUrlOffset)
+            addSTATUSREASON(builder, statusReasonOffset)
+            addPAD(builder, padOffset)
+            addCUSTOMER(builder, customerOffset)
             addID(builder, idOffset)
             addBURNOUTVECTORS(builder, burnOutVectorsOffset)
             addORBITALPARAMETERS(builder, orbitalParametersOffset)
@@ -468,7 +593,7 @@ class LDM : Table() {
             addSITE(builder, siteOffset)
             return endLDM(builder)
         }
-        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addSITE(builder: FlatBufferBuilder, site: Int) = builder.addOffset(0, site, 0)
         fun addAZIMUTH(builder: FlatBufferBuilder, azimuth: Float) = builder.addFloat(1, azimuth, 0.0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(2, references, 0)
@@ -585,6 +710,14 @@ class LDM : Table() {
         }
         fun startBurnOutVectorsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(27, id, 0)
+        fun addCUSTOMER(builder: FlatBufferBuilder, customer: Int) = builder.addOffset(28, customer, 0)
+        fun addPAD(builder: FlatBufferBuilder, pad: Int) = builder.addOffset(29, pad, 0)
+        fun addSTATUSREASON(builder: FlatBufferBuilder, statusReason: Int) = builder.addOffset(30, statusReason, 0)
+        fun addSOURCEURL(builder: FlatBufferBuilder, sourceUrl: Int) = builder.addOffset(31, sourceUrl, 0)
+        fun addSOURCETIMESTAMP(builder: FlatBufferBuilder, sourceTimestamp: Int) = builder.addOffset(32, sourceTimestamp, 0)
+        fun addPREVIOUSNET(builder: FlatBufferBuilder, previousNet: Int) = builder.addOffset(33, previousNet, 0)
+        fun addPREVIOUSSTATUS(builder: FlatBufferBuilder, previousStatus: Int) = builder.addOffset(34, previousStatus, 0)
+        fun addCANONICALID(builder: FlatBufferBuilder, canonicalId: Int) = builder.addOffset(35, canonicalId, 0)
         fun endLDM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
