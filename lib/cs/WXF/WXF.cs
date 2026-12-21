@@ -263,6 +263,63 @@ public struct WXF : IFlatbufferObject
   /// were taken over an interval; VALID_TIME_MS is then the scan start.
   /// 0 when unstated.
   public ulong SCAN_END_TIME_MS { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Human-readable layer name shown in menus and legends (e.g.
+  /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  /// values-less descriptor record, one per lane or layer (#3221).
+  public string DISPLAY_NAME { get { int o = __p.__offset(106); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDISPLAY_NAMEBytes() { return __p.__vector_as_span<byte>(106, 1); }
+#else
+  public ArraySegment<byte>? GetDISPLAY_NAMEBytes() { return __p.__vector_as_arraysegment(106); }
+#endif
+  public byte[] GetDISPLAY_NAMEArray() { return __p.__vector_as_array<byte>(106); }
+  /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+  /// "%", "m/s") (#3221).
+  public string DISPLAY_UNITS { get { int o = __p.__offset(108); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDISPLAY_UNITSBytes() { return __p.__vector_as_span<byte>(108, 1); }
+#else
+  public ArraySegment<byte>? GetDISPLAY_UNITSBytes() { return __p.__vector_as_arraysegment(108); }
+#endif
+  public byte[] GetDISPLAY_UNITSArray() { return __p.__vector_as_array<byte>(108); }
+  /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+  public double DISPLAY_SCALE { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+  public double DISPLAY_OFFSET { get { int o = __p.__offset(112); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  public double DISPLAY_MIN { get { int o = __p.__offset(114); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  public double DISPLAY_MAX { get { int o = __p.__offset(116); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  /// "pressure", "humidity") (#3221).
+  public string COLOR_RAMP_NAME { get { int o = __p.__offset(118); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCOLOR_RAMP_NAMEBytes() { return __p.__vector_as_span<byte>(118, 1); }
+#else
+  public ArraySegment<byte>? GetCOLOR_RAMP_NAMEBytes() { return __p.__vector_as_arraysegment(118); }
+#endif
+  public byte[] GetCOLOR_RAMP_NAMEArray() { return __p.__vector_as_array<byte>(118); }
+  /// Ordered color ramp stops mapping normalized position in [0, 1] across
+  /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  /// no hardcoded ramps (#3221).
+  public WXFRampStop? COLOR_RAMP_STOPS(int j) { int o = __p.__offset(120); return o != 0 ? (WXFRampStop?)(new WXFRampStop()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int COLOR_RAMP_STOPSLength { get { int o = __p.__offset(120); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Component variables combined for a multi-component layer drawn as a
+  /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  /// speed) (#3221).
+  public wxfVariable COMPONENT_VARIABLES(int j) { int o = __p.__offset(122); return o != 0 ? (wxfVariable)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (wxfVariable)0; }
+  public int COMPONENT_VARIABLESLength { get { int o = __p.__offset(122); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<wxfVariable> GetCOMPONENT_VARIABLESBytes() { return __p.__vector_as_span<wxfVariable>(122, 1); }
+#else
+  public ArraySegment<byte>? GetCOMPONENT_VARIABLESBytes() { return __p.__vector_as_arraysegment(122); }
+#endif
+  public wxfVariable[] GetCOMPONENT_VARIABLESArray() { int o = __p.__offset(122); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); wxfVariable[] a = new wxfVariable[l]; for (int i = 0; i < l; i++) { a[i] = (wxfVariable)__p.bb.GetSbyte(p + i * 1); } return a; }
 
   public static Offset<WXF> CreateWXF(FlatBufferBuilder builder,
       StringOffset FIELD_IDOffset = default(StringOffset),
@@ -315,8 +372,21 @@ public struct WXF : IFlatbufferObject
       double PLATFORM_LONGITUDE_DEG = Double.NaN,
       double PLATFORM_LATITUDE_DEG = Double.NaN,
       double PLATFORM_HEIGHT_M = Double.NaN,
-      ulong SCAN_END_TIME_MS = 0) {
-    builder.StartTable(51);
+      ulong SCAN_END_TIME_MS = 0,
+      StringOffset DISPLAY_NAMEOffset = default(StringOffset),
+      StringOffset DISPLAY_UNITSOffset = default(StringOffset),
+      double DISPLAY_SCALE = 1.0,
+      double DISPLAY_OFFSET = 0.0,
+      double DISPLAY_MIN = Double.NaN,
+      double DISPLAY_MAX = Double.NaN,
+      StringOffset COLOR_RAMP_NAMEOffset = default(StringOffset),
+      VectorOffset COLOR_RAMP_STOPSOffset = default(VectorOffset),
+      VectorOffset COMPONENT_VARIABLESOffset = default(VectorOffset)) {
+    builder.StartTable(60);
+    WXF.AddDISPLAY_MAX(builder, DISPLAY_MAX);
+    WXF.AddDISPLAY_MIN(builder, DISPLAY_MIN);
+    WXF.AddDISPLAY_OFFSET(builder, DISPLAY_OFFSET);
+    WXF.AddDISPLAY_SCALE(builder, DISPLAY_SCALE);
     WXF.AddSCAN_END_TIME_MS(builder, SCAN_END_TIME_MS);
     WXF.AddPLATFORM_HEIGHT_M(builder, PLATFORM_HEIGHT_M);
     WXF.AddPLATFORM_LATITUDE_DEG(builder, PLATFORM_LATITUDE_DEG);
@@ -327,6 +397,11 @@ public struct WXF : IFlatbufferObject
     WXF.AddCHUNK_BYTE_LENGTH(builder, CHUNK_BYTE_LENGTH);
     WXF.AddVALID_TIME_MS(builder, VALID_TIME_MS);
     WXF.AddINIT_TIME_MS(builder, INIT_TIME_MS);
+    WXF.AddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLESOffset);
+    WXF.AddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPSOffset);
+    WXF.AddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAMEOffset);
+    WXF.AddDISPLAY_UNITS(builder, DISPLAY_UNITSOffset);
+    WXF.AddDISPLAY_NAME(builder, DISPLAY_NAMEOffset);
     WXF.AddCHANNEL_WAVELENGTH_UM(builder, CHANNEL_WAVELENGTH_UM);
     WXF.AddSENSOR_ID(builder, SENSOR_IDOffset);
     WXF.AddQUANTIZED_U8(builder, QUANTIZED_U8Offset);
@@ -371,7 +446,7 @@ public struct WXF : IFlatbufferObject
     return WXF.EndWXF(builder);
   }
 
-  public static void StartWXF(FlatBufferBuilder builder) { builder.StartTable(51); }
+  public static void StartWXF(FlatBufferBuilder builder) { builder.StartTable(60); }
   public static void AddFIELD_ID(FlatBufferBuilder builder, StringOffset FIELD_IDOffset) { builder.AddOffset(0, FIELD_IDOffset.Value, 0); }
   public static void AddMODEL_CLASS(FlatBufferBuilder builder, wxfModelClass MODEL_CLASS) { builder.AddSbyte(1, (sbyte)MODEL_CLASS, 0); }
   public static void AddMODEL_ID(FlatBufferBuilder builder, StringOffset MODEL_IDOffset) { builder.AddOffset(2, MODEL_IDOffset.Value, 0); }
@@ -443,6 +518,25 @@ public struct WXF : IFlatbufferObject
   public static void AddPLATFORM_LATITUDE_DEG(FlatBufferBuilder builder, double PLATFORM_LATITUDE_DEG) { builder.AddDouble(48, PLATFORM_LATITUDE_DEG, Double.NaN); }
   public static void AddPLATFORM_HEIGHT_M(FlatBufferBuilder builder, double PLATFORM_HEIGHT_M) { builder.AddDouble(49, PLATFORM_HEIGHT_M, Double.NaN); }
   public static void AddSCAN_END_TIME_MS(FlatBufferBuilder builder, ulong SCAN_END_TIME_MS) { builder.AddUlong(50, SCAN_END_TIME_MS, 0); }
+  public static void AddDISPLAY_NAME(FlatBufferBuilder builder, StringOffset DISPLAY_NAMEOffset) { builder.AddOffset(51, DISPLAY_NAMEOffset.Value, 0); }
+  public static void AddDISPLAY_UNITS(FlatBufferBuilder builder, StringOffset DISPLAY_UNITSOffset) { builder.AddOffset(52, DISPLAY_UNITSOffset.Value, 0); }
+  public static void AddDISPLAY_SCALE(FlatBufferBuilder builder, double DISPLAY_SCALE) { builder.AddDouble(53, DISPLAY_SCALE, 1.0); }
+  public static void AddDISPLAY_OFFSET(FlatBufferBuilder builder, double DISPLAY_OFFSET) { builder.AddDouble(54, DISPLAY_OFFSET, 0.0); }
+  public static void AddDISPLAY_MIN(FlatBufferBuilder builder, double DISPLAY_MIN) { builder.AddDouble(55, DISPLAY_MIN, Double.NaN); }
+  public static void AddDISPLAY_MAX(FlatBufferBuilder builder, double DISPLAY_MAX) { builder.AddDouble(56, DISPLAY_MAX, Double.NaN); }
+  public static void AddCOLOR_RAMP_NAME(FlatBufferBuilder builder, StringOffset COLOR_RAMP_NAMEOffset) { builder.AddOffset(57, COLOR_RAMP_NAMEOffset.Value, 0); }
+  public static void AddCOLOR_RAMP_STOPS(FlatBufferBuilder builder, VectorOffset COLOR_RAMP_STOPSOffset) { builder.AddOffset(58, COLOR_RAMP_STOPSOffset.Value, 0); }
+  public static VectorOffset CreateCOLOR_RAMP_STOPSVector(FlatBufferBuilder builder, Offset<WXFRampStop>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCOLOR_RAMP_STOPSVectorBlock(FlatBufferBuilder builder, Offset<WXFRampStop>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOLOR_RAMP_STOPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<WXFRampStop>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOLOR_RAMP_STOPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<WXFRampStop>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCOLOR_RAMP_STOPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddCOMPONENT_VARIABLES(FlatBufferBuilder builder, VectorOffset COMPONENT_VARIABLESOffset) { builder.AddOffset(59, COMPONENT_VARIABLESOffset.Value, 0); }
+  public static VectorOffset CreateCOMPONENT_VARIABLESVector(FlatBufferBuilder builder, wxfVariable[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPONENT_VARIABLESVectorBlock(FlatBufferBuilder builder, wxfVariable[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPONENT_VARIABLESVectorBlock(FlatBufferBuilder builder, ArraySegment<wxfVariable> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPONENT_VARIABLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<wxfVariable>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCOMPONENT_VARIABLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<WXF> EndWXF(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // FIELD_ID
@@ -512,6 +606,17 @@ public struct WXF : IFlatbufferObject
     _o.PLATFORM_LATITUDE_DEG = this.PLATFORM_LATITUDE_DEG;
     _o.PLATFORM_HEIGHT_M = this.PLATFORM_HEIGHT_M;
     _o.SCAN_END_TIME_MS = this.SCAN_END_TIME_MS;
+    _o.DISPLAY_NAME = this.DISPLAY_NAME;
+    _o.DISPLAY_UNITS = this.DISPLAY_UNITS;
+    _o.DISPLAY_SCALE = this.DISPLAY_SCALE;
+    _o.DISPLAY_OFFSET = this.DISPLAY_OFFSET;
+    _o.DISPLAY_MIN = this.DISPLAY_MIN;
+    _o.DISPLAY_MAX = this.DISPLAY_MAX;
+    _o.COLOR_RAMP_NAME = this.COLOR_RAMP_NAME;
+    _o.COLOR_RAMP_STOPS = new List<WXFRampStopT>();
+    for (var _j = 0; _j < this.COLOR_RAMP_STOPSLength; ++_j) {_o.COLOR_RAMP_STOPS.Add(this.COLOR_RAMP_STOPS(_j).HasValue ? this.COLOR_RAMP_STOPS(_j).Value.UnPack() : null);}
+    _o.COMPONENT_VARIABLES = new List<wxfVariable>();
+    for (var _j = 0; _j < this.COMPONENT_VARIABLESLength; ++_j) {_o.COMPONENT_VARIABLES.Add(this.COMPONENT_VARIABLES(_j));}
   }
   public static Offset<WXF> Pack(FlatBufferBuilder builder, WXFT _o) {
     if (_o == null) return default(Offset<WXF>);
@@ -551,6 +656,20 @@ public struct WXF : IFlatbufferObject
       _QUANTIZED_U8 = CreateQUANTIZED_U8Vector(builder, __QUANTIZED_U8);
     }
     var _SENSOR_ID = _o.SENSOR_ID == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_ID);
+    var _DISPLAY_NAME = _o.DISPLAY_NAME == null ? default(StringOffset) : builder.CreateString(_o.DISPLAY_NAME);
+    var _DISPLAY_UNITS = _o.DISPLAY_UNITS == null ? default(StringOffset) : builder.CreateString(_o.DISPLAY_UNITS);
+    var _COLOR_RAMP_NAME = _o.COLOR_RAMP_NAME == null ? default(StringOffset) : builder.CreateString(_o.COLOR_RAMP_NAME);
+    var _COLOR_RAMP_STOPS = default(VectorOffset);
+    if (_o.COLOR_RAMP_STOPS != null) {
+      var __COLOR_RAMP_STOPS = new Offset<WXFRampStop>[_o.COLOR_RAMP_STOPS.Count];
+      for (var _j = 0; _j < __COLOR_RAMP_STOPS.Length; ++_j) { __COLOR_RAMP_STOPS[_j] = WXFRampStop.Pack(builder, _o.COLOR_RAMP_STOPS[_j]); }
+      _COLOR_RAMP_STOPS = CreateCOLOR_RAMP_STOPSVector(builder, __COLOR_RAMP_STOPS);
+    }
+    var _COMPONENT_VARIABLES = default(VectorOffset);
+    if (_o.COMPONENT_VARIABLES != null) {
+      var __COMPONENT_VARIABLES = _o.COMPONENT_VARIABLES.ToArray();
+      _COMPONENT_VARIABLES = CreateCOMPONENT_VARIABLESVector(builder, __COMPONENT_VARIABLES);
+    }
     return CreateWXF(
       builder,
       _FIELD_ID,
@@ -603,7 +722,16 @@ public struct WXF : IFlatbufferObject
       _o.PLATFORM_LONGITUDE_DEG,
       _o.PLATFORM_LATITUDE_DEG,
       _o.PLATFORM_HEIGHT_M,
-      _o.SCAN_END_TIME_MS);
+      _o.SCAN_END_TIME_MS,
+      _DISPLAY_NAME,
+      _DISPLAY_UNITS,
+      _o.DISPLAY_SCALE,
+      _o.DISPLAY_OFFSET,
+      _o.DISPLAY_MIN,
+      _o.DISPLAY_MAX,
+      _COLOR_RAMP_NAME,
+      _COLOR_RAMP_STOPS,
+      _COMPONENT_VARIABLES);
   }
 }
 
@@ -660,6 +788,15 @@ public class WXFT
   public double PLATFORM_LATITUDE_DEG { get; set; }
   public double PLATFORM_HEIGHT_M { get; set; }
   public ulong SCAN_END_TIME_MS { get; set; }
+  public string DISPLAY_NAME { get; set; }
+  public string DISPLAY_UNITS { get; set; }
+  public double DISPLAY_SCALE { get; set; }
+  public double DISPLAY_OFFSET { get; set; }
+  public double DISPLAY_MIN { get; set; }
+  public double DISPLAY_MAX { get; set; }
+  public string COLOR_RAMP_NAME { get; set; }
+  public List<WXFRampStopT> COLOR_RAMP_STOPS { get; set; }
+  public List<wxfVariable> COMPONENT_VARIABLES { get; set; }
 
   public WXFT() {
     this.FIELD_ID = null;
@@ -713,6 +850,15 @@ public class WXFT
     this.PLATFORM_LATITUDE_DEG = Double.NaN;
     this.PLATFORM_HEIGHT_M = Double.NaN;
     this.SCAN_END_TIME_MS = 0;
+    this.DISPLAY_NAME = null;
+    this.DISPLAY_UNITS = null;
+    this.DISPLAY_SCALE = 1.0;
+    this.DISPLAY_OFFSET = 0.0;
+    this.DISPLAY_MIN = Double.NaN;
+    this.DISPLAY_MAX = Double.NaN;
+    this.COLOR_RAMP_NAME = null;
+    this.COLOR_RAMP_STOPS = null;
+    this.COMPONENT_VARIABLES = null;
   }
   public static WXFT DeserializeFromBinary(byte[] fbBuffer) {
     return WXF.GetRootAsWXF(new ByteBuffer(fbBuffer)).UnPack();
@@ -781,6 +927,15 @@ static public class WXFVerify
       && verifier.VerifyField(tablePos, 100 /*PLATFORM_LATITUDE_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 102 /*PLATFORM_HEIGHT_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 104 /*SCAN_END_TIME_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyString(tablePos, 106 /*DISPLAY_NAME*/, false)
+      && verifier.VerifyString(tablePos, 108 /*DISPLAY_UNITS*/, false)
+      && verifier.VerifyField(tablePos, 110 /*DISPLAY_SCALE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 112 /*DISPLAY_OFFSET*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 114 /*DISPLAY_MIN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 116 /*DISPLAY_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 118 /*COLOR_RAMP_NAME*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 120 /*COLOR_RAMP_STOPS*/, WXFRampStopVerify.Verify, false)
+      && verifier.VerifyVectorOfData(tablePos, 122 /*COMPONENT_VARIABLES*/, 1 /*wxfVariable*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

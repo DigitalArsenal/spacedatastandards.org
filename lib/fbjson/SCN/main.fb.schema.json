@@ -2278,6 +2278,75 @@
         }
       }
     },
+    "scnEntityAxesFrame": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "VELOCITY",
+        "LVLH",
+        "BODY",
+        "RIC",
+        "VVLH",
+        "ENU",
+        "NED",
+        "NEU",
+        "TEME",
+        "FIXED",
+        "INERTIAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "No override; object, group, or folder inherits its default frame."
+        },
+        "VELOCITY": {
+          "value": 1,
+          "description": "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+        },
+        "LVLH": {
+          "value": 2,
+          "description": "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+        },
+        "BODY": {
+          "value": 3,
+          "description": "Host spacecraft or entity body-fixed attitude orientation."
+        },
+        "RIC": {
+          "value": 4,
+          "description": "Radial, In-track, Cross-track orbital frame."
+        },
+        "VVLH": {
+          "value": 5,
+          "description": "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+        },
+        "ENU": {
+          "value": 6,
+          "description": "Topocentric East-North-Up local tangent frame."
+        },
+        "NED": {
+          "value": 7,
+          "description": "Topocentric North-East-Down local tangent frame."
+        },
+        "NEU": {
+          "value": 8,
+          "description": "Topocentric North-East-Up local tangent frame."
+        },
+        "TEME": {
+          "value": 9,
+          "description": "True Equator Mean Equinox of Date frame."
+        },
+        "FIXED": {
+          "value": 10,
+          "description": "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+        },
+        "INERTIAL": {
+          "value": 11,
+          "description": "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+        }
+      }
+    },
     "scnRicCoordinates": {
       "type": "string",
       "enum": [
@@ -9095,6 +9164,63 @@
           "description": "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "RIC_AXES_FRAME": {
+          "$ref": "#/definitions/scnEntityAxesFrame",
+          "description": "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "No override; object, group, or folder inherits its default frame."
+            },
+            "VELOCITY": {
+              "value": 1,
+              "description": "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+            },
+            "LVLH": {
+              "value": 2,
+              "description": "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+            },
+            "BODY": {
+              "value": 3,
+              "description": "Host spacecraft or entity body-fixed attitude orientation."
+            },
+            "RIC": {
+              "value": 4,
+              "description": "Radial, In-track, Cross-track orbital frame."
+            },
+            "VVLH": {
+              "value": 5,
+              "description": "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+            },
+            "ENU": {
+              "value": 6,
+              "description": "Topocentric East-North-Up local tangent frame."
+            },
+            "NED": {
+              "value": 7,
+              "description": "Topocentric North-East-Down local tangent frame."
+            },
+            "NEU": {
+              "value": 8,
+              "description": "Topocentric North-East-Up local tangent frame."
+            },
+            "TEME": {
+              "value": 9,
+              "description": "True Equator Mean Equinox of Date frame."
+            },
+            "FIXED": {
+              "value": 10,
+              "description": "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+            },
+            "INERTIAL": {
+              "value": 11,
+              "description": "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false

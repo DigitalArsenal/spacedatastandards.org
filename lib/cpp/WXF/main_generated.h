@@ -16,6 +16,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct WXFGrid;
 struct WXFGridBuilder;
 
+struct WXFRampStop;
+struct WXFRampStopBuilder;
+
 struct WXF;
 struct WXFBuilder;
 
@@ -986,6 +989,65 @@ inline ::flatbuffers::Offset<WXFGrid> CreateWXFGrid(
   return builder_.Finish();
 }
 
+/// One stop of a weather layer's color ramp (#3221). Stops are ordered by
+/// ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+/// legends and colormaps directly from the published descriptor record with
+/// zero hardcoded ramps.
+struct WXFRampStop FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef WXFRampStopBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_POSITION = 4,
+    VT_COLOR_RGBA = 6
+  };
+  /// Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+  double POSITION() const {
+    return GetField<double>(VT_POSITION, 0.0);
+  }
+  /// Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+  /// G in bits 16-23, B in bits 8-15, A in bits 0-7).
+  uint32_t COLOR_RGBA() const {
+    return GetField<uint32_t>(VT_COLOR_RGBA, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_POSITION, 8) &&
+           VerifyField<uint32_t>(verifier, VT_COLOR_RGBA, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct WXFRampStopBuilder {
+  typedef WXFRampStop Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_POSITION(double POSITION) {
+    fbb_.AddElement<double>(WXFRampStop::VT_POSITION, POSITION, 0.0);
+  }
+  void add_COLOR_RGBA(uint32_t COLOR_RGBA) {
+    fbb_.AddElement<uint32_t>(WXFRampStop::VT_COLOR_RGBA, COLOR_RGBA, 0);
+  }
+  explicit WXFRampStopBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<WXFRampStop> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<WXFRampStop>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<WXFRampStop> CreateWXFRampStop(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double POSITION = 0.0,
+    uint32_t COLOR_RGBA = 0) {
+  WXFRampStopBuilder builder_(_fbb);
+  builder_.add_POSITION(POSITION);
+  builder_.add_COLOR_RGBA(COLOR_RGBA);
+  return builder_.Finish();
+}
+
 /// Weather Forecast Field - One variable, level, member and valid time on a
 /// regular grid.
 struct WXF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -1041,7 +1103,16 @@ struct WXF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PLATFORM_LONGITUDE_DEG = 98,
     VT_PLATFORM_LATITUDE_DEG = 100,
     VT_PLATFORM_HEIGHT_M = 102,
-    VT_SCAN_END_TIME_MS = 104
+    VT_SCAN_END_TIME_MS = 104,
+    VT_DISPLAY_NAME = 106,
+    VT_DISPLAY_UNITS = 108,
+    VT_DISPLAY_SCALE = 110,
+    VT_DISPLAY_OFFSET = 112,
+    VT_DISPLAY_MIN = 114,
+    VT_DISPLAY_MAX = 116,
+    VT_COLOR_RAMP_NAME = 118,
+    VT_COLOR_RAMP_STOPS = 120,
+    VT_COMPONENT_VARIABLES = 122
   };
   /// Stable identifier of the whole field this record belongs to; equal
   /// across all tiles of one (producer, init, member, variable, level, lead).
@@ -1282,6 +1353,55 @@ struct WXF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t SCAN_END_TIME_MS() const {
     return GetField<uint64_t>(VT_SCAN_END_TIME_MS, 0);
   }
+  /// Human-readable layer name shown in menus and legends (e.g.
+  /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  /// values-less descriptor record, one per lane or layer (#3221).
+  const ::flatbuffers::String *DISPLAY_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DISPLAY_NAME);
+  }
+  /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+  /// "%", "m/s") (#3221).
+  const ::flatbuffers::String *DISPLAY_UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DISPLAY_UNITS);
+  }
+  /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+  double DISPLAY_SCALE() const {
+    return GetField<double>(VT_DISPLAY_SCALE, 1.0);
+  }
+  /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+  double DISPLAY_OFFSET() const {
+    return GetField<double>(VT_DISPLAY_OFFSET, 0.0);
+  }
+  /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  double DISPLAY_MIN() const {
+    return GetField<double>(VT_DISPLAY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  double DISPLAY_MAX() const {
+    return GetField<double>(VT_DISPLAY_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  /// "pressure", "humidity") (#3221).
+  const ::flatbuffers::String *COLOR_RAMP_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLOR_RAMP_NAME);
+  }
+  /// Ordered color ramp stops mapping normalized position in [0, 1] across
+  /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  /// no hardcoded ramps (#3221).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<WXFRampStop>> *COLOR_RAMP_STOPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<WXFRampStop>> *>(VT_COLOR_RAMP_STOPS);
+  }
+  /// Component variables combined for a multi-component layer drawn as a
+  /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  /// speed) (#3221).
+  const ::flatbuffers::Vector<int8_t> *COMPONENT_VARIABLES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_COMPONENT_VARIABLES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1356,6 +1476,21 @@ struct WXF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_PLATFORM_LATITUDE_DEG, 8) &&
            VerifyField<double>(verifier, VT_PLATFORM_HEIGHT_M, 8) &&
            VerifyField<uint64_t>(verifier, VT_SCAN_END_TIME_MS, 8) &&
+           VerifyOffset(verifier, VT_DISPLAY_NAME) &&
+           verifier.VerifyString(DISPLAY_NAME()) &&
+           VerifyOffset(verifier, VT_DISPLAY_UNITS) &&
+           verifier.VerifyString(DISPLAY_UNITS()) &&
+           VerifyField<double>(verifier, VT_DISPLAY_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_DISPLAY_OFFSET, 8) &&
+           VerifyField<double>(verifier, VT_DISPLAY_MIN, 8) &&
+           VerifyField<double>(verifier, VT_DISPLAY_MAX, 8) &&
+           VerifyOffset(verifier, VT_COLOR_RAMP_NAME) &&
+           verifier.VerifyString(COLOR_RAMP_NAME()) &&
+           VerifyOffset(verifier, VT_COLOR_RAMP_STOPS) &&
+           verifier.VerifyVector(COLOR_RAMP_STOPS()) &&
+           verifier.VerifyVectorOfTables(COLOR_RAMP_STOPS()) &&
+           VerifyOffset(verifier, VT_COMPONENT_VARIABLES) &&
+           verifier.VerifyVector(COMPONENT_VARIABLES()) &&
            verifier.EndTable();
   }
 };
@@ -1517,6 +1652,33 @@ struct WXFBuilder {
   void add_SCAN_END_TIME_MS(uint64_t SCAN_END_TIME_MS) {
     fbb_.AddElement<uint64_t>(WXF::VT_SCAN_END_TIME_MS, SCAN_END_TIME_MS, 0);
   }
+  void add_DISPLAY_NAME(::flatbuffers::Offset<::flatbuffers::String> DISPLAY_NAME) {
+    fbb_.AddOffset(WXF::VT_DISPLAY_NAME, DISPLAY_NAME);
+  }
+  void add_DISPLAY_UNITS(::flatbuffers::Offset<::flatbuffers::String> DISPLAY_UNITS) {
+    fbb_.AddOffset(WXF::VT_DISPLAY_UNITS, DISPLAY_UNITS);
+  }
+  void add_DISPLAY_SCALE(double DISPLAY_SCALE) {
+    fbb_.AddElement<double>(WXF::VT_DISPLAY_SCALE, DISPLAY_SCALE, 1.0);
+  }
+  void add_DISPLAY_OFFSET(double DISPLAY_OFFSET) {
+    fbb_.AddElement<double>(WXF::VT_DISPLAY_OFFSET, DISPLAY_OFFSET, 0.0);
+  }
+  void add_DISPLAY_MIN(double DISPLAY_MIN) {
+    fbb_.AddElement<double>(WXF::VT_DISPLAY_MIN, DISPLAY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DISPLAY_MAX(double DISPLAY_MAX) {
+    fbb_.AddElement<double>(WXF::VT_DISPLAY_MAX, DISPLAY_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COLOR_RAMP_NAME(::flatbuffers::Offset<::flatbuffers::String> COLOR_RAMP_NAME) {
+    fbb_.AddOffset(WXF::VT_COLOR_RAMP_NAME, COLOR_RAMP_NAME);
+  }
+  void add_COLOR_RAMP_STOPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXFRampStop>>> COLOR_RAMP_STOPS) {
+    fbb_.AddOffset(WXF::VT_COLOR_RAMP_STOPS, COLOR_RAMP_STOPS);
+  }
+  void add_COMPONENT_VARIABLES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> COMPONENT_VARIABLES) {
+    fbb_.AddOffset(WXF::VT_COMPONENT_VARIABLES, COMPONENT_VARIABLES);
+  }
   explicit WXFBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1582,8 +1744,21 @@ inline ::flatbuffers::Offset<WXF> CreateWXF(
     double PLATFORM_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     double PLATFORM_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     double PLATFORM_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
-    uint64_t SCAN_END_TIME_MS = 0) {
+    uint64_t SCAN_END_TIME_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DISPLAY_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DISPLAY_UNITS = 0,
+    double DISPLAY_SCALE = 1.0,
+    double DISPLAY_OFFSET = 0.0,
+    double DISPLAY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double DISPLAY_MAX = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> COLOR_RAMP_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXFRampStop>>> COLOR_RAMP_STOPS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> COMPONENT_VARIABLES = 0) {
   WXFBuilder builder_(_fbb);
+  builder_.add_DISPLAY_MAX(DISPLAY_MAX);
+  builder_.add_DISPLAY_MIN(DISPLAY_MIN);
+  builder_.add_DISPLAY_OFFSET(DISPLAY_OFFSET);
+  builder_.add_DISPLAY_SCALE(DISPLAY_SCALE);
   builder_.add_SCAN_END_TIME_MS(SCAN_END_TIME_MS);
   builder_.add_PLATFORM_HEIGHT_M(PLATFORM_HEIGHT_M);
   builder_.add_PLATFORM_LATITUDE_DEG(PLATFORM_LATITUDE_DEG);
@@ -1594,6 +1769,11 @@ inline ::flatbuffers::Offset<WXF> CreateWXF(
   builder_.add_CHUNK_BYTE_LENGTH(CHUNK_BYTE_LENGTH);
   builder_.add_VALID_TIME_MS(VALID_TIME_MS);
   builder_.add_INIT_TIME_MS(INIT_TIME_MS);
+  builder_.add_COMPONENT_VARIABLES(COMPONENT_VARIABLES);
+  builder_.add_COLOR_RAMP_STOPS(COLOR_RAMP_STOPS);
+  builder_.add_COLOR_RAMP_NAME(COLOR_RAMP_NAME);
+  builder_.add_DISPLAY_UNITS(DISPLAY_UNITS);
+  builder_.add_DISPLAY_NAME(DISPLAY_NAME);
   builder_.add_CHANNEL_WAVELENGTH_UM(CHANNEL_WAVELENGTH_UM);
   builder_.add_SENSOR_ID(SENSOR_ID);
   builder_.add_QUANTIZED_U8(QUANTIZED_U8);
@@ -1690,7 +1870,16 @@ inline ::flatbuffers::Offset<WXF> CreateWXFDirect(
     double PLATFORM_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     double PLATFORM_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     double PLATFORM_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
-    uint64_t SCAN_END_TIME_MS = 0) {
+    uint64_t SCAN_END_TIME_MS = 0,
+    const char *DISPLAY_NAME = nullptr,
+    const char *DISPLAY_UNITS = nullptr,
+    double DISPLAY_SCALE = 1.0,
+    double DISPLAY_OFFSET = 0.0,
+    double DISPLAY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double DISPLAY_MAX = std::numeric_limits<double>::quiet_NaN(),
+    const char *COLOR_RAMP_NAME = nullptr,
+    const std::vector<::flatbuffers::Offset<WXFRampStop>> *COLOR_RAMP_STOPS = nullptr,
+    const std::vector<int8_t> *COMPONENT_VARIABLES = nullptr) {
   auto FIELD_ID__ = FIELD_ID ? _fbb.CreateString(FIELD_ID) : 0;
   auto MODEL_ID__ = MODEL_ID ? _fbb.CreateString(MODEL_ID) : 0;
   auto MODEL_VERSION__ = MODEL_VERSION ? _fbb.CreateString(MODEL_VERSION) : 0;
@@ -1709,6 +1898,11 @@ inline ::flatbuffers::Offset<WXF> CreateWXFDirect(
   auto QUANTIZED_U16__ = QUANTIZED_U16 ? _fbb.CreateVector<uint16_t>(*QUANTIZED_U16) : 0;
   auto QUANTIZED_U8__ = QUANTIZED_U8 ? _fbb.CreateVector<uint8_t>(*QUANTIZED_U8) : 0;
   auto SENSOR_ID__ = SENSOR_ID ? _fbb.CreateString(SENSOR_ID) : 0;
+  auto DISPLAY_NAME__ = DISPLAY_NAME ? _fbb.CreateString(DISPLAY_NAME) : 0;
+  auto DISPLAY_UNITS__ = DISPLAY_UNITS ? _fbb.CreateString(DISPLAY_UNITS) : 0;
+  auto COLOR_RAMP_NAME__ = COLOR_RAMP_NAME ? _fbb.CreateString(COLOR_RAMP_NAME) : 0;
+  auto COLOR_RAMP_STOPS__ = COLOR_RAMP_STOPS ? _fbb.CreateVector<::flatbuffers::Offset<WXFRampStop>>(*COLOR_RAMP_STOPS) : 0;
+  auto COMPONENT_VARIABLES__ = COMPONENT_VARIABLES ? _fbb.CreateVector<int8_t>(*COMPONENT_VARIABLES) : 0;
   return CreateWXF(
       _fbb,
       FIELD_ID__,
@@ -1761,7 +1955,16 @@ inline ::flatbuffers::Offset<WXF> CreateWXFDirect(
       PLATFORM_LONGITUDE_DEG,
       PLATFORM_LATITUDE_DEG,
       PLATFORM_HEIGHT_M,
-      SCAN_END_TIME_MS);
+      SCAN_END_TIME_MS,
+      DISPLAY_NAME__,
+      DISPLAY_UNITS__,
+      DISPLAY_SCALE,
+      DISPLAY_OFFSET,
+      DISPLAY_MIN,
+      DISPLAY_MAX,
+      COLOR_RAMP_NAME__,
+      COLOR_RAMP_STOPS__,
+      COMPONENT_VARIABLES__);
 }
 
 inline const WXF *GetWXF(const void *buf) {

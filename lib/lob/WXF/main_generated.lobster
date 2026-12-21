@@ -408,6 +408,8 @@ enum wxfTimeBasis:
 
 class WXFGrid
 
+class WXFRampStop
+
 class WXF
 
 /// Regular grid the samples are laid out on. Samples are row-major with
@@ -472,6 +474,35 @@ struct WXFGridBuilder:
         return this
     def add_PERIODIC_LON(PERIODIC_LON:bool):
         b_.PrependBoolSlot(7, PERIODIC_LON, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One stop of a weather layer's color ramp (#3221). Stops are ordered by
+/// ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+/// legends and colormaps directly from the published descriptor record with
+/// zero hardcoded ramps.
+class WXFRampStop : flatbuffers.handle
+    /// Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+    def POSITION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+    /// G in bits 16-23, B in bits 8-15, A in bits 0-7).
+    def COLOR_RGBA() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+
+def GetRootAsWXFRampStop(buf:string): return WXFRampStop { buf, flatbuffers.indirect(buf, 0) }
+
+struct WXFRampStopBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_POSITION(POSITION:float):
+        b_.PrependFloat64Slot(0, POSITION, 0.0)
+        return this
+    def add_COLOR_RGBA(COLOR_RGBA:int):
+        b_.PrependUint32Slot(1, COLOR_RGBA, 0)
         return this
     def end():
         return b_.EndObject()
@@ -676,13 +707,57 @@ class WXF : flatbuffers.handle
     /// 0 when unstated.
     def SCAN_END_TIME_MS() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 104, 0)
+    /// Human-readable layer name shown in menus and legends (e.g.
+    /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+    /// values-less descriptor record, one per lane or layer (#3221).
+    def DISPLAY_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 106)
+    /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+    /// "%", "m/s") (#3221).
+    def DISPLAY_UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 108)
+    /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+    /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+    /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+    def DISPLAY_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 110, 1.0)
+    /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+    /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+    def DISPLAY_OFFSET() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 112, 0.0)
+    /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    def DISPLAY_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 114, nan)
+    /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    def DISPLAY_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 116, nan)
+    /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+    /// "pressure", "humidity") (#3221).
+    def COLOR_RAMP_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 118)
+    /// Ordered color ramp stops mapping normalized position in [0, 1] across
+    /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+    /// no hardcoded ramps (#3221).
+    def COLOR_RAMP_STOPS(i:int) -> WXFRampStop:
+        return WXFRampStop { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 120) + i * 4) }
+    def COLOR_RAMP_STOPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 120)
+    /// Component variables combined for a multi-component layer drawn as a
+    /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+    /// speed) (#3221).
+    def COMPONENT_VARIABLES(i:int) -> wxfVariable:
+        return wxfVariable(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 122) + i * 1))
+    def COMPONENT_VARIABLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 122)
 
 def GetRootAsWXF(buf:string): return WXF { buf, flatbuffers.indirect(buf, 0) }
 
 struct WXFBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(51)
+        b_.StartObject(60)
         return this
     def add_FIELD_ID(FIELD_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, FIELD_ID)
@@ -837,6 +912,33 @@ struct WXFBuilder:
     def add_SCAN_END_TIME_MS(SCAN_END_TIME_MS:int):
         b_.PrependUint64Slot(50, SCAN_END_TIME_MS, 0)
         return this
+    def add_DISPLAY_NAME(DISPLAY_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(51, DISPLAY_NAME)
+        return this
+    def add_DISPLAY_UNITS(DISPLAY_UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(52, DISPLAY_UNITS)
+        return this
+    def add_DISPLAY_SCALE(DISPLAY_SCALE:float):
+        b_.PrependFloat64Slot(53, DISPLAY_SCALE, 1.0)
+        return this
+    def add_DISPLAY_OFFSET(DISPLAY_OFFSET:float):
+        b_.PrependFloat64Slot(54, DISPLAY_OFFSET, 0.0)
+        return this
+    def add_DISPLAY_MIN(DISPLAY_MIN:float):
+        b_.PrependFloat64Slot(55, DISPLAY_MIN, nan)
+        return this
+    def add_DISPLAY_MAX(DISPLAY_MAX:float):
+        b_.PrependFloat64Slot(56, DISPLAY_MAX, nan)
+        return this
+    def add_COLOR_RAMP_NAME(COLOR_RAMP_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(57, COLOR_RAMP_NAME)
+        return this
+    def add_COLOR_RAMP_STOPS(COLOR_RAMP_STOPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(58, COLOR_RAMP_STOPS)
+        return this
+    def add_COMPONENT_VARIABLES(COMPONENT_VARIABLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(59, COMPONENT_VARIABLES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -866,4 +968,18 @@ def WXFStartQUANTIZEDU8Vector(b_:flatbuffers.builder, n_:int):
 def WXFCreateQUANTIZEDU8Vector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def WXFStartCOLORRAMPSTOPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def WXFCreateCOLORRAMPSTOPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def WXFStartCOMPONENTVARIABLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def WXFCreateCOMPONENTVARIABLESVector(b_:flatbuffers.builder, v_:[wxfVariable]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
     return b_.EndVector(v_.length)

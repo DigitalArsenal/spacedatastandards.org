@@ -572,22 +572,34 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+    /// inherits the object's or group's default frame. Independent of
+    /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+    /**
+     * @return sbyte
+     */
+    public function getRIC_AXES_FRAME()
+    {
+        $o = $this->__offset(126);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnEntityAxesFrame::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNDisplayStyle(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(61);
+        $builder->StartObject(62);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNDisplayStyle
      */
-    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $PATH_LIMIT, $MODEL_SCALE, $ATTITUDE_LAW, $ATTITUDE_AXIS, $ATTITUDE_TARGET, $ATTITUDE_SLEW_RATE, $SENSOR_COLOR, $SENSOR_OPACITY, $SENSOR_VISIBLE_COLOR, $SENSOR_OCCLUDED_COLOR, $SENSOR_INTERSECTION_COLOR, $SENSOR_DISPLAY, $SENSOR_SURFACE, $SENSOR_STRIPE_COLOR, $SENSOR_INTERSECTION, $SENSOR_VOLUME, $SENSOR_END_CAP, $SENSOR_VIEWSHED, $SENSOR_OVERLAY, $SENSOR_STOP_AT_OCCLUSION, $SENSOR_ON_TERRAIN, $SENSOR_RESOLUTION, $SENSOR_LOBE_CUTOFF_DB, $SENSOR_DETECTED_DOT_SIZE, $SENSOR_DETECTED_DOT_COLOR, $PATH_AHEAD_REV, $PATH_BEHIND_REV)
+    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $PATH_LIMIT, $MODEL_SCALE, $ATTITUDE_LAW, $ATTITUDE_AXIS, $ATTITUDE_TARGET, $ATTITUDE_SLEW_RATE, $SENSOR_COLOR, $SENSOR_OPACITY, $SENSOR_VISIBLE_COLOR, $SENSOR_OCCLUDED_COLOR, $SENSOR_INTERSECTION_COLOR, $SENSOR_DISPLAY, $SENSOR_SURFACE, $SENSOR_STRIPE_COLOR, $SENSOR_INTERSECTION, $SENSOR_VOLUME, $SENSOR_END_CAP, $SENSOR_VIEWSHED, $SENSOR_OVERLAY, $SENSOR_STOP_AT_OCCLUSION, $SENSOR_ON_TERRAIN, $SENSOR_RESOLUTION, $SENSOR_LOBE_CUTOFF_DB, $SENSOR_DETECTED_DOT_SIZE, $SENSOR_DETECTED_DOT_COLOR, $PATH_AHEAD_REV, $PATH_BEHIND_REV, $RIC_AXES_FRAME)
     {
-        $builder->startObject(61);
+        $builder->startObject(62);
         self::addDOT_COLOR($builder, $DOT_COLOR);
         self::addDOT_SIZE($builder, $DOT_SIZE);
         self::addOUTLINE_COLOR($builder, $OUTLINE_COLOR);
@@ -649,6 +661,7 @@ class SCNDisplayStyle extends Table
         self::addSENSOR_DETECTED_DOT_COLOR($builder, $SENSOR_DETECTED_DOT_COLOR);
         self::addPATH_AHEAD_REV($builder, $PATH_AHEAD_REV);
         self::addPATH_BEHIND_REV($builder, $PATH_BEHIND_REV);
+        self::addRIC_AXES_FRAME($builder, $RIC_AXES_FRAME);
         $o = $builder->endObject();
         return $o;
     }
@@ -1261,6 +1274,16 @@ class SCNDisplayStyle extends Table
     public static function addPATH_BEHIND_REV(FlatBufferBuilder $builder, $PATH_BEHIND_REV)
     {
         $builder->addDoubleX(60, $PATH_BEHIND_REV, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addRIC_AXES_FRAME(FlatBufferBuilder $builder, $RIC_AXES_FRAME)
+    {
+        $builder->addSbyteX(61, $RIC_AXES_FRAME, 0);
     }
 
     /**

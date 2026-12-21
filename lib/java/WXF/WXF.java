@@ -315,6 +315,70 @@ public final class WXF extends com.google.flatbuffers.Table {
    * 0 when unstated.
    */
   public long SCAN_END_TIME_MS() { int o = __offset(104); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Human-readable layer name shown in menus and legends (e.g.
+   * "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+   * values-less descriptor record, one per lane or layer (#3221).
+   */
+  public String DISPLAY_NAME() { int o = __offset(106); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DISPLAY_NAMEAsByteBuffer() { return __vector_as_bytebuffer(106, 1); }
+  public ByteBuffer DISPLAY_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 106, 1); }
+  /**
+   * Display units shown beside the legend and readout (e.g. "°C", "hPa",
+   * "%", "m/s") (#3221).
+   */
+  public String DISPLAY_UNITS() { int o = __offset(108); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DISPLAY_UNITSAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
+  public ByteBuffer DISPLAY_UNITSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
+  /**
+   * Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+   * display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+   * (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+   */
+  public double DISPLAY_SCALE() { int o = __offset(110); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  /**
+   * Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+   * into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+   */
+  public double DISPLAY_OFFSET() { int o = __offset(112); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+   * NaN when unstated.
+   */
+  public double DISPLAY_MIN() { int o = __offset(114); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+   * NaN when unstated.
+   */
+  public double DISPLAY_MAX() { int o = __offset(116); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Named color ramp identifier for this layer (e.g. "temperature", "wind",
+   * "pressure", "humidity") (#3221).
+   */
+  public String COLOR_RAMP_NAME() { int o = __offset(118); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer COLOR_RAMP_NAMEAsByteBuffer() { return __vector_as_bytebuffer(118, 1); }
+  public ByteBuffer COLOR_RAMP_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 118, 1); }
+  /**
+   * Ordered color ramp stops mapping normalized position in [0, 1] across
+   * [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+   * no hardcoded ramps (#3221).
+   */
+  public WXFRampStop COLOR_RAMP_STOPS(int j) { return COLOR_RAMP_STOPS(new WXFRampStop(), j); }
+  public WXFRampStop COLOR_RAMP_STOPS(WXFRampStop obj, int j) { int o = __offset(120); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int COLOR_RAMP_STOPSLength() { int o = __offset(120); return o != 0 ? __vector_len(o) : 0; }
+  public WXFRampStop.Vector colorRampStopsVector() { return colorRampStopsVector(new WXFRampStop.Vector()); }
+  public WXFRampStop.Vector colorRampStopsVector(WXFRampStop.Vector obj) { int o = __offset(120); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Component variables combined for a multi-component layer drawn as a
+   * magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+   * speed) (#3221).
+   */
+  public byte COMPONENT_VARIABLES(int j) { int o = __offset(122); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int COMPONENT_VARIABLESLength() { int o = __offset(122); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector componentVariablesVector() { return componentVariablesVector(new ByteVector()); }
+  public ByteVector componentVariablesVector(ByteVector obj) { int o = __offset(122); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer COMPONENT_VARIABLESAsByteBuffer() { return __vector_as_bytebuffer(122, 1); }
+  public ByteBuffer COMPONENT_VARIABLESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 122, 1); }
 
   public static int createWXF(FlatBufferBuilder builder,
       int FIELD_IDOffset,
@@ -367,8 +431,21 @@ public final class WXF extends com.google.flatbuffers.Table {
       double PLATFORM_LONGITUDE_DEG,
       double PLATFORM_LATITUDE_DEG,
       double PLATFORM_HEIGHT_M,
-      long SCAN_END_TIME_MS) {
-    builder.startTable(51);
+      long SCAN_END_TIME_MS,
+      int DISPLAY_NAMEOffset,
+      int DISPLAY_UNITSOffset,
+      double DISPLAY_SCALE,
+      double DISPLAY_OFFSET,
+      double DISPLAY_MIN,
+      double DISPLAY_MAX,
+      int COLOR_RAMP_NAMEOffset,
+      int COLOR_RAMP_STOPSOffset,
+      int COMPONENT_VARIABLESOffset) {
+    builder.startTable(60);
+    WXF.addDisplayMax(builder, DISPLAY_MAX);
+    WXF.addDisplayMin(builder, DISPLAY_MIN);
+    WXF.addDisplayOffset(builder, DISPLAY_OFFSET);
+    WXF.addDisplayScale(builder, DISPLAY_SCALE);
     WXF.addScanEndTimeMs(builder, SCAN_END_TIME_MS);
     WXF.addPlatformHeightM(builder, PLATFORM_HEIGHT_M);
     WXF.addPlatformLatitudeDeg(builder, PLATFORM_LATITUDE_DEG);
@@ -379,6 +456,11 @@ public final class WXF extends com.google.flatbuffers.Table {
     WXF.addChunkByteLength(builder, CHUNK_BYTE_LENGTH);
     WXF.addValidTimeMs(builder, VALID_TIME_MS);
     WXF.addInitTimeMs(builder, INIT_TIME_MS);
+    WXF.addComponentVariables(builder, COMPONENT_VARIABLESOffset);
+    WXF.addColorRampStops(builder, COLOR_RAMP_STOPSOffset);
+    WXF.addColorRampName(builder, COLOR_RAMP_NAMEOffset);
+    WXF.addDisplayUnits(builder, DISPLAY_UNITSOffset);
+    WXF.addDisplayName(builder, DISPLAY_NAMEOffset);
     WXF.addChannelWavelengthUm(builder, CHANNEL_WAVELENGTH_UM);
     WXF.addSensorId(builder, SENSOR_IDOffset);
     WXF.addQuantizedU8(builder, QUANTIZED_U8Offset);
@@ -423,7 +505,7 @@ public final class WXF extends com.google.flatbuffers.Table {
     return WXF.endWXF(builder);
   }
 
-  public static void startWXF(FlatBufferBuilder builder) { builder.startTable(51); }
+  public static void startWXF(FlatBufferBuilder builder) { builder.startTable(60); }
   public static void addFieldId(FlatBufferBuilder builder, int FIELD_IDOffset) { builder.addOffset(0, FIELD_IDOffset, 0); }
   public static void addModelClass(FlatBufferBuilder builder, byte MODEL_CLASS) { builder.addByte(1, MODEL_CLASS, 0); }
   public static void addModelId(FlatBufferBuilder builder, int MODEL_IDOffset) { builder.addOffset(2, MODEL_IDOffset, 0); }
@@ -484,6 +566,20 @@ public final class WXF extends com.google.flatbuffers.Table {
   public static void addPlatformLatitudeDeg(FlatBufferBuilder builder, double PLATFORM_LATITUDE_DEG) { builder.addDouble(48, PLATFORM_LATITUDE_DEG, Double.NaN); }
   public static void addPlatformHeightM(FlatBufferBuilder builder, double PLATFORM_HEIGHT_M) { builder.addDouble(49, PLATFORM_HEIGHT_M, Double.NaN); }
   public static void addScanEndTimeMs(FlatBufferBuilder builder, long SCAN_END_TIME_MS) { builder.addLong(50, SCAN_END_TIME_MS, 0L); }
+  public static void addDisplayName(FlatBufferBuilder builder, int DISPLAY_NAMEOffset) { builder.addOffset(51, DISPLAY_NAMEOffset, 0); }
+  public static void addDisplayUnits(FlatBufferBuilder builder, int DISPLAY_UNITSOffset) { builder.addOffset(52, DISPLAY_UNITSOffset, 0); }
+  public static void addDisplayScale(FlatBufferBuilder builder, double DISPLAY_SCALE) { builder.addDouble(53, DISPLAY_SCALE, 1.0); }
+  public static void addDisplayOffset(FlatBufferBuilder builder, double DISPLAY_OFFSET) { builder.addDouble(54, DISPLAY_OFFSET, 0.0); }
+  public static void addDisplayMin(FlatBufferBuilder builder, double DISPLAY_MIN) { builder.addDouble(55, DISPLAY_MIN, Double.NaN); }
+  public static void addDisplayMax(FlatBufferBuilder builder, double DISPLAY_MAX) { builder.addDouble(56, DISPLAY_MAX, Double.NaN); }
+  public static void addColorRampName(FlatBufferBuilder builder, int COLOR_RAMP_NAMEOffset) { builder.addOffset(57, COLOR_RAMP_NAMEOffset, 0); }
+  public static void addColorRampStops(FlatBufferBuilder builder, int COLOR_RAMP_STOPSOffset) { builder.addOffset(58, COLOR_RAMP_STOPSOffset, 0); }
+  public static int createColorRampStopsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startColorRampStopsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addComponentVariables(FlatBufferBuilder builder, int COMPONENT_VARIABLESOffset) { builder.addOffset(59, COMPONENT_VARIABLESOffset, 0); }
+  public static int createComponentVariablesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createComponentVariablesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startComponentVariablesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endWXF(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // FIELD_ID

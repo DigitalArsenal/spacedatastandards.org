@@ -697,6 +697,95 @@ class WXFGridObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One stop of a weather layer's color ramp (#3221). Stops are ordered by
+///  ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+///  legends and colormaps directly from the published descriptor record with
+///  zero hardcoded ramps.
+class WXFRampStop {
+  WXFRampStop._(this._bc, this._bcOffset);
+  factory WXFRampStop(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<WXFRampStop> reader = _WXFRampStopReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+  double get POSITION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  ///  Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+  ///  G in bits 16-23, B in bits 8-15, A in bits 0-7).
+  int get COLOR_RGBA => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get colorRgba => COLOR_RGBA;
+
+  @override
+  String toString() {
+    return 'WXFRampStop{POSITION: ${POSITION}, colorRgba: ${colorRgba}}';
+  }
+}
+
+class _WXFRampStopReader extends fb.TableReader<WXFRampStop> {
+  const _WXFRampStopReader();
+
+  @override
+  WXFRampStop createObject(fb.BufferContext bc, int offset) =>
+    WXFRampStop._(bc, offset);
+}
+
+class WXFRampStopBuilder {
+  WXFRampStopBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addPosition(double? POSITION) {
+    fbBuilder.addFloat64(0, POSITION);
+    return fbBuilder.offset;
+  }
+  int addColorRgba(int? COLOR_RGBA) {
+    fbBuilder.addUint32(1, COLOR_RGBA);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class WXFRampStopObjectBuilder extends fb.ObjectBuilder {
+  final double? _POSITION;
+  final int? _COLOR_RGBA;
+
+  WXFRampStopObjectBuilder({
+    double? POSITION,
+    int? COLOR_RGBA,
+    int? colorRgba,
+  })
+      : _POSITION = POSITION,
+        _COLOR_RGBA = colorRgba ?? COLOR_RGBA;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(2);
+    fbBuilder.addFloat64(0, _POSITION);
+    fbBuilder.addUint32(1, _COLOR_RGBA);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Weather Forecast Field - One variable, level, member and valid time on a
 ///  regular grid.
 class WXF {
@@ -893,10 +982,50 @@ class WXF {
   ///  0 when unstated.
   int get SCAN_END_TIME_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 104, 0);
   int get scanEndTimeMs => SCAN_END_TIME_MS;
+  ///  Human-readable layer name shown in menus and legends (e.g.
+  ///  "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  ///  values-less descriptor record, one per lane or layer (#3221).
+  String? get DISPLAY_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 106);
+  String? get displayName => DISPLAY_NAME;
+  ///  Display units shown beside the legend and readout (e.g. "°C", "hPa",
+  ///  "%", "m/s") (#3221).
+  String? get DISPLAY_UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 108);
+  String? get displayUnits => DISPLAY_UNITS;
+  ///  Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  ///  display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  ///  (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+  double get DISPLAY_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 110, 1.0);
+  double get displayScale => DISPLAY_SCALE;
+  ///  Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  ///  into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+  double get DISPLAY_OFFSET => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 112, 0.0);
+  double get displayOffset => DISPLAY_OFFSET;
+  ///  Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  ///  NaN when unstated.
+  double get DISPLAY_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 114, double.nan);
+  double get displayMin => DISPLAY_MIN;
+  ///  Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  ///  NaN when unstated.
+  double get DISPLAY_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 116, double.nan);
+  double get displayMax => DISPLAY_MAX;
+  ///  Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  ///  "pressure", "humidity") (#3221).
+  String? get COLOR_RAMP_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 118);
+  String? get colorRampName => COLOR_RAMP_NAME;
+  ///  Ordered color ramp stops mapping normalized position in [0, 1] across
+  ///  [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  ///  no hardcoded ramps (#3221).
+  List<WXFRampStop>? get COLOR_RAMP_STOPS => const fb.ListReader<WXFRampStop>(WXFRampStop.reader).vTableGetNullable(_bc, _bcOffset, 120);
+  List<WXFRampStop>? get colorRampStops => COLOR_RAMP_STOPS;
+  ///  Component variables combined for a multi-component layer drawn as a
+  ///  magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  ///  speed) (#3221).
+  List<wxfVariable>? get COMPONENT_VARIABLES => const fb.ListReader<wxfVariable>(wxfVariable.reader).vTableGetNullable(_bc, _bcOffset, 122);
+  List<wxfVariable>? get componentVariables => COMPONENT_VARIABLES;
 
   @override
   String toString() {
-    return 'WXF{fieldId: ${fieldId}, modelClass: ${modelClass}, modelId: ${modelId}, modelVersion: ${modelVersion}, initTimeMs: ${initTimeMs}, leadHours: ${leadHours}, validTimeMs: ${validTimeMs}, horizonHours: ${horizonHours}, memberKind: ${memberKind}, memberIndex: ${memberIndex}, ensembleSize: ${ensembleSize}, PERCENTILE: ${PERCENTILE}, thresholdValue: ${thresholdValue}, VARIABLE: ${VARIABLE}, variableName: ${variableName}, UNITS: ${UNITS}, levelKind: ${levelKind}, levelValue: ${levelValue}, temporalKind: ${temporalKind}, accumulationHours: ${accumulationHours}, GRID: ${GRID}, tileIndex: ${tileIndex}, tileCount: ${tileCount}, valuesEncoding: ${valuesEncoding}, VALUES: ${VALUES}, chunkCid: ${chunkCid}, chunkDtype: ${chunkDtype}, chunkCodecs: ${chunkCodecs}, chunkByteLength: ${chunkByteLength}, valueMin: ${valueMin}, valueMax: ${valueMax}, missingCount: ${missingCount}, originId: ${originId}, datasetId: ${datasetId}, sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}, licenseClass: ${licenseClass}, licenseUrl: ${licenseUrl}, CITATION: ${CITATION}, producerPeerId: ${producerPeerId}, timeBasis: ${timeBasis}, quantizedU16: ${quantizedU16}, quantizedU8: ${quantizedU8}, scaleFactor: ${scaleFactor}, addOffset: ${addOffset}, sensorId: ${sensorId}, channelWavelengthUm: ${channelWavelengthUm}, platformLongitudeDeg: ${platformLongitudeDeg}, platformLatitudeDeg: ${platformLatitudeDeg}, platformHeightM: ${platformHeightM}, scanEndTimeMs: ${scanEndTimeMs}}';
+    return 'WXF{fieldId: ${fieldId}, modelClass: ${modelClass}, modelId: ${modelId}, modelVersion: ${modelVersion}, initTimeMs: ${initTimeMs}, leadHours: ${leadHours}, validTimeMs: ${validTimeMs}, horizonHours: ${horizonHours}, memberKind: ${memberKind}, memberIndex: ${memberIndex}, ensembleSize: ${ensembleSize}, PERCENTILE: ${PERCENTILE}, thresholdValue: ${thresholdValue}, VARIABLE: ${VARIABLE}, variableName: ${variableName}, UNITS: ${UNITS}, levelKind: ${levelKind}, levelValue: ${levelValue}, temporalKind: ${temporalKind}, accumulationHours: ${accumulationHours}, GRID: ${GRID}, tileIndex: ${tileIndex}, tileCount: ${tileCount}, valuesEncoding: ${valuesEncoding}, VALUES: ${VALUES}, chunkCid: ${chunkCid}, chunkDtype: ${chunkDtype}, chunkCodecs: ${chunkCodecs}, chunkByteLength: ${chunkByteLength}, valueMin: ${valueMin}, valueMax: ${valueMax}, missingCount: ${missingCount}, originId: ${originId}, datasetId: ${datasetId}, sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}, licenseClass: ${licenseClass}, licenseUrl: ${licenseUrl}, CITATION: ${CITATION}, producerPeerId: ${producerPeerId}, timeBasis: ${timeBasis}, quantizedU16: ${quantizedU16}, quantizedU8: ${quantizedU8}, scaleFactor: ${scaleFactor}, addOffset: ${addOffset}, sensorId: ${sensorId}, channelWavelengthUm: ${channelWavelengthUm}, platformLongitudeDeg: ${platformLongitudeDeg}, platformLatitudeDeg: ${platformLatitudeDeg}, platformHeightM: ${platformHeightM}, scanEndTimeMs: ${scanEndTimeMs}, displayName: ${displayName}, displayUnits: ${displayUnits}, displayScale: ${displayScale}, displayOffset: ${displayOffset}, displayMin: ${displayMin}, displayMax: ${displayMax}, colorRampName: ${colorRampName}, colorRampStops: ${colorRampStops}, componentVariables: ${componentVariables}}';
   }
 }
 
@@ -914,7 +1043,7 @@ class WXFBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(51);
+    fbBuilder.startTable(60);
   }
 
   int addFieldIdOffset(int? offset) {
@@ -1121,6 +1250,42 @@ class WXFBuilder {
     fbBuilder.addUint64(50, SCAN_END_TIME_MS);
     return fbBuilder.offset;
   }
+  int addDisplayNameOffset(int? offset) {
+    fbBuilder.addOffset(51, offset);
+    return fbBuilder.offset;
+  }
+  int addDisplayUnitsOffset(int? offset) {
+    fbBuilder.addOffset(52, offset);
+    return fbBuilder.offset;
+  }
+  int addDisplayScale(double? DISPLAY_SCALE) {
+    fbBuilder.addFloat64(53, DISPLAY_SCALE);
+    return fbBuilder.offset;
+  }
+  int addDisplayOffset(double? DISPLAY_OFFSET) {
+    fbBuilder.addFloat64(54, DISPLAY_OFFSET);
+    return fbBuilder.offset;
+  }
+  int addDisplayMin(double? DISPLAY_MIN) {
+    fbBuilder.addFloat64(55, DISPLAY_MIN);
+    return fbBuilder.offset;
+  }
+  int addDisplayMax(double? DISPLAY_MAX) {
+    fbBuilder.addFloat64(56, DISPLAY_MAX);
+    return fbBuilder.offset;
+  }
+  int addColorRampNameOffset(int? offset) {
+    fbBuilder.addOffset(57, offset);
+    return fbBuilder.offset;
+  }
+  int addColorRampStopsOffset(int? offset) {
+    fbBuilder.addOffset(58, offset);
+    return fbBuilder.offset;
+  }
+  int addComponentVariablesOffset(int? offset) {
+    fbBuilder.addOffset(59, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1179,6 +1344,15 @@ class WXFObjectBuilder extends fb.ObjectBuilder {
   final double? _PLATFORM_LATITUDE_DEG;
   final double? _PLATFORM_HEIGHT_M;
   final int? _SCAN_END_TIME_MS;
+  final String? _DISPLAY_NAME;
+  final String? _DISPLAY_UNITS;
+  final double? _DISPLAY_SCALE;
+  final double? _DISPLAY_OFFSET;
+  final double? _DISPLAY_MIN;
+  final double? _DISPLAY_MAX;
+  final String? _COLOR_RAMP_NAME;
+  final List<WXFRampStopObjectBuilder>? _COLOR_RAMP_STOPS;
+  final List<wxfVariable>? _COMPONENT_VARIABLES;
 
   WXFObjectBuilder({
     String? FIELD_ID,
@@ -1277,6 +1451,24 @@ class WXFObjectBuilder extends fb.ObjectBuilder {
     double? platformHeightM,
     int? SCAN_END_TIME_MS,
     int? scanEndTimeMs,
+    String? DISPLAY_NAME,
+    String? displayName,
+    String? DISPLAY_UNITS,
+    String? displayUnits,
+    double? DISPLAY_SCALE,
+    double? displayScale,
+    double? DISPLAY_OFFSET,
+    double? displayOffset,
+    double? DISPLAY_MIN,
+    double? displayMin,
+    double? DISPLAY_MAX,
+    double? displayMax,
+    String? COLOR_RAMP_NAME,
+    String? colorRampName,
+    List<WXFRampStopObjectBuilder>? COLOR_RAMP_STOPS,
+    List<WXFRampStopObjectBuilder>? colorRampStops,
+    List<wxfVariable>? COMPONENT_VARIABLES,
+    List<wxfVariable>? componentVariables,
   })
       : _FIELD_ID = fieldId ?? FIELD_ID,
         _MODEL_CLASS = modelClass ?? MODEL_CLASS,
@@ -1328,7 +1520,16 @@ class WXFObjectBuilder extends fb.ObjectBuilder {
         _PLATFORM_LONGITUDE_DEG = platformLongitudeDeg ?? PLATFORM_LONGITUDE_DEG,
         _PLATFORM_LATITUDE_DEG = platformLatitudeDeg ?? PLATFORM_LATITUDE_DEG,
         _PLATFORM_HEIGHT_M = platformHeightM ?? PLATFORM_HEIGHT_M,
-        _SCAN_END_TIME_MS = scanEndTimeMs ?? SCAN_END_TIME_MS;
+        _SCAN_END_TIME_MS = scanEndTimeMs ?? SCAN_END_TIME_MS,
+        _DISPLAY_NAME = displayName ?? DISPLAY_NAME,
+        _DISPLAY_UNITS = displayUnits ?? DISPLAY_UNITS,
+        _DISPLAY_SCALE = displayScale ?? DISPLAY_SCALE,
+        _DISPLAY_OFFSET = displayOffset ?? DISPLAY_OFFSET,
+        _DISPLAY_MIN = displayMin ?? DISPLAY_MIN,
+        _DISPLAY_MAX = displayMax ?? DISPLAY_MAX,
+        _COLOR_RAMP_NAME = colorRampName ?? COLOR_RAMP_NAME,
+        _COLOR_RAMP_STOPS = colorRampStops ?? COLOR_RAMP_STOPS,
+        _COMPONENT_VARIABLES = componentVariables ?? COMPONENT_VARIABLES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1370,7 +1571,17 @@ class WXFObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_QUANTIZED_U8!);
     final int? SENSOR_IDOffset = _SENSOR_ID == null ? null
         : fbBuilder.writeString(_SENSOR_ID!);
-    fbBuilder.startTable(51);
+    final int? DISPLAY_NAMEOffset = _DISPLAY_NAME == null ? null
+        : fbBuilder.writeString(_DISPLAY_NAME!);
+    final int? DISPLAY_UNITSOffset = _DISPLAY_UNITS == null ? null
+        : fbBuilder.writeString(_DISPLAY_UNITS!);
+    final int? COLOR_RAMP_NAMEOffset = _COLOR_RAMP_NAME == null ? null
+        : fbBuilder.writeString(_COLOR_RAMP_NAME!);
+    final int? COLOR_RAMP_STOPSOffset = _COLOR_RAMP_STOPS == null ? null
+        : fbBuilder.writeList(_COLOR_RAMP_STOPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? COMPONENT_VARIABLESOffset = _COMPONENT_VARIABLES == null ? null
+        : fbBuilder.writeListInt8(_COMPONENT_VARIABLES!.map((f) => f.value).toList());
+    fbBuilder.startTable(60);
     fbBuilder.addOffset(0, FIELD_IDOffset);
     fbBuilder.addInt8(1, _MODEL_CLASS?.value);
     fbBuilder.addOffset(2, MODEL_IDOffset);
@@ -1422,6 +1633,15 @@ class WXFObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(48, _PLATFORM_LATITUDE_DEG);
     fbBuilder.addFloat64(49, _PLATFORM_HEIGHT_M);
     fbBuilder.addUint64(50, _SCAN_END_TIME_MS);
+    fbBuilder.addOffset(51, DISPLAY_NAMEOffset);
+    fbBuilder.addOffset(52, DISPLAY_UNITSOffset);
+    fbBuilder.addFloat64(53, _DISPLAY_SCALE);
+    fbBuilder.addFloat64(54, _DISPLAY_OFFSET);
+    fbBuilder.addFloat64(55, _DISPLAY_MIN);
+    fbBuilder.addFloat64(56, _DISPLAY_MAX);
+    fbBuilder.addOffset(57, COLOR_RAMP_NAMEOffset);
+    fbBuilder.addOffset(58, COLOR_RAMP_STOPSOffset);
+    fbBuilder.addOffset(59, COMPONENT_VARIABLESOffset);
     return fbBuilder.endTable();
   }
 

@@ -550,8 +550,131 @@ class WXF(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # Human-readable layer name shown in menus and legends (e.g.
+    # "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+    # values-less descriptor record, one per lane or layer (#3221).
+    # WXF
+    def DISPLAY_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Display units shown beside the legend and readout (e.g. "°C", "hPa",
+    # "%", "m/s") (#3221).
+    # WXF
+    def DISPLAY_UNITS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+    # display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+    # (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+    # WXF
+    def DISPLAY_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+    # into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+    # WXF
+    def DISPLAY_OFFSET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+    # NaN when unstated.
+    # WXF
+    def DISPLAY_MIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+    # NaN when unstated.
+    # WXF
+    def DISPLAY_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(116))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Named color ramp identifier for this layer (e.g. "temperature", "wind",
+    # "pressure", "humidity") (#3221).
+    # WXF
+    def COLOR_RAMP_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(118))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Ordered color ramp stops mapping normalized position in [0, 1] across
+    # [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+    # no hardcoded ramps (#3221).
+    # WXF
+    def COLOR_RAMP_STOPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(120))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from WXFRampStop import WXFRampStop
+            obj = WXFRampStop()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # WXF
+    def COLOR_RAMP_STOPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(120))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # WXF
+    def COLOR_RAMP_STOPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(120))
+        return o == 0
+
+    # Component variables combined for a multi-component layer drawn as a
+    # magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+    # speed) (#3221).
+    # WXF
+    def COMPONENT_VARIABLES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # WXF
+    def COMPONENT_VARIABLESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # WXF
+    def COMPONENT_VARIABLESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # WXF
+    def COMPONENT_VARIABLESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        return o == 0
+
 def WXFStart(builder):
-    builder.StartObject(51)
+    builder.StartObject(60)
 
 def Start(builder):
     WXFStart(builder)
@@ -922,6 +1045,88 @@ def WXFAddSCAN_END_TIME_MS(builder, SCAN_END_TIME_MS):
 def AddSCAN_END_TIME_MS(builder, SCAN_END_TIME_MS):
     WXFAddSCAN_END_TIME_MS(builder, SCAN_END_TIME_MS)
 
+def WXFAddDISPLAY_NAME(builder, DISPLAY_NAME):
+    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(DISPLAY_NAME), 0)
+
+def AddDISPLAY_NAME(builder, DISPLAY_NAME):
+    WXFAddDISPLAY_NAME(builder, DISPLAY_NAME)
+
+def WXFAddDISPLAY_UNITS(builder, DISPLAY_UNITS):
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(DISPLAY_UNITS), 0)
+
+def AddDISPLAY_UNITS(builder, DISPLAY_UNITS):
+    WXFAddDISPLAY_UNITS(builder, DISPLAY_UNITS)
+
+def WXFAddDISPLAY_SCALE(builder, DISPLAY_SCALE):
+    builder.PrependFloat64Slot(53, DISPLAY_SCALE, 1.0)
+
+def AddDISPLAY_SCALE(builder, DISPLAY_SCALE):
+    WXFAddDISPLAY_SCALE(builder, DISPLAY_SCALE)
+
+def WXFAddDISPLAY_OFFSET(builder, DISPLAY_OFFSET):
+    builder.PrependFloat64Slot(54, DISPLAY_OFFSET, 0.0)
+
+def AddDISPLAY_OFFSET(builder, DISPLAY_OFFSET):
+    WXFAddDISPLAY_OFFSET(builder, DISPLAY_OFFSET)
+
+def WXFAddDISPLAY_MIN(builder, DISPLAY_MIN):
+    builder.PrependFloat64Slot(55, DISPLAY_MIN, float('nan'))
+
+def AddDISPLAY_MIN(builder, DISPLAY_MIN):
+    WXFAddDISPLAY_MIN(builder, DISPLAY_MIN)
+
+def WXFAddDISPLAY_MAX(builder, DISPLAY_MAX):
+    builder.PrependFloat64Slot(56, DISPLAY_MAX, float('nan'))
+
+def AddDISPLAY_MAX(builder, DISPLAY_MAX):
+    WXFAddDISPLAY_MAX(builder, DISPLAY_MAX)
+
+def WXFAddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAME):
+    builder.PrependUOffsetTRelativeSlot(57, flatbuffers.number_types.UOffsetTFlags.py_type(COLOR_RAMP_NAME), 0)
+
+def AddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAME):
+    WXFAddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAME)
+
+def WXFAddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPS):
+    builder.PrependUOffsetTRelativeSlot(58, flatbuffers.number_types.UOffsetTFlags.py_type(COLOR_RAMP_STOPS), 0)
+
+def AddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPS):
+    WXFAddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPS)
+
+def WXFStartCOLOR_RAMP_STOPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCOLOR_RAMP_STOPSVector(builder, numElems):
+    return WXFStartCOLOR_RAMP_STOPSVector(builder, numElems)
+
+def WXFCreateCOLOR_RAMP_STOPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCOLOR_RAMP_STOPSVector(builder, data):
+    return WXFCreateCOLOR_RAMP_STOPSVector(builder, data)
+
+def WXFAddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLES):
+    builder.PrependUOffsetTRelativeSlot(59, flatbuffers.number_types.UOffsetTFlags.py_type(COMPONENT_VARIABLES), 0)
+
+def AddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLES):
+    WXFAddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLES)
+
+def WXFStartCOMPONENT_VARIABLESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartCOMPONENT_VARIABLESVector(builder, numElems):
+    return WXFStartCOMPONENT_VARIABLESVector(builder, numElems)
+
+def WXFCreateCOMPONENT_VARIABLESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateCOMPONENT_VARIABLESVector(builder, data):
+    return WXFCreateCOMPONENT_VARIABLESVector(builder, data)
+
 def WXFEnd(builder):
     return builder.EndObject()
 
@@ -929,6 +1134,7 @@ def End(builder):
     return WXFEnd(builder)
 
 import WXFGrid
+import WXFRampStop
 try:
     from typing import List, Optional
 except:
@@ -990,6 +1196,15 @@ class WXFT(object):
         PLATFORM_LATITUDE_DEG = float('nan'),
         PLATFORM_HEIGHT_M = float('nan'),
         SCAN_END_TIME_MS = 0,
+        DISPLAY_NAME = None,
+        DISPLAY_UNITS = None,
+        DISPLAY_SCALE = 1.0,
+        DISPLAY_OFFSET = 0.0,
+        DISPLAY_MIN = float('nan'),
+        DISPLAY_MAX = float('nan'),
+        COLOR_RAMP_NAME = None,
+        COLOR_RAMP_STOPS = None,
+        COMPONENT_VARIABLES = None,
     ):
         self.FIELD_ID = FIELD_ID  # type: Optional[str]
         self.MODEL_CLASS = MODEL_CLASS  # type: int
@@ -1042,6 +1257,15 @@ class WXFT(object):
         self.PLATFORM_LATITUDE_DEG = PLATFORM_LATITUDE_DEG  # type: float
         self.PLATFORM_HEIGHT_M = PLATFORM_HEIGHT_M  # type: float
         self.SCAN_END_TIME_MS = SCAN_END_TIME_MS  # type: int
+        self.DISPLAY_NAME = DISPLAY_NAME  # type: Optional[str]
+        self.DISPLAY_UNITS = DISPLAY_UNITS  # type: Optional[str]
+        self.DISPLAY_SCALE = DISPLAY_SCALE  # type: float
+        self.DISPLAY_OFFSET = DISPLAY_OFFSET  # type: float
+        self.DISPLAY_MIN = DISPLAY_MIN  # type: float
+        self.DISPLAY_MAX = DISPLAY_MAX  # type: float
+        self.COLOR_RAMP_NAME = COLOR_RAMP_NAME  # type: Optional[str]
+        self.COLOR_RAMP_STOPS = COLOR_RAMP_STOPS  # type: Optional[List[WXFRampStop.WXFRampStopT]]
+        self.COMPONENT_VARIABLES = COMPONENT_VARIABLES  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1137,6 +1361,28 @@ class WXFT(object):
         self.PLATFORM_LATITUDE_DEG = WXF.PLATFORM_LATITUDE_DEG()
         self.PLATFORM_HEIGHT_M = WXF.PLATFORM_HEIGHT_M()
         self.SCAN_END_TIME_MS = WXF.SCAN_END_TIME_MS()
+        self.DISPLAY_NAME = WXF.DISPLAY_NAME()
+        self.DISPLAY_UNITS = WXF.DISPLAY_UNITS()
+        self.DISPLAY_SCALE = WXF.DISPLAY_SCALE()
+        self.DISPLAY_OFFSET = WXF.DISPLAY_OFFSET()
+        self.DISPLAY_MIN = WXF.DISPLAY_MIN()
+        self.DISPLAY_MAX = WXF.DISPLAY_MAX()
+        self.COLOR_RAMP_NAME = WXF.COLOR_RAMP_NAME()
+        if not WXF.COLOR_RAMP_STOPSIsNone():
+            self.COLOR_RAMP_STOPS = []
+            for i in range(WXF.COLOR_RAMP_STOPSLength()):
+                if WXF.COLOR_RAMP_STOPS(i) is None:
+                    self.COLOR_RAMP_STOPS.append(None)
+                else:
+                    wXFRampStop_ = WXFRampStop.WXFRampStopT.InitFromObj(WXF.COLOR_RAMP_STOPS(i))
+                    self.COLOR_RAMP_STOPS.append(wXFRampStop_)
+        if not WXF.COMPONENT_VARIABLESIsNone():
+            if np is None:
+                self.COMPONENT_VARIABLES = []
+                for i in range(WXF.COMPONENT_VARIABLESLength()):
+                    self.COMPONENT_VARIABLES.append(WXF.COMPONENT_VARIABLES(i))
+            else:
+                self.COMPONENT_VARIABLES = WXF.COMPONENT_VARIABLESAsNumpy()
 
     # WXFT
     def Pack(self, builder):
@@ -1202,6 +1448,28 @@ class WXFT(object):
                 QUANTIZED_U8 = builder.EndVector()
         if self.SENSOR_ID is not None:
             SENSOR_ID = builder.CreateString(self.SENSOR_ID)
+        if self.DISPLAY_NAME is not None:
+            DISPLAY_NAME = builder.CreateString(self.DISPLAY_NAME)
+        if self.DISPLAY_UNITS is not None:
+            DISPLAY_UNITS = builder.CreateString(self.DISPLAY_UNITS)
+        if self.COLOR_RAMP_NAME is not None:
+            COLOR_RAMP_NAME = builder.CreateString(self.COLOR_RAMP_NAME)
+        if self.COLOR_RAMP_STOPS is not None:
+            COLOR_RAMP_STOPSlist = []
+            for i in range(len(self.COLOR_RAMP_STOPS)):
+                COLOR_RAMP_STOPSlist.append(self.COLOR_RAMP_STOPS[i].Pack(builder))
+            WXFStartCOLOR_RAMP_STOPSVector(builder, len(self.COLOR_RAMP_STOPS))
+            for i in reversed(range(len(self.COLOR_RAMP_STOPS))):
+                builder.PrependUOffsetTRelative(COLOR_RAMP_STOPSlist[i])
+            COLOR_RAMP_STOPS = builder.EndVector()
+        if self.COMPONENT_VARIABLES is not None:
+            if np is not None and type(self.COMPONENT_VARIABLES) is np.ndarray:
+                COMPONENT_VARIABLES = builder.CreateNumpyVector(self.COMPONENT_VARIABLES)
+            else:
+                WXFStartCOMPONENT_VARIABLESVector(builder, len(self.COMPONENT_VARIABLES))
+                for i in reversed(range(len(self.COMPONENT_VARIABLES))):
+                    builder.PrependByte(self.COMPONENT_VARIABLES[i])
+                COMPONENT_VARIABLES = builder.EndVector()
         WXFStart(builder)
         if self.FIELD_ID is not None:
             WXFAddFIELD_ID(builder, FIELD_ID)
@@ -1273,5 +1541,19 @@ class WXFT(object):
         WXFAddPLATFORM_LATITUDE_DEG(builder, self.PLATFORM_LATITUDE_DEG)
         WXFAddPLATFORM_HEIGHT_M(builder, self.PLATFORM_HEIGHT_M)
         WXFAddSCAN_END_TIME_MS(builder, self.SCAN_END_TIME_MS)
+        if self.DISPLAY_NAME is not None:
+            WXFAddDISPLAY_NAME(builder, DISPLAY_NAME)
+        if self.DISPLAY_UNITS is not None:
+            WXFAddDISPLAY_UNITS(builder, DISPLAY_UNITS)
+        WXFAddDISPLAY_SCALE(builder, self.DISPLAY_SCALE)
+        WXFAddDISPLAY_OFFSET(builder, self.DISPLAY_OFFSET)
+        WXFAddDISPLAY_MIN(builder, self.DISPLAY_MIN)
+        WXFAddDISPLAY_MAX(builder, self.DISPLAY_MAX)
+        if self.COLOR_RAMP_NAME is not None:
+            WXFAddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAME)
+        if self.COLOR_RAMP_STOPS is not None:
+            WXFAddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPS)
+        if self.COMPONENT_VARIABLES is not None:
+            WXFAddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLES)
         WXF = WXFEnd(builder)
         return WXF

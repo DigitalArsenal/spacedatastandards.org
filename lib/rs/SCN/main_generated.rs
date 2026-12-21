@@ -264,6 +264,160 @@ impl<'a> ::flatbuffers::Verifiable for scnToggle {
 impl ::flatbuffers::SimpleToVerifyInSlice for scnToggle {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SCN_ENTITY_AXES_FRAME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SCN_ENTITY_AXES_FRAME: i8 = 11;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SCN_ENTITY_AXES_FRAME: [scnEntityAxesFrame; 12] = [
+    scnEntityAxesFrame::UNSPECIFIED,
+    scnEntityAxesFrame::VELOCITY,
+    scnEntityAxesFrame::LVLH,
+    scnEntityAxesFrame::BODY,
+    scnEntityAxesFrame::RIC,
+    scnEntityAxesFrame::VVLH,
+    scnEntityAxesFrame::ENU,
+    scnEntityAxesFrame::NED,
+    scnEntityAxesFrame::NEU,
+    scnEntityAxesFrame::TEME,
+    scnEntityAxesFrame::FIXED,
+    scnEntityAxesFrame::INERTIAL,
+];
+
+/// Per-object or group entity-axes reference frame for SCNDisplayStyle
+/// (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+/// centered globe. Append new values only; never reorder or reuse existing
+/// ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct scnEntityAxesFrame(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl scnEntityAxesFrame {
+    /// No override; object, group, or folder inherits its default frame.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Local velocity axes aligned with instantaneous motion or displayed path
+    /// tangent (falls back to ENU for stationary surface sites).
+    pub const VELOCITY: Self = Self(1);
+    /// Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+    /// radial). Distinct from geodetic VVLH.
+    pub const LVLH: Self = Self(2);
+    /// Host spacecraft or entity body-fixed attitude orientation.
+    pub const BODY: Self = Self(3);
+    /// Radial, In-track, Cross-track orbital frame.
+    pub const RIC: Self = Self(4);
+    /// Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+    /// Distinct from orbital LVLH.
+    pub const VVLH: Self = Self(5);
+    /// Topocentric East-North-Up local tangent frame.
+    pub const ENU: Self = Self(6);
+    /// Topocentric North-East-Down local tangent frame.
+    pub const NED: Self = Self(7);
+    /// Topocentric North-East-Up local tangent frame.
+    pub const NEU: Self = Self(8);
+    /// True Equator Mean Equinox of Date frame.
+    pub const TEME: Self = Self(9);
+    /// Central-body fixed rotating frame (e.g. ECEF / ITRF).
+    pub const FIXED: Self = Self(10);
+    /// Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+    pub const INERTIAL: Self = Self(11);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::VELOCITY,
+        Self::LVLH,
+        Self::BODY,
+        Self::RIC,
+        Self::VVLH,
+        Self::ENU,
+        Self::NED,
+        Self::NEU,
+        Self::TEME,
+        Self::FIXED,
+        Self::INERTIAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::VELOCITY => Some("VELOCITY"),
+            Self::LVLH => Some("LVLH"),
+            Self::BODY => Some("BODY"),
+            Self::RIC => Some("RIC"),
+            Self::VVLH => Some("VVLH"),
+            Self::ENU => Some("ENU"),
+            Self::NED => Some("NED"),
+            Self::NEU => Some("NEU"),
+            Self::TEME => Some("TEME"),
+            Self::FIXED => Some("FIXED"),
+            Self::INERTIAL => Some("INERTIAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for scnEntityAxesFrame {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for scnEntityAxesFrame {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for scnEntityAxesFrame {
+    type Output = scnEntityAxesFrame;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for scnEntityAxesFrame {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for scnEntityAxesFrame {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for scnEntityAxesFrame {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SCN_RIC_COORDINATES: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -758,6 +912,7 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_SENSOR_DETECTED_DOT_COLOR: ::flatbuffers::VOffsetT = 120;
     pub const VT_PATH_AHEAD_REV: ::flatbuffers::VOffsetT = 122;
     pub const VT_PATH_BEHIND_REV: ::flatbuffers::VOffsetT = 124;
+    pub const VT_RIC_AXES_FRAME: ::flatbuffers::VOffsetT = 126;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -818,6 +973,7 @@ impl<'a> SCNDisplayStyle<'a> {
         if let Some(x) = args.PATH_RELATIVE_TO { builder.add_PATH_RELATIVE_TO(x); }
         if let Some(x) = args.OUTLINE_COLOR { builder.add_OUTLINE_COLOR(x); }
         if let Some(x) = args.DOT_COLOR { builder.add_DOT_COLOR(x); }
+        builder.add_RIC_AXES_FRAME(args.RIC_AXES_FRAME);
         builder.add_SENSOR_ON_TERRAIN(args.SENSOR_ON_TERRAIN);
         builder.add_SENSOR_STOP_AT_OCCLUSION(args.SENSOR_STOP_AT_OCCLUSION);
         builder.add_SENSOR_VIEWSHED(args.SENSOR_VIEWSHED);
@@ -934,6 +1090,7 @@ impl<'a> SCNDisplayStyle<'a> {
         });
         let PATH_AHEAD_REV = self.PATH_AHEAD_REV();
         let PATH_BEHIND_REV = self.PATH_BEHIND_REV();
+        let RIC_AXES_FRAME = self.RIC_AXES_FRAME();
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -996,6 +1153,7 @@ impl<'a> SCNDisplayStyle<'a> {
             SENSOR_DETECTED_DOT_COLOR,
             PATH_AHEAD_REV,
             PATH_BEHIND_REV,
+            RIC_AXES_FRAME,
         }
     }
 
@@ -1523,6 +1681,17 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_BEHIND_REV, Some(f64::NAN)).unwrap()}
     }
+
+    /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+    /// inherits the object's or group's default frame. Independent of
+    /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+    #[inline]
+    pub fn RIC_AXES_FRAME(&self) -> scnEntityAxesFrame {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnEntityAxesFrame>(SCNDisplayStyle::VT_RIC_AXES_FRAME, Some(scnEntityAxesFrame::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1592,6 +1761,7 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_DETECTED_DOT_COLOR", Self::VT_SENSOR_DETECTED_DOT_COLOR, false)?
             .visit_field::<f64>("PATH_AHEAD_REV", Self::VT_PATH_AHEAD_REV, false)?
             .visit_field::<f64>("PATH_BEHIND_REV", Self::VT_PATH_BEHIND_REV, false)?
+            .visit_field::<scnEntityAxesFrame>("RIC_AXES_FRAME", Self::VT_RIC_AXES_FRAME, false)?
             .finish();
         Ok(())
     }
@@ -1659,6 +1829,7 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub SENSOR_DETECTED_DOT_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PATH_AHEAD_REV: f64,
     pub PATH_BEHIND_REV: f64,
+    pub RIC_AXES_FRAME: scnEntityAxesFrame,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1726,6 +1897,7 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             SENSOR_DETECTED_DOT_COLOR: None,
             PATH_AHEAD_REV: f64::NAN,
             PATH_BEHIND_REV: f64::NAN,
+            RIC_AXES_FRAME: scnEntityAxesFrame::UNSPECIFIED,
         }
     }
 }
@@ -2042,6 +2214,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_RIC_AXES_FRAME(&mut self, RIC_AXES_FRAME: scnEntityAxesFrame) {
+        self.fbb_.push_slot::<scnEntityAxesFrame>(SCNDisplayStyle::VT_RIC_AXES_FRAME, RIC_AXES_FRAME, scnEntityAxesFrame::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -2121,6 +2298,7 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("SENSOR_DETECTED_DOT_COLOR", &self.SENSOR_DETECTED_DOT_COLOR());
         ds.field("PATH_AHEAD_REV", &self.PATH_AHEAD_REV());
         ds.field("PATH_BEHIND_REV", &self.PATH_BEHIND_REV());
+        ds.field("RIC_AXES_FRAME", &self.RIC_AXES_FRAME());
         ds.finish()
     }
 }
@@ -2189,6 +2367,7 @@ pub struct SCNDisplayStyleT {
     pub SENSOR_DETECTED_DOT_COLOR: Option<alloc::string::String>,
     pub PATH_AHEAD_REV: f64,
     pub PATH_BEHIND_REV: f64,
+    pub RIC_AXES_FRAME: scnEntityAxesFrame,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -2255,6 +2434,7 @@ impl Default for SCNDisplayStyleT {
             SENSOR_DETECTED_DOT_COLOR: None,
             PATH_AHEAD_REV: f64::NAN,
             PATH_BEHIND_REV: f64::NAN,
+            RIC_AXES_FRAME: scnEntityAxesFrame::UNSPECIFIED,
         }
     }
 }
@@ -2363,6 +2543,7 @@ impl SCNDisplayStyleT {
         });
         let PATH_AHEAD_REV = self.PATH_AHEAD_REV;
         let PATH_BEHIND_REV = self.PATH_BEHIND_REV;
+        let RIC_AXES_FRAME = self.RIC_AXES_FRAME;
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -2425,6 +2606,7 @@ impl SCNDisplayStyleT {
             SENSOR_DETECTED_DOT_COLOR,
             PATH_AHEAD_REV,
             PATH_BEHIND_REV,
+            RIC_AXES_FRAME,
         })
     }
 }

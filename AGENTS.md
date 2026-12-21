@@ -700,3 +700,17 @@ New wide standard **`$OGR`** (wide ordinal 351) plus strictly append-only harden
   `SIGNATURE_ALGORITHM`/`SIGNATURE`; and `peerRegistryTrustCategory` `Ultimate = 5`, `Never = 6` on `$PRR` so Go never serializes
   out-of-domain ordinals (`-1`/`5`).
 E2E: `scripts/e2e/rev3-hardened-schemas.mjs`.
+
+### Entity Axes Reference Frame & Weather Layer Descriptors (package 1.365.0, `#2941`, `#3221`)
+
+Strictly append-only additive extensions on `$SCN` and `$WXF`, no new standard code and zero changes to existing ordinals or slots:
+- **`$SCN` (`#2941`):** Appends `enum scnEntityAxesFrame : byte` (`UNSPECIFIED = 0`, `VELOCITY = 1`, `LVLH = 2`, `BODY = 3`,
+  `RIC = 4`, `VVLH = 5`, `ENU = 6`, `NED = 7`, `NEU = 8`, `TEME = 9`, `FIXED = 10`, `INERTIAL = 11`) and
+  `SCNDisplayStyle.RIC_AXES_FRAME: scnEntityAxesFrame = UNSPECIFIED`. Preserves the distinction between local `VELOCITY`,
+  orbital `LVLH`, spacecraft `BODY`, `RIC`, geodetic `VVLH`, topocentric `ENU`/`NED`/`NEU`, `TEME`, `FIXED`, and `INERTIAL`;
+  `UNSPECIFIED` inherits the object's or group's default frame and stays independent of `SCNBodyDisplay.AXES_FRAME` (the centered globe).
+- **`$WXF` (`#3221`, part of `#3213`):** Adds `table WXFRampStop` (`POSITION: double`, `COLOR_RGBA: uint32` in `0xRRGGBBAA`) and
+  appends `DISPLAY_NAME`, `DISPLAY_UNITS`, `DISPLAY_SCALE = 1`, `DISPLAY_OFFSET`, `DISPLAY_MIN = nan`, `DISPLAY_MAX = nan`,
+  `COLOR_RAMP_NAME`, `COLOR_RAMP_STOPS: [WXFRampStop]`, and `COMPONENT_VARIABLES: [wxfVariable]` on `table WXF` for values-less
+  weather-layer descriptor records (one per lane or layer; `GRID` stays required).
+E2E: `scripts/e2e/scn-wxf-additive.mjs`.

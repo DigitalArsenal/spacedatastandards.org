@@ -595,6 +595,126 @@ class WXF : Table() {
             val o = __offset(104)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
+    /**
+     * Human-readable layer name shown in menus and legends (e.g.
+     * "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+     * values-less descriptor record, one per lane or layer (#3221).
+     */
+    val displayName : String?
+        get() {
+            val o = __offset(106)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val displayNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(106, 1)
+    fun displayNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 106, 1)
+    /**
+     * Display units shown beside the legend and readout (e.g. "°C", "hPa",
+     * "%", "m/s") (#3221).
+     */
+    val displayUnits : String?
+        get() {
+            val o = __offset(108)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val displayUnitsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(108, 1)
+    fun displayUnitsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 108, 1)
+    /**
+     * Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+     * display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+     * (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+     */
+    val displayScale : Double
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
+        }
+    /**
+     * Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+     * into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+     */
+    val displayOffset : Double
+        get() {
+            val o = __offset(112)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+     * NaN when unstated.
+     */
+    val displayMin : Double
+        get() {
+            val o = __offset(114)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+     * NaN when unstated.
+     */
+    val displayMax : Double
+        get() {
+            val o = __offset(116)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Named color ramp identifier for this layer (e.g. "temperature", "wind",
+     * "pressure", "humidity") (#3221).
+     */
+    val colorRampName : String?
+        get() {
+            val o = __offset(118)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val colorRampNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(118, 1)
+    fun colorRampNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 118, 1)
+    /**
+     * Ordered color ramp stops mapping normalized position in [0, 1] across
+     * [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+     * no hardcoded ramps (#3221).
+     */
+    fun colorRampStops(j: Int) : WXFRampStop? = colorRampStops(WXFRampStop(), j)
+    fun colorRampStops(obj: WXFRampStop, j: Int) : WXFRampStop? {
+        val o = __offset(120)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val colorRampStopsLength : Int
+        get() {
+            val o = __offset(120); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Component variables combined for a multi-component layer drawn as a
+     * magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+     * speed) (#3221).
+     */
+    fun componentVariables(j: Int) : Byte {
+        val o = __offset(122)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val componentVariablesLength : Int
+        get() {
+            val o = __offset(122); return if (o != 0) __vector_len(o) else 0
+        }
+    val componentVariablesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(122, 1)
+    fun componentVariablesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 122, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWXF(_bb: ByteBuffer): WXF = getRootAsWXF(_bb, WXF())
@@ -603,8 +723,12 @@ class WXF : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun WXFBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$WXF")
-        fun createWXF(builder: FlatBufferBuilder, fieldIdOffset: Int, modelClass: Byte, modelIdOffset: Int, modelVersionOffset: Int, initTimeMs: ULong, leadHours: Float, validTimeMs: ULong, horizonHours: UShort, memberKind: Byte, memberIndex: UShort, ensembleSize: UShort, percentile: Float, thresholdValue: Float, variable: Byte, variableNameOffset: Int, unitsOffset: Int, levelKind: Byte, levelValue: Float, temporalKind: Byte, accumulationHours: Float, gridOffset: Int, tileIndex: UInt, tileCount: UInt, valuesEncoding: Byte, valuesOffset: Int, chunkCidOffset: Int, chunkDtypeOffset: Int, chunkCodecsOffset: Int, chunkByteLength: ULong, valueMin: Float, valueMax: Float, missingCount: UInt, originIdOffset: Int, datasetIdOffset: Int, sourceUrlOffset: Int, retrievedAt: ULong, licenseClass: Byte, licenseUrlOffset: Int, citationOffset: Int, producerPeerIdOffset: Int, timeBasis: Byte, quantizedU16Offset: Int, quantizedU8Offset: Int, scaleFactor: Double, addOffset: Double, sensorIdOffset: Int, channelWavelengthUm: Float, platformLongitudeDeg: Double, platformLatitudeDeg: Double, platformHeightM: Double, scanEndTimeMs: ULong) : Int {
-            builder.startTable(51)
+        fun createWXF(builder: FlatBufferBuilder, fieldIdOffset: Int, modelClass: Byte, modelIdOffset: Int, modelVersionOffset: Int, initTimeMs: ULong, leadHours: Float, validTimeMs: ULong, horizonHours: UShort, memberKind: Byte, memberIndex: UShort, ensembleSize: UShort, percentile: Float, thresholdValue: Float, variable: Byte, variableNameOffset: Int, unitsOffset: Int, levelKind: Byte, levelValue: Float, temporalKind: Byte, accumulationHours: Float, gridOffset: Int, tileIndex: UInt, tileCount: UInt, valuesEncoding: Byte, valuesOffset: Int, chunkCidOffset: Int, chunkDtypeOffset: Int, chunkCodecsOffset: Int, chunkByteLength: ULong, valueMin: Float, valueMax: Float, missingCount: UInt, originIdOffset: Int, datasetIdOffset: Int, sourceUrlOffset: Int, retrievedAt: ULong, licenseClass: Byte, licenseUrlOffset: Int, citationOffset: Int, producerPeerIdOffset: Int, timeBasis: Byte, quantizedU16Offset: Int, quantizedU8Offset: Int, scaleFactor: Double, addOffset: Double, sensorIdOffset: Int, channelWavelengthUm: Float, platformLongitudeDeg: Double, platformLatitudeDeg: Double, platformHeightM: Double, scanEndTimeMs: ULong, displayNameOffset: Int, displayUnitsOffset: Int, displayScale: Double, displayOffset: Double, displayMin: Double, displayMax: Double, colorRampNameOffset: Int, colorRampStopsOffset: Int, componentVariablesOffset: Int) : Int {
+            builder.startTable(60)
+            addDISPLAYMAX(builder, displayMax)
+            addDISPLAYMIN(builder, displayMin)
+            addDISPLAYOFFSET(builder, displayOffset)
+            addDISPLAYSCALE(builder, displayScale)
             addSCANENDTIMEMS(builder, scanEndTimeMs)
             addPLATFORMHEIGHTM(builder, platformHeightM)
             addPLATFORMLATITUDEDEG(builder, platformLatitudeDeg)
@@ -615,6 +739,11 @@ class WXF : Table() {
             addCHUNKBYTELENGTH(builder, chunkByteLength)
             addVALIDTIMEMS(builder, validTimeMs)
             addINITTIMEMS(builder, initTimeMs)
+            addCOMPONENTVARIABLES(builder, componentVariablesOffset)
+            addCOLORRAMPSTOPS(builder, colorRampStopsOffset)
+            addCOLORRAMPNAME(builder, colorRampNameOffset)
+            addDISPLAYUNITS(builder, displayUnitsOffset)
+            addDISPLAYNAME(builder, displayNameOffset)
             addCHANNELWAVELENGTHUM(builder, channelWavelengthUm)
             addSENSORID(builder, sensorIdOffset)
             addQUANTIZEDU8(builder, quantizedU8Offset)
@@ -658,7 +787,7 @@ class WXF : Table() {
             addMODELCLASS(builder, modelClass)
             return endWXF(builder)
         }
-        fun startWXF(builder: FlatBufferBuilder) = builder.startTable(51)
+        fun startWXF(builder: FlatBufferBuilder) = builder.startTable(60)
         fun addFIELDID(builder: FlatBufferBuilder, fieldId: Int) = builder.addOffset(0, fieldId, 0)
         fun addMODELCLASS(builder: FlatBufferBuilder, modelClass: Byte) = builder.addByte(1, modelClass, 0)
         fun addMODELID(builder: FlatBufferBuilder, modelId: Int) = builder.addOffset(2, modelId, 0)
@@ -744,6 +873,31 @@ class WXF : Table() {
         fun addPLATFORMLATITUDEDEG(builder: FlatBufferBuilder, platformLatitudeDeg: Double) = builder.addDouble(48, platformLatitudeDeg, Double.NaN)
         fun addPLATFORMHEIGHTM(builder: FlatBufferBuilder, platformHeightM: Double) = builder.addDouble(49, platformHeightM, Double.NaN)
         fun addSCANENDTIMEMS(builder: FlatBufferBuilder, scanEndTimeMs: ULong) = builder.addLong(50, scanEndTimeMs.toLong(), 0)
+        fun addDISPLAYNAME(builder: FlatBufferBuilder, displayName: Int) = builder.addOffset(51, displayName, 0)
+        fun addDISPLAYUNITS(builder: FlatBufferBuilder, displayUnits: Int) = builder.addOffset(52, displayUnits, 0)
+        fun addDISPLAYSCALE(builder: FlatBufferBuilder, displayScale: Double) = builder.addDouble(53, displayScale, 1.0)
+        fun addDISPLAYOFFSET(builder: FlatBufferBuilder, displayOffset: Double) = builder.addDouble(54, displayOffset, 0.0)
+        fun addDISPLAYMIN(builder: FlatBufferBuilder, displayMin: Double) = builder.addDouble(55, displayMin, Double.NaN)
+        fun addDISPLAYMAX(builder: FlatBufferBuilder, displayMax: Double) = builder.addDouble(56, displayMax, Double.NaN)
+        fun addCOLORRAMPNAME(builder: FlatBufferBuilder, colorRampName: Int) = builder.addOffset(57, colorRampName, 0)
+        fun addCOLORRAMPSTOPS(builder: FlatBufferBuilder, colorRampStops: Int) = builder.addOffset(58, colorRampStops, 0)
+        fun createColorRampStopsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startColorRampStopsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addCOMPONENTVARIABLES(builder: FlatBufferBuilder, componentVariables: Int) = builder.addOffset(59, componentVariables, 0)
+        fun createComponentVariablesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startComponentVariablesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endWXF(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

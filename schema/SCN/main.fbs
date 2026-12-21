@@ -1,5 +1,5 @@
-// Hash: 8bf06f889f5ab1d2335354d03f344db8a8d306ed99ef8224f7084d2be1dcb127
-// Version: 1.136.17
+// Hash: a0ecae52940ada4fde44484c665599aa78cc8995481d2881402a2be094e0ebdd
+// Version: 1.136.18
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -43,6 +43,40 @@ enum scnToggle : byte {
   UNSET,
   OFF,
   ON
+}
+
+/// Per-object or group entity-axes reference frame for SCNDisplayStyle
+/// (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+/// centered globe. Append new values only; never reorder or reuse existing
+/// ordinals.
+enum scnEntityAxesFrame : byte {
+  /// No override; object, group, or folder inherits its default frame.
+  UNSPECIFIED = 0,
+  /// Local velocity axes aligned with instantaneous motion or displayed path
+  /// tangent (falls back to ENU for stationary surface sites).
+  VELOCITY = 1,
+  /// Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+  /// radial). Distinct from geodetic VVLH.
+  LVLH = 2,
+  /// Host spacecraft or entity body-fixed attitude orientation.
+  BODY = 3,
+  /// Radial, In-track, Cross-track orbital frame.
+  RIC = 4,
+  /// Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+  /// Distinct from orbital LVLH.
+  VVLH = 5,
+  /// Topocentric East-North-Up local tangent frame.
+  ENU = 6,
+  /// Topocentric North-East-Down local tangent frame.
+  NED = 7,
+  /// Topocentric North-East-Up local tangent frame.
+  NEU = 8,
+  /// True Equator Mean Equinox of Date frame.
+  TEME = 9,
+  /// Central-body fixed rotating frame (e.g. ECEF / ITRF).
+  FIXED = 10,
+  /// Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+  INERTIAL = 11
 }
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -147,6 +181,10 @@ table SCNDisplayStyle {
   /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
   /// NaN or 0 when unset.
   PATH_BEHIND_REV:double = nan;
+  /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+  /// inherits the object's or group's default frame. Independent of
+  /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+  RIC_AXES_FRAME:scnEntityAxesFrame = UNSPECIFIED;
 }
 
 /// Coordinate convention for a relative-motion RIC box.
