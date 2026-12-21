@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { WXFGrid, WXFGridT } from './WXFGrid.js';
+import { WXFRampStop, WXFRampStopT } from './WXFRampStop.js';
 import { wxfLevelKind } from './wxfLevelKind.js';
 import { wxfLicenseClass } from './wxfLicenseClass.js';
 import { wxfMemberKind } from './wxfMemberKind.js';
@@ -549,8 +550,114 @@ SCAN_END_TIME_MS():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Human-readable layer name shown in menus and legends (e.g.
+ * "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+ * values-less descriptor record, one per lane or layer (#3221).
+ */
+DISPLAY_NAME():string|null
+DISPLAY_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DISPLAY_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Display units shown beside the legend and readout (e.g. "°C", "hPa",
+ * "%", "m/s") (#3221).
+ */
+DISPLAY_UNITS():string|null
+DISPLAY_UNITS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DISPLAY_UNITS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+ * display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+ * (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+ */
+DISPLAY_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+ * into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+ */
+DISPLAY_OFFSET():number {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+ * NaN when unstated.
+ */
+DISPLAY_MIN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+ * NaN when unstated.
+ */
+DISPLAY_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 116);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Named color ramp identifier for this layer (e.g. "temperature", "wind",
+ * "pressure", "humidity") (#3221).
+ */
+COLOR_RAMP_NAME():string|null
+COLOR_RAMP_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+COLOR_RAMP_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 118);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Ordered color ramp stops mapping normalized position in [0, 1] across
+ * [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+ * no hardcoded ramps (#3221).
+ */
+COLOR_RAMP_STOPS(index: number, obj?:WXFRampStop):WXFRampStop|null {
+  const offset = this.bb!.__offset(this.bb_pos, 120);
+  return offset ? (obj || new WXFRampStop()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+colorRampStopsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 120);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Component variables combined for a multi-component layer drawn as a
+ * magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+ * speed) (#3221).
+ */
+COMPONENT_VARIABLES(index: number):wxfVariable|null {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+componentVariablesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+componentVariablesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startWXF(builder:flatbuffers.Builder) {
-  builder.startObject(51);
+  builder.startObject(60);
 }
 
 static addFieldId(builder:flatbuffers.Builder, FIELD_IDOffset:flatbuffers.Offset) {
@@ -815,6 +922,66 @@ static addScanEndTimeMs(builder:flatbuffers.Builder, SCAN_END_TIME_MS:bigint) {
   builder.addFieldInt64(50, SCAN_END_TIME_MS, BigInt('0'));
 }
 
+static addDisplayName(builder:flatbuffers.Builder, DISPLAY_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(51, DISPLAY_NAMEOffset, 0);
+}
+
+static addDisplayUnits(builder:flatbuffers.Builder, DISPLAY_UNITSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(52, DISPLAY_UNITSOffset, 0);
+}
+
+static addDisplayScale(builder:flatbuffers.Builder, DISPLAY_SCALE:number) {
+  builder.addFieldFloat64(53, DISPLAY_SCALE, 1.0);
+}
+
+static addDisplayOffset(builder:flatbuffers.Builder, DISPLAY_OFFSET:number) {
+  builder.addFieldFloat64(54, DISPLAY_OFFSET, 0.0);
+}
+
+static addDisplayMin(builder:flatbuffers.Builder, DISPLAY_MIN:number) {
+  builder.addFieldFloat64(55, DISPLAY_MIN, NaN);
+}
+
+static addDisplayMax(builder:flatbuffers.Builder, DISPLAY_MAX:number) {
+  builder.addFieldFloat64(56, DISPLAY_MAX, NaN);
+}
+
+static addColorRampName(builder:flatbuffers.Builder, COLOR_RAMP_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(57, COLOR_RAMP_NAMEOffset, 0);
+}
+
+static addColorRampStops(builder:flatbuffers.Builder, COLOR_RAMP_STOPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(58, COLOR_RAMP_STOPSOffset, 0);
+}
+
+static createColorRampStopsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startColorRampStopsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addComponentVariables(builder:flatbuffers.Builder, COMPONENT_VARIABLESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(59, COMPONENT_VARIABLESOffset, 0);
+}
+
+static createComponentVariablesVector(builder:flatbuffers.Builder, data:wxfVariable[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startComponentVariablesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endWXF(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // FIELD_ID
@@ -883,7 +1050,16 @@ unpack(): WXFT {
     this.PLATFORM_LONGITUDE_DEG(),
     this.PLATFORM_LATITUDE_DEG(),
     this.PLATFORM_HEIGHT_M(),
-    this.SCAN_END_TIME_MS()
+    this.SCAN_END_TIME_MS(),
+    this.DISPLAY_NAME(),
+    this.DISPLAY_UNITS(),
+    this.DISPLAY_SCALE(),
+    this.DISPLAY_OFFSET(),
+    this.DISPLAY_MIN(),
+    this.DISPLAY_MAX(),
+    this.COLOR_RAMP_NAME(),
+    this.bb!.createObjList<WXFRampStop, WXFRampStopT>(this.COLOR_RAMP_STOPS.bind(this), this.colorRampStopsLength()),
+    this.bb!.createScalarList<wxfVariable>(this.COMPONENT_VARIABLES.bind(this), this.componentVariablesLength())
   );
 }
 
@@ -940,6 +1116,15 @@ unpackTo(_o: WXFT): void {
   _o.PLATFORM_LATITUDE_DEG = this.PLATFORM_LATITUDE_DEG();
   _o.PLATFORM_HEIGHT_M = this.PLATFORM_HEIGHT_M();
   _o.SCAN_END_TIME_MS = this.SCAN_END_TIME_MS();
+  _o.DISPLAY_NAME = this.DISPLAY_NAME();
+  _o.DISPLAY_UNITS = this.DISPLAY_UNITS();
+  _o.DISPLAY_SCALE = this.DISPLAY_SCALE();
+  _o.DISPLAY_OFFSET = this.DISPLAY_OFFSET();
+  _o.DISPLAY_MIN = this.DISPLAY_MIN();
+  _o.DISPLAY_MAX = this.DISPLAY_MAX();
+  _o.COLOR_RAMP_NAME = this.COLOR_RAMP_NAME();
+  _o.COLOR_RAMP_STOPS = this.bb!.createObjList<WXFRampStop, WXFRampStopT>(this.COLOR_RAMP_STOPS.bind(this), this.colorRampStopsLength());
+  _o.COMPONENT_VARIABLES = this.bb!.createScalarList<wxfVariable>(this.COMPONENT_VARIABLES.bind(this), this.componentVariablesLength());
 }
 }
 
@@ -995,7 +1180,16 @@ constructor(
   public PLATFORM_LONGITUDE_DEG: number = NaN,
   public PLATFORM_LATITUDE_DEG: number = NaN,
   public PLATFORM_HEIGHT_M: number = NaN,
-  public SCAN_END_TIME_MS: bigint = BigInt('0')
+  public SCAN_END_TIME_MS: bigint = BigInt('0'),
+  public DISPLAY_NAME: string|Uint8Array|null = null,
+  public DISPLAY_UNITS: string|Uint8Array|null = null,
+  public DISPLAY_SCALE: number = 1.0,
+  public DISPLAY_OFFSET: number = 0.0,
+  public DISPLAY_MIN: number = NaN,
+  public DISPLAY_MAX: number = NaN,
+  public COLOR_RAMP_NAME: string|Uint8Array|null = null,
+  public COLOR_RAMP_STOPS: (WXFRampStopT)[] = [],
+  public COMPONENT_VARIABLES: (wxfVariable)[] = []
 ){}
 
 
@@ -1019,6 +1213,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const QUANTIZED_U16 = WXF.createQuantizedU16Vector(builder, this.QUANTIZED_U16);
   const QUANTIZED_U8 = WXF.createQuantizedU8Vector(builder, this.QUANTIZED_U8);
   const SENSOR_ID = (this.SENSOR_ID !== null ? builder.createString(this.SENSOR_ID!) : 0);
+  const DISPLAY_NAME = (this.DISPLAY_NAME !== null ? builder.createString(this.DISPLAY_NAME!) : 0);
+  const DISPLAY_UNITS = (this.DISPLAY_UNITS !== null ? builder.createString(this.DISPLAY_UNITS!) : 0);
+  const COLOR_RAMP_NAME = (this.COLOR_RAMP_NAME !== null ? builder.createString(this.COLOR_RAMP_NAME!) : 0);
+  const COLOR_RAMP_STOPS = WXF.createColorRampStopsVector(builder, builder.createObjectOffsetList(this.COLOR_RAMP_STOPS));
+  const COMPONENT_VARIABLES = WXF.createComponentVariablesVector(builder, this.COMPONENT_VARIABLES);
 
   WXF.startWXF(builder);
   WXF.addFieldId(builder, FIELD_ID);
@@ -1072,6 +1271,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   WXF.addPlatformLatitudeDeg(builder, this.PLATFORM_LATITUDE_DEG);
   WXF.addPlatformHeightM(builder, this.PLATFORM_HEIGHT_M);
   WXF.addScanEndTimeMs(builder, this.SCAN_END_TIME_MS);
+  WXF.addDisplayName(builder, DISPLAY_NAME);
+  WXF.addDisplayUnits(builder, DISPLAY_UNITS);
+  WXF.addDisplayScale(builder, this.DISPLAY_SCALE);
+  WXF.addDisplayOffset(builder, this.DISPLAY_OFFSET);
+  WXF.addDisplayMin(builder, this.DISPLAY_MIN);
+  WXF.addDisplayMax(builder, this.DISPLAY_MAX);
+  WXF.addColorRampName(builder, COLOR_RAMP_NAME);
+  WXF.addColorRampStops(builder, COLOR_RAMP_STOPS);
+  WXF.addComponentVariables(builder, COMPONENT_VARIABLES);
 
   return WXF.endWXF(builder);
 }

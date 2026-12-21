@@ -169,6 +169,10 @@
       "type" : "string",
       "enum": ["UNSET", "OFF", "ON"]
     },
+    "scnEntityAxesFrame" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "VELOCITY", "LVLH", "BODY", "RIC", "VVLH", "ENU", "NED", "NEU", "TEME", "FIXED", "INERTIAL"]
+    },
     "scnRicCoordinates" : {
       "type" : "string",
       "enum": ["CURVILINEAR", "RECTILINEAR"]
@@ -3510,6 +3514,10 @@
         "PATH_BEHIND_REV" : {
                 "type" : "number",
                 "description" : "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset."
+              },
+        "RIC_AXES_FRAME" : {
+                "$ref" : "#/definitions/scnEntityAxesFrame",
+                "description" : "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes)."
               }
       },
       "additionalProperties" : false

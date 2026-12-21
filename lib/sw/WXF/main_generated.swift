@@ -577,6 +577,54 @@ public struct WXFGrid: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   }
 }
 
+///  One stop of a weather layer's color ramp (#3221). Stops are ordered by
+///  ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+///  legends and colormaps directly from the published descriptor record with
+///  zero hardcoded ramps.
+public struct WXFRampStop: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$WXF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: WXFRampStop.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let POSITION: VOffset = 4
+    static let COLOR_RGBA: VOffset = 6
+  }
+
+  ///  Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+  public var POSITION: Double { let o = _accessor.offset(VT.POSITION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+  ///  G in bits 16-23, B in bits 8-15, A in bits 0-7).
+  public var COLOR_RGBA: UInt32 { let o = _accessor.offset(VT.COLOR_RGBA); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startWXFRampStop(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(POSITION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION, def: 0.0, at: VT.POSITION) }
+  public static func add(COLOR_RGBA: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COLOR_RGBA, def: 0, at: VT.COLOR_RGBA) }
+  public static func endWXFRampStop(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createWXFRampStop(
+    _ fbb: inout FlatBufferBuilder,
+    POSITION: Double = 0.0,
+    COLOR_RGBA: UInt32 = 0
+  ) -> Offset {
+    let __start = WXFRampStop.startWXFRampStop(&fbb)
+    WXFRampStop.add(POSITION: POSITION, &fbb)
+    WXFRampStop.add(COLOR_RGBA: COLOR_RGBA, &fbb)
+    return WXFRampStop.endWXFRampStop(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.POSITION, fieldName: "POSITION", required: false, type: Double.self)
+    try _v.visit(field: VT.COLOR_RGBA, fieldName: "COLOR_RGBA", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
 ///  Weather Forecast Field - One variable, level, member and valid time on a
 ///  regular grid.
 public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -642,6 +690,15 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PLATFORM_LATITUDE_DEG: VOffset = 100
     static let PLATFORM_HEIGHT_M: VOffset = 102
     static let SCAN_END_TIME_MS: VOffset = 104
+    static let DISPLAY_NAME: VOffset = 106
+    static let DISPLAY_UNITS: VOffset = 108
+    static let DISPLAY_SCALE: VOffset = 110
+    static let DISPLAY_OFFSET: VOffset = 112
+    static let DISPLAY_MIN: VOffset = 114
+    static let DISPLAY_MAX: VOffset = 116
+    static let COLOR_RAMP_NAME: VOffset = 118
+    static let COLOR_RAMP_STOPS: VOffset = 120
+    static let COMPONENT_VARIABLES: VOffset = 122
   }
 
   ///  Stable identifier of the whole field this record belongs to; equal
@@ -798,7 +855,41 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  were taken over an interval; VALID_TIME_MS is then the scan start.
   ///  0 when unstated.
   public var SCAN_END_TIME_MS: UInt64 { let o = _accessor.offset(VT.SCAN_END_TIME_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startWXF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 51) }
+  ///  Human-readable layer name shown in menus and legends (e.g.
+  ///  "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  ///  values-less descriptor record, one per lane or layer (#3221).
+  public var DISPLAY_NAME: String? { let o = _accessor.offset(VT.DISPLAY_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DISPLAY_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DISPLAY_NAME) }
+  ///  Display units shown beside the legend and readout (e.g. "°C", "hPa",
+  ///  "%", "m/s") (#3221).
+  public var DISPLAY_UNITS: String? { let o = _accessor.offset(VT.DISPLAY_UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DISPLAY_UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DISPLAY_UNITS) }
+  ///  Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  ///  display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  ///  (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+  public var DISPLAY_SCALE: Double { let o = _accessor.offset(VT.DISPLAY_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  ///  into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+  public var DISPLAY_OFFSET: Double { let o = _accessor.offset(VT.DISPLAY_OFFSET); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  ///  NaN when unstated.
+  public var DISPLAY_MIN: Double { let o = _accessor.offset(VT.DISPLAY_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  ///  NaN when unstated.
+  public var DISPLAY_MAX: Double { let o = _accessor.offset(VT.DISPLAY_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  ///  "pressure", "humidity") (#3221).
+  public var COLOR_RAMP_NAME: String? { let o = _accessor.offset(VT.COLOR_RAMP_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLOR_RAMP_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLOR_RAMP_NAME) }
+  ///  Ordered color ramp stops mapping normalized position in [0, 1] across
+  ///  [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  ///  no hardcoded ramps (#3221).
+  public var COLOR_RAMP_STOPS: FlatbufferVector<WXFRampStop> { return _accessor.vector(at: VT.COLOR_RAMP_STOPS, byteSize: 4) }
+  ///  Component variables combined for a multi-component layer drawn as a
+  ///  magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  ///  speed) (#3221).
+  public var COMPONENT_VARIABLES: FlatbufferVector<wxfVariable> { return _accessor.vector(at: VT.COMPONENT_VARIABLES, byteSize: 1) }
+  public static func startWXF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 60) }
   public static func add(FIELD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIELD_ID, at: VT.FIELD_ID) }
   public static func add(MODEL_CLASS: wxfModelClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_CLASS.rawValue, def: 0, at: VT.MODEL_CLASS) }
   public static func add(MODEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_ID, at: VT.MODEL_ID) }
@@ -850,6 +941,15 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PLATFORM_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLATFORM_LATITUDE_DEG, def: .nan, at: VT.PLATFORM_LATITUDE_DEG) }
   public static func add(PLATFORM_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLATFORM_HEIGHT_M, def: .nan, at: VT.PLATFORM_HEIGHT_M) }
   public static func add(SCAN_END_TIME_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCAN_END_TIME_MS, def: 0, at: VT.SCAN_END_TIME_MS) }
+  public static func add(DISPLAY_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPLAY_NAME, at: VT.DISPLAY_NAME) }
+  public static func add(DISPLAY_UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPLAY_UNITS, at: VT.DISPLAY_UNITS) }
+  public static func add(DISPLAY_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPLAY_SCALE, def: 1.0, at: VT.DISPLAY_SCALE) }
+  public static func add(DISPLAY_OFFSET: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPLAY_OFFSET, def: 0.0, at: VT.DISPLAY_OFFSET) }
+  public static func add(DISPLAY_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPLAY_MIN, def: .nan, at: VT.DISPLAY_MIN) }
+  public static func add(DISPLAY_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPLAY_MAX, def: .nan, at: VT.DISPLAY_MAX) }
+  public static func add(COLOR_RAMP_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR_RAMP_NAME, at: VT.COLOR_RAMP_NAME) }
+  public static func addVectorOf(COLOR_RAMP_STOPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR_RAMP_STOPS, at: VT.COLOR_RAMP_STOPS) }
+  public static func addVectorOf(COMPONENT_VARIABLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPONENT_VARIABLES, at: VT.COMPONENT_VARIABLES) }
   public static func endWXF(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 44]); return end }
   public static func createWXF(
     _ fbb: inout FlatBufferBuilder,
@@ -903,7 +1003,16 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLATFORM_LONGITUDE_DEG: Double = .nan,
     PLATFORM_LATITUDE_DEG: Double = .nan,
     PLATFORM_HEIGHT_M: Double = .nan,
-    SCAN_END_TIME_MS: UInt64 = 0
+    SCAN_END_TIME_MS: UInt64 = 0,
+    DISPLAY_NAMEOffset DISPLAY_NAME: Offset = Offset(),
+    DISPLAY_UNITSOffset DISPLAY_UNITS: Offset = Offset(),
+    DISPLAY_SCALE: Double = 1.0,
+    DISPLAY_OFFSET: Double = 0.0,
+    DISPLAY_MIN: Double = .nan,
+    DISPLAY_MAX: Double = .nan,
+    COLOR_RAMP_NAMEOffset COLOR_RAMP_NAME: Offset = Offset(),
+    COLOR_RAMP_STOPSVectorOffset COLOR_RAMP_STOPS: Offset = Offset(),
+    COMPONENT_VARIABLESVectorOffset COMPONENT_VARIABLES: Offset = Offset()
   ) -> Offset {
     let __start = WXF.startWXF(&fbb)
     WXF.add(FIELD_ID: FIELD_ID, &fbb)
@@ -957,6 +1066,15 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WXF.add(PLATFORM_LATITUDE_DEG: PLATFORM_LATITUDE_DEG, &fbb)
     WXF.add(PLATFORM_HEIGHT_M: PLATFORM_HEIGHT_M, &fbb)
     WXF.add(SCAN_END_TIME_MS: SCAN_END_TIME_MS, &fbb)
+    WXF.add(DISPLAY_NAME: DISPLAY_NAME, &fbb)
+    WXF.add(DISPLAY_UNITS: DISPLAY_UNITS, &fbb)
+    WXF.add(DISPLAY_SCALE: DISPLAY_SCALE, &fbb)
+    WXF.add(DISPLAY_OFFSET: DISPLAY_OFFSET, &fbb)
+    WXF.add(DISPLAY_MIN: DISPLAY_MIN, &fbb)
+    WXF.add(DISPLAY_MAX: DISPLAY_MAX, &fbb)
+    WXF.add(COLOR_RAMP_NAME: COLOR_RAMP_NAME, &fbb)
+    WXF.addVectorOf(COLOR_RAMP_STOPS: COLOR_RAMP_STOPS, &fbb)
+    WXF.addVectorOf(COMPONENT_VARIABLES: COMPONENT_VARIABLES, &fbb)
     return WXF.endWXF(&fbb, start: __start)
   }
 
@@ -1013,6 +1131,15 @@ public struct WXF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PLATFORM_LATITUDE_DEG, fieldName: "PLATFORM_LATITUDE_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.PLATFORM_HEIGHT_M, fieldName: "PLATFORM_HEIGHT_M", required: false, type: Double.self)
     try _v.visit(field: VT.SCAN_END_TIME_MS, fieldName: "SCAN_END_TIME_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.DISPLAY_NAME, fieldName: "DISPLAY_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DISPLAY_UNITS, fieldName: "DISPLAY_UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DISPLAY_SCALE, fieldName: "DISPLAY_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.DISPLAY_OFFSET, fieldName: "DISPLAY_OFFSET", required: false, type: Double.self)
+    try _v.visit(field: VT.DISPLAY_MIN, fieldName: "DISPLAY_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.DISPLAY_MAX, fieldName: "DISPLAY_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.COLOR_RAMP_NAME, fieldName: "COLOR_RAMP_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLOR_RAMP_STOPS, fieldName: "COLOR_RAMP_STOPS", required: false, type: ForwardOffset<Vector<ForwardOffset<WXFRampStop>, WXFRampStop>>.self)
+    try _v.visit(field: VT.COMPONENT_VARIABLES, fieldName: "COMPONENT_VARIABLES", required: false, type: ForwardOffset<Vector<wxfVariable, wxfVariable>>.self)
     _v.finish()
   }
 }

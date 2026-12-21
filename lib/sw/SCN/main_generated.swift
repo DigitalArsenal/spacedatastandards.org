@@ -55,6 +55,47 @@ public enum scnToggle: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Per-object or group entity-axes reference frame for SCNDisplayStyle
+///  (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+///  centered globe. Append new values only; never reorder or reuse existing
+///  ordinals.
+public enum scnEntityAxesFrame: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  No override; object, group, or folder inherits its default frame.
+  case unspecified = 0
+  ///  Local velocity axes aligned with instantaneous motion or displayed path
+  ///  tangent (falls back to ENU for stationary surface sites).
+  case velocity = 1
+  ///  Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+  ///  radial). Distinct from geodetic VVLH.
+  case lvlh = 2
+  ///  Host spacecraft or entity body-fixed attitude orientation.
+  case body = 3
+  ///  Radial, In-track, Cross-track orbital frame.
+  case ric = 4
+  ///  Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+  ///  Distinct from orbital LVLH.
+  case vvlh = 5
+  ///  Topocentric East-North-Up local tangent frame.
+  case enu = 6
+  ///  Topocentric North-East-Down local tangent frame.
+  case ned = 7
+  ///  Topocentric North-East-Up local tangent frame.
+  case neu = 8
+  ///  True Equator Mean Equinox of Date frame.
+  case teme = 9
+  ///  Central-body fixed rotating frame (e.g. ECEF / ITRF).
+  case fixed = 10
+  ///  Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+  case inertial = 11
+
+  public static var max: scnEntityAxesFrame { return .inertial }
+  public static var min: scnEntityAxesFrame { return .unspecified }
+}
+
+
 ///  Coordinate convention for a relative-motion RIC box.
 public enum scnRicCoordinates: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
@@ -192,6 +233,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let SENSOR_DETECTED_DOT_COLOR: VOffset = 120
     static let PATH_AHEAD_REV: VOffset = 122
     static let PATH_BEHIND_REV: VOffset = 124
+    static let RIC_AXES_FRAME: VOffset = 126
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -311,7 +353,11 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  with that member's own period. When set, it replaces PATH_BEHIND_MIN.
   ///  NaN or 0 when unset.
   public var PATH_BEHIND_REV: Double { let o = _accessor.offset(VT.PATH_BEHIND_REV); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 61) }
+  ///  Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+  ///  inherits the object's or group's default frame. Independent of
+  ///  SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+  public var RIC_AXES_FRAME: scnEntityAxesFrame { let o = _accessor.offset(VT.RIC_AXES_FRAME); return o == 0 ? .unspecified : scnEntityAxesFrame(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 62) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -373,6 +419,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(SENSOR_DETECTED_DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_DETECTED_DOT_COLOR, at: VT.SENSOR_DETECTED_DOT_COLOR) }
   public static func add(PATH_AHEAD_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_AHEAD_REV, def: .nan, at: VT.PATH_AHEAD_REV) }
   public static func add(PATH_BEHIND_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_BEHIND_REV, def: .nan, at: VT.PATH_BEHIND_REV) }
+  public static func add(RIC_AXES_FRAME: scnEntityAxesFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RIC_AXES_FRAME.rawValue, def: 0, at: VT.RIC_AXES_FRAME) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -436,7 +483,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SENSOR_DETECTED_DOT_SIZE: Double = .nan,
     SENSOR_DETECTED_DOT_COLOROffset SENSOR_DETECTED_DOT_COLOR: Offset = Offset(),
     PATH_AHEAD_REV: Double = .nan,
-    PATH_BEHIND_REV: Double = .nan
+    PATH_BEHIND_REV: Double = .nan,
+    RIC_AXES_FRAME: scnEntityAxesFrame = .unspecified
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -500,6 +548,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(SENSOR_DETECTED_DOT_COLOR: SENSOR_DETECTED_DOT_COLOR, &fbb)
     SCNDisplayStyle.add(PATH_AHEAD_REV: PATH_AHEAD_REV, &fbb)
     SCNDisplayStyle.add(PATH_BEHIND_REV: PATH_BEHIND_REV, &fbb)
+    SCNDisplayStyle.add(RIC_AXES_FRAME: RIC_AXES_FRAME, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -566,6 +615,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.SENSOR_DETECTED_DOT_COLOR, fieldName: "SENSOR_DETECTED_DOT_COLOR", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PATH_AHEAD_REV, fieldName: "PATH_AHEAD_REV", required: false, type: Double.self)
     try _v.visit(field: VT.PATH_BEHIND_REV, fieldName: "PATH_BEHIND_REV", required: false, type: Double.self)
+    try _v.visit(field: VT.RIC_AXES_FRAME, fieldName: "RIC_AXES_FRAME", required: false, type: scnEntityAxesFrame.self)
     _v.finish()
   }
 }

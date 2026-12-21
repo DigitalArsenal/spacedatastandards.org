@@ -1204,8 +1204,237 @@ func (rcv *WXF) MutateScanEndTimeMs(n uint64) bool {
 	return rcv.MutateSCAN_END_TIME_MS(n)
 }
 
+/// Human-readable layer name shown in menus and legends (e.g.
+/// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+/// values-less descriptor record, one per lane or layer (#3221).
+func (rcv *WXF) DISPLAY_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WXF) DisplayName() []byte {
+	return rcv.DISPLAY_NAME()
+}
+
+/// Human-readable layer name shown in menus and legends (e.g.
+/// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+/// values-less descriptor record, one per lane or layer (#3221).
+/// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+/// "%", "m/s") (#3221).
+func (rcv *WXF) DISPLAY_UNITS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WXF) DisplayUnits() []byte {
+	return rcv.DISPLAY_UNITS()
+}
+
+/// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+/// "%", "m/s") (#3221).
+/// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+/// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+/// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+func (rcv *WXF) DISPLAY_SCALE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *WXF) DisplayScale() float64 {
+	return rcv.DISPLAY_SCALE()
+}
+
+/// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+/// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+/// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+func (rcv *WXF) MutateDISPLAY_SCALE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(110, n)
+}
+
+func (rcv *WXF) MutateDisplayScale(n float64) bool {
+	return rcv.MutateDISPLAY_SCALE(n)
+}
+
+/// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+/// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+func (rcv *WXF) DISPLAY_OFFSET() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *WXF) DisplayOffset() float64 {
+	return rcv.DISPLAY_OFFSET()
+}
+
+/// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+/// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+func (rcv *WXF) MutateDISPLAY_OFFSET(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(112, n)
+}
+
+func (rcv *WXF) MutateDisplayOffset(n float64) bool {
+	return rcv.MutateDISPLAY_OFFSET(n)
+}
+
+/// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+/// NaN when unstated.
+func (rcv *WXF) DISPLAY_MIN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WXF) DisplayMin() float64 {
+	return rcv.DISPLAY_MIN()
+}
+
+/// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+/// NaN when unstated.
+func (rcv *WXF) MutateDISPLAY_MIN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(114, n)
+}
+
+func (rcv *WXF) MutateDisplayMin(n float64) bool {
+	return rcv.MutateDISPLAY_MIN(n)
+}
+
+/// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+/// NaN when unstated.
+func (rcv *WXF) DISPLAY_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(116))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WXF) DisplayMax() float64 {
+	return rcv.DISPLAY_MAX()
+}
+
+/// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+/// NaN when unstated.
+func (rcv *WXF) MutateDISPLAY_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(116, n)
+}
+
+func (rcv *WXF) MutateDisplayMax(n float64) bool {
+	return rcv.MutateDISPLAY_MAX(n)
+}
+
+/// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+/// "pressure", "humidity") (#3221).
+func (rcv *WXF) COLOR_RAMP_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(118))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WXF) ColorRampName() []byte {
+	return rcv.COLOR_RAMP_NAME()
+}
+
+/// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+/// "pressure", "humidity") (#3221).
+/// Ordered color ramp stops mapping normalized position in [0, 1] across
+/// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+/// no hardcoded ramps (#3221).
+func (rcv *WXF) COLOR_RAMP_STOPS(obj *WXFRampStop, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(120))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(WXFRampStop)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *WXF) ColorRampStops(obj *WXFRampStop, j int) bool {
+	return rcv.COLOR_RAMP_STOPS(obj, j)
+}
+
+func (rcv *WXF) COLOR_RAMP_STOPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(120))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *WXF) ColorRampStopsLength() int {
+	return rcv.COLOR_RAMP_STOPSLength()
+}
+
+/// Ordered color ramp stops mapping normalized position in [0, 1] across
+/// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+/// no hardcoded ramps (#3221).
+/// Component variables combined for a multi-component layer drawn as a
+/// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+/// speed) (#3221).
+func (rcv *WXF) COMPONENT_VARIABLES(j int) wxfVariable {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return wxfVariable(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *WXF) ComponentVariables(j int) wxfVariable {
+	return rcv.COMPONENT_VARIABLES(j)
+}
+
+func (rcv *WXF) COMPONENT_VARIABLESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *WXF) ComponentVariablesLength() int {
+	return rcv.COMPONENT_VARIABLESLength()
+}
+
+/// Component variables combined for a multi-component layer drawn as a
+/// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+/// speed) (#3221).
+func (rcv *WXF) MutateCOMPONENT_VARIABLES(j int, n wxfVariable) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *WXF) MutateComponentVariables(j int, n wxfVariable) bool {
+	return rcv.MutateCOMPONENT_VARIABLES(j, n)
+}
+
 func WXFStart(builder *flatbuffers.Builder) {
-	builder.StartObject(51)
+	builder.StartObject(60)
 }
 func WXFAddFIELD_ID(builder *flatbuffers.Builder, FIELD_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(FIELD_ID), 0)
@@ -1536,6 +1765,72 @@ func WXFAddSCAN_END_TIME_MS(builder *flatbuffers.Builder, SCAN_END_TIME_MS uint6
 }
 func WXFAddScanEndTimeMs(builder *flatbuffers.Builder, SCAN_END_TIME_MS uint64) {
 	WXFAddSCAN_END_TIME_MS(builder, SCAN_END_TIME_MS)
+}
+func WXFAddDISPLAY_NAME(builder *flatbuffers.Builder, DISPLAY_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(DISPLAY_NAME), 0)
+}
+func WXFAddDisplayName(builder *flatbuffers.Builder, DISPLAY_NAME flatbuffers.UOffsetT) {
+	WXFAddDISPLAY_NAME(builder, DISPLAY_NAME)
+}
+func WXFAddDISPLAY_UNITS(builder *flatbuffers.Builder, DISPLAY_UNITS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(DISPLAY_UNITS), 0)
+}
+func WXFAddDisplayUnits(builder *flatbuffers.Builder, DISPLAY_UNITS flatbuffers.UOffsetT) {
+	WXFAddDISPLAY_UNITS(builder, DISPLAY_UNITS)
+}
+func WXFAddDISPLAY_SCALE(builder *flatbuffers.Builder, DISPLAY_SCALE float64) {
+	builder.PrependFloat64Slot(53, DISPLAY_SCALE, 1.0)
+}
+func WXFAddDisplayScale(builder *flatbuffers.Builder, DISPLAY_SCALE float64) {
+	WXFAddDISPLAY_SCALE(builder, DISPLAY_SCALE)
+}
+func WXFAddDISPLAY_OFFSET(builder *flatbuffers.Builder, DISPLAY_OFFSET float64) {
+	builder.PrependFloat64Slot(54, DISPLAY_OFFSET, 0.0)
+}
+func WXFAddDisplayOffset(builder *flatbuffers.Builder, DISPLAY_OFFSET float64) {
+	WXFAddDISPLAY_OFFSET(builder, DISPLAY_OFFSET)
+}
+func WXFAddDISPLAY_MIN(builder *flatbuffers.Builder, DISPLAY_MIN float64) {
+	builder.PrependFloat64Slot(55, DISPLAY_MIN, float64(math.NaN()))
+}
+func WXFAddDisplayMin(builder *flatbuffers.Builder, DISPLAY_MIN float64) {
+	WXFAddDISPLAY_MIN(builder, DISPLAY_MIN)
+}
+func WXFAddDISPLAY_MAX(builder *flatbuffers.Builder, DISPLAY_MAX float64) {
+	builder.PrependFloat64Slot(56, DISPLAY_MAX, float64(math.NaN()))
+}
+func WXFAddDisplayMax(builder *flatbuffers.Builder, DISPLAY_MAX float64) {
+	WXFAddDISPLAY_MAX(builder, DISPLAY_MAX)
+}
+func WXFAddCOLOR_RAMP_NAME(builder *flatbuffers.Builder, COLOR_RAMP_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(57, flatbuffers.UOffsetT(COLOR_RAMP_NAME), 0)
+}
+func WXFAddColorRampName(builder *flatbuffers.Builder, COLOR_RAMP_NAME flatbuffers.UOffsetT) {
+	WXFAddCOLOR_RAMP_NAME(builder, COLOR_RAMP_NAME)
+}
+func WXFAddCOLOR_RAMP_STOPS(builder *flatbuffers.Builder, COLOR_RAMP_STOPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(58, flatbuffers.UOffsetT(COLOR_RAMP_STOPS), 0)
+}
+func WXFAddColorRampStops(builder *flatbuffers.Builder, COLOR_RAMP_STOPS flatbuffers.UOffsetT) {
+	WXFAddCOLOR_RAMP_STOPS(builder, COLOR_RAMP_STOPS)
+}
+func WXFStartCOLOR_RAMP_STOPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func WXFStartColorRampStopsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return WXFStartCOLOR_RAMP_STOPSVector(builder, numElems)
+}
+func WXFAddCOMPONENT_VARIABLES(builder *flatbuffers.Builder, COMPONENT_VARIABLES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(59, flatbuffers.UOffsetT(COMPONENT_VARIABLES), 0)
+}
+func WXFAddComponentVariables(builder *flatbuffers.Builder, COMPONENT_VARIABLES flatbuffers.UOffsetT) {
+	WXFAddCOMPONENT_VARIABLES(builder, COMPONENT_VARIABLES)
+}
+func WXFStartCOMPONENT_VARIABLESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func WXFStartComponentVariablesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return WXFStartCOMPONENT_VARIABLESVector(builder, numElems)
 }
 func WXFEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

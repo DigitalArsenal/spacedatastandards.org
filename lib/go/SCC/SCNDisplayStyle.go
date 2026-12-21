@@ -1187,8 +1187,34 @@ func (rcv *SCNDisplayStyle) MutatePathBehindRev(n float64) bool {
 	return rcv.MutatePATH_BEHIND_REV(n)
 }
 
+/// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+/// inherits the object's or group's default frame. Independent of
+/// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+func (rcv *SCNDisplayStyle) RIC_AXES_FRAME() scnEntityAxesFrame {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(126))
+	if o != 0 {
+		return scnEntityAxesFrame(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) RicAxesFrame() scnEntityAxesFrame {
+	return rcv.RIC_AXES_FRAME()
+}
+
+/// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+/// inherits the object's or group's default frame. Independent of
+/// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+func (rcv *SCNDisplayStyle) MutateRIC_AXES_FRAME(n scnEntityAxesFrame) bool {
+	return rcv._tab.MutateInt8Slot(126, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateRicAxesFrame(n scnEntityAxesFrame) bool {
+	return rcv.MutateRIC_AXES_FRAME(n)
+}
+
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(61)
+	builder.StartObject(62)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -1555,6 +1581,12 @@ func SCNDisplayStyleAddPATH_BEHIND_REV(builder *flatbuffers.Builder, PATH_BEHIND
 }
 func SCNDisplayStyleAddPathBehindRev(builder *flatbuffers.Builder, PATH_BEHIND_REV float64) {
 	SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV)
+}
+func SCNDisplayStyleAddRIC_AXES_FRAME(builder *flatbuffers.Builder, RIC_AXES_FRAME scnEntityAxesFrame) {
+	builder.PrependInt8Slot(61, int8(RIC_AXES_FRAME), 0)
+}
+func SCNDisplayStyleAddRicAxesFrame(builder *flatbuffers.Builder, RIC_AXES_FRAME scnEntityAxesFrame) {
+	SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

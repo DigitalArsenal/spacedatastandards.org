@@ -1,5 +1,5 @@
-// Hash: cf90f14960fd3690e5f4bf86711de36761f82daa59b8c613579844f2f2b66a1c
-// Version: 1.208.13
+// Hash: 795f388df98db9d059d005b0bddfcb186f40c5d9153c0d05a864f14a54ccc45e
+// Version: 1.208.14
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -441,6 +441,18 @@ table WXFGrid {
   PERIODIC_LON: bool;
 }
 
+/// One stop of a weather layer's color ramp (#3221). Stops are ordered by
+/// ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+/// legends and colormaps directly from the published descriptor record with
+/// zero hardcoded ramps.
+table WXFRampStop {
+  /// Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+  POSITION: double;
+  /// Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+  /// G in bits 16-23, B in bits 8-15, A in bits 0-7).
+  COLOR_RGBA: uint32;
+}
+
 /// Weather Forecast Field - One variable, level, member and valid time on a
 /// regular grid.
 table WXF {
@@ -581,6 +593,37 @@ table WXF {
   /// were taken over an interval; VALID_TIME_MS is then the scan start.
   /// 0 when unstated.
   SCAN_END_TIME_MS: uint64;
+  /// Human-readable layer name shown in menus and legends (e.g.
+  /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  /// values-less descriptor record, one per lane or layer (#3221).
+  DISPLAY_NAME: string;
+  /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+  /// "%", "m/s") (#3221).
+  DISPLAY_UNITS: string;
+  /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+  DISPLAY_SCALE: double = 1;
+  /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+  DISPLAY_OFFSET: double;
+  /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  DISPLAY_MIN: double = nan;
+  /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  DISPLAY_MAX: double = nan;
+  /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  /// "pressure", "humidity") (#3221).
+  COLOR_RAMP_NAME: string;
+  /// Ordered color ramp stops mapping normalized position in [0, 1] across
+  /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  /// no hardcoded ramps (#3221).
+  COLOR_RAMP_STOPS: [WXFRampStop];
+  /// Component variables combined for a multi-component layer drawn as a
+  /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  /// speed) (#3221).
+  COMPONENT_VARIABLES: [wxfVariable];
 }
 
 root_type WXF;

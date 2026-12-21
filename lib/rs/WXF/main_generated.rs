@@ -1854,6 +1854,174 @@ impl WXFGridT {
     }
 }
 
+pub enum WXFRampStopOffset {}
+
+/// One stop of a weather layer's color ramp (#3221). Stops are ordered by
+/// ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+/// legends and colormaps directly from the published descriptor record with
+/// zero hardcoded ramps.
+#[derive(Copy, Clone, PartialEq)]
+pub struct WXFRampStop<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for WXFRampStop<'a> {
+    type Inner = WXFRampStop<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> WXFRampStop<'a> {
+    pub const VT_POSITION: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COLOR_RGBA: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        WXFRampStop { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args WXFRampStopArgs
+    ) -> ::flatbuffers::WIPOffset<WXFRampStop<'bldr>> {
+        let mut builder = WXFRampStopBuilder::new(_fbb);
+        builder.add_POSITION(args.POSITION);
+        builder.add_COLOR_RGBA(args.COLOR_RGBA);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> WXFRampStopT {
+        let POSITION = self.POSITION();
+        let COLOR_RGBA = self.COLOR_RGBA();
+        WXFRampStopT {
+            POSITION,
+            COLOR_RGBA,
+        }
+    }
+
+    /// Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+    #[inline]
+    pub fn POSITION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WXFRampStop::VT_POSITION, Some(0.0)).unwrap()}
+    }
+
+    /// Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+    /// G in bits 16-23, B in bits 8-15, A in bits 0-7).
+    #[inline]
+    pub fn COLOR_RGBA(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(WXFRampStop::VT_COLOR_RGBA, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for WXFRampStop<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("POSITION", Self::VT_POSITION, false)?
+            .visit_field::<u32>("COLOR_RGBA", Self::VT_COLOR_RGBA, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct WXFRampStopArgs {
+    pub POSITION: f64,
+    pub COLOR_RGBA: u32,
+}
+
+impl<'a> Default for WXFRampStopArgs {
+    #[inline]
+    fn default() -> Self {
+        WXFRampStopArgs {
+            POSITION: 0.0,
+            COLOR_RGBA: 0,
+        }
+    }
+}
+
+pub struct WXFRampStopBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WXFRampStopBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_POSITION(&mut self, POSITION: f64) {
+        self.fbb_.push_slot::<f64>(WXFRampStop::VT_POSITION, POSITION, 0.0);
+    }
+
+    #[inline]
+    pub fn add_COLOR_RGBA(&mut self, COLOR_RGBA: u32) {
+        self.fbb_.push_slot::<u32>(WXFRampStop::VT_COLOR_RGBA, COLOR_RGBA, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WXFRampStopBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        WXFRampStopBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<WXFRampStop<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for WXFRampStop<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("WXFRampStop");
+        ds.field("POSITION", &self.POSITION());
+        ds.field("COLOR_RGBA", &self.COLOR_RGBA());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct WXFRampStopT {
+    pub POSITION: f64,
+    pub COLOR_RGBA: u32,
+}
+
+impl Default for WXFRampStopT {
+    fn default() -> Self {
+        Self {
+            POSITION: 0.0,
+            COLOR_RGBA: 0,
+        }
+    }
+}
+
+impl WXFRampStopT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<WXFRampStop<'b>> {
+        let POSITION = self.POSITION;
+        let COLOR_RGBA = self.COLOR_RGBA;
+        WXFRampStop::create(_fbb, &WXFRampStopArgs{
+            POSITION,
+            COLOR_RGBA,
+        })
+    }
+}
+
 pub enum WXFOffset {}
 
 /// Weather Forecast Field - One variable, level, member and valid time on a
@@ -1924,6 +2092,15 @@ impl<'a> WXF<'a> {
     pub const VT_PLATFORM_LATITUDE_DEG: ::flatbuffers::VOffsetT = 100;
     pub const VT_PLATFORM_HEIGHT_M: ::flatbuffers::VOffsetT = 102;
     pub const VT_SCAN_END_TIME_MS: ::flatbuffers::VOffsetT = 104;
+    pub const VT_DISPLAY_NAME: ::flatbuffers::VOffsetT = 106;
+    pub const VT_DISPLAY_UNITS: ::flatbuffers::VOffsetT = 108;
+    pub const VT_DISPLAY_SCALE: ::flatbuffers::VOffsetT = 110;
+    pub const VT_DISPLAY_OFFSET: ::flatbuffers::VOffsetT = 112;
+    pub const VT_DISPLAY_MIN: ::flatbuffers::VOffsetT = 114;
+    pub const VT_DISPLAY_MAX: ::flatbuffers::VOffsetT = 116;
+    pub const VT_COLOR_RAMP_NAME: ::flatbuffers::VOffsetT = 118;
+    pub const VT_COLOR_RAMP_STOPS: ::flatbuffers::VOffsetT = 120;
+    pub const VT_COMPONENT_VARIABLES: ::flatbuffers::VOffsetT = 122;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1936,6 +2113,10 @@ impl<'a> WXF<'a> {
         args: &'args WXFArgs<'args>
     ) -> ::flatbuffers::WIPOffset<WXF<'bldr>> {
         let mut builder = WXFBuilder::new(_fbb);
+        builder.add_DISPLAY_MAX(args.DISPLAY_MAX);
+        builder.add_DISPLAY_MIN(args.DISPLAY_MIN);
+        builder.add_DISPLAY_OFFSET(args.DISPLAY_OFFSET);
+        builder.add_DISPLAY_SCALE(args.DISPLAY_SCALE);
         builder.add_SCAN_END_TIME_MS(args.SCAN_END_TIME_MS);
         builder.add_PLATFORM_HEIGHT_M(args.PLATFORM_HEIGHT_M);
         builder.add_PLATFORM_LATITUDE_DEG(args.PLATFORM_LATITUDE_DEG);
@@ -1946,6 +2127,11 @@ impl<'a> WXF<'a> {
         builder.add_CHUNK_BYTE_LENGTH(args.CHUNK_BYTE_LENGTH);
         builder.add_VALID_TIME_MS(args.VALID_TIME_MS);
         builder.add_INIT_TIME_MS(args.INIT_TIME_MS);
+        if let Some(x) = args.COMPONENT_VARIABLES { builder.add_COMPONENT_VARIABLES(x); }
+        if let Some(x) = args.COLOR_RAMP_STOPS { builder.add_COLOR_RAMP_STOPS(x); }
+        if let Some(x) = args.COLOR_RAMP_NAME { builder.add_COLOR_RAMP_NAME(x); }
+        if let Some(x) = args.DISPLAY_UNITS { builder.add_DISPLAY_UNITS(x); }
+        if let Some(x) = args.DISPLAY_NAME { builder.add_DISPLAY_NAME(x); }
         builder.add_CHANNEL_WAVELENGTH_UM(args.CHANNEL_WAVELENGTH_UM);
         if let Some(x) = args.SENSOR_ID { builder.add_SENSOR_ID(x); }
         if let Some(x) = args.QUANTIZED_U8 { builder.add_QUANTIZED_U8(x); }
@@ -2082,6 +2268,25 @@ impl<'a> WXF<'a> {
         let PLATFORM_LATITUDE_DEG = self.PLATFORM_LATITUDE_DEG();
         let PLATFORM_HEIGHT_M = self.PLATFORM_HEIGHT_M();
         let SCAN_END_TIME_MS = self.SCAN_END_TIME_MS();
+        let DISPLAY_NAME = self.DISPLAY_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DISPLAY_UNITS = self.DISPLAY_UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DISPLAY_SCALE = self.DISPLAY_SCALE();
+        let DISPLAY_OFFSET = self.DISPLAY_OFFSET();
+        let DISPLAY_MIN = self.DISPLAY_MIN();
+        let DISPLAY_MAX = self.DISPLAY_MAX();
+        let COLOR_RAMP_NAME = self.COLOR_RAMP_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLOR_RAMP_STOPS = self.COLOR_RAMP_STOPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let COMPONENT_VARIABLES = self.COMPONENT_VARIABLES().map(|x| {
+            x.into_iter().collect()
+        });
         WXFT {
             FIELD_ID,
             MODEL_CLASS,
@@ -2134,6 +2339,15 @@ impl<'a> WXF<'a> {
             PLATFORM_LATITUDE_DEG,
             PLATFORM_HEIGHT_M,
             SCAN_END_TIME_MS,
+            DISPLAY_NAME,
+            DISPLAY_UNITS,
+            DISPLAY_SCALE,
+            DISPLAY_OFFSET,
+            DISPLAY_MIN,
+            DISPLAY_MAX,
+            COLOR_RAMP_NAME,
+            COLOR_RAMP_STOPS,
+            COMPONENT_VARIABLES,
         }
     }
 
@@ -2630,6 +2844,100 @@ impl<'a> WXF<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(WXF::VT_SCAN_END_TIME_MS, Some(0)).unwrap()}
     }
+
+    /// Human-readable layer name shown in menus and legends (e.g.
+    /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+    /// values-less descriptor record, one per lane or layer (#3221).
+    #[inline]
+    pub fn DISPLAY_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WXF::VT_DISPLAY_NAME, None)}
+    }
+
+    /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+    /// "%", "m/s") (#3221).
+    #[inline]
+    pub fn DISPLAY_UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WXF::VT_DISPLAY_UNITS, None)}
+    }
+
+    /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+    /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+    /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+    #[inline]
+    pub fn DISPLAY_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WXF::VT_DISPLAY_SCALE, Some(1.0)).unwrap()}
+    }
+
+    /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+    /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+    #[inline]
+    pub fn DISPLAY_OFFSET(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WXF::VT_DISPLAY_OFFSET, Some(0.0)).unwrap()}
+    }
+
+    /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    #[inline]
+    pub fn DISPLAY_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WXF::VT_DISPLAY_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    #[inline]
+    pub fn DISPLAY_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WXF::VT_DISPLAY_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+    /// "pressure", "humidity") (#3221).
+    #[inline]
+    pub fn COLOR_RAMP_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WXF::VT_COLOR_RAMP_NAME, None)}
+    }
+
+    /// Ordered color ramp stops mapping normalized position in [0, 1] across
+    /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+    /// no hardcoded ramps (#3221).
+    #[inline]
+    pub fn COLOR_RAMP_STOPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXFRampStop<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXFRampStop>>>>(WXF::VT_COLOR_RAMP_STOPS, None)}
+    }
+
+    /// Component variables combined for a multi-component layer drawn as a
+    /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+    /// speed) (#3221).
+    #[inline]
+    pub fn COMPONENT_VARIABLES(&self) -> Option<::flatbuffers::Vector<'a, wxfVariable>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, wxfVariable>>>(WXF::VT_COMPONENT_VARIABLES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WXF<'_> {
@@ -2689,6 +2997,15 @@ impl ::flatbuffers::Verifiable for WXF<'_> {
             .visit_field::<f64>("PLATFORM_LATITUDE_DEG", Self::VT_PLATFORM_LATITUDE_DEG, false)?
             .visit_field::<f64>("PLATFORM_HEIGHT_M", Self::VT_PLATFORM_HEIGHT_M, false)?
             .visit_field::<u64>("SCAN_END_TIME_MS", Self::VT_SCAN_END_TIME_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DISPLAY_NAME", Self::VT_DISPLAY_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DISPLAY_UNITS", Self::VT_DISPLAY_UNITS, false)?
+            .visit_field::<f64>("DISPLAY_SCALE", Self::VT_DISPLAY_SCALE, false)?
+            .visit_field::<f64>("DISPLAY_OFFSET", Self::VT_DISPLAY_OFFSET, false)?
+            .visit_field::<f64>("DISPLAY_MIN", Self::VT_DISPLAY_MIN, false)?
+            .visit_field::<f64>("DISPLAY_MAX", Self::VT_DISPLAY_MAX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLOR_RAMP_NAME", Self::VT_COLOR_RAMP_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WXFRampStop>>>>("COLOR_RAMP_STOPS", Self::VT_COLOR_RAMP_STOPS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, wxfVariable>>>("COMPONENT_VARIABLES", Self::VT_COMPONENT_VARIABLES, false)?
             .finish();
         Ok(())
     }
@@ -2746,6 +3063,15 @@ pub struct WXFArgs<'a> {
     pub PLATFORM_LATITUDE_DEG: f64,
     pub PLATFORM_HEIGHT_M: f64,
     pub SCAN_END_TIME_MS: u64,
+    pub DISPLAY_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DISPLAY_UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DISPLAY_SCALE: f64,
+    pub DISPLAY_OFFSET: f64,
+    pub DISPLAY_MIN: f64,
+    pub DISPLAY_MAX: f64,
+    pub COLOR_RAMP_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLOR_RAMP_STOPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXFRampStop<'a>>>>>,
+    pub COMPONENT_VARIABLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, wxfVariable>>>,
 }
 
 impl<'a> Default for WXFArgs<'a> {
@@ -2803,6 +3129,15 @@ impl<'a> Default for WXFArgs<'a> {
             PLATFORM_LATITUDE_DEG: f64::NAN,
             PLATFORM_HEIGHT_M: f64::NAN,
             SCAN_END_TIME_MS: 0,
+            DISPLAY_NAME: None,
+            DISPLAY_UNITS: None,
+            DISPLAY_SCALE: 1.0,
+            DISPLAY_OFFSET: 0.0,
+            DISPLAY_MIN: f64::NAN,
+            DISPLAY_MAX: f64::NAN,
+            COLOR_RAMP_NAME: None,
+            COLOR_RAMP_STOPS: None,
+            COMPONENT_VARIABLES: None,
         }
     }
 }
@@ -3069,6 +3404,51 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WXFBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DISPLAY_NAME(&mut self, DISPLAY_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WXF::VT_DISPLAY_NAME, DISPLAY_NAME);
+    }
+
+    #[inline]
+    pub fn add_DISPLAY_UNITS(&mut self, DISPLAY_UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WXF::VT_DISPLAY_UNITS, DISPLAY_UNITS);
+    }
+
+    #[inline]
+    pub fn add_DISPLAY_SCALE(&mut self, DISPLAY_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(WXF::VT_DISPLAY_SCALE, DISPLAY_SCALE, 1.0);
+    }
+
+    #[inline]
+    pub fn add_DISPLAY_OFFSET(&mut self, DISPLAY_OFFSET: f64) {
+        self.fbb_.push_slot::<f64>(WXF::VT_DISPLAY_OFFSET, DISPLAY_OFFSET, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DISPLAY_MIN(&mut self, DISPLAY_MIN: f64) {
+        self.fbb_.push_slot::<f64>(WXF::VT_DISPLAY_MIN, DISPLAY_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DISPLAY_MAX(&mut self, DISPLAY_MAX: f64) {
+        self.fbb_.push_slot::<f64>(WXF::VT_DISPLAY_MAX, DISPLAY_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COLOR_RAMP_NAME(&mut self, COLOR_RAMP_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WXF::VT_COLOR_RAMP_NAME, COLOR_RAMP_NAME);
+    }
+
+    #[inline]
+    pub fn add_COLOR_RAMP_STOPS(&mut self, COLOR_RAMP_STOPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<WXFRampStop<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WXF::VT_COLOR_RAMP_STOPS, COLOR_RAMP_STOPS);
+    }
+
+    #[inline]
+    pub fn add_COMPONENT_VARIABLES(&mut self, COMPONENT_VARIABLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , wxfVariable>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WXF::VT_COMPONENT_VARIABLES, COMPONENT_VARIABLES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WXFBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WXFBuilder {
@@ -3140,6 +3520,15 @@ impl ::core::fmt::Debug for WXF<'_> {
         ds.field("PLATFORM_LATITUDE_DEG", &self.PLATFORM_LATITUDE_DEG());
         ds.field("PLATFORM_HEIGHT_M", &self.PLATFORM_HEIGHT_M());
         ds.field("SCAN_END_TIME_MS", &self.SCAN_END_TIME_MS());
+        ds.field("DISPLAY_NAME", &self.DISPLAY_NAME());
+        ds.field("DISPLAY_UNITS", &self.DISPLAY_UNITS());
+        ds.field("DISPLAY_SCALE", &self.DISPLAY_SCALE());
+        ds.field("DISPLAY_OFFSET", &self.DISPLAY_OFFSET());
+        ds.field("DISPLAY_MIN", &self.DISPLAY_MIN());
+        ds.field("DISPLAY_MAX", &self.DISPLAY_MAX());
+        ds.field("COLOR_RAMP_NAME", &self.COLOR_RAMP_NAME());
+        ds.field("COLOR_RAMP_STOPS", &self.COLOR_RAMP_STOPS());
+        ds.field("COMPONENT_VARIABLES", &self.COMPONENT_VARIABLES());
         ds.finish()
     }
 }
@@ -3198,6 +3587,15 @@ pub struct WXFT {
     pub PLATFORM_LATITUDE_DEG: f64,
     pub PLATFORM_HEIGHT_M: f64,
     pub SCAN_END_TIME_MS: u64,
+    pub DISPLAY_NAME: Option<alloc::string::String>,
+    pub DISPLAY_UNITS: Option<alloc::string::String>,
+    pub DISPLAY_SCALE: f64,
+    pub DISPLAY_OFFSET: f64,
+    pub DISPLAY_MIN: f64,
+    pub DISPLAY_MAX: f64,
+    pub COLOR_RAMP_NAME: Option<alloc::string::String>,
+    pub COLOR_RAMP_STOPS: Option<alloc::vec::Vec<WXFRampStopT>>,
+    pub COMPONENT_VARIABLES: Option<alloc::vec::Vec<wxfVariable>>,
 }
 
 impl Default for WXFT {
@@ -3254,6 +3652,15 @@ impl Default for WXFT {
             PLATFORM_LATITUDE_DEG: f64::NAN,
             PLATFORM_HEIGHT_M: f64::NAN,
             SCAN_END_TIME_MS: 0,
+            DISPLAY_NAME: None,
+            DISPLAY_UNITS: None,
+            DISPLAY_SCALE: 1.0,
+            DISPLAY_OFFSET: 0.0,
+            DISPLAY_MIN: f64::NAN,
+            DISPLAY_MAX: f64::NAN,
+            COLOR_RAMP_NAME: None,
+            COLOR_RAMP_STOPS: None,
+            COMPONENT_VARIABLES: None,
         }
     }
 }
@@ -3354,6 +3761,25 @@ impl WXFT {
         let PLATFORM_LATITUDE_DEG = self.PLATFORM_LATITUDE_DEG;
         let PLATFORM_HEIGHT_M = self.PLATFORM_HEIGHT_M;
         let SCAN_END_TIME_MS = self.SCAN_END_TIME_MS;
+        let DISPLAY_NAME = self.DISPLAY_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DISPLAY_UNITS = self.DISPLAY_UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DISPLAY_SCALE = self.DISPLAY_SCALE;
+        let DISPLAY_OFFSET = self.DISPLAY_OFFSET;
+        let DISPLAY_MIN = self.DISPLAY_MIN;
+        let DISPLAY_MAX = self.DISPLAY_MAX;
+        let COLOR_RAMP_NAME = self.COLOR_RAMP_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLOR_RAMP_STOPS = self.COLOR_RAMP_STOPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let COMPONENT_VARIABLES = self.COMPONENT_VARIABLES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         WXF::create(_fbb, &WXFArgs{
             FIELD_ID,
             MODEL_CLASS,
@@ -3406,6 +3832,15 @@ impl WXFT {
             PLATFORM_LATITUDE_DEG,
             PLATFORM_HEIGHT_M,
             SCAN_END_TIME_MS,
+            DISPLAY_NAME,
+            DISPLAY_UNITS,
+            DISPLAY_SCALE,
+            DISPLAY_OFFSET,
+            DISPLAY_MIN,
+            DISPLAY_MAX,
+            COLOR_RAMP_NAME,
+            COLOR_RAMP_STOPS,
+            COMPONENT_VARIABLES,
         })
     }
 }

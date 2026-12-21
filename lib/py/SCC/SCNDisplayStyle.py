@@ -495,8 +495,18 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+    # inherits the object's or group's default frame. Independent of
+    # SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+    # SCNDisplayStyle
+    def RIC_AXES_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(126))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(61)
+    builder.StartObject(62)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -867,6 +877,12 @@ def SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV):
 def AddPATH_BEHIND_REV(builder, PATH_BEHIND_REV):
     SCNDisplayStyleAddPATH_BEHIND_REV(builder, PATH_BEHIND_REV)
 
+def SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME):
+    builder.PrependInt8Slot(61, RIC_AXES_FRAME, 0)
+
+def AddRIC_AXES_FRAME(builder, RIC_AXES_FRAME):
+    SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -940,6 +956,7 @@ class SCNDisplayStyleT(object):
         SENSOR_DETECTED_DOT_COLOR = None,
         PATH_AHEAD_REV = float('nan'),
         PATH_BEHIND_REV = float('nan'),
+        RIC_AXES_FRAME = 0,
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -1002,6 +1019,7 @@ class SCNDisplayStyleT(object):
         self.SENSOR_DETECTED_DOT_COLOR = SENSOR_DETECTED_DOT_COLOR  # type: Optional[str]
         self.PATH_AHEAD_REV = PATH_AHEAD_REV  # type: float
         self.PATH_BEHIND_REV = PATH_BEHIND_REV  # type: float
+        self.RIC_AXES_FRAME = RIC_AXES_FRAME  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1085,6 +1103,7 @@ class SCNDisplayStyleT(object):
         self.SENSOR_DETECTED_DOT_COLOR = SCNDisplayStyle.SENSOR_DETECTED_DOT_COLOR()
         self.PATH_AHEAD_REV = SCNDisplayStyle.PATH_AHEAD_REV()
         self.PATH_BEHIND_REV = SCNDisplayStyle.PATH_BEHIND_REV()
+        self.RIC_AXES_FRAME = SCNDisplayStyle.RIC_AXES_FRAME()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -1207,5 +1226,6 @@ class SCNDisplayStyleT(object):
             SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
         SCNDisplayStyleAddPATH_AHEAD_REV(builder, self.PATH_AHEAD_REV)
         SCNDisplayStyleAddPATH_BEHIND_REV(builder, self.PATH_BEHIND_REV)
+        SCNDisplayStyleAddRIC_AXES_FRAME(builder, self.RIC_AXES_FRAME)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle

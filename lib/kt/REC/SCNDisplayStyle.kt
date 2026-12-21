@@ -545,6 +545,16 @@ class SCNDisplayStyle : Table() {
             val o = __offset(124)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+     * inherits the object's or group's default frame. Independent of
+     * SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+     */
+    val ricAxesFrame : Byte
+        get() {
+            val o = __offset(126)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNDisplayStyle(_bb: ByteBuffer): SCNDisplayStyle = getRootAsSCNDisplayStyle(_bb, SCNDisplayStyle())
@@ -552,8 +562,8 @@ class SCNDisplayStyle : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, pathLimit: Double, modelScale: Double, attitudeLawOffset: Int, attitudeAxisOffset: Int, attitudeTargetOffset: Int, attitudeSlewRate: Double, sensorColorOffset: Int, sensorOpacity: Double, sensorVisibleColorOffset: Int, sensorOccludedColorOffset: Int, sensorIntersectionColorOffset: Int, sensorDisplayOffset: Int, sensorSurfaceOffset: Int, sensorStripeColorOffset: Int, sensorIntersection: Byte, sensorVolume: Byte, sensorEndCap: Byte, sensorViewshed: Byte, sensorOverlayOffset: Int, sensorStopAtOcclusion: Byte, sensorOnTerrain: Byte, sensorResolution: Double, sensorLobeCutoffDb: Double, sensorDetectedDotSize: Double, sensorDetectedDotColorOffset: Int, pathAheadRev: Double, pathBehindRev: Double) : Int {
-            builder.startTable(61)
+        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, pathLimit: Double, modelScale: Double, attitudeLawOffset: Int, attitudeAxisOffset: Int, attitudeTargetOffset: Int, attitudeSlewRate: Double, sensorColorOffset: Int, sensorOpacity: Double, sensorVisibleColorOffset: Int, sensorOccludedColorOffset: Int, sensorIntersectionColorOffset: Int, sensorDisplayOffset: Int, sensorSurfaceOffset: Int, sensorStripeColorOffset: Int, sensorIntersection: Byte, sensorVolume: Byte, sensorEndCap: Byte, sensorViewshed: Byte, sensorOverlayOffset: Int, sensorStopAtOcclusion: Byte, sensorOnTerrain: Byte, sensorResolution: Double, sensorLobeCutoffDb: Double, sensorDetectedDotSize: Double, sensorDetectedDotColorOffset: Int, pathAheadRev: Double, pathBehindRev: Double, ricAxesFrame: Byte) : Int {
+            builder.startTable(62)
             addPATHBEHINDREV(builder, pathBehindRev)
             addPATHAHEADREV(builder, pathAheadRev)
             addSENSORDETECTEDDOTSIZE(builder, sensorDetectedDotSize)
@@ -602,6 +612,7 @@ class SCNDisplayStyle : Table() {
             addPATHRELATIVETO(builder, pathRelativeToOffset)
             addOUTLINECOLOR(builder, outlineColorOffset)
             addDOTCOLOR(builder, dotColorOffset)
+            addRICAXESFRAME(builder, ricAxesFrame)
             addSENSORONTERRAIN(builder, sensorOnTerrain)
             addSENSORSTOPATOCCLUSION(builder, sensorStopAtOcclusion)
             addSENSORVIEWSHED(builder, sensorViewshed)
@@ -617,7 +628,7 @@ class SCNDisplayStyle : Table() {
             addSHOWPATH(builder, showPath)
             return endSCNDisplayStyle(builder)
         }
-        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(61)
+        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(62)
         fun addDOTCOLOR(builder: FlatBufferBuilder, dotColor: Int) = builder.addOffset(0, dotColor, 0)
         fun addDOTSIZE(builder: FlatBufferBuilder, dotSize: Double) = builder.addDouble(1, dotSize, Double.NaN)
         fun addOUTLINECOLOR(builder: FlatBufferBuilder, outlineColor: Int) = builder.addOffset(2, outlineColor, 0)
@@ -679,6 +690,7 @@ class SCNDisplayStyle : Table() {
         fun addSENSORDETECTEDDOTCOLOR(builder: FlatBufferBuilder, sensorDetectedDotColor: Int) = builder.addOffset(58, sensorDetectedDotColor, 0)
         fun addPATHAHEADREV(builder: FlatBufferBuilder, pathAheadRev: Double) = builder.addDouble(59, pathAheadRev, Double.NaN)
         fun addPATHBEHINDREV(builder: FlatBufferBuilder, pathBehindRev: Double) = builder.addDouble(60, pathBehindRev, Double.NaN)
+        fun addRICAXESFRAME(builder: FlatBufferBuilder, ricAxesFrame: Byte) = builder.addByte(61, ricAxesFrame, 0)
         fun endSCNDisplayStyle(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

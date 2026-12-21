@@ -591,22 +591,136 @@ class WXF extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// Human-readable layer name shown in menus and legends (e.g.
+    /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+    /// values-less descriptor record, one per lane or layer (#3221).
+    public function getDISPLAY_NAME()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Display units shown beside the legend and readout (e.g. "°C", "hPa",
+    /// "%", "m/s") (#3221).
+    public function getDISPLAY_UNITS()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+    /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+    /// (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+    /**
+     * @return double
+     */
+    public function getDISPLAY_SCALE()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+    /// into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+    /**
+     * @return double
+     */
+    public function getDISPLAY_OFFSET()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    /**
+     * @return double
+     */
+    public function getDISPLAY_MIN()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+    /// NaN when unstated.
+    /**
+     * @return double
+     */
+    public function getDISPLAY_MAX()
+    {
+        $o = $this->__offset(116);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+    /// "pressure", "humidity") (#3221).
+    public function getCOLOR_RAMP_NAME()
+    {
+        $o = $this->__offset(118);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Ordered color ramp stops mapping normalized position in [0, 1] across
+    /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+    /// no hardcoded ramps (#3221).
+    /**
+     * @returnVectorOffset
+     */
+    public function getCOLOR_RAMP_STOPS($j)
+    {
+        $o = $this->__offset(120);
+        $obj = new WXFRampStop();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCOLOR_RAMP_STOPSLength()
+    {
+        $o = $this->__offset(120);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Component variables combined for a multi-component layer drawn as a
+    /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+    /// speed) (#3221).
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getCOMPONENT_VARIABLES($j)
+    {
+        $o = $this->__offset(122);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \wxfVariable::Unspecified;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCOMPONENT_VARIABLESLength()
+    {
+        $o = $this->__offset(122);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWXF(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(51);
+        $builder->StartObject(60);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WXF
      */
-    public static function createWXF(FlatBufferBuilder $builder, $FIELD_ID, $MODEL_CLASS, $MODEL_ID, $MODEL_VERSION, $INIT_TIME_MS, $LEAD_HOURS, $VALID_TIME_MS, $HORIZON_HOURS, $MEMBER_KIND, $MEMBER_INDEX, $ENSEMBLE_SIZE, $PERCENTILE, $THRESHOLD_VALUE, $VARIABLE, $VARIABLE_NAME, $UNITS, $LEVEL_KIND, $LEVEL_VALUE, $TEMPORAL_KIND, $ACCUMULATION_HOURS, $GRID, $TILE_INDEX, $TILE_COUNT, $VALUES_ENCODING, $VALUES, $CHUNK_CID, $CHUNK_DTYPE, $CHUNK_CODECS, $CHUNK_BYTE_LENGTH, $VALUE_MIN, $VALUE_MAX, $MISSING_COUNT, $ORIGIN_ID, $DATASET_ID, $SOURCE_URL, $RETRIEVED_AT, $LICENSE_CLASS, $LICENSE_URL, $CITATION, $PRODUCER_PEER_ID, $TIME_BASIS, $QUANTIZED_U16, $QUANTIZED_U8, $SCALE_FACTOR, $ADD_OFFSET, $SENSOR_ID, $CHANNEL_WAVELENGTH_UM, $PLATFORM_LONGITUDE_DEG, $PLATFORM_LATITUDE_DEG, $PLATFORM_HEIGHT_M, $SCAN_END_TIME_MS)
+    public static function createWXF(FlatBufferBuilder $builder, $FIELD_ID, $MODEL_CLASS, $MODEL_ID, $MODEL_VERSION, $INIT_TIME_MS, $LEAD_HOURS, $VALID_TIME_MS, $HORIZON_HOURS, $MEMBER_KIND, $MEMBER_INDEX, $ENSEMBLE_SIZE, $PERCENTILE, $THRESHOLD_VALUE, $VARIABLE, $VARIABLE_NAME, $UNITS, $LEVEL_KIND, $LEVEL_VALUE, $TEMPORAL_KIND, $ACCUMULATION_HOURS, $GRID, $TILE_INDEX, $TILE_COUNT, $VALUES_ENCODING, $VALUES, $CHUNK_CID, $CHUNK_DTYPE, $CHUNK_CODECS, $CHUNK_BYTE_LENGTH, $VALUE_MIN, $VALUE_MAX, $MISSING_COUNT, $ORIGIN_ID, $DATASET_ID, $SOURCE_URL, $RETRIEVED_AT, $LICENSE_CLASS, $LICENSE_URL, $CITATION, $PRODUCER_PEER_ID, $TIME_BASIS, $QUANTIZED_U16, $QUANTIZED_U8, $SCALE_FACTOR, $ADD_OFFSET, $SENSOR_ID, $CHANNEL_WAVELENGTH_UM, $PLATFORM_LONGITUDE_DEG, $PLATFORM_LATITUDE_DEG, $PLATFORM_HEIGHT_M, $SCAN_END_TIME_MS, $DISPLAY_NAME, $DISPLAY_UNITS, $DISPLAY_SCALE, $DISPLAY_OFFSET, $DISPLAY_MIN, $DISPLAY_MAX, $COLOR_RAMP_NAME, $COLOR_RAMP_STOPS, $COMPONENT_VARIABLES)
     {
-        $builder->startObject(51);
+        $builder->startObject(60);
         self::addFIELD_ID($builder, $FIELD_ID);
         self::addMODEL_CLASS($builder, $MODEL_CLASS);
         self::addMODEL_ID($builder, $MODEL_ID);
@@ -658,6 +772,15 @@ class WXF extends Table
         self::addPLATFORM_LATITUDE_DEG($builder, $PLATFORM_LATITUDE_DEG);
         self::addPLATFORM_HEIGHT_M($builder, $PLATFORM_HEIGHT_M);
         self::addSCAN_END_TIME_MS($builder, $SCAN_END_TIME_MS);
+        self::addDISPLAY_NAME($builder, $DISPLAY_NAME);
+        self::addDISPLAY_UNITS($builder, $DISPLAY_UNITS);
+        self::addDISPLAY_SCALE($builder, $DISPLAY_SCALE);
+        self::addDISPLAY_OFFSET($builder, $DISPLAY_OFFSET);
+        self::addDISPLAY_MIN($builder, $DISPLAY_MIN);
+        self::addDISPLAY_MAX($builder, $DISPLAY_MAX);
+        self::addCOLOR_RAMP_NAME($builder, $COLOR_RAMP_NAME);
+        self::addCOLOR_RAMP_STOPS($builder, $COLOR_RAMP_STOPS);
+        self::addCOMPONENT_VARIABLES($builder, $COMPONENT_VARIABLES);
         $o = $builder->endObject();
         $builder->required($o, 4);  // FIELD_ID
         $builder->required($o, 44);  // GRID
@@ -1268,6 +1391,144 @@ class WXF extends Table
     public static function addSCAN_END_TIME_MS(FlatBufferBuilder $builder, $SCAN_END_TIME_MS)
     {
         $builder->addUlongX(50, $SCAN_END_TIME_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDISPLAY_NAME(FlatBufferBuilder $builder, $DISPLAY_NAME)
+    {
+        $builder->addOffsetX(51, $DISPLAY_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDISPLAY_UNITS(FlatBufferBuilder $builder, $DISPLAY_UNITS)
+    {
+        $builder->addOffsetX(52, $DISPLAY_UNITS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDISPLAY_SCALE(FlatBufferBuilder $builder, $DISPLAY_SCALE)
+    {
+        $builder->addDoubleX(53, $DISPLAY_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDISPLAY_OFFSET(FlatBufferBuilder $builder, $DISPLAY_OFFSET)
+    {
+        $builder->addDoubleX(54, $DISPLAY_OFFSET, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDISPLAY_MIN(FlatBufferBuilder $builder, $DISPLAY_MIN)
+    {
+        $builder->addDoubleX(55, $DISPLAY_MIN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDISPLAY_MAX(FlatBufferBuilder $builder, $DISPLAY_MAX)
+    {
+        $builder->addDoubleX(56, $DISPLAY_MAX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCOLOR_RAMP_NAME(FlatBufferBuilder $builder, $COLOR_RAMP_NAME)
+    {
+        $builder->addOffsetX(57, $COLOR_RAMP_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOLOR_RAMP_STOPS(FlatBufferBuilder $builder, $COLOR_RAMP_STOPS)
+    {
+        $builder->addOffsetX(58, $COLOR_RAMP_STOPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCOLOR_RAMP_STOPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCOLOR_RAMP_STOPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOMPONENT_VARIABLES(FlatBufferBuilder $builder, $COMPONENT_VARIABLES)
+    {
+        $builder->addOffsetX(59, $COMPONENT_VARIABLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCOMPONENT_VARIABLESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCOMPONENT_VARIABLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

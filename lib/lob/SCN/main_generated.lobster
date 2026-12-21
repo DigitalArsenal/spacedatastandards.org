@@ -47,6 +47,39 @@ enum scnToggle:
     scnToggle_OFF = 1
     scnToggle_ON = 2
 
+/// Per-object or group entity-axes reference frame for SCNDisplayStyle
+/// (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+/// centered globe. Append new values only; never reorder or reuse existing
+/// ordinals.
+enum scnEntityAxesFrame:
+    /// No override; object, group, or folder inherits its default frame.
+    scnEntityAxesFrame_UNSPECIFIED = 0
+    /// Local velocity axes aligned with instantaneous motion or displayed path
+    /// tangent (falls back to ENU for stationary surface sites).
+    scnEntityAxesFrame_VELOCITY = 1
+    /// Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+    /// radial). Distinct from geodetic VVLH.
+    scnEntityAxesFrame_LVLH = 2
+    /// Host spacecraft or entity body-fixed attitude orientation.
+    scnEntityAxesFrame_BODY = 3
+    /// Radial, In-track, Cross-track orbital frame.
+    scnEntityAxesFrame_RIC = 4
+    /// Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+    /// Distinct from orbital LVLH.
+    scnEntityAxesFrame_VVLH = 5
+    /// Topocentric East-North-Up local tangent frame.
+    scnEntityAxesFrame_ENU = 6
+    /// Topocentric North-East-Down local tangent frame.
+    scnEntityAxesFrame_NED = 7
+    /// Topocentric North-East-Up local tangent frame.
+    scnEntityAxesFrame_NEU = 8
+    /// True Equator Mean Equinox of Date frame.
+    scnEntityAxesFrame_TEME = 9
+    /// Central-body fixed rotating frame (e.g. ECEF / ITRF).
+    scnEntityAxesFrame_FIXED = 10
+    /// Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+    scnEntityAxesFrame_INERTIAL = 11
+
 /// Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates:
     scnRicCoordinates_CURVILINEAR = 0
@@ -269,13 +302,18 @@ class SCNDisplayStyle : flatbuffers.handle
     /// NaN or 0 when unset.
     def PATH_BEHIND_REV() -> float:
         return flatbuffers.field_float64(buf_, pos_, 124, nan)
+    /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+    /// inherits the object's or group's default frame. Independent of
+    /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+    def RIC_AXES_FRAME() -> scnEntityAxesFrame:
+        return scnEntityAxesFrame(flatbuffers.field_int8(buf_, pos_, 126, 0))
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(61)
+        b_.StartObject(62)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -459,6 +497,9 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_PATH_BEHIND_REV(PATH_BEHIND_REV:float):
         b_.PrependFloat64Slot(60, PATH_BEHIND_REV, nan)
+        return this
+    def add_RIC_AXES_FRAME(RIC_AXES_FRAME:scnEntityAxesFrame):
+        b_.PrependInt8Slot(61, RIC_AXES_FRAME, 0)
         return this
     def end():
         return b_.EndObject()

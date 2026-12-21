@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.364.0+1797831642132",
+  version: "1.365.0+1797836214157",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -33218,8 +33218,8 @@ file_identifier "$SCM";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: 8bf06f889f5ab1d2335354d03f344db8a8d306ed99ef8224f7084d2be1dcb127
-// Version: 1.136.17
+      IDL: `// Hash: a0ecae52940ada4fde44484c665599aa78cc8995481d2881402a2be094e0ebdd
+// Version: 1.136.18
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -33263,6 +33263,40 @@ enum scnToggle : byte {
   UNSET,
   OFF,
   ON
+}
+
+/// Per-object or group entity-axes reference frame for SCNDisplayStyle
+/// (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+/// centered globe. Append new values only; never reorder or reuse existing
+/// ordinals.
+enum scnEntityAxesFrame : byte {
+  /// No override; object, group, or folder inherits its default frame.
+  UNSPECIFIED = 0,
+  /// Local velocity axes aligned with instantaneous motion or displayed path
+  /// tangent (falls back to ENU for stationary surface sites).
+  VELOCITY = 1,
+  /// Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+  /// radial). Distinct from geodetic VVLH.
+  LVLH = 2,
+  /// Host spacecraft or entity body-fixed attitude orientation.
+  BODY = 3,
+  /// Radial, In-track, Cross-track orbital frame.
+  RIC = 4,
+  /// Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+  /// Distinct from orbital LVLH.
+  VVLH = 5,
+  /// Topocentric East-North-Up local tangent frame.
+  ENU = 6,
+  /// Topocentric North-East-Down local tangent frame.
+  NED = 7,
+  /// Topocentric North-East-Up local tangent frame.
+  NEU = 8,
+  /// True Equator Mean Equinox of Date frame.
+  TEME = 9,
+  /// Central-body fixed rotating frame (e.g. ECEF / ITRF).
+  FIXED = 10,
+  /// Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+  INERTIAL = 11
 }
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -33367,6 +33401,10 @@ table SCNDisplayStyle {
   /// with that member's own period. When set, it replaces PATH_BEHIND_MIN.
   /// NaN or 0 when unset.
   PATH_BEHIND_REV:double = nan;
+  /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+  /// inherits the object's or group's default frame. Independent of
+  /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+  RIC_AXES_FRAME:scnEntityAxesFrame = UNSPECIFIED;
 }
 
 /// Coordinate convention for a relative-motion RIC box.
@@ -41754,8 +41792,8 @@ file_identifier "$WSH";`,
       ]
     },
     WXF: {
-      IDL: `// Hash: cf90f14960fd3690e5f4bf86711de36761f82daa59b8c613579844f2f2b66a1c
-// Version: 1.208.13
+      IDL: `// Hash: 795f388df98db9d059d005b0bddfcb186f40c5d9153c0d05a864f14a54ccc45e
+// Version: 1.208.14
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -42197,6 +42235,18 @@ table WXFGrid {
   PERIODIC_LON: bool;
 }
 
+/// One stop of a weather layer's color ramp (#3221). Stops are ordered by
+/// ascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render
+/// legends and colormaps directly from the published descriptor record with
+/// zero hardcoded ramps.
+table WXFRampStop {
+  /// Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].
+  POSITION: double;
+  /// Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,
+  /// G in bits 16-23, B in bits 8-15, A in bits 0-7).
+  COLOR_RGBA: uint32;
+}
+
 /// Weather Forecast Field - One variable, level, member and valid time on a
 /// regular grid.
 table WXF {
@@ -42337,6 +42387,37 @@ table WXF {
   /// were taken over an interval; VALID_TIME_MS is then the scan start.
   /// 0 when unstated.
   SCAN_END_TIME_MS: uint64;
+  /// Human-readable layer name shown in menus and legends (e.g.
+  /// "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+  /// values-less descriptor record, one per lane or layer (#3221).
+  DISPLAY_NAME: string;
+  /// Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",
+  /// "%", "m/s") (#3221).
+  DISPLAY_UNITS: string;
+  /// Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+  /// display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+  /// (e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).
+  DISPLAY_SCALE: double = 1;
+  /// Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+  /// into DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).
+  DISPLAY_OFFSET: double;
+  /// Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  DISPLAY_MIN: double = nan;
+  /// Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+  /// NaN when unstated.
+  DISPLAY_MAX: double = nan;
+  /// Named color ramp identifier for this layer (e.g. "temperature", "wind",
+  /// "pressure", "humidity") (#3221).
+  COLOR_RAMP_NAME: string;
+  /// Ordered color ramp stops mapping normalized position in [0, 1] across
+  /// [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+  /// no hardcoded ramps (#3221).
+  COLOR_RAMP_STOPS: [WXFRampStop];
+  /// Component variables combined for a multi-component layer drawn as a
+  /// magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+  /// speed) (#3221).
+  COMPONENT_VARIABLES: [wxfVariable];
 }
 
 root_type WXF;
@@ -50800,6 +50881,23 @@ var json_default = {
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -51054,6 +51152,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -142738,6 +142878,23 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -142992,6 +143149,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -195840,6 +196039,23 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -196094,6 +196310,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -262170,6 +262428,23 @@ empty = the provider's native frame.`
             "ON"
           ]
         },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
+          ]
+        },
         scnRicCoordinates: {
           type: "string",
           enum: [
@@ -270171,6 +270446,23 @@ empty = the provider's native frame.`
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -270425,6 +270717,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -335890,6 +336224,10 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             PATH_BEHIND_REV: {
               type: "number",
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset."
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes)."
             }
           },
           additionalProperties: false
@@ -388667,6 +389005,23 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             "ON"
           ]
         },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
+          ]
+        },
         scnRicCoordinates: {
           type: "string",
           enum: [
@@ -392292,6 +392647,10 @@ free text.`
             PATH_BEHIND_REV: {
               type: "number",
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset."
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes)."
             }
           },
           additionalProperties: false
@@ -394106,6 +394465,23 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "UNSET",
             "OFF",
             "ON"
+          ]
+        },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
           ]
         },
         scnRicCoordinates: {
@@ -397704,6 +398080,10 @@ free text.`
             PATH_BEHIND_REV: {
               type: "number",
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset."
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes)."
             }
           },
           additionalProperties: false
@@ -430495,6 +430875,23 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -430749,6 +431146,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -434445,6 +434884,23 @@ no provider, dataset, or site.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -434699,6 +435155,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -449171,6 +449669,23 @@ balance service's own rate.`
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1]."
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7)."
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -449425,6 +449940,48 @@ Decoding applies the inverses from the last back.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).'
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).'
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %)."
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C)."
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated."
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).'
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221)."
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221)."
             }
           },
           required: [
@@ -473923,6 +474480,25 @@ var fbjson_default = {
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -474738,6 +475314,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -686679,6 +687309,25 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -687494,6 +688143,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -810328,6 +811031,25 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -811143,6 +811865,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -992803,6 +993579,75 @@ empty = the provider's native frame.`,
             }
           }
         },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "No override; object, group, or folder inherits its default frame."
+            },
+            VELOCITY: {
+              value: 1,
+              description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+            },
+            LVLH: {
+              value: 2,
+              description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+            },
+            BODY: {
+              value: 3,
+              description: "Host spacecraft or entity body-fixed attitude orientation."
+            },
+            RIC: {
+              value: 4,
+              description: "Radial, In-track, Cross-track orbital frame."
+            },
+            VVLH: {
+              value: 5,
+              description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+            },
+            ENU: {
+              value: 6,
+              description: "Topocentric East-North-Up local tangent frame."
+            },
+            NED: {
+              value: 7,
+              description: "Topocentric North-East-Down local tangent frame."
+            },
+            NEU: {
+              value: 8,
+              description: "Topocentric North-East-Up local tangent frame."
+            },
+            TEME: {
+              value: 9,
+              description: "True Equator Mean Equinox of Date frame."
+            },
+            FIXED: {
+              value: 10,
+              description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+            },
+            INERTIAL: {
+              value: 11,
+              description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+            }
+          }
+        },
         scnRicCoordinates: {
           type: "string",
           enum: [
@@ -1011080,6 +1011925,25 @@ empty = the provider's native frame.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -1011895,6 +1012759,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -1119416,6 +1120334,63 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "No override; object, group, or folder inherits its default frame."
+                },
+                VELOCITY: {
+                  value: 1,
+                  description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+                },
+                LVLH: {
+                  value: 2,
+                  description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+                },
+                BODY: {
+                  value: 3,
+                  description: "Host spacecraft or entity body-fixed attitude orientation."
+                },
+                RIC: {
+                  value: 4,
+                  description: "Radial, In-track, Cross-track orbital frame."
+                },
+                VVLH: {
+                  value: 5,
+                  description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+                },
+                ENU: {
+                  value: 6,
+                  description: "Topocentric East-North-Up local tangent frame."
+                },
+                NED: {
+                  value: 7,
+                  description: "Topocentric North-East-Down local tangent frame."
+                },
+                NEU: {
+                  value: 8,
+                  description: "Topocentric North-East-Up local tangent frame."
+                },
+                TEME: {
+                  value: 9,
+                  description: "True Equator Mean Equinox of Date frame."
+                },
+                FIXED: {
+                  value: 10,
+                  description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+                },
+                INERTIAL: {
+                  value: 11,
+                  description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1232463,6 +1233438,75 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             }
           }
         },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "No override; object, group, or folder inherits its default frame."
+            },
+            VELOCITY: {
+              value: 1,
+              description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+            },
+            LVLH: {
+              value: 2,
+              description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+            },
+            BODY: {
+              value: 3,
+              description: "Host spacecraft or entity body-fixed attitude orientation."
+            },
+            RIC: {
+              value: 4,
+              description: "Radial, In-track, Cross-track orbital frame."
+            },
+            VVLH: {
+              value: 5,
+              description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+            },
+            ENU: {
+              value: 6,
+              description: "Topocentric East-North-Up local tangent frame."
+            },
+            NED: {
+              value: 7,
+              description: "Topocentric North-East-Down local tangent frame."
+            },
+            NEU: {
+              value: 8,
+              description: "Topocentric North-East-Up local tangent frame."
+            },
+            TEME: {
+              value: 9,
+              description: "True Equator Mean Equinox of Date frame."
+            },
+            FIXED: {
+              value: 10,
+              description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+            },
+            INERTIAL: {
+              value: 11,
+              description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+            }
+          }
+        },
         scnRicCoordinates: {
           type: "string",
           enum: [
@@ -1239371,6 +1240415,63 @@ free text.`,
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "No override; object, group, or folder inherits its default frame."
+                },
+                VELOCITY: {
+                  value: 1,
+                  description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+                },
+                LVLH: {
+                  value: 2,
+                  description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+                },
+                BODY: {
+                  value: 3,
+                  description: "Host spacecraft or entity body-fixed attitude orientation."
+                },
+                RIC: {
+                  value: 4,
+                  description: "Radial, In-track, Cross-track orbital frame."
+                },
+                VVLH: {
+                  value: 5,
+                  description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+                },
+                ENU: {
+                  value: 6,
+                  description: "Topocentric East-North-Up local tangent frame."
+                },
+                NED: {
+                  value: 7,
+                  description: "Topocentric North-East-Down local tangent frame."
+                },
+                NEU: {
+                  value: 8,
+                  description: "Topocentric North-East-Up local tangent frame."
+                },
+                TEME: {
+                  value: 9,
+                  description: "True Equator Mean Equinox of Date frame."
+                },
+                FIXED: {
+                  value: 10,
+                  description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+                },
+                INERTIAL: {
+                  value: 11,
+                  description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1243545,6 +1244646,75 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             },
             ON: {
               value: 2
+            }
+          }
+        },
+        scnEntityAxesFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "VELOCITY",
+            "LVLH",
+            "BODY",
+            "RIC",
+            "VVLH",
+            "ENU",
+            "NED",
+            "NEU",
+            "TEME",
+            "FIXED",
+            "INERTIAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "No override; object, group, or folder inherits its default frame."
+            },
+            VELOCITY: {
+              value: 1,
+              description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+            },
+            LVLH: {
+              value: 2,
+              description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+            },
+            BODY: {
+              value: 3,
+              description: "Host spacecraft or entity body-fixed attitude orientation."
+            },
+            RIC: {
+              value: 4,
+              description: "Radial, In-track, Cross-track orbital frame."
+            },
+            VVLH: {
+              value: 5,
+              description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+            },
+            ENU: {
+              value: 6,
+              description: "Topocentric East-North-Up local tangent frame."
+            },
+            NED: {
+              value: 7,
+              description: "Topocentric North-East-Down local tangent frame."
+            },
+            NEU: {
+              value: 8,
+              description: "Topocentric North-East-Up local tangent frame."
+            },
+            TEME: {
+              value: 9,
+              description: "True Equator Mean Equinox of Date frame."
+            },
+            FIXED: {
+              value: 10,
+              description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+            },
+            INERTIAL: {
+              value: 11,
+              description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
             }
           }
         },
@@ -1250373,6 +1251543,63 @@ free text.`,
               description: "Orbit path window behind the current time, in revolutions of the\nobject's own orbital period. A group or folder applies it to each member\nwith that member's own period. When set, it replaces PATH_BEHIND_MIN.\nNaN or 0 when unset.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            RIC_AXES_FRAME: {
+              $ref: "#/definitions/scnEntityAxesFrame",
+              description: "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "No override; object, group, or folder inherits its default frame."
+                },
+                VELOCITY: {
+                  value: 1,
+                  description: "Local velocity axes aligned with instantaneous motion or displayed path tangent (falls back to ENU for stationary surface sites)."
+                },
+                LVLH: {
+                  value: 2,
+                  description: "Orbital Local Vertical Local Horizontal (along-track, orbit normal, radial). Distinct from geodetic VVLH."
+                },
+                BODY: {
+                  value: 3,
+                  description: "Host spacecraft or entity body-fixed attitude orientation."
+                },
+                RIC: {
+                  value: 4,
+                  description: "Radial, In-track, Cross-track orbital frame."
+                },
+                VVLH: {
+                  value: 5,
+                  description: "Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up). Distinct from orbital LVLH."
+                },
+                ENU: {
+                  value: 6,
+                  description: "Topocentric East-North-Up local tangent frame."
+                },
+                NED: {
+                  value: 7,
+                  description: "Topocentric North-East-Down local tangent frame."
+                },
+                NEU: {
+                  value: 8,
+                  description: "Topocentric North-East-Up local tangent frame."
+                },
+                TEME: {
+                  value: 9,
+                  description: "True Equator Mean Equinox of Date frame."
+                },
+                FIXED: {
+                  value: 10,
+                  description: "Central-body fixed rotating frame (e.g. ECEF / ITRF)."
+                },
+                INERTIAL: {
+                  value: 11,
+                  description: "Central-body inertial frame (e.g. ICRF / GCRF / EME2000)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1327263,6 +1328490,25 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -1328078,6 +1329324,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -1334153,6 +1335453,25 @@ no provider, dataset, or site.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -1334968,6 +1336287,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [
@@ -1362520,6 +1363893,25 @@ balance service's own rate.`,
           },
           additionalProperties: false
         },
+        WXFRampStop: {
+          type: "object",
+          description: "One stop of a weather layer's color ramp (#3221). Stops are ordered by\nascending POSITION across [DISPLAY_MIN, DISPLAY_MAX] so clients render\nlegends and colormaps directly from the published descriptor record with\nzero hardcoded ramps.",
+          properties: {
+            POSITION: {
+              type: "number",
+              description: "Normalized position along [DISPLAY_MIN, DISPLAY_MAX], in [0, 1].",
+              "x-flatbuffer-type": "double"
+            },
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Packed 8-bit sRGB color with alpha in 0xRRGGBBAA order (R in bits 24-31,\nG in bits 16-23, B in bits 8-15, A in bits 0-7).",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         WXF: {
           type: "object",
           description: "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
@@ -1363335,6 +1364727,60 @@ Decoding applies the inverses from the last back.`,
               maximum: 18446744073709552e3,
               description: "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated.",
               "x-flatbuffer-type": "uint64"
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: 'Human-readable layer name shown in menus and legends (e.g.\n"Temperature", "Air pressure", "Humidity", "Wind speed") on a\nvalues-less descriptor record, one per lane or layer (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_UNITS: {
+              type: "string",
+              description: 'Display units shown beside the legend and readout (e.g. "\xB0C", "hPa",\n"%", "m/s") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            DISPLAY_SCALE: {
+              type: "number",
+              description: "Linear scale converting a cell value in UNITS into DISPLAY_UNITS:\ndisplay_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value\n(e.g. 1 for K to \xB0C, 0.01 for Pa to hPa, 100 for fraction to %).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1"
+            },
+            DISPLAY_OFFSET: {
+              type: "number",
+              description: "Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS\ninto DISPLAY_UNITS (e.g. -273.15 for K to \xB0C).",
+              "x-flatbuffer-type": "double"
+            },
+            DISPLAY_MIN: {
+              type: "number",
+              description: "Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISPLAY_MAX: {
+              type: "number",
+              description: "Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.\nNaN when unstated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COLOR_RAMP_NAME: {
+              type: "string",
+              description: 'Named color ramp identifier for this layer (e.g. "temperature", "wind",\n"pressure", "humidity") (#3221).',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR_RAMP_STOPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/WXFRampStop"
+              },
+              description: "Ordered color ramp stops mapping normalized position in [0, 1] across\n[DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold\nno hardcoded ramps (#3221).",
+              "x-flatbuffer-type": "[WXFRampStop]"
+            },
+            COMPONENT_VARIABLES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/wxfVariable"
+              },
+              description: "Component variables combined for a multi-component layer drawn as a\nmagnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind\nspeed) (#3221).",
+              "x-flatbuffer-type": "[wxfVariable]"
             }
           },
           required: [

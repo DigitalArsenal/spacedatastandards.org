@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { WXFGrid, WXFGridT } from './WXFGrid.js';
+import { WXFRampStop, WXFRampStopT } from './WXFRampStop.js';
 import { wxfLevelKind } from './wxfLevelKind.js';
 import { wxfLicenseClass } from './wxfLicenseClass.js';
 import { wxfMemberKind } from './wxfMemberKind.js';
@@ -280,6 +281,61 @@ export declare class WXF implements flatbuffers.IUnpackableObject<WXFT> {
      * 0 when unstated.
      */
     SCAN_END_TIME_MS(): bigint;
+    /**
+     * Human-readable layer name shown in menus and legends (e.g.
+     * "Temperature", "Air pressure", "Humidity", "Wind speed") on a
+     * values-less descriptor record, one per lane or layer (#3221).
+     */
+    DISPLAY_NAME(): string | null;
+    DISPLAY_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Display units shown beside the legend and readout (e.g. "°C", "hPa",
+     * "%", "m/s") (#3221).
+     */
+    DISPLAY_UNITS(): string | null;
+    DISPLAY_UNITS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Linear scale converting a cell value in UNITS into DISPLAY_UNITS:
+     * display_value = DISPLAY_OFFSET + DISPLAY_SCALE * record_value
+     * (e.g. 1 for K to °C, 0.01 for Pa to hPa, 100 for fraction to %).
+     */
+    DISPLAY_SCALE(): number;
+    /**
+     * Linear offset added after DISPLAY_SCALE to convert a cell value in UNITS
+     * into DISPLAY_UNITS (e.g. -273.15 for K to °C).
+     */
+    DISPLAY_OFFSET(): number;
+    /**
+     * Fixed lower bound of the color-mapped display range, in DISPLAY_UNITS.
+     * NaN when unstated.
+     */
+    DISPLAY_MIN(): number;
+    /**
+     * Fixed upper bound of the color-mapped display range, in DISPLAY_UNITS.
+     * NaN when unstated.
+     */
+    DISPLAY_MAX(): number;
+    /**
+     * Named color ramp identifier for this layer (e.g. "temperature", "wind",
+     * "pressure", "humidity") (#3221).
+     */
+    COLOR_RAMP_NAME(): string | null;
+    COLOR_RAMP_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Ordered color ramp stops mapping normalized position in [0, 1] across
+     * [DISPLAY_MIN, DISPLAY_MAX] to packed 0xRRGGBBAA colors, so clients hold
+     * no hardcoded ramps (#3221).
+     */
+    COLOR_RAMP_STOPS(index: number, obj?: WXFRampStop): WXFRampStop | null;
+    colorRampStopsLength(): number;
+    /**
+     * Component variables combined for a multi-component layer drawn as a
+     * magnitude or derived vector field (e.g. [WindU10m, WindV10m] for wind
+     * speed) (#3221).
+     */
+    COMPONENT_VARIABLES(index: number): wxfVariable | null;
+    componentVariablesLength(): number;
+    componentVariablesArray(): Int8Array | null;
     static startWXF(builder: flatbuffers.Builder): void;
     static addFieldId(builder: flatbuffers.Builder, FIELD_IDOffset: flatbuffers.Offset): void;
     static addModelClass(builder: flatbuffers.Builder, MODEL_CLASS: wxfModelClass): void;
@@ -348,6 +404,19 @@ export declare class WXF implements flatbuffers.IUnpackableObject<WXFT> {
     static addPlatformLatitudeDeg(builder: flatbuffers.Builder, PLATFORM_LATITUDE_DEG: number): void;
     static addPlatformHeightM(builder: flatbuffers.Builder, PLATFORM_HEIGHT_M: number): void;
     static addScanEndTimeMs(builder: flatbuffers.Builder, SCAN_END_TIME_MS: bigint): void;
+    static addDisplayName(builder: flatbuffers.Builder, DISPLAY_NAMEOffset: flatbuffers.Offset): void;
+    static addDisplayUnits(builder: flatbuffers.Builder, DISPLAY_UNITSOffset: flatbuffers.Offset): void;
+    static addDisplayScale(builder: flatbuffers.Builder, DISPLAY_SCALE: number): void;
+    static addDisplayOffset(builder: flatbuffers.Builder, DISPLAY_OFFSET: number): void;
+    static addDisplayMin(builder: flatbuffers.Builder, DISPLAY_MIN: number): void;
+    static addDisplayMax(builder: flatbuffers.Builder, DISPLAY_MAX: number): void;
+    static addColorRampName(builder: flatbuffers.Builder, COLOR_RAMP_NAMEOffset: flatbuffers.Offset): void;
+    static addColorRampStops(builder: flatbuffers.Builder, COLOR_RAMP_STOPSOffset: flatbuffers.Offset): void;
+    static createColorRampStopsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startColorRampStopsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addComponentVariables(builder: flatbuffers.Builder, COMPONENT_VARIABLESOffset: flatbuffers.Offset): void;
+    static createComponentVariablesVector(builder: flatbuffers.Builder, data: wxfVariable[]): flatbuffers.Offset;
+    static startComponentVariablesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endWXF(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishWXFBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedWXFBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -406,7 +475,16 @@ export declare class WXFT implements flatbuffers.IGeneratedObject {
     PLATFORM_LATITUDE_DEG: number;
     PLATFORM_HEIGHT_M: number;
     SCAN_END_TIME_MS: bigint;
-    constructor(FIELD_ID?: string | Uint8Array | null, MODEL_CLASS?: wxfModelClass, MODEL_ID?: string | Uint8Array | null, MODEL_VERSION?: string | Uint8Array | null, INIT_TIME_MS?: bigint, LEAD_HOURS?: number, VALID_TIME_MS?: bigint, HORIZON_HOURS?: number, MEMBER_KIND?: wxfMemberKind, MEMBER_INDEX?: number, ENSEMBLE_SIZE?: number, PERCENTILE?: number, THRESHOLD_VALUE?: number, VARIABLE?: wxfVariable, VARIABLE_NAME?: string | Uint8Array | null, UNITS?: string | Uint8Array | null, LEVEL_KIND?: wxfLevelKind, LEVEL_VALUE?: number, TEMPORAL_KIND?: wxfTemporalKind, ACCUMULATION_HOURS?: number, GRID?: WXFGridT | null, TILE_INDEX?: number, TILE_COUNT?: number, VALUES_ENCODING?: wxfValuesEncoding, VALUES?: (number)[], CHUNK_CID?: string | Uint8Array | null, CHUNK_DTYPE?: string | Uint8Array | null, CHUNK_CODECS?: (string)[], CHUNK_BYTE_LENGTH?: bigint, VALUE_MIN?: number, VALUE_MAX?: number, MISSING_COUNT?: number, ORIGIN_ID?: string | Uint8Array | null, DATASET_ID?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, RETRIEVED_AT?: bigint, LICENSE_CLASS?: wxfLicenseClass, LICENSE_URL?: string | Uint8Array | null, CITATION?: string | Uint8Array | null, PRODUCER_PEER_ID?: string | Uint8Array | null, TIME_BASIS?: wxfTimeBasis, QUANTIZED_U16?: (number)[], QUANTIZED_U8?: (number)[], SCALE_FACTOR?: number, ADD_OFFSET?: number, SENSOR_ID?: string | Uint8Array | null, CHANNEL_WAVELENGTH_UM?: number, PLATFORM_LONGITUDE_DEG?: number, PLATFORM_LATITUDE_DEG?: number, PLATFORM_HEIGHT_M?: number, SCAN_END_TIME_MS?: bigint);
+    DISPLAY_NAME: string | Uint8Array | null;
+    DISPLAY_UNITS: string | Uint8Array | null;
+    DISPLAY_SCALE: number;
+    DISPLAY_OFFSET: number;
+    DISPLAY_MIN: number;
+    DISPLAY_MAX: number;
+    COLOR_RAMP_NAME: string | Uint8Array | null;
+    COLOR_RAMP_STOPS: (WXFRampStopT)[];
+    COMPONENT_VARIABLES: (wxfVariable)[];
+    constructor(FIELD_ID?: string | Uint8Array | null, MODEL_CLASS?: wxfModelClass, MODEL_ID?: string | Uint8Array | null, MODEL_VERSION?: string | Uint8Array | null, INIT_TIME_MS?: bigint, LEAD_HOURS?: number, VALID_TIME_MS?: bigint, HORIZON_HOURS?: number, MEMBER_KIND?: wxfMemberKind, MEMBER_INDEX?: number, ENSEMBLE_SIZE?: number, PERCENTILE?: number, THRESHOLD_VALUE?: number, VARIABLE?: wxfVariable, VARIABLE_NAME?: string | Uint8Array | null, UNITS?: string | Uint8Array | null, LEVEL_KIND?: wxfLevelKind, LEVEL_VALUE?: number, TEMPORAL_KIND?: wxfTemporalKind, ACCUMULATION_HOURS?: number, GRID?: WXFGridT | null, TILE_INDEX?: number, TILE_COUNT?: number, VALUES_ENCODING?: wxfValuesEncoding, VALUES?: (number)[], CHUNK_CID?: string | Uint8Array | null, CHUNK_DTYPE?: string | Uint8Array | null, CHUNK_CODECS?: (string)[], CHUNK_BYTE_LENGTH?: bigint, VALUE_MIN?: number, VALUE_MAX?: number, MISSING_COUNT?: number, ORIGIN_ID?: string | Uint8Array | null, DATASET_ID?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, RETRIEVED_AT?: bigint, LICENSE_CLASS?: wxfLicenseClass, LICENSE_URL?: string | Uint8Array | null, CITATION?: string | Uint8Array | null, PRODUCER_PEER_ID?: string | Uint8Array | null, TIME_BASIS?: wxfTimeBasis, QUANTIZED_U16?: (number)[], QUANTIZED_U8?: (number)[], SCALE_FACTOR?: number, ADD_OFFSET?: number, SENSOR_ID?: string | Uint8Array | null, CHANNEL_WAVELENGTH_UM?: number, PLATFORM_LONGITUDE_DEG?: number, PLATFORM_LATITUDE_DEG?: number, PLATFORM_HEIGHT_M?: number, SCAN_END_TIME_MS?: bigint, DISPLAY_NAME?: string | Uint8Array | null, DISPLAY_UNITS?: string | Uint8Array | null, DISPLAY_SCALE?: number, DISPLAY_OFFSET?: number, DISPLAY_MIN?: number, DISPLAY_MAX?: number, COLOR_RAMP_NAME?: string | Uint8Array | null, COLOR_RAMP_STOPS?: (WXFRampStopT)[], COMPONENT_VARIABLES?: (wxfVariable)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=WXF.d.ts.map

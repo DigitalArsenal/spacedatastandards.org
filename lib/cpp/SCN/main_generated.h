@@ -174,6 +174,85 @@ inline const char *EnumNamescnToggle(scnToggle e) {
   return EnumNamesscnToggle()[index];
 }
 
+/// Per-object or group entity-axes reference frame for SCNDisplayStyle
+/// (#2941). Distinct from SCNBodyDisplay.AXES_FRAME, which controls the
+/// centered globe. Append new values only; never reorder or reuse existing
+/// ordinals.
+enum scnEntityAxesFrame : int8_t {
+  /// No override; object, group, or folder inherits its default frame.
+  scnEntityAxesFrame_UNSPECIFIED = 0,
+  /// Local velocity axes aligned with instantaneous motion or displayed path
+  /// tangent (falls back to ENU for stationary surface sites).
+  scnEntityAxesFrame_VELOCITY = 1,
+  /// Orbital Local Vertical Local Horizontal (along-track, orbit normal,
+  /// radial). Distinct from geodetic VVLH.
+  scnEntityAxesFrame_LVLH = 2,
+  /// Host spacecraft or entity body-fixed attitude orientation.
+  scnEntityAxesFrame_BODY = 3,
+  /// Radial, In-track, Cross-track orbital frame.
+  scnEntityAxesFrame_RIC = 4,
+  /// Geodetic Vehicle Velocity Local Horizontal (local horizontal / local up).
+  /// Distinct from orbital LVLH.
+  scnEntityAxesFrame_VVLH = 5,
+  /// Topocentric East-North-Up local tangent frame.
+  scnEntityAxesFrame_ENU = 6,
+  /// Topocentric North-East-Down local tangent frame.
+  scnEntityAxesFrame_NED = 7,
+  /// Topocentric North-East-Up local tangent frame.
+  scnEntityAxesFrame_NEU = 8,
+  /// True Equator Mean Equinox of Date frame.
+  scnEntityAxesFrame_TEME = 9,
+  /// Central-body fixed rotating frame (e.g. ECEF / ITRF).
+  scnEntityAxesFrame_FIXED = 10,
+  /// Central-body inertial frame (e.g. ICRF / GCRF / EME2000).
+  scnEntityAxesFrame_INERTIAL = 11,
+  scnEntityAxesFrame_MIN = scnEntityAxesFrame_UNSPECIFIED,
+  scnEntityAxesFrame_MAX = scnEntityAxesFrame_INERTIAL
+};
+
+inline const scnEntityAxesFrame (&EnumValuesscnEntityAxesFrame())[12] {
+  static const scnEntityAxesFrame values[] = {
+    scnEntityAxesFrame_UNSPECIFIED,
+    scnEntityAxesFrame_VELOCITY,
+    scnEntityAxesFrame_LVLH,
+    scnEntityAxesFrame_BODY,
+    scnEntityAxesFrame_RIC,
+    scnEntityAxesFrame_VVLH,
+    scnEntityAxesFrame_ENU,
+    scnEntityAxesFrame_NED,
+    scnEntityAxesFrame_NEU,
+    scnEntityAxesFrame_TEME,
+    scnEntityAxesFrame_FIXED,
+    scnEntityAxesFrame_INERTIAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesscnEntityAxesFrame() {
+  static const char * const names[13] = {
+    "UNSPECIFIED",
+    "VELOCITY",
+    "LVLH",
+    "BODY",
+    "RIC",
+    "VVLH",
+    "ENU",
+    "NED",
+    "NEU",
+    "TEME",
+    "FIXED",
+    "INERTIAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamescnEntityAxesFrame(scnEntityAxesFrame e) {
+  if (::flatbuffers::IsOutRange(e, scnEntityAxesFrame_UNSPECIFIED, scnEntityAxesFrame_INERTIAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesscnEntityAxesFrame()[index];
+}
+
 /// Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates : int8_t {
   scnRicCoordinates_CURVILINEAR = 0,
@@ -387,7 +466,8 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SENSOR_DETECTED_DOT_SIZE = 118,
     VT_SENSOR_DETECTED_DOT_COLOR = 120,
     VT_PATH_AHEAD_REV = 122,
-    VT_PATH_BEHIND_REV = 124
+    VT_PATH_BEHIND_REV = 124,
+    VT_RIC_AXES_FRAME = 126
   };
   const ::flatbuffers::String *DOT_COLOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DOT_COLOR);
@@ -609,6 +689,12 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double PATH_BEHIND_REV() const {
     return GetField<double>(VT_PATH_BEHIND_REV, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Reference frame for the entity's displayed axes (#2941). UNSPECIFIED
+  /// inherits the object's or group's default frame. Independent of
+  /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
+  scnEntityAxesFrame RIC_AXES_FRAME() const {
+    return static_cast<scnEntityAxesFrame>(GetField<int8_t>(VT_RIC_AXES_FRAME, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -692,6 +778,7 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SENSOR_DETECTED_DOT_COLOR()) &&
            VerifyField<double>(verifier, VT_PATH_AHEAD_REV, 8) &&
            VerifyField<double>(verifier, VT_PATH_BEHIND_REV, 8) &&
+           VerifyField<int8_t>(verifier, VT_RIC_AXES_FRAME, 1) &&
            verifier.EndTable();
   }
 };
@@ -883,6 +970,9 @@ struct SCNDisplayStyleBuilder {
   void add_PATH_BEHIND_REV(double PATH_BEHIND_REV) {
     fbb_.AddElement<double>(SCNDisplayStyle::VT_PATH_BEHIND_REV, PATH_BEHIND_REV, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_RIC_AXES_FRAME(scnEntityAxesFrame RIC_AXES_FRAME) {
+    fbb_.AddElement<int8_t>(SCNDisplayStyle::VT_RIC_AXES_FRAME, static_cast<int8_t>(RIC_AXES_FRAME), 0);
+  }
   explicit SCNDisplayStyleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -956,7 +1046,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
     double SENSOR_DETECTED_DOT_SIZE = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::String> SENSOR_DETECTED_DOT_COLOR = 0,
     double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
-    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN()) {
+    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN(),
+    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED) {
   SCNDisplayStyleBuilder builder_(_fbb);
   builder_.add_PATH_BEHIND_REV(PATH_BEHIND_REV);
   builder_.add_PATH_AHEAD_REV(PATH_AHEAD_REV);
@@ -1006,6 +1097,7 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
   builder_.add_PATH_RELATIVE_TO(PATH_RELATIVE_TO);
   builder_.add_OUTLINE_COLOR(OUTLINE_COLOR);
   builder_.add_DOT_COLOR(DOT_COLOR);
+  builder_.add_RIC_AXES_FRAME(RIC_AXES_FRAME);
   builder_.add_SENSOR_ON_TERRAIN(SENSOR_ON_TERRAIN);
   builder_.add_SENSOR_STOP_AT_OCCLUSION(SENSOR_STOP_AT_OCCLUSION);
   builder_.add_SENSOR_VIEWSHED(SENSOR_VIEWSHED);
@@ -1084,7 +1176,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
     double SENSOR_DETECTED_DOT_SIZE = std::numeric_limits<double>::quiet_NaN(),
     const char *SENSOR_DETECTED_DOT_COLOR = nullptr,
     double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
-    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN()) {
+    double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN(),
+    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED) {
   auto DOT_COLOR__ = DOT_COLOR ? _fbb.CreateString(DOT_COLOR) : 0;
   auto OUTLINE_COLOR__ = OUTLINE_COLOR ? _fbb.CreateString(OUTLINE_COLOR) : 0;
   auto PATH_RELATIVE_TO__ = PATH_RELATIVE_TO ? _fbb.CreateString(PATH_RELATIVE_TO) : 0;
@@ -1166,7 +1259,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
       SENSOR_DETECTED_DOT_SIZE,
       SENSOR_DETECTED_DOT_COLOR__,
       PATH_AHEAD_REV,
-      PATH_BEHIND_REV);
+      PATH_BEHIND_REV,
+      RIC_AXES_FRAME);
 }
 
 /// Relative-motion RIC box and RPO time-lapse settings kept with a scenario.
