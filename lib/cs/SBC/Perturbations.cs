@@ -268,6 +268,18 @@ public struct Perturbations : IFlatbufferObject
   /// 4, 50 or 106). 0 when the series is not truncated or the count is not
   /// stated.
   public ushort REDUCTION_THEORY_TERMS { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+  /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+  /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+  public double HARRIS_PRIESTER_EXPONENT { get { int o = __p.__offset(98); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Whether the drag atmosphere co-rotates with the central body (consumed by
+  /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+  /// (co-rotating for FFM).
+  public ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE { get { int o = __p.__offset(100); return o != 0 ? (ocmAtmosphereRotation)__p.bb.Get(o + __p.bb_pos) : ocmAtmosphereRotation.UNSPECIFIED; } }
+  /// Empirical horizontal neutral-wind model added to the drag relative
+  /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+  /// the propagator's default (no wind for FFM).
+  public ocmHorizontalWindModel HORIZONTAL_WIND_MODEL { get { int o = __p.__offset(102); return o != 0 ? (ocmHorizontalWindModel)__p.bb.Get(o + __p.bb_pos) : ocmHorizontalWindModel.UNSPECIFIED; } }
 
   public static Offset<Perturbations> CreatePerturbations(FlatBufferBuilder builder,
       VectorOffset COMMENTOffset = default(VectorOffset),
@@ -316,8 +328,12 @@ public struct Perturbations : IFlatbufferObject
       VectorOffset SPACE_WEATHEROffset = default(VectorOffset),
       VectorOffset DENSITY_CORRECTION_NODE_TIMES_MSOffset = default(VectorOffset),
       VectorOffset DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSOffset = default(VectorOffset),
-      ushort REDUCTION_THEORY_TERMS = 0) {
-    builder.StartTable(47);
+      ushort REDUCTION_THEORY_TERMS = 0,
+      double HARRIS_PRIESTER_EXPONENT = Double.NaN,
+      ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE = ocmAtmosphereRotation.UNSPECIFIED,
+      ocmHorizontalWindModel HORIZONTAL_WIND_MODEL = ocmHorizontalWindModel.UNSPECIFIED) {
+    builder.StartTable(50);
+    Perturbations.AddHARRIS_PRIESTER_EXPONENT(builder, HARRIS_PRIESTER_EXPONENT);
     Perturbations.AddFIXED_Y10P7_MEAN(builder, FIXED_Y10P7_MEAN);
     Perturbations.AddFIXED_Y10P7(builder, FIXED_Y10P7);
     Perturbations.AddFIXED_S10P7_MEAN(builder, FIXED_S10P7_MEAN);
@@ -363,12 +379,14 @@ public struct Perturbations : IFlatbufferObject
     Perturbations.AddREDUCTION_THEORY_TERMS(builder, REDUCTION_THEORY_TERMS);
     Perturbations.AddMAXIMUM_ZONAL_DEGREE(builder, MAXIMUM_ZONAL_DEGREE);
     Perturbations.AddMAXIMUM_TESSERAL_DEGREE(builder, MAXIMUM_TESSERAL_DEGREE);
+    Perturbations.AddHORIZONTAL_WIND_MODEL(builder, HORIZONTAL_WIND_MODEL);
+    Perturbations.AddDRAG_COROTATING_ATMOSPHERE(builder, DRAG_COROTATING_ATMOSPHERE);
     Perturbations.AddDENSITY_CORRECTION(builder, DENSITY_CORRECTION);
     Perturbations.AddWEATHER_SOURCE(builder, WEATHER_SOURCE);
     return Perturbations.EndPerturbations(builder);
   }
 
-  public static void StartPerturbations(FlatBufferBuilder builder) { builder.StartTable(47); }
+  public static void StartPerturbations(FlatBufferBuilder builder) { builder.StartTable(50); }
   public static void AddCOMMENT(FlatBufferBuilder builder, VectorOffset COMMENTOffset) { builder.AddOffset(0, COMMENTOffset.Value, 0); }
   public static VectorOffset CreateCOMMENTVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateCOMMENTVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
@@ -441,6 +459,9 @@ public struct Perturbations : IFlatbufferObject
   public static VectorOffset CreateDENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddREDUCTION_THEORY_TERMS(FlatBufferBuilder builder, ushort REDUCTION_THEORY_TERMS) { builder.AddUshort(46, REDUCTION_THEORY_TERMS, 0); }
+  public static void AddHARRIS_PRIESTER_EXPONENT(FlatBufferBuilder builder, double HARRIS_PRIESTER_EXPONENT) { builder.AddDouble(47, HARRIS_PRIESTER_EXPONENT, Double.NaN); }
+  public static void AddDRAG_COROTATING_ATMOSPHERE(FlatBufferBuilder builder, ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE) { builder.AddByte(48, (byte)DRAG_COROTATING_ATMOSPHERE, 0); }
+  public static void AddHORIZONTAL_WIND_MODEL(FlatBufferBuilder builder, ocmHorizontalWindModel HORIZONTAL_WIND_MODEL) { builder.AddByte(49, (byte)HORIZONTAL_WIND_MODEL, 0); }
   public static Offset<Perturbations> EndPerturbations(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<Perturbations>(o);
@@ -503,6 +524,9 @@ public struct Perturbations : IFlatbufferObject
     _o.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = new List<double>();
     for (var _j = 0; _j < this.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSLength; ++_j) {_o.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.Add(this.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS(_j));}
     _o.REDUCTION_THEORY_TERMS = this.REDUCTION_THEORY_TERMS;
+    _o.HARRIS_PRIESTER_EXPONENT = this.HARRIS_PRIESTER_EXPONENT;
+    _o.DRAG_COROTATING_ATMOSPHERE = this.DRAG_COROTATING_ATMOSPHERE;
+    _o.HORIZONTAL_WIND_MODEL = this.HORIZONTAL_WIND_MODEL;
   }
   public static Offset<Perturbations> Pack(FlatBufferBuilder builder, PerturbationsT _o) {
     if (_o == null) return default(Offset<Perturbations>);
@@ -601,7 +625,10 @@ public struct Perturbations : IFlatbufferObject
       _SPACE_WEATHER,
       _DENSITY_CORRECTION_NODE_TIMES_MS,
       _DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS,
-      _o.REDUCTION_THEORY_TERMS);
+      _o.REDUCTION_THEORY_TERMS,
+      _o.HARRIS_PRIESTER_EXPONENT,
+      _o.DRAG_COROTATING_ATMOSPHERE,
+      _o.HORIZONTAL_WIND_MODEL);
   }
 }
 
@@ -654,6 +681,9 @@ public class PerturbationsT
   public List<long> DENSITY_CORRECTION_NODE_TIMES_MS { get; set; }
   public List<double> DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS { get; set; }
   public ushort REDUCTION_THEORY_TERMS { get; set; }
+  public double HARRIS_PRIESTER_EXPONENT { get; set; }
+  public ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE { get; set; }
+  public ocmHorizontalWindModel HORIZONTAL_WIND_MODEL { get; set; }
 
   public PerturbationsT() {
     this.COMMENT = null;
@@ -703,6 +733,9 @@ public class PerturbationsT
     this.DENSITY_CORRECTION_NODE_TIMES_MS = null;
     this.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = null;
     this.REDUCTION_THEORY_TERMS = 0;
+    this.HARRIS_PRIESTER_EXPONENT = Double.NaN;
+    this.DRAG_COROTATING_ATMOSPHERE = ocmAtmosphereRotation.UNSPECIFIED;
+    this.HORIZONTAL_WIND_MODEL = ocmHorizontalWindModel.UNSPECIFIED;
   }
 }
 
@@ -759,6 +792,9 @@ static public class PerturbationsVerify
       && verifier.VerifyVectorOfData(tablePos, 92 /*DENSITY_CORRECTION_NODE_TIMES_MS*/, 8 /*long*/, false)
       && verifier.VerifyVectorOfData(tablePos, 94 /*DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS*/, 8 /*double*/, false)
       && verifier.VerifyField(tablePos, 96 /*REDUCTION_THEORY_TERMS*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyField(tablePos, 98 /*HARRIS_PRIESTER_EXPONENT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 100 /*DRAG_COROTATING_ATMOSPHERE*/, 1 /*ocmAtmosphereRotation*/, 1, false)
+      && verifier.VerifyField(tablePos, 102 /*HORIZONTAL_WIND_MODEL*/, 1 /*ocmHorizontalWindModel*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

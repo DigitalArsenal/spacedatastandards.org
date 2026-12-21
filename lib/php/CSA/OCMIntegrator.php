@@ -6,10 +6,10 @@ use \Google\FlatBuffers\Table;
 use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 class OCMIntegrator extends Table
 {
     /**
@@ -126,22 +126,34 @@ class OCMIntegrator extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+    /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+    /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+    /**
+     * @return byte
+     */
+    public function getALGORITHM()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \pcfIntegratorAlgorithm::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOCMIntegrator(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OCMIntegrator
      */
-    public static function createOCMIntegrator(FlatBufferBuilder $builder, $MODE, $COORDINATE_SYSTEM, $PARTIALS, $STEP_MODE, $FIXED_STEP, $STEP_SIZE_SELECTION, $INITIAL_STEP_SECONDS, $ERROR_CONTROL)
+    public static function createOCMIntegrator(FlatBufferBuilder $builder, $MODE, $COORDINATE_SYSTEM, $PARTIALS, $STEP_MODE, $FIXED_STEP, $STEP_SIZE_SELECTION, $INITIAL_STEP_SECONDS, $ERROR_CONTROL, $ALGORITHM)
     {
-        $builder->startObject(8);
+        $builder->startObject(9);
         self::addMODE($builder, $MODE);
         self::addCOORDINATE_SYSTEM($builder, $COORDINATE_SYSTEM);
         self::addPARTIALS($builder, $PARTIALS);
@@ -150,6 +162,7 @@ class OCMIntegrator extends Table
         self::addSTEP_SIZE_SELECTION($builder, $STEP_SIZE_SELECTION);
         self::addINITIAL_STEP_SECONDS($builder, $INITIAL_STEP_SECONDS);
         self::addERROR_CONTROL($builder, $ERROR_CONTROL);
+        self::addALGORITHM($builder, $ALGORITHM);
         $o = $builder->endObject();
         return $o;
     }
@@ -232,6 +245,16 @@ class OCMIntegrator extends Table
     public static function addERROR_CONTROL(FlatBufferBuilder $builder, $ERROR_CONTROL)
     {
         $builder->addDoubleX(7, $ERROR_CONTROL, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addALGORITHM(FlatBufferBuilder $builder, $ALGORITHM)
+    {
+        $builder->addByteX(8, $ALGORITHM, 0);
     }
 
     /**

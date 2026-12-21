@@ -7,10 +7,10 @@ import (
 	"math"
 )
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 type OCMIntegrator struct {
 	_tab flatbuffers.Table
 }
@@ -226,8 +226,34 @@ func (rcv *OCMIntegrator) MutateErrorControl(n float64) bool {
 	return rcv.MutateERROR_CONTROL(n)
 }
 
+/// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+/// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+/// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+func (rcv *OCMIntegrator) ALGORITHM() pcfIntegratorAlgorithm {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return pcfIntegratorAlgorithm(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OCMIntegrator) Algorithm() pcfIntegratorAlgorithm {
+	return rcv.ALGORITHM()
+}
+
+/// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+/// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+/// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+func (rcv *OCMIntegrator) MutateALGORITHM(n pcfIntegratorAlgorithm) bool {
+	return rcv._tab.MutateByteSlot(20, byte(n))
+}
+
+func (rcv *OCMIntegrator) MutateAlgorithm(n pcfIntegratorAlgorithm) bool {
+	return rcv.MutateALGORITHM(n)
+}
+
 func OCMIntegratorStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(9)
 }
 func OCMIntegratorAddMODE(builder *flatbuffers.Builder, MODE ocmIntegratorMode) {
 	builder.PrependByteSlot(0, byte(MODE), 0)
@@ -276,6 +302,12 @@ func OCMIntegratorAddERROR_CONTROL(builder *flatbuffers.Builder, ERROR_CONTROL f
 }
 func OCMIntegratorAddErrorControl(builder *flatbuffers.Builder, ERROR_CONTROL float64) {
 	OCMIntegratorAddERROR_CONTROL(builder, ERROR_CONTROL)
+}
+func OCMIntegratorAddALGORITHM(builder *flatbuffers.Builder, ALGORITHM pcfIntegratorAlgorithm) {
+	builder.PrependByteSlot(8, byte(ALGORITHM), 0)
+}
+func OCMIntegratorAddAlgorithm(builder *flatbuffers.Builder, ALGORITHM pcfIntegratorAlgorithm) {
+	OCMIntegratorAddALGORITHM(builder, ALGORITHM)
 }
 func OCMIntegratorEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

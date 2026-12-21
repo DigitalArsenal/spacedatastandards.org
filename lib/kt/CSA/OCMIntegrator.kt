@@ -17,10 +17,10 @@ import java.nio.ByteOrder
 import kotlin.math.sign
 
 /**
- * Settings of the numerical integrator that made a solution, as a legacy SP
- * Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
- * integrator keywords). Present only on a message made from such a message;
- * a reader of any other message treats it as absent.
+ * Settings of the numerical integrator that made or propagates a solution
+ * (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+ * Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+ * numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
  */
 @Suppress("unused")
 class OCMIntegrator : Table() {
@@ -98,6 +98,16 @@ class OCMIntegrator : Table() {
             val o = __offset(18)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+     * for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+     * GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+     */
+    val algorithm : UByte
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOCMIntegrator(_bb: ByteBuffer): OCMIntegrator = getRootAsOCMIntegrator(_bb, OCMIntegrator())
@@ -105,10 +115,11 @@ class OCMIntegrator : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOCMIntegrator(builder: FlatBufferBuilder, mode: UByte, coordinateSystem: UByte, partials: UByte, stepMode: UByte, fixedStep: Boolean, stepSizeSelection: UByte, initialStepSeconds: Double, errorControl: Double) : Int {
-            builder.startTable(8)
+        fun createOCMIntegrator(builder: FlatBufferBuilder, mode: UByte, coordinateSystem: UByte, partials: UByte, stepMode: UByte, fixedStep: Boolean, stepSizeSelection: UByte, initialStepSeconds: Double, errorControl: Double, algorithm: UByte) : Int {
+            builder.startTable(9)
             addERRORCONTROL(builder, errorControl)
             addINITIALSTEPSECONDS(builder, initialStepSeconds)
+            addALGORITHM(builder, algorithm)
             addSTEPSIZESELECTION(builder, stepSizeSelection)
             addFIXEDSTEP(builder, fixedStep)
             addSTEPMODE(builder, stepMode)
@@ -117,7 +128,7 @@ class OCMIntegrator : Table() {
             addMODE(builder, mode)
             return endOCMIntegrator(builder)
         }
-        fun startOCMIntegrator(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startOCMIntegrator(builder: FlatBufferBuilder) = builder.startTable(9)
         fun addMODE(builder: FlatBufferBuilder, mode: UByte) = builder.addByte(0, mode.toByte(), 0)
         fun addCOORDINATESYSTEM(builder: FlatBufferBuilder, coordinateSystem: UByte) = builder.addByte(1, coordinateSystem.toByte(), 0)
         fun addPARTIALS(builder: FlatBufferBuilder, partials: UByte) = builder.addByte(2, partials.toByte(), 0)
@@ -126,6 +137,7 @@ class OCMIntegrator : Table() {
         fun addSTEPSIZESELECTION(builder: FlatBufferBuilder, stepSizeSelection: UByte) = builder.addByte(5, stepSizeSelection.toByte(), 0)
         fun addINITIALSTEPSECONDS(builder: FlatBufferBuilder, initialStepSeconds: Double) = builder.addDouble(6, initialStepSeconds, Double.NaN)
         fun addERRORCONTROL(builder: FlatBufferBuilder, errorControl: Double) = builder.addDouble(7, errorControl, Double.NaN)
+        fun addALGORITHM(builder: FlatBufferBuilder, algorithm: UByte) = builder.addByte(8, algorithm.toByte(), 0)
         fun endOCMIntegrator(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

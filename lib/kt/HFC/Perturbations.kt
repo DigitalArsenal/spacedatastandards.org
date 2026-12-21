@@ -587,6 +587,36 @@ class Perturbations : Table() {
             val o = __offset(96)
             return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
         }
+    /**
+     * Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+     * (dimensionless, typically 2 for low-inclination orbits through 6 for
+     * polar orbits; FFM default 4 when unstated). NaN when not stated.
+     */
+    val harrisPriesterExponent : Double
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Whether the drag atmosphere co-rotates with the central body (consumed by
+     * FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+     * (co-rotating for FFM).
+     */
+    val dragCorotatingAtmosphere : UByte
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Empirical horizontal neutral-wind model added to the drag relative
+     * velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+     * the propagator's default (no wind for FFM).
+     */
+    val horizontalWindModel : UByte
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPerturbations(_bb: ByteBuffer): Perturbations = getRootAsPerturbations(_bb, Perturbations())
@@ -594,8 +624,9 @@ class Perturbations : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPerturbations(builder: FlatBufferBuilder, commentOffset: Int, atmosphericModelOffset: Int, gravityModelOffset: Int, gravityDegree: Int, gravityOrder: Int, gm: Double, nBodyPerturbationsOffset: Int, oceanTidesModelOffset: Int, solidTidesModelOffset: Int, atmosphericTidesModelOffset: Int, geopotentialModelOffset: Int, solarRadPressureOffset: Int, albedoOffset: Int, thermalOffset: Int, relativityOffset: Int, atmosphericDragOffset: Int, fixedGeomagKp: Double, fixedF10P7: Double, fixedF10P7Mean: Double, fixedGeomagAp: Double, atmosphericModelNameOffset: Int, equatorialRadius: Double, centralBodyRotation: Double, oblateFlattening: Double, reductionTheoryOffset: Int, albedoGridSize: UInt, shadowModelOffset: Int, shadowBodiesOffset: Int, swDataSourceOffset: Int, swDataEpochOffset: Int, swInterpMethodOffset: Int, fixedGeomagDst: Double, fixedM10P7: Double, fixedM10P7Mean: Double, fixedS10P7: Double, fixedS10P7Mean: Double, fixedY10P7: Double, fixedY10P7Mean: Double, maximumTesseralDegree: UShort, maximumZonalDegree: UShort, weatherSource: UByte, densityCorrection: UByte, densityCorrectionCidOffset: Int, spaceWeatherOffset: Int, densityCorrectionNodeTimesMsOffset: Int, densityCorrectionLogDensityScaleDimensionlessOffset: Int, reductionTheoryTerms: UShort) : Int {
-            builder.startTable(47)
+        fun createPerturbations(builder: FlatBufferBuilder, commentOffset: Int, atmosphericModelOffset: Int, gravityModelOffset: Int, gravityDegree: Int, gravityOrder: Int, gm: Double, nBodyPerturbationsOffset: Int, oceanTidesModelOffset: Int, solidTidesModelOffset: Int, atmosphericTidesModelOffset: Int, geopotentialModelOffset: Int, solarRadPressureOffset: Int, albedoOffset: Int, thermalOffset: Int, relativityOffset: Int, atmosphericDragOffset: Int, fixedGeomagKp: Double, fixedF10P7: Double, fixedF10P7Mean: Double, fixedGeomagAp: Double, atmosphericModelNameOffset: Int, equatorialRadius: Double, centralBodyRotation: Double, oblateFlattening: Double, reductionTheoryOffset: Int, albedoGridSize: UInt, shadowModelOffset: Int, shadowBodiesOffset: Int, swDataSourceOffset: Int, swDataEpochOffset: Int, swInterpMethodOffset: Int, fixedGeomagDst: Double, fixedM10P7: Double, fixedM10P7Mean: Double, fixedS10P7: Double, fixedS10P7Mean: Double, fixedY10P7: Double, fixedY10P7Mean: Double, maximumTesseralDegree: UShort, maximumZonalDegree: UShort, weatherSource: UByte, densityCorrection: UByte, densityCorrectionCidOffset: Int, spaceWeatherOffset: Int, densityCorrectionNodeTimesMsOffset: Int, densityCorrectionLogDensityScaleDimensionlessOffset: Int, reductionTheoryTerms: UShort, harrisPriesterExponent: Double, dragCorotatingAtmosphere: UByte, horizontalWindModel: UByte) : Int {
+            builder.startTable(50)
+            addHARRISPRIESTEREXPONENT(builder, harrisPriesterExponent)
             addFIXEDY10P7MEAN(builder, fixedY10P7Mean)
             addFIXEDY10P7(builder, fixedY10P7)
             addFIXEDS10P7MEAN(builder, fixedS10P7Mean)
@@ -641,11 +672,13 @@ class Perturbations : Table() {
             addREDUCTIONTHEORYTERMS(builder, reductionTheoryTerms)
             addMAXIMUMZONALDEGREE(builder, maximumZonalDegree)
             addMAXIMUMTESSERALDEGREE(builder, maximumTesseralDegree)
+            addHORIZONTALWINDMODEL(builder, horizontalWindModel)
+            addDRAGCOROTATINGATMOSPHERE(builder, dragCorotatingAtmosphere)
             addDENSITYCORRECTION(builder, densityCorrection)
             addWEATHERSOURCE(builder, weatherSource)
             return endPerturbations(builder)
         }
-        fun startPerturbations(builder: FlatBufferBuilder) = builder.startTable(47)
+        fun startPerturbations(builder: FlatBufferBuilder) = builder.startTable(50)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(0, comment, 0)
         fun createCommentVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
@@ -733,6 +766,9 @@ class Perturbations : Table() {
         }
         fun startDensityCorrectionLogDensityScaleDimensionlessVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addREDUCTIONTHEORYTERMS(builder: FlatBufferBuilder, reductionTheoryTerms: UShort) = builder.addShort(46, reductionTheoryTerms.toShort(), 0)
+        fun addHARRISPRIESTEREXPONENT(builder: FlatBufferBuilder, harrisPriesterExponent: Double) = builder.addDouble(47, harrisPriesterExponent, Double.NaN)
+        fun addDRAGCOROTATINGATMOSPHERE(builder: FlatBufferBuilder, dragCorotatingAtmosphere: UByte) = builder.addByte(48, dragCorotatingAtmosphere.toByte(), 0)
+        fun addHORIZONTALWINDMODEL(builder: FlatBufferBuilder, horizontalWindModel: UByte) = builder.addByte(49, horizontalWindModel.toByte(), 0)
         fun endPerturbations(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

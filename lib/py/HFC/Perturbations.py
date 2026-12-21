@@ -525,8 +525,38 @@ class Perturbations(object):
             return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
         return 0
 
+    # Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+    # (dimensionless, typically 2 for low-inclination orbits through 6 for
+    # polar orbits; FFM default 4 when unstated). NaN when not stated.
+    # Perturbations
+    def HARRIS_PRIESTER_EXPONENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Whether the drag atmosphere co-rotates with the central body (consumed by
+    # FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+    # (co-rotating for FFM).
+    # Perturbations
+    def DRAG_COROTATING_ATMOSPHERE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Empirical horizontal neutral-wind model added to the drag relative
+    # velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+    # the propagator's default (no wind for FFM).
+    # Perturbations
+    def HORIZONTAL_WIND_MODEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
 def PerturbationsStart(builder):
-    builder.StartObject(47)
+    builder.StartObject(50)
 
 def Start(builder):
     PerturbationsStart(builder)
@@ -881,6 +911,24 @@ def PerturbationsAddREDUCTION_THEORY_TERMS(builder, REDUCTION_THEORY_TERMS):
 def AddREDUCTION_THEORY_TERMS(builder, REDUCTION_THEORY_TERMS):
     PerturbationsAddREDUCTION_THEORY_TERMS(builder, REDUCTION_THEORY_TERMS)
 
+def PerturbationsAddHARRIS_PRIESTER_EXPONENT(builder, HARRIS_PRIESTER_EXPONENT):
+    builder.PrependFloat64Slot(47, HARRIS_PRIESTER_EXPONENT, float('nan'))
+
+def AddHARRIS_PRIESTER_EXPONENT(builder, HARRIS_PRIESTER_EXPONENT):
+    PerturbationsAddHARRIS_PRIESTER_EXPONENT(builder, HARRIS_PRIESTER_EXPONENT)
+
+def PerturbationsAddDRAG_COROTATING_ATMOSPHERE(builder, DRAG_COROTATING_ATMOSPHERE):
+    builder.PrependUint8Slot(48, DRAG_COROTATING_ATMOSPHERE, 0)
+
+def AddDRAG_COROTATING_ATMOSPHERE(builder, DRAG_COROTATING_ATMOSPHERE):
+    PerturbationsAddDRAG_COROTATING_ATMOSPHERE(builder, DRAG_COROTATING_ATMOSPHERE)
+
+def PerturbationsAddHORIZONTAL_WIND_MODEL(builder, HORIZONTAL_WIND_MODEL):
+    builder.PrependUint8Slot(49, HORIZONTAL_WIND_MODEL, 0)
+
+def AddHORIZONTAL_WIND_MODEL(builder, HORIZONTAL_WIND_MODEL):
+    PerturbationsAddHORIZONTAL_WIND_MODEL(builder, HORIZONTAL_WIND_MODEL)
+
 def PerturbationsEnd(builder):
     return builder.EndObject()
 
@@ -946,6 +994,9 @@ class PerturbationsT(object):
         DENSITY_CORRECTION_NODE_TIMES_MS = None,
         DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = None,
         REDUCTION_THEORY_TERMS = 0,
+        HARRIS_PRIESTER_EXPONENT = float('nan'),
+        DRAG_COROTATING_ATMOSPHERE = 0,
+        HORIZONTAL_WIND_MODEL = 0,
     ):
         self.COMMENT = COMMENT  # type: Optional[List[Optional[str]]]
         self.ATMOSPHERIC_MODEL = ATMOSPHERIC_MODEL  # type: Optional[ATM.ATMT]
@@ -994,6 +1045,9 @@ class PerturbationsT(object):
         self.DENSITY_CORRECTION_NODE_TIMES_MS = DENSITY_CORRECTION_NODE_TIMES_MS  # type: Optional[List[int]]
         self.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS  # type: Optional[List[float]]
         self.REDUCTION_THEORY_TERMS = REDUCTION_THEORY_TERMS  # type: int
+        self.HARRIS_PRIESTER_EXPONENT = HARRIS_PRIESTER_EXPONENT  # type: float
+        self.DRAG_COROTATING_ATMOSPHERE = DRAG_COROTATING_ATMOSPHERE  # type: int
+        self.HORIZONTAL_WIND_MODEL = HORIZONTAL_WIND_MODEL  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1089,6 +1143,9 @@ class PerturbationsT(object):
             else:
                 self.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = Perturbations.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSAsNumpy()
         self.REDUCTION_THEORY_TERMS = Perturbations.REDUCTION_THEORY_TERMS()
+        self.HARRIS_PRIESTER_EXPONENT = Perturbations.HARRIS_PRIESTER_EXPONENT()
+        self.DRAG_COROTATING_ATMOSPHERE = Perturbations.DRAG_COROTATING_ATMOSPHERE()
+        self.HORIZONTAL_WIND_MODEL = Perturbations.HORIZONTAL_WIND_MODEL()
 
     # PerturbationsT
     def Pack(self, builder):
@@ -1242,5 +1299,8 @@ class PerturbationsT(object):
         if self.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS is not None:
             PerturbationsAddDENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS(builder, DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS)
         PerturbationsAddREDUCTION_THEORY_TERMS(builder, self.REDUCTION_THEORY_TERMS)
+        PerturbationsAddHARRIS_PRIESTER_EXPONENT(builder, self.HARRIS_PRIESTER_EXPONENT)
+        PerturbationsAddDRAG_COROTATING_ATMOSPHERE(builder, self.DRAG_COROTATING_ATMOSPHERE)
+        PerturbationsAddHORIZONTAL_WIND_MODEL(builder, self.HORIZONTAL_WIND_MODEL)
         Perturbations = PerturbationsEnd(builder)
         return Perturbations

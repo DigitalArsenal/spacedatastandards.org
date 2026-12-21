@@ -457,6 +457,90 @@ inline const char *EnumNameocmStepSelection(ocmStepSelection e) {
   return EnumNamesocmStepSelection()[index];
 }
 
+/// Whether the drag atmosphere co-rotates with the central body. Append new
+/// values only.
+enum ocmAtmosphereRotation : uint8_t {
+  /// Not stated: the propagator uses its own default (co-rotating for FFM).
+  ocmAtmosphereRotation_UNSPECIFIED = 0,
+  /// Non-rotating (inertial) atmosphere: central-body rotation velocity is
+  /// not subtracted from the spacecraft velocity.
+  ocmAtmosphereRotation_NON_ROTATING = 1,
+  /// Atmosphere co-rotates rigidly with the central body
+  /// (v_rel = v - omega x r).
+  ocmAtmosphereRotation_COROTATING = 2,
+  ocmAtmosphereRotation_MIN = ocmAtmosphereRotation_UNSPECIFIED,
+  ocmAtmosphereRotation_MAX = ocmAtmosphereRotation_COROTATING
+};
+
+inline const ocmAtmosphereRotation (&EnumValuesocmAtmosphereRotation())[3] {
+  static const ocmAtmosphereRotation values[] = {
+    ocmAtmosphereRotation_UNSPECIFIED,
+    ocmAtmosphereRotation_NON_ROTATING,
+    ocmAtmosphereRotation_COROTATING
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesocmAtmosphereRotation() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "NON_ROTATING",
+    "COROTATING",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameocmAtmosphereRotation(ocmAtmosphereRotation e) {
+  if (::flatbuffers::IsOutRange(e, ocmAtmosphereRotation_UNSPECIFIED, ocmAtmosphereRotation_COROTATING)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesocmAtmosphereRotation()[index];
+}
+
+/// Empirical horizontal neutral-wind model added to the drag relative velocity
+/// (consumed by FFM's plugin_set_drag_options). Append new values only.
+enum ocmHorizontalWindModel : uint8_t {
+  /// Not stated: the propagator uses its own default (no wind for FFM).
+  ocmHorizontalWindModel_UNSPECIFIED = 0,
+  /// No horizontal neutral wind (co-rotating or inertial background only).
+  ocmHorizontalWindModel_NONE = 1,
+  /// HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth
+  /// and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted).
+  ocmHorizontalWindModel_HWM14_QUIET = 2,
+  /// HWM14 total horizontal neutral winds (quiet-time winds plus DWM07
+  /// geomagnetic disturbance winds driven by 3-hour ap).
+  ocmHorizontalWindModel_HWM14_TOTAL = 3,
+  ocmHorizontalWindModel_MIN = ocmHorizontalWindModel_UNSPECIFIED,
+  ocmHorizontalWindModel_MAX = ocmHorizontalWindModel_HWM14_TOTAL
+};
+
+inline const ocmHorizontalWindModel (&EnumValuesocmHorizontalWindModel())[4] {
+  static const ocmHorizontalWindModel values[] = {
+    ocmHorizontalWindModel_UNSPECIFIED,
+    ocmHorizontalWindModel_NONE,
+    ocmHorizontalWindModel_HWM14_QUIET,
+    ocmHorizontalWindModel_HWM14_TOTAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesocmHorizontalWindModel() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NONE",
+    "HWM14_QUIET",
+    "HWM14_TOTAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameocmHorizontalWindModel(ocmHorizontalWindModel e) {
+  if (::flatbuffers::IsOutRange(e, ocmHorizontalWindModel_UNSPECIFIED, ocmHorizontalWindModel_HWM14_TOTAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesocmHorizontalWindModel()[index];
+}
+
 /// Estimator class that produced an orbit-determination solution
 /// (batch-vs-filter provenance).
 enum estimatorCategory : int8_t {
@@ -2440,7 +2524,10 @@ struct Perturbations FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SPACE_WEATHER = 90,
     VT_DENSITY_CORRECTION_NODE_TIMES_MS = 92,
     VT_DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = 94,
-    VT_REDUCTION_THEORY_TERMS = 96
+    VT_REDUCTION_THEORY_TERMS = 96,
+    VT_HARRIS_PRIESTER_EXPONENT = 98,
+    VT_DRAG_COROTATING_ATMOSPHERE = 100,
+    VT_HORIZONTAL_WIND_MODEL = 102
   };
   /// Comments in the Perturbations section.
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *COMMENT() const {
@@ -2663,6 +2750,24 @@ struct Perturbations FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint16_t REDUCTION_THEORY_TERMS() const {
     return GetField<uint16_t>(VT_REDUCTION_THEORY_TERMS, 0);
   }
+  /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+  /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+  /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+  double HARRIS_PRIESTER_EXPONENT() const {
+    return GetField<double>(VT_HARRIS_PRIESTER_EXPONENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Whether the drag atmosphere co-rotates with the central body (consumed by
+  /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+  /// (co-rotating for FFM).
+  ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE() const {
+    return static_cast<ocmAtmosphereRotation>(GetField<uint8_t>(VT_DRAG_COROTATING_ATMOSPHERE, 0));
+  }
+  /// Empirical horizontal neutral-wind model added to the drag relative
+  /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+  /// the propagator's default (no wind for FFM).
+  ocmHorizontalWindModel HORIZONTAL_WIND_MODEL() const {
+    return static_cast<ocmHorizontalWindModel>(GetField<uint8_t>(VT_HORIZONTAL_WIND_MODEL, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2740,6 +2845,9 @@ struct Perturbations FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS) &&
            verifier.VerifyVector(DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS()) &&
            VerifyField<uint16_t>(verifier, VT_REDUCTION_THEORY_TERMS, 2) &&
+           VerifyField<double>(verifier, VT_HARRIS_PRIESTER_EXPONENT, 8) &&
+           VerifyField<uint8_t>(verifier, VT_DRAG_COROTATING_ATMOSPHERE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_HORIZONTAL_WIND_MODEL, 1) &&
            verifier.EndTable();
   }
 };
@@ -2889,6 +2997,15 @@ struct PerturbationsBuilder {
   void add_REDUCTION_THEORY_TERMS(uint16_t REDUCTION_THEORY_TERMS) {
     fbb_.AddElement<uint16_t>(Perturbations::VT_REDUCTION_THEORY_TERMS, REDUCTION_THEORY_TERMS, 0);
   }
+  void add_HARRIS_PRIESTER_EXPONENT(double HARRIS_PRIESTER_EXPONENT) {
+    fbb_.AddElement<double>(Perturbations::VT_HARRIS_PRIESTER_EXPONENT, HARRIS_PRIESTER_EXPONENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRAG_COROTATING_ATMOSPHERE(ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE) {
+    fbb_.AddElement<uint8_t>(Perturbations::VT_DRAG_COROTATING_ATMOSPHERE, static_cast<uint8_t>(DRAG_COROTATING_ATMOSPHERE), 0);
+  }
+  void add_HORIZONTAL_WIND_MODEL(ocmHorizontalWindModel HORIZONTAL_WIND_MODEL) {
+    fbb_.AddElement<uint8_t>(Perturbations::VT_HORIZONTAL_WIND_MODEL, static_cast<uint8_t>(HORIZONTAL_WIND_MODEL), 0);
+  }
   explicit PerturbationsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2948,8 +3065,12 @@ inline ::flatbuffers::Offset<Perturbations> CreatePerturbations(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<int64_t>> DENSITY_CORRECTION_NODE_TIMES_MS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = 0,
-    uint16_t REDUCTION_THEORY_TERMS = 0) {
+    uint16_t REDUCTION_THEORY_TERMS = 0,
+    double HARRIS_PRIESTER_EXPONENT = std::numeric_limits<double>::quiet_NaN(),
+    ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE = ocmAtmosphereRotation_UNSPECIFIED,
+    ocmHorizontalWindModel HORIZONTAL_WIND_MODEL = ocmHorizontalWindModel_UNSPECIFIED) {
   PerturbationsBuilder builder_(_fbb);
+  builder_.add_HARRIS_PRIESTER_EXPONENT(HARRIS_PRIESTER_EXPONENT);
   builder_.add_FIXED_Y10P7_MEAN(FIXED_Y10P7_MEAN);
   builder_.add_FIXED_Y10P7(FIXED_Y10P7);
   builder_.add_FIXED_S10P7_MEAN(FIXED_S10P7_MEAN);
@@ -2995,6 +3116,8 @@ inline ::flatbuffers::Offset<Perturbations> CreatePerturbations(
   builder_.add_REDUCTION_THEORY_TERMS(REDUCTION_THEORY_TERMS);
   builder_.add_MAXIMUM_ZONAL_DEGREE(MAXIMUM_ZONAL_DEGREE);
   builder_.add_MAXIMUM_TESSERAL_DEGREE(MAXIMUM_TESSERAL_DEGREE);
+  builder_.add_HORIZONTAL_WIND_MODEL(HORIZONTAL_WIND_MODEL);
+  builder_.add_DRAG_COROTATING_ATMOSPHERE(DRAG_COROTATING_ATMOSPHERE);
   builder_.add_DENSITY_CORRECTION(DENSITY_CORRECTION);
   builder_.add_WEATHER_SOURCE(WEATHER_SOURCE);
   return builder_.Finish();
@@ -3048,7 +3171,10 @@ inline ::flatbuffers::Offset<Perturbations> CreatePerturbationsDirect(
     const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr,
     const std::vector<int64_t> *DENSITY_CORRECTION_NODE_TIMES_MS = nullptr,
     const std::vector<double> *DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = nullptr,
-    uint16_t REDUCTION_THEORY_TERMS = 0) {
+    uint16_t REDUCTION_THEORY_TERMS = 0,
+    double HARRIS_PRIESTER_EXPONENT = std::numeric_limits<double>::quiet_NaN(),
+    ocmAtmosphereRotation DRAG_COROTATING_ATMOSPHERE = ocmAtmosphereRotation_UNSPECIFIED,
+    ocmHorizontalWindModel HORIZONTAL_WIND_MODEL = ocmHorizontalWindModel_UNSPECIFIED) {
   auto COMMENT__ = COMMENT ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMMENT) : 0;
   auto GRAVITY_MODEL__ = GRAVITY_MODEL ? _fbb.CreateString(GRAVITY_MODEL) : 0;
   auto N_BODY_PERTURBATIONS__ = N_BODY_PERTURBATIONS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*N_BODY_PERTURBATIONS) : 0;
@@ -3120,7 +3246,10 @@ inline ::flatbuffers::Offset<Perturbations> CreatePerturbationsDirect(
       SPACE_WEATHER__,
       DENSITY_CORRECTION_NODE_TIMES_MS__,
       DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS__,
-      REDUCTION_THEORY_TERMS);
+      REDUCTION_THEORY_TERMS,
+      HARRIS_PRIESTER_EXPONENT,
+      DRAG_COROTATING_ATMOSPHERE,
+      HORIZONTAL_WIND_MODEL);
 }
 
 struct Maneuver FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -4643,10 +4772,10 @@ inline ::flatbuffers::Offset<OCMSeedSet> CreateOCMSeedSetDirect(
       MESSAGE_ID__);
 }
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 struct OCMIntegrator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OCMIntegratorBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -4657,7 +4786,8 @@ struct OCMIntegrator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FIXED_STEP = 12,
     VT_STEP_SIZE_SELECTION = 14,
     VT_INITIAL_STEP_SECONDS = 16,
-    VT_ERROR_CONTROL = 18
+    VT_ERROR_CONTROL = 18,
+    VT_ALGORITHM = 20
   };
   /// INTEGRATOR MODE.
   ocmIntegratorMode MODE() const {
@@ -4693,6 +4823,12 @@ struct OCMIntegrator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double ERROR_CONTROL() const {
     return GetField<double>(VT_ERROR_CONTROL, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+  /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+  /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+  pcfIntegratorAlgorithm ALGORITHM() const {
+    return static_cast<pcfIntegratorAlgorithm>(GetField<uint8_t>(VT_ALGORITHM, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4704,6 +4840,7 @@ struct OCMIntegrator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_STEP_SIZE_SELECTION, 1) &&
            VerifyField<double>(verifier, VT_INITIAL_STEP_SECONDS, 8) &&
            VerifyField<double>(verifier, VT_ERROR_CONTROL, 8) &&
+           VerifyField<uint8_t>(verifier, VT_ALGORITHM, 1) &&
            verifier.EndTable();
   }
 };
@@ -4736,6 +4873,9 @@ struct OCMIntegratorBuilder {
   void add_ERROR_CONTROL(double ERROR_CONTROL) {
     fbb_.AddElement<double>(OCMIntegrator::VT_ERROR_CONTROL, ERROR_CONTROL, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_ALGORITHM(pcfIntegratorAlgorithm ALGORITHM) {
+    fbb_.AddElement<uint8_t>(OCMIntegrator::VT_ALGORITHM, static_cast<uint8_t>(ALGORITHM), 0);
+  }
   explicit OCMIntegratorBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4756,10 +4896,12 @@ inline ::flatbuffers::Offset<OCMIntegrator> CreateOCMIntegrator(
     bool FIXED_STEP = false,
     ocmStepSelection STEP_SIZE_SELECTION = ocmStepSelection_UNSPECIFIED,
     double INITIAL_STEP_SECONDS = std::numeric_limits<double>::quiet_NaN(),
-    double ERROR_CONTROL = std::numeric_limits<double>::quiet_NaN()) {
+    double ERROR_CONTROL = std::numeric_limits<double>::quiet_NaN(),
+    pcfIntegratorAlgorithm ALGORITHM = pcfIntegratorAlgorithm_UNSPECIFIED) {
   OCMIntegratorBuilder builder_(_fbb);
   builder_.add_ERROR_CONTROL(ERROR_CONTROL);
   builder_.add_INITIAL_STEP_SECONDS(INITIAL_STEP_SECONDS);
+  builder_.add_ALGORITHM(ALGORITHM);
   builder_.add_STEP_SIZE_SELECTION(STEP_SIZE_SELECTION);
   builder_.add_FIXED_STEP(FIXED_STEP);
   builder_.add_STEP_MODE(STEP_MODE);
