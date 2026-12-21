@@ -19,6 +19,27 @@ enum F107DataType: byte {
   PRM = 3   // Monthly predicted flux
 }
 
+/// What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+/// field, or a producer that does not know, never reads as observed. The words
+/// are those of F107DataType, plus two for values no source measured.
+enum spwIndexDataType: byte {
+  /// Not stated. Never read as observed.
+  NOT_STATED = 0,
+  /// Observed (the index centre's final or nowcast value)
+  OBS = 1,
+  /// Provider interpolation across a gap
+  INT = 2,
+  /// Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp
+  /// forecast
+  PRD = 3,
+  /// Predicted from a monthly or longer-range model
+  PRM = 4,
+  /// Worked out from another index, as Kp from Ap through the Kp-ap table
+  DERIVED = 5,
+  /// A long mean (climatology) standing in for the day, as a 365-day mean Ap
+  MEAN = 6
+}
+
 /// Space Weather Data Record
 table SPW {
   /// Date in ISO 8601 format
@@ -116,6 +137,68 @@ table SPW {
 
   /// Per-record source, provider, software, license terms and lineage.
   PROVENANCE: PVN;
+
+  /// What KP1 is. Not stated when unset.
+  KP1_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP2 is. Not stated when unset.
+  KP2_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP3 is. Not stated when unset.
+  KP3_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP4 is. Not stated when unset.
+  KP4_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP5 is. Not stated when unset.
+  KP5_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP6 is. Not stated when unset.
+  KP6_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP7 is. Not stated when unset.
+  KP7_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What KP8 is. Not stated when unset.
+  KP8_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP1 is. Not stated when unset.
+  AP1_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP2 is. Not stated when unset.
+  AP2_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP3 is. Not stated when unset.
+  AP3_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP4 is. Not stated when unset.
+  AP4_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP5 is. Not stated when unset.
+  AP5_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP6 is. Not stated when unset.
+  AP6_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP7 is. Not stated when unset.
+  AP7_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP8 is. Not stated when unset.
+  AP8_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+  /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+  AP_AVG_TYPE: spwIndexDataType = NOT_STATED;
+
+  /// How many of the 81 days of the F107_*_CENTER81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+  /// forecast or predicted flux; a day outside the lane is not counted.
+  /// -1: not stated.
+  F107_CENTER81_OBS_DAYS: int = -1;
+
+  /// How many of the 81 days of the F107_*_LAST81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+  F107_LAST81_OBS_DAYS: int = -1;
 }
 
 table SPWCOLLECTION {

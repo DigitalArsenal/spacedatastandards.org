@@ -34,7 +34,7 @@ const git = (root, args) => execFileSync('git', ['-C', root, ...args], { encodin
 
 /**
  * o.root: checkout root. o.prior: git ref of the last release. o.code: standard code.
- * o.tables: table -> exact appended declarations. o.enums: enum -> exact appended members.
+ * o.newTypes: names of types the change adds (default none). o.tables: table -> exact appended declarations. o.enums: enum -> exact appended members.
  * o.full: JSON of a record with every new field set. o.bare: JSON of a record with none of them.
  * o.oldReads: field -> value the previous schema shows for a new enum member (its number). o.newFields(json) / o.defaultsOf(json): pick the new fields from a decoded record. o.defaults: their values when unset.
  */
@@ -56,7 +56,10 @@ export async function checkAdditive(o) {
     assert.deepEqual(n.slice(w.length), add, `${en}: exactly the new members appended, last`);
   }
   assert.match(now, new RegExp(`^file_identifier "\\$${code}";$`, 'm'), `${code}: file identifier unchanged`);
-  assert.deepEqual(typeNames(now), typeNames(was), `${code}: no type added, removed or reordered`);
+  const added = o.newTypes ?? [];
+  assert.deepEqual(typeNames(now).filter((t) => !added.includes(t)), typeNames(was), `${code}: no type removed or reordered`);
+  assert.deepEqual(typeNames(now).filter((t) => added.includes(t)), added, `${code}: exactly the listed types added`);
+  for (const t of added) assert.ok(!typeNames(was).includes(t), `${code}: ${t} is new`);
 
   const filesOf = (get) => {
     const files = {}, seen = new Set();
