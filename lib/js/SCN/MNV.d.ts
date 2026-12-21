@@ -235,6 +235,22 @@ export declare class MNV implements flatbuffers.IUnpackableObject<MNVT> {
      * Where the maneuver's data comes from and the terms it travels under.
      */
     PROVENANCE(obj?: PVN): PVN | null;
+    /**
+     * Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+     */
+    EXECUTION_SIGMA_MAGNITUDE_FIXED(): number;
+    /**
+     * Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+     */
+    EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(): number;
+    /**
+     * Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+     */
+    EXECUTION_SIGMA_POINTING_FIXED(): number;
+    /**
+     * Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+     */
+    EXECUTION_SIGMA_POINTING_PROPORTIONAL(): number;
     static startMNV(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSatNo(builder: flatbuffers.Builder, SAT_NO: number): void;
@@ -306,6 +322,10 @@ export declare class MNV implements flatbuffers.IUnpackableObject<MNVT> {
     static addSourcedDataTypes(builder: flatbuffers.Builder, SOURCED_DATA_TYPESOffset: flatbuffers.Offset): void;
     static addTransactionId(builder: flatbuffers.Builder, TRANSACTION_IDOffset: flatbuffers.Offset): void;
     static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
+    static addExecutionSigmaMagnitudeFixed(builder: flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_FIXED: number): void;
+    static addExecutionSigmaMagnitudeProportional(builder: flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: number): void;
+    static addExecutionSigmaPointingFixed(builder: flatbuffers.Builder, EXECUTION_SIGMA_POINTING_FIXED: number): void;
+    static addExecutionSigmaPointingProportional(builder: flatbuffers.Builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL: number): void;
     static endMNV(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMNVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMNVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -359,7 +379,11 @@ export declare class MNVT implements flatbuffers.IGeneratedObject {
     SOURCED_DATA_TYPES: string | Uint8Array | null;
     TRANSACTION_ID: string | Uint8Array | null;
     PROVENANCE: PVNT | null;
-    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, STATUS?: maneuverStatus, CHARACTERIZATION?: maneuverCharacterization, CHARACTERIZATION_UNC?: number, REPORT_TIME?: string | Uint8Array | null, EVENT_START_TIME?: string | Uint8Array | null, EVENT_END_TIME?: string | Uint8Array | null, TOTAL_BURN_TIME?: number, OD_FIT_END_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, EVENT_ID?: string | Uint8Array | null, UCT?: boolean, MANEUVER_UNC?: number, DELTA_VEL?: number, DELTA_VEL_U?: number, DELTA_VEL_V?: number, DELTA_VEL_W?: number, DELTA_POS?: number, DELTA_POS_U?: number, DELTA_POS_V?: number, DELTA_POS_W?: number, DELTA_MASS?: number, PRE_EVENT?: mnvOrbitalStateT | null, POST_EVENT?: mnvOrbitalStateT | null, POST_MASS?: number, POST_AREA?: number, COV?: (number)[], NUM_OBS?: number, STATE_MODEL?: string | Uint8Array | null, STATE_MODEL_VERSION?: number, NUM_ACCEL_POINTS?: number, MNVR_ACCEL_TIMES?: (string)[], MNVR_ACCELS?: (number)[], MNVR_ACCEL_UNCS?: (number)[], DESCRIPTION?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, TAGS?: (string)[], SOURCED_DATA?: (string)[], SOURCED_DATA_TYPES?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, PROVENANCE?: PVNT | null);
+    EXECUTION_SIGMA_MAGNITUDE_FIXED: number;
+    EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: number;
+    EXECUTION_SIGMA_POINTING_FIXED: number;
+    EXECUTION_SIGMA_POINTING_PROPORTIONAL: number;
+    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, STATUS?: maneuverStatus, CHARACTERIZATION?: maneuverCharacterization, CHARACTERIZATION_UNC?: number, REPORT_TIME?: string | Uint8Array | null, EVENT_START_TIME?: string | Uint8Array | null, EVENT_END_TIME?: string | Uint8Array | null, TOTAL_BURN_TIME?: number, OD_FIT_END_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, EVENT_ID?: string | Uint8Array | null, UCT?: boolean, MANEUVER_UNC?: number, DELTA_VEL?: number, DELTA_VEL_U?: number, DELTA_VEL_V?: number, DELTA_VEL_W?: number, DELTA_POS?: number, DELTA_POS_U?: number, DELTA_POS_V?: number, DELTA_POS_W?: number, DELTA_MASS?: number, PRE_EVENT?: mnvOrbitalStateT | null, POST_EVENT?: mnvOrbitalStateT | null, POST_MASS?: number, POST_AREA?: number, COV?: (number)[], NUM_OBS?: number, STATE_MODEL?: string | Uint8Array | null, STATE_MODEL_VERSION?: number, NUM_ACCEL_POINTS?: number, MNVR_ACCEL_TIMES?: (string)[], MNVR_ACCELS?: (number)[], MNVR_ACCEL_UNCS?: (number)[], DESCRIPTION?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, TAGS?: (string)[], SOURCED_DATA?: (string)[], SOURCED_DATA_TYPES?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, PROVENANCE?: PVNT | null, EXECUTION_SIGMA_MAGNITUDE_FIXED?: number, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL?: number, EXECUTION_SIGMA_POINTING_FIXED?: number, EXECUTION_SIGMA_POINTING_PROPORTIONAL?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MNV.d.ts.map

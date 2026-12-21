@@ -1,5 +1,5 @@
-// Hash: 54e2e7ef40e81cb5c7ebd20e832714d37f448a21382eb346900d3117aaa8e24a
-// Version: 2.1.13
+// Hash: 13d1482b9ead5c7aa9536f357d4d47cf8beee148b50fd9c620916c4d6a513af4
+// Version: 2.1.14
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../CVR/main.fbs";
@@ -938,8 +938,8 @@ table OCMRelativeGeometry {
   BAND3_C_KM: [double];
 }
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 table OCMRadarInputs {
   /// Citation of the radar's published characteristics.
   SOURCE: string;
@@ -952,6 +952,14 @@ table OCMRadarInputs {
   /// Incidence-angle band of the swath, deg. NaN when not stated.
   INCIDENCE_MIN_DEG: double = nan;
   INCIDENCE_MAX_DEG: double = nan;
+  /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  WAVELENGTH_M: double = nan;
+  /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  /// aperture), deg. NaN when not stated.
+  AZIMUTH_BEAMWIDTH_DEG: double = nan;
+  /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  /// aperture), deg. NaN when not stated.
+  ELEVATION_BEAMWIDTH_DEG: double = nan;
 }
 
 /// Inspection geometry of a chaser about a target on the time grid of the
@@ -990,6 +998,27 @@ table OCMInspectionGeometry {
   IN_SAR_LEFT: [bool];
   /// The radar. Absent when no radar was given.
   RADAR: OCMRadarInputs;
+  /// Mean target geocentric radius mean(|r_target|) across the inspection
+  /// samples, km. NaN when not stated.
+  TARGET_MEAN_RADIUS_KM: double = nan;
+  /// Minimum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  LOOK_ANGLE_MIN_DEG: double = nan;
+  /// Maximum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  LOOK_ANGLE_MAX_DEG: double = nan;
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: double = nan;
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: double = nan;
 }
 
 table OrbitDetermination {

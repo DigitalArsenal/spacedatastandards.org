@@ -563,6 +563,38 @@ class MNV : Table() {
             null
         }
     }
+    /**
+     * Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+     */
+    val executionSigmaMagnitudeFixed : Double
+        get() {
+            val o = __offset(96)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+     */
+    val executionSigmaMagnitudeProportional : Double
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+     */
+    val executionSigmaPointingFixed : Double
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+     */
+    val executionSigmaPointingProportional : Double
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMNV(_bb: ByteBuffer): MNV = getRootAsMNV(_bb, MNV())
@@ -571,8 +603,12 @@ class MNV : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MNVBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MNV")
-        fun createMNV(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, status: Byte, characterization: Byte, characterizationUnc: Double, reportTimeOffset: Int, eventStartTimeOffset: Int, eventEndTimeOffset: Int, totalBurnTime: Double, odFitEndTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, eventIdOffset: Int, uct: Boolean, maneuverUnc: Double, deltaVel: Double, deltaVelU: Double, deltaVelV: Double, deltaVelW: Double, deltaPos: Double, deltaPosU: Double, deltaPosV: Double, deltaPosW: Double, deltaMass: Double, preEventOffset: Int, postEventOffset: Int, postMass: Double, postArea: Double, covOffset: Int, numObs: UInt, stateModelOffset: Int, stateModelVersion: Double, numAccelPoints: UShort, mnvrAccelTimesOffset: Int, mnvrAccelsOffset: Int, mnvrAccelUncsOffset: Int, descriptionOffset: Int, descriptorOffset: Int, algorithmOffset: Int, tagsOffset: Int, sourcedDataOffset: Int, sourcedDataTypesOffset: Int, transactionIdOffset: Int, provenanceOffset: Int) : Int {
-            builder.startTable(46)
+        fun createMNV(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, status: Byte, characterization: Byte, characterizationUnc: Double, reportTimeOffset: Int, eventStartTimeOffset: Int, eventEndTimeOffset: Int, totalBurnTime: Double, odFitEndTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, eventIdOffset: Int, uct: Boolean, maneuverUnc: Double, deltaVel: Double, deltaVelU: Double, deltaVelV: Double, deltaVelW: Double, deltaPos: Double, deltaPosU: Double, deltaPosV: Double, deltaPosW: Double, deltaMass: Double, preEventOffset: Int, postEventOffset: Int, postMass: Double, postArea: Double, covOffset: Int, numObs: UInt, stateModelOffset: Int, stateModelVersion: Double, numAccelPoints: UShort, mnvrAccelTimesOffset: Int, mnvrAccelsOffset: Int, mnvrAccelUncsOffset: Int, descriptionOffset: Int, descriptorOffset: Int, algorithmOffset: Int, tagsOffset: Int, sourcedDataOffset: Int, sourcedDataTypesOffset: Int, transactionIdOffset: Int, provenanceOffset: Int, executionSigmaMagnitudeFixed: Double, executionSigmaMagnitudeProportional: Double, executionSigmaPointingFixed: Double, executionSigmaPointingProportional: Double) : Int {
+            builder.startTable(50)
+            addEXECUTIONSIGMAPOINTINGPROPORTIONAL(builder, executionSigmaPointingProportional)
+            addEXECUTIONSIGMAPOINTINGFIXED(builder, executionSigmaPointingFixed)
+            addEXECUTIONSIGMAMAGNITUDEPROPORTIONAL(builder, executionSigmaMagnitudeProportional)
+            addEXECUTIONSIGMAMAGNITUDEFIXED(builder, executionSigmaMagnitudeFixed)
             addSTATEMODELVERSION(builder, stateModelVersion)
             addPOSTAREA(builder, postArea)
             addPOSTMASS(builder, postMass)
@@ -621,7 +657,7 @@ class MNV : Table() {
             addSTATUS(builder, status)
             return endMNV(builder)
         }
-        fun startMNV(builder: FlatBufferBuilder) = builder.startTable(46)
+        fun startMNV(builder: FlatBufferBuilder) = builder.startTable(50)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -716,6 +752,10 @@ class MNV : Table() {
         fun addSOURCEDDATATYPES(builder: FlatBufferBuilder, sourcedDataTypes: Int) = builder.addOffset(43, sourcedDataTypes, 0)
         fun addTRANSACTIONID(builder: FlatBufferBuilder, transactionId: Int) = builder.addOffset(44, transactionId, 0)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(45, provenance, 0)
+        fun addEXECUTIONSIGMAMAGNITUDEFIXED(builder: FlatBufferBuilder, executionSigmaMagnitudeFixed: Double) = builder.addDouble(46, executionSigmaMagnitudeFixed, Double.NaN)
+        fun addEXECUTIONSIGMAMAGNITUDEPROPORTIONAL(builder: FlatBufferBuilder, executionSigmaMagnitudeProportional: Double) = builder.addDouble(47, executionSigmaMagnitudeProportional, Double.NaN)
+        fun addEXECUTIONSIGMAPOINTINGFIXED(builder: FlatBufferBuilder, executionSigmaPointingFixed: Double) = builder.addDouble(48, executionSigmaPointingFixed, Double.NaN)
+        fun addEXECUTIONSIGMAPOINTINGPROPORTIONAL(builder: FlatBufferBuilder, executionSigmaPointingProportional: Double) = builder.addDouble(49, executionSigmaPointingProportional, Double.NaN)
         fun endMNV(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -7,8 +7,8 @@ import * as flatbuffers from 'flatbuffers';
 
 
 /**
- * The side-looking radar a chaser's position is tested against (the inputs
- * only: wavelength, beamwidths and look angles follow from them).
+ * The side-looking radar a chaser's position is tested against: published
+ * inputs and optional derived wavelength and -3 dB beamwidths.
  */
 export class OCMRadarInputs implements flatbuffers.IUnpackableObject<OCMRadarInputsT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -75,8 +75,34 @@ INCIDENCE_MAX_DEG():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+ */
+WAVELENGTH_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+ * aperture), deg. NaN when not stated.
+ */
+AZIMUTH_BEAMWIDTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+ * aperture), deg. NaN when not stated.
+ */
+ELEVATION_BEAMWIDTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOCMRadarInputs(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(9);
 }
 
 static addSource(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset) {
@@ -103,12 +129,24 @@ static addIncidenceMaxDeg(builder:flatbuffers.Builder, INCIDENCE_MAX_DEG:number)
   builder.addFieldFloat64(5, INCIDENCE_MAX_DEG, NaN);
 }
 
+static addWavelengthM(builder:flatbuffers.Builder, WAVELENGTH_M:number) {
+  builder.addFieldFloat64(6, WAVELENGTH_M, NaN);
+}
+
+static addAzimuthBeamwidthDeg(builder:flatbuffers.Builder, AZIMUTH_BEAMWIDTH_DEG:number) {
+  builder.addFieldFloat64(7, AZIMUTH_BEAMWIDTH_DEG, NaN);
+}
+
+static addElevationBeamwidthDeg(builder:flatbuffers.Builder, ELEVATION_BEAMWIDTH_DEG:number) {
+  builder.addFieldFloat64(8, ELEVATION_BEAMWIDTH_DEG, NaN);
+}
+
 static endOCMRadarInputs(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOCMRadarInputs(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset, FREQUENCY_GHZ:number, ANTENNA_LENGTH_M:number, ANTENNA_HEIGHT_M:number, INCIDENCE_MIN_DEG:number, INCIDENCE_MAX_DEG:number):flatbuffers.Offset {
+static createOCMRadarInputs(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset, FREQUENCY_GHZ:number, ANTENNA_LENGTH_M:number, ANTENNA_HEIGHT_M:number, INCIDENCE_MIN_DEG:number, INCIDENCE_MAX_DEG:number, WAVELENGTH_M:number, AZIMUTH_BEAMWIDTH_DEG:number, ELEVATION_BEAMWIDTH_DEG:number):flatbuffers.Offset {
   OCMRadarInputs.startOCMRadarInputs(builder);
   OCMRadarInputs.addSource(builder, SOURCEOffset);
   OCMRadarInputs.addFrequencyGhz(builder, FREQUENCY_GHZ);
@@ -116,6 +154,9 @@ static createOCMRadarInputs(builder:flatbuffers.Builder, SOURCEOffset:flatbuffer
   OCMRadarInputs.addAntennaHeightM(builder, ANTENNA_HEIGHT_M);
   OCMRadarInputs.addIncidenceMinDeg(builder, INCIDENCE_MIN_DEG);
   OCMRadarInputs.addIncidenceMaxDeg(builder, INCIDENCE_MAX_DEG);
+  OCMRadarInputs.addWavelengthM(builder, WAVELENGTH_M);
+  OCMRadarInputs.addAzimuthBeamwidthDeg(builder, AZIMUTH_BEAMWIDTH_DEG);
+  OCMRadarInputs.addElevationBeamwidthDeg(builder, ELEVATION_BEAMWIDTH_DEG);
   return OCMRadarInputs.endOCMRadarInputs(builder);
 }
 
@@ -126,7 +167,10 @@ unpack(): OCMRadarInputsT {
     this.ANTENNA_LENGTH_M(),
     this.ANTENNA_HEIGHT_M(),
     this.INCIDENCE_MIN_DEG(),
-    this.INCIDENCE_MAX_DEG()
+    this.INCIDENCE_MAX_DEG(),
+    this.WAVELENGTH_M(),
+    this.AZIMUTH_BEAMWIDTH_DEG(),
+    this.ELEVATION_BEAMWIDTH_DEG()
   );
 }
 
@@ -138,6 +182,9 @@ unpackTo(_o: OCMRadarInputsT): void {
   _o.ANTENNA_HEIGHT_M = this.ANTENNA_HEIGHT_M();
   _o.INCIDENCE_MIN_DEG = this.INCIDENCE_MIN_DEG();
   _o.INCIDENCE_MAX_DEG = this.INCIDENCE_MAX_DEG();
+  _o.WAVELENGTH_M = this.WAVELENGTH_M();
+  _o.AZIMUTH_BEAMWIDTH_DEG = this.AZIMUTH_BEAMWIDTH_DEG();
+  _o.ELEVATION_BEAMWIDTH_DEG = this.ELEVATION_BEAMWIDTH_DEG();
 }
 }
 
@@ -148,7 +195,10 @@ constructor(
   public ANTENNA_LENGTH_M: number = NaN,
   public ANTENNA_HEIGHT_M: number = NaN,
   public INCIDENCE_MIN_DEG: number = NaN,
-  public INCIDENCE_MAX_DEG: number = NaN
+  public INCIDENCE_MAX_DEG: number = NaN,
+  public WAVELENGTH_M: number = NaN,
+  public AZIMUTH_BEAMWIDTH_DEG: number = NaN,
+  public ELEVATION_BEAMWIDTH_DEG: number = NaN
 ){}
 
 
@@ -161,7 +211,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ANTENNA_LENGTH_M,
     this.ANTENNA_HEIGHT_M,
     this.INCIDENCE_MIN_DEG,
-    this.INCIDENCE_MAX_DEG
+    this.INCIDENCE_MAX_DEG,
+    this.WAVELENGTH_M,
+    this.AZIMUTH_BEAMWIDTH_DEG,
+    this.ELEVATION_BEAMWIDTH_DEG
   );
 }
 }

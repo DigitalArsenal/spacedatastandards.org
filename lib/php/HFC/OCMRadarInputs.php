@@ -6,8 +6,8 @@ use \Google\FlatBuffers\Table;
 use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 class OCMRadarInputs extends Table
 {
     /**
@@ -98,28 +98,63 @@ class OCMRadarInputs extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getWAVELENGTH_M()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+    /// aperture), deg. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getAZIMUTH_BEAMWIDTH_DEG()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+    /// aperture), deg. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getELEVATION_BEAMWIDTH_DEG()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOCMRadarInputs(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OCMRadarInputs
      */
-    public static function createOCMRadarInputs(FlatBufferBuilder $builder, $SOURCE, $FREQUENCY_GHZ, $ANTENNA_LENGTH_M, $ANTENNA_HEIGHT_M, $INCIDENCE_MIN_DEG, $INCIDENCE_MAX_DEG)
+    public static function createOCMRadarInputs(FlatBufferBuilder $builder, $SOURCE, $FREQUENCY_GHZ, $ANTENNA_LENGTH_M, $ANTENNA_HEIGHT_M, $INCIDENCE_MIN_DEG, $INCIDENCE_MAX_DEG, $WAVELENGTH_M, $AZIMUTH_BEAMWIDTH_DEG, $ELEVATION_BEAMWIDTH_DEG)
     {
-        $builder->startObject(6);
+        $builder->startObject(9);
         self::addSOURCE($builder, $SOURCE);
         self::addFREQUENCY_GHZ($builder, $FREQUENCY_GHZ);
         self::addANTENNA_LENGTH_M($builder, $ANTENNA_LENGTH_M);
         self::addANTENNA_HEIGHT_M($builder, $ANTENNA_HEIGHT_M);
         self::addINCIDENCE_MIN_DEG($builder, $INCIDENCE_MIN_DEG);
         self::addINCIDENCE_MAX_DEG($builder, $INCIDENCE_MAX_DEG);
+        self::addWAVELENGTH_M($builder, $WAVELENGTH_M);
+        self::addAZIMUTH_BEAMWIDTH_DEG($builder, $AZIMUTH_BEAMWIDTH_DEG);
+        self::addELEVATION_BEAMWIDTH_DEG($builder, $ELEVATION_BEAMWIDTH_DEG);
         $o = $builder->endObject();
         return $o;
     }
@@ -182,6 +217,36 @@ class OCMRadarInputs extends Table
     public static function addINCIDENCE_MAX_DEG(FlatBufferBuilder $builder, $INCIDENCE_MAX_DEG)
     {
         $builder->addDoubleX(5, $INCIDENCE_MAX_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWAVELENGTH_M(FlatBufferBuilder $builder, $WAVELENGTH_M)
+    {
+        $builder->addDoubleX(6, $WAVELENGTH_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAZIMUTH_BEAMWIDTH_DEG(FlatBufferBuilder $builder, $AZIMUTH_BEAMWIDTH_DEG)
+    {
+        $builder->addDoubleX(7, $AZIMUTH_BEAMWIDTH_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addELEVATION_BEAMWIDTH_DEG(FlatBufferBuilder $builder, $ELEVATION_BEAMWIDTH_DEG)
+    {
+        $builder->addDoubleX(8, $ELEVATION_BEAMWIDTH_DEG, NAN);
     }
 
     /**

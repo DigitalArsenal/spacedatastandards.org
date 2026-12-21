@@ -2593,8 +2593,8 @@ def OCMRelativeGeometryCreateBAND3CKMVector(b_:flatbuffers.builder, v_:[float]):
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 class OCMRadarInputs : flatbuffers.handle
     /// Citation of the radar's published characteristics.
     def SOURCE() -> string:
@@ -2613,13 +2613,24 @@ class OCMRadarInputs : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 12, nan)
     def INCIDENCE_MAX_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+    def WAVELENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+    /// aperture), deg. NaN when not stated.
+    def AZIMUTH_BEAMWIDTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+    /// aperture), deg. NaN when not stated.
+    def ELEVATION_BEAMWIDTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
 
 def GetRootAsOCMRadarInputs(buf:string): return OCMRadarInputs { buf, flatbuffers.indirect(buf, 0) }
 
 struct OCMRadarInputsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(9)
         return this
     def add_SOURCE(SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SOURCE)
@@ -2638,6 +2649,15 @@ struct OCMRadarInputsBuilder:
         return this
     def add_INCIDENCE_MAX_DEG(INCIDENCE_MAX_DEG:float):
         b_.PrependFloat64Slot(5, INCIDENCE_MAX_DEG, nan)
+        return this
+    def add_WAVELENGTH_M(WAVELENGTH_M:float):
+        b_.PrependFloat64Slot(6, WAVELENGTH_M, nan)
+        return this
+    def add_AZIMUTH_BEAMWIDTH_DEG(AZIMUTH_BEAMWIDTH_DEG:float):
+        b_.PrependFloat64Slot(7, AZIMUTH_BEAMWIDTH_DEG, nan)
+        return this
+    def add_ELEVATION_BEAMWIDTH_DEG(ELEVATION_BEAMWIDTH_DEG:float):
+        b_.PrependFloat64Slot(8, ELEVATION_BEAMWIDTH_DEG, nan)
         return this
     def end():
         return b_.EndObject()
@@ -2713,13 +2733,39 @@ class OCMInspectionGeometry : flatbuffers.handle
     def RADAR() -> OCMRadarInputs?:
         let o = flatbuffers.field_table(buf_, pos_, 26)
         return if o: OCMRadarInputs { buf_, o } else: nil
+    /// Mean target geocentric radius mean(|r_target|) across the inspection
+    /// samples, km. NaN when not stated.
+    def TARGET_MEAN_RADIUS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Minimum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    def LOOK_ANGLE_MIN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Maximum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    def LOOK_ANGLE_MAX_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    def LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    def LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
 
 def GetRootAsOCMInspectionGeometry(buf:string): return OCMInspectionGeometry { buf, flatbuffers.indirect(buf, 0) }
 
 struct OCMInspectionGeometryBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(17)
         return this
     def add_PHASE_ANGLE_DEG(PHASE_ANGLE_DEG:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PHASE_ANGLE_DEG)
@@ -2756,6 +2802,21 @@ struct OCMInspectionGeometryBuilder:
         return this
     def add_RADAR(RADAR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, RADAR)
+        return this
+    def add_TARGET_MEAN_RADIUS_KM(TARGET_MEAN_RADIUS_KM:float):
+        b_.PrependFloat64Slot(12, TARGET_MEAN_RADIUS_KM, nan)
+        return this
+    def add_LOOK_ANGLE_MIN_DEG(LOOK_ANGLE_MIN_DEG:float):
+        b_.PrependFloat64Slot(13, LOOK_ANGLE_MIN_DEG, nan)
+        return this
+    def add_LOOK_ANGLE_MAX_DEG(LOOK_ANGLE_MAX_DEG:float):
+        b_.PrependFloat64Slot(14, LOOK_ANGLE_MAX_DEG, nan)
+        return this
+    def add_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG:float):
+        b_.PrependFloat64Slot(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, nan)
+        return this
+    def add_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG:float):
+        b_.PrependFloat64Slot(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, nan)
         return this
     def end():
         return b_.EndObject()

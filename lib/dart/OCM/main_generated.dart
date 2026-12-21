@@ -5155,8 +5155,8 @@ class OCMRelativeGeometryObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
-///  The side-looking radar a chaser's position is tested against (the inputs
-///  only: wavelength, beamwidths and look angles follow from them).
+///  The side-looking radar a chaser's position is tested against: published
+///  inputs and optional derived wavelength and -3 dB beamwidths.
 class OCMRadarInputs {
   OCMRadarInputs._(this._bc, this._bcOffset);
   factory OCMRadarInputs(List<int> bytes) {
@@ -5185,10 +5185,21 @@ class OCMRadarInputs {
   double get incidenceMinDeg => INCIDENCE_MIN_DEG;
   double get INCIDENCE_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
   double get incidenceMaxDeg => INCIDENCE_MAX_DEG;
+  ///  Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  double get WAVELENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get wavelengthM => WAVELENGTH_M;
+  ///  -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  ///  aperture), deg. NaN when not stated.
+  double get AZIMUTH_BEAMWIDTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get azimuthBeamwidthDeg => AZIMUTH_BEAMWIDTH_DEG;
+  ///  -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  ///  aperture), deg. NaN when not stated.
+  double get ELEVATION_BEAMWIDTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get elevationBeamwidthDeg => ELEVATION_BEAMWIDTH_DEG;
 
   @override
   String toString() {
-    return 'OCMRadarInputs{SOURCE: ${SOURCE}, frequencyGhz: ${frequencyGhz}, antennaLengthM: ${antennaLengthM}, antennaHeightM: ${antennaHeightM}, incidenceMinDeg: ${incidenceMinDeg}, incidenceMaxDeg: ${incidenceMaxDeg}}';
+    return 'OCMRadarInputs{SOURCE: ${SOURCE}, frequencyGhz: ${frequencyGhz}, antennaLengthM: ${antennaLengthM}, antennaHeightM: ${antennaHeightM}, incidenceMinDeg: ${incidenceMinDeg}, incidenceMaxDeg: ${incidenceMaxDeg}, wavelengthM: ${wavelengthM}, azimuthBeamwidthDeg: ${azimuthBeamwidthDeg}, elevationBeamwidthDeg: ${elevationBeamwidthDeg}}';
   }
 }
 
@@ -5206,7 +5217,7 @@ class OCMRadarInputsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(9);
   }
 
   int addSourceOffset(int? offset) {
@@ -5233,6 +5244,18 @@ class OCMRadarInputsBuilder {
     fbBuilder.addFloat64(5, INCIDENCE_MAX_DEG);
     return fbBuilder.offset;
   }
+  int addWavelengthM(double? WAVELENGTH_M) {
+    fbBuilder.addFloat64(6, WAVELENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addAzimuthBeamwidthDeg(double? AZIMUTH_BEAMWIDTH_DEG) {
+    fbBuilder.addFloat64(7, AZIMUTH_BEAMWIDTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationBeamwidthDeg(double? ELEVATION_BEAMWIDTH_DEG) {
+    fbBuilder.addFloat64(8, ELEVATION_BEAMWIDTH_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -5246,6 +5269,9 @@ class OCMRadarInputsObjectBuilder extends fb.ObjectBuilder {
   final double? _ANTENNA_HEIGHT_M;
   final double? _INCIDENCE_MIN_DEG;
   final double? _INCIDENCE_MAX_DEG;
+  final double? _WAVELENGTH_M;
+  final double? _AZIMUTH_BEAMWIDTH_DEG;
+  final double? _ELEVATION_BEAMWIDTH_DEG;
 
   OCMRadarInputsObjectBuilder({
     String? SOURCE,
@@ -5259,26 +5285,38 @@ class OCMRadarInputsObjectBuilder extends fb.ObjectBuilder {
     double? incidenceMinDeg,
     double? INCIDENCE_MAX_DEG,
     double? incidenceMaxDeg,
+    double? WAVELENGTH_M,
+    double? wavelengthM,
+    double? AZIMUTH_BEAMWIDTH_DEG,
+    double? azimuthBeamwidthDeg,
+    double? ELEVATION_BEAMWIDTH_DEG,
+    double? elevationBeamwidthDeg,
   })
       : _SOURCE = SOURCE,
         _FREQUENCY_GHZ = frequencyGhz ?? FREQUENCY_GHZ,
         _ANTENNA_LENGTH_M = antennaLengthM ?? ANTENNA_LENGTH_M,
         _ANTENNA_HEIGHT_M = antennaHeightM ?? ANTENNA_HEIGHT_M,
         _INCIDENCE_MIN_DEG = incidenceMinDeg ?? INCIDENCE_MIN_DEG,
-        _INCIDENCE_MAX_DEG = incidenceMaxDeg ?? INCIDENCE_MAX_DEG;
+        _INCIDENCE_MAX_DEG = incidenceMaxDeg ?? INCIDENCE_MAX_DEG,
+        _WAVELENGTH_M = wavelengthM ?? WAVELENGTH_M,
+        _AZIMUTH_BEAMWIDTH_DEG = azimuthBeamwidthDeg ?? AZIMUTH_BEAMWIDTH_DEG,
+        _ELEVATION_BEAMWIDTH_DEG = elevationBeamwidthDeg ?? ELEVATION_BEAMWIDTH_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? SOURCEOffset = _SOURCE == null ? null
         : fbBuilder.writeString(_SOURCE!);
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(9);
     fbBuilder.addOffset(0, SOURCEOffset);
     fbBuilder.addFloat64(1, _FREQUENCY_GHZ);
     fbBuilder.addFloat64(2, _ANTENNA_LENGTH_M);
     fbBuilder.addFloat64(3, _ANTENNA_HEIGHT_M);
     fbBuilder.addFloat64(4, _INCIDENCE_MIN_DEG);
     fbBuilder.addFloat64(5, _INCIDENCE_MAX_DEG);
+    fbBuilder.addFloat64(6, _WAVELENGTH_M);
+    fbBuilder.addFloat64(7, _AZIMUTH_BEAMWIDTH_DEG);
+    fbBuilder.addFloat64(8, _ELEVATION_BEAMWIDTH_DEG);
     return fbBuilder.endTable();
   }
 
@@ -5348,10 +5386,36 @@ class OCMInspectionGeometry {
   List<bool>? get inSarLeft => IN_SAR_LEFT;
   ///  The radar. Absent when no radar was given.
   OCMRadarInputs? get RADAR => OCMRadarInputs.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Mean target geocentric radius mean(|r_target|) across the inspection
+  ///  samples, km. NaN when not stated.
+  double get TARGET_MEAN_RADIUS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get targetMeanRadiusKm => TARGET_MEAN_RADIUS_KM;
+  ///  Minimum spherical-Earth look angle off nadir
+  ///  asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  ///  samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  double get LOOK_ANGLE_MIN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get lookAngleMinDeg => LOOK_ANGLE_MIN_DEG;
+  ///  Maximum spherical-Earth look angle off nadir
+  ///  asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  ///  samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  double get LOOK_ANGLE_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get lookAngleMaxDeg => LOOK_ANGLE_MAX_DEG;
+  ///  Spherical-Earth look angle off nadir
+  ///  asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  ///  TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  ///  or not stated.
+  double get LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get lookAngleAtMeanRadiusMinDeg => LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG;
+  ///  Spherical-Earth look angle off nadir
+  ///  asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  ///  TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  ///  or not stated.
+  double get LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get lookAngleAtMeanRadiusMaxDeg => LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG;
 
   @override
   String toString() {
-    return 'OCMInspectionGeometry{phaseAngleDeg: ${phaseAngleDeg}, targetSunlit: ${targetSunlit}, chaserSunlit: ${chaserSunlit}, lineOfSight: ${lineOfSight}, targetLitFromChaser: ${targetLitFromChaser}, sunFromLineOfSightDeg: ${sunFromLineOfSightDeg}, rangeKm: ${rangeKm}, chaserOffNadirDeg: ${chaserOffNadirDeg}, chaserClockDeg: ${chaserClockDeg}, inSarRight: ${inSarRight}, inSarLeft: ${inSarLeft}, RADAR: ${RADAR}}';
+    return 'OCMInspectionGeometry{phaseAngleDeg: ${phaseAngleDeg}, targetSunlit: ${targetSunlit}, chaserSunlit: ${chaserSunlit}, lineOfSight: ${lineOfSight}, targetLitFromChaser: ${targetLitFromChaser}, sunFromLineOfSightDeg: ${sunFromLineOfSightDeg}, rangeKm: ${rangeKm}, chaserOffNadirDeg: ${chaserOffNadirDeg}, chaserClockDeg: ${chaserClockDeg}, inSarRight: ${inSarRight}, inSarLeft: ${inSarLeft}, RADAR: ${RADAR}, targetMeanRadiusKm: ${targetMeanRadiusKm}, lookAngleMinDeg: ${lookAngleMinDeg}, lookAngleMaxDeg: ${lookAngleMaxDeg}, lookAngleAtMeanRadiusMinDeg: ${lookAngleAtMeanRadiusMinDeg}, lookAngleAtMeanRadiusMaxDeg: ${lookAngleAtMeanRadiusMaxDeg}}';
   }
 }
 
@@ -5369,7 +5433,7 @@ class OCMInspectionGeometryBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(17);
   }
 
   int addPhaseAngleDegOffset(int? offset) {
@@ -5420,6 +5484,26 @@ class OCMInspectionGeometryBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addTargetMeanRadiusKm(double? TARGET_MEAN_RADIUS_KM) {
+    fbBuilder.addFloat64(12, TARGET_MEAN_RADIUS_KM);
+    return fbBuilder.offset;
+  }
+  int addLookAngleMinDeg(double? LOOK_ANGLE_MIN_DEG) {
+    fbBuilder.addFloat64(13, LOOK_ANGLE_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addLookAngleMaxDeg(double? LOOK_ANGLE_MAX_DEG) {
+    fbBuilder.addFloat64(14, LOOK_ANGLE_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addLookAngleAtMeanRadiusMinDeg(double? LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG) {
+    fbBuilder.addFloat64(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addLookAngleAtMeanRadiusMaxDeg(double? LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) {
+    fbBuilder.addFloat64(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -5439,6 +5523,11 @@ class OCMInspectionGeometryObjectBuilder extends fb.ObjectBuilder {
   final List<bool>? _IN_SAR_RIGHT;
   final List<bool>? _IN_SAR_LEFT;
   final OCMRadarInputsObjectBuilder? _RADAR;
+  final double? _TARGET_MEAN_RADIUS_KM;
+  final double? _LOOK_ANGLE_MIN_DEG;
+  final double? _LOOK_ANGLE_MAX_DEG;
+  final double? _LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG;
+  final double? _LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG;
 
   OCMInspectionGeometryObjectBuilder({
     List<double>? PHASE_ANGLE_DEG,
@@ -5464,6 +5553,16 @@ class OCMInspectionGeometryObjectBuilder extends fb.ObjectBuilder {
     List<bool>? IN_SAR_LEFT,
     List<bool>? inSarLeft,
     OCMRadarInputsObjectBuilder? RADAR,
+    double? TARGET_MEAN_RADIUS_KM,
+    double? targetMeanRadiusKm,
+    double? LOOK_ANGLE_MIN_DEG,
+    double? lookAngleMinDeg,
+    double? LOOK_ANGLE_MAX_DEG,
+    double? lookAngleMaxDeg,
+    double? LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+    double? lookAngleAtMeanRadiusMinDeg,
+    double? LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG,
+    double? lookAngleAtMeanRadiusMaxDeg,
   })
       : _PHASE_ANGLE_DEG = phaseAngleDeg ?? PHASE_ANGLE_DEG,
         _TARGET_SUNLIT = targetSunlit ?? TARGET_SUNLIT,
@@ -5476,7 +5575,12 @@ class OCMInspectionGeometryObjectBuilder extends fb.ObjectBuilder {
         _CHASER_CLOCK_DEG = chaserClockDeg ?? CHASER_CLOCK_DEG,
         _IN_SAR_RIGHT = inSarRight ?? IN_SAR_RIGHT,
         _IN_SAR_LEFT = inSarLeft ?? IN_SAR_LEFT,
-        _RADAR = RADAR;
+        _RADAR = RADAR,
+        _TARGET_MEAN_RADIUS_KM = targetMeanRadiusKm ?? TARGET_MEAN_RADIUS_KM,
+        _LOOK_ANGLE_MIN_DEG = lookAngleMinDeg ?? LOOK_ANGLE_MIN_DEG,
+        _LOOK_ANGLE_MAX_DEG = lookAngleMaxDeg ?? LOOK_ANGLE_MAX_DEG,
+        _LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = lookAngleAtMeanRadiusMinDeg ?? LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+        _LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = lookAngleAtMeanRadiusMaxDeg ?? LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -5504,7 +5608,7 @@ class OCMInspectionGeometryObjectBuilder extends fb.ObjectBuilder {
     final int? IN_SAR_LEFTOffset = _IN_SAR_LEFT == null ? null
         : fbBuilder.writeListBool(_IN_SAR_LEFT!);
     final int? RADAROffset = _RADAR?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(17);
     fbBuilder.addOffset(0, PHASE_ANGLE_DEGOffset);
     fbBuilder.addOffset(1, TARGET_SUNLITOffset);
     fbBuilder.addOffset(2, CHASER_SUNLITOffset);
@@ -5517,6 +5621,11 @@ class OCMInspectionGeometryObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, IN_SAR_RIGHTOffset);
     fbBuilder.addOffset(10, IN_SAR_LEFTOffset);
     fbBuilder.addOffset(11, RADAROffset);
+    fbBuilder.addFloat64(12, _TARGET_MEAN_RADIUS_KM);
+    fbBuilder.addFloat64(13, _LOOK_ANGLE_MIN_DEG);
+    fbBuilder.addFloat64(14, _LOOK_ANGLE_MAX_DEG);
+    fbBuilder.addFloat64(15, _LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+    fbBuilder.addFloat64(16, _LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
     return fbBuilder.endTable();
   }
 

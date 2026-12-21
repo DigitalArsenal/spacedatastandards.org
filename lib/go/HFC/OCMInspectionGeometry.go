@@ -4,6 +4,7 @@ package HFC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Inspection geometry of a chaser about a target on the time grid of the
@@ -514,8 +515,140 @@ func (rcv *OCMInspectionGeometry) Radar(obj *OCMRadarInputs) *OCMRadarInputs {
 }
 
 /// The radar. Absent when no radar was given.
+/// Mean target geocentric radius mean(|r_target|) across the inspection
+/// samples, km. NaN when not stated.
+func (rcv *OCMInspectionGeometry) TARGET_MEAN_RADIUS_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMInspectionGeometry) TargetMeanRadiusKm() float64 {
+	return rcv.TARGET_MEAN_RADIUS_KM()
+}
+
+/// Mean target geocentric radius mean(|r_target|) across the inspection
+/// samples, km. NaN when not stated.
+func (rcv *OCMInspectionGeometry) MutateTARGET_MEAN_RADIUS_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *OCMInspectionGeometry) MutateTargetMeanRadiusKm(n float64) bool {
+	return rcv.MutateTARGET_MEAN_RADIUS_KM(n)
+}
+
+/// Minimum spherical-Earth look angle off nadir
+/// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+/// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+func (rcv *OCMInspectionGeometry) LOOK_ANGLE_MIN_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMInspectionGeometry) LookAngleMinDeg() float64 {
+	return rcv.LOOK_ANGLE_MIN_DEG()
+}
+
+/// Minimum spherical-Earth look angle off nadir
+/// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+/// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+func (rcv *OCMInspectionGeometry) MutateLOOK_ANGLE_MIN_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *OCMInspectionGeometry) MutateLookAngleMinDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_MIN_DEG(n)
+}
+
+/// Maximum spherical-Earth look angle off nadir
+/// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+/// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+func (rcv *OCMInspectionGeometry) LOOK_ANGLE_MAX_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMInspectionGeometry) LookAngleMaxDeg() float64 {
+	return rcv.LOOK_ANGLE_MAX_DEG()
+}
+
+/// Maximum spherical-Earth look angle off nadir
+/// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+/// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+func (rcv *OCMInspectionGeometry) MutateLOOK_ANGLE_MAX_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *OCMInspectionGeometry) MutateLookAngleMaxDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_MAX_DEG(n)
+}
+
+/// Spherical-Earth look angle off nadir
+/// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+/// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+/// or not stated.
+func (rcv *OCMInspectionGeometry) LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMInspectionGeometry) LookAngleAtMeanRadiusMinDeg() float64 {
+	return rcv.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG()
+}
+
+/// Spherical-Earth look angle off nadir
+/// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+/// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+/// or not stated.
+func (rcv *OCMInspectionGeometry) MutateLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *OCMInspectionGeometry) MutateLookAngleAtMeanRadiusMinDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(n)
+}
+
+/// Spherical-Earth look angle off nadir
+/// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+/// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+/// or not stated.
+func (rcv *OCMInspectionGeometry) LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMInspectionGeometry) LookAngleAtMeanRadiusMaxDeg() float64 {
+	return rcv.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG()
+}
+
+/// Spherical-Earth look angle off nadir
+/// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+/// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+/// or not stated.
+func (rcv *OCMInspectionGeometry) MutateLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *OCMInspectionGeometry) MutateLookAngleAtMeanRadiusMaxDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(n)
+}
+
 func OCMInspectionGeometryStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(17)
 }
 func OCMInspectionGeometryAddPHASE_ANGLE_DEG(builder *flatbuffers.Builder, PHASE_ANGLE_DEG flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PHASE_ANGLE_DEG), 0)
@@ -654,6 +787,36 @@ func OCMInspectionGeometryAddRADAR(builder *flatbuffers.Builder, RADAR flatbuffe
 }
 func OCMInspectionGeometryAddRadar(builder *flatbuffers.Builder, RADAR flatbuffers.UOffsetT) {
 	OCMInspectionGeometryAddRADAR(builder, RADAR)
+}
+func OCMInspectionGeometryAddTARGET_MEAN_RADIUS_KM(builder *flatbuffers.Builder, TARGET_MEAN_RADIUS_KM float64) {
+	builder.PrependFloat64Slot(12, TARGET_MEAN_RADIUS_KM, float64(math.NaN()))
+}
+func OCMInspectionGeometryAddTargetMeanRadiusKm(builder *flatbuffers.Builder, TARGET_MEAN_RADIUS_KM float64) {
+	OCMInspectionGeometryAddTARGET_MEAN_RADIUS_KM(builder, TARGET_MEAN_RADIUS_KM)
+}
+func OCMInspectionGeometryAddLOOK_ANGLE_MIN_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_MIN_DEG float64) {
+	builder.PrependFloat64Slot(13, LOOK_ANGLE_MIN_DEG, float64(math.NaN()))
+}
+func OCMInspectionGeometryAddLookAngleMinDeg(builder *flatbuffers.Builder, LOOK_ANGLE_MIN_DEG float64) {
+	OCMInspectionGeometryAddLOOK_ANGLE_MIN_DEG(builder, LOOK_ANGLE_MIN_DEG)
+}
+func OCMInspectionGeometryAddLOOK_ANGLE_MAX_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_MAX_DEG float64) {
+	builder.PrependFloat64Slot(14, LOOK_ANGLE_MAX_DEG, float64(math.NaN()))
+}
+func OCMInspectionGeometryAddLookAngleMaxDeg(builder *flatbuffers.Builder, LOOK_ANGLE_MAX_DEG float64) {
+	OCMInspectionGeometryAddLOOK_ANGLE_MAX_DEG(builder, LOOK_ANGLE_MAX_DEG)
+}
+func OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG float64) {
+	builder.PrependFloat64Slot(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, float64(math.NaN()))
+}
+func OCMInspectionGeometryAddLookAngleAtMeanRadiusMinDeg(builder *flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG float64) {
+	OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG)
+}
+func OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG float64) {
+	builder.PrependFloat64Slot(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, float64(math.NaN()))
+}
+func OCMInspectionGeometryAddLookAngleAtMeanRadiusMaxDeg(builder *flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG float64) {
+	OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG)
 }
 func OCMInspectionGeometryEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

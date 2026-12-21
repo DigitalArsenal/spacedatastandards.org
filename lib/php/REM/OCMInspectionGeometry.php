@@ -279,22 +279,83 @@ class OCMInspectionGeometry extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Mean target geocentric radius mean(|r_target|) across the inspection
+    /// samples, km. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_MEAN_RADIUS_KM()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Minimum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_MIN_DEG()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Maximum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_MAX_DEG()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOCMInspectionGeometry(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OCMInspectionGeometry
      */
-    public static function createOCMInspectionGeometry(FlatBufferBuilder $builder, $PHASE_ANGLE_DEG, $TARGET_SUNLIT, $CHASER_SUNLIT, $LINE_OF_SIGHT, $TARGET_LIT_FROM_CHASER, $SUN_FROM_LINE_OF_SIGHT_DEG, $RANGE_KM, $CHASER_OFF_NADIR_DEG, $CHASER_CLOCK_DEG, $IN_SAR_RIGHT, $IN_SAR_LEFT, $RADAR)
+    public static function createOCMInspectionGeometry(FlatBufferBuilder $builder, $PHASE_ANGLE_DEG, $TARGET_SUNLIT, $CHASER_SUNLIT, $LINE_OF_SIGHT, $TARGET_LIT_FROM_CHASER, $SUN_FROM_LINE_OF_SIGHT_DEG, $RANGE_KM, $CHASER_OFF_NADIR_DEG, $CHASER_CLOCK_DEG, $IN_SAR_RIGHT, $IN_SAR_LEFT, $RADAR, $TARGET_MEAN_RADIUS_KM, $LOOK_ANGLE_MIN_DEG, $LOOK_ANGLE_MAX_DEG, $LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, $LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG)
     {
-        $builder->startObject(12);
+        $builder->startObject(17);
         self::addPHASE_ANGLE_DEG($builder, $PHASE_ANGLE_DEG);
         self::addTARGET_SUNLIT($builder, $TARGET_SUNLIT);
         self::addCHASER_SUNLIT($builder, $CHASER_SUNLIT);
@@ -307,6 +368,11 @@ class OCMInspectionGeometry extends Table
         self::addIN_SAR_RIGHT($builder, $IN_SAR_RIGHT);
         self::addIN_SAR_LEFT($builder, $IN_SAR_LEFT);
         self::addRADAR($builder, $RADAR);
+        self::addTARGET_MEAN_RADIUS_KM($builder, $TARGET_MEAN_RADIUS_KM);
+        self::addLOOK_ANGLE_MIN_DEG($builder, $LOOK_ANGLE_MIN_DEG);
+        self::addLOOK_ANGLE_MAX_DEG($builder, $LOOK_ANGLE_MAX_DEG);
+        self::addLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG($builder, $LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+        self::addLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG($builder, $LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
         $o = $builder->endObject();
         return $o;
     }
@@ -693,6 +759,56 @@ class OCMInspectionGeometry extends Table
     public static function addRADAR(FlatBufferBuilder $builder, $RADAR)
     {
         $builder->addOffsetX(11, $RADAR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_MEAN_RADIUS_KM(FlatBufferBuilder $builder, $TARGET_MEAN_RADIUS_KM)
+    {
+        $builder->addDoubleX(12, $TARGET_MEAN_RADIUS_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_MIN_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_MIN_DEG)
+    {
+        $builder->addDoubleX(13, $LOOK_ANGLE_MIN_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_MAX_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_MAX_DEG)
+    {
+        $builder->addDoubleX(14, $LOOK_ANGLE_MAX_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG)
+    {
+        $builder->addDoubleX(15, $LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG)
+    {
+        $builder->addDoubleX(16, $LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, NAN);
     }
 
     /**

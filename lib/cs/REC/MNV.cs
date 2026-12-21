@@ -241,6 +241,14 @@ public struct MNV : IFlatbufferObject
   public byte[] GetTRANSACTION_IDArray() { return __p.__vector_as_array<byte>(92); }
   /// Where the maneuver's data comes from and the terms it travels under.
   public PVN? PROVENANCE { get { int o = __p.__offset(94); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  public double EXECUTION_SIGMA_MAGNITUDE_FIXED { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  public double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL { get { int o = __p.__offset(98); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  public double EXECUTION_SIGMA_POINTING_FIXED { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  public double EXECUTION_SIGMA_POINTING_PROPORTIONAL { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<MNV> CreateMNV(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -288,8 +296,16 @@ public struct MNV : IFlatbufferObject
       VectorOffset SOURCED_DATAOffset = default(VectorOffset),
       StringOffset SOURCED_DATA_TYPESOffset = default(StringOffset),
       StringOffset TRANSACTION_IDOffset = default(StringOffset),
-      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
-    builder.StartTable(46);
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      double EXECUTION_SIGMA_MAGNITUDE_FIXED = Double.NaN,
+      double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = Double.NaN,
+      double EXECUTION_SIGMA_POINTING_FIXED = Double.NaN,
+      double EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN) {
+    builder.StartTable(50);
+    MNV.AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+    MNV.AddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED);
+    MNV.AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+    MNV.AddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED);
     MNV.AddSTATE_MODEL_VERSION(builder, STATE_MODEL_VERSION);
     MNV.AddPOST_AREA(builder, POST_AREA);
     MNV.AddPOST_MASS(builder, POST_MASS);
@@ -339,7 +355,7 @@ public struct MNV : IFlatbufferObject
     return MNV.EndMNV(builder);
   }
 
-  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(46); }
+  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(50); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -416,6 +432,10 @@ public struct MNV : IFlatbufferObject
   public static void AddSOURCED_DATA_TYPES(FlatBufferBuilder builder, StringOffset SOURCED_DATA_TYPESOffset) { builder.AddOffset(43, SOURCED_DATA_TYPESOffset.Value, 0); }
   public static void AddTRANSACTION_ID(FlatBufferBuilder builder, StringOffset TRANSACTION_IDOffset) { builder.AddOffset(44, TRANSACTION_IDOffset.Value, 0); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(45, PROVENANCEOffset.Value, 0); }
+  public static void AddEXECUTION_SIGMA_MAGNITUDE_FIXED(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_FIXED) { builder.AddDouble(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, Double.NaN); }
+  public static void AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) { builder.AddDouble(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, Double.NaN); }
+  public static void AddEXECUTION_SIGMA_POINTING_FIXED(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_FIXED) { builder.AddDouble(48, EXECUTION_SIGMA_POINTING_FIXED, Double.NaN); }
+  public static void AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_PROPORTIONAL) { builder.AddDouble(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, Double.NaN); }
   public static Offset<MNV> EndMNV(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MNV>(o);
@@ -480,6 +500,10 @@ public struct MNV : IFlatbufferObject
     _o.SOURCED_DATA_TYPES = this.SOURCED_DATA_TYPES;
     _o.TRANSACTION_ID = this.TRANSACTION_ID;
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.EXECUTION_SIGMA_MAGNITUDE_FIXED = this.EXECUTION_SIGMA_MAGNITUDE_FIXED;
+    _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
+    _o.EXECUTION_SIGMA_POINTING_FIXED = this.EXECUTION_SIGMA_POINTING_FIXED;
+    _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL = this.EXECUTION_SIGMA_POINTING_PROPORTIONAL;
   }
   public static Offset<MNV> Pack(FlatBufferBuilder builder, MNVT _o) {
     if (_o == null) return default(Offset<MNV>);
@@ -582,7 +606,11 @@ public struct MNV : IFlatbufferObject
       _SOURCED_DATA,
       _SOURCED_DATA_TYPES,
       _TRANSACTION_ID,
-      _PROVENANCE);
+      _PROVENANCE,
+      _o.EXECUTION_SIGMA_MAGNITUDE_FIXED,
+      _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+      _o.EXECUTION_SIGMA_POINTING_FIXED,
+      _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
   }
 }
 
@@ -634,6 +662,10 @@ public class MNVT
   public string SOURCED_DATA_TYPES { get; set; }
   public string TRANSACTION_ID { get; set; }
   public PVNT PROVENANCE { get; set; }
+  public double EXECUTION_SIGMA_MAGNITUDE_FIXED { get; set; }
+  public double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL { get; set; }
+  public double EXECUTION_SIGMA_POINTING_FIXED { get; set; }
+  public double EXECUTION_SIGMA_POINTING_PROPORTIONAL { get; set; }
 
   public MNVT() {
     this.ID = null;
@@ -682,6 +714,10 @@ public class MNVT
     this.SOURCED_DATA_TYPES = null;
     this.TRANSACTION_ID = null;
     this.PROVENANCE = null;
+    this.EXECUTION_SIGMA_MAGNITUDE_FIXED = Double.NaN;
+    this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = Double.NaN;
+    this.EXECUTION_SIGMA_POINTING_FIXED = Double.NaN;
+    this.EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN;
   }
   public static MNVT DeserializeFromBinary(byte[] fbBuffer) {
     return MNV.GetRootAsMNV(new ByteBuffer(fbBuffer)).UnPack();
@@ -745,6 +781,10 @@ static public class MNVVerify
       && verifier.VerifyString(tablePos, 90 /*SOURCED_DATA_TYPES*/, false)
       && verifier.VerifyString(tablePos, 92 /*TRANSACTION_ID*/, false)
       && verifier.VerifyTable(tablePos, 94 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 96 /*EXECUTION_SIGMA_MAGNITUDE_FIXED*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 98 /*EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 100 /*EXECUTION_SIGMA_POINTING_FIXED*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 102 /*EXECUTION_SIGMA_POINTING_PROPORTIONAL*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -236,6 +236,57 @@ class OCMInspectionGeometry : Table() {
             null
         }
     }
+    /**
+     * Mean target geocentric radius mean(|r_target|) across the inspection
+     * samples, km. NaN when not stated.
+     */
+    val targetMeanRadiusKm : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Minimum spherical-Earth look angle off nadir
+     * asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+     * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+     */
+    val lookAngleMinDeg : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Maximum spherical-Earth look angle off nadir
+     * asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+     * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+     */
+    val lookAngleMaxDeg : Double
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Spherical-Earth look angle off nadir
+     * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+     * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+     * or not stated.
+     */
+    val lookAngleAtMeanRadiusMinDeg : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Spherical-Earth look angle off nadir
+     * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+     * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+     * or not stated.
+     */
+    val lookAngleAtMeanRadiusMaxDeg : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOCMInspectionGeometry(_bb: ByteBuffer): OCMInspectionGeometry = getRootAsOCMInspectionGeometry(_bb, OCMInspectionGeometry())
@@ -243,8 +294,13 @@ class OCMInspectionGeometry : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOCMInspectionGeometry(builder: FlatBufferBuilder, phaseAngleDegOffset: Int, targetSunlitOffset: Int, chaserSunlitOffset: Int, lineOfSightOffset: Int, targetLitFromChaserOffset: Int, sunFromLineOfSightDegOffset: Int, rangeKmOffset: Int, chaserOffNadirDegOffset: Int, chaserClockDegOffset: Int, inSarRightOffset: Int, inSarLeftOffset: Int, radarOffset: Int) : Int {
-            builder.startTable(12)
+        fun createOCMInspectionGeometry(builder: FlatBufferBuilder, phaseAngleDegOffset: Int, targetSunlitOffset: Int, chaserSunlitOffset: Int, lineOfSightOffset: Int, targetLitFromChaserOffset: Int, sunFromLineOfSightDegOffset: Int, rangeKmOffset: Int, chaserOffNadirDegOffset: Int, chaserClockDegOffset: Int, inSarRightOffset: Int, inSarLeftOffset: Int, radarOffset: Int, targetMeanRadiusKm: Double, lookAngleMinDeg: Double, lookAngleMaxDeg: Double, lookAngleAtMeanRadiusMinDeg: Double, lookAngleAtMeanRadiusMaxDeg: Double) : Int {
+            builder.startTable(17)
+            addLOOKANGLEATMEANRADIUSMAXDEG(builder, lookAngleAtMeanRadiusMaxDeg)
+            addLOOKANGLEATMEANRADIUSMINDEG(builder, lookAngleAtMeanRadiusMinDeg)
+            addLOOKANGLEMAXDEG(builder, lookAngleMaxDeg)
+            addLOOKANGLEMINDEG(builder, lookAngleMinDeg)
+            addTARGETMEANRADIUSKM(builder, targetMeanRadiusKm)
             addRADAR(builder, radarOffset)
             addINSARLEFT(builder, inSarLeftOffset)
             addINSARRIGHT(builder, inSarRightOffset)
@@ -259,7 +315,7 @@ class OCMInspectionGeometry : Table() {
             addPHASEANGLEDEG(builder, phaseAngleDegOffset)
             return endOCMInspectionGeometry(builder)
         }
-        fun startOCMInspectionGeometry(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startOCMInspectionGeometry(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addPHASEANGLEDEG(builder: FlatBufferBuilder, phaseAngleDeg: Int) = builder.addOffset(0, phaseAngleDeg, 0)
         fun createPhaseAngleDegVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
             builder.startVector(8, data.size, 8)
@@ -360,6 +416,11 @@ class OCMInspectionGeometry : Table() {
         }
         fun startInSarLeftVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addRADAR(builder: FlatBufferBuilder, radar: Int) = builder.addOffset(11, radar, 0)
+        fun addTARGETMEANRADIUSKM(builder: FlatBufferBuilder, targetMeanRadiusKm: Double) = builder.addDouble(12, targetMeanRadiusKm, Double.NaN)
+        fun addLOOKANGLEMINDEG(builder: FlatBufferBuilder, lookAngleMinDeg: Double) = builder.addDouble(13, lookAngleMinDeg, Double.NaN)
+        fun addLOOKANGLEMAXDEG(builder: FlatBufferBuilder, lookAngleMaxDeg: Double) = builder.addDouble(14, lookAngleMaxDeg, Double.NaN)
+        fun addLOOKANGLEATMEANRADIUSMINDEG(builder: FlatBufferBuilder, lookAngleAtMeanRadiusMinDeg: Double) = builder.addDouble(15, lookAngleAtMeanRadiusMinDeg, Double.NaN)
+        fun addLOOKANGLEATMEANRADIUSMAXDEG(builder: FlatBufferBuilder, lookAngleAtMeanRadiusMaxDeg: Double) = builder.addDouble(16, lookAngleAtMeanRadiusMaxDeg, Double.NaN)
         fun endOCMInspectionGeometry(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

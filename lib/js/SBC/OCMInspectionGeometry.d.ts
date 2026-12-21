@@ -87,6 +87,37 @@ export declare class OCMInspectionGeometry implements flatbuffers.IUnpackableObj
      * The radar. Absent when no radar was given.
      */
     RADAR(obj?: OCMRadarInputs): OCMRadarInputs | null;
+    /**
+     * Mean target geocentric radius mean(|r_target|) across the inspection
+     * samples, km. NaN when not stated.
+     */
+    TARGET_MEAN_RADIUS_KM(): number;
+    /**
+     * Minimum spherical-Earth look angle off nadir
+     * asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+     * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+     */
+    LOOK_ANGLE_MIN_DEG(): number;
+    /**
+     * Maximum spherical-Earth look angle off nadir
+     * asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+     * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+     */
+    LOOK_ANGLE_MAX_DEG(): number;
+    /**
+     * Spherical-Earth look angle off nadir
+     * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+     * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+     * or not stated.
+     */
+    LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(): number;
+    /**
+     * Spherical-Earth look angle off nadir
+     * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+     * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+     * or not stated.
+     */
+    LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(): number;
     static startOCMInspectionGeometry(builder: flatbuffers.Builder): void;
     static addPhaseAngleDeg(builder: flatbuffers.Builder, PHASE_ANGLE_DEGOffset: flatbuffers.Offset): void;
     static createPhaseAngleDegVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
@@ -154,6 +185,11 @@ export declare class OCMInspectionGeometry implements flatbuffers.IUnpackableObj
     static createInSarLeftVector(builder: flatbuffers.Builder, data: boolean[]): flatbuffers.Offset;
     static startInSarLeftVector(builder: flatbuffers.Builder, numElems: number): void;
     static addRadar(builder: flatbuffers.Builder, RADAROffset: flatbuffers.Offset): void;
+    static addTargetMeanRadiusKm(builder: flatbuffers.Builder, TARGET_MEAN_RADIUS_KM: number): void;
+    static addLookAngleMinDeg(builder: flatbuffers.Builder, LOOK_ANGLE_MIN_DEG: number): void;
+    static addLookAngleMaxDeg(builder: flatbuffers.Builder, LOOK_ANGLE_MAX_DEG: number): void;
+    static addLookAngleAtMeanRadiusMinDeg(builder: flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: number): void;
+    static addLookAngleAtMeanRadiusMaxDeg(builder: flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: number): void;
     static endOCMInspectionGeometry(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): OCMInspectionGeometryT;
     unpackTo(_o: OCMInspectionGeometryT): void;
@@ -171,7 +207,12 @@ export declare class OCMInspectionGeometryT implements flatbuffers.IGeneratedObj
     IN_SAR_RIGHT: (boolean)[];
     IN_SAR_LEFT: (boolean)[];
     RADAR: OCMRadarInputsT | null;
-    constructor(PHASE_ANGLE_DEG?: (number)[], TARGET_SUNLIT?: (number)[], CHASER_SUNLIT?: (number)[], LINE_OF_SIGHT?: (boolean)[], TARGET_LIT_FROM_CHASER?: (number)[], SUN_FROM_LINE_OF_SIGHT_DEG?: (number)[], RANGE_KM?: (number)[], CHASER_OFF_NADIR_DEG?: (number)[], CHASER_CLOCK_DEG?: (number)[], IN_SAR_RIGHT?: (boolean)[], IN_SAR_LEFT?: (boolean)[], RADAR?: OCMRadarInputsT | null);
+    TARGET_MEAN_RADIUS_KM: number;
+    LOOK_ANGLE_MIN_DEG: number;
+    LOOK_ANGLE_MAX_DEG: number;
+    LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: number;
+    LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: number;
+    constructor(PHASE_ANGLE_DEG?: (number)[], TARGET_SUNLIT?: (number)[], CHASER_SUNLIT?: (number)[], LINE_OF_SIGHT?: (boolean)[], TARGET_LIT_FROM_CHASER?: (number)[], SUN_FROM_LINE_OF_SIGHT_DEG?: (number)[], RANGE_KM?: (number)[], CHASER_OFF_NADIR_DEG?: (number)[], CHASER_CLOCK_DEG?: (number)[], IN_SAR_RIGHT?: (boolean)[], IN_SAR_LEFT?: (boolean)[], RADAR?: OCMRadarInputsT | null, TARGET_MEAN_RADIUS_KM?: number, LOOK_ANGLE_MIN_DEG?: number, LOOK_ANGLE_MAX_DEG?: number, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG?: number, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OCMInspectionGeometry.d.ts.map

@@ -534,7 +534,11 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCED_DATA = 88,
     VT_SOURCED_DATA_TYPES = 90,
     VT_TRANSACTION_ID = 92,
-    VT_PROVENANCE = 94
+    VT_PROVENANCE = 94,
+    VT_EXECUTION_SIGMA_MAGNITUDE_FIXED = 96,
+    VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = 98,
+    VT_EXECUTION_SIGMA_POINTING_FIXED = 100,
+    VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL = 102
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -724,6 +728,22 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVN *PROVENANCE() const {
     return GetPointer<const PVN *>(VT_PROVENANCE);
   }
+  /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  double EXECUTION_SIGMA_MAGNITUDE_FIXED() const {
+    return GetField<double>(VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL() const {
+    return GetField<double>(VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  double EXECUTION_SIGMA_POINTING_FIXED() const {
+    return GetField<double>(VT_EXECUTION_SIGMA_POINTING_FIXED, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  double EXECUTION_SIGMA_POINTING_PROPORTIONAL() const {
+    return GetField<double>(VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -801,6 +821,10 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(TRANSACTION_ID()) &&
            VerifyOffset(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyField<double>(verifier, VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, 8) &&
+           VerifyField<double>(verifier, VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, 8) &&
+           VerifyField<double>(verifier, VT_EXECUTION_SIGMA_POINTING_FIXED, 8) &&
+           VerifyField<double>(verifier, VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, 8) &&
            verifier.EndTable();
   }
 };
@@ -947,6 +971,18 @@ struct MNVBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
     fbb_.AddOffset(MNV::VT_PROVENANCE, PROVENANCE);
   }
+  void add_EXECUTION_SIGMA_MAGNITUDE_FIXED(double EXECUTION_SIGMA_MAGNITUDE_FIXED) {
+    fbb_.AddElement<double>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, EXECUTION_SIGMA_MAGNITUDE_FIXED, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) {
+    fbb_.AddElement<double>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXECUTION_SIGMA_POINTING_FIXED(double EXECUTION_SIGMA_POINTING_FIXED) {
+    fbb_.AddElement<double>(MNV::VT_EXECUTION_SIGMA_POINTING_FIXED, EXECUTION_SIGMA_POINTING_FIXED, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(double EXECUTION_SIGMA_POINTING_PROPORTIONAL) {
+    fbb_.AddElement<double>(MNV::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, EXECUTION_SIGMA_POINTING_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit MNVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1005,8 +1041,16 @@ inline ::flatbuffers::Offset<MNV> CreateMNV(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCED_DATA = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCED_DATA_TYPES = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TRANSACTION_ID = 0,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    double EXECUTION_SIGMA_MAGNITUDE_FIXED = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_POINTING_FIXED = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN()) {
   MNVBuilder builder_(_fbb);
+  builder_.add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+  builder_.add_EXECUTION_SIGMA_POINTING_FIXED(EXECUTION_SIGMA_POINTING_FIXED);
+  builder_.add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+  builder_.add_EXECUTION_SIGMA_MAGNITUDE_FIXED(EXECUTION_SIGMA_MAGNITUDE_FIXED);
   builder_.add_STATE_MODEL_VERSION(STATE_MODEL_VERSION);
   builder_.add_POST_AREA(POST_AREA);
   builder_.add_POST_MASS(POST_MASS);
@@ -1103,7 +1147,11 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCED_DATA = nullptr,
     const char *SOURCED_DATA_TYPES = nullptr,
     const char *TRANSACTION_ID = nullptr,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    double EXECUTION_SIGMA_MAGNITUDE_FIXED = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_POINTING_FIXED = std::numeric_limits<double>::quiet_NaN(),
+    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
@@ -1173,7 +1221,11 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
       SOURCED_DATA__,
       SOURCED_DATA_TYPES__,
       TRANSACTION_ID__,
-      PROVENANCE);
+      PROVENANCE,
+      EXECUTION_SIGMA_MAGNITUDE_FIXED,
+      EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+      EXECUTION_SIGMA_POINTING_FIXED,
+      EXECUTION_SIGMA_POINTING_PROPORTIONAL);
 }
 
 inline const MNV *GetMNV(const void *buf) {

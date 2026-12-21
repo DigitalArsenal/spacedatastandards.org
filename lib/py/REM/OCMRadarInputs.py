@@ -6,8 +6,8 @@ import flatbuffers
 from flatbuffers.compat import import_numpy
 np = import_numpy()
 
-# The side-looking radar a chaser's position is tested against (the inputs
-# only: wavelength, beamwidths and look angles follow from them).
+# The side-looking radar a chaser's position is tested against: published
+# inputs and optional derived wavelength and -3 dB beamwidths.
 class OCMRadarInputs(object):
     __slots__ = ['_tab']
 
@@ -77,8 +77,34 @@ class OCMRadarInputs(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+    # OCMRadarInputs
+    def WAVELENGTH_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+    # aperture), deg. NaN when not stated.
+    # OCMRadarInputs
+    def AZIMUTH_BEAMWIDTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+    # aperture), deg. NaN when not stated.
+    # OCMRadarInputs
+    def ELEVATION_BEAMWIDTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OCMRadarInputsStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(9)
 
 def Start(builder):
     OCMRadarInputsStart(builder)
@@ -119,6 +145,24 @@ def OCMRadarInputsAddINCIDENCE_MAX_DEG(builder, INCIDENCE_MAX_DEG):
 def AddINCIDENCE_MAX_DEG(builder, INCIDENCE_MAX_DEG):
     OCMRadarInputsAddINCIDENCE_MAX_DEG(builder, INCIDENCE_MAX_DEG)
 
+def OCMRadarInputsAddWAVELENGTH_M(builder, WAVELENGTH_M):
+    builder.PrependFloat64Slot(6, WAVELENGTH_M, float('nan'))
+
+def AddWAVELENGTH_M(builder, WAVELENGTH_M):
+    OCMRadarInputsAddWAVELENGTH_M(builder, WAVELENGTH_M)
+
+def OCMRadarInputsAddAZIMUTH_BEAMWIDTH_DEG(builder, AZIMUTH_BEAMWIDTH_DEG):
+    builder.PrependFloat64Slot(7, AZIMUTH_BEAMWIDTH_DEG, float('nan'))
+
+def AddAZIMUTH_BEAMWIDTH_DEG(builder, AZIMUTH_BEAMWIDTH_DEG):
+    OCMRadarInputsAddAZIMUTH_BEAMWIDTH_DEG(builder, AZIMUTH_BEAMWIDTH_DEG)
+
+def OCMRadarInputsAddELEVATION_BEAMWIDTH_DEG(builder, ELEVATION_BEAMWIDTH_DEG):
+    builder.PrependFloat64Slot(8, ELEVATION_BEAMWIDTH_DEG, float('nan'))
+
+def AddELEVATION_BEAMWIDTH_DEG(builder, ELEVATION_BEAMWIDTH_DEG):
+    OCMRadarInputsAddELEVATION_BEAMWIDTH_DEG(builder, ELEVATION_BEAMWIDTH_DEG)
+
 def OCMRadarInputsEnd(builder):
     return builder.EndObject()
 
@@ -137,6 +181,9 @@ class OCMRadarInputsT(object):
         ANTENNA_HEIGHT_M = float('nan'),
         INCIDENCE_MIN_DEG = float('nan'),
         INCIDENCE_MAX_DEG = float('nan'),
+        WAVELENGTH_M = float('nan'),
+        AZIMUTH_BEAMWIDTH_DEG = float('nan'),
+        ELEVATION_BEAMWIDTH_DEG = float('nan'),
     ):
         self.SOURCE = SOURCE  # type: Optional[str]
         self.FREQUENCY_GHZ = FREQUENCY_GHZ  # type: float
@@ -144,6 +191,9 @@ class OCMRadarInputsT(object):
         self.ANTENNA_HEIGHT_M = ANTENNA_HEIGHT_M  # type: float
         self.INCIDENCE_MIN_DEG = INCIDENCE_MIN_DEG  # type: float
         self.INCIDENCE_MAX_DEG = INCIDENCE_MAX_DEG  # type: float
+        self.WAVELENGTH_M = WAVELENGTH_M  # type: float
+        self.AZIMUTH_BEAMWIDTH_DEG = AZIMUTH_BEAMWIDTH_DEG  # type: float
+        self.ELEVATION_BEAMWIDTH_DEG = ELEVATION_BEAMWIDTH_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -172,6 +222,9 @@ class OCMRadarInputsT(object):
         self.ANTENNA_HEIGHT_M = OCMRadarInputs.ANTENNA_HEIGHT_M()
         self.INCIDENCE_MIN_DEG = OCMRadarInputs.INCIDENCE_MIN_DEG()
         self.INCIDENCE_MAX_DEG = OCMRadarInputs.INCIDENCE_MAX_DEG()
+        self.WAVELENGTH_M = OCMRadarInputs.WAVELENGTH_M()
+        self.AZIMUTH_BEAMWIDTH_DEG = OCMRadarInputs.AZIMUTH_BEAMWIDTH_DEG()
+        self.ELEVATION_BEAMWIDTH_DEG = OCMRadarInputs.ELEVATION_BEAMWIDTH_DEG()
 
     # OCMRadarInputsT
     def Pack(self, builder):
@@ -185,5 +238,8 @@ class OCMRadarInputsT(object):
         OCMRadarInputsAddANTENNA_HEIGHT_M(builder, self.ANTENNA_HEIGHT_M)
         OCMRadarInputsAddINCIDENCE_MIN_DEG(builder, self.INCIDENCE_MIN_DEG)
         OCMRadarInputsAddINCIDENCE_MAX_DEG(builder, self.INCIDENCE_MAX_DEG)
+        OCMRadarInputsAddWAVELENGTH_M(builder, self.WAVELENGTH_M)
+        OCMRadarInputsAddAZIMUTH_BEAMWIDTH_DEG(builder, self.AZIMUTH_BEAMWIDTH_DEG)
+        OCMRadarInputsAddELEVATION_BEAMWIDTH_DEG(builder, self.ELEVATION_BEAMWIDTH_DEG)
         OCMRadarInputs = OCMRadarInputsEnd(builder)
         return OCMRadarInputs

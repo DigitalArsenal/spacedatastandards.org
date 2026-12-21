@@ -349,13 +349,25 @@ class MNV : flatbuffers.handle
     def PROVENANCE() -> PVN?:
         let o = flatbuffers.field_table(buf_, pos_, 94)
         return if o: PVN { buf_, o } else: nil
+    /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    def EXECUTION_SIGMA_MAGNITUDE_FIXED() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 96, nan)
+    /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+    def EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 98, nan)
+    /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    def EXECUTION_SIGMA_POINTING_FIXED() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 100, nan)
+    /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+    def EXECUTION_SIGMA_POINTING_PROPORTIONAL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 102, nan)
 
 def GetRootAsMNV(buf:string): return MNV { buf, flatbuffers.indirect(buf, 0) }
 
 struct MNVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(46)
+        b_.StartObject(50)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -494,6 +506,18 @@ struct MNVBuilder:
         return this
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(45, PROVENANCE)
+        return this
+    def add_EXECUTION_SIGMA_MAGNITUDE_FIXED(EXECUTION_SIGMA_MAGNITUDE_FIXED:float):
+        b_.PrependFloat64Slot(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, nan)
+        return this
+    def add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL:float):
+        b_.PrependFloat64Slot(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, nan)
+        return this
+    def add_EXECUTION_SIGMA_POINTING_FIXED(EXECUTION_SIGMA_POINTING_FIXED:float):
+        b_.PrependFloat64Slot(48, EXECUTION_SIGMA_POINTING_FIXED, nan)
+        return this
+    def add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(EXECUTION_SIGMA_POINTING_PROPORTIONAL:float):
+        b_.PrependFloat64Slot(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, nan)
         return this
     def end():
         return b_.EndObject()

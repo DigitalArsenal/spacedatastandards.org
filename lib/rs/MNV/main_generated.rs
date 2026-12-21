@@ -1067,6 +1067,10 @@ impl<'a> MNV<'a> {
     pub const VT_SOURCED_DATA_TYPES: ::flatbuffers::VOffsetT = 90;
     pub const VT_TRANSACTION_ID: ::flatbuffers::VOffsetT = 92;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 94;
+    pub const VT_EXECUTION_SIGMA_MAGNITUDE_FIXED: ::flatbuffers::VOffsetT = 96;
+    pub const VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: ::flatbuffers::VOffsetT = 98;
+    pub const VT_EXECUTION_SIGMA_POINTING_FIXED: ::flatbuffers::VOffsetT = 100;
+    pub const VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL: ::flatbuffers::VOffsetT = 102;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1079,6 +1083,10 @@ impl<'a> MNV<'a> {
         args: &'args MNVArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MNV<'bldr>> {
         let mut builder = MNVBuilder::new(_fbb);
+        builder.add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(args.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+        builder.add_EXECUTION_SIGMA_POINTING_FIXED(args.EXECUTION_SIGMA_POINTING_FIXED);
+        builder.add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(args.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+        builder.add_EXECUTION_SIGMA_MAGNITUDE_FIXED(args.EXECUTION_SIGMA_MAGNITUDE_FIXED);
         builder.add_STATE_MODEL_VERSION(args.STATE_MODEL_VERSION);
         builder.add_POST_AREA(args.POST_AREA);
         builder.add_POST_MASS(args.POST_MASS);
@@ -1225,6 +1233,10 @@ impl<'a> MNV<'a> {
         let PROVENANCE = self.PROVENANCE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let EXECUTION_SIGMA_MAGNITUDE_FIXED = self.EXECUTION_SIGMA_MAGNITUDE_FIXED();
+        let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL();
+        let EXECUTION_SIGMA_POINTING_FIXED = self.EXECUTION_SIGMA_POINTING_FIXED();
+        let EXECUTION_SIGMA_POINTING_PROPORTIONAL = self.EXECUTION_SIGMA_POINTING_PROPORTIONAL();
         MNVT {
             ID,
             SAT_NO,
@@ -1272,6 +1284,10 @@ impl<'a> MNV<'a> {
             SOURCED_DATA_TYPES,
             TRANSACTION_ID,
             PROVENANCE,
+            EXECUTION_SIGMA_MAGNITUDE_FIXED,
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+            EXECUTION_SIGMA_POINTING_FIXED,
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL,
         }
     }
 
@@ -1692,6 +1708,42 @@ impl<'a> MNV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(MNV::VT_PROVENANCE, None)}
     }
+
+    /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    #[inline]
+    pub fn EXECUTION_SIGMA_MAGNITUDE_FIXED(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+    #[inline]
+    pub fn EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    #[inline]
+    pub fn EXECUTION_SIGMA_POINTING_FIXED(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_EXECUTION_SIGMA_POINTING_FIXED, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+    #[inline]
+    pub fn EXECUTION_SIGMA_POINTING_PROPORTIONAL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MNV<'_> {
@@ -1746,6 +1798,10 @@ impl ::flatbuffers::Verifiable for MNV<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCED_DATA_TYPES", Self::VT_SOURCED_DATA_TYPES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRANSACTION_ID", Self::VT_TRANSACTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<f64>("EXECUTION_SIGMA_MAGNITUDE_FIXED", Self::VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, false)?
+            .visit_field::<f64>("EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", Self::VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, false)?
+            .visit_field::<f64>("EXECUTION_SIGMA_POINTING_FIXED", Self::VT_EXECUTION_SIGMA_POINTING_FIXED, false)?
+            .visit_field::<f64>("EXECUTION_SIGMA_POINTING_PROPORTIONAL", Self::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, false)?
             .finish();
         Ok(())
     }
@@ -1798,6 +1854,10 @@ pub struct MNVArgs<'a> {
     pub SOURCED_DATA_TYPES: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TRANSACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub EXECUTION_SIGMA_MAGNITUDE_FIXED: f64,
+    pub EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64,
+    pub EXECUTION_SIGMA_POINTING_FIXED: f64,
+    pub EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64,
 }
 
 impl<'a> Default for MNVArgs<'a> {
@@ -1850,6 +1910,10 @@ impl<'a> Default for MNVArgs<'a> {
             SOURCED_DATA_TYPES: None,
             TRANSACTION_ID: None,
             PROVENANCE: None,
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: f64::NAN,
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64::NAN,
+            EXECUTION_SIGMA_POINTING_FIXED: f64::NAN,
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64::NAN,
         }
     }
 }
@@ -2091,6 +2155,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MNVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EXECUTION_SIGMA_MAGNITUDE_FIXED(&mut self, EXECUTION_SIGMA_MAGNITUDE_FIXED: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_FIXED, EXECUTION_SIGMA_MAGNITUDE_FIXED, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(&mut self, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXECUTION_SIGMA_POINTING_FIXED(&mut self, EXECUTION_SIGMA_POINTING_FIXED: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_EXECUTION_SIGMA_POINTING_FIXED, EXECUTION_SIGMA_POINTING_FIXED, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(&mut self, EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, EXECUTION_SIGMA_POINTING_PROPORTIONAL, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MNVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MNVBuilder {
@@ -2155,6 +2239,10 @@ impl ::core::fmt::Debug for MNV<'_> {
         ds.field("SOURCED_DATA_TYPES", &self.SOURCED_DATA_TYPES());
         ds.field("TRANSACTION_ID", &self.TRANSACTION_ID());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("EXECUTION_SIGMA_MAGNITUDE_FIXED", &self.EXECUTION_SIGMA_MAGNITUDE_FIXED());
+        ds.field("EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", &self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL());
+        ds.field("EXECUTION_SIGMA_POINTING_FIXED", &self.EXECUTION_SIGMA_POINTING_FIXED());
+        ds.field("EXECUTION_SIGMA_POINTING_PROPORTIONAL", &self.EXECUTION_SIGMA_POINTING_PROPORTIONAL());
         ds.finish()
     }
 }
@@ -2208,6 +2296,10 @@ pub struct MNVT {
     pub SOURCED_DATA_TYPES: Option<alloc::string::String>,
     pub TRANSACTION_ID: Option<alloc::string::String>,
     pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub EXECUTION_SIGMA_MAGNITUDE_FIXED: f64,
+    pub EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64,
+    pub EXECUTION_SIGMA_POINTING_FIXED: f64,
+    pub EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64,
 }
 
 impl Default for MNVT {
@@ -2259,6 +2351,10 @@ impl Default for MNVT {
             SOURCED_DATA_TYPES: None,
             TRANSACTION_ID: None,
             PROVENANCE: None,
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: f64::NAN,
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64::NAN,
+            EXECUTION_SIGMA_POINTING_FIXED: f64::NAN,
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64::NAN,
         }
     }
 }
@@ -2364,6 +2460,10 @@ impl MNVT {
         let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let EXECUTION_SIGMA_MAGNITUDE_FIXED = self.EXECUTION_SIGMA_MAGNITUDE_FIXED;
+        let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
+        let EXECUTION_SIGMA_POINTING_FIXED = self.EXECUTION_SIGMA_POINTING_FIXED;
+        let EXECUTION_SIGMA_POINTING_PROPORTIONAL = self.EXECUTION_SIGMA_POINTING_PROPORTIONAL;
         MNV::create(_fbb, &MNVArgs{
             ID,
             SAT_NO,
@@ -2411,6 +2511,10 @@ impl MNVT {
             SOURCED_DATA_TYPES,
             TRANSACTION_ID,
             PROVENANCE,
+            EXECUTION_SIGMA_MAGNITUDE_FIXED,
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+            EXECUTION_SIGMA_POINTING_FIXED,
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL,
         })
     }
 }

@@ -7,8 +7,8 @@ import (
 	"math"
 )
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 type OCMRadarInputs struct {
 	_tab flatbuffers.Table
 }
@@ -166,8 +166,78 @@ func (rcv *OCMRadarInputs) MutateIncidenceMaxDeg(n float64) bool {
 	return rcv.MutateINCIDENCE_MAX_DEG(n)
 }
 
+/// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+func (rcv *OCMRadarInputs) WAVELENGTH_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMRadarInputs) WavelengthM() float64 {
+	return rcv.WAVELENGTH_M()
+}
+
+/// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+func (rcv *OCMRadarInputs) MutateWAVELENGTH_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *OCMRadarInputs) MutateWavelengthM(n float64) bool {
+	return rcv.MutateWAVELENGTH_M(n)
+}
+
+/// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+/// aperture), deg. NaN when not stated.
+func (rcv *OCMRadarInputs) AZIMUTH_BEAMWIDTH_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMRadarInputs) AzimuthBeamwidthDeg() float64 {
+	return rcv.AZIMUTH_BEAMWIDTH_DEG()
+}
+
+/// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+/// aperture), deg. NaN when not stated.
+func (rcv *OCMRadarInputs) MutateAZIMUTH_BEAMWIDTH_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *OCMRadarInputs) MutateAzimuthBeamwidthDeg(n float64) bool {
+	return rcv.MutateAZIMUTH_BEAMWIDTH_DEG(n)
+}
+
+/// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+/// aperture), deg. NaN when not stated.
+func (rcv *OCMRadarInputs) ELEVATION_BEAMWIDTH_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OCMRadarInputs) ElevationBeamwidthDeg() float64 {
+	return rcv.ELEVATION_BEAMWIDTH_DEG()
+}
+
+/// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+/// aperture), deg. NaN when not stated.
+func (rcv *OCMRadarInputs) MutateELEVATION_BEAMWIDTH_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *OCMRadarInputs) MutateElevationBeamwidthDeg(n float64) bool {
+	return rcv.MutateELEVATION_BEAMWIDTH_DEG(n)
+}
+
 func OCMRadarInputsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(9)
 }
 func OCMRadarInputsAddSOURCE(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SOURCE), 0)
@@ -204,6 +274,24 @@ func OCMRadarInputsAddINCIDENCE_MAX_DEG(builder *flatbuffers.Builder, INCIDENCE_
 }
 func OCMRadarInputsAddIncidenceMaxDeg(builder *flatbuffers.Builder, INCIDENCE_MAX_DEG float64) {
 	OCMRadarInputsAddINCIDENCE_MAX_DEG(builder, INCIDENCE_MAX_DEG)
+}
+func OCMRadarInputsAddWAVELENGTH_M(builder *flatbuffers.Builder, WAVELENGTH_M float64) {
+	builder.PrependFloat64Slot(6, WAVELENGTH_M, float64(math.NaN()))
+}
+func OCMRadarInputsAddWavelengthM(builder *flatbuffers.Builder, WAVELENGTH_M float64) {
+	OCMRadarInputsAddWAVELENGTH_M(builder, WAVELENGTH_M)
+}
+func OCMRadarInputsAddAZIMUTH_BEAMWIDTH_DEG(builder *flatbuffers.Builder, AZIMUTH_BEAMWIDTH_DEG float64) {
+	builder.PrependFloat64Slot(7, AZIMUTH_BEAMWIDTH_DEG, float64(math.NaN()))
+}
+func OCMRadarInputsAddAzimuthBeamwidthDeg(builder *flatbuffers.Builder, AZIMUTH_BEAMWIDTH_DEG float64) {
+	OCMRadarInputsAddAZIMUTH_BEAMWIDTH_DEG(builder, AZIMUTH_BEAMWIDTH_DEG)
+}
+func OCMRadarInputsAddELEVATION_BEAMWIDTH_DEG(builder *flatbuffers.Builder, ELEVATION_BEAMWIDTH_DEG float64) {
+	builder.PrependFloat64Slot(8, ELEVATION_BEAMWIDTH_DEG, float64(math.NaN()))
+}
+func OCMRadarInputsAddElevationBeamwidthDeg(builder *flatbuffers.Builder, ELEVATION_BEAMWIDTH_DEG float64) {
+	OCMRadarInputsAddELEVATION_BEAMWIDTH_DEG(builder, ELEVATION_BEAMWIDTH_DEG)
 }
 func OCMRadarInputsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -737,3 +737,13 @@ E2E: `scripts/e2e/additive-wave-1367.mjs`.
 Strictly append-only additive extension on `$CQR` (`1.219.6 -> 1.219.7`), zero new standard codes and zero changes to existing ordinals or field slots:
 - **`CQRScreeningControls`:** Appends `OMIT_EVENT_DETAILS: bool = false`. When `true`, screening providers omit per-event `CONJUNCTION_MESSAGE`, `PRIMARY_STATE`, `SECONDARY_STATE`, `PRIMARY_SIGMA_RTN_M`, and `SECONDARY_SIGMA_RTN_M` payloads while preserving IDs, names, NORAD catalog numbers, TCA, miss distance, relative speed, probability value/kind, dilution threshold, covariance basis, and RTN relative position/velocity. Default `false` preserves full per-event payloads.
 E2E: `scripts/e2e/cqr-omit-event-details.mjs`.
+
+### Derived SAR Inspection Geometry on `$OCM` & Gates Burn Execution Errors on `$MNV` (package 1.369.0, `#3512`, `#1339`)
+
+Strictly append-only additive extensions on `$OCM` (`2.1.13 -> 2.1.14`) and `$MNV` (`0.0.4 -> 0.0.5`), zero new standard codes and zero changes to existing ordinals or field slots:
+- **`$OCM` (`2.1.13 -> 2.1.14`, `#3512`):**
+  - **`OCMRadarInputs`:** Appends `WAVELENGTH_M: double = nan`, `AZIMUTH_BEAMWIDTH_DEG: double = nan`, and `ELEVATION_BEAMWIDTH_DEG: double = nan` for derived radar carrier wavelength (`c / f`) and uniform-aperture `-3 dB` beamwidths (`0.886 * lambda / D`).
+  - **`OCMInspectionGeometry`:** Appends `TARGET_MEAN_RADIUS_KM: double = nan`, `LOOK_ANGLE_MIN_DEG: double = nan`, `LOOK_ANGLE_MAX_DEG: double = nan`, `LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: double = nan`, and `LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: double = nan` for sample-derived mean target geocentric radius and spherical-Earth off-nadir look angles (`R_E = 6378.137 km`).
+- **`$MNV` (`0.0.4 -> 0.0.5`, `#1339`):**
+  - **`MNV`:** Appends Gates' four 1-sigma burn execution error terms (JPL Technical Report 32-504, 1963): `EXECUTION_SIGMA_MAGNITUDE_FIXED: double = nan` (`s_mf`, km/s), `EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: double = nan` (`k_m`, dimensionless fraction of `|delta-V|`), `EXECUTION_SIGMA_POINTING_FIXED: double = nan` (`s_pf`, km/s per axis orthogonal to `delta-V`), and `EXECUTION_SIGMA_POINTING_PROPORTIONAL: double = nan` (`k_p`, dimensionless / rad).
+E2E: `scripts/e2e/ocm-sar-mnv-gates.mjs`.

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.368.0+1797874074063",
+  version: "1.369.0+1797885106717",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -19205,8 +19205,8 @@ file_identifier "$MLS";`,
       ]
     },
     MNV: {
-      IDL: `// Hash: b9627f39fe37ce1f7b4367055d0ab3f30504e95f794772ed890d7f473d0f9324
-// Version: 0.0.4
+      IDL: `// Hash: bc165ba026bf2c80c894bee52188a4aee10eac3ee80fe8924bf18337966d1a4b
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -19389,6 +19389,14 @@ table MNV {
   TRANSACTION_ID:string;
   /// Where the maneuver's data comes from and the terms it travels under.
   PROVENANCE:PVN;
+  /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_MAGNITUDE_FIXED:double = nan;
+  /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL:double = nan;
+  /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_POINTING_FIXED:double = nan;
+  /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_POINTING_PROPORTIONAL:double = nan;
 }
 
 root_type MNV;
@@ -22937,8 +22945,8 @@ file_identifier "$OBD";`,
       ]
     },
     OCM: {
-      IDL: `// Hash: 54e2e7ef40e81cb5c7ebd20e832714d37f448a21382eb346900d3117aaa8e24a
-// Version: 2.1.13
+      IDL: `// Hash: 13d1482b9ead5c7aa9536f357d4d47cf8beee148b50fd9c620916c4d6a513af4
+// Version: 2.1.14
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../CVR/main.fbs";
@@ -23877,8 +23885,8 @@ table OCMRelativeGeometry {
   BAND3_C_KM: [double];
 }
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 table OCMRadarInputs {
   /// Citation of the radar's published characteristics.
   SOURCE: string;
@@ -23891,6 +23899,14 @@ table OCMRadarInputs {
   /// Incidence-angle band of the swath, deg. NaN when not stated.
   INCIDENCE_MIN_DEG: double = nan;
   INCIDENCE_MAX_DEG: double = nan;
+  /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  WAVELENGTH_M: double = nan;
+  /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  /// aperture), deg. NaN when not stated.
+  AZIMUTH_BEAMWIDTH_DEG: double = nan;
+  /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  /// aperture), deg. NaN when not stated.
+  ELEVATION_BEAMWIDTH_DEG: double = nan;
 }
 
 /// Inspection geometry of a chaser about a target on the time grid of the
@@ -23929,6 +23945,27 @@ table OCMInspectionGeometry {
   IN_SAR_LEFT: [bool];
   /// The radar. Absent when no radar was given.
   RADAR: OCMRadarInputs;
+  /// Mean target geocentric radius mean(|r_target|) across the inspection
+  /// samples, km. NaN when not stated.
+  TARGET_MEAN_RADIUS_KM: double = nan;
+  /// Minimum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  LOOK_ANGLE_MIN_DEG: double = nan;
+  /// Maximum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  LOOK_ANGLE_MAX_DEG: double = nan;
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: double = nan;
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: double = nan;
 }
 
 table OrbitDetermination {
@@ -82338,7 +82375,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -82362,6 +82399,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -82449,6 +82498,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -98049,7 +98118,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -98073,6 +98142,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -98160,6 +98241,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -158616,7 +158717,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -158640,6 +158741,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -158727,6 +158840,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -174096,7 +174229,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -174120,6 +174253,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -174207,6 +174352,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -185467,6 +185632,22 @@ matching short name never shows that two records describe one object.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -191273,6 +191454,22 @@ matching short name never shows that two records describe one object.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -195299,6 +195496,22 @@ matching short name never shows that two records describe one object.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -214177,7 +214390,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -214201,6 +214414,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -214288,6 +214513,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -290377,7 +290622,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -290401,6 +290646,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -290488,6 +290745,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -319166,6 +319443,22 @@ free text.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -369180,7 +369473,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -369204,6 +369497,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -369291,6 +369596,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -387004,7 +387329,7 @@ stated.`
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -387028,6 +387353,18 @@ stated.`
             },
             INCIDENCE_MAX_DEG: {
               type: "number"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -387115,6 +387452,26 @@ stated.`
             RADAR: {
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given."
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
             }
           },
           additionalProperties: false
@@ -392155,6 +392512,22 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -397592,6 +397965,22 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -430386,6 +430775,22 @@ matching short name never shows that two records describe one object.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -453257,6 +453662,22 @@ Decoding applies the inverses from the last back.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
             }
           },
           additionalProperties: false
@@ -549089,7 +549510,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -549122,6 +549543,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -549223,6 +549662,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -586476,7 +586945,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -586509,6 +586978,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -586610,6 +587097,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -726337,7 +726854,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -726370,6 +726887,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -726471,6 +727006,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -763759,7 +764324,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -763792,6 +764357,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -763893,6 +764476,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -788576,6 +789189,30 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -799534,6 +800171,30 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -810502,6 +811163,30 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -854287,7 +854972,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -854320,6 +855005,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -854421,6 +855124,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1051913,7 +1052646,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -1051946,6 +1052679,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -1052047,6 +1052798,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1095647,6 +1096428,30 @@ free text.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1186908,7 +1187713,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -1186941,6 +1187746,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -1187042,6 +1187865,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1230374,7 +1231227,7 @@ stated.`,
         },
         OCMRadarInputs: {
           type: "object",
-          description: "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+          description: "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
           properties: {
             SOURCE: {
               type: "string",
@@ -1230407,6 +1231260,24 @@ stated.`,
             },
             INCIDENCE_MAX_DEG: {
               type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WAVELENGTH_M: {
+              type: "number",
+              description: "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_BEAMWIDTH_DEG: {
+              type: "number",
+              description: "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
             }
@@ -1230508,6 +1231379,36 @@ stated.`,
               $ref: "#/definitions/OCMRadarInputs",
               description: "The radar. Absent when no radar was given.",
               "x-flatbuffer-type": "OCMRadarInputs"
+            },
+            TARGET_MEAN_RADIUS_KM: {
+              type: "number",
+              description: "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MIN_DEG: {
+              type: "number",
+              description: "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_MAX_DEG: {
+              type: "number",
+              description: "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: {
+              type: "number",
+              description: "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1241016,6 +1241917,30 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1252162,6 +1253087,30 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1328996,6 +1329945,30 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1374983,6 +1375956,30 @@ Decoding applies the inverses from the last back.`,
               $ref: "#/definitions/PVN",
               description: "Where the maneuver's data comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_FIXED: {
+              type: "number",
+              description: "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_FIXED: {
+              type: "number",
+              description: "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
+              type: "number",
+              description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false

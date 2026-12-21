@@ -4,6 +4,7 @@ package MPL
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Spacecraft Maneuver
@@ -1012,8 +1013,96 @@ func (rcv *MNV) Provenance(obj *PVN) *PVN {
 }
 
 /// Where the maneuver's data comes from and the terms it travels under.
+/// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) EXECUTION_SIGMA_MAGNITUDE_FIXED() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) ExecutionSigmaMagnitudeFixed() float64 {
+	return rcv.EXECUTION_SIGMA_MAGNITUDE_FIXED()
+}
+
+/// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) MutateEXECUTION_SIGMA_MAGNITUDE_FIXED(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(96, n)
+}
+
+func (rcv *MNV) MutateExecutionSigmaMagnitudeFixed(n float64) bool {
+	return rcv.MutateEXECUTION_SIGMA_MAGNITUDE_FIXED(n)
+}
+
+/// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) ExecutionSigmaMagnitudeProportional() float64 {
+	return rcv.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL()
+}
+
+/// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) MutateEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(98, n)
+}
+
+func (rcv *MNV) MutateExecutionSigmaMagnitudeProportional(n float64) bool {
+	return rcv.MutateEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(n)
+}
+
+/// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) EXECUTION_SIGMA_POINTING_FIXED() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) ExecutionSigmaPointingFixed() float64 {
+	return rcv.EXECUTION_SIGMA_POINTING_FIXED()
+}
+
+/// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) MutateEXECUTION_SIGMA_POINTING_FIXED(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(100, n)
+}
+
+func (rcv *MNV) MutateExecutionSigmaPointingFixed(n float64) bool {
+	return rcv.MutateEXECUTION_SIGMA_POINTING_FIXED(n)
+}
+
+/// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) EXECUTION_SIGMA_POINTING_PROPORTIONAL() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) ExecutionSigmaPointingProportional() float64 {
+	return rcv.EXECUTION_SIGMA_POINTING_PROPORTIONAL()
+}
+
+/// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+func (rcv *MNV) MutateEXECUTION_SIGMA_POINTING_PROPORTIONAL(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(102, n)
+}
+
+func (rcv *MNV) MutateExecutionSigmaPointingProportional(n float64) bool {
+	return rcv.MutateEXECUTION_SIGMA_POINTING_PROPORTIONAL(n)
+}
+
 func MNVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(46)
+	builder.StartObject(50)
 }
 func MNVAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1326,6 +1415,30 @@ func MNVAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func MNVAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	MNVAddPROVENANCE(builder, PROVENANCE)
+}
+func MNVAddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder *flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_FIXED float64) {
+	builder.PrependFloat64Slot(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, float64(math.NaN()))
+}
+func MNVAddExecutionSigmaMagnitudeFixed(builder *flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_FIXED float64) {
+	MNVAddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED)
+}
+func MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder *flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL float64) {
+	builder.PrependFloat64Slot(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, float64(math.NaN()))
+}
+func MNVAddExecutionSigmaMagnitudeProportional(builder *flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL float64) {
+	MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL)
+}
+func MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder *flatbuffers.Builder, EXECUTION_SIGMA_POINTING_FIXED float64) {
+	builder.PrependFloat64Slot(48, EXECUTION_SIGMA_POINTING_FIXED, float64(math.NaN()))
+}
+func MNVAddExecutionSigmaPointingFixed(builder *flatbuffers.Builder, EXECUTION_SIGMA_POINTING_FIXED float64) {
+	MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED)
+}
+func MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder *flatbuffers.Builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL float64) {
+	builder.PrependFloat64Slot(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, float64(math.NaN()))
+}
+func MNVAddExecutionSigmaPointingProportional(builder *flatbuffers.Builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL float64) {
+	MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL)
 }
 func MNVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

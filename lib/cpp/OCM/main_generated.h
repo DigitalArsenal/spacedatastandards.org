@@ -5278,8 +5278,8 @@ inline ::flatbuffers::Offset<OCMRelativeGeometry> CreateOCMRelativeGeometryDirec
       BAND3_C_KM__);
 }
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 struct OCMRadarInputs FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OCMRadarInputsBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -5288,7 +5288,10 @@ struct OCMRadarInputs FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ANTENNA_LENGTH_M = 8,
     VT_ANTENNA_HEIGHT_M = 10,
     VT_INCIDENCE_MIN_DEG = 12,
-    VT_INCIDENCE_MAX_DEG = 14
+    VT_INCIDENCE_MAX_DEG = 14,
+    VT_WAVELENGTH_M = 16,
+    VT_AZIMUTH_BEAMWIDTH_DEG = 18,
+    VT_ELEVATION_BEAMWIDTH_DEG = 20
   };
   /// Citation of the radar's published characteristics.
   const ::flatbuffers::String *SOURCE() const {
@@ -5313,6 +5316,20 @@ struct OCMRadarInputs FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double INCIDENCE_MAX_DEG() const {
     return GetField<double>(VT_INCIDENCE_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  double WAVELENGTH_M() const {
+    return GetField<double>(VT_WAVELENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  /// aperture), deg. NaN when not stated.
+  double AZIMUTH_BEAMWIDTH_DEG() const {
+    return GetField<double>(VT_AZIMUTH_BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  /// aperture), deg. NaN when not stated.
+  double ELEVATION_BEAMWIDTH_DEG() const {
+    return GetField<double>(VT_ELEVATION_BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -5323,6 +5340,9 @@ struct OCMRadarInputs FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_ANTENNA_HEIGHT_M, 8) &&
            VerifyField<double>(verifier, VT_INCIDENCE_MIN_DEG, 8) &&
            VerifyField<double>(verifier, VT_INCIDENCE_MAX_DEG, 8) &&
+           VerifyField<double>(verifier, VT_WAVELENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_AZIMUTH_BEAMWIDTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_BEAMWIDTH_DEG, 8) &&
            verifier.EndTable();
   }
 };
@@ -5349,6 +5369,15 @@ struct OCMRadarInputsBuilder {
   void add_INCIDENCE_MAX_DEG(double INCIDENCE_MAX_DEG) {
     fbb_.AddElement<double>(OCMRadarInputs::VT_INCIDENCE_MAX_DEG, INCIDENCE_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_WAVELENGTH_M(double WAVELENGTH_M) {
+    fbb_.AddElement<double>(OCMRadarInputs::VT_WAVELENGTH_M, WAVELENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AZIMUTH_BEAMWIDTH_DEG(double AZIMUTH_BEAMWIDTH_DEG) {
+    fbb_.AddElement<double>(OCMRadarInputs::VT_AZIMUTH_BEAMWIDTH_DEG, AZIMUTH_BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_BEAMWIDTH_DEG(double ELEVATION_BEAMWIDTH_DEG) {
+    fbb_.AddElement<double>(OCMRadarInputs::VT_ELEVATION_BEAMWIDTH_DEG, ELEVATION_BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OCMRadarInputsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -5367,8 +5396,14 @@ inline ::flatbuffers::Offset<OCMRadarInputs> CreateOCMRadarInputs(
     double ANTENNA_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
     double ANTENNA_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
     double INCIDENCE_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double INCIDENCE_MAX_DEG = std::numeric_limits<double>::quiet_NaN()) {
+    double INCIDENCE_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAVELENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double AZIMUTH_BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN()) {
   OCMRadarInputsBuilder builder_(_fbb);
+  builder_.add_ELEVATION_BEAMWIDTH_DEG(ELEVATION_BEAMWIDTH_DEG);
+  builder_.add_AZIMUTH_BEAMWIDTH_DEG(AZIMUTH_BEAMWIDTH_DEG);
+  builder_.add_WAVELENGTH_M(WAVELENGTH_M);
   builder_.add_INCIDENCE_MAX_DEG(INCIDENCE_MAX_DEG);
   builder_.add_INCIDENCE_MIN_DEG(INCIDENCE_MIN_DEG);
   builder_.add_ANTENNA_HEIGHT_M(ANTENNA_HEIGHT_M);
@@ -5385,7 +5420,10 @@ inline ::flatbuffers::Offset<OCMRadarInputs> CreateOCMRadarInputsDirect(
     double ANTENNA_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
     double ANTENNA_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
     double INCIDENCE_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
-    double INCIDENCE_MAX_DEG = std::numeric_limits<double>::quiet_NaN()) {
+    double INCIDENCE_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAVELENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double AZIMUTH_BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN()) {
   auto SOURCE__ = SOURCE ? _fbb.CreateString(SOURCE) : 0;
   return CreateOCMRadarInputs(
       _fbb,
@@ -5394,7 +5432,10 @@ inline ::flatbuffers::Offset<OCMRadarInputs> CreateOCMRadarInputsDirect(
       ANTENNA_LENGTH_M,
       ANTENNA_HEIGHT_M,
       INCIDENCE_MIN_DEG,
-      INCIDENCE_MAX_DEG);
+      INCIDENCE_MAX_DEG,
+      WAVELENGTH_M,
+      AZIMUTH_BEAMWIDTH_DEG,
+      ELEVATION_BEAMWIDTH_DEG);
 }
 
 /// Inspection geometry of a chaser about a target on the time grid of the
@@ -5419,7 +5460,12 @@ struct OCMInspectionGeometry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
     VT_CHASER_CLOCK_DEG = 20,
     VT_IN_SAR_RIGHT = 22,
     VT_IN_SAR_LEFT = 24,
-    VT_RADAR = 26
+    VT_RADAR = 26,
+    VT_TARGET_MEAN_RADIUS_KM = 28,
+    VT_LOOK_ANGLE_MIN_DEG = 30,
+    VT_LOOK_ANGLE_MAX_DEG = 32,
+    VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = 34,
+    VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = 36
   };
   /// Angle at the target between the Sun and the chaser, deg.
   const ::flatbuffers::Vector<double> *PHASE_ANGLE_DEG() const {
@@ -5472,6 +5518,37 @@ struct OCMInspectionGeometry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
   const OCMRadarInputs *RADAR() const {
     return GetPointer<const OCMRadarInputs *>(VT_RADAR);
   }
+  /// Mean target geocentric radius mean(|r_target|) across the inspection
+  /// samples, km. NaN when not stated.
+  double TARGET_MEAN_RADIUS_KM() const {
+    return GetField<double>(VT_TARGET_MEAN_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  double LOOK_ANGLE_MIN_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  double LOOK_ANGLE_MAX_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -5499,6 +5576,11 @@ struct OCMInspectionGeometry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
            verifier.VerifyVector(IN_SAR_LEFT()) &&
            VerifyOffset(verifier, VT_RADAR) &&
            verifier.VerifyTable(RADAR()) &&
+           VerifyField<double>(verifier, VT_TARGET_MEAN_RADIUS_KM, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_MIN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_MAX_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, 8) &&
            verifier.EndTable();
   }
 };
@@ -5543,6 +5625,21 @@ struct OCMInspectionGeometryBuilder {
   void add_RADAR(::flatbuffers::Offset<OCMRadarInputs> RADAR) {
     fbb_.AddOffset(OCMInspectionGeometry::VT_RADAR, RADAR);
   }
+  void add_TARGET_MEAN_RADIUS_KM(double TARGET_MEAN_RADIUS_KM) {
+    fbb_.AddElement<double>(OCMInspectionGeometry::VT_TARGET_MEAN_RADIUS_KM, TARGET_MEAN_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LOOK_ANGLE_MIN_DEG(double LOOK_ANGLE_MIN_DEG) {
+    fbb_.AddElement<double>(OCMInspectionGeometry::VT_LOOK_ANGLE_MIN_DEG, LOOK_ANGLE_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LOOK_ANGLE_MAX_DEG(double LOOK_ANGLE_MAX_DEG) {
+    fbb_.AddElement<double>(OCMInspectionGeometry::VT_LOOK_ANGLE_MAX_DEG, LOOK_ANGLE_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG) {
+    fbb_.AddElement<double>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) {
+    fbb_.AddElement<double>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OCMInspectionGeometryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -5567,8 +5664,18 @@ inline ::flatbuffers::Offset<OCMInspectionGeometry> CreateOCMInspectionGeometry(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> CHASER_CLOCK_DEG = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> IN_SAR_RIGHT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> IN_SAR_LEFT = 0,
-    ::flatbuffers::Offset<OCMRadarInputs> RADAR = 0) {
+    ::flatbuffers::Offset<OCMRadarInputs> RADAR = 0,
+    double TARGET_MEAN_RADIUS_KM = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = std::numeric_limits<double>::quiet_NaN()) {
   OCMInspectionGeometryBuilder builder_(_fbb);
+  builder_.add_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
+  builder_.add_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+  builder_.add_LOOK_ANGLE_MAX_DEG(LOOK_ANGLE_MAX_DEG);
+  builder_.add_LOOK_ANGLE_MIN_DEG(LOOK_ANGLE_MIN_DEG);
+  builder_.add_TARGET_MEAN_RADIUS_KM(TARGET_MEAN_RADIUS_KM);
   builder_.add_RADAR(RADAR);
   builder_.add_IN_SAR_LEFT(IN_SAR_LEFT);
   builder_.add_IN_SAR_RIGHT(IN_SAR_RIGHT);
@@ -5597,7 +5704,12 @@ inline ::flatbuffers::Offset<OCMInspectionGeometry> CreateOCMInspectionGeometryD
     const std::vector<double> *CHASER_CLOCK_DEG = nullptr,
     const std::vector<uint8_t> *IN_SAR_RIGHT = nullptr,
     const std::vector<uint8_t> *IN_SAR_LEFT = nullptr,
-    ::flatbuffers::Offset<OCMRadarInputs> RADAR = 0) {
+    ::flatbuffers::Offset<OCMRadarInputs> RADAR = 0,
+    double TARGET_MEAN_RADIUS_KM = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = std::numeric_limits<double>::quiet_NaN()) {
   auto PHASE_ANGLE_DEG__ = PHASE_ANGLE_DEG ? _fbb.CreateVector<double>(*PHASE_ANGLE_DEG) : 0;
   auto TARGET_SUNLIT__ = TARGET_SUNLIT ? _fbb.CreateVector<double>(*TARGET_SUNLIT) : 0;
   auto CHASER_SUNLIT__ = CHASER_SUNLIT ? _fbb.CreateVector<double>(*CHASER_SUNLIT) : 0;
@@ -5622,7 +5734,12 @@ inline ::flatbuffers::Offset<OCMInspectionGeometry> CreateOCMInspectionGeometryD
       CHASER_CLOCK_DEG__,
       IN_SAR_RIGHT__,
       IN_SAR_LEFT__,
-      RADAR);
+      RADAR,
+      TARGET_MEAN_RADIUS_KM,
+      LOOK_ANGLE_MIN_DEG,
+      LOOK_ANGLE_MAX_DEG,
+      LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+      LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
 }
 
 struct OrbitDetermination FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

@@ -139,6 +139,37 @@ public final class OCMInspectionGeometry extends com.google.flatbuffers.Table {
    */
   public OCMRadarInputs RADAR() { return RADAR(new OCMRadarInputs()); }
   public OCMRadarInputs RADAR(OCMRadarInputs obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Mean target geocentric radius mean(|r_target|) across the inspection
+   * samples, km. NaN when not stated.
+   */
+  public double TARGET_MEAN_RADIUS_KM() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Minimum spherical-Earth look angle off nadir
+   * asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+   * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+   */
+  public double LOOK_ANGLE_MIN_DEG() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum spherical-Earth look angle off nadir
+   * asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+   * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+   */
+  public double LOOK_ANGLE_MAX_DEG() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Spherical-Earth look angle off nadir
+   * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+   * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+   * or not stated.
+   */
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Spherical-Earth look angle off nadir
+   * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+   * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+   * or not stated.
+   */
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOCMInspectionGeometry(FlatBufferBuilder builder,
       int PHASE_ANGLE_DEGOffset,
@@ -152,8 +183,18 @@ public final class OCMInspectionGeometry extends com.google.flatbuffers.Table {
       int CHASER_CLOCK_DEGOffset,
       int IN_SAR_RIGHTOffset,
       int IN_SAR_LEFTOffset,
-      int RADAROffset) {
-    builder.startTable(12);
+      int RADAROffset,
+      double TARGET_MEAN_RADIUS_KM,
+      double LOOK_ANGLE_MIN_DEG,
+      double LOOK_ANGLE_MAX_DEG,
+      double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+      double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) {
+    builder.startTable(17);
+    OCMInspectionGeometry.addLookAngleAtMeanRadiusMaxDeg(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
+    OCMInspectionGeometry.addLookAngleAtMeanRadiusMinDeg(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+    OCMInspectionGeometry.addLookAngleMaxDeg(builder, LOOK_ANGLE_MAX_DEG);
+    OCMInspectionGeometry.addLookAngleMinDeg(builder, LOOK_ANGLE_MIN_DEG);
+    OCMInspectionGeometry.addTargetMeanRadiusKm(builder, TARGET_MEAN_RADIUS_KM);
     OCMInspectionGeometry.addRadar(builder, RADAROffset);
     OCMInspectionGeometry.addInSarLeft(builder, IN_SAR_LEFTOffset);
     OCMInspectionGeometry.addInSarRight(builder, IN_SAR_RIGHTOffset);
@@ -169,7 +210,7 @@ public final class OCMInspectionGeometry extends com.google.flatbuffers.Table {
     return OCMInspectionGeometry.endOCMInspectionGeometry(builder);
   }
 
-  public static void startOCMInspectionGeometry(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startOCMInspectionGeometry(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addPhaseAngleDeg(FlatBufferBuilder builder, int PHASE_ANGLE_DEGOffset) { builder.addOffset(0, PHASE_ANGLE_DEGOffset, 0); }
   public static int createPhaseAngleDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startPhaseAngleDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
@@ -204,6 +245,11 @@ public final class OCMInspectionGeometry extends com.google.flatbuffers.Table {
   public static int createInSarLeftVector(FlatBufferBuilder builder, boolean[] data) { builder.startVector(1, data.length, 1); for (int i = data.length - 1; i >= 0; i--) builder.addBoolean(data[i]); return builder.endVector(); }
   public static void startInSarLeftVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addRadar(FlatBufferBuilder builder, int RADAROffset) { builder.addOffset(11, RADAROffset, 0); }
+  public static void addTargetMeanRadiusKm(FlatBufferBuilder builder, double TARGET_MEAN_RADIUS_KM) { builder.addDouble(12, TARGET_MEAN_RADIUS_KM, Double.NaN); }
+  public static void addLookAngleMinDeg(FlatBufferBuilder builder, double LOOK_ANGLE_MIN_DEG) { builder.addDouble(13, LOOK_ANGLE_MIN_DEG, Double.NaN); }
+  public static void addLookAngleMaxDeg(FlatBufferBuilder builder, double LOOK_ANGLE_MAX_DEG) { builder.addDouble(14, LOOK_ANGLE_MAX_DEG, Double.NaN); }
+  public static void addLookAngleAtMeanRadiusMinDeg(FlatBufferBuilder builder, double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG) { builder.addDouble(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, Double.NaN); }
+  public static void addLookAngleAtMeanRadiusMaxDeg(FlatBufferBuilder builder, double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) { builder.addDouble(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, Double.NaN); }
   public static int endOCMInspectionGeometry(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

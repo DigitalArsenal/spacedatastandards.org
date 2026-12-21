@@ -128,6 +128,27 @@ public struct OCMInspectionGeometry : IFlatbufferObject
   public bool[] GetIN_SAR_LEFTArray() { return __p.__vector_as_array<bool>(24); }
   /// The radar. Absent when no radar was given.
   public OCMRadarInputs? RADAR { get { int o = __p.__offset(26); return o != 0 ? (OCMRadarInputs?)(new OCMRadarInputs()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Mean target geocentric radius mean(|r_target|) across the inspection
+  /// samples, km. NaN when not stated.
+  public double TARGET_MEAN_RADIUS_KM { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Minimum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  public double LOOK_ANGLE_MIN_DEG { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum spherical-Earth look angle off nadir
+  /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  public double LOOK_ANGLE_MAX_DEG { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Spherical-Earth look angle off nadir
+  /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  /// or not stated.
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OCMInspectionGeometry> CreateOCMInspectionGeometry(FlatBufferBuilder builder,
       VectorOffset PHASE_ANGLE_DEGOffset = default(VectorOffset),
@@ -141,8 +162,18 @@ public struct OCMInspectionGeometry : IFlatbufferObject
       VectorOffset CHASER_CLOCK_DEGOffset = default(VectorOffset),
       VectorOffset IN_SAR_RIGHTOffset = default(VectorOffset),
       VectorOffset IN_SAR_LEFTOffset = default(VectorOffset),
-      Offset<OCMRadarInputs> RADAROffset = default(Offset<OCMRadarInputs>)) {
-    builder.StartTable(12);
+      Offset<OCMRadarInputs> RADAROffset = default(Offset<OCMRadarInputs>),
+      double TARGET_MEAN_RADIUS_KM = Double.NaN,
+      double LOOK_ANGLE_MIN_DEG = Double.NaN,
+      double LOOK_ANGLE_MAX_DEG = Double.NaN,
+      double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = Double.NaN,
+      double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = Double.NaN) {
+    builder.StartTable(17);
+    OCMInspectionGeometry.AddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
+    OCMInspectionGeometry.AddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+    OCMInspectionGeometry.AddLOOK_ANGLE_MAX_DEG(builder, LOOK_ANGLE_MAX_DEG);
+    OCMInspectionGeometry.AddLOOK_ANGLE_MIN_DEG(builder, LOOK_ANGLE_MIN_DEG);
+    OCMInspectionGeometry.AddTARGET_MEAN_RADIUS_KM(builder, TARGET_MEAN_RADIUS_KM);
     OCMInspectionGeometry.AddRADAR(builder, RADAROffset);
     OCMInspectionGeometry.AddIN_SAR_LEFT(builder, IN_SAR_LEFTOffset);
     OCMInspectionGeometry.AddIN_SAR_RIGHT(builder, IN_SAR_RIGHTOffset);
@@ -158,7 +189,7 @@ public struct OCMInspectionGeometry : IFlatbufferObject
     return OCMInspectionGeometry.EndOCMInspectionGeometry(builder);
   }
 
-  public static void StartOCMInspectionGeometry(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartOCMInspectionGeometry(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddPHASE_ANGLE_DEG(FlatBufferBuilder builder, VectorOffset PHASE_ANGLE_DEGOffset) { builder.AddOffset(0, PHASE_ANGLE_DEGOffset.Value, 0); }
   public static VectorOffset CreatePHASE_ANGLE_DEGVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
   public static VectorOffset CreatePHASE_ANGLE_DEGVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
@@ -226,6 +257,11 @@ public struct OCMInspectionGeometry : IFlatbufferObject
   public static VectorOffset CreateIN_SAR_LEFTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<bool>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartIN_SAR_LEFTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddRADAR(FlatBufferBuilder builder, Offset<OCMRadarInputs> RADAROffset) { builder.AddOffset(11, RADAROffset.Value, 0); }
+  public static void AddTARGET_MEAN_RADIUS_KM(FlatBufferBuilder builder, double TARGET_MEAN_RADIUS_KM) { builder.AddDouble(12, TARGET_MEAN_RADIUS_KM, Double.NaN); }
+  public static void AddLOOK_ANGLE_MIN_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_MIN_DEG) { builder.AddDouble(13, LOOK_ANGLE_MIN_DEG, Double.NaN); }
+  public static void AddLOOK_ANGLE_MAX_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_MAX_DEG) { builder.AddDouble(14, LOOK_ANGLE_MAX_DEG, Double.NaN); }
+  public static void AddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG) { builder.AddDouble(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, Double.NaN); }
+  public static void AddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) { builder.AddDouble(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, Double.NaN); }
   public static Offset<OCMInspectionGeometry> EndOCMInspectionGeometry(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OCMInspectionGeometry>(o);
@@ -259,6 +295,11 @@ public struct OCMInspectionGeometry : IFlatbufferObject
     _o.IN_SAR_LEFT = new List<bool>();
     for (var _j = 0; _j < this.IN_SAR_LEFTLength; ++_j) {_o.IN_SAR_LEFT.Add(this.IN_SAR_LEFT(_j));}
     _o.RADAR = this.RADAR.HasValue ? this.RADAR.Value.UnPack() : null;
+    _o.TARGET_MEAN_RADIUS_KM = this.TARGET_MEAN_RADIUS_KM;
+    _o.LOOK_ANGLE_MIN_DEG = this.LOOK_ANGLE_MIN_DEG;
+    _o.LOOK_ANGLE_MAX_DEG = this.LOOK_ANGLE_MAX_DEG;
+    _o.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = this.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG;
+    _o.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = this.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG;
   }
   public static Offset<OCMInspectionGeometry> Pack(FlatBufferBuilder builder, OCMInspectionGeometryT _o) {
     if (_o == null) return default(Offset<OCMInspectionGeometry>);
@@ -331,7 +372,12 @@ public struct OCMInspectionGeometry : IFlatbufferObject
       _CHASER_CLOCK_DEG,
       _IN_SAR_RIGHT,
       _IN_SAR_LEFT,
-      _RADAR);
+      _RADAR,
+      _o.TARGET_MEAN_RADIUS_KM,
+      _o.LOOK_ANGLE_MIN_DEG,
+      _o.LOOK_ANGLE_MAX_DEG,
+      _o.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+      _o.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
   }
 }
 
@@ -349,6 +395,11 @@ public class OCMInspectionGeometryT
   public List<bool> IN_SAR_RIGHT { get; set; }
   public List<bool> IN_SAR_LEFT { get; set; }
   public OCMRadarInputsT RADAR { get; set; }
+  public double TARGET_MEAN_RADIUS_KM { get; set; }
+  public double LOOK_ANGLE_MIN_DEG { get; set; }
+  public double LOOK_ANGLE_MAX_DEG { get; set; }
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG { get; set; }
+  public double LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG { get; set; }
 
   public OCMInspectionGeometryT() {
     this.PHASE_ANGLE_DEG = null;
@@ -363,6 +414,11 @@ public class OCMInspectionGeometryT
     this.IN_SAR_RIGHT = null;
     this.IN_SAR_LEFT = null;
     this.RADAR = null;
+    this.TARGET_MEAN_RADIUS_KM = Double.NaN;
+    this.LOOK_ANGLE_MIN_DEG = Double.NaN;
+    this.LOOK_ANGLE_MAX_DEG = Double.NaN;
+    this.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = Double.NaN;
+    this.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = Double.NaN;
   }
 }
 
@@ -384,6 +440,11 @@ static public class OCMInspectionGeometryVerify
       && verifier.VerifyVectorOfData(tablePos, 22 /*IN_SAR_RIGHT*/, 1 /*bool*/, false)
       && verifier.VerifyVectorOfData(tablePos, 24 /*IN_SAR_LEFT*/, 1 /*bool*/, false)
       && verifier.VerifyTable(tablePos, 26 /*RADAR*/, OCMRadarInputsVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 28 /*TARGET_MEAN_RADIUS_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*LOOK_ANGLE_MIN_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*LOOK_ANGLE_MAX_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 34 /*LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

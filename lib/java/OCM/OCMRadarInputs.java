@@ -17,8 +17,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * The side-looking radar a chaser's position is tested against (the inputs
- * only: wavelength, beamwidths and look angles follow from them).
+ * The side-looking radar a chaser's position is tested against: published
+ * inputs and optional derived wavelength and -3 dB beamwidths.
  */
 @SuppressWarnings("unused")
 public final class OCMRadarInputs extends com.google.flatbuffers.Table {
@@ -51,6 +51,20 @@ public final class OCMRadarInputs extends com.google.flatbuffers.Table {
    */
   public double INCIDENCE_MIN_DEG() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double INCIDENCE_MAX_DEG() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+   */
+  public double WAVELENGTH_M() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+   * aperture), deg. NaN when not stated.
+   */
+  public double AZIMUTH_BEAMWIDTH_DEG() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+   * aperture), deg. NaN when not stated.
+   */
+  public double ELEVATION_BEAMWIDTH_DEG() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOCMRadarInputs(FlatBufferBuilder builder,
       int SOURCEOffset,
@@ -58,8 +72,14 @@ public final class OCMRadarInputs extends com.google.flatbuffers.Table {
       double ANTENNA_LENGTH_M,
       double ANTENNA_HEIGHT_M,
       double INCIDENCE_MIN_DEG,
-      double INCIDENCE_MAX_DEG) {
-    builder.startTable(6);
+      double INCIDENCE_MAX_DEG,
+      double WAVELENGTH_M,
+      double AZIMUTH_BEAMWIDTH_DEG,
+      double ELEVATION_BEAMWIDTH_DEG) {
+    builder.startTable(9);
+    OCMRadarInputs.addElevationBeamwidthDeg(builder, ELEVATION_BEAMWIDTH_DEG);
+    OCMRadarInputs.addAzimuthBeamwidthDeg(builder, AZIMUTH_BEAMWIDTH_DEG);
+    OCMRadarInputs.addWavelengthM(builder, WAVELENGTH_M);
     OCMRadarInputs.addIncidenceMaxDeg(builder, INCIDENCE_MAX_DEG);
     OCMRadarInputs.addIncidenceMinDeg(builder, INCIDENCE_MIN_DEG);
     OCMRadarInputs.addAntennaHeightM(builder, ANTENNA_HEIGHT_M);
@@ -69,13 +89,16 @@ public final class OCMRadarInputs extends com.google.flatbuffers.Table {
     return OCMRadarInputs.endOCMRadarInputs(builder);
   }
 
-  public static void startOCMRadarInputs(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startOCMRadarInputs(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addSource(FlatBufferBuilder builder, int SOURCEOffset) { builder.addOffset(0, SOURCEOffset, 0); }
   public static void addFrequencyGhz(FlatBufferBuilder builder, double FREQUENCY_GHZ) { builder.addDouble(1, FREQUENCY_GHZ, Double.NaN); }
   public static void addAntennaLengthM(FlatBufferBuilder builder, double ANTENNA_LENGTH_M) { builder.addDouble(2, ANTENNA_LENGTH_M, Double.NaN); }
   public static void addAntennaHeightM(FlatBufferBuilder builder, double ANTENNA_HEIGHT_M) { builder.addDouble(3, ANTENNA_HEIGHT_M, Double.NaN); }
   public static void addIncidenceMinDeg(FlatBufferBuilder builder, double INCIDENCE_MIN_DEG) { builder.addDouble(4, INCIDENCE_MIN_DEG, Double.NaN); }
   public static void addIncidenceMaxDeg(FlatBufferBuilder builder, double INCIDENCE_MAX_DEG) { builder.addDouble(5, INCIDENCE_MAX_DEG, Double.NaN); }
+  public static void addWavelengthM(FlatBufferBuilder builder, double WAVELENGTH_M) { builder.addDouble(6, WAVELENGTH_M, Double.NaN); }
+  public static void addAzimuthBeamwidthDeg(FlatBufferBuilder builder, double AZIMUTH_BEAMWIDTH_DEG) { builder.addDouble(7, AZIMUTH_BEAMWIDTH_DEG, Double.NaN); }
+  public static void addElevationBeamwidthDeg(FlatBufferBuilder builder, double ELEVATION_BEAMWIDTH_DEG) { builder.addDouble(8, ELEVATION_BEAMWIDTH_DEG, Double.NaN); }
   public static int endOCMRadarInputs(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
