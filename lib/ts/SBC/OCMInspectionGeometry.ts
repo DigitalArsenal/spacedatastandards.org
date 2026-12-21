@@ -242,8 +242,59 @@ RADAR(obj?:OCMRadarInputs):OCMRadarInputs|null {
   return offset ? (obj || new OCMRadarInputs()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Mean target geocentric radius mean(|r_target|) across the inspection
+ * samples, km. NaN when not stated.
+ */
+TARGET_MEAN_RADIUS_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Minimum spherical-Earth look angle off nadir
+ * asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+ * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+ */
+LOOK_ANGLE_MIN_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Maximum spherical-Earth look angle off nadir
+ * asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+ * samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+ */
+LOOK_ANGLE_MAX_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Spherical-Earth look angle off nadir
+ * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+ * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+ * or not stated.
+ */
+LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Spherical-Earth look angle off nadir
+ * asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+ * TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+ * or not stated.
+ */
+LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOCMInspectionGeometry(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(17);
 }
 
 static addPhaseAngleDeg(builder:flatbuffers.Builder, PHASE_ANGLE_DEGOffset:flatbuffers.Offset) {
@@ -466,6 +517,26 @@ static addRadar(builder:flatbuffers.Builder, RADAROffset:flatbuffers.Offset) {
   builder.addFieldOffset(11, RADAROffset, 0);
 }
 
+static addTargetMeanRadiusKm(builder:flatbuffers.Builder, TARGET_MEAN_RADIUS_KM:number) {
+  builder.addFieldFloat64(12, TARGET_MEAN_RADIUS_KM, NaN);
+}
+
+static addLookAngleMinDeg(builder:flatbuffers.Builder, LOOK_ANGLE_MIN_DEG:number) {
+  builder.addFieldFloat64(13, LOOK_ANGLE_MIN_DEG, NaN);
+}
+
+static addLookAngleMaxDeg(builder:flatbuffers.Builder, LOOK_ANGLE_MAX_DEG:number) {
+  builder.addFieldFloat64(14, LOOK_ANGLE_MAX_DEG, NaN);
+}
+
+static addLookAngleAtMeanRadiusMinDeg(builder:flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG:number) {
+  builder.addFieldFloat64(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, NaN);
+}
+
+static addLookAngleAtMeanRadiusMaxDeg(builder:flatbuffers.Builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG:number) {
+  builder.addFieldFloat64(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, NaN);
+}
+
 static endOCMInspectionGeometry(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -485,7 +556,12 @@ unpack(): OCMInspectionGeometryT {
     this.bb!.createScalarList<number>(this.CHASER_CLOCK_DEG.bind(this), this.chaserClockDegLength()),
     this.bb!.createScalarList<boolean>(this.IN_SAR_RIGHT.bind(this), this.inSarRightLength()),
     this.bb!.createScalarList<boolean>(this.IN_SAR_LEFT.bind(this), this.inSarLeftLength()),
-    (this.RADAR() !== null ? this.RADAR()!.unpack() : null)
+    (this.RADAR() !== null ? this.RADAR()!.unpack() : null),
+    this.TARGET_MEAN_RADIUS_KM(),
+    this.LOOK_ANGLE_MIN_DEG(),
+    this.LOOK_ANGLE_MAX_DEG(),
+    this.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(),
+    this.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG()
   );
 }
 
@@ -503,6 +579,11 @@ unpackTo(_o: OCMInspectionGeometryT): void {
   _o.IN_SAR_RIGHT = this.bb!.createScalarList<boolean>(this.IN_SAR_RIGHT.bind(this), this.inSarRightLength());
   _o.IN_SAR_LEFT = this.bb!.createScalarList<boolean>(this.IN_SAR_LEFT.bind(this), this.inSarLeftLength());
   _o.RADAR = (this.RADAR() !== null ? this.RADAR()!.unpack() : null);
+  _o.TARGET_MEAN_RADIUS_KM = this.TARGET_MEAN_RADIUS_KM();
+  _o.LOOK_ANGLE_MIN_DEG = this.LOOK_ANGLE_MIN_DEG();
+  _o.LOOK_ANGLE_MAX_DEG = this.LOOK_ANGLE_MAX_DEG();
+  _o.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = this.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG();
+  _o.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = this.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG();
 }
 }
 
@@ -519,7 +600,12 @@ constructor(
   public CHASER_CLOCK_DEG: (number)[] = [],
   public IN_SAR_RIGHT: (boolean)[] = [],
   public IN_SAR_LEFT: (boolean)[] = [],
-  public RADAR: OCMRadarInputsT|null = null
+  public RADAR: OCMRadarInputsT|null = null,
+  public TARGET_MEAN_RADIUS_KM: number = NaN,
+  public LOOK_ANGLE_MIN_DEG: number = NaN,
+  public LOOK_ANGLE_MAX_DEG: number = NaN,
+  public LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: number = NaN,
+  public LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: number = NaN
 ){}
 
 
@@ -550,6 +636,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OCMInspectionGeometry.addInSarRight(builder, IN_SAR_RIGHT);
   OCMInspectionGeometry.addInSarLeft(builder, IN_SAR_LEFT);
   OCMInspectionGeometry.addRadar(builder, RADAR);
+  OCMInspectionGeometry.addTargetMeanRadiusKm(builder, this.TARGET_MEAN_RADIUS_KM);
+  OCMInspectionGeometry.addLookAngleMinDeg(builder, this.LOOK_ANGLE_MIN_DEG);
+  OCMInspectionGeometry.addLookAngleMaxDeg(builder, this.LOOK_ANGLE_MAX_DEG);
+  OCMInspectionGeometry.addLookAngleAtMeanRadiusMinDeg(builder, this.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+  OCMInspectionGeometry.addLookAngleAtMeanRadiusMaxDeg(builder, this.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
 
   return OCMInspectionGeometry.endOCMInspectionGeometry(builder);
 }

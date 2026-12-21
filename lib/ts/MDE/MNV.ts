@@ -496,8 +496,40 @@ PROVENANCE(obj?:PVN):PVN|null {
   return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+ */
+EXECUTION_SIGMA_MAGNITUDE_FIXED():number {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+ */
+EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL():number {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+ */
+EXECUTION_SIGMA_POINTING_FIXED():number {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+ */
+EXECUTION_SIGMA_POINTING_PROPORTIONAL():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startMNV(builder:flatbuffers.Builder) {
-  builder.startObject(46);
+  builder.startObject(50);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -771,6 +803,22 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(45, PROVENANCEOffset, 0);
 }
 
+static addExecutionSigmaMagnitudeFixed(builder:flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_FIXED:number) {
+  builder.addFieldFloat64(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, NaN);
+}
+
+static addExecutionSigmaMagnitudeProportional(builder:flatbuffers.Builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL:number) {
+  builder.addFieldFloat64(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, NaN);
+}
+
+static addExecutionSigmaPointingFixed(builder:flatbuffers.Builder, EXECUTION_SIGMA_POINTING_FIXED:number) {
+  builder.addFieldFloat64(48, EXECUTION_SIGMA_POINTING_FIXED, NaN);
+}
+
+static addExecutionSigmaPointingProportional(builder:flatbuffers.Builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL:number) {
+  builder.addFieldFloat64(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, NaN);
+}
+
 static endMNV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -832,7 +880,11 @@ unpack(): MNVT {
     this.bb!.createScalarList<string>(this.SOURCED_DATA.bind(this), this.sourcedDataLength()),
     this.SOURCED_DATA_TYPES(),
     this.TRANSACTION_ID(),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.EXECUTION_SIGMA_MAGNITUDE_FIXED(),
+    this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(),
+    this.EXECUTION_SIGMA_POINTING_FIXED(),
+    this.EXECUTION_SIGMA_POINTING_PROPORTIONAL()
   );
 }
 
@@ -884,6 +936,10 @@ unpackTo(_o: MNVT): void {
   _o.SOURCED_DATA_TYPES = this.SOURCED_DATA_TYPES();
   _o.TRANSACTION_ID = this.TRANSACTION_ID();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.EXECUTION_SIGMA_MAGNITUDE_FIXED = this.EXECUTION_SIGMA_MAGNITUDE_FIXED();
+  _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL();
+  _o.EXECUTION_SIGMA_POINTING_FIXED = this.EXECUTION_SIGMA_POINTING_FIXED();
+  _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL = this.EXECUTION_SIGMA_POINTING_PROPORTIONAL();
 }
 }
 
@@ -934,7 +990,11 @@ constructor(
   public SOURCED_DATA: (string)[] = [],
   public SOURCED_DATA_TYPES: string|Uint8Array|null = null,
   public TRANSACTION_ID: string|Uint8Array|null = null,
-  public PROVENANCE: PVNT|null = null
+  public PROVENANCE: PVNT|null = null,
+  public EXECUTION_SIGMA_MAGNITUDE_FIXED: number = NaN,
+  public EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: number = NaN,
+  public EXECUTION_SIGMA_POINTING_FIXED: number = NaN,
+  public EXECUTION_SIGMA_POINTING_PROPORTIONAL: number = NaN
 ){}
 
 
@@ -1012,6 +1072,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MNV.addSourcedDataTypes(builder, SOURCED_DATA_TYPES);
   MNV.addTransactionId(builder, TRANSACTION_ID);
   MNV.addProvenance(builder, PROVENANCE);
+  MNV.addExecutionSigmaMagnitudeFixed(builder, this.EXECUTION_SIGMA_MAGNITUDE_FIXED);
+  MNV.addExecutionSigmaMagnitudeProportional(builder, this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+  MNV.addExecutionSigmaPointingFixed(builder, this.EXECUTION_SIGMA_POINTING_FIXED);
+  MNV.addExecutionSigmaPointingProportional(builder, this.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
 
   return MNV.endMNV(builder);
 }

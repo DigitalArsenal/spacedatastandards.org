@@ -517,22 +517,62 @@ class MNV extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEXECUTION_SIGMA_MAGNITUDE_FIXED()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEXECUTION_SIGMA_POINTING_FIXED()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEXECUTION_SIGMA_POINTING_PROPORTIONAL()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMNV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(46);
+        $builder->StartObject(50);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MNV
      */
-    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE)
+    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE, $EXECUTION_SIGMA_MAGNITUDE_FIXED, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, $EXECUTION_SIGMA_POINTING_FIXED, $EXECUTION_SIGMA_POINTING_PROPORTIONAL)
     {
-        $builder->startObject(46);
+        $builder->startObject(50);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -579,6 +619,10 @@ class MNV extends Table
         self::addSOURCED_DATA_TYPES($builder, $SOURCED_DATA_TYPES);
         self::addTRANSACTION_ID($builder, $TRANSACTION_ID);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addEXECUTION_SIGMA_MAGNITUDE_FIXED($builder, $EXECUTION_SIGMA_MAGNITUDE_FIXED);
+        self::addEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL($builder, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+        self::addEXECUTION_SIGMA_POINTING_FIXED($builder, $EXECUTION_SIGMA_POINTING_FIXED);
+        self::addEXECUTION_SIGMA_POINTING_PROPORTIONAL($builder, $EXECUTION_SIGMA_POINTING_PROPORTIONAL);
         $o = $builder->endObject();
         return $o;
     }
@@ -1185,6 +1229,46 @@ class MNV extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(45, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXECUTION_SIGMA_MAGNITUDE_FIXED(FlatBufferBuilder $builder, $EXECUTION_SIGMA_MAGNITUDE_FIXED)
+    {
+        $builder->addDoubleX(46, $EXECUTION_SIGMA_MAGNITUDE_FIXED, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(FlatBufferBuilder $builder, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL)
+    {
+        $builder->addDoubleX(47, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXECUTION_SIGMA_POINTING_FIXED(FlatBufferBuilder $builder, $EXECUTION_SIGMA_POINTING_FIXED)
+    {
+        $builder->addDoubleX(48, $EXECUTION_SIGMA_POINTING_FIXED, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXECUTION_SIGMA_POINTING_PROPORTIONAL(FlatBufferBuilder $builder, $EXECUTION_SIGMA_POINTING_PROPORTIONAL)
+    {
+        $builder->addDoubleX(49, $EXECUTION_SIGMA_POINTING_PROPORTIONAL, NAN);
     }
 
     /**

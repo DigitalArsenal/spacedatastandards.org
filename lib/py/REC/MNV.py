@@ -518,8 +518,40 @@ class MNV(object):
             return obj
         return None
 
+    # Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    # MNV
+    def EXECUTION_SIGMA_MAGNITUDE_FIXED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+    # MNV
+    def EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+    # MNV
+    def EXECUTION_SIGMA_POINTING_FIXED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+    # MNV
+    def EXECUTION_SIGMA_POINTING_PROPORTIONAL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def MNVStart(builder):
-    builder.StartObject(46)
+    builder.StartObject(50)
 
 def Start(builder):
     MNVStart(builder)
@@ -884,6 +916,30 @@ def MNVAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     MNVAddPROVENANCE(builder, PROVENANCE)
 
+def MNVAddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED):
+    builder.PrependFloat64Slot(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, float('nan'))
+
+def AddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED):
+    MNVAddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED)
+
+def MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL):
+    builder.PrependFloat64Slot(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, float('nan'))
+
+def AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL):
+    MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL)
+
+def MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED):
+    builder.PrependFloat64Slot(48, EXECUTION_SIGMA_POINTING_FIXED, float('nan'))
+
+def AddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED):
+    MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED)
+
+def MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL):
+    builder.PrependFloat64Slot(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, float('nan'))
+
+def AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL):
+    MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL)
+
 def MNVEnd(builder):
     return builder.EndObject()
 
@@ -948,6 +1004,10 @@ class MNVT(object):
         SOURCED_DATA_TYPES = None,
         TRANSACTION_ID = None,
         PROVENANCE = None,
+        EXECUTION_SIGMA_MAGNITUDE_FIXED = float('nan'),
+        EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = float('nan'),
+        EXECUTION_SIGMA_POINTING_FIXED = float('nan'),
+        EXECUTION_SIGMA_POINTING_PROPORTIONAL = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -995,6 +1055,10 @@ class MNVT(object):
         self.SOURCED_DATA_TYPES = SOURCED_DATA_TYPES  # type: Optional[str]
         self.TRANSACTION_ID = TRANSACTION_ID  # type: Optional[str]
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.EXECUTION_SIGMA_MAGNITUDE_FIXED = EXECUTION_SIGMA_MAGNITUDE_FIXED  # type: float
+        self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL  # type: float
+        self.EXECUTION_SIGMA_POINTING_FIXED = EXECUTION_SIGMA_POINTING_FIXED  # type: float
+        self.EXECUTION_SIGMA_POINTING_PROPORTIONAL = EXECUTION_SIGMA_POINTING_PROPORTIONAL  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1093,6 +1157,10 @@ class MNVT(object):
         self.TRANSACTION_ID = MNV.TRANSACTION_ID()
         if MNV.PROVENANCE() is not None:
             self.PROVENANCE = PVN.PVNT.InitFromObj(MNV.PROVENANCE())
+        self.EXECUTION_SIGMA_MAGNITUDE_FIXED = MNV.EXECUTION_SIGMA_MAGNITUDE_FIXED()
+        self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = MNV.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL()
+        self.EXECUTION_SIGMA_POINTING_FIXED = MNV.EXECUTION_SIGMA_POINTING_FIXED()
+        self.EXECUTION_SIGMA_POINTING_PROPORTIONAL = MNV.EXECUTION_SIGMA_POINTING_PROPORTIONAL()
 
     # MNVT
     def Pack(self, builder):
@@ -1254,5 +1322,9 @@ class MNVT(object):
             MNVAddTRANSACTION_ID(builder, TRANSACTION_ID)
         if self.PROVENANCE is not None:
             MNVAddPROVENANCE(builder, PROVENANCE)
+        MNVAddEXECUTION_SIGMA_MAGNITUDE_FIXED(builder, self.EXECUTION_SIGMA_MAGNITUDE_FIXED)
+        MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL)
+        MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder, self.EXECUTION_SIGMA_POINTING_FIXED)
+        MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, self.EXECUTION_SIGMA_POINTING_PROPORTIONAL)
         MNV = MNVEnd(builder)
         return MNV

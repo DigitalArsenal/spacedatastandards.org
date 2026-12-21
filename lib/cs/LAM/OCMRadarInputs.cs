@@ -6,8 +6,8 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 public struct OCMRadarInputs : IFlatbufferObject
 {
   private Table __p;
@@ -35,6 +35,14 @@ public struct OCMRadarInputs : IFlatbufferObject
   /// Incidence-angle band of the swath, deg. NaN when not stated.
   public double INCIDENCE_MIN_DEG { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double INCIDENCE_MAX_DEG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  public double WAVELENGTH_M { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  /// aperture), deg. NaN when not stated.
+  public double AZIMUTH_BEAMWIDTH_DEG { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  /// aperture), deg. NaN when not stated.
+  public double ELEVATION_BEAMWIDTH_DEG { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OCMRadarInputs> CreateOCMRadarInputs(FlatBufferBuilder builder,
       StringOffset SOURCEOffset = default(StringOffset),
@@ -42,8 +50,14 @@ public struct OCMRadarInputs : IFlatbufferObject
       double ANTENNA_LENGTH_M = Double.NaN,
       double ANTENNA_HEIGHT_M = Double.NaN,
       double INCIDENCE_MIN_DEG = Double.NaN,
-      double INCIDENCE_MAX_DEG = Double.NaN) {
-    builder.StartTable(6);
+      double INCIDENCE_MAX_DEG = Double.NaN,
+      double WAVELENGTH_M = Double.NaN,
+      double AZIMUTH_BEAMWIDTH_DEG = Double.NaN,
+      double ELEVATION_BEAMWIDTH_DEG = Double.NaN) {
+    builder.StartTable(9);
+    OCMRadarInputs.AddELEVATION_BEAMWIDTH_DEG(builder, ELEVATION_BEAMWIDTH_DEG);
+    OCMRadarInputs.AddAZIMUTH_BEAMWIDTH_DEG(builder, AZIMUTH_BEAMWIDTH_DEG);
+    OCMRadarInputs.AddWAVELENGTH_M(builder, WAVELENGTH_M);
     OCMRadarInputs.AddINCIDENCE_MAX_DEG(builder, INCIDENCE_MAX_DEG);
     OCMRadarInputs.AddINCIDENCE_MIN_DEG(builder, INCIDENCE_MIN_DEG);
     OCMRadarInputs.AddANTENNA_HEIGHT_M(builder, ANTENNA_HEIGHT_M);
@@ -53,13 +67,16 @@ public struct OCMRadarInputs : IFlatbufferObject
     return OCMRadarInputs.EndOCMRadarInputs(builder);
   }
 
-  public static void StartOCMRadarInputs(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartOCMRadarInputs(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddSOURCE(FlatBufferBuilder builder, StringOffset SOURCEOffset) { builder.AddOffset(0, SOURCEOffset.Value, 0); }
   public static void AddFREQUENCY_GHZ(FlatBufferBuilder builder, double FREQUENCY_GHZ) { builder.AddDouble(1, FREQUENCY_GHZ, Double.NaN); }
   public static void AddANTENNA_LENGTH_M(FlatBufferBuilder builder, double ANTENNA_LENGTH_M) { builder.AddDouble(2, ANTENNA_LENGTH_M, Double.NaN); }
   public static void AddANTENNA_HEIGHT_M(FlatBufferBuilder builder, double ANTENNA_HEIGHT_M) { builder.AddDouble(3, ANTENNA_HEIGHT_M, Double.NaN); }
   public static void AddINCIDENCE_MIN_DEG(FlatBufferBuilder builder, double INCIDENCE_MIN_DEG) { builder.AddDouble(4, INCIDENCE_MIN_DEG, Double.NaN); }
   public static void AddINCIDENCE_MAX_DEG(FlatBufferBuilder builder, double INCIDENCE_MAX_DEG) { builder.AddDouble(5, INCIDENCE_MAX_DEG, Double.NaN); }
+  public static void AddWAVELENGTH_M(FlatBufferBuilder builder, double WAVELENGTH_M) { builder.AddDouble(6, WAVELENGTH_M, Double.NaN); }
+  public static void AddAZIMUTH_BEAMWIDTH_DEG(FlatBufferBuilder builder, double AZIMUTH_BEAMWIDTH_DEG) { builder.AddDouble(7, AZIMUTH_BEAMWIDTH_DEG, Double.NaN); }
+  public static void AddELEVATION_BEAMWIDTH_DEG(FlatBufferBuilder builder, double ELEVATION_BEAMWIDTH_DEG) { builder.AddDouble(8, ELEVATION_BEAMWIDTH_DEG, Double.NaN); }
   public static Offset<OCMRadarInputs> EndOCMRadarInputs(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OCMRadarInputs>(o);
@@ -76,6 +93,9 @@ public struct OCMRadarInputs : IFlatbufferObject
     _o.ANTENNA_HEIGHT_M = this.ANTENNA_HEIGHT_M;
     _o.INCIDENCE_MIN_DEG = this.INCIDENCE_MIN_DEG;
     _o.INCIDENCE_MAX_DEG = this.INCIDENCE_MAX_DEG;
+    _o.WAVELENGTH_M = this.WAVELENGTH_M;
+    _o.AZIMUTH_BEAMWIDTH_DEG = this.AZIMUTH_BEAMWIDTH_DEG;
+    _o.ELEVATION_BEAMWIDTH_DEG = this.ELEVATION_BEAMWIDTH_DEG;
   }
   public static Offset<OCMRadarInputs> Pack(FlatBufferBuilder builder, OCMRadarInputsT _o) {
     if (_o == null) return default(Offset<OCMRadarInputs>);
@@ -87,7 +107,10 @@ public struct OCMRadarInputs : IFlatbufferObject
       _o.ANTENNA_LENGTH_M,
       _o.ANTENNA_HEIGHT_M,
       _o.INCIDENCE_MIN_DEG,
-      _o.INCIDENCE_MAX_DEG);
+      _o.INCIDENCE_MAX_DEG,
+      _o.WAVELENGTH_M,
+      _o.AZIMUTH_BEAMWIDTH_DEG,
+      _o.ELEVATION_BEAMWIDTH_DEG);
   }
 }
 
@@ -99,6 +122,9 @@ public class OCMRadarInputsT
   public double ANTENNA_HEIGHT_M { get; set; }
   public double INCIDENCE_MIN_DEG { get; set; }
   public double INCIDENCE_MAX_DEG { get; set; }
+  public double WAVELENGTH_M { get; set; }
+  public double AZIMUTH_BEAMWIDTH_DEG { get; set; }
+  public double ELEVATION_BEAMWIDTH_DEG { get; set; }
 
   public OCMRadarInputsT() {
     this.SOURCE = null;
@@ -107,6 +133,9 @@ public class OCMRadarInputsT
     this.ANTENNA_HEIGHT_M = Double.NaN;
     this.INCIDENCE_MIN_DEG = Double.NaN;
     this.INCIDENCE_MAX_DEG = Double.NaN;
+    this.WAVELENGTH_M = Double.NaN;
+    this.AZIMUTH_BEAMWIDTH_DEG = Double.NaN;
+    this.ELEVATION_BEAMWIDTH_DEG = Double.NaN;
   }
 }
 
@@ -122,6 +151,9 @@ static public class OCMRadarInputsVerify
       && verifier.VerifyField(tablePos, 10 /*ANTENNA_HEIGHT_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*INCIDENCE_MIN_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*INCIDENCE_MAX_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*WAVELENGTH_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*AZIMUTH_BEAMWIDTH_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*ELEVATION_BEAMWIDTH_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

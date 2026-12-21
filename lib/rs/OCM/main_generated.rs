@@ -11189,8 +11189,8 @@ impl OCMRelativeGeometryT {
 
 pub enum OCMRadarInputsOffset {}
 
-/// The side-looking radar a chaser's position is tested against (the inputs
-/// only: wavelength, beamwidths and look angles follow from them).
+/// The side-looking radar a chaser's position is tested against: published
+/// inputs and optional derived wavelength and -3 dB beamwidths.
 #[derive(Copy, Clone, PartialEq)]
 pub struct OCMRadarInputs<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -11212,6 +11212,9 @@ impl<'a> OCMRadarInputs<'a> {
     pub const VT_ANTENNA_HEIGHT_M: ::flatbuffers::VOffsetT = 10;
     pub const VT_INCIDENCE_MIN_DEG: ::flatbuffers::VOffsetT = 12;
     pub const VT_INCIDENCE_MAX_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WAVELENGTH_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_AZIMUTH_BEAMWIDTH_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ELEVATION_BEAMWIDTH_DEG: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -11224,6 +11227,9 @@ impl<'a> OCMRadarInputs<'a> {
         args: &'args OCMRadarInputsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OCMRadarInputs<'bldr>> {
         let mut builder = OCMRadarInputsBuilder::new(_fbb);
+        builder.add_ELEVATION_BEAMWIDTH_DEG(args.ELEVATION_BEAMWIDTH_DEG);
+        builder.add_AZIMUTH_BEAMWIDTH_DEG(args.AZIMUTH_BEAMWIDTH_DEG);
+        builder.add_WAVELENGTH_M(args.WAVELENGTH_M);
         builder.add_INCIDENCE_MAX_DEG(args.INCIDENCE_MAX_DEG);
         builder.add_INCIDENCE_MIN_DEG(args.INCIDENCE_MIN_DEG);
         builder.add_ANTENNA_HEIGHT_M(args.ANTENNA_HEIGHT_M);
@@ -11242,6 +11248,9 @@ impl<'a> OCMRadarInputs<'a> {
         let ANTENNA_HEIGHT_M = self.ANTENNA_HEIGHT_M();
         let INCIDENCE_MIN_DEG = self.INCIDENCE_MIN_DEG();
         let INCIDENCE_MAX_DEG = self.INCIDENCE_MAX_DEG();
+        let WAVELENGTH_M = self.WAVELENGTH_M();
+        let AZIMUTH_BEAMWIDTH_DEG = self.AZIMUTH_BEAMWIDTH_DEG();
+        let ELEVATION_BEAMWIDTH_DEG = self.ELEVATION_BEAMWIDTH_DEG();
         OCMRadarInputsT {
             SOURCE,
             FREQUENCY_GHZ,
@@ -11249,6 +11258,9 @@ impl<'a> OCMRadarInputs<'a> {
             ANTENNA_HEIGHT_M,
             INCIDENCE_MIN_DEG,
             INCIDENCE_MAX_DEG,
+            WAVELENGTH_M,
+            AZIMUTH_BEAMWIDTH_DEG,
+            ELEVATION_BEAMWIDTH_DEG,
         }
     }
 
@@ -11304,6 +11316,35 @@ impl<'a> OCMRadarInputs<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(OCMRadarInputs::VT_INCIDENCE_MAX_DEG, Some(f64::NAN)).unwrap()}
     }
+
+    /// Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+    #[inline]
+    pub fn WAVELENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMRadarInputs::VT_WAVELENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+    /// aperture), deg. NaN when not stated.
+    #[inline]
+    pub fn AZIMUTH_BEAMWIDTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMRadarInputs::VT_AZIMUTH_BEAMWIDTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+    /// aperture), deg. NaN when not stated.
+    #[inline]
+    pub fn ELEVATION_BEAMWIDTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMRadarInputs::VT_ELEVATION_BEAMWIDTH_DEG, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OCMRadarInputs<'_> {
@@ -11318,6 +11359,9 @@ impl ::flatbuffers::Verifiable for OCMRadarInputs<'_> {
             .visit_field::<f64>("ANTENNA_HEIGHT_M", Self::VT_ANTENNA_HEIGHT_M, false)?
             .visit_field::<f64>("INCIDENCE_MIN_DEG", Self::VT_INCIDENCE_MIN_DEG, false)?
             .visit_field::<f64>("INCIDENCE_MAX_DEG", Self::VT_INCIDENCE_MAX_DEG, false)?
+            .visit_field::<f64>("WAVELENGTH_M", Self::VT_WAVELENGTH_M, false)?
+            .visit_field::<f64>("AZIMUTH_BEAMWIDTH_DEG", Self::VT_AZIMUTH_BEAMWIDTH_DEG, false)?
+            .visit_field::<f64>("ELEVATION_BEAMWIDTH_DEG", Self::VT_ELEVATION_BEAMWIDTH_DEG, false)?
             .finish();
         Ok(())
     }
@@ -11330,6 +11374,9 @@ pub struct OCMRadarInputsArgs<'a> {
     pub ANTENNA_HEIGHT_M: f64,
     pub INCIDENCE_MIN_DEG: f64,
     pub INCIDENCE_MAX_DEG: f64,
+    pub WAVELENGTH_M: f64,
+    pub AZIMUTH_BEAMWIDTH_DEG: f64,
+    pub ELEVATION_BEAMWIDTH_DEG: f64,
 }
 
 impl<'a> Default for OCMRadarInputsArgs<'a> {
@@ -11342,6 +11389,9 @@ impl<'a> Default for OCMRadarInputsArgs<'a> {
             ANTENNA_HEIGHT_M: f64::NAN,
             INCIDENCE_MIN_DEG: f64::NAN,
             INCIDENCE_MAX_DEG: f64::NAN,
+            WAVELENGTH_M: f64::NAN,
+            AZIMUTH_BEAMWIDTH_DEG: f64::NAN,
+            ELEVATION_BEAMWIDTH_DEG: f64::NAN,
         }
     }
 }
@@ -11383,6 +11433,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OCMRadarInputsBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_WAVELENGTH_M(&mut self, WAVELENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(OCMRadarInputs::VT_WAVELENGTH_M, WAVELENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_BEAMWIDTH_DEG(&mut self, AZIMUTH_BEAMWIDTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMRadarInputs::VT_AZIMUTH_BEAMWIDTH_DEG, AZIMUTH_BEAMWIDTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_BEAMWIDTH_DEG(&mut self, ELEVATION_BEAMWIDTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMRadarInputs::VT_ELEVATION_BEAMWIDTH_DEG, ELEVATION_BEAMWIDTH_DEG, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OCMRadarInputsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OCMRadarInputsBuilder {
@@ -11407,6 +11472,9 @@ impl ::core::fmt::Debug for OCMRadarInputs<'_> {
         ds.field("ANTENNA_HEIGHT_M", &self.ANTENNA_HEIGHT_M());
         ds.field("INCIDENCE_MIN_DEG", &self.INCIDENCE_MIN_DEG());
         ds.field("INCIDENCE_MAX_DEG", &self.INCIDENCE_MAX_DEG());
+        ds.field("WAVELENGTH_M", &self.WAVELENGTH_M());
+        ds.field("AZIMUTH_BEAMWIDTH_DEG", &self.AZIMUTH_BEAMWIDTH_DEG());
+        ds.field("ELEVATION_BEAMWIDTH_DEG", &self.ELEVATION_BEAMWIDTH_DEG());
         ds.finish()
     }
 }
@@ -11420,6 +11488,9 @@ pub struct OCMRadarInputsT {
     pub ANTENNA_HEIGHT_M: f64,
     pub INCIDENCE_MIN_DEG: f64,
     pub INCIDENCE_MAX_DEG: f64,
+    pub WAVELENGTH_M: f64,
+    pub AZIMUTH_BEAMWIDTH_DEG: f64,
+    pub ELEVATION_BEAMWIDTH_DEG: f64,
 }
 
 impl Default for OCMRadarInputsT {
@@ -11431,6 +11502,9 @@ impl Default for OCMRadarInputsT {
             ANTENNA_HEIGHT_M: f64::NAN,
             INCIDENCE_MIN_DEG: f64::NAN,
             INCIDENCE_MAX_DEG: f64::NAN,
+            WAVELENGTH_M: f64::NAN,
+            AZIMUTH_BEAMWIDTH_DEG: f64::NAN,
+            ELEVATION_BEAMWIDTH_DEG: f64::NAN,
         }
     }
 }
@@ -11448,6 +11522,9 @@ impl OCMRadarInputsT {
         let ANTENNA_HEIGHT_M = self.ANTENNA_HEIGHT_M;
         let INCIDENCE_MIN_DEG = self.INCIDENCE_MIN_DEG;
         let INCIDENCE_MAX_DEG = self.INCIDENCE_MAX_DEG;
+        let WAVELENGTH_M = self.WAVELENGTH_M;
+        let AZIMUTH_BEAMWIDTH_DEG = self.AZIMUTH_BEAMWIDTH_DEG;
+        let ELEVATION_BEAMWIDTH_DEG = self.ELEVATION_BEAMWIDTH_DEG;
         OCMRadarInputs::create(_fbb, &OCMRadarInputsArgs{
             SOURCE,
             FREQUENCY_GHZ,
@@ -11455,6 +11532,9 @@ impl OCMRadarInputsT {
             ANTENNA_HEIGHT_M,
             INCIDENCE_MIN_DEG,
             INCIDENCE_MAX_DEG,
+            WAVELENGTH_M,
+            AZIMUTH_BEAMWIDTH_DEG,
+            ELEVATION_BEAMWIDTH_DEG,
         })
     }
 }
@@ -11496,6 +11576,11 @@ impl<'a> OCMInspectionGeometry<'a> {
     pub const VT_IN_SAR_RIGHT: ::flatbuffers::VOffsetT = 22;
     pub const VT_IN_SAR_LEFT: ::flatbuffers::VOffsetT = 24;
     pub const VT_RADAR: ::flatbuffers::VOffsetT = 26;
+    pub const VT_TARGET_MEAN_RADIUS_KM: ::flatbuffers::VOffsetT = 28;
+    pub const VT_LOOK_ANGLE_MIN_DEG: ::flatbuffers::VOffsetT = 30;
+    pub const VT_LOOK_ANGLE_MAX_DEG: ::flatbuffers::VOffsetT = 32;
+    pub const VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -11508,6 +11593,11 @@ impl<'a> OCMInspectionGeometry<'a> {
         args: &'args OCMInspectionGeometryArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OCMInspectionGeometry<'bldr>> {
         let mut builder = OCMInspectionGeometryBuilder::new(_fbb);
+        builder.add_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(args.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG);
+        builder.add_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(args.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG);
+        builder.add_LOOK_ANGLE_MAX_DEG(args.LOOK_ANGLE_MAX_DEG);
+        builder.add_LOOK_ANGLE_MIN_DEG(args.LOOK_ANGLE_MIN_DEG);
+        builder.add_TARGET_MEAN_RADIUS_KM(args.TARGET_MEAN_RADIUS_KM);
         if let Some(x) = args.RADAR { builder.add_RADAR(x); }
         if let Some(x) = args.IN_SAR_LEFT { builder.add_IN_SAR_LEFT(x); }
         if let Some(x) = args.IN_SAR_RIGHT { builder.add_IN_SAR_RIGHT(x); }
@@ -11560,6 +11650,11 @@ impl<'a> OCMInspectionGeometry<'a> {
         let RADAR = self.RADAR().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let TARGET_MEAN_RADIUS_KM = self.TARGET_MEAN_RADIUS_KM();
+        let LOOK_ANGLE_MIN_DEG = self.LOOK_ANGLE_MIN_DEG();
+        let LOOK_ANGLE_MAX_DEG = self.LOOK_ANGLE_MAX_DEG();
+        let LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG();
+        let LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG();
         OCMInspectionGeometryT {
             PHASE_ANGLE_DEG,
             TARGET_SUNLIT,
@@ -11573,6 +11668,11 @@ impl<'a> OCMInspectionGeometry<'a> {
             IN_SAR_RIGHT,
             IN_SAR_LEFT,
             RADAR,
+            TARGET_MEAN_RADIUS_KM,
+            LOOK_ANGLE_MIN_DEG,
+            LOOK_ANGLE_MAX_DEG,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG,
         }
     }
 
@@ -11686,6 +11786,62 @@ impl<'a> OCMInspectionGeometry<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OCMRadarInputs>>(OCMInspectionGeometry::VT_RADAR, None)}
     }
+
+    /// Mean target geocentric radius mean(|r_target|) across the inspection
+    /// samples, km. NaN when not stated.
+    #[inline]
+    pub fn TARGET_MEAN_RADIUS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMInspectionGeometry::VT_TARGET_MEAN_RADIUS_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    #[inline]
+    pub fn LOOK_ANGLE_MIN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_MIN_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum spherical-Earth look angle off nadir
+    /// asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+    /// samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    #[inline]
+    pub fn LOOK_ANGLE_MAX_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_MAX_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    #[inline]
+    pub fn LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Spherical-Earth look angle off nadir
+    /// asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+    /// TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    /// or not stated.
+    #[inline]
+    pub fn LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OCMInspectionGeometry<'_> {
@@ -11706,6 +11862,11 @@ impl ::flatbuffers::Verifiable for OCMInspectionGeometry<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, bool>>>("IN_SAR_RIGHT", Self::VT_IN_SAR_RIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, bool>>>("IN_SAR_LEFT", Self::VT_IN_SAR_LEFT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OCMRadarInputs>>("RADAR", Self::VT_RADAR, false)?
+            .visit_field::<f64>("TARGET_MEAN_RADIUS_KM", Self::VT_TARGET_MEAN_RADIUS_KM, false)?
+            .visit_field::<f64>("LOOK_ANGLE_MIN_DEG", Self::VT_LOOK_ANGLE_MIN_DEG, false)?
+            .visit_field::<f64>("LOOK_ANGLE_MAX_DEG", Self::VT_LOOK_ANGLE_MAX_DEG, false)?
+            .visit_field::<f64>("LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG", Self::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, false)?
+            .visit_field::<f64>("LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG", Self::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, false)?
             .finish();
         Ok(())
     }
@@ -11724,6 +11885,11 @@ pub struct OCMInspectionGeometryArgs<'a> {
     pub IN_SAR_RIGHT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, bool>>>,
     pub IN_SAR_LEFT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, bool>>>,
     pub RADAR: Option<::flatbuffers::WIPOffset<OCMRadarInputs<'a>>>,
+    pub TARGET_MEAN_RADIUS_KM: f64,
+    pub LOOK_ANGLE_MIN_DEG: f64,
+    pub LOOK_ANGLE_MAX_DEG: f64,
+    pub LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: f64,
+    pub LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: f64,
 }
 
 impl<'a> Default for OCMInspectionGeometryArgs<'a> {
@@ -11742,6 +11908,11 @@ impl<'a> Default for OCMInspectionGeometryArgs<'a> {
             IN_SAR_RIGHT: None,
             IN_SAR_LEFT: None,
             RADAR: None,
+            TARGET_MEAN_RADIUS_KM: f64::NAN,
+            LOOK_ANGLE_MIN_DEG: f64::NAN,
+            LOOK_ANGLE_MAX_DEG: f64::NAN,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: f64::NAN,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: f64::NAN,
         }
     }
 }
@@ -11813,6 +11984,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OCMInspectionGeometryBuilder<
     }
 
     #[inline]
+    pub fn add_TARGET_MEAN_RADIUS_KM(&mut self, TARGET_MEAN_RADIUS_KM: f64) {
+        self.fbb_.push_slot::<f64>(OCMInspectionGeometry::VT_TARGET_MEAN_RADIUS_KM, TARGET_MEAN_RADIUS_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOOK_ANGLE_MIN_DEG(&mut self, LOOK_ANGLE_MIN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_MIN_DEG, LOOK_ANGLE_MIN_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOOK_ANGLE_MAX_DEG(&mut self, LOOK_ANGLE_MAX_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_MAX_DEG, LOOK_ANGLE_MAX_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(&mut self, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(&mut self, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OCMInspectionGeometry::VT_LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OCMInspectionGeometryBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OCMInspectionGeometryBuilder {
@@ -11843,6 +12039,11 @@ impl ::core::fmt::Debug for OCMInspectionGeometry<'_> {
         ds.field("IN_SAR_RIGHT", &self.IN_SAR_RIGHT());
         ds.field("IN_SAR_LEFT", &self.IN_SAR_LEFT());
         ds.field("RADAR", &self.RADAR());
+        ds.field("TARGET_MEAN_RADIUS_KM", &self.TARGET_MEAN_RADIUS_KM());
+        ds.field("LOOK_ANGLE_MIN_DEG", &self.LOOK_ANGLE_MIN_DEG());
+        ds.field("LOOK_ANGLE_MAX_DEG", &self.LOOK_ANGLE_MAX_DEG());
+        ds.field("LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG", &self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG());
+        ds.field("LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG", &self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG());
         ds.finish()
     }
 }
@@ -11862,6 +12063,11 @@ pub struct OCMInspectionGeometryT {
     pub IN_SAR_RIGHT: Option<alloc::vec::Vec<bool>>,
     pub IN_SAR_LEFT: Option<alloc::vec::Vec<bool>>,
     pub RADAR: Option<alloc::boxed::Box<OCMRadarInputsT>>,
+    pub TARGET_MEAN_RADIUS_KM: f64,
+    pub LOOK_ANGLE_MIN_DEG: f64,
+    pub LOOK_ANGLE_MAX_DEG: f64,
+    pub LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: f64,
+    pub LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: f64,
 }
 
 impl Default for OCMInspectionGeometryT {
@@ -11879,6 +12085,11 @@ impl Default for OCMInspectionGeometryT {
             IN_SAR_RIGHT: None,
             IN_SAR_LEFT: None,
             RADAR: None,
+            TARGET_MEAN_RADIUS_KM: f64::NAN,
+            LOOK_ANGLE_MIN_DEG: f64::NAN,
+            LOOK_ANGLE_MAX_DEG: f64::NAN,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: f64::NAN,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: f64::NAN,
         }
     }
 }
@@ -11924,6 +12135,11 @@ impl OCMInspectionGeometryT {
         let RADAR = self.RADAR.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let TARGET_MEAN_RADIUS_KM = self.TARGET_MEAN_RADIUS_KM;
+        let LOOK_ANGLE_MIN_DEG = self.LOOK_ANGLE_MIN_DEG;
+        let LOOK_ANGLE_MAX_DEG = self.LOOK_ANGLE_MAX_DEG;
+        let LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG;
+        let LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG;
         OCMInspectionGeometry::create(_fbb, &OCMInspectionGeometryArgs{
             PHASE_ANGLE_DEG,
             TARGET_SUNLIT,
@@ -11937,6 +12153,11 @@ impl OCMInspectionGeometryT {
             IN_SAR_RIGHT,
             IN_SAR_LEFT,
             RADAR,
+            TARGET_MEAN_RADIUS_KM,
+            LOOK_ANGLE_MIN_DEG,
+            LOOK_ANGLE_MAX_DEG,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG,
+            LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG,
         })
     }
 }

@@ -1,5 +1,5 @@
-// Hash: b9627f39fe37ce1f7b4367055d0ab3f30504e95f794772ed890d7f473d0f9324
-// Version: 0.0.4
+// Hash: bc165ba026bf2c80c894bee52188a4aee10eac3ee80fe8924bf18337966d1a4b
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -182,6 +182,14 @@ table MNV {
   TRANSACTION_ID:string;
   /// Where the maneuver's data comes from and the terms it travels under.
   PROVENANCE:PVN;
+  /// Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_MAGNITUDE_FIXED:double = nan;
+  /// Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL:double = nan;
+  /// Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_POINTING_FIXED:double = nan;
+  /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  EXECUTION_SIGMA_POINTING_PROPORTIONAL:double = nan;
 }
 
 root_type MNV;

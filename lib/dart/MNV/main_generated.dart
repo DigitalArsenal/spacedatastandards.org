@@ -595,10 +595,22 @@ class MNV {
   String? get transactionId => TRANSACTION_ID;
   ///  Where the maneuver's data comes from and the terms it travels under.
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 94);
+  ///  Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  double get EXECUTION_SIGMA_MAGNITUDE_FIXED => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 96, double.nan);
+  double get executionSigmaMagnitudeFixed => EXECUTION_SIGMA_MAGNITUDE_FIXED;
+  ///  Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  double get EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 98, double.nan);
+  double get executionSigmaMagnitudeProportional => EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
+  ///  Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  double get EXECUTION_SIGMA_POINTING_FIXED => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 100, double.nan);
+  double get executionSigmaPointingFixed => EXECUTION_SIGMA_POINTING_FIXED;
+  ///  Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  double get EXECUTION_SIGMA_POINTING_PROPORTIONAL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, double.nan);
+  double get executionSigmaPointingProportional => EXECUTION_SIGMA_POINTING_PROPORTIONAL;
 
   @override
   String toString() {
-    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}}';
+    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}, executionSigmaMagnitudeFixed: ${executionSigmaMagnitudeFixed}, executionSigmaMagnitudeProportional: ${executionSigmaMagnitudeProportional}, executionSigmaPointingFixed: ${executionSigmaPointingFixed}, executionSigmaPointingProportional: ${executionSigmaPointingProportional}}';
   }
 }
 
@@ -616,7 +628,7 @@ class MNVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(46);
+    fbBuilder.startTable(50);
   }
 
   int addIdOffset(int? offset) {
@@ -803,6 +815,22 @@ class MNVBuilder {
     fbBuilder.addOffset(45, offset);
     return fbBuilder.offset;
   }
+  int addExecutionSigmaMagnitudeFixed(double? EXECUTION_SIGMA_MAGNITUDE_FIXED) {
+    fbBuilder.addFloat64(46, EXECUTION_SIGMA_MAGNITUDE_FIXED);
+    return fbBuilder.offset;
+  }
+  int addExecutionSigmaMagnitudeProportional(double? EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) {
+    fbBuilder.addFloat64(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+    return fbBuilder.offset;
+  }
+  int addExecutionSigmaPointingFixed(double? EXECUTION_SIGMA_POINTING_FIXED) {
+    fbBuilder.addFloat64(48, EXECUTION_SIGMA_POINTING_FIXED);
+    return fbBuilder.offset;
+  }
+  int addExecutionSigmaPointingProportional(double? EXECUTION_SIGMA_POINTING_PROPORTIONAL) {
+    fbBuilder.addFloat64(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -856,6 +884,10 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
   final String? _SOURCED_DATA_TYPES;
   final String? _TRANSACTION_ID;
   final PVNObjectBuilder? _PROVENANCE;
+  final double? _EXECUTION_SIGMA_MAGNITUDE_FIXED;
+  final double? _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
+  final double? _EXECUTION_SIGMA_POINTING_FIXED;
+  final double? _EXECUTION_SIGMA_POINTING_PROPORTIONAL;
 
   MNVObjectBuilder({
     String? ID,
@@ -940,6 +972,14 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     String? TRANSACTION_ID,
     String? transactionId,
     PVNObjectBuilder? PROVENANCE,
+    double? EXECUTION_SIGMA_MAGNITUDE_FIXED,
+    double? executionSigmaMagnitudeFixed,
+    double? EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+    double? executionSigmaMagnitudeProportional,
+    double? EXECUTION_SIGMA_POINTING_FIXED,
+    double? executionSigmaPointingFixed,
+    double? EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+    double? executionSigmaPointingProportional,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -986,7 +1026,11 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
         _SOURCED_DATA = sourcedData ?? SOURCED_DATA,
         _SOURCED_DATA_TYPES = sourcedDataTypes ?? SOURCED_DATA_TYPES,
         _TRANSACTION_ID = transactionId ?? TRANSACTION_ID,
-        _PROVENANCE = PROVENANCE;
+        _PROVENANCE = PROVENANCE,
+        _EXECUTION_SIGMA_MAGNITUDE_FIXED = executionSigmaMagnitudeFixed ?? EXECUTION_SIGMA_MAGNITUDE_FIXED,
+        _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = executionSigmaMagnitudeProportional ?? EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+        _EXECUTION_SIGMA_POINTING_FIXED = executionSigmaPointingFixed ?? EXECUTION_SIGMA_POINTING_FIXED,
+        _EXECUTION_SIGMA_POINTING_PROPORTIONAL = executionSigmaPointingProportional ?? EXECUTION_SIGMA_POINTING_PROPORTIONAL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1038,7 +1082,7 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     final int? TRANSACTION_IDOffset = _TRANSACTION_ID == null ? null
         : fbBuilder.writeString(_TRANSACTION_ID!);
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(46);
+    fbBuilder.startTable(50);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -1085,6 +1129,10 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(43, SOURCED_DATA_TYPESOffset);
     fbBuilder.addOffset(44, TRANSACTION_IDOffset);
     fbBuilder.addOffset(45, PROVENANCEOffset);
+    fbBuilder.addFloat64(46, _EXECUTION_SIGMA_MAGNITUDE_FIXED);
+    fbBuilder.addFloat64(47, _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+    fbBuilder.addFloat64(48, _EXECUTION_SIGMA_POINTING_FIXED);
+    fbBuilder.addFloat64(49, _EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     return fbBuilder.endTable();
   }
 

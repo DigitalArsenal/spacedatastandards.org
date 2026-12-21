@@ -312,6 +312,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOURCED_DATA_TYPES: VOffset = 90
     static let TRANSACTION_ID: VOffset = 92
     static let PROVENANCE: VOffset = 94
+    static let EXECUTION_SIGMA_MAGNITUDE_FIXED: VOffset = 96
+    static let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: VOffset = 98
+    static let EXECUTION_SIGMA_POINTING_FIXED: VOffset = 100
+    static let EXECUTION_SIGMA_POINTING_PROPORTIONAL: VOffset = 102
   }
 
   ///  Unique identifier
@@ -429,7 +433,15 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var TRANSACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRANSACTION_ID) }
   ///  Where the maneuver's data comes from and the terms it travels under.
   public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
+  ///  Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  public var EXECUTION_SIGMA_MAGNITUDE_FIXED: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_MAGNITUDE_FIXED); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+  public var EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+  public var EXECUTION_SIGMA_POINTING_FIXED: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_POINTING_FIXED); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+  public var EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 50) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -477,6 +489,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOURCED_DATA_TYPES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCED_DATA_TYPES, at: VT.SOURCED_DATA_TYPES) }
   public static func add(TRANSACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSACTION_ID, at: VT.TRANSACTION_ID) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(EXECUTION_SIGMA_MAGNITUDE_FIXED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_MAGNITUDE_FIXED, def: .nan, at: VT.EXECUTION_SIGMA_MAGNITUDE_FIXED) }
+  public static func add(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, def: .nan, at: VT.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) }
+  public static func add(EXECUTION_SIGMA_POINTING_FIXED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_POINTING_FIXED, def: .nan, at: VT.EXECUTION_SIGMA_POINTING_FIXED) }
+  public static func add(EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_POINTING_PROPORTIONAL, def: .nan, at: VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL) }
   public static func endMNV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMNV(
     _ fbb: inout FlatBufferBuilder,
@@ -525,7 +541,11 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOURCED_DATAVectorOffset SOURCED_DATA: Offset = Offset(),
     SOURCED_DATA_TYPESOffset SOURCED_DATA_TYPES: Offset = Offset(),
     TRANSACTION_IDOffset TRANSACTION_ID: Offset = Offset(),
-    PROVENANCEOffset PROVENANCE: Offset = Offset()
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    EXECUTION_SIGMA_MAGNITUDE_FIXED: Double = .nan,
+    EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: Double = .nan,
+    EXECUTION_SIGMA_POINTING_FIXED: Double = .nan,
+    EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double = .nan
   ) -> Offset {
     let __start = MNV.startMNV(&fbb)
     MNV.add(ID: ID, &fbb)
@@ -574,6 +594,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MNV.add(SOURCED_DATA_TYPES: SOURCED_DATA_TYPES, &fbb)
     MNV.add(TRANSACTION_ID: TRANSACTION_ID, &fbb)
     MNV.add(PROVENANCE: PROVENANCE, &fbb)
+    MNV.add(EXECUTION_SIGMA_MAGNITUDE_FIXED: EXECUTION_SIGMA_MAGNITUDE_FIXED, &fbb)
+    MNV.add(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, &fbb)
+    MNV.add(EXECUTION_SIGMA_POINTING_FIXED: EXECUTION_SIGMA_POINTING_FIXED, &fbb)
+    MNV.add(EXECUTION_SIGMA_POINTING_PROPORTIONAL: EXECUTION_SIGMA_POINTING_PROPORTIONAL, &fbb)
     return MNV.endMNV(&fbb, start: __start)
   }
 
@@ -625,6 +649,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOURCED_DATA_TYPES, fieldName: "SOURCED_DATA_TYPES", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TRANSACTION_ID, fieldName: "TRANSACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.EXECUTION_SIGMA_MAGNITUDE_FIXED, fieldName: "EXECUTION_SIGMA_MAGNITUDE_FIXED", required: false, type: Double.self)
+    try _v.visit(field: VT.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, fieldName: "EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", required: false, type: Double.self)
+    try _v.visit(field: VT.EXECUTION_SIGMA_POINTING_FIXED, fieldName: "EXECUTION_SIGMA_POINTING_FIXED", required: false, type: Double.self)
+    try _v.visit(field: VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL, fieldName: "EXECUTION_SIGMA_POINTING_PROPORTIONAL", required: false, type: Double.self)
     _v.finish()
   }
 }

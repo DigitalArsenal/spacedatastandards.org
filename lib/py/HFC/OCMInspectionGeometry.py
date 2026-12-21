@@ -359,8 +359,59 @@ class OCMInspectionGeometry(object):
             return obj
         return None
 
+    # Mean target geocentric radius mean(|r_target|) across the inspection
+    # samples, km. NaN when not stated.
+    # OCMInspectionGeometry
+    def TARGET_MEAN_RADIUS_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Minimum spherical-Earth look angle off nadir
+    # asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+    # samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    # OCMInspectionGeometry
+    def LOOK_ANGLE_MIN_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Maximum spherical-Earth look angle off nadir
+    # asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+    # samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+    # OCMInspectionGeometry
+    def LOOK_ANGLE_MAX_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Spherical-Earth look angle off nadir
+    # asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+    # TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    # or not stated.
+    # OCMInspectionGeometry
+    def LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Spherical-Earth look angle off nadir
+    # asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+    # TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+    # or not stated.
+    # OCMInspectionGeometry
+    def LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OCMInspectionGeometryStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(17)
 
 def Start(builder):
     OCMInspectionGeometryStart(builder)
@@ -613,6 +664,36 @@ def OCMInspectionGeometryAddRADAR(builder, RADAR):
 def AddRADAR(builder, RADAR):
     OCMInspectionGeometryAddRADAR(builder, RADAR)
 
+def OCMInspectionGeometryAddTARGET_MEAN_RADIUS_KM(builder, TARGET_MEAN_RADIUS_KM):
+    builder.PrependFloat64Slot(12, TARGET_MEAN_RADIUS_KM, float('nan'))
+
+def AddTARGET_MEAN_RADIUS_KM(builder, TARGET_MEAN_RADIUS_KM):
+    OCMInspectionGeometryAddTARGET_MEAN_RADIUS_KM(builder, TARGET_MEAN_RADIUS_KM)
+
+def OCMInspectionGeometryAddLOOK_ANGLE_MIN_DEG(builder, LOOK_ANGLE_MIN_DEG):
+    builder.PrependFloat64Slot(13, LOOK_ANGLE_MIN_DEG, float('nan'))
+
+def AddLOOK_ANGLE_MIN_DEG(builder, LOOK_ANGLE_MIN_DEG):
+    OCMInspectionGeometryAddLOOK_ANGLE_MIN_DEG(builder, LOOK_ANGLE_MIN_DEG)
+
+def OCMInspectionGeometryAddLOOK_ANGLE_MAX_DEG(builder, LOOK_ANGLE_MAX_DEG):
+    builder.PrependFloat64Slot(14, LOOK_ANGLE_MAX_DEG, float('nan'))
+
+def AddLOOK_ANGLE_MAX_DEG(builder, LOOK_ANGLE_MAX_DEG):
+    OCMInspectionGeometryAddLOOK_ANGLE_MAX_DEG(builder, LOOK_ANGLE_MAX_DEG)
+
+def OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG):
+    builder.PrependFloat64Slot(15, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, float('nan'))
+
+def AddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG):
+    OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG)
+
+def OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG):
+    builder.PrependFloat64Slot(16, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, float('nan'))
+
+def AddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG):
+    OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG)
+
 def OCMInspectionGeometryEnd(builder):
     return builder.EndObject()
 
@@ -642,6 +723,11 @@ class OCMInspectionGeometryT(object):
         IN_SAR_RIGHT = None,
         IN_SAR_LEFT = None,
         RADAR = None,
+        TARGET_MEAN_RADIUS_KM = float('nan'),
+        LOOK_ANGLE_MIN_DEG = float('nan'),
+        LOOK_ANGLE_MAX_DEG = float('nan'),
+        LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = float('nan'),
+        LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = float('nan'),
     ):
         self.PHASE_ANGLE_DEG = PHASE_ANGLE_DEG  # type: Optional[List[float]]
         self.TARGET_SUNLIT = TARGET_SUNLIT  # type: Optional[List[float]]
@@ -655,6 +741,11 @@ class OCMInspectionGeometryT(object):
         self.IN_SAR_RIGHT = IN_SAR_RIGHT  # type: Optional[List[bool]]
         self.IN_SAR_LEFT = IN_SAR_LEFT  # type: Optional[List[bool]]
         self.RADAR = RADAR  # type: Optional[OCMRadarInputs.OCMRadarInputsT]
+        self.TARGET_MEAN_RADIUS_KM = TARGET_MEAN_RADIUS_KM  # type: float
+        self.LOOK_ANGLE_MIN_DEG = LOOK_ANGLE_MIN_DEG  # type: float
+        self.LOOK_ANGLE_MAX_DEG = LOOK_ANGLE_MAX_DEG  # type: float
+        self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG  # type: float
+        self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -756,6 +847,11 @@ class OCMInspectionGeometryT(object):
                 self.IN_SAR_LEFT = OCMInspectionGeometry.IN_SAR_LEFTAsNumpy()
         if OCMInspectionGeometry.RADAR() is not None:
             self.RADAR = OCMRadarInputs.OCMRadarInputsT.InitFromObj(OCMInspectionGeometry.RADAR())
+        self.TARGET_MEAN_RADIUS_KM = OCMInspectionGeometry.TARGET_MEAN_RADIUS_KM()
+        self.LOOK_ANGLE_MIN_DEG = OCMInspectionGeometry.LOOK_ANGLE_MIN_DEG()
+        self.LOOK_ANGLE_MAX_DEG = OCMInspectionGeometry.LOOK_ANGLE_MAX_DEG()
+        self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG = OCMInspectionGeometry.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG()
+        self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG = OCMInspectionGeometry.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG()
 
     # OCMInspectionGeometryT
     def Pack(self, builder):
@@ -874,5 +970,10 @@ class OCMInspectionGeometryT(object):
             OCMInspectionGeometryAddIN_SAR_LEFT(builder, IN_SAR_LEFT)
         if self.RADAR is not None:
             OCMInspectionGeometryAddRADAR(builder, RADAR)
+        OCMInspectionGeometryAddTARGET_MEAN_RADIUS_KM(builder, self.TARGET_MEAN_RADIUS_KM)
+        OCMInspectionGeometryAddLOOK_ANGLE_MIN_DEG(builder, self.LOOK_ANGLE_MIN_DEG)
+        OCMInspectionGeometryAddLOOK_ANGLE_MAX_DEG(builder, self.LOOK_ANGLE_MAX_DEG)
+        OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG(builder, self.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG)
+        OCMInspectionGeometryAddLOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG(builder, self.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG)
         OCMInspectionGeometry = OCMInspectionGeometryEnd(builder)
         return OCMInspectionGeometry

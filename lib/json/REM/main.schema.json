@@ -7017,7 +7017,7 @@
     },
     "OCMRadarInputs" : {
       "type" : "object",
-      "description" : "The side-looking radar a chaser's position is tested against (the inputs\nonly: wavelength, beamwidths and look angles follow from them).",
+      "description" : "The side-looking radar a chaser's position is tested against: published\ninputs and optional derived wavelength and -3 dB beamwidths.",
       "properties" : {
         "SOURCE" : {
                 "type" : "string",
@@ -7041,6 +7041,18 @@
               },
         "INCIDENCE_MAX_DEG" : {
                 "type" : "number"
+              },
+        "WAVELENGTH_M" : {
+                "type" : "number",
+                "description" : "Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated."
+              },
+        "AZIMUTH_BEAMWIDTH_DEG" : {
+                "type" : "number",
+                "description" : "-3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform\naperture), deg. NaN when not stated."
+              },
+        "ELEVATION_BEAMWIDTH_DEG" : {
+                "type" : "number",
+                "description" : "-3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform\naperture), deg. NaN when not stated."
               }
       },
       "additionalProperties" : false
@@ -7095,6 +7107,26 @@
         "RADAR" : {
                 "$ref" : "#/definitions/OCMRadarInputs",
                 "description" : "The radar. Absent when no radar was given."
+              },
+        "TARGET_MEAN_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Mean target geocentric radius mean(|r_target|) across the inspection\nsamples, km. NaN when not stated."
+              },
+        "LOOK_ANGLE_MIN_DEG" : {
+                "type" : "number",
+                "description" : "Minimum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+              },
+        "LOOK_ANGLE_MAX_DEG" : {
+                "type" : "number",
+                "description" : "Maximum spherical-Earth look angle off nadir\nasin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection\nsamples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated."
+              },
+        "LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG" : {
+                "type" : "number",
+                "description" : "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
+              },
+        "LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG" : {
+                "type" : "number",
+                "description" : "Spherical-Earth look angle off nadir\nasin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at\nTARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent\nor not stated."
               }
       },
       "additionalProperties" : false

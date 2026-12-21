@@ -281,6 +281,22 @@ public final class MNV extends com.google.flatbuffers.Table {
    */
   public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
   public PVN PROVENANCE(PVN obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+   */
+  public double EXECUTION_SIGMA_MAGNITUDE_FIXED() { int o = __offset(96); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated.
+   */
+  public double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL() { int o = __offset(98); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated.
+   */
+  public double EXECUTION_SIGMA_POINTING_FIXED() { int o = __offset(100); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
+   */
+  public double EXECUTION_SIGMA_POINTING_PROPORTIONAL() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createMNV(FlatBufferBuilder builder,
       int IDOffset,
@@ -328,8 +344,16 @@ public final class MNV extends com.google.flatbuffers.Table {
       int SOURCED_DATAOffset,
       int SOURCED_DATA_TYPESOffset,
       int TRANSACTION_IDOffset,
-      int PROVENANCEOffset) {
-    builder.startTable(46);
+      int PROVENANCEOffset,
+      double EXECUTION_SIGMA_MAGNITUDE_FIXED,
+      double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
+      double EXECUTION_SIGMA_POINTING_FIXED,
+      double EXECUTION_SIGMA_POINTING_PROPORTIONAL) {
+    builder.startTable(50);
+    MNV.addExecutionSigmaPointingProportional(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+    MNV.addExecutionSigmaPointingFixed(builder, EXECUTION_SIGMA_POINTING_FIXED);
+    MNV.addExecutionSigmaMagnitudeProportional(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
+    MNV.addExecutionSigmaMagnitudeFixed(builder, EXECUTION_SIGMA_MAGNITUDE_FIXED);
     MNV.addStateModelVersion(builder, STATE_MODEL_VERSION);
     MNV.addPostArea(builder, POST_AREA);
     MNV.addPostMass(builder, POST_MASS);
@@ -379,7 +403,7 @@ public final class MNV extends com.google.flatbuffers.Table {
     return MNV.endMNV(builder);
   }
 
-  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(46); }
+  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(50); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -438,6 +462,10 @@ public final class MNV extends com.google.flatbuffers.Table {
   public static void addSourcedDataTypes(FlatBufferBuilder builder, int SOURCED_DATA_TYPESOffset) { builder.addOffset(43, SOURCED_DATA_TYPESOffset, 0); }
   public static void addTransactionId(FlatBufferBuilder builder, int TRANSACTION_IDOffset) { builder.addOffset(44, TRANSACTION_IDOffset, 0); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(45, PROVENANCEOffset, 0); }
+  public static void addExecutionSigmaMagnitudeFixed(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_FIXED) { builder.addDouble(46, EXECUTION_SIGMA_MAGNITUDE_FIXED, Double.NaN); }
+  public static void addExecutionSigmaMagnitudeProportional(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) { builder.addDouble(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, Double.NaN); }
+  public static void addExecutionSigmaPointingFixed(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_FIXED) { builder.addDouble(48, EXECUTION_SIGMA_POINTING_FIXED, Double.NaN); }
+  public static void addExecutionSigmaPointingProportional(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_PROPORTIONAL) { builder.addDouble(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, Double.NaN); }
   public static int endMNV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

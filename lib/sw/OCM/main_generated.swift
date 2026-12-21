@@ -2947,8 +2947,8 @@ public struct OCMRelativeGeometry: FlatBufferVerifiableTable, FlatbuffersVectorI
   }
 }
 
-///  The side-looking radar a chaser's position is tested against (the inputs
-///  only: wavelength, beamwidths and look angles follow from them).
+///  The side-looking radar a chaser's position is tested against: published
+///  inputs and optional derived wavelength and -3 dB beamwidths.
 public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -2967,6 +2967,9 @@ public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let ANTENNA_HEIGHT_M: VOffset = 10
     static let INCIDENCE_MIN_DEG: VOffset = 12
     static let INCIDENCE_MAX_DEG: VOffset = 14
+    static let WAVELENGTH_M: VOffset = 16
+    static let AZIMUTH_BEAMWIDTH_DEG: VOffset = 18
+    static let ELEVATION_BEAMWIDTH_DEG: VOffset = 20
   }
 
   ///  Citation of the radar's published characteristics.
@@ -2981,13 +2984,24 @@ public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   ///  Incidence-angle band of the swath, deg. NaN when not stated.
   public var INCIDENCE_MIN_DEG: Double { let o = _accessor.offset(VT.INCIDENCE_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var INCIDENCE_MAX_DEG: Double { let o = _accessor.offset(VT.INCIDENCE_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startOCMRadarInputs(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+  public var WAVELENGTH_M: Double { let o = _accessor.offset(VT.WAVELENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+  ///  aperture), deg. NaN when not stated.
+  public var AZIMUTH_BEAMWIDTH_DEG: Double { let o = _accessor.offset(VT.AZIMUTH_BEAMWIDTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+  ///  aperture), deg. NaN when not stated.
+  public var ELEVATION_BEAMWIDTH_DEG: Double { let o = _accessor.offset(VT.ELEVATION_BEAMWIDTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOCMRadarInputs(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
   public static func add(FREQUENCY_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_GHZ, def: .nan, at: VT.FREQUENCY_GHZ) }
   public static func add(ANTENNA_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANTENNA_LENGTH_M, def: .nan, at: VT.ANTENNA_LENGTH_M) }
   public static func add(ANTENNA_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANTENNA_HEIGHT_M, def: .nan, at: VT.ANTENNA_HEIGHT_M) }
   public static func add(INCIDENCE_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCIDENCE_MIN_DEG, def: .nan, at: VT.INCIDENCE_MIN_DEG) }
   public static func add(INCIDENCE_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCIDENCE_MAX_DEG, def: .nan, at: VT.INCIDENCE_MAX_DEG) }
+  public static func add(WAVELENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVELENGTH_M, def: .nan, at: VT.WAVELENGTH_M) }
+  public static func add(AZIMUTH_BEAMWIDTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH_BEAMWIDTH_DEG, def: .nan, at: VT.AZIMUTH_BEAMWIDTH_DEG) }
+  public static func add(ELEVATION_BEAMWIDTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_BEAMWIDTH_DEG, def: .nan, at: VT.ELEVATION_BEAMWIDTH_DEG) }
   public static func endOCMRadarInputs(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOCMRadarInputs(
     _ fbb: inout FlatBufferBuilder,
@@ -2996,7 +3010,10 @@ public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     ANTENNA_LENGTH_M: Double = .nan,
     ANTENNA_HEIGHT_M: Double = .nan,
     INCIDENCE_MIN_DEG: Double = .nan,
-    INCIDENCE_MAX_DEG: Double = .nan
+    INCIDENCE_MAX_DEG: Double = .nan,
+    WAVELENGTH_M: Double = .nan,
+    AZIMUTH_BEAMWIDTH_DEG: Double = .nan,
+    ELEVATION_BEAMWIDTH_DEG: Double = .nan
   ) -> Offset {
     let __start = OCMRadarInputs.startOCMRadarInputs(&fbb)
     OCMRadarInputs.add(SOURCE: SOURCE, &fbb)
@@ -3005,6 +3022,9 @@ public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     OCMRadarInputs.add(ANTENNA_HEIGHT_M: ANTENNA_HEIGHT_M, &fbb)
     OCMRadarInputs.add(INCIDENCE_MIN_DEG: INCIDENCE_MIN_DEG, &fbb)
     OCMRadarInputs.add(INCIDENCE_MAX_DEG: INCIDENCE_MAX_DEG, &fbb)
+    OCMRadarInputs.add(WAVELENGTH_M: WAVELENGTH_M, &fbb)
+    OCMRadarInputs.add(AZIMUTH_BEAMWIDTH_DEG: AZIMUTH_BEAMWIDTH_DEG, &fbb)
+    OCMRadarInputs.add(ELEVATION_BEAMWIDTH_DEG: ELEVATION_BEAMWIDTH_DEG, &fbb)
     return OCMRadarInputs.endOCMRadarInputs(&fbb, start: __start)
   }
 
@@ -3016,6 +3036,9 @@ public struct OCMRadarInputs: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.ANTENNA_HEIGHT_M, fieldName: "ANTENNA_HEIGHT_M", required: false, type: Double.self)
     try _v.visit(field: VT.INCIDENCE_MIN_DEG, fieldName: "INCIDENCE_MIN_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.INCIDENCE_MAX_DEG, fieldName: "INCIDENCE_MAX_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.WAVELENGTH_M, fieldName: "WAVELENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.AZIMUTH_BEAMWIDTH_DEG, fieldName: "AZIMUTH_BEAMWIDTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_BEAMWIDTH_DEG, fieldName: "ELEVATION_BEAMWIDTH_DEG", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -3052,6 +3075,11 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
     static let IN_SAR_RIGHT: VOffset = 22
     static let IN_SAR_LEFT: VOffset = 24
     static let RADAR: VOffset = 26
+    static let TARGET_MEAN_RADIUS_KM: VOffset = 28
+    static let LOOK_ANGLE_MIN_DEG: VOffset = 30
+    static let LOOK_ANGLE_MAX_DEG: VOffset = 32
+    static let LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: VOffset = 34
+    static let LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: VOffset = 36
   }
 
   ///  Angle at the target between the Sun and the chaser, deg.
@@ -3092,7 +3120,28 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
   public func withUnsafePointerToInSarLeft<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.IN_SAR_LEFT, body: body) }
   ///  The radar. Absent when no radar was given.
   public var RADAR: OCMRadarInputs? { let o = _accessor.offset(VT.RADAR); return o == 0 ? nil : OCMRadarInputs(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startOCMInspectionGeometry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Mean target geocentric radius mean(|r_target|) across the inspection
+  ///  samples, km. NaN when not stated.
+  public var TARGET_MEAN_RADIUS_KM: Double { let o = _accessor.offset(VT.TARGET_MEAN_RADIUS_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum spherical-Earth look angle off nadir
+  ///  asin((R_E / |r_target|) * sin(INCIDENCE_MIN_DEG)) across the inspection
+  ///  samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  public var LOOK_ANGLE_MIN_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum spherical-Earth look angle off nadir
+  ///  asin((R_E / |r_target|) * sin(INCIDENCE_MAX_DEG)) across the inspection
+  ///  samples (R_E = 6378.137 km), deg. NaN when RADAR is absent or not stated.
+  public var LOOK_ANGLE_MAX_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Spherical-Earth look angle off nadir
+  ///  asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MIN_DEG)) at
+  ///  TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  ///  or not stated.
+  public var LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Spherical-Earth look angle off nadir
+  ///  asin((R_E / TARGET_MEAN_RADIUS_KM) * sin(INCIDENCE_MAX_DEG)) at
+  ///  TARGET_MEAN_RADIUS_KM (R_E = 6378.137 km), deg. NaN when RADAR is absent
+  ///  or not stated.
+  public var LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOCMInspectionGeometry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func addVectorOf(PHASE_ANGLE_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHASE_ANGLE_DEG, at: VT.PHASE_ANGLE_DEG) }
   public static func addVectorOf(TARGET_SUNLIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_SUNLIT, at: VT.TARGET_SUNLIT) }
   public static func addVectorOf(CHASER_SUNLIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHASER_SUNLIT, at: VT.CHASER_SUNLIT) }
@@ -3105,6 +3154,11 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
   public static func addVectorOf(IN_SAR_RIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IN_SAR_RIGHT, at: VT.IN_SAR_RIGHT) }
   public static func addVectorOf(IN_SAR_LEFT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IN_SAR_LEFT, at: VT.IN_SAR_LEFT) }
   public static func add(RADAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RADAR, at: VT.RADAR) }
+  public static func add(TARGET_MEAN_RADIUS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_MEAN_RADIUS_KM, def: .nan, at: VT.TARGET_MEAN_RADIUS_KM) }
+  public static func add(LOOK_ANGLE_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_MIN_DEG, def: .nan, at: VT.LOOK_ANGLE_MIN_DEG) }
+  public static func add(LOOK_ANGLE_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_MAX_DEG, def: .nan, at: VT.LOOK_ANGLE_MAX_DEG) }
+  public static func add(LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, def: .nan, at: VT.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG) }
+  public static func add(LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, def: .nan, at: VT.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG) }
   public static func endOCMInspectionGeometry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOCMInspectionGeometry(
     _ fbb: inout FlatBufferBuilder,
@@ -3119,7 +3173,12 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
     CHASER_CLOCK_DEGVectorOffset CHASER_CLOCK_DEG: Offset = Offset(),
     IN_SAR_RIGHTVectorOffset IN_SAR_RIGHT: Offset = Offset(),
     IN_SAR_LEFTVectorOffset IN_SAR_LEFT: Offset = Offset(),
-    RADAROffset RADAR: Offset = Offset()
+    RADAROffset RADAR: Offset = Offset(),
+    TARGET_MEAN_RADIUS_KM: Double = .nan,
+    LOOK_ANGLE_MIN_DEG: Double = .nan,
+    LOOK_ANGLE_MAX_DEG: Double = .nan,
+    LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: Double = .nan,
+    LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: Double = .nan
   ) -> Offset {
     let __start = OCMInspectionGeometry.startOCMInspectionGeometry(&fbb)
     OCMInspectionGeometry.addVectorOf(PHASE_ANGLE_DEG: PHASE_ANGLE_DEG, &fbb)
@@ -3134,6 +3193,11 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
     OCMInspectionGeometry.addVectorOf(IN_SAR_RIGHT: IN_SAR_RIGHT, &fbb)
     OCMInspectionGeometry.addVectorOf(IN_SAR_LEFT: IN_SAR_LEFT, &fbb)
     OCMInspectionGeometry.add(RADAR: RADAR, &fbb)
+    OCMInspectionGeometry.add(TARGET_MEAN_RADIUS_KM: TARGET_MEAN_RADIUS_KM, &fbb)
+    OCMInspectionGeometry.add(LOOK_ANGLE_MIN_DEG: LOOK_ANGLE_MIN_DEG, &fbb)
+    OCMInspectionGeometry.add(LOOK_ANGLE_MAX_DEG: LOOK_ANGLE_MAX_DEG, &fbb)
+    OCMInspectionGeometry.add(LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG: LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, &fbb)
+    OCMInspectionGeometry.add(LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG: LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, &fbb)
     return OCMInspectionGeometry.endOCMInspectionGeometry(&fbb, start: __start)
   }
 
@@ -3151,6 +3215,11 @@ public struct OCMInspectionGeometry: FlatBufferVerifiableTable, FlatbuffersVecto
     try _v.visit(field: VT.IN_SAR_RIGHT, fieldName: "IN_SAR_RIGHT", required: false, type: ForwardOffset<Vector<Bool, Bool>>.self)
     try _v.visit(field: VT.IN_SAR_LEFT, fieldName: "IN_SAR_LEFT", required: false, type: ForwardOffset<Vector<Bool, Bool>>.self)
     try _v.visit(field: VT.RADAR, fieldName: "RADAR", required: false, type: ForwardOffset<OCMRadarInputs>.self)
+    try _v.visit(field: VT.TARGET_MEAN_RADIUS_KM, fieldName: "TARGET_MEAN_RADIUS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOK_ANGLE_MIN_DEG, fieldName: "LOOK_ANGLE_MIN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOK_ANGLE_MAX_DEG, fieldName: "LOOK_ANGLE_MAX_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG, fieldName: "LOOK_ANGLE_AT_MEAN_RADIUS_MIN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG, fieldName: "LOOK_ANGLE_AT_MEAN_RADIUS_MAX_DEG", required: false, type: Double.self)
     _v.finish()
   }
 }

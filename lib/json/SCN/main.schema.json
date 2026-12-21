@@ -2394,6 +2394,22 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
                 "description" : "Where the maneuver's data comes from and the terms it travels under."
+              },
+        "EXECUTION_SIGMA_MAGNITUDE_FIXED" : {
+                "type" : "number",
+                "description" : "Fixed magnitude burn execution error (Gates s_mf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+              },
+        "EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL" : {
+                "type" : "number",
+                "description" : "Proportional magnitude burn execution error (Gates k_m, 1-sigma, dimensionless fraction of |delta-V|; JPL TR 32-504). NaN when not stated."
+              },
+        "EXECUTION_SIGMA_POINTING_FIXED" : {
+                "type" : "number",
+                "description" : "Fixed pointing burn execution error per axis orthogonal to delta-V (Gates s_pf, 1-sigma, km/s; JPL TR 32-504). NaN when not stated."
+              },
+        "EXECUTION_SIGMA_POINTING_PROPORTIONAL" : {
+                "type" : "number",
+                "description" : "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
               }
       },
       "additionalProperties" : false

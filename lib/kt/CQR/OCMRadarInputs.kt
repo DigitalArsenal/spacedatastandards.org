@@ -17,8 +17,8 @@ import java.nio.ByteOrder
 import kotlin.math.sign
 
 /**
- * The side-looking radar a chaser's position is tested against (the inputs
- * only: wavelength, beamwidths and look angles follow from them).
+ * The side-looking radar a chaser's position is tested against: published
+ * inputs and optional derived wavelength and -3 dB beamwidths.
  */
 @Suppress("unused")
 class OCMRadarInputs : Table() {
@@ -81,6 +81,32 @@ class OCMRadarInputs : Table() {
             val o = __offset(14)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Carrier wavelength c / f, m. Derived from FREQUENCY_GHZ. NaN when not stated.
+     */
+    val wavelengthM : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * -3 dB azimuth beamwidth 0.886 * WAVELENGTH_M / ANTENNA_LENGTH_M (uniform
+     * aperture), deg. NaN when not stated.
+     */
+    val azimuthBeamwidthDeg : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * -3 dB elevation beamwidth 0.886 * WAVELENGTH_M / ANTENNA_HEIGHT_M (uniform
+     * aperture), deg. NaN when not stated.
+     */
+    val elevationBeamwidthDeg : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOCMRadarInputs(_bb: ByteBuffer): OCMRadarInputs = getRootAsOCMRadarInputs(_bb, OCMRadarInputs())
@@ -88,8 +114,11 @@ class OCMRadarInputs : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOCMRadarInputs(builder: FlatBufferBuilder, sourceOffset: Int, frequencyGhz: Double, antennaLengthM: Double, antennaHeightM: Double, incidenceMinDeg: Double, incidenceMaxDeg: Double) : Int {
-            builder.startTable(6)
+        fun createOCMRadarInputs(builder: FlatBufferBuilder, sourceOffset: Int, frequencyGhz: Double, antennaLengthM: Double, antennaHeightM: Double, incidenceMinDeg: Double, incidenceMaxDeg: Double, wavelengthM: Double, azimuthBeamwidthDeg: Double, elevationBeamwidthDeg: Double) : Int {
+            builder.startTable(9)
+            addELEVATIONBEAMWIDTHDEG(builder, elevationBeamwidthDeg)
+            addAZIMUTHBEAMWIDTHDEG(builder, azimuthBeamwidthDeg)
+            addWAVELENGTHM(builder, wavelengthM)
             addINCIDENCEMAXDEG(builder, incidenceMaxDeg)
             addINCIDENCEMINDEG(builder, incidenceMinDeg)
             addANTENNAHEIGHTM(builder, antennaHeightM)
@@ -98,13 +127,16 @@ class OCMRadarInputs : Table() {
             addSOURCE(builder, sourceOffset)
             return endOCMRadarInputs(builder)
         }
-        fun startOCMRadarInputs(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startOCMRadarInputs(builder: FlatBufferBuilder) = builder.startTable(9)
         fun addSOURCE(builder: FlatBufferBuilder, source: Int) = builder.addOffset(0, source, 0)
         fun addFREQUENCYGHZ(builder: FlatBufferBuilder, frequencyGhz: Double) = builder.addDouble(1, frequencyGhz, Double.NaN)
         fun addANTENNALENGTHM(builder: FlatBufferBuilder, antennaLengthM: Double) = builder.addDouble(2, antennaLengthM, Double.NaN)
         fun addANTENNAHEIGHTM(builder: FlatBufferBuilder, antennaHeightM: Double) = builder.addDouble(3, antennaHeightM, Double.NaN)
         fun addINCIDENCEMINDEG(builder: FlatBufferBuilder, incidenceMinDeg: Double) = builder.addDouble(4, incidenceMinDeg, Double.NaN)
         fun addINCIDENCEMAXDEG(builder: FlatBufferBuilder, incidenceMaxDeg: Double) = builder.addDouble(5, incidenceMaxDeg, Double.NaN)
+        fun addWAVELENGTHM(builder: FlatBufferBuilder, wavelengthM: Double) = builder.addDouble(6, wavelengthM, Double.NaN)
+        fun addAZIMUTHBEAMWIDTHDEG(builder: FlatBufferBuilder, azimuthBeamwidthDeg: Double) = builder.addDouble(7, azimuthBeamwidthDeg, Double.NaN)
+        fun addELEVATIONBEAMWIDTHDEG(builder: FlatBufferBuilder, elevationBeamwidthDeg: Double) = builder.addDouble(8, elevationBeamwidthDeg, Double.NaN)
         fun endOCMRadarInputs(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
